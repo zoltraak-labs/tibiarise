@@ -1,8 +1,6 @@
 export function extractSessionData(sessionData: string): {
   date: Date;
-  grossProfit: number;
-  isPartyHunt: boolean;
-  playerCount?: number;
+  grossProfit: string;
 } | null {
   try {
     const dateMatch = sessionData.match(/From (\d{4}-\d{2}-\d{2})/);
@@ -29,19 +27,11 @@ export function extractSessionData(sessionData: string): {
       if (isPartyHunt) {
         playerCount = playerMatches.length;
         grossProfit = grossProfit / playerCount;
-        console.log(`Detectado Party Hunt com ${playerCount} jogadores.`);
-        console.log(
-          `Balanço total (${balanceString}) dividido por ${playerCount} jogadores.`
-        );
-      } else {
-        console.log("Detectado Hunt individual.");
       }
 
       return {
         date,
-        grossProfit,
-        isPartyHunt,
-        playerCount: isPartyHunt ? playerCount : undefined,
+        grossProfit: String(grossProfit),
       };
     } else {
       console.error(
