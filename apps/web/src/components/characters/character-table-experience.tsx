@@ -14,6 +14,7 @@ import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
+import { Calendar, History, TrendingUp, Sparkles } from "lucide-react";
 
 export const ExperienceTable = () => {
   const t = useTranslations("CharacterPage");
@@ -21,75 +22,122 @@ export const ExperienceTable = () => {
   const characterTable = data?.experienceTable;
 
   if (isLoading) {
-    return <Skeleton className="w-[100%] h-[300px] mt-12" />;
+    return (
+      <Card className="mt-8 border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden">
+        <CardHeader>
+          <Skeleton className="h-6 w-48 rounded bg-white/10" />
+        </CardHeader>
+        <CardContent className="p-0 animate-pulse">
+          <Table>
+            <TableHeader className="bg-white/5 border-b border-white/5">
+              <TableRow className="border-b border-white/5 hover:bg-transparent">
+                <TableHead><Skeleton className="h-4 w-20 bg-white/10" /></TableHead>
+                <TableHead><Skeleton className="h-4 w-24 bg-white/10" /></TableHead>
+                <TableHead><Skeleton className="h-4 w-12 bg-white/10" /></TableHead>
+                <TableHead className="text-right"><Skeleton className="h-4 w-32 ml-auto bg-white/10" /></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <TableRow key={i} className="border-b border-white/5 last:border-0 hover:bg-transparent">
+                  <TableCell><Skeleton className="h-5 w-24 bg-white/10" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-28 bg-white/10" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-10 bg-white/10" /></TableCell>
+                  <TableCell className="text-right"><Skeleton className="h-5 w-36 ml-auto bg-white/10" /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    );
   }
 
   if (characterTable?.length === 1) {
     return (
-      <div className="mt-12 text-center">
-        <span>{t("experienceTable.noExperience")}</span>
+      <div className="mt-12 text-center glass-premium border border-white/5 rounded-3xl p-8 max-w-md mx-auto">
+        <History className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3 animate-pulse" />
+        <span className="text-sm font-bold text-muted-foreground">{t("experienceTable.noExperience")}</span>
       </div>
     );
   }
 
   return (
-    <Card className="mt-8 border-border/50 bg-card/60 backdrop-blur-sm shadow-soft overflow-hidden">
-      <CardHeader>
-        <CardTitle className="font-heading text-xl">
-          {t("experienceTable.title", { defaultMessage: "Experience History" })}
-        </CardTitle>
+    <Card className="mt-8 border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden relative group">
+      <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/2 to-transparent opacity-30 pointer-events-none" />
+      
+      <CardHeader className="border-b border-white/5 relative z-10 py-5">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 bg-[#818CF8]/10 rounded-xl border border-[#818CF8]/20 text-[#818CF8]">
+            <History className="w-5 h-5" />
+          </div>
+          <CardTitle className="font-heading font-black text-xl text-foreground">
+            {t("experienceTable.title", { defaultMessage: "Experience History" })}
+          </CardTitle>
+        </div>
       </CardHeader>
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader className="bg-muted/50">
-            <TableRow className="hover:bg-transparent border-b-border/50">
-              <TableHead className="font-bold text-muted-foreground">
-                {t("experienceTable.headers.date")}
-              </TableHead>
-              <TableHead className="font-bold text-muted-foreground">
-                {t("experienceTable.headers.xpGain")}
-              </TableHead>
-              <TableHead className="font-bold text-muted-foreground">
-                {t("experienceTable.headers.level")}
-              </TableHead>
-              <TableHead className="font-bold text-muted-foreground text-right">
-                {t("experienceTable.headers.totalExperience")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {characterTable?.map((day, index) => (
-              <TableRow
-                key={day.date}
-                className="hover:bg-muted/30 transition-colors border-b-border/50 group"
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                <TableCell className="font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                  {moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}
-                </TableCell>
-                <TableCell
-                  className={
-                    Math.sign(day.experience) === 1
-                      ? "text-success font-mono font-bold"
-                      : Math.sign(day.experience) === -1
-                        ? "text-destructive font-mono font-bold"
-                        : "text-muted-foreground font-mono"
-                  }
-                >
-                  {Math.sign(day.experience) === 1
-                    ? `+${formatNumberToLocale(day.experience)}`
-                    : Math.sign(day.experience) === 0
-                      ? formatNumberToLocale(day.experience)
-                      : `${formatNumberToLocale(day.experience)}`}
-                </TableCell>
-                <TableCell className="font-medium">{day.level}</TableCell>
-                <TableCell className="font-mono text-right text-muted-foreground group-hover:text-foreground transition-colors">
-                  {formatNumberToLocale(day.totalExperience)}
-                </TableCell>
+
+      <CardContent className="p-0 relative z-10">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-white/[0.02]">
+              <TableRow className="hover:bg-transparent border-b border-white/5">
+                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4 pl-6">
+                  {t("experienceTable.headers.date")}
+                </TableHead>
+                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4">
+                  {t("experienceTable.headers.xpGain")}
+                </TableHead>
+                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4">
+                  {t("experienceTable.headers.level")}
+                </TableHead>
+                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4 text-right pr-6">
+                  {t("experienceTable.headers.totalExperience")}
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {characterTable?.map((day, index) => {
+                const isPositive = Math.sign(day.experience) === 1;
+                const isNegative = Math.sign(day.experience) === -1;
+                
+                return (
+                  <TableRow
+                    key={day.date}
+                    className="hover:bg-white/[0.02] border-b border-white/5 last:border-0 transition-all duration-300 group"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                  >
+                    <TableCell className="py-4 pl-6 font-semibold text-muted-foreground group-hover:text-foreground transition-colors flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-muted-foreground/40 group-hover:text-[#818CF8]/60 transition-colors" />
+                      <span>{moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}</span>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`font-mono font-black text-sm ${
+                        isPositive 
+                          ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
+                          : isNegative
+                            ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
+                            : "text-muted-foreground"
+                      }`}>
+                        {isPositive 
+                          ? `+${formatNumberToLocale(day.experience)}` 
+                          : formatNumberToLocale(day.experience)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-4">
+                      <span className="font-mono font-bold text-xs bg-white/5 border border-white/5 px-2 py-0.5 rounded-lg text-slate-300">
+                        Lv. {day.level}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-4 font-mono text-right text-muted-foreground group-hover:text-foreground transition-colors pr-6 font-semibold">
+                      {formatNumberToLocale(day.totalExperience)}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );

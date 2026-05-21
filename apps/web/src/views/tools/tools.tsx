@@ -2,7 +2,7 @@
 
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { GlowCard } from "@/components/shared/glow-card";
 import { Link } from "@/i18n/routing";
 import { getCookie } from "cookies-next/client";
 import { useTranslations } from "next-intl";
@@ -30,7 +30,10 @@ export default function ToolsView() {
           href={`/tools/charm-finder`}
           className="focus-visible:outline-none"
         >
-          <Card className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border-border/50 bg-card/60 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-card/80 focus-visible:ring-2 focus-visible:ring-primary">
+          <GlowCard 
+            glowColor="rgba(129, 140, 248, 0.15)"
+            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
             <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground shadow-sm animate-pulse">
@@ -61,11 +64,14 @@ export default function ToolsView() {
                 Open Tool <span className="text-lg">→</span>
               </span>
             </div>
-          </Card>
+          </GlowCard>
         </Link>
 
         <Link href={`/tools/loot-split`} className="focus-visible:outline-none">
-          <Card className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border-border/50 bg-card/60 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-card/80 focus-visible:ring-2 focus-visible:ring-primary">
+          <GlowCard 
+            glowColor="rgba(245, 158, 11, 0.15)"
+            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <div className="absolute inset-0 bg-gradient-to-br from-warning/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
             <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-warning/30 transition-colors duration-300">
@@ -92,14 +98,17 @@ export default function ToolsView() {
                 Open Tool <span className="text-lg">→</span>
               </span>
             </div>
-          </Card>
+          </GlowCard>
         </Link>
 
         <Link
           href={`/tools/compare-characters`}
           className="focus-visible:outline-none"
         >
-          <Card className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border-border/50 bg-card/60 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-card/80 focus-visible:ring-2 focus-visible:ring-primary">
+          <GlowCard 
+            glowColor="rgba(167, 139, 250, 0.15)"
+            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
             <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-primary/30 transition-colors duration-300">
@@ -126,14 +135,17 @@ export default function ToolsView() {
                 Open Tool <span className="text-lg">→</span>
               </span>
             </div>
-          </Card>
+          </GlowCard>
         </Link>
 
         <Link
           href={`/tools/experience-simulator`}
           className="focus-visible:outline-none"
         >
-          <Card className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border-border/50 bg-card/60 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-card/80 focus-visible:ring-2 focus-visible:ring-primary">
+          <GlowCard 
+            glowColor="rgba(129, 140, 248, 0.15)"
+            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
             <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-secondary/30 transition-colors duration-300">
@@ -160,7 +172,7 @@ export default function ToolsView() {
                 Open Tool <span className="text-lg">→</span>
               </span>
             </div>
-          </Card>
+          </GlowCard>
         </Link>
       </div>
     </div>

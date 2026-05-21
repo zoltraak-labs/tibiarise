@@ -45,11 +45,11 @@
       },
       "community": {
         "title": "Community",
-        "subtitle": "Characters Tracked"
+        "subtitle": "Chars Tracked"
       },
       "lootSplitter": {
         "title": "Loot Splitter",
-        "subtitle": "Fair & easy loot division"
+        "subtitle": "Easy loot splits"
       }
     },
     "Features": {
@@ -302,6 +302,7 @@
     }
   },
   "Sidebar": {
+    "title": "User Hub",
     "backlink": "Exit Dashboard",
     "links": {
       "characters": "My Characters",
@@ -401,7 +402,7 @@
           "huntNamePlaceholder": "Ex: Ingol",
           "huntSession": "Hunt Session",
           "huntSessionPlaceholder": "Paste your Session Analyzer or Party Hunt Analyzer here",
-          "preyCards": "Number of Prey Cards used",
+          "preyCards": "Number of Prey Wildcards used",
           "preyCardsPlaceholder": "Ex: 2",
           "boostValue": "TC Value spent on Boost",
           "boostValuePlaceholder": "Ex: 30",
@@ -440,7 +441,7 @@
           "grossProfit": "Gross Profit",
           "duration": "Hunt Duration",
           "tibiaCoinValue": "Tibia Coin Value",
-          "preyCardValue": "Value Spent in Prey Cards",
+          "preyCardValue": "Value Spent in Prey Wildcards",
           "boostValue": "Value Spent in Boost",
           "netProfit": "Net Profit",
           "actions": "Actions"
@@ -652,7 +653,7 @@
       "verified": "TibiaRise verified"
     },
     "members": {
-      "title": "Squad Members",
+      "title": "Party Members",
       "level": "Level",
       "userNoChar": "User (No Character)",
       "notEnoughData": "Not enough XP data"

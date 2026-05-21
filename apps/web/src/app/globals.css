@@ -6,59 +6,59 @@
 :root {
   --radius: 0.75rem; /* 12px for cards, derived for buttons (8px) */
 
-  /* Light Mode - TibiaRise Branding */
-  --background: oklch(0.98 0.005 260); /* ~#f8f9fc */
-  --foreground: oklch(0.18 0.04 255); /* ~#1e293b Slate dark */
+  /* Light Mode - Premium Minimalist */
+  --background: oklch(0.98 0.005 260); /* ~#f8f9fc soft ice white */
+  --foreground: oklch(0.12 0.015 260); /* Deep indigo gray */
 
-  --card: oklch(1 0 0); /* White */
-  --card-foreground: oklch(0.18 0.04 255);
+  --card: oklch(1 0 0); /* Pure White */
+  --card-foreground: oklch(0.12 0.015 260);
 
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.04 255);
+  --popover-foreground: oklch(0.12 0.015 260);
 
-  /* Primary: Royal Blue #2563eb */
-  --primary: oklch(0.55 0.22 260);
+  /* Primary: Periwinkle */
+  --primary: oklch(0.55 0.2 260);
   --primary-foreground: oklch(0.98 0 0);
 
-  /* Secondary: Violet #8b5cf6 */
-  --secondary: oklch(0.55 0.2 290);
+  /* Secondary: Violet */
+  --secondary: oklch(0.55 0.18 290);
   --secondary-foreground: oklch(0.98 0 0);
 
   /* Semantic Colors */
-  --success: oklch(0.58 0.17 160); /* Emerald #10b981 */
+  --success: oklch(0.58 0.17 160); /* Mint Green */
   --success-foreground: oklch(0.98 0 0);
 
-  --warning: oklch(0.77 0.15 80); /* Amber #f59e0b */
-  --warning-foreground: oklch(0.18 0.04 255);
+  --warning: oklch(0.77 0.15 80);
+  --warning-foreground: oklch(0.12 0.015 260);
 
-  --destructive: oklch(0.58 0.22 25); /* Red #ef4444 */
+  --destructive: oklch(0.58 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
 
-  --muted: oklch(0.97 0.005 260); /* ~#f1f5f9 Slate light */
-  --muted-foreground: oklch(0.55 0.03 255);
+  --muted: oklch(0.95 0.005 260);
+  --muted-foreground: oklch(0.55 0.02 260);
 
-  --accent: oklch(0.97 0.005 260);
-  --accent-foreground: oklch(0.18 0.04 255);
+  --accent: oklch(0.95 0.005 260);
+  --accent-foreground: oklch(0.12 0.015 260);
 
-  --border: oklch(0.91 0.01 260);
-  --input: oklch(0.91 0.01 260);
-  --ring: oklch(0.55 0.22 260); /* Match Primary */
+  --border: oklch(0.92 0.01 260);
+  --input: oklch(0.92 0.01 260);
+  --ring: oklch(0.55 0.2 260);
 
   /* Data Viz Colors */
-  --chart-1: oklch(0.55 0.22 260); /* Royal Blue */
-  --chart-2: oklch(0.55 0.2 290); /* Violet */
-  --chart-3: oklch(0.77 0.15 80); /* Amber */
-  --chart-4: oklch(0.58 0.17 160); /* Emerald */
-  --chart-5: oklch(0.58 0.22 25); /* Red */
+  --chart-1: oklch(0.55 0.2 260);
+  --chart-2: oklch(0.55 0.18 290);
+  --chart-3: oklch(0.77 0.15 80);
+  --chart-4: oklch(0.58 0.17 160);
+  --chart-5: oklch(0.58 0.22 25);
 
-  --sidebar: oklch(0.98 0 0);
-  --sidebar-foreground: oklch(0.18 0.04 255);
-  --sidebar-primary: oklch(0.55 0.22 260);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.12 0.015 260);
+  --sidebar-primary: oklch(0.55 0.2 260);
   --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.97 0.005 260);
-  --sidebar-accent-foreground: oklch(0.18 0.04 255);
-  --sidebar-border: oklch(0.91 0.01 260);
-  --sidebar-ring: oklch(0.55 0.22 260);
+  --sidebar-accent: oklch(0.95 0.005 260);
+  --sidebar-accent-foreground: oklch(0.12 0.015 260);
+  --sidebar-border: oklch(0.92 0.01 260);
+  --sidebar-ring: oklch(0.55 0.2 260);
 
   /* Gradient Variables - Light Mode */
   --card-gradient-start: var(--card);
@@ -66,68 +66,86 @@
 
   --sidebar-gradient-start: var(--sidebar);
   --sidebar-gradient-end: oklch(0.96 0 0);
+
+  /* Premium Soft Shadows - Light Mode */
+  --shadow-sm: 0 1px 2px 0 oklch(0.12 0.015 260 / 0.03);
+  --shadow-md: 0 4px 12px -2px oklch(0.12 0.015 260 / 0.05), 0 2px 6px -2px oklch(0.12 0.015 260 / 0.03);
+  --shadow-lg: 0 10px 25px -5px oklch(0.12 0.015 260 / 0.06), 0 4px 12px -5px oklch(0.12 0.015 260 / 0.03);
+  --shadow-xl: 0 16px 32px -6px oklch(0.12 0.015 260 / 0.08), 0 6px 16px -6px oklch(0.12 0.015 260 / 0.04);
+  --shadow-2xl: 0 24px 48px -12px oklch(0.12 0.015 260 / 0.1);
+  --shadow-premium: 0 16px 40px -12px oklch(0.12 0.015 260 / 0.08), 0 4px 16px -6px oklch(0.12 0.015 260 / 0.03);
+  --shadow-soft: 0 8px 24px -10px oklch(0.12 0.015 260 / 0.05);
 }
 
 .dark {
-  /* Dark Mode - TibiaRise Branding */
-  --background: oklch(0.16 0.02 255); /* ~#0f172a deep slate */
-  --foreground: oklch(0.97 0.005 260); /* ~#f1f5f9 */
+  /* Dark Mode - Midnight Iris Brand (Premium Minimalist) */
+  --background: oklch(0.08 0.015 260); /* Deep indigo-black #08090E */
+  --foreground: oklch(0.97 0.005 260); /* Ice white #F1F5F9 */
 
-  --card: oklch(0.2 0.02 255); /* ~#1e293b */
+  --card: oklch(0.12 0.018 260); /* Midnight card #0E1017 */
   --card-foreground: oklch(0.97 0.005 260);
 
-  --popover: oklch(0.16 0.02 255);
+  --popover: oklch(0.12 0.018 260);
   --popover-foreground: oklch(0.97 0.005 260);
 
-  /* Primary: Royal Blue (brighter on dark) */
-  --primary: oklch(0.6 0.22 260);
-  --primary-foreground: oklch(0.12 0.03 255);
+  /* Primary: Periwinkle #818CF8 */
+  --primary: oklch(0.70 0.16 265);
+  --primary-foreground: oklch(0.08 0.015 260);
 
-  /* Secondary: Violet */
-  --secondary: oklch(0.6 0.2 290);
+  /* Secondary: Violet #A78BFA */
+  --secondary: oklch(0.65 0.18 285);
   --secondary-foreground: oklch(0.97 0.005 260);
 
   /* Semantic Colors */
-  --success: oklch(0.62 0.17 160);
-  --success-foreground: oklch(0.12 0.03 255);
+  --success: oklch(0.72 0.15 150); /* Mint Green #34D399 */
+  --success-foreground: oklch(0.08 0.015 260);
 
   --warning: oklch(0.77 0.15 80);
-  --warning-foreground: oklch(0.12 0.03 255);
+  --warning-foreground: oklch(0.08 0.015 260);
 
-  --destructive: oklch(0.6 0.2 25);
-  --destructive-foreground: oklch(0.97 0 0);
+  --destructive: oklch(0.65 0.18 25);
+  --destructive-foreground: oklch(0.97 0.005 260);
 
-  --muted: oklch(0.25 0.02 255);
-  --muted-foreground: oklch(0.68 0.03 255);
+  --muted: oklch(0.15 0.01 260);
+  --muted-foreground: oklch(0.70 0.02 260);
 
-  --accent: oklch(0.25 0.02 255);
+  --accent: oklch(0.15 0.01 260);
   --accent-foreground: oklch(0.97 0.005 260);
 
-  --border: oklch(0.28 0.02 255);
-  --input: oklch(0.28 0.02 255);
-  --ring: oklch(0.6 0.22 260);
+  --border: oklch(0.18 0.02 260 / 0.8); /* Refined thin borders */
+  --input: oklch(0.18 0.02 260 / 0.8);
+  --ring: oklch(0.70 0.16 265);
 
-  --chart-1: oklch(0.6 0.22 260);
-  --chart-2: oklch(0.6 0.2 290);
+  --chart-1: oklch(0.70 0.16 265);
+  --chart-2: oklch(0.65 0.18 285);
   --chart-3: oklch(0.77 0.15 80);
-  --chart-4: oklch(0.62 0.17 160);
-  --chart-5: oklch(0.6 0.2 25);
+  --chart-4: oklch(0.72 0.15 150);
+  --chart-5: oklch(0.65 0.18 25);
 
-  --sidebar: oklch(0.14 0.02 255);
+  --sidebar: oklch(0.09 0.015 260);
   --sidebar-foreground: oklch(0.97 0.005 260);
-  --sidebar-primary: oklch(0.6 0.22 260);
-  --sidebar-primary-foreground: oklch(0.97 0.005 260);
-  --sidebar-accent: oklch(0.25 0.02 255);
+  --sidebar-primary: oklch(0.70 0.16 265);
+  --sidebar-primary-foreground: oklch(0.08 0.015 260);
+  --sidebar-accent: oklch(0.14 0.018 260);
   --sidebar-accent-foreground: oklch(0.97 0.005 260);
-  --sidebar-border: oklch(0.28 0.02 255);
-  --sidebar-ring: oklch(0.6 0.22 260);
+  --sidebar-border: oklch(0.18 0.02 260 / 0.6);
+  --sidebar-ring: oklch(0.70 0.16 265);
 
   /* Gradient Variables - Dark Mode */
-  --card-gradient-start: oklch(0.22 0.02 255);
-  --card-gradient-end: oklch(0.18 0.02 255);
+  --card-gradient-start: oklch(0.13 0.018 260);
+  --card-gradient-end: oklch(0.10 0.015 260);
 
-  --sidebar-gradient-start: oklch(0.16 0.02 255);
-  --sidebar-gradient-end: oklch(0.12 0.02 255);
+  --sidebar-gradient-start: oklch(0.11 0.015 260);
+  --sidebar-gradient-end: oklch(0.08 0.015 260);
+
+  /* Premium Soft Shadows - Dark Mode */
+  --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.1);
+  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.3), 0 2px 6px -2px oklch(0 0 0 / 0.2);
+  --shadow-lg: 0 10px 25px -5px oklch(0 0 0 / 0.35), 0 4px 12px -5px oklch(0 0 0 / 0.2);
+  --shadow-xl: 0 16px 32px -6px oklch(0 0 0 / 0.4), 0 6px 16px -6px oklch(0 0 0 / 0.3);
+  --shadow-2xl: 0 24px 48px -12px oklch(0 0 0 / 0.45);
+  --shadow-premium: 0 16px 40px -12px oklch(0 0 0 / 0.45), 0 4px 16px -6px oklch(0 0 0 / 0.2);
+  --shadow-soft: 0 8px 24px -10px oklch(0 0 0 / 0.3);
 }
 
 @theme inline {
@@ -174,9 +192,15 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-inter);
+  --font-sans: var(--font-geist);
+  --font-heading: var(--font-sora);
   --font-mono: var(--font-jetbrains-mono);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
 }
 
 @layer base {
@@ -193,35 +217,35 @@
    ============================================ */
 
 @layer utilities {
-  /* Glow Effects - Royal Blue */
+  /* Glow Effects - Periwinkle (Primary) */
   .glow-primary {
     box-shadow:
-      0 0 20px oklch(0.55 0.22 260 / 0.3),
-      0 0 40px oklch(0.55 0.22 260 / 0.1);
+      0 0 20px color-mix(in oklch, var(--primary) 30%, transparent),
+      0 0 40px color-mix(in oklch, var(--primary) 10%, transparent);
   }
 
   .glow-primary-sm {
-    box-shadow: 0 0 10px oklch(0.55 0.22 260 / 0.2);
+    box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 20%, transparent);
   }
 
-  /* Glow Effects - Violet */
+  /* Glow Effects - Violet (Secondary) */
   .glow-secondary {
     box-shadow:
-      0 0 20px oklch(0.55 0.2 290 / 0.3),
-      0 0 40px oklch(0.55 0.2 290 / 0.1);
+      0 0 20px color-mix(in oklch, var(--secondary) 30%, transparent),
+      0 0 40px color-mix(in oklch, var(--secondary) 10%, transparent);
   }
 
   .glow-success {
-    box-shadow: 0 0 15px oklch(0.58 0.17 160 / 0.4);
+    box-shadow: 0 0 15px color-mix(in oklch, var(--success) 40%, transparent);
   }
 
   .glow-danger {
-    box-shadow: 0 0 15px oklch(0.58 0.22 25 / 0.4);
+    box-shadow: 0 0 15px color-mix(in oklch, var(--destructive) 40%, transparent);
   }
 
   /* Text Glow */
   .text-glow-primary {
-    text-shadow: 0 0 10px oklch(0.55 0.22 260 / 0.5);
+    text-shadow: 0 0 10px color-mix(in oklch, var(--primary) 50%, transparent);
   }
 
   /* Sidebar Active Indicator */
@@ -331,6 +355,14 @@
     border: 1px solid var(--border);
   }
 
+  /* Premium Glassmorphism Cards */
+  .glass-premium {
+    background: color-mix(in oklch, var(--card) 45%, transparent);
+    backdrop-filter: blur(16px);
+    border: 1px solid oklch(0.97 0.005 260 / 0.06);
+    box-shadow: var(--shadow-premium);
+  }
+
   /* Stat Card Variants */
   .stat-card-profit {
     background: linear-gradient(
@@ -361,7 +393,7 @@
 
   /* Soft Shadows */
   .shadow-soft {
-    box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.1);
+    box-shadow: var(--shadow-soft);
   }
 
   .shadow-soft-primary {

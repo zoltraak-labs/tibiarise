@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { GlowCard } from "@/components/shared/glow-card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Globe } from "lucide-react";
@@ -46,7 +46,7 @@ export function SettingsView({
         {t("title") || "Settings"}
       </h1>
 
-      <Card>
+      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="w-5 h-5" />
@@ -54,7 +54,7 @@ export function SettingsView({
           </CardTitle>
           <CardDescription>
             {t("privacy.description") ||
-              "Manage how your data is displayed publicly."}
+               "Manage how your data is displayed publicly."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -76,7 +76,7 @@ export function SettingsView({
             />
           </div>
         </CardContent>
-      </Card>
+      </GlowCard>
     </div>
   );
 }

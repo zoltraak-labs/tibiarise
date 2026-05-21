@@ -28,29 +28,30 @@ export default async function Home() {
   // 3. Pass stats to BentoGrid (client).
 
   return (
-    <main className="w-full min-h-[80vh] flex flex-col justify-center py-6 md:py-12 gap-8 md:gap-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full max-w-7xl mx-auto px-4 lg:px-0">
-        {/* Left Column: Hero Text & Search */}
-        <div className="col-span-1 lg:col-span-5 flex flex-col justify-center gap-8 py-6">
-          <div className="space-y-4">
-            <h1 className="text-5xl md:text-7xl font-heading font-bold tracking-tight text-foreground">
-              {t("title") || "Tibia Rise"}
-            </h1>
-            <p className="text-xl text-muted-foreground font-medium max-w-md">
-              {t("description") ||
-                "Discover a new level of immersion in Tibia."}
-            </p>
-          </div>
-
-          <HomeSearch locale={locale} />
+    <main className="w-full min-h-[80vh] flex flex-col justify-center py-6 md:py-12 gap-12 relative">
+      {/* 🚀 Center Hero Search Arena */}
+      <div className="flex flex-col items-center text-center max-w-3xl mx-auto gap-8 py-8 relative z-10 w-full">
+        <div className="space-y-4">
+          <h1 className="text-6xl md:text-8xl font-heading font-black tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary pb-2">
+            {t("title") || "Tibia Rise"}
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-lg mx-auto leading-relaxed">
+            {t("description") || "Discover a new level of immersion in Tibia."}
+          </p>
         </div>
 
-        {/* Right Column: Bento Grid */}
+        <div className="w-full max-w-2xl">
+          <HomeSearch locale={locale} />
+        </div>
+      </div>
+
+      {/* 📊 Full-Width Bento Grid Section */}
+      <div className="w-full relative z-10">
         <BentoGrid stats={stats} />
       </div>
 
       {/* New Profit Ticker Section - Full Width */}
-      <section className="w-full">
+      <section className="w-full relative z-10">
         <ProfitTicker
           recentHunts={stats.recentHunts}
           totalProfit={stats.totalProfit}
