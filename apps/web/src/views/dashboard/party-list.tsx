@@ -1,7 +1,7 @@
 "use client";
 
 import { CreatePartyDialog } from "@/components/party/create-party-dialog";
-import { PartyCard } from "@/components/party/party-card";
+import { PartyCard, PartyCardSkeleton } from "@/components/party/party-card";
 import { useUserParties } from "@/queries/party.queries";
 import { ShieldIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -23,8 +23,10 @@ export const PartyListView = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center p-12">
-          <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <PartyCardSkeleton key={idx} />
+          ))}
         </div>
       ) : !parties || parties.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-12 md:p-24 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm animate-in fade-in zoom-in-95 duration-500">

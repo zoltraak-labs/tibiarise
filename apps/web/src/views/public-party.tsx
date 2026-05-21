@@ -7,6 +7,7 @@ import {
   Tooltip as UITooltip,
 } from "@/components/ui/tooltip";
 import { Link } from "@/i18n/routing";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronLeftIcon,
@@ -138,8 +139,116 @@ export const PublicPartyView = () => {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-12 px-4 min-h-[60vh] flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      <div className="container mx-auto py-8 px-4 md:px-6 min-h-[80vh] flex flex-col gap-10">
+        {/* Header Profile Style Skeleton */}
+        <div className="relative rounded-3xl overflow-hidden border border-border/50 bg-card/30 backdrop-blur-sm">
+          <div className="h-32 bg-primary/5 w-full absolute top-0 left-0 z-0"></div>
+          <div className="relative z-10 px-6 pt-16 pb-6 flex flex-col md:flex-row items-start md:items-end gap-6">
+            <Skeleton className="w-24 h-24 rounded-2xl border-4 border-background shadow-xl" />
+            <div className="flex-1 mb-2 space-y-2">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-8 w-48 rounded" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-96 rounded" />
+            </div>
+            <div className="flex gap-4 mb-3">
+              <Skeleton className="h-5 w-20 rounded" />
+              <Skeleton className="h-5 w-20 rounded" />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Left Column: Members & Timeline Skeleton */}
+          <div className="lg:col-span-2 space-y-8">
+            {/* Party Stats Skeleton */}
+            <div className="space-y-6">
+              <div className="flex items-center">
+                <Skeleton className="h-6 w-32 rounded" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Stats Cards */}
+                <div className="grid grid-cols-2 gap-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-2 flex flex-col justify-center">
+                      <Skeleton className="h-3 w-16 rounded" />
+                      <Skeleton className="h-6 w-24 rounded" />
+                    </div>
+                  ))}
+                </div>
+                {/* Chart Box */}
+                <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-between h-[150px]">
+                  <Skeleton className="h-3 w-28 rounded" />
+                  <div className="space-y-2 py-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <Skeleton className="h-3 w-12 rounded" />
+                        <Skeleton className="h-3 flex-1 rounded" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Members Skeleton */}
+            <div className="space-y-6">
+              <div className="flex items-center">
+                <Skeleton className="h-6 w-24 rounded" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="p-5 rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="w-12 h-12 rounded-xl" />
+                        <div className="space-y-2">
+                          <Skeleton className="h-4 w-32 rounded" />
+                          <Skeleton className="h-3 w-24 rounded" />
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end space-y-1">
+                        <Skeleton className="h-2 w-8 rounded" />
+                        <Skeleton className="h-5 w-8 rounded" />
+                      </div>
+                    </div>
+                    {/* Simulated mini chart */}
+                    <div className="h-16 w-full flex items-end">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Recent Loot Gallery Skeleton */}
+          <div className="space-y-6">
+            <div className="flex items-center">
+              <Skeleton className="h-6 w-32 rounded" />
+            </div>
+
+            {/* Gallery Grid */}
+            <div className="grid grid-cols-3 gap-3">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <div key={i} className="aspect-square rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex items-center justify-center">
+                  <Skeleton className="w-8 h-8 rounded" />
+                </div>
+              ))}
+            </div>
+
+            <div className="p-6 rounded-xl border border-border/50 bg-gradient-to-br from-card/40 to-primary/5 space-y-3">
+              <Skeleton className="h-4 w-28 rounded" />
+              <Skeleton className="h-3 w-full rounded" />
+              <Skeleton className="h-3 w-5/6 rounded" />
+              <div className="pt-4 border-t border-border/30 flex justify-between">
+                <Skeleton className="h-3 w-24 rounded" />
+                <Skeleton className="h-3 w-12 rounded" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

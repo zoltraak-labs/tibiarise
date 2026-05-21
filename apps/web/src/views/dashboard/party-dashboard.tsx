@@ -21,6 +21,7 @@ import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Tab = "overview" | "sessions" | "drops" | "balance";
 
@@ -36,8 +37,71 @@ export const PartyDashboardView = () => {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-12 px-4 min-h-screen flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      <div className="container mx-auto py-12 px-4 min-h-screen space-y-8">
+        {/* Header Section */}
+        <div className="space-y-4">
+          <div className="inline-flex items-center">
+            <Skeleton className="h-4 w-32 rounded" />
+          </div>
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="space-y-2">
+              <Skeleton className="h-9 w-64 rounded-md" />
+              <Skeleton className="h-4 w-96 rounded-md" />
+            </div>
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-9 w-32 rounded-lg" />
+              <Skeleton className="h-9 w-28 rounded-lg" />
+            </div>
+          </div>
+        </div>
+
+        {/* Tab Navigation Section */}
+        <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm w-fit">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <Skeleton key={idx} className="h-9 w-24 rounded-lg" />
+          ))}
+        </div>
+
+        {/* Overview Tab Content Skeleton */}
+        <div className="space-y-8">
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div key={idx} className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4 rounded-full" />
+                  <Skeleton className="h-4 w-24 rounded" />
+                </div>
+                <Skeleton className="h-8 w-16 rounded" />
+              </div>
+            ))}
+          </div>
+
+          {/* Members List */}
+          <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-6">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-5 w-32 rounded" />
+              <Skeleton className="h-9 w-28 rounded-lg" />
+            </div>
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between p-3 rounded-xl bg-background/30 border border-border/30"
+                >
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-10 h-10 rounded-full" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-40 rounded" />
+                      <Skeleton className="h-3 w-56 rounded" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-3 w-16 rounded" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

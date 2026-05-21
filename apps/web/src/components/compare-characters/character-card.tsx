@@ -1,7 +1,8 @@
 import { CharacterData } from "@/models/character-data.model";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { CardContent, CardHeader, CardTitle } from "../ui/card";
+import { GlowCard } from "@/components/shared/glow-card";
 
 interface CharacterCardProps {
   character: CharacterData;
@@ -38,7 +39,7 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
     experienceTable[experienceTable.length - 1].level;
 
   return (
-    <Card className="w-full">
+    <GlowCard className="w-full border border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
       <CardHeader>
         <CardTitle>{characterInfo.name}</CardTitle>
         <div className="grid">
@@ -96,6 +97,6 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
           </div> */}
         </div>
       </CardContent>
-    </Card>
+    </GlowCard>
   );
 };

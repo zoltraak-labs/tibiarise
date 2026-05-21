@@ -79,7 +79,7 @@ export const SearchBarExperienceByWorld = () => {
               name="name"
               render={({ field }) => (
                 <FormItem className="w-full md:flex-1">
-                  <FormLabel className="text-foreground/80 font-medium ml-1">
+                  <FormLabel className="text-foreground/75 dark:text-primary/90 font-bold uppercase tracking-wider text-xs ml-1 transition-colors duration-300">
                     {t("form.world.label")}
                   </FormLabel>
                   <Select
@@ -87,7 +87,7 @@ export const SearchBarExperienceByWorld = () => {
                     defaultValue={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger className="h-12 w-full bg-background/50 border-border/50 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+                      <SelectTrigger className="h-12 w-full border border-border/80 dark:border-white/15 bg-background/50 dark:bg-white/[0.03] hover:border-border dark:hover:border-white/25 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary rounded-xl transition-all duration-300 text-foreground">
                         <SelectValue placeholder="Select World" />
                       </SelectTrigger>
                     </FormControl>
@@ -113,7 +113,7 @@ export const SearchBarExperienceByWorld = () => {
               name="filter"
               render={({ field }) => (
                 <FormItem className="w-full md:w-48">
-                  <FormLabel className="text-foreground/80 font-medium ml-1">
+                  <FormLabel className="text-foreground/75 dark:text-primary/90 font-bold uppercase tracking-wider text-xs ml-1 transition-colors duration-300">
                     {t("form.filter.label")}
                   </FormLabel>
                   <Select
@@ -121,7 +121,7 @@ export const SearchBarExperienceByWorld = () => {
                     defaultValue={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger className="h-12 w-full bg-background/50 border-border/50 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+                      <SelectTrigger className="h-12 w-full border border-border/80 dark:border-white/15 bg-background/50 dark:bg-white/[0.03] hover:border-border dark:hover:border-white/25 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary rounded-xl transition-all duration-300 text-foreground">
                         <SelectValue placeholder="Period" />
                       </SelectTrigger>
                     </FormControl>

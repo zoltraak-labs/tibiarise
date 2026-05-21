@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { GlowCard } from "@/components/shared/glow-card";
 
 export function FeaturesSection() {
   const t = useTranslations("Homepage.Features");
@@ -85,23 +86,25 @@ export function FeaturesSection() {
           <Link
             href={feature.href}
             key={idx}
-            className="group p-8 rounded-[2.5rem] bg-card/60 border border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 flex flex-col items-start text-left relative overflow-hidden backdrop-blur-sm"
+            className="group flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2rem] h-full"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <GlowCard 
+              className="p-8 bg-card/30 backdrop-blur-md border border-border/60 flex flex-col items-start text-left w-full h-full relative cursor-pointer"
+            >
+              <div className="relative z-10 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6 shadow-sm">
+                <feature.icon className="w-8 h-8" />
+              </div>
 
-            <div className="relative z-10 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300 shadow-sm">
-              <feature.icon className="w-8 h-8" />
-            </div>
-
-            <div className="relative z-10">
-              <h3 className="text-xl font-heading font-bold mb-3 text-foreground flex items-center gap-2 group-hover:text-primary transition-colors">
-                {feature.title}
-                <ArrowRight className="w-5 h-5 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-primary" />
-              </h3>
-              <p className="text-muted-foreground leading-relaxed font-medium">
-                {feature.description}
-              </p>
-            </div>
+              <div className="relative z-10 flex-1">
+                <h3 className="text-xl font-heading font-bold mb-3 text-foreground flex items-center gap-2 group-hover:text-primary transition-colors">
+                  {feature.title}
+                  <ArrowRight className="w-5 h-5 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-primary" />
+                </h3>
+                <p className="text-muted-foreground leading-relaxed font-medium">
+                  {feature.description}
+                </p>
+              </div>
+            </GlowCard>
           </Link>
         ))}
       </div>

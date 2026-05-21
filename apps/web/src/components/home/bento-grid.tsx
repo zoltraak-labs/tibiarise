@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/routing";
 import { ArrowRight, Calculator, Crown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { GlowCard } from "@/components/shared/glow-card";
 
 interface BentoGridProps {
   stats: {
@@ -25,15 +26,16 @@ export function BentoGrid({ stats }: BentoGridProps) {
   const t = useTranslations("Homepage.Bento");
 
   return (
-    <div className="col-span-1 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 md:gap-6 h-full min-h-[500px]">
+    <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 md:gap-6 h-full min-h-[500px]">
       {/* Main Large Card - Rising Stars */}
-      <div className="col-span-1 sm:col-span-2 md:col-span-4 md:row-span-2 relative group overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-border/50 shadow-soft bg-card/50 backdrop-blur-sm min-h-[320px] md:min-h-0 md:aspect-auto hover:border-primary/30 transition-colors duration-500">
-        <div className="absolute inset-0 bg-gradient-primary opacity-20 group-hover:opacity-30 transition-all duration-500" />
-        <div className="absolute inset-0 bg-[url(/four-voc.webp)] bg-cover bg-center opacity-40 dark:opacity-30 group-hover:scale-105 transition-transform duration-1000 ease-out" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent opacity-90" />
+      <GlowCard 
+        className="col-span-1 sm:col-span-2 md:col-span-4 md:row-span-2 relative overflow-hidden rounded-[2.5rem] border border-white/5 glass-premium min-h-[320px] md:min-h-0 md:aspect-auto"
+      >
+        <div className="absolute inset-0 bg-[url(/four-voc.webp)] bg-cover bg-center opacity-20 transition-transform duration-1000 ease-out" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent opacity-95" />
 
         <div className="relative z-20 p-8 h-full flex flex-col justify-between">
-          <div className="transform transition-transform duration-300 group-hover:translate-x-1">
+          <div>
             <h3 className="text-3xl md:text-4xl font-heading font-bold mb-2 text-foreground">
               {t("risingStars.title")}
             </h3>
@@ -47,13 +49,13 @@ export function BentoGrid({ stats }: BentoGridProps) {
               stats.topGainers.map((char, i) => (
                 <div
                   key={char.id}
-                  className="flex items-center justify-between bg-white/70 dark:bg-black/40 backdrop-blur-md p-3 md:p-4 rounded-2xl border border-white/5 shadow-soft hover:bg-white/90 dark:hover:bg-black/60 transition-all duration-300 hover:scale-[1.01]"
+                  className="flex items-center justify-between bg-white/5 dark:bg-black/30 backdrop-blur-md p-3 md:p-4 rounded-2xl border border-white/5 shadow-soft hover:bg-white/10 dark:hover:bg-black/50 transition-all duration-300 hover:scale-[1.01]"
                 >
                   <div className="flex items-center gap-4">
                     <span
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-sm ${
                         i === 0
-                          ? "bg-gradient-to-br from-warning/80 to-warning text-warning-foreground shadow-warning/20"
+                          ? "bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-primary/20"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -88,18 +90,21 @@ export function BentoGrid({ stats }: BentoGridProps) {
             </Link>
           </div>
         </div>
-      </div>
+      </GlowCard>
 
       {/* Secondary Vertical Card - Top Level */}
-      <div className="col-span-1 sm:col-span-1 md:col-span-2 md:row-span-2 bg-gradient-to-br from-secondary/5 to-secondary/10 relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-border/50 shadow-soft flex flex-col justify-between p-6 md:p-8 group hover:border-secondary/30 transition-all duration-500 min-h-[240px]">
-        <div className="absolute -right-20 -top-20 w-64 h-64 bg-secondary/20 rounded-full blur-[100px] group-hover:bg-secondary/30 transition-all duration-700" />
+      <GlowCard 
+        glowColor="rgba(167, 139, 250, 0.15)"
+        className="col-span-1 sm:col-span-1 md:col-span-2 md:row-span-2 relative overflow-hidden rounded-[2.5rem] border border-white/5 glass-premium flex flex-col justify-between p-6 md:p-8 min-h-[240px]"
+      >
+        <div className="absolute -right-20 -top-20 w-64 h-64 bg-secondary/10 rounded-full blur-[100px] transition-all duration-700" />
 
-        <div className="relative z-10 h-full flex flex-col">
-          <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground mb-6 shadow-lg shadow-secondary/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-            <Crown className="w-7 h-7" />
-          </div>
+        <div className="relative z-10 h-full flex flex-col justify-between">
+          <div>
+            <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground mb-6 shadow-lg shadow-secondary/20 transition-all duration-300">
+              <Crown className="w-7 h-7 text-primary-foreground" />
+            </div>
 
-          <div className="flex-1">
             <h4 className="text-2xl font-heading font-bold text-foreground mb-2">
               {t("topLevel.title")}
             </h4>
@@ -108,10 +113,10 @@ export function BentoGrid({ stats }: BentoGridProps) {
             </p>
           </div>
 
-          <div className="mt-8 pt-8 border-t border-secondary/10">
+          <div className="mt-8 pt-8 border-t border-secondary/15">
             {stats.topLevel ? (
-              <div className="transform transition-all duration-500 group-hover:translate-y-[-4px]">
-                <div className="text-5xl font-black text-secondary-foreground tracking-tight">
+              <div className="transform transition-all duration-500">
+                <div className="text-5xl font-black text-secondary tracking-tight font-heading">
                   {stats.topLevel.level}
                 </div>
                 <div className="mt-3">
@@ -130,43 +135,48 @@ export function BentoGrid({ stats }: BentoGridProps) {
             )}
           </div>
         </div>
-      </div>
+      </GlowCard>
 
       {/* Small Feature Card 1 - Community */}
-      <div className="col-span-1 sm:col-span-1 md:col-span-3 h-32 md:h-44 bg-card/60 backdrop-blur-sm relative overflow-hidden rounded-[2rem] border border-border/50 shadow-soft p-6 md:p-8 flex flex-row items-center justify-between group hover:border-primary/50 transition-all duration-500 hover:shadow-lg">
-        <div className="relative z-10">
-          <h4 className="text-xl font-heading font-bold text-foreground">
+      <GlowCard 
+        className="col-span-1 sm:col-span-1 md:col-span-3 min-h-[9rem] md:min-h-[11rem] h-auto relative overflow-hidden rounded-[2rem] border border-white/5 glass-premium p-6 md:p-8 flex flex-col justify-between"
+      >
+        <div className="relative z-10 pr-14 md:pr-24">
+          <h4 className="text-lg md:text-xl font-heading font-bold text-foreground">
             {t("community.title")}
           </h4>
-          <p className="text-4xl font-black text-primary mt-2">
+          <p className="text-3xl md:text-4xl font-black text-primary mt-1 md:mt-2">
             {stats.totalCharacters.toLocaleString()}
           </p>
-          <p className="text-xs text-muted-foreground mt-1 font-medium">
+          <p className="text-xs md:text-sm text-muted-foreground mt-1 md:mt-1.5 font-medium leading-relaxed">
             {t("community.subtitle")}
           </p>
         </div>
-        <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary text-3xl group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-500">
+        <div className="absolute right-6 top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl md:text-2xl transition-all duration-500">
           👥
         </div>
-      </div>
+      </GlowCard>
 
       {/* Small Feature Card 2 - Loot Splitter */}
-      <Link
-        href="/tools/loot-split"
-        className="col-span-1 sm:col-span-1 md:col-span-3 h-32 md:h-44 bg-card/60 backdrop-blur-sm relative overflow-hidden rounded-[2rem] border border-border/50 shadow-soft p-6 md:p-8 flex flex-row items-center justify-between group hover:border-primary/50 transition-all duration-500 hover:shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
-        <div className="relative z-10">
-          <h4 className="text-xl font-heading font-bold text-foreground group-hover:text-primary transition-colors">
-            {t("lootSplitter.title")}
-          </h4>
-          <p className="text-sm text-muted-foreground mt-2 font-medium max-w-[200px]">
-            {t("lootSplitter.subtitle")}
-          </p>
-        </div>
-        <div className="w-20 h-20 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary text-3xl group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
-          <Calculator className="w-10 h-10" />
-        </div>
-      </Link>
+      <div className="col-span-1 sm:col-span-1 md:col-span-3 min-h-[9rem] md:min-h-[11rem] h-auto">
+        <Link href="/tools/loot-split" className="group block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2rem]">
+          <GlowCard 
+            className="h-full relative overflow-hidden rounded-[2rem] border border-white/5 glass-premium p-6 md:p-8 flex flex-col justify-between cursor-pointer"
+          >
+            <div className="relative z-10 pr-14 md:pr-24">
+              <h4 className="text-lg md:text-xl font-heading font-bold text-foreground group-hover:text-primary transition-colors">
+                {t("lootSplitter.title")}
+              </h4>
+              <p className="text-xs md:text-sm text-muted-foreground mt-2 md:mt-3 font-medium leading-relaxed">
+                {t("lootSplitter.subtitle")}
+              </p>
+            </div>
+            <div className="absolute right-6 top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary transition-all duration-500">
+              <Calculator className="w-5 h-5 md:w-7 md:h-7" />
+            </div>
+          </GlowCard>
+        </Link>
+      </div>
     </div>
   );
 }

@@ -29,11 +29,11 @@ export default function CharacterProfileView() {
               )}
               <div className="grid md:grid-cols-2 gap-4">
                 <CharacterInformation />
-                {data?.experienceTable && data.experienceTable.length > 0 && (
+                {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                   <ProgressLog />
                 )}
               </div>
-              {data?.experienceTable && data.experienceTable.length > 0 && (
+              {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                 <ExperienceTable />
               )}
             </>

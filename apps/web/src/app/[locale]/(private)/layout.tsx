@@ -1,16 +1,17 @@
-import { Sidebar } from "@/components/sidebar/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import Providers from "@/components/utils/providers/providers";
+import { UnifiedShell } from "@/components/layout/unified-shell";
 import { routing } from "@/i18n/routing";
 import { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Sora, Geist, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import "../../globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
@@ -48,17 +49,14 @@ export default async function RootLayout(
         <link rel="shortcut icon" href="/icon.svg" type="image/x-icon" />
       </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased text-foreground bg-background`}
+        className={`${sora.variable} ${geist.variable} ${jetbrainsMono.variable} font-sans antialiased text-foreground bg-background`}
       >
         <NextIntlClientProvider messages={messages}>
           <Providers>
-            <div className="flex gap-8 min-h-screen">
-              <div className="hidden md:block">
-                <Sidebar />
-              </div>
-              <main className="flex-1 min-w-0">{children}</main>
+            <UnifiedShell>
+              {children}
               <Toaster />
-            </div>
+            </UnifiedShell>
           </Providers>
         </NextIntlClientProvider>
       </body>

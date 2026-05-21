@@ -5,6 +5,40 @@ import { Link } from "@/i18n/routing";
 import type { Party } from "@/queries/party.queries";
 import { Crown, Users2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export function PartyCardSkeleton() {
+  return (
+    <div className="relative rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-4">
+      <div className="space-y-4">
+        {/* Party name & description */}
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-2/3 rounded-md" />
+          <Skeleton className="h-4 w-5/6 rounded-md" />
+        </div>
+
+        {/* Members count line */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-4 rounded-full" />
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </div>
+
+        {/* Member avatars */}
+        <div className="flex -space-x-2">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <Skeleton
+              key={idx}
+              className="w-8 h-8 rounded-full ring-2 ring-background"
+            />
+          ))}
+        </div>
+
+        {/* Actions Button */}
+        <Skeleton className="h-10 w-full rounded-xl mt-2" />
+      </div>
+    </div>
+  );
+}
 
 interface PartyCardProps {
   party: Party;

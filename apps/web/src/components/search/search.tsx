@@ -47,13 +47,13 @@ export const Search = () => {
           render={({ field }) => (
             <div className="w-full">
               <FormItem>
-                <FormLabel className="text-muted-foreground ml-1">
+                <FormLabel className="text-foreground/75 dark:text-primary/90 font-bold uppercase tracking-wider text-xs ml-1 transition-colors duration-300">
                   {t("searchAnother.label")}
                 </FormLabel>
                 <FormControl>
                   <Input
                     placeholder={t("searchAnother.placeholder")}
-                    className="h-12 rounded-full border-2 border-border/50 bg-background/50 focus:bg-background transition-all duration-300 shadow-sm"
+                    className="h-12 rounded-full border border-border/80 dark:border-white/15 bg-card/60 dark:bg-white/[0.03] hover:border-border dark:hover:border-white/25 focus:bg-card dark:focus:bg-white/[0.08] focus:border-primary/50 dark:focus:border-primary/50 text-foreground transition-all duration-300 shadow-sm placeholder:text-muted-foreground/60 dark:placeholder:text-foreground/40 focus:ring-4 focus:ring-primary/10"
                     {...field}
                   />
                 </FormControl>
@@ -65,7 +65,7 @@ export const Search = () => {
         <Button
           type="submit"
           aria-label="Search"
-          className="w-16 h-12 bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 shadow-soft-primary transition-all duration-300"
+          className="w-16 h-12 bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 shadow-soft-primary hover:glow-primary rounded-full transition-all duration-300"
         >
           <SearchIcon width={20} height={20} />
         </Button>

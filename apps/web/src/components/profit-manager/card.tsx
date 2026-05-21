@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { TrendingDown, TrendingUp } from "lucide-react";
+import { GlowCard } from "@/components/shared/glow-card";
 
 interface ProfitManagerCardProps {
   title: string;
@@ -30,11 +31,19 @@ export const ProfitManagerCard = ({
           : "neutral"
       : variant;
 
+  let glowColor = "rgba(129, 140, 248, 0.12)"; // periwinkle
+  if (finalVariant === "profit") {
+    glowColor = "rgba(52, 211, 153, 0.12)"; // green/mint
+  } else if (finalVariant === "loss") {
+    glowColor = "rgba(239, 68, 68, 0.12)"; // red/destructive
+  }
+
   return (
-    <div
+    <GlowCard
+      glowColor={glowColor}
       className={cn(
-        "relative overflow-hidden rounded-[2rem] border border-border/50 bg-card shadow-soft p-6 transition-all duration-300",
-        "hover:scale-[1.02] hover:shadow-lg cursor-default group",
+        "relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft p-6 transition-all duration-300",
+        "cursor-default group",
         finalVariant === "profit" && "border-l-4 border-l-success",
         finalVariant === "loss" && "border-l-4 border-l-destructive",
         finalVariant === "neutral" && "border-l-4 border-l-primary",
@@ -94,6 +103,6 @@ export const ProfitManagerCard = ({
           <p className="text-xs text-muted-foreground mt-2 truncate">{note}</p>
         )}
       </div>
-    </div>
+    </GlowCard>
   );
 };

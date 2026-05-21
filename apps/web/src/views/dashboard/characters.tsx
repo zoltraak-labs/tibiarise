@@ -3,13 +3,13 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { GlowCard } from "@/components/shared/glow-card";
 import { DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { HowToVerify } from "@/components/verify-characters/how-to-verify";
 import { StepIndicator } from "@/components/verify-characters/step-indicator";
 import { useGetCharacterDataByName } from "@/queries/character-data.queries";
@@ -327,7 +328,7 @@ export const CharactersView: React.FC = () => {
         </Dialog>
       )}
 
-      <Card className="w-full border-border/50 bg-card/60 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
         <CardHeader className="bg-muted/20 border-b border-border/50">
           <CardTitle className="text-xl">
             {verificationState.currentStep === 0 && t("steps.firstStep.title")}
@@ -492,7 +493,7 @@ export const CharactersView: React.FC = () => {
             </>
           )}
         </CardFooter>
-      </Card>
+      </GlowCard>
     </div>
   );
 
@@ -505,7 +506,7 @@ export const CharactersView: React.FC = () => {
         <p className="text-muted-foreground text-lg">{t("list.description")}</p>
       </div>
 
-      <Card className="w-full border-border/50 bg-card/60 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
         <div className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/20 border-b border-border/50">
           <div>
             <h3 className="text-xl font-bold">{t("list.subtitle")}</h3>
@@ -524,12 +525,30 @@ export const CharactersView: React.FC = () => {
 
         <div className="p-1">
           {loadingCharacters ? (
-            <div className="flex flex-col items-center justify-center py-16 space-y-4">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
-              <p className="text-muted-foreground">
-                {t("loading") || "Loading characters..."}
-              </p>
-            </div>
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-b border-border/50">
+                  <TableHead className="pl-6 h-12">
+                    {t("list.characterName")}
+                  </TableHead>
+                  <TableHead className="h-12">
+                    {t("list.verifiedDate")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <TableRow key={i} className="border-b border-border/50">
+                    <TableCell className="pl-6 py-4">
+                      <Skeleton className="h-5 w-48 rounded-md" />
+                    </TableCell>
+                    <TableCell className="py-4">
+                      <Skeleton className="h-5 w-24 rounded-md" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           ) : verifiedCharacters && verifiedCharacters.length > 0 ? (
             <Table>
               <TableHeader>
@@ -579,7 +598,7 @@ export const CharactersView: React.FC = () => {
             </div>
           )}
         </div>
-      </Card>
+      </GlowCard>
     </div>
   );
 

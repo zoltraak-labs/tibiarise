@@ -8,7 +8,8 @@ import {
 import { Link } from "@/i18n/routing";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { VerifiedIcon } from "lucide-react";
+import { levelExperience } from "@/utils/level-formulae";
+import { VerifiedIcon, Trophy, Flame, TrendingUp, Sparkles, Shield, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "../ui/badge";
 import {
@@ -21,6 +22,61 @@ import {
 import { Skeleton } from "../ui/skeleton";
 import { Goal } from "./goal";
 
+const RadialDial = ({
+  percentage,
+  value,
+  label,
+  strokeColor = "#818CF8",
+  icon
+}: {
+  percentage: number;
+  value: string | number;
+  label: string;
+  strokeColor?: string;
+  icon?: React.ReactNode;
+}) => {
+  const radius = 36;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
+
+  return (
+    <div className="flex flex-col items-center justify-center p-4 glass-premium rounded-3xl border border-border/40 dark:border-white/5 bg-muted/20 dark:bg-white/[0.01] hover:bg-muted/40 dark:hover:bg-white/[0.03] transition-all duration-300 w-full hover:-translate-y-1">
+      <div className="relative w-24 h-24 flex items-center justify-center">
+        {/* Background Circle */}
+        <svg className="w-full h-full absolute transform -rotate-90">
+          <circle
+            cx="48"
+            cy="48"
+            r={radius}
+            className="fill-none stroke-black/5 dark:stroke-white/5"
+            strokeWidth="7"
+          />
+          {/* Progress Circle */}
+          <circle
+            cx="48"
+            cy="48"
+            r={radius}
+            className="fill-none transition-all duration-700 ease-out"
+            strokeWidth="7"
+            stroke={strokeColor}
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            strokeLinecap="round"
+          />
+        </svg>
+        {/* Inner Content */}
+        <div className="flex flex-col items-center justify-center text-center z-10">
+          <span className="text-base font-black font-mono text-foreground leading-none">{value}</span>
+          <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1 flex items-center gap-0.5">
+            {icon}
+          </span>
+        </div>
+      </div>
+      <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mt-3 text-center">{label}</span>
+    </div>
+  );
+};
+
 export const CharacterInformation = () => {
   const t = useTranslations("CharacterPage");
   const { data, isLoading } = useGetCharacterData();
@@ -28,31 +84,74 @@ export const CharacterInformation = () => {
   const streak = data?.character.streak || 0;
 
   if (isLoading) {
-    return <Skeleton className="w-[100%] h-[100%]" />;
+    return (
+      <Card className="overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-md rounded-3xl shadow-2xl">
+        <CardHeader className="flex flex-row items-center gap-4 pb-8">
+          <div className="w-full space-y-3">
+            <div className="flex justify-between items-center">
+              <Skeleton className="h-9 w-48 rounded-xl bg-white/10" />
+              <Skeleton className="h-6 w-20 rounded-full bg-white/10" />
+            </div>
+            <Skeleton className="h-6 w-72 rounded bg-white/10" />
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-8">
+          <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 bg-white/[0.01] rounded-2xl border border-white/5">
+            <div className="grid gap-2">
+              <Skeleton className="h-4 w-12 rounded bg-white/10" />
+              <Skeleton className="h-10 w-20 rounded-lg bg-white/10" />
+            </div>
+            <div className="grid gap-2 md:text-right">
+              <Skeleton className="h-4 w-20 rounded md:ml-auto bg-white/10" />
+              <Skeleton className="h-8 w-40 rounded-lg bg-white/10" />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <Skeleton className="h-28 rounded-2xl bg-white/10" />
+            <Skeleton className="h-28 rounded-2xl bg-white/10" />
+            <Skeleton className="h-28 rounded-2xl bg-white/10" />
+          </div>
+        </CardContent>
+      </Card>
+    );
   }
 
+  const currentLvl = Number(data!.character.level) || 1;
+  const currentLvlXp = levelExperience(currentLvl);
+  const nextLvlXp = levelExperience(currentLvl + 1);
+  const xpDiff = nextLvlXp - currentLvlXp;
+  const xpGainedInCurrentLvl = Math.max(0, totalExperience - currentLvlXp);
+  const levelPct = xpDiff > 0 ? Math.min(100, Math.max(0, (xpGainedInCurrentLvl / xpDiff) * 100)) : 0;
+
+  const streakPct = streak >= 30 ? 100 : (streak / 30) * 100;
+
+  const startLevel = data?.experienceTable?.[data.experienceTable.length - 1]?.level ?? currentLvl;
+  const levelsGained = Math.max(0, currentLvl - startLevel);
+  const levelsPct = levelsGained >= 5 ? 100 : (levelsGained / 5) * 100;
+
   const share = {
-    lower: Math.ceil(Number(data!.character.level) / 1.5),
-    upper: Math.floor(Number(data!.character.level) * 1.5),
+    lower: Math.ceil(currentLvl / 1.5),
+    upper: Math.floor(currentLvl * 1.5),
   };
 
   return (
-    <Card className="overflow-hidden border-border/50 bg-card/60 backdrop-blur-sm shadow-soft transition-all duration-500 hover:border-primary/20">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-50 pointer-events-none" />
-      <CardHeader className="flex flex-row items-center gap-4 relative z-10 pb-8">
+    <Card className="overflow-hidden border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl relative group">
+      <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/5 to-[#A78BFA]/5 opacity-50 pointer-events-none" />
+      
+      <CardHeader className="flex flex-row items-center gap-4 relative z-10 pb-6">
         <div className="w-full">
           <div className="flex gap-2 flex-col-reverse md:flex-row justify-between items-start md:items-center">
             <CardTitle className="flex gap-3 items-center mb-2">
-              <span className="text-3xl font-heading font-bold text-foreground">
+              <span className="text-3xl font-heading font-black text-foreground drop-shadow-[0_0_12px_rgba(255,255,255,0.1)]">
                 {data?.character.name}
               </span>
               {data?.character.isVerified && (
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
-                      <VerifiedIcon className="text-primary w-6 h-6 animate-pulse" />
+                      <VerifiedIcon className="text-[#818CF8] w-6 h-6 animate-pulse" />
                     </TooltipTrigger>
-                    <TooltipContent>
+                    <TooltipContent className="bg-black/95 border-white/10 text-white font-bold">
                       {t("verifiedAt", {
                         date: new Date(
                           data?.character.verifiedAt!,
@@ -67,11 +166,12 @@ export const CharacterInformation = () => {
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger>
-                    <Badge className="w-fit text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 cursor-default shadow-none transition-colors">
-                      {streak} {t("streak.label")}
+                    <Badge className="w-fit text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 cursor-default shadow-none transition-colors rounded-xl px-3 py-1 gap-1">
+                      <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20 animate-pulse" />
+                      <span>{streak} {t("streak.label")}</span>
                     </Badge>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent className="bg-black/95 border-white/10 text-white">
                     {t.rich("streak.description", {
                       days: streak,
                     })}
@@ -80,7 +180,7 @@ export const CharacterInformation = () => {
               </TooltipProvider>
             )}
           </div>
-          <CardDescription className="text-base font-medium text-muted-foreground mt-1">
+          <CardDescription className="text-base font-semibold text-muted-foreground/90 mt-1">
             {t.rich("description", {
               vocation: data?.character.vocation,
               world: data?.character.world,
@@ -88,19 +188,22 @@ export const CharacterInformation = () => {
           </CardDescription>
           {data?.character.guild.name && (
             <Link
-              className="text-sm font-bold text-primary/80 hover:text-primary mt-2 inline-block transition-colors"
+              className="text-xs font-black uppercase tracking-wider text-[#818CF8] hover:text-[#818CF8]/80 mt-2 inline-flex items-center gap-1.5 transition-colors bg-[#818CF8]/10 border border-[#818CF8]/20 px-3 py-1 rounded-xl"
               target="_blank"
               href={`https://www.tibia.com/community/?subtopic=guilds&page=view&GuildName=${data?.character.guild.name}`}
             >
-              🛡️ {`${data?.character.guild.name} ${data?.character.guild.rank}`}
+              <Shield className="w-3.5 h-3.5" />
+              <span>{`${data?.character.guild.name} • ${data?.character.guild.rank}`}</span>
             </Link>
           )}
         </div>
       </CardHeader>
-      <CardContent className="grid gap-8 relative z-10">
-        <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 bg-background/40 rounded-2xl border border-border/50">
+
+      <CardContent className="grid gap-6 relative z-10">
+        {/* Level & XP block */}
+        <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl border border-border/40 dark:border-white/5 bg-muted/20 dark:bg-white/[0.01]">
           <div className="grid gap-1">
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="text-xs font-black text-muted-foreground uppercase tracking-wider">
               Level
             </div>
             <div className="text-4xl md:text-5xl font-black text-foreground">
@@ -108,29 +211,57 @@ export const CharacterInformation = () => {
             </div>
           </div>
           <div className="grid gap-1 md:text-right">
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="text-xs font-black text-muted-foreground uppercase tracking-wider">
               Experience
             </div>
-            <div className="text-2xl md:text-3xl font-bold font-mono text-primary">
+            <div className="text-2xl md:text-3xl font-black font-mono text-[#818CF8] drop-shadow-[0_0_12px_rgba(129,140,248,0.25)]">
               {formatNumberToLocale(totalExperience!)}
             </div>
           </div>
         </div>
-        <span className="text-sm px-2 text-muted-foreground">
+
+        {/* Circular SVG Radial Dials */}
+        <div className="grid grid-cols-3 gap-4">
+          <RadialDial
+            percentage={levelPct}
+            value={`${Math.round(levelPct)}%`}
+            label="Level Progress"
+            strokeColor="#818CF8"
+            icon={<Sparkles className="w-3 h-3 text-[#818CF8]" />}
+          />
+          <RadialDial
+            percentage={streakPct}
+            value={streak}
+            label="Streak Milestones"
+            strokeColor="#F59E0B"
+            icon={<Flame className="w-3 h-3 text-amber-500 fill-amber-500/20" />}
+          />
+          <RadialDial
+            percentage={levelsPct}
+            value={`+${levelsGained}`}
+            label="30d Levels Gained"
+            strokeColor="#A78BFA"
+            icon={<TrendingUp className="w-3 h-3 text-[#A78BFA]" />}
+          />
+        </div>
+
+        {/* Share range info */}
+        <span className="text-xs font-medium px-2 text-muted-foreground/80 leading-relaxed">
           {t.rich("shareInfo", {
-            lower: (chunks) => <b className="text-foreground">{chunks}</b>,
-            upper: (chunks) => <b className="text-foreground">{chunks}</b>,
+            lower: (chunks) => <span className="text-foreground font-mono font-bold bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded border border-border/50 dark:border-white/5">{chunks}</span>,
+            upper: (chunks) => <span className="text-foreground font-mono font-bold bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded border border-border/50 dark:border-white/5">{chunks}</span>,
             min: share.lower,
             max: share.upper,
           })}
         </span>
 
+        {/* Goal cta */}
         {data?.experienceTable && data.experienceTable.length > 0 && (
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-secondary/5 p-4 rounded-xl border border-secondary/10">
-            <span className="text-sm font-medium text-foreground">
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-muted/20 dark:bg-white/[0.01] p-5 rounded-2xl border border-border/40 dark:border-white/5 glass-premium">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t("goal.cta.description")}
             </span>
-            <div className="flex-1 w-full md:w-auto">
+            <div className="flex-1 w-full md:w-auto flex justify-end">
               <Goal experienceTable={data!.experienceTable} />
             </div>
           </div>

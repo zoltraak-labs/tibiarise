@@ -1,20 +1,19 @@
-import { Footer } from "@/components/footer/footer";
-import { Header } from "@/components/header/header";
-import { MobileHeader } from "@/components/header/mobile-header";
 import { Toaster } from "@/components/ui/sonner";
 import PageTransition from "@/components/utils/page-transition";
 import Providers from "@/components/utils/providers/providers";
+import { UnifiedShell } from "@/components/layout/unified-shell";
 import { routing } from "@/i18n/routing";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Sora, Geist, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import "../../globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
@@ -79,23 +78,14 @@ export default async function RootLayout(
         <link rel="shortcut icon" href="/icon.svg" type="image/x-icon" />
       </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased text-foreground bg-background`}
+        className={`${sora.variable} ${geist.variable} ${jetbrainsMono.variable} font-sans antialiased text-foreground bg-background`}
       >
         <NextIntlClientProvider messages={messages}>
           <Providers>
-            <div className="flex flex-col">
-              <div className="hidden lg:block">
-                <Header />
-              </div>
-              <div className="block lg:hidden">
-                <MobileHeader />
-              </div>
-              <main className="min-h-[68vh] px-8 md:px-12">
-                <PageTransition>{children}</PageTransition>
-              </main>
-              <Footer />
+            <UnifiedShell>
+              <PageTransition>{children}</PageTransition>
               <Toaster />
-            </div>
+            </UnifiedShell>
           </Providers>
         </NextIntlClientProvider>
       </body>
