@@ -18,7 +18,7 @@ export default function ExperienceSimulatorView() {
 
   const [currentLevelInput, setCurrentLevelInput] = useState<string>("300");
   const [goalLevelInput, setGoalLevelInput] = useState<string>("400");
-  const [dailyXpInput, setDailyXpInput] = useState<string>("5000000");
+  const [dailyXpInput, setDailyXpInput] = useState<string>("5,000,000");
 
   const [remainingDays, setRemainingDays] = useState(0);
   const [remainingXP, setRemainingXP] = useState(0);
@@ -62,7 +62,7 @@ export default function ExperienceSimulatorView() {
     const parsed = parseInt(raw, 10);
     const val = isNaN(parsed) ? dailyExperience : Math.max(0, parsed);
     setDailyExperience(val);
-    setDailyXpInput(String(val));
+    setDailyXpInput(val.toLocaleString("en-US"));
   };
 
   // Calculate milestones (25%, 50%, 75% of the XP gap)
@@ -189,7 +189,10 @@ export default function ExperienceSimulatorView() {
                       type="text"
                       inputMode="numeric"
                       value={dailyXpInput}
-                      onChange={(e) => setDailyXpInput(e.target.value)}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/[^0-9]/g, "");
+                        setDailyXpInput(raw ? Number(raw).toLocaleString("en-US") : "");
+                      }}
                       onBlur={commitDailyXp}
                       onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
                       className="w-32 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-[#34D399] focus:ring-1 focus:ring-[#34D399] focus:outline-none"
