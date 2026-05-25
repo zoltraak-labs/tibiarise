@@ -118,7 +118,7 @@ export default function ExperienceSimulatorView() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wide text-primary uppercase">
             <Compass className="h-3 w-3 animate-spin-slow" /> XP Calculator
           </div>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-[#818CF8] via-white to-[#A78BFA] bg-clip-text text-transparent drop-shadow-sm">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white">
             {t("title")}
           </h2>
           <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
