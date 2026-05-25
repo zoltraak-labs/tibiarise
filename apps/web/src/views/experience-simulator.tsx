@@ -12,22 +12,18 @@ import { Calendar, Target, Award, Sparkles, TrendingUp, Compass } from "lucide-r
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
 
-  // Interactive slider states with nice defaults
   const [currentLevel, setCurrentLevel] = useState<number>(300);
   const [goalLevel, setGoalLevel] = useState<number>(400);
-  const [dailyExperience, setDailyExperience] = useState<number>(5000000); // 5M XP default
+  const [dailyExperience, setDailyExperience] = useState<number>(5000000);
+
+  const [currentLevelInput, setCurrentLevelInput] = useState<string>("300");
+  const [goalLevelInput, setGoalLevelInput] = useState<string>("400");
+  const [dailyXpInput, setDailyXpInput] = useState<string>("5000000");
 
   const [remainingDays, setRemainingDays] = useState(0);
   const [remainingXP, setRemainingXP] = useState(0);
   const [currentXP, setCurrentXP] = useState(0);
   const [goalXP, setGoalXP] = useState(0);
-
-  // Synchronize goal level to always be greater than current level
-  useEffect(() => {
-    if (goalLevel <= currentLevel) {
-      setGoalLevel(currentLevel + 1);
-    }
-  }, [currentLevel, goalLevel]);
 
   // Perform simulator calculations in real time
   useEffect(() => {
