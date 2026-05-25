@@ -38,6 +38,33 @@ export default function ExperienceSimulatorView() {
     setRemainingDays(days);
   }, [currentLevel, goalLevel, dailyExperience]);
 
+  const commitCurrentLevel = () => {
+    const parsed = parseInt(currentLevelInput, 10);
+    const val = isNaN(parsed) ? currentLevel : Math.max(1, Math.min(2000, parsed));
+    setCurrentLevel(val);
+    setCurrentLevelInput(String(val));
+    if (goalLevel <= val) {
+      const newGoal = val + 1;
+      setGoalLevel(newGoal);
+      setGoalLevelInput(String(newGoal));
+    }
+  };
+
+  const commitGoalLevel = () => {
+    const parsed = parseInt(goalLevelInput, 10);
+    const val = isNaN(parsed) ? goalLevel : Math.max(currentLevel + 1, Math.min(2000, parsed));
+    setGoalLevel(val);
+    setGoalLevelInput(String(val));
+  };
+
+  const commitDailyXp = () => {
+    const raw = dailyXpInput.replace(/[^0-9]/g, "");
+    const parsed = parseInt(raw, 10);
+    const val = isNaN(parsed) ? dailyExperience : Math.max(0, parsed);
+    setDailyExperience(val);
+    setDailyXpInput(String(val));
+  };
+
   // Calculate milestones (25%, 50%, 75% of the XP gap)
   const getMilestones = () => {
     if (remainingXP <= 0) return [];
