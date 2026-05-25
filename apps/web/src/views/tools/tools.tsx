@@ -12,11 +12,11 @@ export default function ToolsView() {
   const locale = getCookie("NEXT_LOCALE");
   const t = useTranslations("ToolsPage");
   return (
-    <div className="container mx-auto py-12 px-4 min-h-screen">
+    <div className="container mx-auto py-6">
       {/* Breadcrumb */}
       <SharedBreadcrumb items={[{ label: t("title") }]} className="mb-8" />
 
-      <div className="text-center mb-16 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="text-center mb-8 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <h1 className="text-4xl md:text-5xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
           {t("title")}
         </h1>
