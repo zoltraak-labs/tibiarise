@@ -103,7 +103,10 @@ export async function GET(
       })
     ).reverse();
 
-    const response = await fetch(`${TIBIA_DATA_API_URL}/character/${encodeURIComponent(name)}`);
+    const response = await fetch(
+      `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(name)}`,
+      { next: { revalidate: 300 } },
+    );
     const characterDataResponse: TibiaDataCharacterEndpoint =
       await response.json();
 
