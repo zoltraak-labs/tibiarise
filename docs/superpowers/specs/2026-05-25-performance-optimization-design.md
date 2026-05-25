@@ -110,7 +110,7 @@ The function signature and return type (`ExperienceGain[]`) stay identical so ca
 
 ### 3a. World leaderboard — `unstable_cache`
 
-Wrap `calculateExperienceGains` results in Next.js `unstable_cache` keyed by `(world, period, startDate, endDate)`. TTL: 10 minutes. Data comes from a daily cron — recomputing on every HTTP request is wasteful.
+Wrap `calculateExperienceGains` results in Next.js `unstable_cache` keyed by `['leaderboard', world, period]` (string array — `unstable_cache` keys must be serializable). TTL: 10 minutes. Data comes from a daily cron — recomputing on every HTTP request is wasteful.
 
 **File:** `apps/web/src/app/api/experience-by-world/[...params]/route.ts`
 
