@@ -178,8 +178,8 @@ export default function ExperienceSimulatorView() {
                 <p className="text-[10px] text-muted-foreground font-mono text-right">&gt; current level</p>
               </div>
 
-              {/* Slider 3: Daily XP */}
-              <div className="space-y-3">
+              {/* Daily XP */}
+              <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("form.dailyExperience.label")}
@@ -187,29 +187,17 @@ export default function ExperienceSimulatorView() {
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      value={dailyExperience}
-                      onChange={(e) => {
-                        const val = Math.max(0, Number(e.target.value.replace(/[^0-9]/g, '')) || 0);
-                        setDailyExperience(val);
-                      }}
+                      inputMode="numeric"
+                      value={dailyXpInput}
+                      onChange={(e) => setDailyXpInput(e.target.value)}
+                      onBlur={commitDailyXp}
+                      onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
                       className="w-32 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-[#34D399] focus:ring-1 focus:ring-[#34D399] focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">XP</span>
                   </div>
                 </div>
-                <input
-                  type="range"
-                  min="100000"
-                  max="25000000"
-                  step="100000"
-                  value={dailyExperience}
-                  onChange={(e) => setDailyExperience(Number(e.target.value))}
-                  className="w-full h-1.5 bg-black/40 rounded-lg appearance-none cursor-pointer accent-[#34D399]"
-                />
-                <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                  <span>100k XP</span>
-                  <span>25M XP</span>
-                </div>
+                <p className="text-[10px] text-muted-foreground font-mono text-right">XP per day</p>
               </div>
             </div>
           </div>
