@@ -136,8 +136,8 @@ export default function ExperienceSimulatorView() {
                 <Target className="h-5 w-5 text-primary" /> Simulator Parameters
               </h3>
 
-              {/* Slider 1: Current Level */}
-              <div className="space-y-3">
+              {/* Current Level */}
+              <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("form.currentLevel.label")}
@@ -145,28 +145,16 @@ export default function ExperienceSimulatorView() {
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
-                      value={currentLevel}
-                      onChange={(e) => {
-                        const val = Math.max(1, Math.min(2000, Number(e.target.value) || 0));
-                        setCurrentLevel(val);
-                      }}
+                      value={currentLevelInput}
+                      onChange={(e) => setCurrentLevelInput(e.target.value)}
+                      onBlur={commitCurrentLevel}
+                      onKeyDown={(e) => e.key === "Enter" && commitCurrentLevel()}
                       className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">LVL</span>
                   </div>
                 </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="1500"
-                  value={currentLevel}
-                  onChange={(e) => setCurrentLevel(Number(e.target.value))}
-                  className="w-full h-1.5 bg-black/40 rounded-lg appearance-none cursor-pointer accent-[#818CF8]"
-                />
-                <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                  <span>Level 1</span>
-                  <span>Level 1,500</span>
-                </div>
+                <p className="text-[10px] text-muted-foreground font-mono text-right">1 – 2,000</p>
               </div>
 
               {/* Slider 2: Goal Level */}
