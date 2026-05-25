@@ -40,7 +40,7 @@ export default function ExperienceSimulatorView() {
 
   const commitCurrentLevel = () => {
     const parsed = parseInt(currentLevelInput, 10);
-    const val = isNaN(parsed) ? currentLevel : Math.max(1, Math.min(2000, parsed));
+    const val = isNaN(parsed) ? currentLevel : Math.max(1, parsed);
     setCurrentLevel(val);
     setCurrentLevelInput(String(val));
     if (goalLevel <= val) {
@@ -52,7 +52,7 @@ export default function ExperienceSimulatorView() {
 
   const commitGoalLevel = () => {
     const parsed = parseInt(goalLevelInput, 10);
-    const val = isNaN(parsed) ? goalLevel : Math.max(currentLevel + 1, Math.min(2000, parsed));
+    const val = isNaN(parsed) ? goalLevel : Math.max(currentLevel + 1, parsed);
     setGoalLevel(val);
     setGoalLevelInput(String(val));
   };
@@ -154,7 +154,7 @@ export default function ExperienceSimulatorView() {
                     <span className="text-xs font-bold text-muted-foreground">LVL</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-muted-foreground font-mono text-right">1 – 2,000</p>
+                <p className="text-[10px] text-muted-foreground font-mono text-right">≥ 1</p>
               </div>
 
               {/* Goal Level */}
