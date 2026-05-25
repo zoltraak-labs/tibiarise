@@ -7,7 +7,7 @@ import { levelExperience } from "@/utils/level-formulae";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
-import { Calendar, Target, Award, Sparkles, TrendingUp, Compass } from "lucide-react";
+import { Calendar, Target, Award, Sparkles, TrendingUp, Compass, Zap } from "lucide-react";
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
@@ -63,6 +63,12 @@ export default function ExperienceSimulatorView() {
     const val = isNaN(parsed) ? dailyExperience : Math.max(0, parsed);
     setDailyExperience(val);
     setDailyXpInput(val.toLocaleString("en-US"));
+  };
+
+  const handleCalculate = () => {
+    commitCurrentLevel();
+    commitGoalLevel();
+    commitDailyXp();
   };
 
   // Calculate milestones (25%, 50%, 75% of the XP gap)
@@ -202,6 +208,14 @@ export default function ExperienceSimulatorView() {
                 </div>
                 <p className="text-[10px] text-muted-foreground font-mono text-right">XP per day</p>
               </div>
+
+              <button
+                onClick={handleCalculate}
+                className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary/90 active:scale-[0.98] transition-all"
+              >
+                <Zap className="h-4 w-4" />
+                Calculate
+              </button>
             </div>
           </div>
 
