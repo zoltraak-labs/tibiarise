@@ -42,8 +42,8 @@ export default function Providers({ children }: Readonly<ProvidersProps>) {
         <PostHogProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
-            enableSystem
+            defaultTheme="dark"
+            forcedTheme="dark"
             disableTransitionOnChange
           >
             <TooltipProvider>{children}</TooltipProvider>

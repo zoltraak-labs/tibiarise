@@ -75,12 +75,6 @@ export function GlowCard({
     rotateYSpring.set(0);
   };
 
-  // Convert mouse values to visual gradient positions
-  const glowBg = useTransform(
-    [mouseX, mouseY],
-    ([x, y]) => `radial-gradient(400px circle at ${x}px ${y}px, ${glowColor}, transparent 80%)`
-  );
-
   const borderBg = useTransform(
     [mouseX, mouseY],
     ([x, y]) => `radial-gradient(150px circle at ${x}px ${y}px, rgba(129, 140, 248, 0.4) 0%, rgba(167, 139, 250, 0.2) 50%, transparent 100%)`
@@ -106,14 +100,6 @@ export function GlowCard({
       )}
       {...props}
     >
-      {/* Dynamic Glow Spot (Desktop only) */}
-      {!isMobile && isHovered && (
-        <motion.div
-          className="absolute inset-0 pointer-events-none z-0"
-          style={{ background: glowBg }}
-        />
-      )}
-
       {/* Dynamic Border Gradient (Desktop only) */}
       {!isMobile && isHovered && (
         <motion.div
@@ -123,16 +109,6 @@ export function GlowCard({
             WebkitMask: "linear-gradient(#fff, #fff) content-box, linear-gradient(#fff, #fff)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
-          }}
-        />
-      )}
-
-      {/* Glare Glass Effect */}
-      {!isMobile && isHovered && (
-        <div 
-          className="absolute inset-0 pointer-events-none z-10 opacity-30 bg-[linear-gradient(105deg,transparent_30%,rgba(255,255,255,0.1)_40%,rgba(255,255,255,0.2)_50%,rgba(255,255,255,0.1)_60%,transparent_70%)] bg-[length:200%_200%]" 
-          style={{
-            backgroundPosition: `${(mouseX.get() / (cardRef.current?.getBoundingClientRect().width || 1)) * 100}%`
           }}
         />
       )}

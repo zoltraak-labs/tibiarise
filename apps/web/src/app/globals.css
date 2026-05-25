@@ -1,82 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
-:root {
-  --radius: 0.75rem; /* 12px for cards, derived for buttons (8px) */
-
-  /* Light Mode - Premium Minimalist */
-  --background: oklch(0.98 0.005 260); /* ~#f8f9fc soft ice white */
-  --foreground: oklch(0.12 0.015 260); /* Deep indigo gray */
-
-  --card: oklch(1 0 0); /* Pure White */
-  --card-foreground: oklch(0.12 0.015 260);
-
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0.015 260);
-
-  /* Primary: Periwinkle */
-  --primary: oklch(0.55 0.2 260);
-  --primary-foreground: oklch(0.98 0 0);
-
-  /* Secondary: Violet */
-  --secondary: oklch(0.55 0.18 290);
-  --secondary-foreground: oklch(0.98 0 0);
-
-  /* Semantic Colors */
-  --success: oklch(0.58 0.17 160); /* Mint Green */
-  --success-foreground: oklch(0.98 0 0);
-
-  --warning: oklch(0.77 0.15 80);
-  --warning-foreground: oklch(0.12 0.015 260);
-
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-
-  --muted: oklch(0.95 0.005 260);
-  --muted-foreground: oklch(0.55 0.02 260);
-
-  --accent: oklch(0.95 0.005 260);
-  --accent-foreground: oklch(0.12 0.015 260);
-
-  --border: oklch(0.92 0.01 260);
-  --input: oklch(0.92 0.01 260);
-  --ring: oklch(0.55 0.2 260);
-
-  /* Data Viz Colors */
-  --chart-1: oklch(0.55 0.2 260);
-  --chart-2: oklch(0.55 0.18 290);
-  --chart-3: oklch(0.77 0.15 80);
-  --chart-4: oklch(0.58 0.17 160);
-  --chart-5: oklch(0.58 0.22 25);
-
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.12 0.015 260);
-  --sidebar-primary: oklch(0.55 0.2 260);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.95 0.005 260);
-  --sidebar-accent-foreground: oklch(0.12 0.015 260);
-  --sidebar-border: oklch(0.92 0.01 260);
-  --sidebar-ring: oklch(0.55 0.2 260);
-
-  /* Gradient Variables - Light Mode */
-  --card-gradient-start: var(--card);
-  --card-gradient-end: oklch(0.97 0 0);
-
-  --sidebar-gradient-start: var(--sidebar);
-  --sidebar-gradient-end: oklch(0.96 0 0);
-
-  /* Premium Soft Shadows - Light Mode */
-  --shadow-sm: 0 1px 2px 0 oklch(0.12 0.015 260 / 0.03);
-  --shadow-md: 0 4px 12px -2px oklch(0.12 0.015 260 / 0.05), 0 2px 6px -2px oklch(0.12 0.015 260 / 0.03);
-  --shadow-lg: 0 10px 25px -5px oklch(0.12 0.015 260 / 0.06), 0 4px 12px -5px oklch(0.12 0.015 260 / 0.03);
-  --shadow-xl: 0 16px 32px -6px oklch(0.12 0.015 260 / 0.08), 0 6px 16px -6px oklch(0.12 0.015 260 / 0.04);
-  --shadow-2xl: 0 24px 48px -12px oklch(0.12 0.015 260 / 0.1);
-  --shadow-premium: 0 16px 40px -12px oklch(0.12 0.015 260 / 0.08), 0 4px 16px -6px oklch(0.12 0.015 260 / 0.03);
-  --shadow-soft: 0 8px 24px -10px oklch(0.12 0.015 260 / 0.05);
-}
-
 .dark {
   /* Dark Mode - Midnight Iris Brand (Premium Minimalist) */
   --background: oklch(0.08 0.015 260); /* Deep indigo-black #08090E */
@@ -217,37 +141,6 @@
    ============================================ */
 
 @layer utilities {
-  /* Glow Effects - Periwinkle (Primary) */
-  .glow-primary {
-    box-shadow:
-      0 0 20px color-mix(in oklch, var(--primary) 30%, transparent),
-      0 0 40px color-mix(in oklch, var(--primary) 10%, transparent);
-  }
-
-  .glow-primary-sm {
-    box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 20%, transparent);
-  }
-
-  /* Glow Effects - Violet (Secondary) */
-  .glow-secondary {
-    box-shadow:
-      0 0 20px color-mix(in oklch, var(--secondary) 30%, transparent),
-      0 0 40px color-mix(in oklch, var(--secondary) 10%, transparent);
-  }
-
-  .glow-success {
-    box-shadow: 0 0 15px color-mix(in oklch, var(--success) 40%, transparent);
-  }
-
-  .glow-danger {
-    box-shadow: 0 0 15px color-mix(in oklch, var(--destructive) 40%, transparent);
-  }
-
-  /* Text Glow */
-  .text-glow-primary {
-    text-shadow: 0 0 10px color-mix(in oklch, var(--primary) 50%, transparent);
-  }
-
   /* Sidebar Active Indicator */
   .nav-active-indicator {
     position: relative;
@@ -304,10 +197,6 @@
 
   .hover-lift:hover {
     transform: translateY(-2px);
-  }
-
-  .hover-glow:hover {
-    box-shadow: 0 0 20px oklch(0.55 0.22 260 / 0.2);
   }
 
   /* Pulse Animation for live data */
