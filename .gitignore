@@ -1,37 +1,46 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules
+.pnp
 .pnp.js
-.yarn/install-state.gz
 
-# testing
-/coverage
+# Build outputs
+dist
+.next
+out
+build
 
-# next.js
-/.next/
-/out/
-/.idea
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
-# production
-/build
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
 
-# misc
+# OS
 .DS_Store
-*.pem
+Thumbs.db
 
-# debug
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env*.local
+# Turbo
+.turbo
 
-# vercel
-.vercel
+# Prisma
+prisma/*.db
+prisma/*.db-journal
 
-# typescript
+# Testing
+coverage
+.nyc_output
+
+# Misc
 *.tsbuildinfo
-next-env.d.ts

@@ -1,0 +1,31 @@
+import { auth } from "@/auth";
+import createMiddleware from "next-intl/middleware";
+import { NextRequest, NextResponse } from "next/server";
+import { routing } from "./i18n/routing";
+
+const PROTECTED_ROUTES = ["/dashboard", "/settings"];
+
+export default async function middleware(request: NextRequest) {
+  const isProtected = PROTECTED_ROUTES.some((route) =>
+    request.nextUrl.pathname.includes(route),
+  );
+
+  if (isProtected) {
+    const session = await auth();
+    if (!session) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
+
+  const defaultLocale = request.headers.get("x-your-custom-locale") || "en";
+  const handleI18nRouting = createMiddleware(routing);
+  const response = handleI18nRouting(request);
+  response.headers.set("x-your-custom-locale", defaultLocale);
+
+  return response;
+}
+
+export const config = {
+  // Match only internationalized pathnames
+  matcher: ["/", "/(pt|en)/:path*", "/dashboard/:path*"],
+};
