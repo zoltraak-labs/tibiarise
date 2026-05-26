@@ -8,6 +8,13 @@ export type ExperienceTableValue = {
 export type CharacterData = {
   character: CharacterInfo;
   experienceTable: ExperienceTableValue[];
+  bestDayEver: { xp: number; date: string } | null;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    hasMore: boolean;
+  };
 };
 
 type CharacterInfo = {

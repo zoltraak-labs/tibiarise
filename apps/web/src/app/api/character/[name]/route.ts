@@ -1,31 +1,23 @@
 import { prisma } from "@/lib/db";
-import {
-  TibiaDataCharacter,
-  TibiaDataCharacterEndpoint,
-} from "@/models/tibia-data.model";
-import { DailyExperience } from "@prisma/client";
+import { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
+import { ExperienceTableValue } from "@/models/character-data.model";
+import { Character, DailyExperience } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 
-function mapExperienceTable(experienceTable: DailyExperience[]) {
+const PAGE_SIZE = 30;
+
+function mapExperienceTable(experienceTable: DailyExperience[]): ExperienceTableValue[] {
   return experienceTable
     .map((day, index) => {
       if (index !== 0) {
-        if (experienceTable[index - 1].value! !== day.value!) {
-          return {
-            experience:
-              Number(day.value.toString()) -
-              Number(experienceTable[index - 1].value!.toString()),
-            totalExperience: Number(day.value.toString()),
-            date: day.date,
-            level: day.level,
-          };
-        }
-
         return {
-          experience: 0,
+          experience:
+            Number(day.value.toString()) -
+            Number(experienceTable[index - 1].value!.toString()),
           totalExperience: Number(day.value.toString()),
           date: day.date,
           level: day.level,
@@ -33,97 +25,128 @@ function mapExperienceTable(experienceTable: DailyExperience[]) {
       }
       return undefined;
     })
-    .filter((day) => day !== undefined && day !== null)
+    .filter((day): day is ExperienceTableValue => day !== undefined)
     .reverse();
 }
 
 function mapCharacterOutput(
-  character: TibiaDataCharacter,
-  experienceTable: DailyExperience[],
-  isVerified: boolean = false,
-  verifiedAt: Date | null = null,
-  streak: number = 0,
+  dbCharacter: Omit<Character, "experience">,
+  tibiaData: TibiaDataCharacterEndpoint | null,
+  experienceTable: ExperienceTableValue[],
+  total: number,
+  page: number,
+  hasMore: boolean,
+  bestDayEver: { xp: number; date: string } | null,
 ) {
-  const experienceTableOutput = mapExperienceTable(experienceTable);
-
+  const td = tibiaData?.character.character;
   return {
     character: {
-      name: character.character.name,
-      level: character.character.level,
-      world: character.character.world,
-      vocation: character.character.vocation,
-      sex: character.character.sex,
-      streak,
-      isVerified,
-      verifiedAt,
+      name: td?.name ?? dbCharacter.name,
+      level: td?.level ?? dbCharacter.level,
+      world: td?.world ?? dbCharacter.world,
+      vocation: td?.vocation ?? dbCharacter.vocation ?? "",
+      sex: td?.sex ?? "",
+      streak: dbCharacter.streak,
+      isVerified: dbCharacter.verified ?? false,
+      verifiedAt: dbCharacter.verifiedAt,
       guild: {
-        name: character.character.guild?.name ?? "",
-        rank: character.character.guild?.rank ?? "",
+        name: td?.guild?.name ?? "",
+        rank: td?.guild?.rank ?? "",
       },
     },
-    experienceTable: experienceTableOutput,
+    experienceTable,
+    bestDayEver,
+    pagination: {
+      page,
+      pageSize: PAGE_SIZE,
+      total,
+      hasMore,
+    },
   };
 }
+
+async function fetchCharacterData(name: string, page: number) {
+  // Try exact match first (uses index), fall back to case-insensitive
+  let character = await prisma.character.findFirst({ where: { name } });
+  if (!character) {
+    character = await prisma.character.findFirst({
+      where: { name: { equals: name, mode: "insensitive" } },
+    });
+  }
+
+  if (!character) return null;
+
+  const skip = (page - 1) * PAGE_SIZE;
+
+  const [rawRows, total, bestDayRow, tibiaResponse] = await Promise.all([
+    prisma.dailyExperience.findMany({
+      where: { characterId: character.id },
+      orderBy: { date: "desc" },
+      skip,
+      take: PAGE_SIZE + 1,
+    }),
+    prisma.dailyExperience.count({ where: { characterId: character.id } }),
+    prisma.dailyExperience.findFirst({
+      where: { characterId: character.id, xpGained: { gt: 0 } },
+      orderBy: { xpGained: "desc" },
+      select: { xpGained: true, date: true },
+    }),
+    fetch(
+      `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(character.name)}`,
+      { next: { revalidate: 300 } },
+    ),
+  ]);
+
+  // Need ≥ 2 rows on next page (baseline + 1 data) to produce any diffs
+  const hasMore = rawRows.length > PAGE_SIZE && total > skip + PAGE_SIZE + 1;
+  const experienceTable = mapExperienceTable(rawRows.slice(0, PAGE_SIZE + 1).reverse());
+  let characterDataResponse: TibiaDataCharacterEndpoint | null = null;
+  if (tibiaResponse.ok) {
+    characterDataResponse = await tibiaResponse.json();
+  } else {
+    console.error(`TibiaData API error: ${tibiaResponse.status} for ${character.name}`);
+  }
+  const bestDayEver = bestDayRow
+    ? { xp: Number(bestDayRow.xpGained.toString()), date: bestDayRow.date }
+    : null;
+
+  const { experience: _exp, ...safeCharacter } = character;
+  return { character: safeCharacter, experienceTable, characterDataResponse, total, hasMore, bestDayEver };
+}
+
+const getCachedCharacterData = unstable_cache(
+  fetchCharacterData,
+  ["character-page"],
+  { revalidate: 300 },
+);
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ name: string }> },
 ) {
   const { name } = await params;
+  const page = Math.max(1, parseInt(request.nextUrl.searchParams.get("page") ?? "1"));
 
   try {
-    const character = await prisma.character.findFirst({
-      where: {
-        name: {
-          equals: name,
-          mode: "insensitive",
-        },
-      },
-      include: {
-        profitHistory: false,
-      },
-    });
+    const result = await getCachedCharacterData(name, page);
 
-    if (!character) {
-      return NextResponse.json(
-        { message: "Character not found" },
-        { status: 404 },
-      );
+    if (!result) {
+      return NextResponse.json({ message: "Character not found" }, { status: 404 });
     }
 
-    const characterDailyExperienceTable = (
-      await prisma.dailyExperience.findMany({
-        where: {
-          characterId: character.id,
-        },
-        orderBy: {
-          date: "desc",
-        },
-        take: 31,
-      })
-    ).reverse();
+    const { character, experienceTable, characterDataResponse, total, hasMore, bestDayEver } = result;
 
-    const response = await fetch(
-      `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(name)}`,
-      { next: { revalidate: 300 } },
+    return NextResponse.json(
+      mapCharacterOutput(
+        character,
+        characterDataResponse,
+        experienceTable,
+        total,
+        page,
+        hasMore,
+        bestDayEver,
+      ),
     );
-    const characterDataResponse: TibiaDataCharacterEndpoint =
-      await response.json();
-
-    const isVerified = character.verified ?? false;
-    if (characterDataResponse && characterDailyExperienceTable) {
-      return NextResponse.json(
-        mapCharacterOutput(
-          characterDataResponse.character,
-          characterDailyExperienceTable,
-          isVerified,
-          character.verifiedAt,
-          character.streak,
-        ),
-      );
-    }
-
-    return NextResponse.json({});
   } catch (error) {
     console.error("Error fetching character:", error);
     return NextResponse.json(

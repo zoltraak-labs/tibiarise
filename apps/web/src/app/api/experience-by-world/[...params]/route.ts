@@ -51,11 +51,8 @@ type RawExperienceGainRow = {
   characterName: string;
   vocation: string | null;
   world: string;
-  startValue: bigint;
-  endValue: bigint;
+  experienceGained: bigint;
   level: number;
-  startCreatedAt: Date;
-  endCreatedAt: Date;
 };
 
 async function calculateExperienceGains(
@@ -63,42 +60,35 @@ async function calculateExperienceGains(
   startDate: Date,
   endDate: Date,
 ): Promise<ExperienceGain[]> {
-  const rows = await prisma.$queryRaw<RawExperienceGainRow[]>`
-    SELECT
-      c.id                  AS "characterId",
-      c.name                AS "characterName",
-      c.vocation,
-      c.world,
-      start_exp.value       AS "startValue",
-      end_exp.value         AS "endValue",
-      end_exp.level,
-      start_exp."createdAt" AS "startCreatedAt",
-      end_exp."createdAt"   AS "endCreatedAt"
-    FROM "Character" c
-    INNER JOIN LATERAL (
-      SELECT value, level, "createdAt" FROM "DailyExperience"
-      WHERE "characterId" = c.id AND "createdAt" >= ${startDate}
-      ORDER BY "createdAt" ASC LIMIT 1
-    ) start_exp ON true
-    INNER JOIN LATERAL (
-      SELECT value, level, "createdAt" FROM "DailyExperience"
-      WHERE "characterId" = c.id AND "createdAt" <= ${endDate}
-      ORDER BY "createdAt" DESC LIMIT 1
-    ) end_exp ON true
-    WHERE c.world ILIKE ${world}
-      AND end_exp.value > start_exp.value
-    ORDER BY (end_exp.value - start_exp.value) DESC
-    LIMIT 100
-  `;
+  const rows = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SET LOCAL statement_timeout = '15s'`;
+    return tx.$queryRaw<RawExperienceGainRow[]>`
+      SELECT
+        de."characterId",
+        c.name        AS "characterName",
+        c.vocation,
+        de.world,
+        SUM(de."xpGained")::bigint AS "experienceGained",
+        MAX(de.level) AS level
+      FROM "DailyExperience" de
+      JOIN "Character" c ON c.id = de."characterId"
+      WHERE de.world = ${world}
+        AND de."createdAt" >= ${startDate}
+        AND de."createdAt" <= ${endDate}
+        AND de."xpGained" > 0
+      GROUP BY de."characterId", c.name, c.vocation, de.world
+      ORDER BY "experienceGained" DESC
+      LIMIT 100
+    `;
+  });
+
+  const periodHours =
+    (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60);
 
   return rows.map((row) => {
-    const expGained = Number(row.endValue) - Number(row.startValue);
-    const hoursDiff =
-      (row.endCreatedAt.getTime() - row.startCreatedAt.getTime()) /
-      (1000 * 60 * 60);
+    const expGained = Number(row.experienceGained);
     const expPerHour =
-      hoursDiff > 0 ? Math.round(expGained / hoursDiff) : expGained;
-    const percentageGain = (expGained / Number(row.startValue)) * 100;
+      periodHours > 0 ? Math.round(expGained / periodHours) : expGained;
 
     return {
       characterId: row.characterId,
@@ -108,7 +98,7 @@ async function calculateExperienceGains(
       world: row.world,
       experienceGained: expGained,
       experiencePerHour: expPerHour,
-      percentageGain: parseFloat(percentageGain.toFixed(2)),
+      percentageGain: 0,
     };
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { ArrowDown, ArrowUp, Minus, Calendar, Trophy, Award, Zap, TrendingUp, BarChart3 } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus, Calendar, Trophy, Award, Zap, TrendingUp, BarChart3, Flame, Target } from "lucide-react";
 import clsx from "clsx";
 import moment from "moment";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import { Skeleton } from "../ui/skeleton";
 export const ProgressLog = () => {
   const t = useTranslations("CharacterPage.progressLog");
   const { data, isLoading } = useGetCharacterData();
+  const bestDayEver = data?.bestDayEver;
 
   const experienceTable =
     data?.experienceTable && data.experienceTable.length > 0
@@ -50,6 +51,11 @@ export const ProgressLog = () => {
     experienceTable[0].level -
     experienceTable[experienceTable.length - 1].level;
 
+  const activeDays = experienceTable.filter((e) => e.experience > 0).length;
+  const consistencyPct = experienceTable.length > 0
+    ? Math.round((activeDays / experienceTable.length) * 100)
+    : 0;
+
   if (isLoading) {
     return (
       <Card className="border-white/5 bg-white/[0.02] backdrop-blur-md rounded-3xl shadow-2xl flex flex-col h-full">
@@ -61,7 +67,7 @@ export const ProgressLog = () => {
         </CardHeader>
         <CardContent className="flex-1 flex flex-col justify-center gap-4 pt-4 animate-pulse">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <Skeleton key={i} className="h-16 rounded-2xl bg-white/10" />
             ))}
           </div>
@@ -138,7 +144,7 @@ export const ProgressLog = () => {
             icon={Trophy}
             label={t("bestXPMonth")}
             value={<span className="text-success font-mono font-bold">+{formatNumberToLocale(sortedExperience[0].experience)}</span>}
-            extra={<span className="text-muted-foreground/60 text-[10px] font-bold">({moment(sortedExperience[0].date).format("DD/MM")})</span>}
+            extra={<span className="text-muted-foreground/60 text-[10px] font-bold">({moment(sortedExperience[0].date).subtract(1, "day").format("DD/MM")})</span>}
             accentClass="text-warning"
           />
           <StatCapsule
@@ -164,6 +170,29 @@ export const ProgressLog = () => {
               </span>
             }
             accentClass="text-secondary"
+          />
+          <StatCapsule
+            icon={Flame}
+            label={t("bestXPTracked")}
+            value={
+              bestDayEver
+                ? <span className="text-amber-400 font-mono font-bold">+{formatNumberToLocale(bestDayEver.xp)}</span>
+                : <span className="text-muted-foreground">—</span>
+            }
+            extra={bestDayEver ? <span className="text-muted-foreground/60 text-[10px] font-bold">({moment(bestDayEver.date).subtract(1, "day").format("DD/MM/YY")})</span> : undefined}
+            accentClass="text-amber-400"
+          />
+          <StatCapsule
+            icon={Target}
+            label={t("activeDays")}
+            value={
+              <span className="font-mono font-bold">
+                <span className="text-foreground">{activeDays}</span>
+                <span className="text-muted-foreground text-sm font-semibold"> / {experienceTable.length} days</span>
+              </span>
+            }
+            extra={<span className="text-[10px] font-bold text-emerald-400/80">{consistencyPct}%</span>}
+            accentClass="text-emerald-400"
           />
         </div>
       </CardContent>
