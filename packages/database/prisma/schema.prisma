@@ -73,13 +73,17 @@ model DailyExperience {
     level       Int
     date        String
     characterId String
+    xpGained    BigInt    @default(0)
+    world       String    @default("")
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
     character   Character @relation(fields: [characterId], references: [id])
 
     @@index([characterId])
     @@index([characterId, createdAt])
+    @@index([characterId, date(sort: Desc)])
     @@index([date])
+    @@index([world, createdAt])
 }
 
 model Party {

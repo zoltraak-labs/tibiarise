@@ -1,5 +1,6 @@
 "use client";
 import moment from "moment";
+import { useState } from "react";
 
 import {
   Table,
@@ -14,12 +15,15 @@ import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
-import { Calendar, History, TrendingUp, Sparkles } from "lucide-react";
+import { Calendar, History, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "../ui/button";
 
 export const ExperienceTable = () => {
   const t = useTranslations("CharacterPage");
-  const { data, isLoading } = useGetCharacterData();
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useGetCharacterData(page);
   const characterTable = data?.experienceTable;
+  const pagination = data?.pagination;
 
   if (isLoading) {
     return (
@@ -53,7 +57,7 @@ export const ExperienceTable = () => {
     );
   }
 
-  if (characterTable?.length === 1) {
+  if (!characterTable || characterTable.length === 0) {
     return (
       <div className="mt-12 text-center glass-premium border border-white/5 rounded-3xl p-8 max-w-md mx-auto">
         <History className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3 animate-pulse" />
@@ -100,7 +104,7 @@ export const ExperienceTable = () => {
               {characterTable?.map((day, index) => {
                 const isPositive = Math.sign(day.experience) === 1;
                 const isNegative = Math.sign(day.experience) === -1;
-                
+
                 return (
                   <TableRow
                     key={day.date}
@@ -113,14 +117,14 @@ export const ExperienceTable = () => {
                     </TableCell>
                     <TableCell>
                       <span className={`font-mono font-black text-sm ${
-                        isPositive 
+                        isPositive
                           ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
                           : isNegative
                             ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
                             : "text-muted-foreground"
                       }`}>
-                        {isPositive 
-                          ? `+${formatNumberToLocale(day.experience)}` 
+                        {isPositive
+                          ? `+${formatNumberToLocale(day.experience)}`
                           : formatNumberToLocale(day.experience)}
                       </span>
                     </TableCell>
@@ -138,6 +142,34 @@ export const ExperienceTable = () => {
             </TableBody>
           </Table>
         </div>
+
+        {pagination && pagination.total > pagination.pageSize && (
+          <div className="flex items-center justify-between px-6 py-4 border-t border-white/5">
+            <span className="text-xs text-muted-foreground">
+              {`Page ${page} of ${Math.ceil(pagination.total / pagination.pageSize)}`}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={page === 1}
+                onClick={() => setPage((p) => p - 1)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-white/5 disabled:opacity-30"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!pagination.hasMore}
+                onClick={() => setPage((p) => p + 1)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-white/5 disabled:opacity-30"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
