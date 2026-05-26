@@ -1,34 +1,85 @@
-# TibiaRise
+# TibiaRise Monorepo
 
-TibiaRise is a comprehensive tool designed for Tibia players who want to track and optimize their in-game progress. Whether you’re working towards specific level goals, comparing progress with friends, or just monitoring daily experience, TibiaRise provides a clear and intuitive way to stay on top of your journey.
+Este é um monorepo gerenciado com [Turborepo](https://turbo.build/) e NPM Workspaces.
 
-## Features
+## Estrutura
 
-### 1. **Character Progression Tracking**
-- Monitor your character’s experience gain on a daily basis.
-- Estimate the time required to achieve specific level goals.
+```
+tibiarise/
+├── apps/
+│   ├── web/          # Frontend Next.js (Vercel)
+│   └── cron/         # Cron Service (Coolify/VPS)
+├── packages/
+│   ├── database/     # Prisma client compartilhado
+│   └── shared/       # Types e utils compartilhados
+├── turbo.json        # Configuração Turborepo
+└── package.json      # Root com NPM workspaces
+```
 
-### 2. **Player Comparison**
-- Compare experience progression with other players.
-- Identify top experience gainers in specific worlds.
+## Primeiros Passos
 
-### 3. **Goal Setting**
-- Set custom level goals and track your progress over time.
+```bash
+# Instalar dependências (na raiz do monorepo)
+npm install
 
-## Technologies Used
-- **Frontend**: React, Next.js 14, TypeScript, Tailwind CSS, React Query.
-- **Backend**: NestJS, Docker.
+# Gerar Prisma Client
+npm run db:generate
 
+# Rodar todos os apps em dev
+npm run dev
 
-## Roadmap
-Future updates may include:
-- Additional analytics for hunts and quests.
-- Enhanced visualizations and leaderboard systems.
+# Rodar apenas o web
+npm run dev:web
 
-## Contributions
-Contributions are welcome! Feel free to open issues or submit pull requests to improve TibiaRise.
+# Rodar apenas o cron
+npm run dev:cron
+```
 
----
+## Scripts Disponíveis
 
-TibiaRise is proudly built by Tibia enthusiasts, for Tibia enthusiasts. Join us on the journey to rise through the ranks of Tibia!
+| Script                | Descrição                      |
+| --------------------- | ------------------------------ |
+| `npm run dev`         | Roda todos os apps em modo dev |
+| `npm run build`       | Build de todos os apps         |
+| `npm run dev:web`     | Dev apenas do app web          |
+| `npm run dev:cron`    | Dev apenas do cron             |
+| `npm run db:generate` | Gera Prisma Client             |
+| `npm run db:migrate`  | Executa migrations             |
+| `npm run db:push`     | Push do schema para o banco    |
 
+## Apps
+
+### @tibiarise/web
+
+Frontend Next.js 15 com:
+
+- App Router
+- next-intl (i18n)
+- next-auth (autenticação)
+- shadcn/ui (componentes)
+- React Query (data fetching)
+
+### @tibiarise/cron
+
+Serviço de cron jobs para:
+
+- Seed de experiência dos jogadores (`seed`)
+- Limpeza de dados antigos (`cleanup`)
+- Deduplicação de personagens (`deduplicate`)
+
+## Packages
+
+### @tibiarise/database
+
+Prisma Client singleton compartilhado entre apps.
+
+### @tibiarise/shared
+
+Types e utils compartilhados:
+
+- Models TypeScript
+- Funções utilitárias (formatação, cálculos)
+
+## Deploy
+
+Veja [DEPLOY.md](./DEPLOY.md) para instruções detalhadas de deploy.
