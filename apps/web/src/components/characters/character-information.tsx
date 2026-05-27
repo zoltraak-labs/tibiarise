@@ -194,8 +194,8 @@ export const CharacterInformation = () => {
           </div>
           <CardDescription className="text-base font-semibold text-muted-foreground/90 mt-1">
             {t.rich("description", {
-              vocation: data?.character.vocation,
-              world: data?.character.world,
+              vocation: data?.character.vocation ?? "",
+              world: data?.character.world ?? "",
             })}
           </CardDescription>
           {data?.character.guild.name && (
