@@ -65,6 +65,41 @@ function mapCharacterOutput(
   };
 }
 
+function calculateDynamicStreak(experiences: { value: bigint; date: string }[]): number {
+  if (experiences.length === 0) return 0;
+  
+  let streak = 0;
+  const sorted = [...experiences].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  );
+
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const todayRec = sorted[i];
+    const prevRec = sorted[i + 1];
+    
+    const todayVal = BigInt(todayRec.value.toString());
+    const prevVal = BigInt(prevRec.value.toString());
+    const xpGained = todayVal - prevVal;
+    
+    const diffTime = new Date(todayRec.date).getTime() - new Date(prevRec.date).getTime();
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+    
+    if (xpGained > BigInt(0)) {
+      if (diffDays <= 2.2) {
+        streak++;
+      } else {
+        break;
+      }
+    } else {
+      if (i === 0) {
+        continue;
+      }
+      break;
+    }
+  }
+  return streak;
+}
+
 async function fetchCharacterData(name: string, page: number) {
   // Try exact match first (uses index), fall back to case-insensitive
   let character = await prisma.character.findFirst({ where: { name } });
@@ -78,7 +113,7 @@ async function fetchCharacterData(name: string, page: number) {
 
   const skip = (page - 1) * PAGE_SIZE;
 
-  const [rawRows, total, bestDayRow, tibiaResponse] = await Promise.all([
+  const [rawRows, total, bestDayRow, tibiaResponse, streakRows] = await Promise.all([
     prisma.dailyExperience.findMany({
       where: { characterId: character.id },
       orderBy: { date: "desc" },
@@ -95,6 +130,12 @@ async function fetchCharacterData(name: string, page: number) {
       `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(character.name)}`,
       { next: { revalidate: 300 } },
     ),
+    prisma.dailyExperience.findMany({
+      where: { characterId: character.id },
+      orderBy: { date: "desc" },
+      select: { value: true, date: true },
+      take: 365,
+    }),
   ]);
 
   // Need ≥ 2 rows on next page (baseline + 1 data) to produce any diffs
@@ -109,6 +150,11 @@ async function fetchCharacterData(name: string, page: number) {
   const bestDayEver = bestDayRow
     ? { xp: Number(bestDayRow.xpGained.toString()), date: bestDayRow.date }
     : null;
+
+  // Calculate dynamic streak and use whichever is higher (dynamic vs db cached)
+  const dynamicStreak = calculateDynamicStreak(streakRows);
+  const finalStreak = Math.max(character.streak, dynamicStreak);
+  character.streak = finalStreak;
 
   const { experience: _exp, ...safeCharacter } = character;
   return { character: safeCharacter, experienceTable, characterDataResponse, total, hasMore, bestDayEver };
