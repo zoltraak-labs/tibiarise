@@ -8,8 +8,7 @@ import {
 import { Link } from "@/i18n/routing";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { levelExperience } from "@/utils/level-formulae";
-import { VerifiedIcon, Trophy, Flame, TrendingUp, Sparkles, Shield, User } from "lucide-react";
+import { VerifiedIcon, Flame, Zap, Shield, CalendarCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "../ui/badge";
 import {
@@ -27,7 +26,7 @@ const RadialDial = ({
   value,
   label,
   strokeColor = "#818CF8",
-  icon
+  icon,
 }: {
   percentage: number;
   value: string | number;
@@ -37,7 +36,9 @@ const RadialDial = ({
 }) => {
   const radius = 36;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
+  const strokeDashoffset =
+    circumference -
+    (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
 
   return (
     <div className="flex flex-col items-center justify-center p-4 glass-premium rounded-3xl border border-border/40 dark:border-white/5 bg-muted/20 dark:bg-white/[0.01] hover:bg-muted/40 dark:hover:bg-white/[0.03] transition-all duration-300 w-full hover:-translate-y-1">
@@ -66,13 +67,17 @@ const RadialDial = ({
         </svg>
         {/* Inner Content */}
         <div className="flex flex-col items-center justify-center text-center z-10">
-          <span className="text-base font-black font-mono text-foreground leading-none">{value}</span>
+          <span className="text-base font-black font-mono text-foreground leading-none">
+            {value}
+          </span>
           <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1 flex items-center gap-0.5">
             {icon}
           </span>
         </div>
       </div>
-      <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mt-3 text-center">{label}</span>
+      <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mt-3 text-center">
+        {label}
+      </span>
     </div>
   );
 };
@@ -116,19 +121,24 @@ export const CharacterInformation = () => {
     );
   }
 
-  const currentLvl = Number(data!.character.level) || 1;
-  const currentLvlXp = levelExperience(currentLvl);
-  const nextLvlXp = levelExperience(currentLvl + 1);
-  const xpDiff = nextLvlXp - currentLvlXp;
-  const xpGainedInCurrentLvl = Math.max(0, totalExperience - currentLvlXp);
-  const levelPct = xpDiff > 0 ? Math.min(100, Math.max(0, (xpGainedInCurrentLvl / xpDiff) * 100)) : 0;
-
   const streakPct = streak >= 30 ? 100 : (streak / 30) * 100;
 
-  const startLevel = data?.experienceTable?.[data.experienceTable.length - 1]?.level ?? currentLvl;
-  const levelsGained = Math.max(0, currentLvl - startLevel);
-  const levelsPct = levelsGained >= 5 ? 100 : (levelsGained / 5) * 100;
+  const todayXp = data?.experienceTable?.[0]?.experience ?? 0;
+  const bestXpEver = data?.bestDayEver?.xp ?? 0;
+  const todayPct =
+    bestXpEver > 0 ? Math.min(100, (todayXp / bestXpEver) * 100) : 0;
+  const compactXP = (n: number) => {
+    if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
+    if (n >= 1e8) return `${Math.round(n / 1e6)}M`;
+    if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+    if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
+    return String(n);
+  };
 
+  const totalDays = data?.pagination?.total ?? 0;
+  const daysPct = Math.min(100, (totalDays / 365) * 100);
+
+  const currentLvl = Number(data!.character.level) || 1;
   const share = {
     lower: Math.ceil(currentLvl / 1.5),
     upper: Math.floor(currentLvl * 1.5),
@@ -137,7 +147,7 @@ export const CharacterInformation = () => {
   return (
     <Card className="overflow-hidden border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl relative group">
       <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/5 to-[#A78BFA]/5 opacity-50 pointer-events-none" />
-      
+
       <CardHeader className="flex flex-row items-center gap-4 relative z-10 pb-6">
         <div className="w-full">
           <div className="flex gap-2 flex-col-reverse md:flex-row justify-between items-start md:items-center">
@@ -168,7 +178,9 @@ export const CharacterInformation = () => {
                   <TooltipTrigger>
                     <Badge className="w-fit text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 cursor-default shadow-none transition-colors rounded-xl px-3 py-1 gap-1">
                       <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20 animate-pulse" />
-                      <span>{streak} {t("streak.label")}</span>
+                      <span>
+                        {streak} {t("streak.label")}
+                      </span>
                     </Badge>
                   </TooltipTrigger>
                   <TooltipContent className="bg-black/95 border-white/10 text-white">
@@ -182,8 +194,8 @@ export const CharacterInformation = () => {
           </div>
           <CardDescription className="text-base font-semibold text-muted-foreground/90 mt-1">
             {t.rich("description", {
-              vocation: data?.character.vocation,
-              world: data?.character.world,
+              vocation: data?.character.vocation ?? "",
+              world: data?.character.world ?? "",
             })}
           </CardDescription>
           {data?.character.guild.name && (
@@ -223,33 +235,43 @@ export const CharacterInformation = () => {
         {/* Circular SVG Radial Dials */}
         <div className="grid grid-cols-3 gap-4">
           <RadialDial
-            percentage={levelPct}
-            value={`${Math.round(levelPct)}%`}
-            label="Level Progress"
-            strokeColor="#818CF8"
-            icon={<Sparkles className="w-3 h-3 text-[#818CF8]" />}
+            percentage={todayPct}
+            value={todayXp > 0 ? compactXP(todayXp) : "—"}
+            label="Last Track"
+            strokeColor="#34D399"
+            icon={<Zap className="w-3 h-3 text-emerald-400" />}
           />
           <RadialDial
             percentage={streakPct}
             value={streak}
             label="Streak Milestones"
             strokeColor="#F59E0B"
-            icon={<Flame className="w-3 h-3 text-amber-500 fill-amber-500/20" />}
+            icon={
+              <Flame className="w-3 h-3 text-amber-500 fill-amber-500/20" />
+            }
           />
           <RadialDial
-            percentage={levelsPct}
-            value={`+${levelsGained}`}
-            label="30d Levels Gained"
+            percentage={daysPct}
+            value={totalDays}
+            label="Days Tracked"
             strokeColor="#A78BFA"
-            icon={<TrendingUp className="w-3 h-3 text-[#A78BFA]" />}
+            icon={<CalendarCheck className="w-3 h-3 text-[#A78BFA]" />}
           />
         </div>
 
         {/* Share range info */}
         <span className="text-xs font-medium px-2 text-muted-foreground/80 leading-relaxed">
           {t.rich("shareInfo", {
-            lower: (chunks) => <span className="text-foreground font-mono font-bold bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded border border-border/50 dark:border-white/5">{chunks}</span>,
-            upper: (chunks) => <span className="text-foreground font-mono font-bold bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded border border-border/50 dark:border-white/5">{chunks}</span>,
+            lower: (chunks) => (
+              <span className="text-foreground font-mono font-bold bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded border border-border/50 dark:border-white/5">
+                {chunks}
+              </span>
+            ),
+            upper: (chunks) => (
+              <span className="text-foreground font-mono font-bold bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded border border-border/50 dark:border-white/5">
+                {chunks}
+              </span>
+            ),
             min: share.lower,
             max: share.upper,
           })}

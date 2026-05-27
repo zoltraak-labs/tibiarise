@@ -355,6 +355,8 @@ async function processWorld(
       date: string;
       value: bigint;
       level: number;
+      world: string;
+      xpGained: bigint;
     }[] = [];
 
     const characterUpdates: {
@@ -518,11 +520,18 @@ async function processWorld(
           });
         }
 
+        const xpGainedForRecord =
+          yesterdayExp !== undefined && BigInt(data.value) > yesterdayExp
+            ? BigInt(data.value) - yesterdayExp
+            : BigInt(0);
+
         newDailyExperiences.push({
           characterId,
           date: currentTimestamp,
           value: BigInt(data.value),
           level: data.level,
+          world,
+          xpGained: xpGainedForRecord,
         });
       }
     }
@@ -559,6 +568,8 @@ async function processWorld(
           newCharacters.find((nc) => nc.name === c.name)?.experience ||
           BigInt(0),
         level: newCharacters.find((nc) => nc.name === c.name)?.level || 1,
+        world,
+        xpGained: BigInt(0),
       }));
 
       newDailyExperiences.push(...newCharacterDailies);
