@@ -25,6 +25,9 @@ model Character {
     profitHistory   ProfitEntry[]
     formerNames     String[]          @default([])
     formerWorlds    String[]          @default([])
+
+    @@index([world])
+    @@index([userId])
 }
 
 model User {
@@ -50,6 +53,9 @@ model ProfitEntry {
     updatedAt      DateTime  @updatedAt
     huntDuration   Int?
     character      Character @relation(fields: [characterId], references: [id])
+
+    @@index([characterId])
+    @@index([createdAt])
 }
 
 model VerifyCharacter {
@@ -67,9 +73,17 @@ model DailyExperience {
     level       Int
     date        String
     characterId String
+    xpGained    BigInt    @default(0)
+    world       String    @default("")
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
     character   Character @relation(fields: [characterId], references: [id])
+
+    @@index([characterId])
+    @@index([characterId, createdAt])
+    @@index([characterId, date(sort: Desc)])
+    @@index([date])
+    @@index([world, createdAt])
 }
 
 model Party {

@@ -4,8 +4,8 @@ import { CharacterData } from "@/models/character-data.model";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 
-export const getCharacterData = async (name: string) => {
-  const data = await fetch(`/api/character/${name}`);
+export const getCharacterData = async (name: string, page = 1) => {
+  const data = await fetch(`/api/character/${name}?page=${page}`);
   const characterData = await data.json();
   return characterData;
 };
@@ -26,16 +26,16 @@ export const getCharacterDataFromTibiaData = async (name: string) => {
   };
 };
 
-export const useGetCharacterData = () => {
+export const useGetCharacterData = (page = 1) => {
   const pathname = usePathname();
   const name = pathname.split("/").pop();
 
   return useQuery<CharacterData>({
-    queryKey: ["character", name?.toLowerCase()],
-    queryFn: () => getCharacterData(String(name).toLowerCase()),
+    queryKey: ["character", name?.toLowerCase(), page],
+    queryFn: () => getCharacterData(String(name).toLowerCase(), page),
     enabled: !!name,
     retry: false,
-    refetchOnWindowFocus: true,
+    staleTime: 1000 * 60 * 5,
   });
 };
 

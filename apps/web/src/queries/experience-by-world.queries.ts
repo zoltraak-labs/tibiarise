@@ -17,13 +17,14 @@ export const useGetExperienceByWorld = () => {
   const filter = searchParams.get("filter");
 
   return useQuery<ExperienceByWorld>({
-    queryKey: ["world", world?.toLowerCase(), filter?.toLowerCase()],
+    queryKey: ["world", world, filter?.toLowerCase()],
     queryFn: () =>
       getExperienceByWorld(
-        String(world).toLowerCase(),
+        String(world),
         String(filter).toLowerCase(),
       ),
     enabled: !!world && !!filter,
     retry: false,
+    staleTime: 1000 * 60 * 5,
   });
 };

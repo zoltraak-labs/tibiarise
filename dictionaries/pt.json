@@ -1,0 +1,364 @@
+{
+  "General": {
+    "loading": "Carregando seus dados...",
+    "error": "Ops! Ocorreu um erro ao processar sua solicitação.",
+    "noData": "Nenhum dado encontrado para o personagem fornecido."
+  },
+  "Ribbon": {
+    "message": "Todos os dados da tabela de experiência foram perdidos. Desculpe pelo transtorno, está coletando tudo novamente. 😢"
+  },
+  "Header": {
+    "nav": {
+      "search": "Pesquisar um personagem",
+      "experienceByWorld": "Experiência por Mundo",
+      "compareCharacters": "Comparar Personagens",
+      "contribute": "Apoie-nos",
+      "tools": "Ferramentas",
+      "experienceSimulator": "Simulador de Experiência"
+    }
+  },
+  "Homepage": {
+    "title": "Acompanhe a evolução do seu personagem.",
+    "subtitle": "Monitore seu progresso e alcance seus objetivos mais rápido. 🔥",
+    "description": "Comece agora e veja como sua experiência cresce dia após dia!",
+    "form": {
+      "name": {
+        "label": "Digite o nome do seu personagem",
+        "placeholder": "Ex: Kharsek"
+      },
+      "submit": {
+        "label": "Acompanhar Progresso"
+      }
+    },
+    "examples": "Descubra os melhores jogadores do seu mundo e veja suas conquistas.",
+    "tips": "Aprenda como acompanhar efetivamente seu progresso de XP diário e planejar seu próximo nível."
+  },
+  "CharacterPage": {
+    "notFound": "Personagem não encontrado. Por favor, verifique o nome e tente novamente. O TibiaRise rastreia apenas jogadores no top 1000 dos rankings de seus mundos. Se seu personagem estiver abaixo deste ranking em seu mundo, ele não aparecerá em nosso banco de dados. Continue subindo de nível e volte mais tarde!",
+    "description": "{vocation} de {world}",
+    "vocationRankLabel": "Top {rank} {vocation} em {world}",
+    "shareInfo": "Este personagem pode compartilhar XP com outros entre o nível <lower>{min}</lower> e <upper>{max}</upper>.",
+    "searchAnother": {
+      "label": "Pesquisar outro personagem",
+      "placeholder": "Digite o nome de outro personagem"
+    },
+    "streak": {
+      "label": "dias seguidos 🔥",
+      "description": "Esse personagem está fazendo XP por {days} dias em sequência."
+    },
+    "goal": {
+      "cta": {
+        "description": "Descubra quantos dias você precisa para alcançar seu nível desejado.",
+        "label": "Definir Sua Meta"
+      },
+      "title": "Definir uma Meta de Nível",
+      "description": "Qual nível você gostaria de alcançar?",
+      "form": {
+        "level": {
+          "label": "Nível",
+          "placeholder": "Digite seu nível alvo",
+          "error": "O nível alvo deve ser maior que seu nível atual."
+        },
+        "submit": {
+          "label": "Calcular"
+        }
+      },
+      "result": {
+        "message": "No último mês, você obteve uma média de <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> XP por dia, e você precisa de mais <remainingExperienceHighlight>{remainingExperience}</remainingExperienceHighlight> para atingir sua meta. Se mantiver essa taxa de XP, você alcançará o nível <goalLevelHighlight>{goalLevel}</goalLevelHighlight> em <daysHighlight>{days}</daysHighlight> dias.",
+        "estimatedDate": "Data estimada para atingir sua meta"
+      },
+      "disclaimer": {
+        "message": "Quer saber quantos dias você precisa para atingir sua meta com taxas de experiência personalizadas? Use o <simulator>Simulador de Experiência</simulator>."
+      },
+      "additionalStats": "Veja distribuição de vocação, melhores caçadas e dicas adaptadas ao nível do seu personagem.",
+      "customGoals": "Receba sugestões personalizadas para suas metas com base no seu histórico de jogo, como atingir o nível Y em Z dias."
+    },
+    "experienceTable": {
+      "headers": {
+        "date": "Data",
+        "xpGain": "XP Ganho",
+        "level": "Nível Alcançado",
+        "totalExperience": "Experiência Total",
+        "vocationRank": "Rank de Vocação"
+      },
+      "noExperience": "Você ainda não ganhou experiência. Volte amanhã!"
+    },
+    "progressLog": {
+      "title": "Seu Registro de Progresso",
+      "lastMonthLabel": "Progresso do Último Mês",
+      "xpGained": "XP Total Ganho",
+      "lastWeekXP": "XP Ganho na Última Semana",
+      "averageXPByDay": "Média de XP por Dia",
+      "averageXPByWeek": "Média de XP por Semana",
+      "bestXPMonth": "Melhor XP do Mês",
+      "levelsGained": "Níveis Alcançados",
+      "vocationRank": "Rank de Vocação"
+    }
+  },
+  "ExperienceByWorldPage": {
+    "title": "Visão Geral de Experiência por Mundo",
+    "form": {
+      "world": {
+        "label": "Selecionar Mundo"
+      },
+      "filter": {
+        "label": "Filtrar por Período",
+        "options": {
+          "yesterday": "Ontem",
+          "week": "Última Semana",
+          "month": "Último Mês"
+        }
+      },
+      "submit": {
+        "label": "Pesquisar"
+      }
+    },
+    "table": {
+      "headers": {
+        "name": "Nome do Jogador",
+        "vocation": "Vocação do Jogador",
+        "levelAtBeggining": "Nível Inicial",
+        "xpGain": "XP Ganho"
+      },
+      "trends": "Veja gráficos mostrando tendências de crescimento de XP por mundo.",
+      "xpAverage": "Compare a média de XP de cada mundo com as médias globais."
+    }
+  },
+  "SupportPage": {
+    "title": "Apoie o Desenvolvimento do TibiaRise",
+    "message1": "Se você gostaria de apoiar o desenvolvimento contínuo do TibiaRise, considere doar algumas Tibia Coins para <character>Gui</character>.",
+    "message2": "Por favor, também me envie uma carta no jogo; eu realmente aprecio todo apoio e adoraria ouvir seu feedback e pensamentos sobre o projeto.",
+    "message3": "Sinta-se à vontade para entrar no nosso servidor do <discord>Discord</discord> para compartilhar suas ideias e feedback com a comunidade, reportar bugs ou qualquer outra coisa. 🚀",
+    "recognition": "Considere adicionar uma lista de colaboradores ou emblemas de apoiadores.",
+    "successStories": "Inclua depoimentos de jogadores que alcançaram suas metas usando o TibiaRise."
+  },
+  "CompareCharactersPage": {
+    "title": "Comparação de Personagens",
+    "description": "Preencha os detalhes abaixo para comparar dois personagens e ver suas estatísticas lado a lado. 🔥",
+    "verifiedAt": "Verificado em {date} por um usuário do TibiaRise.",
+    "form": {
+      "name": {
+        "label": "Nome do Personagem",
+        "placeholder": "Digite o nome do personagem"
+      },
+      "submit": {
+        "label": "Comparar Agora"
+      }
+    },
+    "loading": "Comparando personagens...",
+    "error": "Houve um erro ao comparar personagens. Por favor, certifique-se de que os nomes estão corretos. Se você mudou seu nome recentemente, tente usar seu nome antigo.",
+    "card": {
+      "level": "Nível",
+      "experience": "XP Total",
+      "vocationRank": "Rank de Vocação Atual",
+      "lastMonthLabel": "Status do Último Mês",
+      "xpGained": "XP Ganho",
+      "levelsGained": "Níveis Alcançados",
+      "medianXPByDay": "Média de XP por Dia",
+      "medianXPByWeek": "Média de XP por Semana",
+      "medianXPByHour": "Média de XP por Hora",
+      "deaths": "Total de Mortes"
+    },
+    "achievementHistory": "Destaque 'Melhores Momentos' para cada personagem, como os maiores ganhos de XP.",
+    "characterSuggestions": "Sugira personagens adicionais para comparação com base na vocação ou nível."
+  },
+  "ExperienceSimulatorPage": {
+    "title": "Simulador de Nível de Experiência",
+    "description": "Simule quantos dias você precisa para atingir seu nível desejado.",
+    "form": {
+      "currentLevel": {
+        "label": "Seu Nível Atual",
+        "placeholder": "Digite seu nível atual"
+      },
+      "goalLevel": {
+        "label": "Nível Desejado",
+        "placeholder": "Digite seu nível alvo",
+        "error": "O nível desejado deve ser maior que seu nível atual."
+      },
+      "dailyExperience": {
+        "label": "Experiência Diária Obtida",
+        "placeholder": "Digite sua média diária de XP"
+      },
+      "submit": {
+        "label": "Simular Progresso"
+      }
+    },
+    "result": {
+      "message": "Ganhando <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> XP diariamente, você alcançará o nível <goalLevelHighlight>{goalLevel}</goalLevelHighlight> em <daysHighlight>{days}</daysHighlight> dias.",
+      "estimatedDate": "Data estimada para conquista do nível"
+    },
+    "visualGraphs": "Incorpore gráficos visuais para ilustrar seu progresso diário em direção às suas metas.",
+    "xpTips": "Forneça sugestões de áreas de caça ou eventos que podem maximizar seus ganhos de XP."
+  },
+  "LootSplitPage": {
+    "title": "Divisão de Loot",
+    "description": "Facilita o cálculo da divisão de loot entre os membros da equipe. 🤑",
+    "form": {
+      "session": {
+        "label": "Cole seu Party Hunt Analyser",
+        "placeholder": "Cole seu party hunt analyser abaixo",
+        "error": "O party hunt analyser está inválido. Certifique-se de que estão no formato correto."
+      },
+      "result": {
+        "title": "Analisador de Loot",
+        "description": "Cole seu party hunt analyser e sua análise será mostrada aqui. 😎",
+        "totalBalance": "Saldo Total do Grupo: <balance>{balance}</balance>",
+        "profitEach": "Lucro Total para cada jogador: <profit>{profit}</profit>",
+        "transfers": "Transferências",
+        "removePlayers": "Remover Jogadores",
+        "removePlayersDescription": "Se precisar remover um jogador da divisão, você pode fazer isso clicando na caixa de seleção ao lado do nome dele.",
+        "addExtraExpenses": "Adicionar Despesas Extras",
+        "addExtraExpensesDescription": "Você pode adicionar despesas adicionais para cada jogador digitando a quantidade de ouro que eles gastaram.",
+        "needsToPay": "{player} precisa pagar {amount} para {to}.",
+        "transferMessage": "transfer {amount} to {to}",
+        "copy": "Copiar",
+        "copied": "Copiado para a Área de Transferência! 📋"
+      }
+    }
+  },
+  "ToolsPage": {
+    "title": "Ferramentas",
+    "description": "Use nossas ferramentas para melhorar sua experiência no Tibia. 🚀",
+    "tools": {
+      "lootSplit": {
+        "title": "Divisão de Loot",
+        "description": "Facilita o cálculo da divisão de loot entre os membros da equipe."
+      },
+      "compareCharacters": {
+        "title": "Comparar Personagens",
+        "description": "Compare dois personagens para analisar sua evolução, experiência acumulada e desempenho geral."
+      },
+      "experienceSimulator": {
+        "title": "Simulador de Experiência",
+        "description": "Permite calcular e prever a progressão de nível do seu personagem com base na experiência ganha a cada dia."
+      }
+    }
+  },
+  "Sidebar": {
+    "backlink": "Sair do Dashboard",
+    "links": {
+      "characters": "Meus Personagens",
+      "profitManager": "Gerenciador de Profit"
+    }
+  },
+  "Dashboard": {
+    "VerifyCharacterPage": {
+      "list": {
+        "title": "Seus Personagens",
+        "description": "Gerencie seus personagens abaixo.",
+        "subtitle": "Personagens Verificados",
+        "buttonLabel": "Verificar Novo Personagem",
+        "noCharacters": "Você ainda não verificou nenhum personagem",
+        "characterName": "Nome do Personagem",
+        "verifiedDate": "Data de Verificação"
+      },
+      "title": "Verifique Seu Personagem",
+      "description": "Verifique seu personagem para nos ajudar a manter os dados precisos e atualizados. Isso também ajudará outros jogadores a encontrar seu personagem e acompanhar seu progresso.",
+      "stepsLabels": {
+        "firstStep": "Inserir Nome",
+        "secondStep": "Obter Código",
+        "thirdStep": "Verificar"
+      },
+      "steps": {
+        "firstStep": {
+          "title": "Digite o Nome do Seu Personagem",
+          "description": "Digite o nome do seu personagem no campo abaixo.",
+          "inputLabel": "Nome do Personagem",
+          "inputPlaceholder": "Ex: Kharsek",
+          "buttonLabel": "Obter Código de Verificação"
+        },
+        "secondStep": {
+          "title": "Verificar Propriedade do Personagem",
+          "description": "Coloque o código de verificação no comentário do seu personagem no site do Tibia.",
+          "verificationCodeLabel": "Seu código de verificação",
+          "verificationCodeDetails": "Faça login na sua conta Tibia no site do Tibia e coloque este código no comentário do seu personagem para verificar a propriedade.",
+          "inputLabel": "Código de Verificação",
+          "inputPlaceholder": "Digite o código de verificação aqui",
+          "buttonLabel": "Verificar Personagem",
+          "backButton": "Voltar"
+        },
+        "thirdStep": {
+          "title": "Verificação Concluída",
+          "description": "Seu personagem foi verificado com sucesso. Agora você pode acompanhar seu progresso e compartilhá-lo com outras pessoas.",
+          "successMessage": "Seu personagem foi verificado com sucesso! 🎉",
+          "errorMessage": "Ocorreu um erro ao verificar seu personagem. Por favor, tente novamente.",
+          "button1Label": "Ir para o Painel",
+          "button2Label": "Verificar Outro Personagem"
+        }
+      },
+      "howToVerify": {
+        "title": "Como Verificar Seu Personagem",
+        "description": "Para verificar seu personagem, siga estes passos:",
+        "instructions": {
+          "step1": "Digite o nome do seu personagem e obtenha um código de verificação.",
+          "step2": "Faça login na sua conta Tibia no site.",
+          "step3": "Coloque o código de verificação na seção de comentários do seu personagem.",
+          "step4": "Aguarde cerca de 5 minutos.",
+          "step5": "Clique no botão de verificação para concluir a verificação."
+        }
+      }
+    },
+    "ProfitManagerPage": {
+      "title": "Gerenciador de Profit",
+      "description": "Monitore seus lucros de hunt e otimize suas estratégias de.",
+      "form": {
+        "characterSelect": {
+          "label": "Personagem",
+          "placeholder": "Selecionar"
+        },
+        "add": {
+          "title": "Adicionar Novo Registro de Profit",
+          "description": "Adicione um novo registro de profit para o personagem selecionado.",
+          "huntName": "Nome da Hunt",
+          "huntNamePlaceholder": "Ex: Ingol",
+          "huntSession": "Hunt Session",
+          "huntSessionPlaceholder": "Cole seu Session Analyser ou Party Hunt Analyser aqui",
+          "preyCards": "Número de Prey Cards usadas",
+          "preyCardsPlaceholder": "Ex: 2",
+          "boostValue": "Valor em TC gasto em Boost",
+          "boostValuePlaceholder": "Ex: 30",
+          "submit": "Adicionar"
+        }
+      },
+      "buttons": {
+        "newProfit": "Adicionar"
+      },
+      "noProfitEntries": "Nenhum dado encontrado para o personagem selecionado. Adicione um novo registro de lucro 🆙",
+      "profitCards": {
+        "totalProfit": {
+          "title": "Lucro Total",
+          "note": "em {totalHunts} caçadas"
+        },
+        "bestProfit": {
+          "title": "Melhor Lucro",
+          "note": "em {hunt}"
+        }
+      },
+      "tibiaTradeNote": "Valor da TC fornecido por <tibiaTrade>TibiaTrade</tibiaTrade>.",
+      "table": {
+        "headers": {
+          "name": "Nome da Hunt",
+          "date": "Data",
+          "grossProfit": "Lucro Bruto",
+          "tibiaCoinValue": "Valor da Tibia Coin",
+          "preyCardValue": "Valor Gasto em Prey Cards",
+          "boostValue": "Valor Gasto em Boost",
+          "netProfit": "Lucro Líquido",
+          "actions": "Ações"
+        },
+        "deleteModal": {
+          "title": "Excluir Registro de Lucro",
+          "description": "Tem certeza que deseja excluir este registro de lucro? Esta ação não pode ser desfeita.",
+          "confirm": "Excluir",
+          "cancel": "Cancelar"
+        }
+      }
+    }
+  },
+  "Footer": {
+    "madeWith": "Feito com 💙 por",
+    "discord": "Junte-se ao nosso servidor Discord",
+    "tibia": "<tibia>Tibia</tibia> é uma marca registrada da <cip>CipSoft GmbH</cip>. Tibia e todo o conteúdo relacionado são marcas registradas.",
+    "thanks": "Obrigado ao <data>TibiaData</data> e <wiki>TibiaWiki</wiki> por fornecer os dados usados neste site."
+  }
+}

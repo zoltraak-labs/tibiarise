@@ -151,7 +151,9 @@
       "averageXPByWeek": "Média de XP por Semana",
       "bestXPMonth": "Melhor dia de XP no Mês",
       "levelsGained": "Levels Avançados",
-      "vocationRank": "Rank da Vocação"
+      "vocationRank": "Rank da Vocação",
+      "bestXPTracked": "Melhor XP Registrado",
+      "activeDays": "Dias Ativos"
     }
   },
   "ExperienceByWorldPage": {

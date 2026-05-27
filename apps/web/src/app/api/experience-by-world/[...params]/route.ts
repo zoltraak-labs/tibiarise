@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
 export interface ExperienceGain {
@@ -39,140 +40,76 @@ function getTimePeriods(): {
   monthAgo.setHours(0, 0, 0, 0);
 
   return {
-    yesterday: {
-      startDate: yesterday,
-      endDate: today,
-      label: "daily",
-    },
-    lastWeek: {
-      startDate: weekAgo,
-      endDate: today,
-      label: "weekly",
-    },
-    lastMonth: {
-      startDate: monthAgo,
-      endDate: today,
-      label: "monthly",
-    },
+    yesterday: { startDate: yesterday, endDate: today, label: "daily" },
+    lastWeek: { startDate: weekAgo, endDate: today, label: "weekly" },
+    lastMonth: { startDate: monthAgo, endDate: today, label: "monthly" },
   };
 }
+
+type RawExperienceGainRow = {
+  characterId: string;
+  characterName: string;
+  vocation: string | null;
+  world: string;
+  experienceGained: bigint;
+  level: number;
+};
 
 async function calculateExperienceGains(
   world: string,
   startDate: Date,
   endDate: Date,
-  limit = 100,
 ): Promise<ExperienceGain[]> {
-  const characters = await prisma.character.findMany({
-    where: {
-      world: {
-        mode: "insensitive",
-        equals: world,
-      },
-    },
-    select: {
-      id: true,
-      name: true,
-      level: true,
-      vocation: true,
-    },
+  const rows = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SET LOCAL statement_timeout = '15s'`;
+    return tx.$queryRaw<RawExperienceGainRow[]>`
+      SELECT
+        de."characterId",
+        c.name        AS "characterName",
+        c.vocation,
+        de.world,
+        SUM(de."xpGained")::bigint AS "experienceGained",
+        MAX(de.level) AS level
+      FROM "DailyExperience" de
+      JOIN "Character" c ON c.id = de."characterId"
+      WHERE de.world = ${world}
+        AND de."createdAt" >= ${startDate}
+        AND de."createdAt" <= ${endDate}
+        AND de."xpGained" > 0
+      GROUP BY de."characterId", c.name, c.vocation, de.world
+      ORDER BY "experienceGained" DESC
+      LIMIT 100
+    `;
   });
 
-  if (characters.length === 0) {
-    return [];
-  }
+  const periodHours =
+    (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60);
 
-  type CharacterSelect = (typeof characters)[number];
-  const characterIds = characters.map((char: CharacterSelect) => char.id);
+  return rows.map((row) => {
+    const expGained = Number(row.experienceGained);
+    const expPerHour =
+      periodHours > 0 ? Math.round(expGained / periodHours) : expGained;
 
-  const startExperiences = await prisma.dailyExperience.findMany({
-    where: {
-      characterId: {
-        in: characterIds,
-      },
-      createdAt: {
-        gte: startDate,
-      },
-    },
-    orderBy: {
-      createdAt: "asc",
-    },
-    distinct: ["characterId"],
+    return {
+      characterId: row.characterId,
+      characterName: row.characterName,
+      level: row.level,
+      vocation: row.vocation,
+      world: row.world,
+      experienceGained: expGained,
+      experiencePerHour: expPerHour,
+      percentageGain: 0,
+    };
   });
-
-  const endExperiences = await prisma.dailyExperience.findMany({
-    where: {
-      characterId: {
-        in: characterIds,
-      },
-      createdAt: {
-        lte: endDate,
-      },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-    distinct: ["characterId"],
-  });
-
-  type DailyExp = (typeof startExperiences)[number];
-
-  const startExpMap = new Map<string, DailyExp>(
-    startExperiences.map((exp: DailyExp) => [exp.characterId, exp]),
-  );
-  const endExpMap = new Map<string, DailyExp>(
-    endExperiences.map((exp: DailyExp) => [exp.characterId, exp]),
-  );
-  const characterMap = new Map<string, CharacterSelect>(
-    characters.map((char: CharacterSelect) => [char.id, char]),
-  );
-
-  const gains: ExperienceGain[] = [];
-
-  for (const characterId of characterIds) {
-    const startExp = startExpMap.get(characterId);
-    const endExp = endExpMap.get(characterId);
-    const character = characterMap.get(characterId);
-
-    if (startExp && endExp && character && startExp.date !== endExp.date) {
-      const expGained = Number(
-        Number(endExp.value.toString()) - Number(startExp.value.toString()),
-      );
-
-      if (expGained <= 0) continue;
-
-      const startDateTime = new Date(startExp.date).getTime();
-      const endDateTime = new Date(endExp.date).getTime();
-      const daysDiff = (endDateTime - startDateTime) / (1000 * 60 * 60 * 24);
-
-      const hoursDiff = daysDiff * 24;
-
-      const expPerHour =
-        hoursDiff > 0 ? Math.round(expGained / hoursDiff) : expGained;
-
-      const percentageGain =
-        (expGained / Number(startExp.value.toString())) * 100;
-
-      gains.push({
-        characterId,
-        characterName: character.name,
-        level: endExp.level,
-        vocation: character.vocation,
-        world,
-        experienceGained: expGained,
-        experiencePerHour: expPerHour,
-        percentageGain: parseFloat(percentageGain.toFixed(2)),
-      });
-    }
-  }
-
-  return gains
-    .sort((a, b) => b.experienceGained - a.experienceGained)
-    .slice(0, limit);
 }
 
-// GET /api/experience-by-world/:world/:period?
-// period is optional, defaults to returning all periods
+const getCachedExperienceGains = unstable_cache(
+  async (world: string, startDateISO: string, endDateISO: string) =>
+    calculateExperienceGains(world, new Date(startDateISO), new Date(endDateISO)),
+  ["leaderboard"],
+  { revalidate: 600 },
+);
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ params: string[] }> },
@@ -188,14 +125,12 @@ export async function GET(
 
   const world = routeParams[0];
   const period = routeParams[1] as "daily" | "weekly" | "monthly" | undefined;
-  const limit = 100;
 
   try {
     const periods = getTimePeriods();
 
     if (period) {
       let timePeriod: TimePeriod;
-
       switch (period) {
         case "daily":
           timePeriod = periods.yesterday;
@@ -213,11 +148,10 @@ export async function GET(
           );
       }
 
-      const gains = await calculateExperienceGains(
+      const gains = await getCachedExperienceGains(
         world,
-        timePeriod.startDate,
-        timePeriod.endDate,
-        limit,
+        timePeriod.startDate.toISOString(),
+        timePeriod.endDate.toISOString(),
       );
 
       return NextResponse.json({
@@ -231,25 +165,21 @@ export async function GET(
       });
     }
 
-    // Return all periods
     const [yesterdayGains, weeklyGains, monthlyGains] = await Promise.all([
-      calculateExperienceGains(
+      getCachedExperienceGains(
         world,
-        periods.yesterday.startDate,
-        periods.yesterday.endDate,
-        limit,
+        periods.yesterday.startDate.toISOString(),
+        periods.yesterday.endDate.toISOString(),
       ),
-      calculateExperienceGains(
+      getCachedExperienceGains(
         world,
-        periods.lastWeek.startDate,
-        periods.lastWeek.endDate,
-        limit,
+        periods.lastWeek.startDate.toISOString(),
+        periods.lastWeek.endDate.toISOString(),
       ),
-      calculateExperienceGains(
+      getCachedExperienceGains(
         world,
-        periods.lastMonth.startDate,
-        periods.lastMonth.endDate,
-        limit,
+        periods.lastMonth.startDate.toISOString(),
+        periods.lastMonth.endDate.toISOString(),
       ),
     ]);
 
