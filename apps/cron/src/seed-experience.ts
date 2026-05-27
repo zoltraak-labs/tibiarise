@@ -324,21 +324,28 @@ async function processWorld(
       existingCharacters.map((c: ExistingChar) => [c.name, c]),
     );
 
-    const yesterdayExperiences = await prisma.dailyExperience.findMany({
+    // Fetch the most recent daily experiences in the last 3 days to be resilient to missing days/cron down-time
+    const threeDaysAgo = new Date(today);
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    const threeDaysAgoDateOnly = getDateOnly(threeDaysAgo);
+
+    const recentExperiences = await prisma.dailyExperience.findMany({
       where: {
         character: { world },
-        date: { startsWith: yesterdayDateOnly },
+        date: { gte: threeDaysAgoDateOnly },
       },
-      select: { characterId: true, value: true },
+      orderBy: { date: "desc" },
+      select: { characterId: true, value: true, date: true },
     });
 
-    type YesterdayExp = (typeof yesterdayExperiences)[number];
-    const yesterdayExpMap = new Map<string, bigint>(
-      yesterdayExperiences.map((exp: YesterdayExp) => [
-        exp.characterId,
-        exp.value,
-      ]),
-    );
+    // Map characterId -> most recent daily experience record (value, date) in the last 3 days
+    type RecentExp = (typeof recentExperiences)[number];
+    const lastExpMap = new Map<string, { value: bigint; date: string }>();
+    for (const exp of recentExperiences) {
+      if (!lastExpMap.has(exp.characterId)) {
+        lastExpMap.set(exp.characterId, { value: exp.value, date: exp.date });
+      }
+    }
 
     const newCharacters: {
       name: string;
@@ -437,16 +444,16 @@ async function processWorld(
         const characterId = existingChar.id;
         let currentStreak = existingChar.streak || 0;
 
-        const yesterdayExp = yesterdayExpMap.get(characterId);
+        const lastExp = lastExpMap.get(characterId);
         const expChanged = BigInt(data.value) !== existingChar.experience;
 
         // Calculate XP gained today
         let xpGainedToday = BigInt(0);
-        if (yesterdayExp !== undefined) {
-          // XP gained = today's total XP - yesterday's total XP
-          xpGainedToday = BigInt(data.value) - yesterdayExp;
+        if (lastExp !== undefined) {
+          // XP gained = today's total XP - last recorded total XP
+          xpGainedToday = BigInt(data.value) - lastExp.value;
         } else {
-          // No yesterday record, use total XP as gained
+          // No yesterday/recent record, use total XP as gained
           xpGainedToday = BigInt(data.value);
         }
 
@@ -454,8 +461,19 @@ async function processWorld(
         if (xpGainedToday === BigInt(0)) {
           currentStreak = 0;
         } else {
-          if (yesterdayExp !== undefined) {
-            currentStreak += 1;
+          if (lastExp !== undefined) {
+            // Check the gap between last record and today.
+            // If the gap is <= 2 days, we continue the streak.
+            // Allow up to 2.2 days to account for cron time variation.
+            const diffTime = new Date(currentTimestamp).getTime() - new Date(lastExp.date).getTime();
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+            
+            if (diffDays <= 2.2) {
+              currentStreak = (existingChar.streak || 0) + 1;
+            } else {
+              // Gap is too large, reset streak to 1
+              currentStreak = 1;
+            }
           } else {
             currentStreak = 1;
           }
@@ -521,8 +539,8 @@ async function processWorld(
         }
 
         const xpGainedForRecord =
-          yesterdayExp !== undefined && BigInt(data.value) > yesterdayExp
-            ? BigInt(data.value) - yesterdayExp
+          lastExp !== undefined && BigInt(data.value) > lastExp.value
+            ? BigInt(data.value) - lastExp.value
             : BigInt(0);
 
         newDailyExperiences.push({
