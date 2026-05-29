@@ -211,7 +211,7 @@ export default function ExperienceSimulatorView() {
 
               <button
                 onClick={handleCalculate}
-                className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary/90 active:scale-[0.98] transition-all"
+                className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
               >
                 <Zap className="h-4 w-4" />
                 Calculate

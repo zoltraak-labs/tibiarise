@@ -186,7 +186,7 @@ export default function BossCompanionView() {
                 <Button
                   onClick={() => handleCreateRoom(true)}
                   disabled={loading}
-                  className="bg-primary hover:bg-primary/95 text-white gap-2"
+                  className="bg-primary hover:bg-primary/95 text-primary-foreground gap-2"
                 >
                   Criar Sala do Catálogo <Play className="w-4 h-4 fill-current" />
                 </Button>
@@ -283,7 +283,7 @@ export default function BossCompanionView() {
                 <Button
                   onClick={() => handleCreateRoom(false)}
                   disabled={loading}
-                  className="bg-secondary hover:bg-secondary/95 text-white gap-2"
+                  className="bg-secondary hover:bg-secondary/95 text-secondary-foreground gap-2"
                 >
                   Criar Sala Personalizada <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -316,7 +316,7 @@ export default function BossCompanionView() {
 
               <Button
                 onClick={handleJoinRoom}
-                className="w-full bg-primary hover:bg-primary/95 text-white font-bold h-11"
+                className="w-full bg-primary hover:bg-primary/95 text-primary-foreground font-bold h-11"
               >
                 Conectar e Entrar na Sala
               </Button>

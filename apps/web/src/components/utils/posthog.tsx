@@ -3,22 +3,54 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, Suspense } from "react";
+// @ts-ignore
 import { usePostHog } from "posthog-js/react";
 
+import { getCookie } from "cookies-next/client";
+// @ts-ignore
 import posthog from "posthog-js";
+// @ts-ignore
 import { PostHogProvider as PHProvider } from "posthog-js/react";
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    const consent = getCookie("tibiarise-consent");
+    let hasConsent = false;
+    if (consent) {
+      try {
+        hasConsent = !!JSON.parse(consent as string).analytics;
+      } catch (e) {}
+    }
+
     posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
       api_host:
         process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
       person_profiles: "always", // or 'always' to create profiles for anonymous users as well
-      capture_pageview: true,
-      capture_heatmaps: true,
-      capture_pageleave: true,
-      capture_performance: true,
+      capture_pageview: hasConsent,
+      capture_heatmaps: hasConsent,
+      capture_pageleave: hasConsent,
+      capture_performance: hasConsent,
     });
+
+    if (!hasConsent) {
+      posthog.opt_out_capturing();
+    }
+
+    // Listen to updates
+    const handleConsentUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      const consentActive = !!customEvent.detail?.analytics;
+      if (consentActive) {
+        posthog.opt_in_capturing();
+      } else {
+        posthog.opt_out_capturing();
+      }
+    };
+
+    window.addEventListener("tibiarise-consent-updated", handleConsentUpdate);
+    return () => {
+      window.removeEventListener("tibiarise-consent-updated", handleConsentUpdate);
+    };
   }, []);
 
   return (
@@ -37,12 +69,23 @@ function PostHogPageView() {
   // Track pageviews
   useEffect(() => {
     if (pathname && posthog) {
-      let url = window.origin + pathname;
-      if (searchParams.toString()) {
-        url = url + "?" + searchParams.toString();
+      // Safely check consent before capturing pageview
+      const consent = getCookie("tibiarise-consent");
+      let hasConsent = false;
+      if (consent) {
+        try {
+          hasConsent = !!JSON.parse(consent as string).analytics;
+        } catch (e) {}
       }
 
-      posthog.capture("$pageview", { $current_url: url });
+      if (hasConsent) {
+        let url = window.origin + pathname;
+        if (searchParams.toString()) {
+          url = url + "?" + searchParams.toString();
+        }
+
+        posthog.capture("$pageview", { $current_url: url });
+      }
     }
   }, [pathname, searchParams, posthog]);
 

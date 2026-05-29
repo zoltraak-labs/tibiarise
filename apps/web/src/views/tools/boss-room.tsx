@@ -316,7 +316,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
           </div>
           <Button
             onClick={unlockAudio}
-            className="bg-primary hover:bg-primary/95 text-white font-bold px-6 shadow-[0_0_15px_-3px_rgba(129,140,248,0.4)]"
+            className="bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 shadow-[0_0_15px_-3px_rgba(129,140,248,0.4)]"
           >
             Ativar Alertas de Voz 🔊
           </Button>
@@ -666,7 +666,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
               </Button>
               <Button
                 onClick={saveLiveMechanics}
-                className="bg-primary hover:bg-primary/95 text-white"
+                className="bg-primary hover:bg-primary/95 text-primary-foreground"
               >
                 Salvar e Sincronizar Sala 💾
               </Button>
