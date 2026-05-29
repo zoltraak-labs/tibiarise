@@ -86,6 +86,10 @@
       "partyTracker": {
         "title": "Party Tracker",
         "description": "Rastreie o progresso das hunts em equipe da sua party e compartilhe com quem quiser."
+      },
+      "bossCompanion": {
+        "title": "Boss Companion",
+        "description": "Salas sincronizadas em tempo real com alertas por voz para coordenar mecânicas de bosses com seu time."
       }
     }
   },

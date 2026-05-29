@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { PREDEFINED_BOSSES, PredefinedBoss } from "@/data/boss-templates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Shield, Sparkles, Volume2, Users, Play, Plus, Trash2, ArrowRight } from "lucide-react";
+import { Sparkles, Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
 
 export default function BossCompanionView() {
   const router = useRouter();
@@ -16,7 +15,6 @@ export default function BossCompanionView() {
   const locale = params?.locale || "pt";
 
   const [loading, setLoading] = useState(false);
-  const [selectedPreset, setSelectedPreset] = useState<PredefinedBoss | null>(null);
   
   // Custom Boss States
   const [bossName, setBossName] = useState("");
@@ -54,28 +52,18 @@ export default function BossCompanionView() {
     setCustomMechanics(updated);
   };
 
-  const handleCreateRoom = async (isPreset: boolean) => {
+  const handleCreateRoom = async () => {
     setLoading(true);
     try {
-      let payload;
-      if (isPreset) {
-        if (!selectedPreset) return;
-        payload = {
-          bossId: selectedPreset.id,
-          bossName: selectedPreset.name,
-          mechanics: selectedPreset.mechanics,
-        };
-      } else {
-        if (!bossName.trim()) {
-          toast.error("Por favor, digite o nome do Boss personalizado.");
-          setLoading(false);
-          return;
-        }
-        payload = {
-          bossName,
-          mechanics: customMechanics,
-        };
+      if (!bossName.trim()) {
+        toast.error("Por favor, digite o nome do Boss personalizado.");
+        setLoading(false);
+        return;
       }
+      const payload = {
+        bossName,
+        mechanics: customMechanics,
+      };
 
       const response = await fetch("/api/rooms", {
         method: "POST",
@@ -138,62 +126,8 @@ export default function BossCompanionView() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT COLUMN: Predefined Boss Catalog (7 cols) */}
+        {/* LEFT COLUMN: Custom Boss Creator (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
-            <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-primary" /> Catálogo de Bosses do Tibia
-            </h2>
-            <p className="text-sm text-gray-400 mb-6">
-              Selecione um dos bosses mais desafiadores do jogo para herdar automaticamente as mecânicas padrões já configuradas.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {PREDEFINED_BOSSES.map((boss) => (
-                <div
-                  key={boss.id}
-                  onClick={() => setSelectedPreset(boss)}
-                  className={`p-5 rounded-xl cursor-pointer border transition-all duration-300 hover:scale-[1.01] ${
-                    selectedPreset?.id === boss.id
-                      ? "border-primary bg-primary/10 shadow-[0_0_15px_-3px_rgba(129,140,248,0.3)]"
-                      : "border-white/5 bg-white/[0.01] hover:border-white/10 hover:bg-white/[0.02]"
-                  }`}
-                >
-                  <h3 className="font-bold text-white text-base">{boss.name}</h3>
-                  <p className="text-xs text-gray-400 mt-1 line-clamp-2 h-8">
-                    {boss.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {boss.mechanics.map((mec, i) => (
-                      <span
-                        key={i}
-                        className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] font-medium text-gray-300 flex items-center gap-1"
-                      >
-                        <Volume2 className="w-2.5 h-2.5 text-secondary" /> {mec.name} ({mec.intervalSeconds}s)
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {selectedPreset && (
-              <div className="mt-6 p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-primary font-semibold">Catálogo Ativo:</span>
-                  <h4 className="text-white font-bold">{selectedPreset.name}</h4>
-                </div>
-                <Button
-                  onClick={() => handleCreateRoom(true)}
-                  disabled={loading}
-                  className="bg-primary hover:bg-primary/95 text-primary-foreground gap-2"
-                >
-                  Criar Sala do Catálogo <Play className="w-4 h-4 fill-current" />
-                </Button>
-              </div>
-            )}
-          </div>
-
           {/* Standalone Custom Boss Creator */}
           <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
             <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
@@ -281,7 +215,7 @@ export default function BossCompanionView() {
 
               <div className="pt-4 flex justify-end">
                 <Button
-                  onClick={() => handleCreateRoom(false)}
+                  onClick={handleCreateRoom}
                   disabled={loading}
                   className="bg-secondary hover:bg-secondary/95 text-secondary-foreground gap-2"
                 >
