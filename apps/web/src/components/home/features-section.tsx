@@ -11,6 +11,7 @@ import {
   Timer,
   Users,
   Wallet,
+  Volume2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GlowCard } from "@/components/shared/glow-card";
@@ -66,6 +67,12 @@ export function FeaturesSection() {
       title: t("partyTracker.title"),
       description: t("partyTracker.description"),
       href: "/dashboard/party",
+    },
+    {
+      icon: Volume2,
+      title: t("bossCompanion.title"),
+      description: t("bossCompanion.description"),
+      href: "/tools/boss-companion",
     },
   ];
 

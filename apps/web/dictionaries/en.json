@@ -86,6 +86,10 @@
       "partyTracker": {
         "title": "Party Tracker",
         "description": "Track your party's progress and share it with others."
+      },
+      "bossCompanion": {
+        "title": "Boss Companion",
+        "description": "Real-time synchronized rooms with voice alerts to coordinate boss mechanics with your team."
       }
     }
   },
