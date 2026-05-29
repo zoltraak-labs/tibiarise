@@ -465,6 +465,29 @@
       "profitVisibility": {
         "label": "Show Profits on Homepage",
         "description": "Allow your recent hunt profits to appear in the live ticker on the homepage."
+      },
+      "gdpr": {
+        "title": "Personal Data & Privacy",
+        "description": "Manage your personal data, export your history or permanently delete your account in accordance with LGPD & GDPR.",
+        "export": {
+          "label": "Export My Data",
+          "description": "Download all your personal data and history saved on the platform in JSON format.",
+          "button": "Export to JSON",
+          "loading": "Processing...",
+          "success": "Data exported successfully!"
+        },
+        "delete": {
+          "label": "Delete My Account",
+          "description": "Permanently delete your account and all associated data. This action is irreversible.",
+          "button": "Delete Account",
+          "dialog": {
+            "title": "Account Deletion Confirmation",
+            "description": "Warning: This action is completely irreversible! All of your personal data, linked characters, profit histories, and party groups will be permanently erased from our database. Do you wish to proceed?",
+            "confirm": "Permanently Delete",
+            "cancel": "Cancel"
+          },
+          "success": "Your account has been permanently deleted. We will miss you!"
+        }
       }
     },
     "PartyTrackerPage": {
@@ -623,7 +646,10 @@
     "madeWith": "Made with 💙 by",
     "discord": "Join our Discord server",
     "tibia": "<tibia>Tibia</tibia> is a registered trademark of <cip>CipSoft GmbH</cip>. Tibia and all related content are copyrighted.",
-    "thanks": "Special thanks to <data>TibiaData</data>, <wiki>TibiaWiki</wiki>, and <trade>TibiaTrade</trade> for their invaluable data and tools."
+    "thanks": "Special thanks to <data>TibiaData</data>, <wiki>TibiaWiki</wiki>, and <trade>TibiaTrade</trade> for their invaluable data and tools.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "cookies": "Cookie Preferences"
   },
   "DataTable": {
     "noData": "No data available",
@@ -679,12 +705,90 @@
       }
     },
     "stats": {
-      "title": "Party Statistics",
-      "totalXP": "Total XP (30 Days)",
-      "totalLoot": "Total Loot (Recorded)",
-      "totalTime": "Time Hunted",
-      "xpBreakdown": "XP Contribution",
+      "title": "Overall Group Performance",
+      "totalXP": "XP Gained (30 days)",
+      "totalLoot": "Total Loot (Logged)",
+      "totalTime": "Hunt Duration",
+      "xpBreakdown": "XP Gained by Player",
       "mostHunted": "Favorite Hunt"
     }
+  },
+  "LoginConsent": "By logging in, you agree to our <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+  "CookieConsent": {
+    "banner": {
+      "title": "Your privacy is our priority 🔮",
+      "description": "We use cookies and similar technologies to optimize your browsing experience, analyze site traffic, and deliver integrated features securely under LGPD and GDPR.",
+      "acceptAll": "Accept All",
+      "essentialOnly": "Essential Only",
+      "customize": "Customize"
+    },
+    "dialog": {
+      "title": "Cookie Preferences",
+      "description": "Customize your cookie settings below. Strictly necessary cookies cannot be disabled as they are essential for the basic operation of the platform.",
+      "essential": {
+        "title": "Necessary Cookies",
+        "description": "These cookies are strictly necessary to enable secure authentication (Next-Auth), language persistence, and basic functionalities. They do not store personally identifiable data."
+      },
+      "analytics": {
+        "title": "Analytical & Tracking Cookies",
+        "description": "We use PostHog and Google Analytics to understand how users interact with our site, helping us identify performance and usability improvements."
+      },
+      "save": "Save Preferences",
+      "acceptAll": "Accept All"
+    }
+  },
+  "PrivacyPolicy": {
+    "title": "Privacy Policy",
+    "updatedAt": "Last updated: May 29, 2026",
+    "introduction": "Your privacy is of utmost importance to us at TibiaRise. This Privacy Policy explains what personal data we collect from you through our interactions and how we use that data in full compliance with the LGPD (General Data Protection Law) in Brazil and the GDPR (General Data Protection Regulation) in the European Union.",
+    "sections": [
+      {
+        "title": "1. Information We Collect",
+        "content": "For fansite operations, we only collect data essential for your login and tool functionalities: (a) Your email address provided by Google OAuth when you authenticate; (b) The names of Tibia characters you choose to link and verify on your profile; (c) Financial logs and hunt drops that you actively register in the party profit manager."
+      },
+      {
+        "title": "2. How We Use Your Data",
+        "content": "We use your data to: (a) Authenticate and keep your session secure; (b) Link your historical XP characters to your user profile; (c) Compute collaborative hunting financial statistics; (d) Analyze site usage in aggregate through voluntary consent tracking tools (PostHog and Google Analytics) for performance optimization."
+      },
+      {
+        "title": "3. Data Retention and Sharing",
+        "content": "We do not share your personal data with third parties for marketing purposes. Your email data remains confidential. Aggregated profit data may only be displayed in the homepage feed if you explicitly enable this option in your dashboard privacy settings."
+      },
+      {
+        "title": "4. Your Rights (Access, Portability, and Erasure)",
+        "content": "Under LGPD and GDPR, you have full rights over your personal data: (a) Right to Access and Portability: You can export all your personal data stored on our platform in a structured JSON format at any time via the Settings panel; (b) Right to be Forgotten: You can permanently delete your account directly and immediately. This will erase all your data from our database in a secure transaction."
+      },
+      {
+        "title": "5. Contact and Data Protection Officer",
+        "content": "If you have any questions about this policy or wish to make requests regarding your data, please contact us directly at: contact@tibiarise.app."
+      }
+    ]
+  },
+  "TermsOfUse": {
+    "title": "Terms of Use",
+    "updatedAt": "Last updated: May 29, 2026",
+    "introduction": "Welcome to TibiaRise. By accessing and using our platform, you agree to comply with and be bound by the following Terms of Use. Please read them carefully before using our tools.",
+    "sections": [
+      {
+        "title": "1. Acceptance of Terms",
+        "content": "By registering on TibiaRise via Google social login or utilizing any of our tools (such as XP simulator, loot calculator, and profit manager), you fully accept these terms of use and agree to comply with applicable Brazilian local laws (LGPD) and European privacy regulations."
+      },
+      {
+        "title": "2. Eligibility and Conduct",
+        "content": "You agree to use the site only for lawful and recreational purposes. It is strictly prohibited to attempt to bypass third-party character verification systems, insert false financial data to pollute the public feed, or exploit security vulnerabilities in the monorepo. Violations will result in immediate account suspension."
+      },
+      {
+        "title": "3. Tibia Intellectual Property",
+        "content": "TibiaRise is an alternative and independent fansite. Tibia and CipSoft are registered trademarks of CipSoft GmbH. All Tibia graphics, images, and items displayed on this platform are protected intellectual properties of CipSoft GmbH or their respective owners."
+      },
+      {
+        "title": "4. Limitation of Liability",
+        "content": "The tools and simulators of TibiaRise are provided 'as is', without express or implied warranties of continuous accuracy. We are not responsible for character losses, financial discrepancies in payment splits arranged among players, or any issues arising from calculation errors in the simulator."
+      },
+      {
+        "title": "5. Changes to the Terms",
+        "content": "We reserve the right to update these terms of use periodically. Significant changes will be announced through the site or via an update in the footer. Continuous use of the platform after changes constitutes acceptance of the new terms."
+      }
+    ]
   }
 }

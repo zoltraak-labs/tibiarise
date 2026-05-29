@@ -327,7 +327,7 @@ export default function LootSplitView() {
                           <span className="font-bold text-foreground">{transfer.to}</span>
                         </div>
                         <div className="flex items-center gap-2 w-full sm:w-auto">
-                          <code className="text-xs font-mono bg-black/40 px-3 py-2 rounded-xl border border-white/5 text-primary select-all w-full text-center sm:text-left truncate">
+                          <code className="text-xs font-mono bg-black/40 px-3 py-2 rounded-xl border border-white/5 text-foreground select-all w-full text-center sm:text-left truncate">
                             transfer {transfer.amount} to {transfer.to}
                           </code>
                           <Button
@@ -347,7 +347,7 @@ export default function LootSplitView() {
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
                     <Button
                       onClick={() => copyAllMessages(transfers.transfers)}
-                      className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5"
+                      className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold shadow-soft"
                     >
                       Copy Full Clipboard Message
                     </Button>

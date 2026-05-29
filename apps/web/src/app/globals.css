@@ -18,7 +18,7 @@
 
   /* Secondary: Violet #A78BFA */
   --secondary: oklch(0.65 0.18 285);
-  --secondary-foreground: oklch(0.97 0.005 260);
+  --secondary-foreground: oklch(0.08 0.015 260);
 
   /* Semantic Colors */
   --success: oklch(0.72 0.15 150); /* Mint Green #34D399 */
