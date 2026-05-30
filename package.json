@@ -22,7 +22,7 @@
     "turbo": "^2.4.0"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "20.x"
   },
   "dependencies": {
     "@auth/core": "^0.41.0",
