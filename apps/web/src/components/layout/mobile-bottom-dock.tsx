@@ -36,6 +36,7 @@ export function MobileBottomDock() {
   const pathname = usePathname();
   const t = useTranslations("Header");
   const tSidebar = useTranslations("Sidebar");
+  const tGeneral = useTranslations();
 
   const [toolsOpen, setToolsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -223,11 +224,33 @@ export function MobileBottomDock() {
                       signInGoogleAction();
                     }}
                     variant="default"
-                    className="w-full flex gap-2 justify-center shadow-soft-primary"
+                    className="w-full flex gap-2 justify-center shadow-soft-primary text-xs"
                   >
                     <LogIn size={16} />
                     Sign In with Google
                   </Button>
+                  <p className="text-[10px] text-muted-foreground/60 leading-normal pt-1 max-w-xs mx-auto">
+                    {tGeneral.rich("LoginConsent", {
+                      terms: (chunks) => (
+                        <Link
+                          href="/terms"
+                          onClick={() => setMenuOpen(false)}
+                          className="underline hover:text-primary transition-colors"
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                      privacy: (chunks) => (
+                        <Link
+                          href="/privacy"
+                          onClick={() => setMenuOpen(false)}
+                          className="underline hover:text-primary transition-colors"
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
+                  </p>
                 </div>
               )}
             </div>

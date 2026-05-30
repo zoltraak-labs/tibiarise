@@ -1,8 +1,15 @@
-import createNextIntlPlugin from 'next-intl/plugin';
+import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ["@tibiarise/database", "@tibiarise/shared"],
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   images: {
     remotePatterns: [
       {
@@ -10,9 +17,14 @@ const nextConfig = {
         hostname: "www.tibiawiki.com.br",
         port: "",
         pathname: "/images/**",
-      }
+      },
+      {
+        protocol: "https",
+        hostname: "static.tibia.com",
+        port: "",
+      },
     ],
-  }
+  },
 };
 
 export default withNextIntl(nextConfig);

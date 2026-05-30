@@ -150,3 +150,38 @@ enum Currency {
     GOLD
     TIBIA_COIN
 }
+
+enum RoomStatus {
+    IDLE
+    RUNNING
+    PAUSED
+}
+
+model BossRoom {
+    id         String         @id @default(uuid())
+    inviteCode String         @unique
+    bossId     String?
+    bossName   String
+    status     RoomStatus     @default(IDLE)
+    hostToken  String
+    startedAt  DateTime?
+    pausedAt   DateTime?
+    elapsedMs  Int            @default(0)
+    createdAt  DateTime       @default(now())
+    updatedAt  DateTime       @updatedAt
+    mechanics  BossMechanic[]
+}
+
+model BossMechanic {
+    id              String   @id @default(uuid())
+    roomId          String
+    name            String
+    intervalSeconds Int
+    voiceAlert      String
+    preAlertSeconds Int      @default(5)
+    createdAt       DateTime @default(now())
+    room            BossRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+    @@index([roomId])
+}
+

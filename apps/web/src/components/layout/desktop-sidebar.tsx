@@ -32,6 +32,7 @@ export function DesktopSidebar() {
   const pathname = usePathname();
   const t = useTranslations("Header");
   const tSidebar = useTranslations("Sidebar");
+  const tGeneral = useTranslations();
 
   // Determine active states for public navigation links
   const isHomeActive = pathname === "/en" || pathname === "/pt" || pathname === "/" || pathname.endsWith("/(public)");
@@ -150,6 +151,20 @@ export function DesktopSidebar() {
                 <LogIn size={14} />
                 Login
               </Button>
+              <p className="text-[10px] text-muted-foreground/60 leading-normal pt-1">
+                {tGeneral.rich("LoginConsent", {
+                  terms: (chunks) => (
+                    <Link href="/terms" className="underline hover:text-primary transition-colors">
+                      {chunks}
+                    </Link>
+                  ),
+                  privacy: (chunks) => (
+                    <Link href="/privacy" className="underline hover:text-primary transition-colors">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              </p>
             </div>
           )}
         </div>

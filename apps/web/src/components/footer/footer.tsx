@@ -34,6 +34,25 @@ export const Footer = () => {
         </Link>
       </span>
 
+      <div className="flex gap-4 text-xs font-medium text-muted-foreground my-2">
+        <Link href="/privacy" className="hover:text-primary transition-colors">
+          {t("privacy")}
+        </Link>
+        <span>•</span>
+        <Link href="/terms" className="hover:text-primary transition-colors">
+          {t("terms")}
+        </Link>
+        <span>•</span>
+        <button
+          onClick={() => {
+            window.dispatchEvent(new CustomEvent("tibiarise-open-cookie-preferences"));
+          }}
+          className="hover:text-primary transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium text-muted-foreground"
+        >
+          {t("cookies")}
+        </button>
+      </div>
+
       <span className="text-xs">
         {t.rich("tibia", {
           tibia: (chunks) => (
