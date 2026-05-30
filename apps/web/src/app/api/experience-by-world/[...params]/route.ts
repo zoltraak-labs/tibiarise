@@ -19,30 +19,40 @@ interface TimePeriod {
   label: string;
 }
 
+// Tibia server save is daily at 10:00 CEST = 08:00 UTC.
+// All XP windows are anchored to this boundary so each "day" is exactly one server save cycle.
+function getServerSaveUTC(date: Date): Date {
+  const d = new Date(date);
+  d.setUTCHours(8, 0, 0, 0);
+  return d;
+}
+
 function getTimePeriods(): {
   yesterday: TimePeriod;
   lastWeek: TimePeriod;
   lastMonth: TimePeriod;
 } {
-  const today = new Date();
-  today.setHours(23, 59, 0, 0);
+  const now = new Date();
 
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  yesterday.setHours(0, 0, 0, 0);
+  // Current server save boundary: today at 08:00 UTC (or yesterday's if cron runs before 08:00 UTC)
+  const currentSave = getServerSaveUTC(now);
+  if (now < currentSave) {
+    currentSave.setUTCDate(currentSave.getUTCDate() - 1);
+  }
 
-  const weekAgo = new Date(today);
-  weekAgo.setDate(weekAgo.getDate() - 7);
-  weekAgo.setHours(0, 0, 0, 0);
+  const previousSave = new Date(currentSave);
+  previousSave.setUTCDate(previousSave.getUTCDate() - 1);
 
-  const monthAgo = new Date(today);
-  monthAgo.setMonth(monthAgo.getMonth() - 1);
-  monthAgo.setHours(0, 0, 0, 0);
+  const weekAgoSave = new Date(currentSave);
+  weekAgoSave.setUTCDate(weekAgoSave.getUTCDate() - 7);
+
+  const monthAgoSave = new Date(currentSave);
+  monthAgoSave.setUTCMonth(monthAgoSave.getUTCMonth() - 1);
 
   return {
-    yesterday: { startDate: yesterday, endDate: today, label: "daily" },
-    lastWeek: { startDate: weekAgo, endDate: today, label: "weekly" },
-    lastMonth: { startDate: monthAgo, endDate: today, label: "monthly" },
+    yesterday: { startDate: previousSave, endDate: currentSave, label: "daily" },
+    lastWeek: { startDate: weekAgoSave, endDate: currentSave, label: "weekly" },
+    lastMonth: { startDate: monthAgoSave, endDate: currentSave, label: "monthly" },
   };
 }
 
