@@ -3,7 +3,8 @@ import PageTransition from "@/components/utils/page-transition";
 import Providers from "@/components/utils/providers/providers";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { routing } from "@/i18n/routing";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
+import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/conditional-google-analytics";
 import { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -40,10 +41,6 @@ export default async function RootLayout(
   const messages = await getMessages();
   const cookiesStore = await cookies();
 
-  const localeCookieExists = cookiesStore.get("NEXT_LOCALE");
-  if (!localeCookieExists) {
-    cookiesStore.set("NEXT_LOCALE", locale);
-  }
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -85,11 +82,12 @@ export default async function RootLayout(
             <UnifiedShell>
               <PageTransition>{children}</PageTransition>
               <Toaster />
+              <CookieConsent />
             </UnifiedShell>
           </Providers>
         </NextIntlClientProvider>
       </body>
-      <GoogleAnalytics
+      <ConditionalGoogleAnalytics
         gaId={String(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID)}
       />
     </html>

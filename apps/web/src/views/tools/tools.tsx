@@ -1,16 +1,68 @@
 "use client";
 
+import { GlowCard } from "@/components/shared/glow-card";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { Badge } from "@/components/ui/badge";
-import { GlowCard } from "@/components/shared/glow-card";
 import { Link } from "@/i18n/routing";
 import { getCookie } from "cookies-next/client";
+import { Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 export default function ToolsView() {
   const locale = getCookie("NEXT_LOCALE");
   const t = useTranslations("ToolsPage");
+
+  const tools = [
+    {
+      href: "/tools/charm-finder",
+      glowColor: "rgba(129, 140, 248, 0.15)",
+      badge: "New",
+      imageSrc: "/assets/charms/Carnage_Icon.gif",
+      title: t("tools.charmFinder.title"),
+      description: t("tools.charmFinder.description"),
+      alt: "Charm Finder Icon",
+    },
+    {
+      href: "/tools/loot-split",
+      glowColor: "rgba(129, 140, 248, 0.15)",
+      imageSrc: "/assets/Bar_of_Gold.gif",
+      title: t("tools.lootSplit.title"),
+      description: t("tools.lootSplit.description"),
+      alt: "Bar of Gold Icon",
+    },
+    {
+      href: "/tools/compare-characters",
+      glowColor: "rgba(129, 140, 248, 0.15)",
+      imageSrc: "/assets/Spying_Eye.webp",
+      title: t("tools.compareCharacters.title"),
+      description: t("tools.compareCharacters.description"),
+      alt: "Spying Eye Icon",
+    },
+    {
+      href: "/tools/experience-simulator",
+      glowColor: "rgba(129, 140, 248, 0.15)",
+      imageSrc: "/assets/XP_Boost.webp",
+      title: t("tools.experienceSimulator.title"),
+      description: t("tools.experienceSimulator.description"),
+      alt: "XP Boost Icon",
+    },
+    {
+      href: "/tools/boss-companion",
+      glowColor: "rgba(129, 140, 248, 0.15)",
+      badge: "New",
+      icon: <Volume2 className="w-12 h-12 text-primary" />,
+      title: "Boss Companion",
+      description:
+        locale === "pt"
+          ? "Salas sincronizadas em tempo real com alertas por voz para coordenar mecânicas de bosses com seu time."
+          : locale === "es"
+            ? "Salas sincronizadas en tempo real con alertas de voz para coordinar mecánicas de bosses con tu equipo."
+            : "Real-time synchronized rooms with voice alerts to coordinate boss mechanics with your team.",
+      alt: "Boss Companion Icon",
+    },
+  ];
+
   return (
     <div className="container mx-auto py-6">
       {/* Breadcrumb */}
@@ -25,155 +77,54 @@ export default function ToolsView() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <Link
-          href={`/tools/charm-finder`}
-          className="focus-visible:outline-none"
-        >
-          <GlowCard 
-            glowColor="rgba(129, 140, 248, 0.15)"
-            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+      <div className="flex flex-wrap gap-6 md:gap-18">
+        {tools.map((tool) => (
+          <Link
+            key={tool.href}
+            href={tool.href}
+            className="focus-visible:outline-none w-full sm:w-[280px] md:w-[320px] flex flex-col"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <GlowCard
+              glowColor={tool.glowColor}
+              className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {tool.badge && (
+                <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground shadow-sm animate-pulse">
+                  {tool.badge}
+                </Badge>
+              )}
 
-            <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground shadow-sm animate-pulse">
-              New
-            </Badge>
+              <div className="relative z-10 w-full h-20 rounded-2xl shadow-inner flex items-center justify-center group-hover:border-primary/30 transition-colors duration-300">
+                {tool.imageSrc ? (
+                  <Image
+                    src={tool.imageSrc}
+                    width={48}
+                    height={48}
+                    alt={tool.alt}
+                    className="drop-shadow-md"
+                  />
+                ) : (
+                  tool.icon
+                )}
+              </div>
 
-            <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-primary/30 transition-colors duration-300">
-              <Image
-                src="/assets/charms/Carnage_Icon.gif"
-                width={48}
-                height={48}
-                alt="Charm Finder Icon"
-                className="drop-shadow-md"
-              />
-            </div>
+              <div className="relative z-10 space-y-2">
+                <h2 className="text-2xl font-bold group-hover:text-primary transition-colors duration-300">
+                  {tool.title}
+                </h2>
+                <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
+                  {tool.description}
+                </p>
+              </div>
 
-            <div className="relative z-10 space-y-2">
-              <h2 className="text-2xl font-bold group-hover:text-primary transition-colors duration-300">
-                {t("tools.charmFinder.title")}
-              </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
-                {t("tools.charmFinder.description")}
-              </p>
-            </div>
-
-            <div className="mt-auto pt-4 relative z-10 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-              <span className="text-primary font-medium text-sm flex items-center gap-1">
-                Open Tool <span className="text-lg">→</span>
-              </span>
-            </div>
-          </GlowCard>
-        </Link>
-
-        <Link href={`/tools/loot-split`} className="focus-visible:outline-none">
-          <GlowCard 
-            glowColor="rgba(245, 158, 11, 0.15)"
-            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-warning/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-            <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-warning/30 transition-colors duration-300">
-              <Image
-                src="/assets/Bar_of_Gold.gif"
-                width={48}
-                height={48}
-                alt="Bar of Gold Icon"
-                className="drop-shadow-md"
-              />
-            </div>
-
-            <div className="relative z-10 space-y-2">
-              <h2 className="text-2xl font-bold group-hover:text-warning transition-colors duration-300">
-                {t("tools.lootSplit.title")}
-              </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
-                {t("tools.lootSplit.description")}
-              </p>
-            </div>
-
-            <div className="mt-auto pt-4 relative z-10 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-              <span className="text-warning font-medium text-sm flex items-center gap-1">
-                Open Tool <span className="text-lg">→</span>
-              </span>
-            </div>
-          </GlowCard>
-        </Link>
-
-        <Link
-          href={`/tools/compare-characters`}
-          className="focus-visible:outline-none"
-        >
-          <GlowCard 
-            glowColor="rgba(167, 139, 250, 0.15)"
-            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-            <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-primary/30 transition-colors duration-300">
-              <Image
-                src="/assets/Spying_Eye.webp"
-                width={48}
-                height={48}
-                alt="Spying Eye Icon"
-                className="drop-shadow-md"
-              />
-            </div>
-
-            <div className="relative z-10 space-y-2">
-              <h2 className="text-2xl font-bold group-hover:text-primary transition-colors duration-300">
-                {t("tools.compareCharacters.title")}
-              </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
-                {t("tools.compareCharacters.description")}
-              </p>
-            </div>
-
-            <div className="mt-auto pt-4 relative z-10 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-              <span className="text-primary font-medium text-sm flex items-center gap-1">
-                Open Tool <span className="text-lg">→</span>
-              </span>
-            </div>
-          </GlowCard>
-        </Link>
-
-        <Link
-          href={`/tools/experience-simulator`}
-          className="focus-visible:outline-none"
-        >
-          <GlowCard 
-            glowColor="rgba(129, 140, 248, 0.15)"
-            className="group relative h-full p-8 flex flex-col items-center text-center gap-6 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-            <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-background/50 to-background/80 shadow-inner flex items-center justify-center border border-border/50 group-hover:border-secondary/30 transition-colors duration-300">
-              <Image
-                src="/assets/XP_Boost.webp"
-                width={48}
-                height={48}
-                alt="XP Boost Icon"
-                className="drop-shadow-md"
-              />
-            </div>
-
-            <div className="relative z-10 space-y-2">
-              <h2 className="text-2xl font-bold group-hover:text-secondary transition-colors duration-300">
-                {t("tools.experienceSimulator.title")}
-              </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
-                {t("tools.experienceSimulator.description")}
-              </p>
-            </div>
-
-            <div className="mt-auto pt-4 relative z-10 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-              <span className="text-secondary font-medium text-sm flex items-center gap-1">
-                Open Tool <span className="text-lg">→</span>
-              </span>
-            </div>
-          </GlowCard>
-        </Link>
+              <div className="mt-auto pt-4 relative z-10 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <span className="text-primary font-medium text-sm flex items-center gap-1">
+                  Open Tool <span className="text-lg">→</span>
+                </span>
+              </div>
+            </GlowCard>
+          </Link>
+        ))}
       </div>
     </div>
   );

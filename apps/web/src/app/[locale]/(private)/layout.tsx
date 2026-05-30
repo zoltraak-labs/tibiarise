@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import Providers from "@/components/utils/providers/providers";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { routing } from "@/i18n/routing";
+import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
 import { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -38,10 +39,6 @@ export default async function RootLayout(
   const messages = await getMessages();
   const cookiesStore = await cookies();
 
-  const localeCookieExists = cookiesStore.get("NEXT_LOCALE");
-  if (!localeCookieExists) {
-    cookiesStore.set("NEXT_LOCALE", locale);
-  }
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -56,6 +53,7 @@ export default async function RootLayout(
             <UnifiedShell>
               {children}
               <Toaster />
+              <CookieConsent />
             </UnifiedShell>
           </Providers>
         </NextIntlClientProvider>

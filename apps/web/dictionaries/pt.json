@@ -86,6 +86,10 @@
       "partyTracker": {
         "title": "Party Tracker",
         "description": "Rastreie o progresso das hunts em equipe da sua party e compartilhe com quem quiser."
+      },
+      "bossCompanion": {
+        "title": "Boss Companion",
+        "description": "Salas sincronizadas em tempo real com alertas por voz para coordenar mecânicas de bosses com seu time."
       }
     }
   },
@@ -465,6 +469,29 @@
       "profitVisibility": {
         "label": "Mostrar Profit no Feed Público",
         "description": "Permite que os profits de suas hunts apareçam no live ticker público da homepage."
+      },
+      "gdpr": {
+        "title": "Dados Pessoais & Privacidade",
+        "description": "Gerencie seus dados pessoais, exporte seu histórico ou exclua permanentemente sua conta conforme a LGPD & GDPR.",
+        "export": {
+          "label": "Exportar Meus Dados",
+          "description": "Baixe todos os seus dados pessoais e histórico salvos na plataforma em formato JSON.",
+          "button": "Exportar em JSON",
+          "loading": "Processando...",
+          "success": "Dados exportados com sucesso!"
+        },
+        "delete": {
+          "label": "Excluir Minha Conta",
+          "description": "Exclua permanentemente sua conta e todos os dados associados. Esta ação é irreversível.",
+          "button": "Excluir Conta",
+          "dialog": {
+            "title": "Confirmação de Exclusão da Conta",
+            "description": "Atenção: Esta ação é completamente irreversível! Todos os seus dados pessoais, personagens vinculados, históricos de lucro e grupos de party serão apagados permanentemente de nossa base de dados. Deseja continuar?",
+            "confirm": "Excluir Permanentemente",
+            "cancel": "Cancelar"
+          },
+          "success": "Sua conta foi excluída permanentemente. Sentiremos sua falta!"
+        }
       }
     },
     "PartyTrackerPage": {
@@ -623,7 +650,10 @@
     "madeWith": "Feito com 💙 por",
     "discord": "Entre no servidor oficial do Discord",
     "tibia": "<tibia>Tibia</tibia> é uma marca registrada da <cip>CipSoft GmbH</cip>. Tibia e todos os elementos associados são propriedades intelectuais protegidas por direitos autorais.",
-    "thanks": "Agradecimentos especiais a <data>TibiaData</data>, <wiki>TibiaWiki</wiki> e <trade>TibiaTrade</trade> pela integração de dados e ferramentas essenciais."
+    "thanks": "Agradecimentos especiais a <data>TibiaData</data>, <wiki>TibiaWiki</wiki> e <trade>TibiaTrade</trade> pela integração de dados e ferramentas essenciais.",
+    "privacy": "Política de Privacidade",
+    "terms": "Termos de Uso",
+    "cookies": "Preferências de Cookies"
   },
   "DataTable": {
     "noData": "Nenhum registro encontrado",
@@ -686,5 +716,83 @@
       "xpBreakdown": "XP por Player",
       "mostHunted": "Hunt Favorita"
     }
+  },
+  "LoginConsent": "Ao fazer login, você concorda com nossos <terms>Termos de Uso</terms> e <privacy>Política de Privacidade</privacy>.",
+  "CookieConsent": {
+    "banner": {
+      "title": "A sua privacidade é nossa prioridade 🔮",
+      "description": "Utilizamos cookies e tecnologias semelhantes para otimizar sua experiência de navegação, analisar o tráfego do site e oferecer recursos integrados de forma segura conforme a LGPD e GDPR.",
+      "acceptAll": "Aceitar Todos",
+      "essentialOnly": "Apenas Essenciais",
+      "customize": "Personalizar"
+    },
+    "dialog": {
+      "title": "Preferências de Cookies",
+      "description": "Personalize suas configurações de cookies abaixo. Cookies estritamente necessários não podem ser desativados pois são essenciais para o funcionamento básico da plataforma.",
+      "essential": {
+        "title": "Cookies Necessários",
+        "description": "Esses cookies são estritamente necessários para permitir a autenticação segura (Next-Auth), persistência de idioma e funcionalidades básicas. Eles não guardam dados pessoais identificáveis."
+      },
+      "analytics": {
+        "title": "Cookies Analíticos & Rastreamento",
+        "description": "Utilizamos o PostHog e o Google Analytics para entender como os usuários interagem com nosso site, ajudando-nos a identificar melhorias de desempenho e usabilidade."
+      },
+      "save": "Salvar Preferências",
+      "acceptAll": "Aceitar Todos"
+    }
+  },
+  "PrivacyPolicy": {
+    "title": "Política de Privacidade",
+    "updatedAt": "Última atualização: 29 de Maio de 2026",
+    "introduction": "A sua privacidade é de extrema importância para nós no TibiaRise. Esta Política de Privacidade explica quais dados pessoais coletamos de você através de nossas interações e como usamos esses dados em total conformidade com a LGPD (Lei Geral de Proteção de Dados) no Brasil e o GDPR (General Data Protection Regulation) na União Europeia.",
+    "sections": [
+      {
+        "title": "1. Informações que Coletamos",
+        "content": "Para fins de operação do fansite, coletamos apenas os dados essenciais para o seu login e funcionamento das ferramentas: (a) Seu endereço de e-mail fornecido pelo Google OAuth quando você se autentica; (b) Os nomes dos personagens do Tibia que você decide vincular e verificar no seu perfil; (c) Os logs financeiros e de drops de hunt que você registra ativamente no gerenciador de profit da party."
+      },
+      {
+        "title": "2. Como Utilizamos seus Dados",
+        "content": "Utilizamos seus dados para: (a) Autenticar e manter sua sessão segura; (b) Vincular seus personagens históricos de XP ao seu perfil de usuário; (c) Computar estatísticas financeiras de hunting de forma colaborativa; (d) Analisar o uso do site de forma agregada através de ferramentas de rastreamento de consentimento voluntário (PostHog e Google Analytics) para otimização de desempenho."
+      },
+      {
+        "title": "3. Retenção e Compartilhamento de Dados",
+        "content": "Não compartilhamos seus dados pessoais com terceiros para fins de marketing. Seus dados de e-mail permanecem confidenciais. Os dados agregados de profit podem ser exibidos no feed da página inicial apenas se você ativar explicitamente essa opção nas configurações de privacidade do seu dashboard."
+      },
+      {
+        "title": "4. Seus Direitos (Acesso, Portabilidade e Esquecimento)",
+        "content": "Sob a LGPD e GDPR, você possui pleno direito sobre seus dados pessoais: (a) Direito de Acesso e Portabilidade: Você pode exportar todos os seus dados pessoais armazenados em nossa plataforma em formato estruturado JSON a qualquer momento através do painel de Configurações; (b) Direito de ser Esquecido: Você pode excluir permanentemente sua conta de forma direta e imediata. Isso apagará em transação segura todos os seus dados do nosso banco de dados."
+      },
+      {
+        "title": "5. Contato e Encarregado de Dados",
+        "content": "Se você tiver qualquer dúvida sobre esta política ou desejar fazer alguma solicitação referente aos seus dados, entre em contato diretamente pelo e-mail: contact@tibiarise.app."
+      }
+    ]
+  },
+  "TermsOfUse": {
+    "title": "Termos de Uso",
+    "updatedAt": "Última atualização: 29 de Maio de 2026",
+    "introduction": "Bem-vindo ao TibiaRise. Ao acessar e usar nossa plataforma, você concorda em cumprir e estar sujeito aos seguintes Termos de Uso. Leia com atenção antes de utilizar nossas ferramentas.",
+    "sections": [
+      {
+        "title": "1. Aceitação dos Termos",
+        "content": "Ao registrar-se no TibiaRise através do login social do Google ou utilizar qualquer uma de nossas ferramentas (como simulador de XP, calculador de loot e profit manager), você aceita integralmente estes termos de uso e concorda em cumprir as leis locais brasileiras (LGPD) e regulamentos de privacidade europeus aplicáveis."
+      },
+      {
+        "title": "2. Elegibilidade e Conduta",
+        "content": "Você concorda em usar o site apenas para fins lícitos e recreativos. É estritamente proibido tentar burlar sistemas de verificação de personagens de terceiros, inserir dados financeiros falsos para poluir o feed público ou explorar falhas de segurança do monorepo. Infrações resultarão em suspensão imediata da conta."
+      },
+      {
+        "title": "3. Propriedade Intelectual do Tibia",
+        "content": "O TibiaRise é um fansite alternativo e independente. Tibia e CipSoft são marcas registradas da CipSoft GmbH. Todos os gráficos, imagens e itens do Tibia exibidos nesta plataforma são propriedades intelectuais protegidas da CipSoft GmbH ou de seus respectivos proprietários."
+      },
+      {
+        "title": "4. Limitação de Responsabilidade",
+        "content": "As ferramentas e simuladores do TibiaRise são fornecidos 'como estão', sem garantias expressas ou implícitas de precisão contínua. Não nos responsabilizamos por perdas de personagens, desvios financeiros em divisão de loots combinados entre jogadores do jogo ou quaisquer problemas decorrentes de erros de cálculo no simulador."
+      },
+      {
+        "title": "5. Alterações nos Termos",
+        "content": "Reservamo-nos o direito de atualizar estes termos de uso periodicamente. Mudanças significativas serão informadas através do site ou por meio de atualização no rodapé. O uso contínuo da plataforma após as alterações constitui aceitação dos novos termos."
+      }
+    ]
   }
 }
