@@ -1,4 +1,4 @@
-import createNextIntlPlugin from 'next-intl/plugin';
+import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
@@ -10,9 +10,9 @@ const nextConfig = {
         hostname: "www.tibiawiki.com.br",
         port: "",
         pathname: "/images/**",
-      }
+      },
     ],
-  }
+  },
 };
 
 export default withNextIntl(nextConfig);
