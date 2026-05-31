@@ -102,6 +102,7 @@ export default function ToolsView() {
                     height={48}
                     alt={tool.alt}
                     className="drop-shadow-md"
+                    unoptimized
                   />
                 ) : (
                   tool.icon

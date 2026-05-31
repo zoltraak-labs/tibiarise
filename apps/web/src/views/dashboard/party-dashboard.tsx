@@ -247,7 +247,7 @@ export const PartyDashboardView = () => {
           <HuntSessionsTab partyId={partyId} period={period} />
         )}
         {activeTab === "drops" && (
-          <DropsTab partyId={partyId} period={period} />
+          <DropsTab partyId={partyId} period={period} members={party.members} />
         )}
         {activeTab === "balance" && (
           <BalanceTab partyId={partyId} period={period} />

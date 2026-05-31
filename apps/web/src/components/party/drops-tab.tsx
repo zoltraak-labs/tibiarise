@@ -24,8 +24,16 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
+  PartyMember,
   useInvalidatePartyData,
   usePartyDrops,
   useSearchItems,
@@ -38,6 +46,7 @@ import {
   PencilIcon,
   PlusIcon,
   Trash2Icon,
+  UserIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -46,9 +55,10 @@ import { toast } from "sonner";
 interface DropsTabProps {
   partyId: string;
   period?: string;
+  members?: PartyMember[];
 }
 
-export function DropsTab({ partyId, period }: DropsTabProps) {
+export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const { data: drops, isLoading } = usePartyDrops(partyId, period);
   const { invalidateAll } = useInvalidatePartyData();
@@ -61,6 +71,7 @@ export function DropsTab({ partyId, period }: DropsTabProps) {
   const [value, setValue] = useState("");
   const [sold, setSold] = useState(false);
   const [source, setSource] = useState("");
+  const [characterName, setCharacterName] = useState<string>("");
   const [currency, setCurrency] = useState<"GOLD" | "TIBIA_COIN">("GOLD");
   const [loading, setLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -102,6 +113,7 @@ export function DropsTab({ partyId, period }: DropsTabProps) {
         source,
         currency,
         droppedAt: date ? date.toISOString() : new Date().toISOString(),
+        characterName: characterName || undefined,
       });
       toast.success(t("drops.addSuccess"));
       invalidateAll(partyId);
@@ -112,6 +124,7 @@ export function DropsTab({ partyId, period }: DropsTabProps) {
       setValue("");
       setSold(false);
       setSource("");
+      setCharacterName("");
       setCurrency("GOLD");
       setDate(new Date());
     } catch {
@@ -298,6 +311,30 @@ export function DropsTab({ partyId, period }: DropsTabProps) {
                   </div>
                 </div>
               </div>
+              {members.length > 0 && (
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-1.5">
+                    <UserIcon size={13} className="text-muted-foreground" />
+                    Dropped by
+                  </Label>
+                  <Select
+                    value={characterName || "__none__"}
+                    onValueChange={(v) => setCharacterName(v === "__none__" ? "" : v)}
+                  >
+                    <SelectTrigger className="bg-background/50 border-border/50 rounded-lg">
+                      <SelectValue placeholder="Select character (optional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">— None —</SelectItem>
+                      {members.map((m) => (
+                        <SelectItem key={m.id} value={m.character.name}>
+                          {m.character.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label>{t("drops.sourceLabel")}</Label>
                 <div className="relative">
@@ -560,6 +597,9 @@ export function DropsTab({ partyId, period }: DropsTabProps) {
                     {t("drops.table.total")}
                   </th>
                   <th className="p-4 font-medium text-muted-foreground">
+                    Dropped by
+                  </th>
+                  <th className="p-4 font-medium text-muted-foreground">
                     {t("drops.table.status")}
                   </th>
                   <th className="p-4 font-medium text-muted-foreground">
@@ -597,6 +637,16 @@ export function DropsTab({ partyId, period }: DropsTabProps) {
                     <td className="p-4 text-right text-success font-medium">
                       {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString()}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
+                    </td>
+                    <td className="p-4 text-muted-foreground text-sm">
+                      {d.characterName ? (
+                        <span className="flex items-center gap-1">
+                          <UserIcon size={12} />
+                          {d.characterName}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground/40">—</span>
+                      )}
                     </td>
                     <td className="p-4">
                       <button

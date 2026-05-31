@@ -135,14 +135,18 @@ export default function LootSplitView() {
       {/* 🧭 Breadcrumb & Header */}
       <div className="flex flex-col gap-3">
         <SharedBreadcrumb
-          items={[{ label: "Tools", href: "/tools" }, { label: t("title") || "Loot Splitter" }]}
+          items={[
+            { label: "Tools", href: "/tools" },
+            { label: t("title") || "Loot Splitter" },
+          ]}
           className="mb-2"
         />
         <h1 className="text-4xl md:text-5xl font-heading font-black tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
           {t("title") || "Loot Splitter"}
         </h1>
         <p className="text-sm md:text-base text-muted-foreground font-medium max-w-2xl leading-relaxed">
-          {t("description") || "Easily calculate party hunting shares, expenses, and bank transfers."}
+          {t("description") ||
+            "Easily calculate party hunting shares, expenses, and bank transfers."}
         </p>
       </div>
 
@@ -168,7 +172,10 @@ export default function LootSplitView() {
                     <FormControl>
                       <Textarea
                         className="min-h-[320px] rounded-2xl border border-white/10 bg-black/20 focus:bg-black/40 focus:border-primary/50 text-sm font-mono p-4 resize-none transition-all duration-300 placeholder:text-muted-foreground/30 shadow-inner"
-                        placeholder={t("form.session.placeholder") || "Paste session log here..."}
+                        placeholder={
+                          t("form.session.placeholder") ||
+                          "Paste session log here..."
+                        }
                         {...field}
                         onPaste={(e) =>
                           handlePasteSessionData(
@@ -190,9 +197,12 @@ export default function LootSplitView() {
           {!sessionData && (
             <div className="text-center py-16 space-y-4">
               <span className="text-5xl">📊</span>
-              <h3 className="text-xl font-bold text-foreground">Awaiting Party Hunt Logs</h3>
+              <h3 className="text-xl font-bold text-foreground">
+                Awaiting Party Hunt Logs
+              </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                {t("form.result.description") || "Paste your Tibia session analyzer statistics on the left side to decompose party earnings."}
+                {t("form.result.description") ||
+                  "Paste your Tibia session analyzer statistics on the left side to decompose party earnings."}
               </p>
             </div>
           )}
@@ -207,10 +217,21 @@ export default function LootSplitView() {
                       Total Profit
                     </span>
                     <h4 className="text-2xl md:text-3xl font-black font-heading text-foreground">
-                      {formatNumberToLocaleString(transfers.profitEach * enabledPlayers!.length)} <span className="text-sm font-mono text-muted-foreground">gp</span>
+                      {formatNumberToLocaleString(
+                        transfers.profitEach * enabledPlayers!.length,
+                      )}{" "}
+                      <span className="text-sm font-mono text-muted-foreground">
+                        gp
+                      </span>
                     </h4>
                   </div>
-                  <Image src="/assets/Gold_Coin.gif" alt="Gold Coin" width={36} height={36} className="h-9 w-9 object-contain" />
+                  <Image
+                    src="/assets/Gold_Coin.gif"
+                    alt="Gold Coin"
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 object-contain"
+                  />
                 </div>
 
                 <div className="p-5 rounded-2xl bg-primary/5 border border-primary/15 hover:bg-primary/10 transition-colors flex items-center justify-between">
@@ -219,10 +240,20 @@ export default function LootSplitView() {
                       Profit Share Each
                     </span>
                     <h4 className="text-2xl md:text-3xl font-black font-heading text-foreground">
-                      {formatNumberToLocaleString(transfers.profitEach)} <span className="text-sm font-mono text-muted-foreground">gp</span>
+                      {formatNumberToLocaleString(transfers.profitEach)}{" "}
+                      <span className="text-sm font-mono text-muted-foreground">
+                        gp
+                      </span>
                     </h4>
                   </div>
-                  <Image src="/assets/Gold_Coin.gif" alt="Gold Coin" width={36} height={36} className="h-9 w-9 object-contain" />
+                  <Image
+                    unoptimized
+                    src="/assets/Gold_Coin.gif"
+                    alt="Gold Coin"
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 object-contain"
+                  />
                 </div>
               </div>
 
@@ -234,7 +265,8 @@ export default function LootSplitView() {
                     <span className="text-xs">🚫</span>
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {t("form.result.removePlayersDescription") || "Toggle a hunter off if they left early or won't participate in this split."}
+                    {t("form.result.removePlayersDescription") ||
+                      "Toggle a hunter off if they left early or won't participate in this split."}
                   </p>
                 </div>
 
@@ -248,7 +280,7 @@ export default function LootSplitView() {
                         "flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-bold transition-all duration-300 outline-none hover-lift",
                         player.enabled
                           ? "bg-primary/10 border-primary/20 text-primary shadow-soft-primary"
-                          : "bg-white/5 border-white/5 text-muted-foreground opacity-40"
+                          : "bg-white/5 border-white/5 text-muted-foreground opacity-40",
                       )}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current pulse-glow" />
@@ -262,41 +294,46 @@ export default function LootSplitView() {
               <div className="space-y-4 pt-4 border-t border-white/5">
                 <div className="space-y-1">
                   <h3 className="text-base font-heading font-bold text-foreground flex items-center gap-2">
-                    {t("form.result.addExtraExpenses") || "Add Additional Expenses"}
+                    {t("form.result.addExtraExpenses") ||
+                      "Add Additional Expenses"}
                     <span className="text-xs">💸</span>
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {t("form.result.addExtraExpensesDescription") || "Enter any personal expenses (potions, runes, prey cards) to offset splits."}
+                    {t("form.result.addExtraExpensesDescription") ||
+                      "Enter any personal expenses (potions, runes, prey cards) to offset splits."}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  {sessionData.players.map((player, index) => (
-                    player.enabled && (
-                      <div
-                        key={`${player.name}-${player.damage}-${index}`}
-                        className="flex flex-col gap-2 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors"
-                      >
-                        <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                          {player.name}
-                        </label>
-                        <div className="relative">
-                          <Input
-                            type="number"
-                            onChange={(e) =>
-                              handleAddExtraExpense(
-                                player,
-                                parseInt(e.target.value),
-                              )
-                            }
-                            placeholder="0"
-                            className="h-10 px-4 pr-10 rounded-xl border border-white/10 bg-black/20 focus:border-primary/50 text-sm w-full"
-                          />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold font-mono">gp</span>
+                  {sessionData.players.map(
+                    (player, index) =>
+                      player.enabled && (
+                        <div
+                          key={`${player.name}-${player.damage}-${index}`}
+                          className="flex flex-col gap-2 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors"
+                        >
+                          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                            {player.name}
+                          </label>
+                          <div className="relative">
+                            <Input
+                              type="number"
+                              onChange={(e) =>
+                                handleAddExtraExpense(
+                                  player,
+                                  parseInt(e.target.value),
+                                )
+                              }
+                              placeholder="0"
+                              className="h-10 px-4 pr-10 rounded-xl border border-white/10 bg-black/20 focus:border-primary/50 text-sm w-full"
+                            />
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold font-mono">
+                              gp
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    )
-                  ))}
+                      ),
+                  )}
                 </div>
               </div>
 
@@ -305,7 +342,7 @@ export default function LootSplitView() {
                 <h3 className="text-lg font-heading font-bold text-foreground text-center">
                   Recommended Bank Transfers
                 </h3>
-                
+
                 {transfers.transfers.length === 0 ? (
                   <div className="p-6 rounded-2xl bg-white/5 border border-dashed border-white/10 text-center text-sm text-muted-foreground">
                     Split is perfectly balanced. No bank transfers needed!
@@ -318,13 +355,17 @@ export default function LootSplitView() {
                         className="flex flex-col sm:flex-row items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all duration-300 gap-3"
                       >
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                          <span className="font-bold text-foreground">{transfer.from}</span>
+                          <span className="font-bold text-foreground">
+                            {transfer.from}
+                          </span>
                           <span>transfers</span>
                           <span className="font-mono text-success font-black bg-success/15 px-3 py-1 rounded-full text-xs">
                             {formatNumberToLocaleString(transfer.amount)} gp
                           </span>
                           <span>to</span>
-                          <span className="font-bold text-foreground">{transfer.to}</span>
+                          <span className="font-bold text-foreground">
+                            {transfer.to}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2 w-full sm:w-auto">
                           <code className="text-xs font-mono bg-black/40 px-3 py-2 rounded-xl border border-white/5 text-foreground select-all w-full text-center sm:text-left truncate">
@@ -347,7 +388,7 @@ export default function LootSplitView() {
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
                     <Button
                       onClick={() => copyAllMessages(transfers.transfers)}
-                      className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold shadow-soft"
+                      className="w-full sm:w-auto rounded-xl hover-lift bg-primary text-primary-foreground hover:bg-primary/95 text-xs py-5 shadow-soft-primary"
                     >
                       Copy Full Clipboard Message
                     </Button>
@@ -365,7 +406,7 @@ export default function LootSplitView() {
                                 player,
                               )
                             }
-                            className="w-full sm:w-auto rounded-xl hover-lift bg-primary text-primary-foreground hover:bg-primary/95 text-xs py-5 shadow-soft-primary"
+                            className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold shadow-soft"
                           >
                             Copy {player.name} transfers
                           </Button>
