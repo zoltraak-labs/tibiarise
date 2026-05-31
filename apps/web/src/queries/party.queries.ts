@@ -67,6 +67,7 @@ export interface PartyDrop {
   currency: "GOLD" | "TIBIA_COIN";
   droppedAt: string;
   createdAt: string;
+  characterName: string | null;
 }
 
 export interface PartyBalance {

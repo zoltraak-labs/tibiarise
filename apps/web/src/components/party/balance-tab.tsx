@@ -93,6 +93,17 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
   const totalTransfersData =
     playersToProcess.length > 0 ? calculateTransfers(playersToProcess) : null;
 
+  const memberCount = playersToProcess.length;
+  const profitSessions = parseInt(balance.netBalance || "0");
+  const profitDropsGold = parseInt(balance.totalDropsValue || "0");
+  const profitDropsTc = parseInt(balance.totalDropsValueTc || "0");
+  const profitTotal = profitSessions + profitDropsGold;
+  const equalProfitGold = memberCount > 0 ? Math.floor(profitTotal / memberCount) : 0;
+  const equalProfitTc = memberCount > 0 ? Math.floor(profitDropsTc / memberCount) : 0;
+  const profitPerPlayer = playersToProcess
+    .map((p) => ({ name: p.name, profit: equalProfitGold, tc: equalProfitTc }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast.info(t("balance.copied"));
@@ -221,6 +232,62 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           </div>
         ))}
       </div>
+
+      {/* Profit Breakdown */}
+      {memberCount > 0 && (
+        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
+          <h3 className="text-xl font-bold flex items-center gap-2 px-1">
+            <ChevronRightIcon size={24} className="text-primary" />
+            Profit per Character
+          </h3>
+          {/* Summary cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Sessions)</span>
+              <p className={`text-xl font-bold font-heading ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
+                {profitSessions >= 0 ? "+" : ""}{profitSessions.toLocaleString()}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Drops)</span>
+              <p className="text-xl font-bold font-heading text-success">
+                +{profitDropsGold.toLocaleString()}
+              </p>
+              {profitDropsTc > 0 && (
+                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString()} TC</p>
+              )}
+            </div>
+            <div className="rounded-2xl border border-primary/20 bg-primary/5 backdrop-blur-sm p-4 space-y-1">
+              <span className="text-xs text-primary uppercase tracking-wider font-medium">Total Profit</span>
+              <p className={`text-xl font-bold font-heading ${profitTotal >= 0 ? "text-success" : "text-destructive"}`}>
+                {profitTotal >= 0 ? "+" : ""}{profitTotal.toLocaleString()}
+              </p>
+              {profitDropsTc > 0 && (
+                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString()} TC</p>
+              )}
+            </div>
+          </div>
+          {/* Per member cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {profitPerPlayer.map((p) => (
+              <div
+                key={p.name}
+                className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 flex items-center justify-between gap-4"
+              >
+                <span className="font-medium truncate">{p.name}</span>
+                <div className="flex flex-col items-end shrink-0">
+                  <span className={`font-bold font-heading text-lg ${p.profit >= 0 ? "text-success" : "text-destructive"}`}>
+                    {p.profit >= 0 ? "+" : ""}{p.profit.toLocaleString()}
+                  </span>
+                  {p.tc > 0 && (
+                    <span className="text-xs font-semibold text-blue-400">+{p.tc.toLocaleString()} TC</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Sessions History (New Section) */}
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200">

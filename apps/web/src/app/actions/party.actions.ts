@@ -233,6 +233,7 @@ export async function addDrop(
     source?: string;
     currency?: "GOLD" | "TIBIA_COIN";
     droppedAt?: string;
+    characterName?: string;
   },
 ) {
   const user = await getAuthenticatedUser();
@@ -253,6 +254,7 @@ export async function addDrop(
       source: data.source,
       currency: data.currency || "GOLD",
       droppedAt: data.droppedAt ? new Date(data.droppedAt) : new Date(),
+      characterName: data.characterName,
     },
   });
 

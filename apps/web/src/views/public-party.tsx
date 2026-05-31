@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ChevronLeftIcon,
   ClockIcon,
+  CoinsIcon,
   GemIcon,
   GlobeIcon,
   HandIcon,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -312,7 +314,7 @@ export const PublicPartyView = () => {
         {/* Left Column: Members & Timeline */}
         <div className="lg:col-span-2 space-y-8">
           {/* Party Stats */}
-          <PartyStats party={party} recentSessions={recentSessions} />
+          <PartyStats party={party} recentSessions={recentSessions} recentDrops={recentDrops} />
 
           {/* Members */}
           <div className="space-y-6">
@@ -784,35 +786,48 @@ function formatTibiaNumber(num: number): string {
 function PartyStats({
   party,
   recentSessions,
+  recentDrops,
 }: {
   party: PublicPartyData["party"];
   recentSessions: PublicPartyData["recentSessions"];
+  recentDrops: PublicPartyData["recentDrops"];
 }) {
   const t = useTranslations("PublicParty.stats");
+  const [mode, setMode] = useState<"xp" | "profit">("xp");
 
-  // Calculate Total XP (Sum of all members' dailyExperience)
-  // Calculate Total XP (Sum of all members' dailyExperience gains)
+  // XP per member
   const totalXp = party.members.reduce((acc, member) => {
     if (!member.character || member.character.dailyExperience.length < 2)
       return acc;
-
-    const sortedHistory = [...member.character.dailyExperience].sort(
+    const sorted = [...member.character.dailyExperience].sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
     );
-
-    const first = Number(sortedHistory[0].value);
-    const last = Number(sortedHistory[sortedHistory.length - 1].value);
-
-    return acc + (last - first);
+    return acc + (Number(sorted[sorted.length - 1].value) - Number(sorted[0].value));
   }, 0);
 
-  // Calculate Total Time (minutes)
+  // Profit from sessions (net balance)
+  const profitSessions = recentSessions.reduce(
+    (acc, s) => acc + Number(s.balance),
+    0,
+  );
+
+  // Profit from drops
+  const profitDropsGold = recentDrops
+    .filter((d) => d.currency === "GOLD")
+    .reduce((acc, d) => acc + d.value * d.quantity, 0);
+  const profitDropsTc = recentDrops
+    .filter((d) => d.currency === "TIBIA_COIN")
+    .reduce((acc, d) => acc + d.value * d.quantity, 0);
+
+  const totalProfit = profitSessions + profitDropsGold;
+
+  // Total Time (minutes)
   const totalTime = recentSessions.reduce(
     (acc, session) => acc + (session.duration || 0),
     0,
   );
 
-  // Find Favorite Hunt
+  // Favorite Hunt
   const huntCounts: Record<string, number> = {};
   recentSessions.forEach((s) => {
     huntCounts[s.huntName] = (huntCounts[s.huntName] || 0) + 1;
@@ -821,29 +836,30 @@ function PartyStats({
     (a, b) => b[1] - a[1],
   )[0]?.[0];
 
-  // Prepare Chart Data (Top 5 Contributors)
-  const memberContribution = party.members
+  // XP chart data (per member)
+  const xpContribution = party.members
     .map((m) => {
       if (!m.character || m.character.dailyExperience.length < 2) {
-        return {
-          name: m.character?.name || m.user.email.split("@")[0],
-          value: 0,
-        };
+        return { name: m.character?.name || m.user.email.split("@")[0], value: 0 };
       }
-
-      const sortedHistory = [...m.character.dailyExperience].sort(
+      const sorted = [...m.character.dailyExperience].sort(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
       );
-      const first = Number(sortedHistory[0].value);
-      const last = Number(sortedHistory[sortedHistory.length - 1].value);
-
       return {
         name: m.character.name,
-        value: last - first,
+        value: Number(sorted[sorted.length - 1].value) - Number(sorted[0].value),
       };
     })
     .sort((a, b) => b.value - a.value)
-    .slice(0, 5); // Top 5
+    .slice(0, 5);
+
+  // Profit per member: equal share
+  const memberNames = party.members
+    .map((m) => m.character?.name || m.user.email.split("@")[0]);
+  const memberCount = memberNames.length;
+  const equalShareGold = memberCount > 0 ? Math.floor(totalProfit / memberCount) : 0;
+  const equalShareTc = memberCount > 0 ? Math.floor(profitDropsTc / memberCount) : 0;
+  const profitContribution = memberNames.map((name) => ({ name, gold: equalShareGold, tc: equalShareTc }));
 
   return (
     <div className="space-y-6">
@@ -852,28 +868,83 @@ function PartyStats({
           <ZapIcon size={20} className="text-primary" />
           {t("title")}
         </h2>
+        <div className="flex gap-1 bg-muted/40 p-1 rounded-lg border border-border/50 text-xs">
+          <button
+            onClick={() => setMode("xp")}
+            className={`flex items-center gap-1 px-3 py-1.5 rounded-md font-medium transition-all ${
+              mode === "xp"
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <ZapIcon size={12} />
+            XP
+          </button>
+          <button
+            onClick={() => setMode("profit")}
+            className={`flex items-center gap-1 px-3 py-1.5 rounded-md font-medium transition-all ${
+              mode === "profit"
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <CoinsIcon size={12} />
+            Profit
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Stats Cards */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
-              {t("totalXP")}
-            </span>
-            <span className="text-2xl font-bold font-heading text-primary">
-              {formatTibiaNumber(totalXp)}
-            </span>
-          </div>
-          <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
-              {t("totalTime")}
-            </span>
-            <span className="text-xl font-bold font-heading flex items-center gap-2">
-              <ClockIcon size={18} className="text-muted-foreground" />
-              {Math.floor(totalTime / 60)}h {totalTime % 60}m
-            </span>
-          </div>
+          {mode === "xp" ? (
+            <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
+                {t("totalXP")}
+              </span>
+              <span className="text-2xl font-bold font-heading text-primary">
+                {formatTibiaNumber(totalXp)}
+              </span>
+            </div>
+          ) : (
+            <div className="col-span-2 grid grid-cols-3 gap-3">
+              <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+                <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Sessions</span>
+                <span className={`text-lg font-bold font-heading ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
+                  {profitSessions >= 0 ? "+" : ""}{formatTibiaNumber(profitSessions)}
+                </span>
+              </div>
+              <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+                <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Drops</span>
+                <span className="text-lg font-bold font-heading text-success">
+                  +{formatTibiaNumber(profitDropsGold)}
+                </span>
+                {profitDropsTc > 0 && (
+                  <span className="text-xs font-semibold text-blue-400">+{formatTibiaNumber(profitDropsTc)} TC</span>
+                )}
+              </div>
+              <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 backdrop-blur-sm flex flex-col justify-center">
+                <span className="text-xs text-primary uppercase tracking-wider font-medium mb-1">Total</span>
+                <span className={`text-lg font-bold font-heading ${totalProfit >= 0 ? "text-success" : "text-destructive"}`}>
+                  {totalProfit >= 0 ? "+" : ""}{formatTibiaNumber(totalProfit)}
+                </span>
+                {profitDropsTc > 0 && (
+                  <span className="text-xs font-semibold text-blue-400">+{formatTibiaNumber(profitDropsTc)} TC</span>
+                )}
+              </div>
+            </div>
+          )}
+          {mode === "xp" && (
+            <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
+                {t("totalTime")}
+              </span>
+              <span className="text-xl font-bold font-heading flex items-center gap-2">
+                <ClockIcon size={18} className="text-muted-foreground" />
+                {Math.floor(totalTime / 60)}h {totalTime % 60}m
+              </span>
+            </div>
+          )}
           <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
             <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
               {t("mostHunted")}
@@ -882,50 +953,87 @@ function PartyStats({
               {favoriteHunt || "-"}
             </span>
           </div>
+          {mode === "profit" && (
+            <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
+                {t("totalTime")}
+              </span>
+              <span className="text-xl font-bold font-heading flex items-center gap-2">
+                <ClockIcon size={18} className="text-muted-foreground" />
+                {Math.floor(totalTime / 60)}h {totalTime % 60}m
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Chart */}
-        <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col">
-          <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-4">
-            {t("xpBreakdown")}
-          </span>
-          <div className="flex-1 min-h-[150px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={memberContribution} layout="vertical">
-                <XAxis type="number" hide />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  width={80}
-                  tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
-                  interval={0}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--muted)", opacity: 0.2 }}
-                  content={({ active, payload }: any) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-card border border-border p-2 rounded shadow-lg text-xs">
-                          <p className="font-bold">{payload[0].payload.name}</p>
-                          <p className="text-muted-foreground">
-                            {formatTibiaNumber(payload[0].value as number)} XP
-                          </p>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Bar
-                  dataKey="value"
-                  fill="var(--primary)"
-                  radius={[0, 4, 4, 0]}
-                  barSize={20}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+        {/* Chart / Profit Cards */}
+        {mode === "xp" ? (
+          <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col">
+            <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-4">
+              {t("xpBreakdown")}
+            </span>
+            <div className="flex-1 min-h-[150px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={xpContribution} layout="vertical">
+                  <XAxis type="number" hide />
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    width={80}
+                    tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                    interval={0}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "var(--muted)", opacity: 0.2 }}
+                    content={({ active, payload }: any) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-card border border-border p-2 rounded shadow-lg text-xs">
+                            <p className="font-bold">{payload[0].payload.name}</p>
+                            <p className="text-muted-foreground">
+                              {formatTibiaNumber(payload[0].value as number)} XP
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Bar
+                    dataKey="value"
+                    fill="var(--primary)"
+                    radius={[0, 4, 4, 0]}
+                    barSize={20}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+              Profit per Member
+            </span>
+            <div className="grid grid-cols-1 gap-2">
+              {profitContribution.map((p) => (
+                <div
+                  key={p.name}
+                  className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm px-4 py-3 flex items-center justify-between"
+                >
+                  <span className="font-medium text-sm">{p.name}</span>
+                  <div className="flex flex-col items-end">
+                    <span className={`font-bold font-heading ${p.gold >= 0 ? "text-success" : "text-destructive"}`}>
+                      {p.gold >= 0 ? "+" : ""}{formatTibiaNumber(p.gold)}
+                    </span>
+                    {p.tc > 0 && (
+                      <span className="text-xs font-semibold text-blue-400">+{formatTibiaNumber(p.tc)} TC</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
