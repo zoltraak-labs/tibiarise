@@ -387,5 +387,10 @@
     "discord": "Junte-se ao nosso servidor Discord",
     "tibia": "<tibia>Tibia</tibia> é uma marca registrada da <cip>CipSoft GmbH</cip>. Tibia e todo o conteúdo relacionado são marcas registradas.",
     "thanks": "Obrigado ao <data>TibiaData</data> e <wiki>TibiaWiki</wiki> por fornecer os dados usados neste site."
+  },
+  "NotFoundPage": {
+    "title": "404 — Página Não Encontrada",
+    "description": "Parece que essa página morreu em uma caçada. Até os melhores aventureiros se perdem às vezes.",
+    "backButton": "Voltar para a Segurança"
   }
 }

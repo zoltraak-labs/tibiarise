@@ -43,7 +43,7 @@ export default async function RootLayout(
   }
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <meta name="title" content="Tibia Rise" />
         <meta

@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 
 export default function ToolsView() {
-  const locale = getCookie("NEXT_LOCALE");
+  const locale = getCookie("NEXT_LOCALE") || "en";
   const t = useTranslations("ToolsPage");
   return (
     <div className="container mx-auto">
