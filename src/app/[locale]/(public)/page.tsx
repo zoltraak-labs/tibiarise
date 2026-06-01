@@ -17,6 +17,7 @@ import { searchBarSchema } from "../../schemas/search-bar";
 import { ArrowDown, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getCookie } from "cookies-next/client";
+import Image from "next/image";
 
 const formSchema = searchBarSchema;
 
@@ -37,23 +38,36 @@ export default function Home() {
 
   return (
     <div className="w-full h-[70vh] md:h-[55vh] flex flex-col justify-center items-center gap-12">
-      <div
-        className={`bg-[url(/four-voc.webp)] relative bg-cover bg-center h-full md:h-[520px] lg:rounded-lg`}
-      >
-        <div className="w-full md:p-24 xl:p-36 h-full bg-black/50 flex flex-col justify-center items-center lg:rounded-lg text-white">
-          <div className="w-full flex flex-col gap-2 justify-center items-center">
-            <h2 className="text-3xl md:text-5xl font-black text-center">
-              {t("title")}
-            </h2>
-            <h3 className="md:text-2xl text-center">{t("subtitle")}</h3>
-          </div>
+      <div className="relative flex flex-col md:flex-row items-center justify-between container mx-auto gap-8">
+        <div className="flex-1">
+          <div
+            className={`bg-[url(/four-voc.webp)] relative bg-cover bg-center h-full md:h-[520px] lg:rounded-lg`}
+          >
+            <div className="w-full md:p-24 xl:p-36 h-full bg-black/50 flex flex-col justify-center items-center lg:rounded-lg text-white">
+              <div className="w-full flex flex-col gap-2 justify-center items-center">
+                <h2 className="text-3xl md:text-5xl font-black text-center">
+                  {t("title")}
+                </h2>
+                <h3 className="md:text-2xl text-center">{t("subtitle")}</h3>
+              </div>
 
-          <div className="flex flex-col gap-2 justify-center items-center bottom-2 absolute">
-            <p className="text-center">{t("description")}</p>
-            <span className="animate-bounce">
-              <ArrowDown className="w-8 h-8" />
-            </span>
+              <div className="flex flex-col gap-2 justify-center items-center bottom-2 absolute">
+                <p className="text-center">{t("description")}</p>
+                <span className="animate-bounce">
+                  <ArrowDown className="w-8 h-8" />
+                </span>
+              </div>
+            </div>
           </div>
+        </div>
+        <div className="hidden md:block flex-shrink-0">
+          <Image
+            src="/Dragon_Lord.gif"
+            width={128}
+            height={128}
+            alt=""
+            aria-hidden="true"
+          />
         </div>
       </div>
 
