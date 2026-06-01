@@ -31,28 +31,26 @@ function BadgeItem({ badge }: { badge: Badge }) {
       });
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div
-            className={cn(
-              "flex flex-col items-center gap-1 p-3 rounded-lg border cursor-default select-none w-20",
-              badge.unlocked
-                ? "border-gold/50 bg-gold/10"
-                : "border-muted grayscale opacity-40"
-            )}
-          >
-            <span className="text-2xl">{BADGE_ICONS[badge.id]}</span>
-            <span className="text-xs font-medium text-center leading-tight">
-              {name}
-            </span>
-          </div>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p className="max-w-48 text-sm">{description}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div
+          className={cn(
+            "flex flex-col items-center gap-1 p-3 rounded-lg border cursor-default select-none w-20",
+            badge.unlocked
+              ? "border-gold/50 bg-gold/10"
+              : "border-muted grayscale opacity-40"
+          )}
+        >
+          <span className="text-2xl">{BADGE_ICONS[badge.id]}</span>
+          <span className="text-xs font-medium text-center leading-tight">
+            {name}
+          </span>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p className="max-w-48 text-sm">{description}</p>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -70,11 +68,13 @@ export function Badges() {
   return (
     <div className="mt-8">
       <h3 className="text-lg font-bold mb-4">{t("achievements")}</h3>
-      <div className="flex flex-wrap gap-3">
-        {sorted.map((badge) => (
-          <BadgeItem key={badge.id} badge={badge} />
-        ))}
-      </div>
+      <TooltipProvider>
+        <div className="flex flex-wrap gap-3">
+          {sorted.map((badge) => (
+            <BadgeItem key={badge.id} badge={badge} />
+          ))}
+        </div>
+      </TooltipProvider>
     </div>
   );
 }
