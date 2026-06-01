@@ -44,6 +44,12 @@
     "tips": "Learn how to effectively track your daily XP progress and plan for your next level."
   },
   "CharacterPage": {
+    "hero": {
+      "xpThisMonth": "XP This Month",
+      "dayStreak": "day streak 🔥",
+      "avgDay": "avg / day",
+      "bestDay": "best day"
+    },
     "notFound": "Character not found. Please check the name and try again. TibiaRise tracks only players in the top 1000 of their world highscores. If your character is below this ranking in your world, it won’t appear in our database. Keep leveling up and check back later!",
     "description": "{vocation} from {world}",
     "verifiedAt": "Verified at {date} by a TibiaRise user.",
