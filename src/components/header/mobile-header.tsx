@@ -1,18 +1,21 @@
 "use client";
-import { MenuIcon, XCircleIcon } from "lucide-react";
+import { MenuIcon, XCircleIcon, SunIcon, MoonIcon } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTrigger } from "../ui/drawer";
 import Link from "next/link";
 import { useState } from "react";
 import { getCookie } from "cookies-next/client";
 import { useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { DiscordLogo } from "@phosphor-icons/react";
 import Image from "next/image";
+import { Button } from "../ui/button";
 
 export const MobileHeader = () => {
   const locale = getCookie("NEXT_LOCALE") || "en";
   const t = useTranslations("Header");
   const [isOpen, setIsOpen] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
   return (
     <Drawer direction="left" open={isOpen}>
       <div className="flex items-center bg-tprimary p-4 justify-between">
@@ -69,6 +72,18 @@ export const MobileHeader = () => {
               </Link>
             </li>
           </ul>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mt-4"
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <span className="relative inline-flex items-center justify-center w-5 h-5">
+              <SunIcon className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <MoonIcon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </span>
+          </Button>
           <span className="block mt-10">
             <Link
               className="text-black hover:text-blue-600"
