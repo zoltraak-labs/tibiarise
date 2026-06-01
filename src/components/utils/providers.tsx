@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { PostHogProvider } from "./posthog";
 import { SessionProvider } from "next-auth/react";
+import { ThemeProvider } from "next-themes";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -35,10 +36,12 @@ interface ProvidersProps {
 export default function Providers({ children }: Readonly<ProvidersProps>) {
   const queryClient = getQueryClient();
   return (
-    <QueryClientProvider client={queryClient}>
-      <SessionProvider>
-        <PostHogProvider>{children}</PostHogProvider>
-      </SessionProvider>
-    </QueryClientProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <PostHogProvider>{children}</PostHogProvider>
+        </SessionProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
