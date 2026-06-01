@@ -209,7 +209,8 @@
       "session": {
         "label": "Paste your session data",
         "placeholder": "Paste your session data below",
-        "error": "The session data is invalid. Please ensure it is in the correct format."
+        "error": "The session data is invalid. Please ensure it is in the correct format.",
+        "instruction": "In Tibia: Battlelog → right-click session → Copy"
       },
       "result": {
         "title": "Loot Analyser",

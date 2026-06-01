@@ -209,7 +209,8 @@
       "session": {
         "label": "Cole seu Party Hunt Analyser",
         "placeholder": "Cole seu party hunt analyser abaixo",
-        "error": "O party hunt analyser está inválido. Certifique-se de que estão no formato correto."
+        "error": "O party hunt analyser está inválido. Certifique-se de que estão no formato correto.",
+        "instruction": "No Tibia: Battlelog → clique direito na sessão → Copiar"
       },
       "result": {
         "title": "Analisador de Loot",
