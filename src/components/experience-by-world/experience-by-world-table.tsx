@@ -30,7 +30,7 @@ export const ExperienceByWorldTable = () => {
       <Table className="mt-12">
         <TableHeader>
           <TableRow>
-            <TableHead>Rank</TableHead>
+            <TableHead>{t("table.headers.rank")}</TableHead>
             <TableHead>{t("table.headers.name")}</TableHead>
             <TableHead>{t("table.headers.xpGain")}</TableHead>
           </TableRow>
