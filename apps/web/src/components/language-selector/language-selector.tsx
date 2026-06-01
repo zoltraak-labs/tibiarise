@@ -8,7 +8,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { getCookie, setCookie } from "cookies-next/client";
-import { US, BR } from "country-flag-icons/react/3x2";
+import { US, BR, ES } from "country-flag-icons/react/3x2";
 import { GlobeIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -32,6 +32,9 @@ export const LanguageSelector = () => {
           </SelectItem>
           <SelectItem value="pt">
             <BR title="Brazil" className="h-4" />
+          </SelectItem>
+          <SelectItem value="es">
+            <ES title="Spain" className="h-4" />
           </SelectItem>
         </SelectGroup>
       </SelectContent>
