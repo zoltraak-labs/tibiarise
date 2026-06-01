@@ -165,7 +165,8 @@
       "bestXPTracked": "Best XP Tracked",
       "activeDays": "Active Days"
     },
-    "achievements": "Achievements"
+    "achievements": "Achievements",
+    "last30Days": "Last 30 Days"
   },
   "ExperienceByWorldPage": {
     "title": "World XP Rankings",
