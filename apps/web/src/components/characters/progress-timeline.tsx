@@ -72,7 +72,7 @@ export function ProgressTimeline() {
                 key={index}
                 fill={
                   entry.isZero
-                    ? "hsl(var(--muted))"
+                    ? "#888888"
                     : entry.isBest
                     ? "#C9A84C"
                     : "#5C57F2"
