@@ -21,10 +21,10 @@ export default function About() {
         <div className="flex flex-col gap-6 text-lg text-muted-foreground leading-relaxed">
           <p>
             {t.rich("message1", {
-              character: (chunks) => (
+              kofi: (chunks) => (
                 <Link
                   className="text-primary font-bold hover:underline hover:text-primary/80 transition-colors"
-                  href={`https://www.tibia.com/community/?name=Rise+Donations`}
+                  href={`https://ko-fi.com/gitlherme`}
                   target="_blank"
                 >
                   {chunks}
