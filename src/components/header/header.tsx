@@ -31,7 +31,7 @@ export const Header = () => {
           ),
         })}
       </Ribbon>
-      <div className="mb-12">
+      <div className="mb-12 border-b border-gold/30 bg-background/95 backdrop-blur-sm">
         <div className="flex flex-col md:flex-row justify-center md:justify-between container mx-auto py-6 items-center">
           <Link href={``} className="block text-primary">
             <Image
