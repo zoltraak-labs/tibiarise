@@ -36,7 +36,7 @@ interface ProvidersProps {
 export default function Providers({ children }: Readonly<ProvidersProps>) {
   const queryClient = getQueryClient();
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <PostHogProvider>{children}</PostHogProvider>
