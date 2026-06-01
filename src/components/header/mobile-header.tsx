@@ -18,7 +18,7 @@ export const MobileHeader = () => {
   const { resolvedTheme, setTheme } = useTheme();
   return (
     <Drawer direction="left" open={isOpen}>
-      <div className="flex items-center bg-tprimary p-4 justify-between">
+      <div className="flex items-center bg-tprimary/90 border-b-2 border-gold/50 p-4 justify-between">
         <DrawerTrigger onClick={() => setIsOpen(true)}>
           <MenuIcon className="text-white" />
         </DrawerTrigger>
