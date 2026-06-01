@@ -58,6 +58,18 @@ export default function ToolsView() {
             <p>{t("tools.experienceSimulator.description")}</p>
           </Card>
         </Link>
+        <Link href={`/${locale}/dashboard/profit-manager`}>
+          <Card className="hover:bg-tprimary/10 p-8 text-center items-center h-72 flex flex-col gap-4 transition-all ease-in hover:shadow-lg">
+            <Image
+              src="/assets/Gold_Coin.gif"
+              width={64}
+              height={64}
+              alt="Profit Manager Icon"
+            />
+            <h2 className="text-xl font-bold">{t("tools.profitManager.title")}</h2>
+            <p>{t("tools.profitManager.description")}</p>
+          </Card>
+        </Link>
       </div>
     </div>
   );

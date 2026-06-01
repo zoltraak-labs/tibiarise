@@ -243,6 +243,10 @@
       "experienceSimulator": {
         "title": "Simulador de Experiência",
         "description": "Permite calcular e prever a progressão de nível do seu personagem com base na experiência ganha a cada dia."
+      },
+      "profitManager": {
+        "title": "Gerenciador de Lucros",
+        "description": "Acompanhe seus lucros de caçada, monitore gastos e otimize suas estratégias de ganho de gold."
       }
     }
   },

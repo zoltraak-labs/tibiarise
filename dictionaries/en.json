@@ -243,6 +243,10 @@
       "experienceSimulator": {
         "title": "Experience Simulator",
         "description": "It allows you to calculate and predict your character's level progression based on the experience gained each day."
+      },
+      "profitManager": {
+        "title": "Profit Manager",
+        "description": "Track your hunt profits, monitor expenses and optimize your gold-making strategies."
       }
     }
   },
