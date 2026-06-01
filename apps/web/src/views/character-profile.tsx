@@ -1,7 +1,9 @@
 "use client";
 
 import { CharacterInformation } from "@/components/characters/character-information";
-import { ExperienceTable } from "@/components/characters/character-table-experience";
+import { Badges } from "@/components/characters/badges";
+import { ProgressTimeline } from "@/components/characters/progress-timeline";
+import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { ProgressLog } from "@/components/progress/progress-log";
 import { Search } from "@/components/search/search";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
@@ -27,15 +29,15 @@ export default function CharacterProfileView() {
                   {t("CharacterPage.notTracked")}
                 </div>
               )}
-              <div className="grid md:grid-cols-2 gap-4">
+              <XpHeroStat />
+              <div className="grid md:grid-cols-2 gap-4 mt-8">
                 <CharacterInformation />
                 {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                   <ProgressLog />
                 )}
               </div>
-              {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
-                <ExperienceTable />
-              )}
+              <ProgressTimeline />
+              <Badges />
             </>
           )}
         </div>
