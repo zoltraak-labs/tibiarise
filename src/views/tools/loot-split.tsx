@@ -29,7 +29,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import Image from "next/image";
-import { v4 as uuid } from "uuid";
 import { Label } from "@radix-ui/react-label";
 
 export default function LootSplitView() {
@@ -249,7 +248,7 @@ export default function LootSplitView() {
                 <div className="flex gap-4">
                   {sessionData.players.map((player) => (
                     <div
-                      key={uuid()}
+                      key={player.name}
                       className="flex gap-4 items-center mb-10 cursor-pointer"
                       onClick={() => handleTogglePlayer(player)}
                     >
@@ -303,7 +302,7 @@ export default function LootSplitView() {
                 <div className="flex flex-col gap-8">
                   {transfers.transfers.map((transfer) => (
                     <div
-                      key={uuid()}
+                      key={`${transfer.from}-${transfer.to}`}
                       className="flex flex-col gap-2 items-center"
                     >
                       <div>
@@ -340,7 +339,7 @@ export default function LootSplitView() {
                           (p) => p.from === player.name,
                         ).length > 0 && (
                           <Button
-                            key={uuid()}
+                            key={player.name}
                             onClick={() =>
                               copyAllTransfersMessage(
                                 transfers.transfers,
