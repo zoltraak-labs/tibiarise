@@ -62,7 +62,7 @@ export default function Home() {
         </div>
         <div className="hidden md:block flex-shrink-0">
           <Image
-            src="/Dragon_Lord.gif"
+            src="/assets/Dragon_Lord.gif"
             width={128}
             height={128}
             alt=""
