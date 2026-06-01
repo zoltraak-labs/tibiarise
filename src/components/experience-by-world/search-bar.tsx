@@ -25,17 +25,17 @@ import { ByWorldFilter } from "@/models/experience-by-world.model";
 import { getCookie } from "cookies-next/client";
 import { useTranslations } from "next-intl";
 
-const formSchema = z.object({
-  name: z.string().min(2, {
-    message: "Name must be at least 2 characters.",
-  }),
-  filter: z.enum(["DAY", "WEEK", "MONTH"]),
-});
-
 export const SearchBarExperienceByWorld = () => {
   const locale = getCookie("NEXT_LOCALE") || "en";
   const tg = useTranslations("General");
   const t = useTranslations("ExperienceByWorldPage");
+
+  const formSchema = z.object({
+    name: z.string().min(2, {
+      message: t("form.world.error"),
+    }),
+    filter: z.enum(["DAY", "WEEK", "MONTH"]),
+  });
   const router = useRouter();
   const searchParams = useSearchParams();
   const form = useForm<z.infer<typeof formSchema>>({

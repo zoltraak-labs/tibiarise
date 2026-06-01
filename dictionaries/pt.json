@@ -99,7 +99,8 @@
     "title": "Visão Geral de Experiência por Mundo",
     "form": {
       "world": {
-        "label": "Selecionar Mundo"
+        "label": "Selecionar Mundo",
+        "error": "O nome deve ter pelo menos 2 caracteres."
       },
       "filter": {
         "label": "Filtrar por Período",
@@ -259,13 +260,19 @@
         "secondStep": "Obter Código",
         "thirdStep": "Verificar"
       },
+      "errors": {
+        "enterName": "Por favor, insira um nome de personagem",
+        "failedGetCode": "Falha ao obter o código de verificação",
+        "failedVerify": "Falha ao verificar o personagem"
+      },
       "steps": {
         "firstStep": {
           "title": "Digite o Nome do Seu Personagem",
           "description": "Digite o nome do seu personagem no campo abaixo.",
           "inputLabel": "Nome do Personagem",
           "inputPlaceholder": "Ex: Kharsek",
-          "buttonLabel": "Obter Código de Verificação"
+          "buttonLabel": "Obter Código de Verificação",
+          "requestingCode": "Solicitando Código..."
         },
         "secondStep": {
           "title": "Verificar Propriedade do Personagem",
@@ -275,7 +282,8 @@
           "inputLabel": "Código de Verificação",
           "inputPlaceholder": "Digite o código de verificação aqui",
           "buttonLabel": "Verificar Personagem",
-          "backButton": "Voltar"
+          "backButton": "Voltar",
+          "verifying": "Verificando..."
         },
         "thirdStep": {
           "title": "Verificação Concluída",
@@ -322,6 +330,10 @@
       },
       "buttons": {
         "newProfit": "Adicionar"
+      },
+      "errors": {
+        "selectCharacter": "Por favor, selecione um personagem.",
+        "failedAdd": "Falha ao adicionar registro de profit. Por favor, tente novamente."
       },
       "noProfitEntries": "Nenhum dado encontrado para o personagem selecionado. Adicione um novo registro de lucro 🆙",
       "profitCards": {

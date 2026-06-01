@@ -86,7 +86,7 @@ export const CharactersView: React.FC = () => {
     if (!verificationState.characterName?.trim()) {
       setVerificationState({
         ...verificationState,
-        error: "Please enter a character name",
+        error: t("errors.enterName"),
       });
       return;
     }
@@ -116,7 +116,7 @@ export const CharactersView: React.FC = () => {
         onError: (error) => {
           setVerificationState({
             ...verificationState,
-            error: error.message || "Failed to get verification code",
+            error: error.message || t("errors.failedGetCode"),
             isCodeRequesting: false,
           });
         },
@@ -149,7 +149,7 @@ export const CharactersView: React.FC = () => {
         setVerificationState({
           ...verificationState,
           isVerifying: false,
-          error: error.message || "Failed to verify character",
+          error: error.message || t("errors.failedVerify"),
         });
       },
     });
@@ -332,7 +332,7 @@ export const CharactersView: React.FC = () => {
           {verificationState.isVerified ? (
             <Button onClick={resetVerification}>
               <UserCheck className="mr-2 h-4 w-4" />
-              Verify Another Character
+              {t("steps.thirdStep.button2Label")}
             </Button>
           ) : (
             <>
@@ -344,7 +344,7 @@ export const CharactersView: React.FC = () => {
                   {verificationState.isCodeRequesting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Requesting Code...
+                      {t("steps.firstStep.requestingCode")}
                     </>
                   ) : (
                     t("steps.firstStep.buttonLabel")
@@ -360,7 +360,7 @@ export const CharactersView: React.FC = () => {
                   {verificationState.isVerifying ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Verifying...
+                      {t("steps.secondStep.verifying")}
                     </>
                   ) : (
                     t("steps.secondStep.buttonLabel")

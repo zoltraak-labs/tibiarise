@@ -52,7 +52,7 @@ export const AddProfitEntry = ({
     e.preventDefault();
 
     if (!character) {
-      alert("Please select a character."); // Simple validation
+      alert(t("errors.selectCharacter"));
       return;
     }
 
@@ -81,7 +81,7 @@ export const AddProfitEntry = ({
         },
         onError: (error) => {
           console.error("Error adding profit entry:", error);
-          alert("Failed to add profit entry. Please try again.");
+          alert(t("errors.failedAdd"));
         },
       }
     );
