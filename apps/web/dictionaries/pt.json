@@ -165,7 +165,8 @@
       "bestXPTracked": "Melhor XP Registrado",
       "activeDays": "Dias Ativos"
     },
-    "achievements": "Conquistas"
+    "achievements": "Conquistas",
+    "last30Days": "Últimos 30 Dias"
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por Mundo",
