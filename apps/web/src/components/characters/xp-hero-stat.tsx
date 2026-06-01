@@ -62,7 +62,7 @@ export function XpHeroStat() {
           <p className="text-muted-foreground">{t("dayStreak")}</p>
         </div>
         <div className="text-center">
-          <p className="font-bold">{formatNumber(Math.round(totalMonthXP / 30))}</p>
+          <p className="font-bold">{formatNumber(Math.round(totalMonthXP / (last30.length || 1)))}</p>
           <p className="text-muted-foreground">{t("avgDay")}</p>
         </div>
         <div className="text-center">
