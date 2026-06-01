@@ -390,8 +390,8 @@
     "thanks": "Thanks for <data>TibiaData</data> and <wiki>TibiaWiki</wiki> for providing the data used in this website."
   },
   "NotFoundPage": {
-    "title": "404 — Page Not Found",
-    "description": "Looks like this page died in a hunt. Even the best adventurers get lost sometimes.",
-    "backButton": "Back to Safety"
+    "title": "404 — You Died",
+    "description": "This page has respawned somewhere else. Even the bravest adventurers get lost in the dungeon.",
+    "backButton": "Respawn at Home"
   }
 }

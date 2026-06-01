@@ -8,10 +8,10 @@ export default async function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 gap-6">
       <Image
-        src="/assets/Gold_Coin.gif"
-        width={64}
-        height={64}
-        alt="Lost gold coin"
+        src="/assets/Gravestone.gif"
+        width={96}
+        height={96}
+        alt="Gravestone"
       />
       <h1 className="text-4xl font-bold">{t("title")}</h1>
       <p className="text-muted-foreground max-w-md">
