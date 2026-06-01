@@ -66,7 +66,7 @@ export const Header = () => {
                   className="hover:text-tprimary hover:font-semibold hover:transition-all hover:ease-in flex gap-2"
                 >
                   {t("nav.tools")}
-                  <Badge className="bg-tprimary">New</Badge>
+                  <Badge className="bg-tprimary">{t("toolsBadge")}</Badge>
                 </Link>
               </li>
               <li>
@@ -95,7 +95,7 @@ export const Header = () => {
             {session ? (
               <ProfileActions />
             ) : (
-              <Button onClick={signInGoogleAction}>Login</Button>
+              <Button onClick={signInGoogleAction}>{t("login")}</Button>
             )}
             <LanguageSelector />
           </div>

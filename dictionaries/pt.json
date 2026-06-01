@@ -15,6 +15,16 @@
       "contribute": "Apoie-nos",
       "tools": "Ferramentas",
       "experienceSimulator": "Simulador de Experiência"
+    },
+    "toolsBadge": "Novo",
+    "login": "Entrar",
+    "profileActions": {
+      "myAccount": "Minha Conta",
+      "dashboard": "Painel",
+      "logout": "Sair"
+    },
+    "languageSelector": {
+      "label": "Idioma"
     }
   },
   "Homepage": {
@@ -116,6 +126,7 @@
     },
     "table": {
       "headers": {
+        "rank": "Classificação",
         "name": "Nome do Jogador",
         "vocation": "Vocação do Jogador",
         "levelAtBeggining": "Nível Inicial",

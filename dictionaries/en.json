@@ -15,6 +15,16 @@
       "contribute": "Support Us",
       "tools": "Tools",
       "experienceSimulator": "Experience Simulator"
+    },
+    "toolsBadge": "New",
+    "login": "Login",
+    "profileActions": {
+      "myAccount": "My Account",
+      "dashboard": "Dashboard",
+      "logout": "Logout"
+    },
+    "languageSelector": {
+      "label": "Language"
     }
   },
   "Homepage": {
@@ -117,6 +127,7 @@
     },
     "table": {
       "headers": {
+        "rank": "Rank",
         "name": "Player Name",
         "vocation": "Player Vocation",
         "levelAtBeggining": "Starting Level",
