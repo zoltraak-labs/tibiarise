@@ -100,7 +100,8 @@
     "title": "Experience by World Overview",
     "form": {
       "world": {
-        "label": "Select World"
+        "label": "Select World",
+        "error": "Name must be at least 2 characters."
       },
       "filter": {
         "label": "Filter by Time Period",
@@ -259,13 +260,19 @@
         "secondStep": "Get Code",
         "thirdStep": "Verify"
       },
+      "errors": {
+        "enterName": "Please enter a character name",
+        "failedGetCode": "Failed to get verification code",
+        "failedVerify": "Failed to verify character"
+      },
       "steps": {
         "firstStep": {
           "title": "Enter Your Character's Name",
           "description": "Enter your character's name in the field below.",
           "inputLabel": "Character Name",
           "inputPlaceholder": "Ex: Kharsek",
-          "buttonLabel": "Get Verification Code"
+          "buttonLabel": "Get Verification Code",
+          "requestingCode": "Requesting Code..."
         },
         "secondStep": {
           "title": "Verify Character Ownership",
@@ -275,7 +282,8 @@
           "inputLabel": "Verification Code",
           "inputPlaceholder": "Enter verification code here",
           "buttonLabel": "Verify Character",
-          "backButton": "Back"
+          "backButton": "Back",
+          "verifying": "Verifying..."
         },
         "thirdStep": {
           "title": "Verification Complete",
@@ -322,6 +330,10 @@
       },
       "buttons": {
         "newProfit": "Add"
+      },
+      "errors": {
+        "selectCharacter": "Please select a character.",
+        "failedAdd": "Failed to add profit entry. Please try again."
       },
       "noProfitEntries": "No data found for the selected character. Add a new profit record 🆙",
       "profitCards": {
