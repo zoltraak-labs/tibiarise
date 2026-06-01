@@ -146,6 +146,18 @@ export default function LootSplitView() {
                 name="session"
                 render={({ field }) => (
                   <FormItem>
+                    <div className="flex items-center gap-3 mb-2">
+                      <Image
+                        src="/assets/Treasure_Chest.gif"
+                        width={40}
+                        height={40}
+                        alt="Treasure chest"
+                      />
+                      <div>
+                        <p className="text-sm font-medium">{t("form.session.label")}</p>
+                        <p className="text-xs text-muted-foreground">{t("form.session.instruction")}</p>
+                      </div>
+                    </div>
                     <FormLabel>{t("form.session.placeholder")}</FormLabel>
                     <FormControl>
                       <Textarea
