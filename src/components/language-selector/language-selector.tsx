@@ -18,6 +18,7 @@ export const LanguageSelector = () => {
   const onClick = (value: string) => {
     setCookie("NEXT_LOCALE", value);
     router.push(`/${value}`);
+    router.refresh();
   };
   return (
     <Select onValueChange={onClick} defaultValue={locale}>
