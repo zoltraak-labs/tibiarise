@@ -103,7 +103,8 @@
       "bestXPMonth": "Melhor XP do Mês",
       "levelsGained": "Níveis Alcançados",
       "vocationRank": "Rank de Vocação"
-    }
+    },
+    "achievements": "Conquistas"
   },
   "ExperienceByWorldPage": {
     "title": "Visão Geral de Experiência por Mundo",
@@ -388,6 +389,38 @@
     "discord": "Junte-se ao nosso servidor Discord",
     "tibia": "<tibia>Tibia</tibia> é uma marca registrada da <cip>CipSoft GmbH</cip>. Tibia e todo o conteúdo relacionado são marcas registradas.",
     "thanks": "Obrigado ao <data>TibiaData</data> e <wiki>TibiaWiki</wiki> por fornecer os dados usados neste site."
+  },
+  "Badges": {
+    "unstoppable": {
+      "name": "Imparável",
+      "description": "Sequência de 30+ dias com XP",
+      "locked": "Alcance uma sequência de 30 dias para desbloquear"
+    },
+    "consistent": {
+      "name": "Consistente",
+      "description": "Sequência de 7+ dias com XP",
+      "locked": "Alcance uma sequência de 7 dias para desbloquear"
+    },
+    "speed_leveler": {
+      "name": "Leveler Veloz",
+      "description": "3+ levels em uma semana",
+      "locked": "Ganhe 3 levels em 7 dias para desbloquear"
+    },
+    "grinder": {
+      "name": "Grinder",
+      "description": "100+ dias registrados",
+      "locked": "Registre 100 dias para desbloquear ({current}/{threshold})"
+    },
+    "dedicated": {
+      "name": "Dedicado",
+      "description": "30+ dias registrados",
+      "locked": "Registre 30 dias para desbloquear ({current}/{threshold})"
+    },
+    "top_hunter": {
+      "name": "Caçador Elite",
+      "description": "Melhor dia de XP 3× sua média diária",
+      "locked": "Tenha um dia de caçada excepcional para desbloquear"
+    }
   },
   "NotFoundPage": {
     "title": "404 — Você Morreu",
