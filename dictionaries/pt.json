@@ -44,6 +44,12 @@
     "tips": "Aprenda como acompanhar efetivamente seu progresso de XP diário e planejar seu próximo nível."
   },
   "CharacterPage": {
+    "hero": {
+      "xpThisMonth": "XP Este Mês",
+      "dayStreak": "dias seguidos 🔥",
+      "avgDay": "média / dia",
+      "bestDay": "melhor dia"
+    },
     "notFound": "Personagem não encontrado. Por favor, verifique o nome e tente novamente. O TibiaRise rastreia apenas jogadores no top 1000 dos rankings de seus mundos. Se seu personagem estiver abaixo deste ranking em seu mundo, ele não aparecerá em nosso banco de dados. Continue subindo de nível e volte mais tarde!",
     "description": "{vocation} de {world}",
     "vocationRankLabel": "Top {rank} {vocation} em {world}",
