@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",
-    "turbo": "^2.4.0"
+    "turbo": "^2.9.16"
   },
   "engines": {
     "node": "20.x"
