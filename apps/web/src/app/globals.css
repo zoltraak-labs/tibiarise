@@ -317,9 +317,9 @@
 
   /* Premium Glassmorphism Cards */
   .glass-premium {
-    background: color-mix(in oklch, var(--card) 45%, transparent);
+    background: color-mix(in oklch, var(--card) 88%, transparent);
     backdrop-filter: blur(16px);
-    border: 1px solid oklch(0.97 0.005 260 / 0.06);
+    border: 2px solid var(--border);
     box-shadow: var(--shadow-premium);
   }
 
