@@ -118,9 +118,9 @@ export const ExperienceTable = () => {
                     <TableCell>
                       <span className={`font-mono font-black text-sm ${
                         isPositive
-                          ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
+                          ? "text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.15)] dark:drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
                           : isNegative
-                            ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
+                            ? "text-rose-600 dark:text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.15)] dark:drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
                             : "text-muted-foreground"
                       }`}>
                         {isPositive
@@ -129,7 +129,7 @@ export const ExperienceTable = () => {
                       </span>
                     </TableCell>
                     <TableCell className="py-4">
-                      <span className="font-mono font-bold text-xs bg-white/5 border border-white/5 px-2 py-0.5 rounded-lg text-slate-300">
+                      <span className="font-mono font-bold text-xs bg-muted/80 border border-border/80 px-2 py-0.5 rounded-lg text-foreground/85">
                         Lv. {day.level}
                       </span>
                     </TableCell>
