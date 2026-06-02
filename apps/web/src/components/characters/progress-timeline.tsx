@@ -9,6 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  ReferenceLine,
 } from "recharts";
 import moment from "moment";
 
@@ -47,17 +48,22 @@ export function ProgressTimeline() {
 
   const chartData = last30.map((entry: { date: string; experience: number; level: number }) => ({
     date: entry.date,
-    xp: Math.max(entry.experience, 0),
+    xp: entry.experience,
     level: entry.level,
     isZero: entry.experience === 0,
+    isNegative: entry.experience < 0,
     isBest: entry.experience === maxXP && maxXP > 0,
   }));
 
   return (
     <div className="mt-8">
       <h3 className="text-lg font-bold mb-4">{t("last30Days")}</h3>
-      <ResponsiveContainer width="100%" height={180}>
-        <BarChart data={chartData} barSize={14}>
+      <ResponsiveContainer width="100%" height={280}>
+        <BarChart 
+          data={chartData} 
+          barSize={16}
+          margin={{ top: 10, right: 5, left: 5, bottom: 5 }}
+        >
           <XAxis
             dataKey="date"
             tickFormatter={(d: string) => moment(d).format("DD")}
@@ -66,13 +72,16 @@ export function ProgressTimeline() {
             tickLine={false}
           />
           <Tooltip content={<CustomTooltip />} />
+          <ReferenceLine y={0} stroke="oklch(var(--border))" strokeWidth={1.5} />
           <Bar dataKey="xp" radius={[3, 3, 0, 0]}>
-            {chartData.map((entry: { isZero: boolean; isBest: boolean }, index: number) => (
+            {chartData.map((entry: { isZero: boolean; isNegative: boolean; isBest: boolean }, index: number) => (
               <Cell
                 key={index}
                 fill={
                   entry.isZero
                     ? "#888888"
+                    : entry.isNegative
+                    ? "#EF4444" // Crimson red for XP loss/death
                     : entry.isBest
                     ? "#C9A84C"
                     : "#5C57F2"
