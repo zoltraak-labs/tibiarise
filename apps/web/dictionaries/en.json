@@ -666,34 +666,58 @@
   },
   "Badges": {
     "unstoppable": {
-      "name": "Unstoppable",
-      "description": "30+ day XP streak",
-      "locked": "Reach a 30-day streak to unlock"
-    },
-    "consistent": {
-      "name": "Consistent",
-      "description": "7+ day XP streak",
-      "locked": "Reach a 7-day streak to unlock"
-    },
-    "speed_leveler": {
-      "name": "Speed Leveler",
-      "description": "3+ levels in one week",
-      "locked": "Gain 3 levels in 7 days to unlock"
-    },
-    "grinder": {
-      "name": "Grinder",
-      "description": "100+ days tracked",
-      "locked": "Track 100 days to unlock ({current}/{threshold})"
+      "name": "Focus Master",
+      "description": "Continuous XP days streak.",
+      "locked": "Keep your XP streak going to unlock Bronze ({current}/{threshold})"
     },
     "dedicated": {
-      "name": "Dedicated",
-      "description": "30+ days tracked",
-      "locked": "Track 30 days to unlock ({current}/{threshold})"
+      "name": "Time Guardian",
+      "description": "Total accumulated days tracked on TibiaRise.",
+      "locked": "Track more active days to unlock Bronze ({current}/{threshold})"
+    },
+    "speed_leveler": {
+      "name": "Level Rocket",
+      "description": "Number of levels gained in the last 7 days.",
+      "locked": "Gain levels in a week to unlock Bronze ({current}/{threshold})"
     },
     "top_hunter": {
-      "name": "Top Hunter",
-      "description": "Best XP day 3× your daily average",
-      "locked": "Have a standout hunting day to unlock"
+      "name": "Predator",
+      "description": "Best XP day compared to current month daily average.",
+      "locked": "Have a standout hunting day to unlock Bronze ({current}/{threshold}x)"
+    },
+    "peak_hunter": {
+      "name": "Peak Hunter",
+      "description": "Highest raw XP gained in a single day.",
+      "locked": "Hit a high absolute daily XP peak to unlock Bronze ({current}/{threshold} XP)"
+    },
+    "legendary_hero": {
+      "name": "Legendary Hero",
+      "description": "The absolute level of the character.",
+      "locked": "Level up your character to unlock Bronze ({current}/{threshold})"
+    },
+    "xp_millionaire": {
+      "name": "XP Millionaire",
+      "description": "Total net XP accumulated in the last 30 days.",
+      "locked": "Accumulate monthly XP to unlock Bronze ({current}/{threshold} XP)"
+    },
+    "power_gamer": {
+      "name": "Power Gamer",
+      "description": "Total raw XP gained in the last 7 days.",
+      "locked": "Accumulate weekly XP to unlock Bronze ({current}/{threshold} XP)"
+    },
+    "tier": {
+      "none": "Locked",
+      "bronze": "Bronze 🥉",
+      "silver": "Silver 🥈",
+      "gold": "Gold 🥇",
+      "platinum": "Platinum 💎",
+      "diamond": "Diamond 🌌"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
     }
   },
   "Footer": {

@@ -666,34 +666,58 @@
   },
   "Badges": {
     "unstoppable": {
-      "name": "Imparável",
-      "description": "Sequência de 30+ dias com XP",
-      "locked": "Alcance uma sequência de 30 dias para desbloquear"
-    },
-    "consistent": {
-      "name": "Consistente",
-      "description": "Sequência de 7+ dias com XP",
-      "locked": "Alcance uma sequência de 7 dias para desbloquear"
-    },
-    "speed_leveler": {
-      "name": "Leveler Veloz",
-      "description": "3+ levels em uma semana",
-      "locked": "Ganhe 3 levels em 7 dias para desbloquear"
-    },
-    "grinder": {
-      "name": "Grinder",
-      "description": "100+ dias registrados",
-      "locked": "Registre 100 dias para desbloquear ({current}/{threshold})"
+      "name": "Mestre do Foco",
+      "description": "Sequência contínua de dias com ganho de XP.",
+      "locked": "Mantenha seu racha de XP ativo para liberar Bronze ({current}/{threshold})"
     },
     "dedicated": {
-      "name": "Dedicado",
-      "description": "30+ dias registrados",
-      "locked": "Registre 30 dias para desbloquear ({current}/{threshold})"
+      "name": "Guardião do Tempo",
+      "description": "Total acumulado de dias registrados no TibiaRise.",
+      "locked": "Registre mais dias ativos para liberar Bronze ({current}/{threshold})"
+    },
+    "speed_leveler": {
+      "name": "Foguete de Lvl",
+      "description": "Quantidade de níveis obtidos nos últimos 7 dias.",
+      "locked": "Ganhe levels em uma semana para liberar Bronze ({current}/{threshold})"
     },
     "top_hunter": {
-      "name": "Caçador Elite",
-      "description": "Melhor dia de XP 3× sua média diária",
-      "locked": "Tenha um dia de caçada excepcional para desbloquear"
+      "name": "Predador",
+      "description": "Melhor dia de XP comparado à média diária do mês atual.",
+      "locked": "Tenha um dia de caçada excepcional para liberar Bronze ({current}/{threshold}x)"
+    },
+    "peak_hunter": {
+      "name": "Peak Hunter",
+      "description": "Maior quantidade de XP bruta obtida em um único dia.",
+      "locked": "Alcance um alto pico absoluto de XP diária para liberar Bronze ({current}/{threshold} XP)"
+    },
+    "legendary_hero": {
+      "name": "Herói Lendário",
+      "description": "O nível absoluto do personagem.",
+      "locked": "Suba o nível do personagem para liberar Bronze ({current}/{threshold})"
+    },
+    "xp_millionaire": {
+      "name": "Milionário de XP",
+      "description": "Total de XP líquida acumulada nos últimos 30 dias.",
+      "locked": "Acumule XP mensal para liberar Bronze ({current}/{threshold} XP)"
+    },
+    "power_gamer": {
+      "name": "Power Gamer",
+      "description": "Total de XP bruta conquistada nos últimos 7 dias.",
+      "locked": "Acumule XP semanal para liberar Bronze ({current}/{threshold} XP)"
+    },
+    "tier": {
+      "none": "Bloqueado",
+      "bronze": "Bronze 🥉",
+      "silver": "Prata 🥈",
+      "gold": "Ouro 🥇",
+      "platinum": "Platina 💎",
+      "diamond": "Diamante 🌌"
+    },
+    "rarity": {
+      "common": "Comum",
+      "rare": "Rara",
+      "epic": "Épica",
+      "legendary": "Lendária"
     }
   },
   "Footer": {

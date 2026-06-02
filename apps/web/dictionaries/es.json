@@ -656,6 +656,62 @@
       "inviteCopied": "¡Link de invitación copiado!"
     }
   },
+  "Badges": {
+    "unstoppable": {
+      "name": "Mestre del Foco",
+      "description": "Racha continua de días con ganancia de XP.",
+      "locked": "Mantén tu racha de XP activa para desbloquear Bronce ({current}/{threshold})"
+    },
+    "dedicated": {
+      "name": "Guardián del Tiempo",
+      "description": "Total acumulado de días registrados en TibiaRise.",
+      "locked": "Registra más días activos para desbloquear Bronce ({current}/{threshold})"
+    },
+    "speed_leveler": {
+      "name": "Leveler Veloz",
+      "description": "Cantidad de niveles obtenidos en los últimos 7 días.",
+      "locked": "Sube de nivel en una semana para desbloquear Bronce ({current}/{threshold})"
+    },
+    "top_hunter": {
+      "name": "Depredador",
+      "description": "Mejor día de XP comparado al promedio diario del mes actual.",
+      "locked": "Ten un día de caza excepcional para desbloquear Bronce ({current}/{threshold}x)"
+    },
+    "peak_hunter": {
+      "name": "Cazador de Pico",
+      "description": "Mayor cantidad de XP bruta obtenida en un solo día.",
+      "locked": "Alcanza un alto pico absoluto de XP diaria para desbloquear Bronce ({current}/{threshold} XP)"
+    },
+    "legendary_hero": {
+      "name": "Héroe Legendario",
+      "description": "El nivel absoluto del personaje.",
+      "locked": "Sube el nivel del personaje para desbloquear Bronce ({current}/{threshold})"
+    },
+    "xp_millionaire": {
+      "name": "Millonario de XP",
+      "description": "Total de XP neta acumulada en los últimos 30 días.",
+      "locked": "Acumula XP mensual para desbloquear Bronce ({current}/{threshold} XP)"
+    },
+    "power_gamer": {
+      "name": "Power Gamer",
+      "description": "Total de XP bruta conquistada en los últimos 7 dias.",
+      "locked": "Acumula XP semanal para desbloquear Bronce ({current}/{threshold} XP)"
+    },
+    "tier": {
+      "none": "Bloqueado",
+      "bronze": "Bronce 🥉",
+      "silver": "Plata 🥈",
+      "gold": "Oro 🥇",
+      "platinum": "Platino 💎",
+      "diamond": "Diamante 🌌"
+    },
+    "rarity": {
+      "common": "Común",
+      "rare": "Rara",
+      "epic": "Épica",
+      "legendary": "Lendária"
+    }
+  },
   "Footer": {
     "madeWith": "Creado con 💙 por",
     "discord": "Únete a nuestro servidor de Discord",
