@@ -53,7 +53,7 @@ export const Search = () => {
                 <FormControl>
                   <Input
                     placeholder={t("searchAnother.placeholder")}
-                    className="h-12 rounded-full border border-border/80 dark:border-white/15 bg-card/60 dark:bg-white/[0.03] hover:border-border dark:hover:border-white/25 focus:bg-card dark:focus:bg-white/[0.08] focus:border-primary/50 dark:focus:border-primary/50 text-foreground transition-all duration-300 shadow-sm placeholder:text-muted-foreground/60 dark:placeholder:text-foreground/40 focus:ring-4 focus:ring-primary/10"
+                    className="h-12 rounded-full border-2 border-border dark:border-white/10 bg-card dark:bg-card/90 hover:border-primary/50 dark:hover:border-primary/50 focus:border-primary dark:focus:border-primary focus:bg-card dark:focus:bg-card text-foreground transition-all duration-300 shadow-md focus:ring-4 focus:ring-primary/10 dark:focus:ring-primary/20 placeholder:text-muted-foreground/60 dark:placeholder:text-muted-foreground/50 pl-5"
                     {...field}
                   />
                 </FormControl>

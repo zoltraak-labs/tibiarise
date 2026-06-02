@@ -94,6 +94,12 @@
     }
   },
   "CharacterPage": {
+    "hero": {
+      "xpThisMonth": "XP Este Mês",
+      "dayStreak": "dias seguidos 🔥",
+      "avgDay": "média / dia",
+      "bestDay": "melhor dia"
+    },
     "notFound": "Personagem não encontrado. O TibiaRise rastreia apenas jogadores no top 1000 dos highscores do seu mundo. Se você estiver abaixo dessa faixa, continue upando e busque novamente em breve!",
     "notTracked": "Este personagem ainda não possui registros de XP no TibiaRise. Já começamos a monitorar o seu progresso diário! Volte amanhã para ver os primeiros resultados!",
     "description": "{vocation} de {world}",
@@ -158,7 +164,9 @@
       "vocationRank": "Rank da Vocação",
       "bestXPTracked": "Melhor XP Registrado",
       "activeDays": "Dias Ativos"
-    }
+    },
+    "achievements": "Conquistas",
+    "last30Days": "Últimos 30 Dias"
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por Mundo",
@@ -262,7 +270,8 @@
       "session": {
         "label": "Cole os dados do Party Hunt Analyzer",
         "placeholder": "Cole o texto do Party Hunt de sua hunt...",
-        "error": "Os dados do Party Hunt são inválidos. Certifique-se de copiar o log correto do Tibia."
+        "error": "Os dados do Party Hunt são inválidos. Certifique-se de copiar o log correto do Tibia.",
+        "description": "Cole o log do Party Hunt Analyzer de sua hunt diretamente abaixo."
       },
       "result": {
         "title": "Loot Split Analyzer",
@@ -277,7 +286,16 @@
         "needsToPay": "{player} deve transferir {amount} para {to}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copiar Comando",
-        "copied": "Copiado para a área de transferência! 📋"
+        "copied": "Copiado para a área de transferência! 📋",
+        "awaitingLogs": "Aguardando Logs do Party Hunt Analyzer",
+        "balanced": "O split está perfeitamente balanceado. Nenhum pagamento é necessário!",
+        "recommendedTransfers": "Transferências Recomendadas",
+        "copyFull": "Copiar Mensagem do Clipboard Completa",
+        "copyPlayerTransfers": "Copiar transferências de {player}",
+        "pasteClipboard": "Colar do Teclado",
+        "clipboardBlocked": "Acesso ao clipboard bloqueado. Use Ctrl+V (ou Cmd+V) para colar diretamente.",
+        "transfersText": "transfere",
+        "toText": "para"
       }
     }
   },
@@ -644,6 +662,62 @@
       },
       "inviteError": "Falha ao gerar link de convite.",
       "inviteCopied": "Link de convite copiado!"
+    }
+  },
+  "Badges": {
+    "unstoppable": {
+      "name": "Mestre do Foco",
+      "description": "Sequência contínua de dias com ganho de XP.",
+      "locked": "Mantenha seu racha de XP ativo para liberar Bronze ({current}/{threshold})"
+    },
+    "dedicated": {
+      "name": "Guardião do Tempo",
+      "description": "Total acumulado de dias registrados no TibiaRise.",
+      "locked": "Registre mais dias ativos para liberar Bronze ({current}/{threshold})"
+    },
+    "speed_leveler": {
+      "name": "Foguete de Lvl",
+      "description": "Quantidade de níveis obtidos nos últimos 7 dias.",
+      "locked": "Ganhe levels em uma semana para liberar Bronze ({current}/{threshold})"
+    },
+    "top_hunter": {
+      "name": "Predador",
+      "description": "Melhor dia de XP comparado à média diária do mês atual.",
+      "locked": "Tenha um dia de caçada excepcional para liberar Bronze ({current}/{threshold}x)"
+    },
+    "peak_hunter": {
+      "name": "Peak Hunter",
+      "description": "Maior quantidade de XP bruta obtida em um único dia.",
+      "locked": "Alcance um alto pico absoluto de XP diária para liberar Bronze ({current}/{threshold} XP)"
+    },
+    "legendary_hero": {
+      "name": "Herói Lendário",
+      "description": "O nível absoluto do personagem.",
+      "locked": "Suba o nível do personagem para liberar Bronze ({current}/{threshold})"
+    },
+    "xp_millionaire": {
+      "name": "Milionário de XP",
+      "description": "Total de XP líquida acumulada nos últimos 30 dias.",
+      "locked": "Acumule XP mensal para liberar Bronze ({current}/{threshold} XP)"
+    },
+    "power_gamer": {
+      "name": "Power Gamer",
+      "description": "Total de XP bruta conquistada nos últimos 7 dias.",
+      "locked": "Acumule XP semanal para liberar Bronze ({current}/{threshold} XP)"
+    },
+    "tier": {
+      "none": "Bloqueado",
+      "bronze": "Bronze 🥉",
+      "silver": "Prata 🥈",
+      "gold": "Ouro 🥇",
+      "platinum": "Platina 💎",
+      "diamond": "Diamante 🌌"
+    },
+    "rarity": {
+      "common": "Comum",
+      "rare": "Rara",
+      "epic": "Épica",
+      "legendary": "Lendária"
     }
   },
   "Footer": {

@@ -129,6 +129,17 @@ export default function LootSplitView() {
     calculateLootSplit(sessionData);
   };
 
+  const handleClipboardPaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) return;
+      form.setValue("session", text);
+      handlePasteSessionData(text);
+    } catch (err) {
+      toast(t("form.result.clipboardBlocked") || "Clipboard access blocked. Please use Ctrl+V to paste directly.");
+    }
+  };
+
   const enabledPlayers = sessionData?.players.filter((p) => p.enabled);
   return (
     <div className="w-full space-y-8 select-none">
@@ -153,15 +164,24 @@ export default function LootSplitView() {
       {/* 🎛️ Dual-Pane Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Pane: Session paste console */}
-        <div className="lg:col-span-4 glass-premium p-6 rounded-[2rem] border border-white/5 space-y-6">
+        <div className="lg:col-span-4 glass-premium p-6 rounded-[2rem] border border-white/5 space-y-6 flex flex-col">
           <div className="space-y-1">
             <h2 className="text-lg font-heading font-bold text-foreground">
               {t("form.session.label") || "Session Log"}
             </h2>
             <p className="text-xs text-muted-foreground">
-              Paste your Tibia party hunt analyzer log directly below.
+              {t("form.session.description") || "Paste your Tibia party hunt analyzer log directly below."}
             </p>
           </div>
+
+          <Button
+            type="button"
+            onClick={handleClipboardPaste}
+            className="w-full rounded-xl hover-lift bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold py-5 gap-2 shadow-soft-primary"
+          >
+            📋 {t("form.result.pasteClipboard") || "Paste from Clipboard"}
+          </Button>
+
           <Form {...form}>
             <form className="space-y-4">
               <FormField
@@ -170,19 +190,23 @@ export default function LootSplitView() {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Textarea
-                        className="min-h-[320px] rounded-2xl border border-white/10 bg-black/20 focus:bg-black/40 focus:border-primary/50 text-sm font-mono p-4 resize-none transition-all duration-300 placeholder:text-muted-foreground/30 shadow-inner"
-                        placeholder={
-                          t("form.session.placeholder") ||
-                          "Paste session log here..."
-                        }
-                        {...field}
-                        onPaste={(e) =>
-                          handlePasteSessionData(
-                            e.clipboardData.getData("text"),
-                          )
-                        }
-                      />
+                      <div className="relative group/console">
+                        {/* Glowing active outline */}
+                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-secondary rounded-2xl opacity-15 group-hover/console:opacity-25 blur transition duration-500" />
+                        <Textarea
+                          className="relative min-h-[260px] w-full rounded-2xl border-2 border-dashed border-primary/45 bg-black/10 dark:bg-black/20 focus:bg-black/20 dark:focus:bg-black/40 text-xs font-mono p-4 resize-none transition-all duration-300 placeholder:text-muted-foreground/30 shadow-inner outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-primary/40 focus:border-primary"
+                          placeholder={
+                            t("form.session.placeholder") ||
+                            "Paste session log here..."
+                          }
+                          {...field}
+                          onPaste={(e) =>
+                            handlePasteSessionData(
+                              e.clipboardData.getData("text"),
+                            )
+                          }
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -196,9 +220,9 @@ export default function LootSplitView() {
         <div className="lg:col-span-8 glass-premium p-6 md:p-8 rounded-[2rem] border border-white/5 space-y-8 min-h-[420px] flex flex-col justify-center">
           {!sessionData && (
             <div className="text-center py-16 space-y-4">
-              <span className="text-5xl">📊</span>
+              <span className="text-5xl animate-bounce inline-block">📊</span>
               <h3 className="text-xl font-bold text-foreground">
-                Awaiting Party Hunt Logs
+                {t("form.result.awaitingLogs") || "Awaiting Party Hunt Logs"}
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 {t("form.result.description") ||
@@ -340,12 +364,12 @@ export default function LootSplitView() {
               {/* 💸 Dynamic bank transfers ledger capsules */}
               <div className="space-y-4 pt-6 border-t border-white/5">
                 <h3 className="text-lg font-heading font-bold text-foreground text-center">
-                  Recommended Bank Transfers
+                  {t("form.result.recommendedTransfers") || "Recommended Bank Transfers"}
                 </h3>
 
                 {transfers.transfers.length === 0 ? (
                   <div className="p-6 rounded-2xl bg-white/5 border border-dashed border-white/10 text-center text-sm text-muted-foreground">
-                    Split is perfectly balanced. No bank transfers needed!
+                    {t("form.result.balanced") || "Split is perfectly balanced. No bank transfers needed!"}
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -358,11 +382,11 @@ export default function LootSplitView() {
                           <span className="font-bold text-foreground">
                             {transfer.from}
                           </span>
-                          <span>transfers</span>
+                          <span>{t("form.result.transfersText") || "transfers"}</span>
                           <span className="font-mono text-success font-black bg-success/15 px-3 py-1 rounded-full text-xs">
                             {formatNumberToLocaleString(transfer.amount)} gp
                           </span>
-                          <span>to</span>
+                          <span>{t("form.result.toText") || "to"}</span>
                           <span className="font-bold text-foreground">
                             {transfer.to}
                           </span>
@@ -376,7 +400,7 @@ export default function LootSplitView() {
                             className="bg-primary hover:bg-primary/90 h-9 px-3 rounded-xl text-xs hover-lift shadow-soft-primary shrink-0"
                             onClick={() => copyTransferMessage(transfer)}
                           >
-                            Copy
+                            {t("form.result.copy") || "Copy"}
                           </Button>
                         </div>
                       </div>
@@ -390,7 +414,7 @@ export default function LootSplitView() {
                       onClick={() => copyAllMessages(transfers.transfers)}
                       className="w-full sm:w-auto rounded-xl hover-lift bg-primary text-primary-foreground hover:bg-primary/95 text-xs py-5 shadow-soft-primary"
                     >
-                      Copy Full Clipboard Message
+                      {t("form.result.copyFull") || "Copy Full Clipboard Message"}
                     </Button>
                     {sessionData.players.map(
                       (player) =>
@@ -408,7 +432,7 @@ export default function LootSplitView() {
                             }
                             className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold shadow-soft"
                           >
-                            Copy {player.name} transfers
+                            {t("form.result.copyPlayerTransfers", { player: player.name }) || `Copy ${player.name} transfers`}
                           </Button>
                         ),
                     )}

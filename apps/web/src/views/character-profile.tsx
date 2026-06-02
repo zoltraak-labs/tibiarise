@@ -1,6 +1,9 @@
 "use client";
 
 import { CharacterInformation } from "@/components/characters/character-information";
+import { Badges } from "@/components/characters/badges";
+import { ProgressTimeline } from "@/components/characters/progress-timeline";
+import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
 import { ProgressLog } from "@/components/progress/progress-log";
 import { Search } from "@/components/search/search";
@@ -27,12 +30,17 @@ export default function CharacterProfileView() {
                   {t("CharacterPage.notTracked")}
                 </div>
               )}
-              <div className="grid md:grid-cols-2 gap-4">
-                <CharacterInformation />
+              <XpHeroStat />
+              <div className="grid md:grid-cols-2 gap-4 mt-8">
+                <CardBorderOrnate>
+                  <CharacterInformation />
+                </CardBorderOrnate>
                 {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                   <ProgressLog />
                 )}
               </div>
+              <Badges />
+              <ProgressTimeline />
               {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                 <ExperienceTable />
               )}
@@ -42,4 +50,9 @@ export default function CharacterProfileView() {
       </Suspense>
     </HydrationBoundaryCustom>
   );
+}
+
+// Simple layout visual wrapper helper for clean card structure if needed
+function CardBorderOrnate({ children }: { children: React.ReactNode }) {
+  return <div className="h-full">{children}</div>;
 }

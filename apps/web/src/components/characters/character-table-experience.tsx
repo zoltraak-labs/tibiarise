@@ -27,8 +27,8 @@ export const ExperienceTable = () => {
 
   if (isLoading) {
     return (
-      <Card className="mt-8 border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden">
-        <CardHeader>
+      <Card className="mt-8 glass-premium rounded-3xl overflow-hidden">
+        <CardHeader className="pb-2">
           <Skeleton className="h-6 w-48 rounded bg-white/10" />
         </CardHeader>
         <CardContent className="p-0 animate-pulse">
@@ -67,10 +67,10 @@ export const ExperienceTable = () => {
   }
 
   return (
-    <Card className="mt-8 border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden relative group">
+    <Card className="mt-8 glass-premium rounded-3xl overflow-hidden relative group">
       <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/2 to-transparent opacity-30 pointer-events-none" />
       
-      <CardHeader className="border-b border-white/5 relative z-10 py-5">
+      <CardHeader className="border-b border-border/60 relative z-10 py-5">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-[#818CF8]/10 rounded-xl border border-[#818CF8]/20 text-[#818CF8]">
             <History className="w-5 h-5" />
@@ -118,9 +118,9 @@ export const ExperienceTable = () => {
                     <TableCell>
                       <span className={`font-mono font-black text-sm ${
                         isPositive
-                          ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
+                          ? "text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.15)] dark:drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
                           : isNegative
-                            ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
+                            ? "text-rose-600 dark:text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.15)] dark:drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
                             : "text-muted-foreground"
                       }`}>
                         {isPositive
@@ -129,7 +129,7 @@ export const ExperienceTable = () => {
                       </span>
                     </TableCell>
                     <TableCell className="py-4">
-                      <span className="font-mono font-bold text-xs bg-white/5 border border-white/5 px-2 py-0.5 rounded-lg text-slate-300">
+                      <span className="font-mono font-bold text-xs bg-muted/80 border border-border/80 px-2 py-0.5 rounded-lg text-foreground/85">
                         Lv. {day.level}
                       </span>
                     </TableCell>
