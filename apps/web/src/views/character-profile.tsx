@@ -4,6 +4,7 @@ import { CharacterInformation } from "@/components/characters/character-informat
 import { Badges } from "@/components/characters/badges";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { XpHeroStat } from "@/components/characters/xp-hero-stat";
+import { ExperienceTable } from "@/components/characters/character-table-experience";
 import { ProgressLog } from "@/components/progress/progress-log";
 import { Search } from "@/components/search/search";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
@@ -31,17 +32,27 @@ export default function CharacterProfileView() {
               )}
               <XpHeroStat />
               <div className="grid md:grid-cols-2 gap-4 mt-8">
-                <CharacterInformation />
+                <CardBorderOrnate>
+                  <CharacterInformation />
+                </CardBorderOrnate>
                 {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                   <ProgressLog />
                 )}
               </div>
-              <ProgressTimeline />
               <Badges />
+              <ProgressTimeline />
+              {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
+                <ExperienceTable />
+              )}
             </>
           )}
         </div>
       </Suspense>
     </HydrationBoundaryCustom>
   );
+}
+
+// Simple layout visual wrapper helper for clean card structure if needed
+function CardBorderOrnate({ children }: { children: React.ReactNode }) {
+  return <div className="h-full">{children}</div>;
 }
