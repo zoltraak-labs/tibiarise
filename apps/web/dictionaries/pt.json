@@ -270,7 +270,8 @@
       "session": {
         "label": "Cole os dados do Party Hunt Analyzer",
         "placeholder": "Cole o texto do Party Hunt de sua hunt...",
-        "error": "Os dados do Party Hunt são inválidos. Certifique-se de copiar o log correto do Tibia."
+        "error": "Os dados do Party Hunt são inválidos. Certifique-se de copiar o log correto do Tibia.",
+        "description": "Cole o log do Party Hunt Analyzer de sua hunt diretamente abaixo."
       },
       "result": {
         "title": "Loot Split Analyzer",
