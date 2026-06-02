@@ -133,7 +133,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
       <TooltipTrigger asChild>
         <div
           className={cn(
-            "flex flex-col items-center gap-1.5 p-3 rounded-xl cursor-default select-none w-32 transition-all duration-300",
+            "flex flex-col items-center gap-1.5 p-3 rounded-xl cursor-default select-none w-32 shrink-0 snap-start transition-all duration-300",
             TIER_CLASSES[badge.tier],
           )}
         >
@@ -368,7 +368,7 @@ export function Badges() {
       </div>
 
       <TooltipProvider>
-        <div className="flex flex-wrap gap-4 justify-start">
+        <div className="flex flex-nowrap md:flex-wrap gap-4 justify-start overflow-x-auto md:overflow-x-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-none -mx-5 px-5 md:mx-0 md:px-0">
           {sorted.map((badge) => (
             <BadgeItem key={badge.id} badge={badge} />
           ))}
