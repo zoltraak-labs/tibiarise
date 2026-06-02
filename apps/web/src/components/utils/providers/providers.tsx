@@ -43,7 +43,6 @@ export default function Providers({ children }: Readonly<ProvidersProps>) {
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
-            forcedTheme="dark"
             disableTransitionOnChange
           >
             <TooltipProvider>{children}</TooltipProvider>

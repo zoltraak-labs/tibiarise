@@ -285,7 +285,16 @@
         "needsToPay": "{player} deve transferir {amount} para {to}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copiar Comando",
-        "copied": "Copiado para a área de transferência! 📋"
+        "copied": "Copiado para a área de transferência! 📋",
+        "awaitingLogs": "Aguardando Logs do Party Hunt Analyzer",
+        "balanced": "O split está perfeitamente balanceado. Nenhum pagamento é necessário!",
+        "recommendedTransfers": "Transferências Recomendadas",
+        "copyFull": "Copiar Mensagem do Clipboard Completa",
+        "copyPlayerTransfers": "Copiar transferências de {player}",
+        "pasteClipboard": "Colar do Teclado",
+        "clipboardBlocked": "Acesso ao clipboard bloqueado. Use Ctrl+V (ou Cmd+V) para colar diretamente.",
+        "transfersText": "transfere",
+        "toText": "para"
       }
     }
   },
