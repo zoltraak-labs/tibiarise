@@ -270,7 +270,8 @@
       "session": {
         "label": "Paste your hunt session data",
         "placeholder": "Paste your session data below",
-        "error": "The session data is invalid. Please ensure it is in the correct format."
+        "error": "The session data is invalid. Please ensure it is in the correct format.",
+        "description": "Paste your Tibia party hunt analyzer log directly below."
       },
       "result": {
         "title": "Loot Analyser",

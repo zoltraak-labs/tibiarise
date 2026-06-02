@@ -262,7 +262,8 @@
       "session": {
         "label": "Pega los datos del Party Hunt Analyzer",
         "placeholder": "Pega el texto del Party Hunt de tu hunt...",
-        "error": "Los datos del Party Hunt son inválidos. Asegúrate de copiar el log correcto del juego."
+        "error": "Los datos del Party Hunt son inválidos. Asegúrate de copiar el log correcto del juego.",
+        "description": "Pega el log del Party Hunt Analyzer de tu hunt directamente abajo."
       },
       "result": {
         "title": "Loot Split Analyzer",
