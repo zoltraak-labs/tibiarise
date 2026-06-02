@@ -55,7 +55,6 @@ export function XpHeroStat() {
       <p className="text-sm text-muted-foreground mt-1">
         {data.character.vocation} · {data.character.world}
       </p>
-      <AnimatedBar value={barPercent} />
       <div className="flex justify-center gap-8 mt-6 text-sm">
         <div className="text-center">
           <p className="font-bold">{streak}</p>
