@@ -1,6 +1,73 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+:root {
+  /* Light Mode - Alabaster Parchment Theme (High Accessibility & Contrast) */
+  --background: oklch(0.98 0.005 60); /* Warm off-white #FAFAF9 */
+  --foreground: oklch(0.20 0.01 60);  /* Deep charcoal-brown #2D2C2A */
+
+  --card: oklch(1.0 0 0);             /* Pure white #FFFFFF */
+  --card-foreground: oklch(0.20 0.01 60);
+
+  --popover: oklch(1.0 0 0);
+  --popover-foreground: oklch(0.20 0.01 60);
+
+  --primary: oklch(0.48 0.18 265);    /* Highly visible Brand Blue/Indigo #4F46E5 */
+  --primary-foreground: oklch(0.98 0.005 60);
+
+  --secondary: oklch(0.42 0.16 295);  /* Deep Purple #7C3AED */
+  --secondary-foreground: oklch(0.98 0.005 60);
+
+  --success: oklch(0.42 0.14 145);    /* Dark Forest Green for perfect contrast */
+  --success-foreground: oklch(1.0 0 0);
+
+  --warning: oklch(0.45 0.12 70);     /* Dark Amber */
+  --warning-foreground: oklch(1.0 0 0);
+
+  --destructive: oklch(0.48 0.16 25); /* Safe Crimson Red */
+  --destructive-foreground: oklch(0.98 0.005 60);
+
+  --muted: oklch(0.94 0.01 60);       /* Soft warm gray #F1F0EE */
+  --muted-foreground: oklch(0.42 0.01 60);
+
+  --accent: oklch(0.94 0.01 60);
+  --accent-foreground: oklch(0.20 0.01 60);
+
+  --border: oklch(0.85 0.01 60);      /* Visible borders #D6D3D1 */
+  --input: oklch(0.85 0.01 60);
+  --ring: oklch(0.48 0.18 265);
+
+  --chart-1: oklch(0.48 0.18 265);
+  --chart-2: oklch(0.42 0.16 295);
+  --chart-3: oklch(0.45 0.12 70);
+  --chart-4: oklch(0.42 0.14 145);
+  --chart-5: oklch(0.48 0.16 25);
+
+  --sidebar: oklch(0.96 0.005 60);    /* Clean sidebar */
+  --sidebar-foreground: oklch(0.20 0.01 60);
+  --sidebar-primary: oklch(0.48 0.18 265);
+  --sidebar-primary-foreground: oklch(0.98 0.005 60);
+  --sidebar-accent: oklch(0.92 0.01 60);
+  --sidebar-accent-foreground: oklch(0.20 0.01 60);
+  --sidebar-border: oklch(0.85 0.01 60);
+  --sidebar-ring: oklch(0.48 0.18 265);
+
+  /* Gradients & Shadows - Light Mode */
+  --card-gradient-start: oklch(1.0 0 0);
+  --card-gradient-end: oklch(0.97 0.005 60);
+
+  --sidebar-gradient-start: oklch(0.98 0.005 60);
+  --sidebar-gradient-end: oklch(0.95 0.005 60);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 4px 12px -5px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 16px 32px -6px rgba(0, 0, 0, 0.07), 0 6px 16px -6px rgba(0, 0, 0, 0.05);
+  --shadow-2xl: 0 24px 48px -12px rgba(0, 0, 0, 0.08);
+  --shadow-premium: 0 16px 36px -12px rgba(0, 0, 0, 0.08), 0 4px 12px -6px rgba(0, 0, 0, 0.03);
+  --shadow-soft: 0 8px 20px -10px rgba(0, 0, 0, 0.06);
+}
+
 .dark {
   /* Dark Mode - Midnight Iris Brand (Premium Minimalist) */
   --background: oklch(0.08 0.015 260); /* Deep indigo-black #08090E */

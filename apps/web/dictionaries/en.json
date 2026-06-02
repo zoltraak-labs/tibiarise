@@ -285,7 +285,16 @@
         "needsToPay": "{player} owes {to} {amount}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copy",
-        "copied": "Copied to Clipboard! 📋"
+        "copied": "Copied to Clipboard! 📋",
+        "awaitingLogs": "Awaiting Party Hunt Logs",
+        "balanced": "Split is perfectly balanced. No bank transfers needed!",
+        "recommendedTransfers": "Recommended Bank Transfers",
+        "copyFull": "Copy Full Clipboard Message",
+        "copyPlayerTransfers": "Copy {player} transfers",
+        "pasteClipboard": "Paste from Clipboard",
+        "clipboardBlocked": "Clipboard access blocked. Please use Ctrl+V (or Cmd+V) to paste directly.",
+        "transfersText": "transfers",
+        "toText": "to"
       }
     }
   },

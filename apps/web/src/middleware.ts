@@ -26,6 +26,17 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Match only internationalized pathnames
-  matcher: ["/", "/(pt|en|es)/:path*", "/dashboard/:path*"],
+  // Match only internationalized pathnames explicitly
+  matcher: [
+    "/",
+    "/(pt|en|es)/:path*",
+    "/dashboard/:path*",
+    "/tools/:path*",
+    "/character/:path*",
+    "/party/:path*",
+    "/world/:path*",
+    "/privacy",
+    "/terms",
+    "/support",
+  ],
 };

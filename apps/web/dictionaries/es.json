@@ -277,7 +277,16 @@
         "needsToPay": "{player} debe transferir {amount} a {to}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copiar Comando",
-        "copied": "¡Copiado al portapapeles! 📋"
+        "copied": "¡Copiado al portapapeles! 📋",
+        "awaitingLogs": "A la espera de logs del Party Hunt Analyzer",
+        "balanced": "El split está perfectamente equilibrado. ¡No se necesitan transferencias!",
+        "recommendedTransfers": "Transferencias Recomendadas",
+        "copyFull": "Copiar Mensaje Completo del Portapapeles",
+        "copyPlayerTransfers": "Copiar transferencias de {player}",
+        "pasteClipboard": "Pegar desde el Portapapeles",
+        "clipboardBlocked": "Acceso al portapapeles bloqueado. Utiliza Ctrl+V (o Cmd+V) para pegar directamente.",
+        "transfersText": "transfiere",
+        "toText": "a"
       }
     }
   },
