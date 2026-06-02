@@ -27,8 +27,8 @@ export const ExperienceTable = () => {
 
   if (isLoading) {
     return (
-      <Card className="mt-8 border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden">
-        <CardHeader>
+      <Card className="mt-8 glass-premium rounded-3xl overflow-hidden">
+        <CardHeader className="pb-2">
           <Skeleton className="h-6 w-48 rounded bg-white/10" />
         </CardHeader>
         <CardContent className="p-0 animate-pulse">
@@ -67,10 +67,10 @@ export const ExperienceTable = () => {
   }
 
   return (
-    <Card className="mt-8 border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden relative group">
+    <Card className="mt-8 glass-premium rounded-3xl overflow-hidden relative group">
       <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/2 to-transparent opacity-30 pointer-events-none" />
       
-      <CardHeader className="border-b border-white/5 relative z-10 py-5">
+      <CardHeader className="border-b border-border/60 relative z-10 py-5">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-[#818CF8]/10 rounded-xl border border-[#818CF8]/20 text-[#818CF8]">
             <History className="w-5 h-5" />

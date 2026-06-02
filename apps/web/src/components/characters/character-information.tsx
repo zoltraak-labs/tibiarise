@@ -100,7 +100,7 @@ export const CharacterInformation = () => {
 
   if (isLoading) {
     return (
-      <Card className="overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-md rounded-3xl shadow-2xl">
+      <Card className="overflow-hidden glass-premium rounded-3xl">
         <CardHeader className="flex flex-row items-center gap-4 pb-8">
           <div className="w-full space-y-3">
             <div className="flex justify-between items-center">
@@ -111,7 +111,7 @@ export const CharacterInformation = () => {
           </div>
         </CardHeader>
         <CardContent className="grid gap-8">
-          <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 bg-white/[0.01] rounded-2xl border border-white/5">
+          <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl">
             <div className="grid gap-2">
               <Skeleton className="h-4 w-12 rounded bg-white/10" />
               <Skeleton className="h-10 w-20 rounded-lg bg-white/10" />
@@ -155,7 +155,7 @@ export const CharacterInformation = () => {
   };
 
   return (
-    <Card className="overflow-hidden border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl relative group">
+    <Card className="overflow-hidden glass-premium rounded-3xl relative group">
       {/* Decorative fankit ornate overlay in the top right */}
       <div 
         className="absolute top-0 right-0 w-28 h-28 opacity-10 dark:opacity-20 pointer-events-none bg-contain bg-no-repeat bg-right-top"
@@ -237,7 +237,7 @@ export const CharacterInformation = () => {
 
       <CardContent className="grid gap-6 relative z-10">
         {/* Level & XP block */}
-        <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl border border-border/40 dark:border-white/5 bg-muted/20 dark:bg-white/[0.01]">
+        <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl">
           <div className="grid gap-1">
             <div className="text-xs font-black text-muted-foreground uppercase tracking-wider">
               Level
@@ -303,7 +303,7 @@ export const CharacterInformation = () => {
 
         {/* Goal cta */}
         {data?.experienceTable && data.experienceTable.length > 0 && (
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-muted/20 dark:bg-white/[0.01] p-5 rounded-2xl border border-border/40 dark:border-white/5 glass-premium">
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 p-5 rounded-2xl glass-premium">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t("goal.cta.description")}
             </span>
