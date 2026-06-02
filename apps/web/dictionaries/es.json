@@ -262,7 +262,8 @@
       "session": {
         "label": "Pega los datos del Party Hunt Analyzer",
         "placeholder": "Pega el texto del Party Hunt de tu hunt...",
-        "error": "Los datos del Party Hunt son inválidos. Asegúrate de copiar el log correcto del juego."
+        "error": "Los datos del Party Hunt son inválidos. Asegúrate de copiar el log correcto del juego.",
+        "description": "Pega el log del Party Hunt Analyzer de tu hunt directamente abajo."
       },
       "result": {
         "title": "Loot Split Analyzer",
@@ -277,7 +278,16 @@
         "needsToPay": "{player} debe transferir {amount} a {to}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copiar Comando",
-        "copied": "¡Copiado al portapapeles! 📋"
+        "copied": "¡Copiado al portapapeles! 📋",
+        "awaitingLogs": "A la espera de logs del Party Hunt Analyzer",
+        "balanced": "El split está perfectamente equilibrado. ¡No se necesitan transferencias!",
+        "recommendedTransfers": "Transferencias Recomendadas",
+        "copyFull": "Copiar Mensaje Completo del Portapapeles",
+        "copyPlayerTransfers": "Copiar transferencias de {player}",
+        "pasteClipboard": "Pegar desde el Portapapeles",
+        "clipboardBlocked": "Acceso al portapapeles bloqueado. Utiliza Ctrl+V (o Cmd+V) para pegar directamente.",
+        "transfersText": "transfiere",
+        "toText": "a"
       }
     }
   },
@@ -644,6 +654,62 @@
       },
       "inviteError": "Error al generar link de invitación.",
       "inviteCopied": "¡Link de invitación copiado!"
+    }
+  },
+  "Badges": {
+    "unstoppable": {
+      "name": "Mestre del Foco",
+      "description": "Racha continua de días con ganancia de XP.",
+      "locked": "Mantén tu racha de XP activa para desbloquear Bronce ({current}/{threshold})"
+    },
+    "dedicated": {
+      "name": "Guardián del Tiempo",
+      "description": "Total acumulado de días registrados en TibiaRise.",
+      "locked": "Registra más días activos para desbloquear Bronce ({current}/{threshold})"
+    },
+    "speed_leveler": {
+      "name": "Leveler Veloz",
+      "description": "Cantidad de niveles obtenidos en los últimos 7 días.",
+      "locked": "Sube de nivel en una semana para desbloquear Bronce ({current}/{threshold})"
+    },
+    "top_hunter": {
+      "name": "Depredador",
+      "description": "Mejor día de XP comparado al promedio diario del mes actual.",
+      "locked": "Ten un día de caza excepcional para desbloquear Bronce ({current}/{threshold}x)"
+    },
+    "peak_hunter": {
+      "name": "Cazador de Pico",
+      "description": "Mayor cantidad de XP bruta obtenida en un solo día.",
+      "locked": "Alcanza un alto pico absoluto de XP diaria para desbloquear Bronce ({current}/{threshold} XP)"
+    },
+    "legendary_hero": {
+      "name": "Héroe Legendario",
+      "description": "El nivel absoluto del personaje.",
+      "locked": "Sube el nivel del personaje para desbloquear Bronce ({current}/{threshold})"
+    },
+    "xp_millionaire": {
+      "name": "Millonario de XP",
+      "description": "Total de XP neta acumulada en los últimos 30 días.",
+      "locked": "Acumula XP mensual para desbloquear Bronce ({current}/{threshold} XP)"
+    },
+    "power_gamer": {
+      "name": "Power Gamer",
+      "description": "Total de XP bruta conquistada en los últimos 7 dias.",
+      "locked": "Acumula XP semanal para desbloquear Bronce ({current}/{threshold} XP)"
+    },
+    "tier": {
+      "none": "Bloqueado",
+      "bronze": "Bronce 🥉",
+      "silver": "Plata 🥈",
+      "gold": "Oro 🥇",
+      "platinum": "Platino 💎",
+      "diamond": "Diamante 🌌"
+    },
+    "rarity": {
+      "common": "Común",
+      "rare": "Rara",
+      "epic": "Épica",
+      "legendary": "Lendária"
     }
   },
   "Footer": {

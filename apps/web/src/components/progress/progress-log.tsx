@@ -58,14 +58,14 @@ export const ProgressLog = () => {
 
   if (isLoading) {
     return (
-      <Card className="border-white/5 bg-white/[0.02] backdrop-blur-md rounded-3xl shadow-2xl flex flex-col h-full">
+      <Card className="glass-premium rounded-3xl flex flex-col h-full animate-pulse">
         <CardHeader className="pb-2">
           <div className="flex flex-col-reverse md:flex-row gap-2 justify-between items-center">
             <Skeleton className="h-6 w-32 rounded bg-white/10" />
             <Skeleton className="h-6 w-24 rounded-full bg-white/10" />
           </div>
         </CardHeader>
-        <CardContent className="flex-1 flex flex-col justify-center gap-4 pt-4 animate-pulse">
+        <CardContent className="flex-1 flex flex-col justify-center gap-4 pt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <Skeleton key={i} className="h-16 rounded-2xl bg-white/10" />
@@ -89,8 +89,8 @@ export const ProgressLog = () => {
     extra?: React.ReactNode;
     accentClass?: string;
   }) => (
-    <div className="flex items-center gap-4 p-4 glass-premium rounded-2xl border border-border/40 dark:border-white/5 bg-muted/20 dark:bg-white/[0.01] hover:bg-muted/40 dark:hover:bg-white/[0.02] hover:-translate-y-0.5 transition-all duration-300 group">
-      <div className={clsx("p-2.5 rounded-xl border border-border/40 dark:border-white/5 bg-background dark:bg-white/[0.02] transition-colors", accentClass)}>
+    <div className="flex items-center gap-4 p-4 rounded-2xl border border-border/50 bg-muted/25 hover:bg-muted/50 hover:-translate-y-0.5 transition-all duration-300 group">
+      <div className={clsx("p-2.5 rounded-xl border border-border/50 bg-background dark:bg-white/[0.02] transition-colors", accentClass)}>
         <Icon className="w-5 h-5" />
       </div>
       <div className="flex-1 min-w-0">
@@ -104,7 +104,7 @@ export const ProgressLog = () => {
   );
 
   return (
-    <Card className="border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl transition-all duration-500 hover:border-[#A78BFA]/20 flex flex-col h-full relative overflow-hidden">
+    <Card className="glass-premium rounded-3xl flex flex-col h-full relative overflow-hidden transition-all duration-500 hover:border-[#A78BFA]/30 hover:shadow-soft-primary">
       <div className="absolute inset-0 bg-gradient-to-br from-[#A78BFA]/2 to-transparent opacity-50 pointer-events-none" />
       <CardHeader className="pb-4 relative z-10">
         <div className="flex flex-col-reverse md:flex-row gap-2 justify-between items-center">

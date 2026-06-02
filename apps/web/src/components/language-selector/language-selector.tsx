@@ -10,14 +10,16 @@ import {
 import { getCookie, setCookie } from "cookies-next/client";
 import { US, BR, ES } from "country-flag-icons/react/3x2";
 import { GlobeIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/routing";
+import { useLocale } from "next-intl";
 
 export const LanguageSelector = () => {
-  const locale = getCookie("NEXT_LOCALE") || "en";
+  const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const onClick = (value: string) => {
     setCookie("NEXT_LOCALE", value);
-    router.push(`/${value}`);
+    router.replace(pathname, { locale: value });
   };
   return (
     <Select onValueChange={onClick} defaultValue={locale}>

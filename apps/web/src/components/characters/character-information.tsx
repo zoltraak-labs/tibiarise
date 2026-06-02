@@ -82,6 +82,16 @@ const RadialDial = ({
   );
 };
 
+const getVocationIcon = (vocation?: string | null) => {
+  if (!vocation) return "/assets/vocations/vocations_knight.png";
+  const lower = vocation.toLowerCase();
+  if (lower.includes("knight")) return "/assets/vocations/vocations_knight.png";
+  if (lower.includes("paladin")) return "/assets/vocations/vocations_paladin.png";
+  if (lower.includes("sorcerer")) return "/assets/vocations/vocations_sorcerer.png";
+  if (lower.includes("druid")) return "/assets/vocations/vocations_druid.png";
+  return "/assets/vocations/vocations_knight.png";
+};
+
 export const CharacterInformation = () => {
   const t = useTranslations("CharacterPage");
   const { data, isLoading } = useGetCharacterData();
@@ -90,7 +100,7 @@ export const CharacterInformation = () => {
 
   if (isLoading) {
     return (
-      <Card className="overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-md rounded-3xl shadow-2xl">
+      <Card className="overflow-hidden glass-premium rounded-3xl">
         <CardHeader className="flex flex-row items-center gap-4 pb-8">
           <div className="w-full space-y-3">
             <div className="flex justify-between items-center">
@@ -101,7 +111,7 @@ export const CharacterInformation = () => {
           </div>
         </CardHeader>
         <CardContent className="grid gap-8">
-          <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 bg-white/[0.01] rounded-2xl border border-white/5">
+          <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl">
             <div className="grid gap-2">
               <Skeleton className="h-4 w-12 rounded bg-white/10" />
               <Skeleton className="h-10 w-20 rounded-lg bg-white/10" />
@@ -145,10 +155,24 @@ export const CharacterInformation = () => {
   };
 
   return (
-    <Card className="overflow-hidden border-white/5 bg-white/[0.01] backdrop-blur-md rounded-3xl shadow-2xl relative group">
+    <Card className="overflow-hidden glass-premium rounded-3xl relative group">
+      {/* Decorative fankit ornate overlay in the top right */}
+      <div 
+        className="absolute top-0 right-0 w-28 h-28 opacity-10 dark:opacity-20 pointer-events-none bg-contain bg-no-repeat bg-right-top"
+        style={{ backgroundImage: `url('/assets/borders/Panel_ornate.png')` }}
+      />
       <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/5 to-[#A78BFA]/5 opacity-50 pointer-events-none" />
 
-      <CardHeader className="flex flex-row items-center gap-4 relative z-10 pb-6">
+      <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center gap-5 relative z-10 pb-6">
+        {/* Large high-contrast fankit vocation portrait */}
+        <div className="w-18 h-18 shrink-0 rounded-2xl bg-black/20 dark:bg-white/5 border border-white/10 flex items-center justify-center p-2 shadow-premium group-hover:border-primary/45 transition-all duration-300">
+          <img
+            src={getVocationIcon(data?.character.vocation)}
+            alt={data?.character.vocation ?? "Vocation"}
+            className="w-full h-full object-contain filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.4)]"
+          />
+        </div>
+
         <div className="w-full">
           <div className="flex gap-2 flex-col-reverse md:flex-row justify-between items-start md:items-center">
             <CardTitle className="flex gap-3 items-center mb-2">
@@ -213,7 +237,7 @@ export const CharacterInformation = () => {
 
       <CardContent className="grid gap-6 relative z-10">
         {/* Level & XP block */}
-        <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl border border-border/40 dark:border-white/5 bg-muted/20 dark:bg-white/[0.01]">
+        <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl">
           <div className="grid gap-1">
             <div className="text-xs font-black text-muted-foreground uppercase tracking-wider">
               Level
@@ -279,7 +303,7 @@ export const CharacterInformation = () => {
 
         {/* Goal cta */}
         {data?.experienceTable && data.experienceTable.length > 0 && (
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-muted/20 dark:bg-white/[0.01] p-5 rounded-2xl border border-border/40 dark:border-white/5 glass-premium">
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 p-5 rounded-2xl glass-premium">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t("goal.cta.description")}
             </span>

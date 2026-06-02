@@ -94,6 +94,12 @@
     }
   },
   "CharacterPage": {
+    "hero": {
+      "xpThisMonth": "XP This Month",
+      "dayStreak": "day streak 🔥",
+      "avgDay": "avg / day",
+      "bestDay": "best day"
+    },
     "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep leveling up and check back later!",
     "notTracked": "This character doesn't have any experience records yet. We are trying to track your daily progress, come back tomorrow and check again!",
     "description": "{vocation} from {world}",
@@ -158,7 +164,9 @@
       "vocationRank": "Vocation Rank",
       "bestXPTracked": "Best XP Tracked",
       "activeDays": "Active Days"
-    }
+    },
+    "achievements": "Achievements",
+    "last30Days": "Last 30 Days"
   },
   "ExperienceByWorldPage": {
     "title": "World XP Rankings",
@@ -262,7 +270,8 @@
       "session": {
         "label": "Paste your hunt session data",
         "placeholder": "Paste your session data below",
-        "error": "The session data is invalid. Please ensure it is in the correct format."
+        "error": "The session data is invalid. Please ensure it is in the correct format.",
+        "description": "Paste your Tibia party hunt analyzer log directly below."
       },
       "result": {
         "title": "Loot Analyser",
@@ -277,7 +286,16 @@
         "needsToPay": "{player} owes {to} {amount}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copy",
-        "copied": "Copied to Clipboard! 📋"
+        "copied": "Copied to Clipboard! 📋",
+        "awaitingLogs": "Awaiting Party Hunt Logs",
+        "balanced": "Split is perfectly balanced. No bank transfers needed!",
+        "recommendedTransfers": "Recommended Bank Transfers",
+        "copyFull": "Copy Full Clipboard Message",
+        "copyPlayerTransfers": "Copy {player} transfers",
+        "pasteClipboard": "Paste from Clipboard",
+        "clipboardBlocked": "Clipboard access blocked. Please use Ctrl+V (or Cmd+V) to paste directly.",
+        "transfersText": "transfers",
+        "toText": "to"
       }
     }
   },
@@ -644,6 +662,62 @@
       },
       "inviteError": "Failed to generate invite link.",
       "inviteCopied": "Link copied to clipboard!"
+    }
+  },
+  "Badges": {
+    "unstoppable": {
+      "name": "Focus Master",
+      "description": "Continuous XP days streak.",
+      "locked": "Keep your XP streak going to unlock Bronze ({current}/{threshold})"
+    },
+    "dedicated": {
+      "name": "Time Guardian",
+      "description": "Total accumulated days tracked on TibiaRise.",
+      "locked": "Track more active days to unlock Bronze ({current}/{threshold})"
+    },
+    "speed_leveler": {
+      "name": "Level Rocket",
+      "description": "Number of levels gained in the last 7 days.",
+      "locked": "Gain levels in a week to unlock Bronze ({current}/{threshold})"
+    },
+    "top_hunter": {
+      "name": "Predator",
+      "description": "Best XP day compared to current month daily average.",
+      "locked": "Have a standout hunting day to unlock Bronze ({current}/{threshold}x)"
+    },
+    "peak_hunter": {
+      "name": "Peak Hunter",
+      "description": "Highest raw XP gained in a single day.",
+      "locked": "Hit a high absolute daily XP peak to unlock Bronze ({current}/{threshold} XP)"
+    },
+    "legendary_hero": {
+      "name": "Legendary Hero",
+      "description": "The absolute level of the character.",
+      "locked": "Level up your character to unlock Bronze ({current}/{threshold})"
+    },
+    "xp_millionaire": {
+      "name": "XP Millionaire",
+      "description": "Total net XP accumulated in the last 30 days.",
+      "locked": "Accumulate monthly XP to unlock Bronze ({current}/{threshold} XP)"
+    },
+    "power_gamer": {
+      "name": "Power Gamer",
+      "description": "Total raw XP gained in the last 7 days.",
+      "locked": "Accumulate weekly XP to unlock Bronze ({current}/{threshold} XP)"
+    },
+    "tier": {
+      "none": "Locked",
+      "bronze": "Bronze 🥉",
+      "silver": "Silver 🥈",
+      "gold": "Gold 🥇",
+      "platinum": "Platinum 💎",
+      "diamond": "Diamond 🌌"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
     }
   },
   "Footer": {

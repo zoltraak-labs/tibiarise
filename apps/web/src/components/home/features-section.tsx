@@ -30,7 +30,7 @@ export function FeaturesSection() {
       icon: Wallet,
       title: t("profitAnalytics.title"),
       description: t("profitAnalytics.description"),
-      href: "/dashboard",
+      href: "/dashboard/profit-manager",
     },
     {
       icon: Eye,
