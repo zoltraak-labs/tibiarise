@@ -44,3 +44,7 @@ coverage
 
 # Misc
 *.tsbuildinfo
+
+# Generated root public folder
+/public/
+
