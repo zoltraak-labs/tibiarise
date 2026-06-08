@@ -190,11 +190,11 @@ export default function LootSplitView() {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <div className="relative group/console">
+                      <div className="relative group/console flex flex-col justify-center items-center w-full">
                         {/* Glowing active outline */}
-                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-secondary rounded-2xl opacity-15 group-hover/console:opacity-25 blur transition duration-500" />
+                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-secondary rounded-2xl opacity-20 group-hover/console:opacity-40 blur transition duration-500" />
                         <Textarea
-                          className="relative min-h-[260px] w-full rounded-2xl border-2 border-dashed border-primary/45 bg-black/10 dark:bg-black/20 focus:bg-black/20 dark:focus:bg-black/40 text-xs font-mono p-4 resize-none transition-all duration-300 placeholder:text-muted-foreground/30 shadow-inner outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-primary/40 focus:border-primary"
+                          className="relative min-h-[260px] w-full rounded-2xl border-2 border-dashed border-primary/50 bg-card/60 focus:bg-card focus:border-primary text-xs font-mono p-4 resize-none transition-all duration-300 placeholder:text-transparent shadow-inner outline-none focus-visible:ring-2 focus-visible:ring-primary/40 text-foreground"
                           placeholder={
                             t("form.session.placeholder") ||
                             "Paste session log here..."
@@ -206,6 +206,25 @@ export default function LootSplitView() {
                             )
                           }
                         />
+                        {!form.watch("session") && (
+                          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4 space-y-4 text-center">
+                            <Image
+                              src="/assets/Treasure_Chest.gif"
+                              alt="Treasure Chest"
+                              width={64}
+                              height={64}
+                              className="opacity-80 animate-pulse"
+                            />
+                            <div className="space-y-1 px-4">
+                              <p className="text-xs font-bold text-foreground/85">
+                                {t("form.session.step1") || "1. Copy log from Tibia party analyzer"}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground">
+                                {t("form.session.step2") || "2. Paste log here or click Paste button"}
+                              </p>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </FormControl>
                     <FormMessage />
