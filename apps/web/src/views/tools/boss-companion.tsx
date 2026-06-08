@@ -8,26 +8,44 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Sparkles, Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
+import { PREDEFINED_BOSSES } from "@/data/boss-templates";
+import { useTranslations } from "next-intl";
 
 export default function BossCompanionView() {
   const router = useRouter();
   const params = useParams();
   const locale = params?.locale || "pt";
 
+  const t = useTranslations();
   const [loading, setLoading] = useState(false);
   
   // Custom Boss States
   const [bossName, setBossName] = useState("");
   const [customMechanics, setCustomMechanics] = useState<
-    Array<{ name: string; intervalSeconds: number; voiceAlert: string }>
+    Array<{ name: string; intervalSeconds: number; voiceAlert: string; preAlertSeconds?: number }>
   >([
     { name: "Mecânica 1", intervalSeconds: 60, voiceAlert: "Mecânica um em cinco segundos!" },
   ]);
+  const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
 
   // Join State
   const [joinCode, setJoinCode] = useState("");
 
+  const handleSelectBossTemplate = (boss: typeof PREDEFINED_BOSSES[0]) => {
+    setSelectedBossId(boss.id);
+    setBossName(boss.name);
+    setCustomMechanics(
+      boss.mechanics.map((m) => ({
+        name: m.name,
+        intervalSeconds: m.intervalSeconds,
+        voiceAlert: m.voiceAlert,
+        preAlertSeconds: m.preAlertSeconds,
+      }))
+    );
+  };
+
   const handleAddMechanic = () => {
+    setSelectedBossId(null);
     setCustomMechanics([
       ...customMechanics,
       {
@@ -43,10 +61,12 @@ export default function BossCompanionView() {
       toast.error("O boss deve conter pelo menos uma mecânica.");
       return;
     }
+    setSelectedBossId(null);
     setCustomMechanics(customMechanics.filter((_, i) => i !== index));
   };
 
   const handleMechanicChange = (index: number, field: string, value: any) => {
+    setSelectedBossId(null);
     const updated = [...customMechanics];
     updated[index] = { ...updated[index], [field]: value };
     setCustomMechanics(updated);
@@ -138,13 +158,73 @@ export default function BossCompanionView() {
             </p>
 
             <div className="space-y-4">
+              {/* Predefined Boss Selector Grid */}
+              <div className="space-y-3 pb-2">
+                <div className="flex flex-col gap-1">
+                  <Label className="text-gray-300 font-semibold text-sm">
+                    {locale === "pt"
+                      ? "Modelos de Bosses Populares"
+                      : locale === "es"
+                        ? "Plantillas de Jefes Populares"
+                        : "Popular Boss Templates"}
+                  </Label>
+                  <span className="text-xs text-gray-400">
+                    {locale === "pt"
+                      ? "Selecione um modelo de boss para preencher as mecânicas automaticamente."
+                      : locale === "es"
+                        ? "Seleccione una plantilla de jefe para rellenar las mecánicas automáticamente."
+                        : "Select a boss template to automatically populate the mechanics."}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {PREDEFINED_BOSSES.map((boss) => {
+                    const isSelected = selectedBossId === boss.id;
+                    return (
+                      <button
+                        key={boss.id}
+                        type="button"
+                        onClick={() => handleSelectBossTemplate(boss)}
+                        className={`relative flex flex-col text-left p-3.5 rounded-xl border transition-all duration-200 group ${
+                          isSelected
+                            ? "border-primary bg-primary/10 shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)]"
+                            : "border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]"
+                        }`}
+                      >
+                        {isSelected && (
+                          <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                        )}
+
+                        <span className="font-extrabold text-sm text-white group-hover:text-primary transition-colors">
+                          {t(boss.name)}
+                        </span>
+                        <span className="text-[10px] text-gray-400 mt-1 line-clamp-2 leading-tight">
+                          {t(boss.description)}
+                        </span>
+                        <span className="text-[9px] font-semibold text-primary/80 mt-3 uppercase tracking-wider">
+                          {boss.mechanics.length}{" "}
+                          {locale === "pt"
+                            ? "mecânicas"
+                            : locale === "es"
+                              ? "mecánicas"
+                              : "mechanics"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div>
                 <Label htmlFor="bossName" className="text-gray-300 font-medium">Nome do Boss</Label>
                 <Input
                   id="bossName"
                   placeholder="Ex: King Zelos Personalizado, Ferumbras..."
-                  value={bossName}
-                  onChange={(e) => setBossName(e.target.value)}
+                  value={bossName?.startsWith("bosses.") ? t(bossName) : (bossName || "")}
+                  onChange={(e) => {
+                    setSelectedBossId(null);
+                    setBossName(e.target.value);
+                  }}
                   className="mt-1.5 bg-black/25 border-white/5 focus:border-primary/50 text-white"
                 />
               </div>
@@ -172,7 +252,7 @@ export default function BossCompanionView() {
                       <span className="text-[10px] text-gray-500 block mb-1">MECÂNICA</span>
                       <Input
                         placeholder="Ex: Pisar no piso"
-                        value={mec.name}
+                        value={mec.name?.startsWith("bosses.") ? t(mec.name) : (mec.name || "")}
                         onChange={(e) => handleMechanicChange(index, "name", e.target.value)}
                         className="bg-black/25 border-white/5 text-xs h-8 text-white"
                       />
@@ -193,7 +273,7 @@ export default function BossCompanionView() {
                       <span className="text-[10px] text-gray-500 block mb-1">TEXTO FALADO (VOZ)</span>
                       <Input
                         placeholder="Ex: Pisos em cinco segundos"
-                        value={mec.voiceAlert}
+                        value={mec.voiceAlert?.startsWith("bosses.") ? t(mec.voiceAlert) : (mec.voiceAlert || "")}
                         onChange={(e) => handleMechanicChange(index, "voiceAlert", e.target.value)}
                         className="bg-black/25 border-white/5 text-xs h-8 text-white"
                       />
