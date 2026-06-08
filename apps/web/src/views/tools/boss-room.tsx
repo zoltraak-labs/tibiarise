@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,8 +48,23 @@ interface BossRoomViewProps {
 export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   const router = useRouter();
   const params = useParams();
+  const t = useTranslations("BossRoom");
+  const tBosses = useTranslations("bosses");
   const locale = params?.locale || "pt";
   const inviteCode = initialRoom.inviteCode;
+
+  const translateVoiceAlert = useCallback((alert: string) => {
+    if (alert.startsWith("bosses.")) {
+      try {
+        const parts = alert.split(".");
+        const key = parts.slice(1).join(".");
+        return tBosses(key);
+      } catch (err) {
+        return alert;
+      }
+    }
+    return alert;
+  }, [tBosses]);
 
   // Local state initialized with server pre-load
   const [room, setRoom] = useState<RoomState>(initialRoom);
@@ -198,17 +214,17 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         lastSpokenRef.current[mec.id] !== currentCycle
       ) {
         lastSpokenRef.current[mec.id] = currentCycle;
-        speakAlert(mec.voiceAlert);
+        speakAlert(translateVoiceAlert(mec.voiceAlert));
       }
     });
-  }, [elapsed, room.mechanics, audioUnlocked, audioEnabled, room.status, speakAlert]);
+  }, [elapsed, room.mechanics, audioUnlocked, audioEnabled, room.status, speakAlert, translateVoiceAlert]);
 
   // Safe Browser Audio Unlock Capsule
   const unlockAudio = () => {
     setAudioUnlocked(true);
     // Play a brief silent test statement to initialize TTS permission scope
-    speakAlert("Voz ativada com sucesso!");
-    toast.success("Áudio ativado para esta sala de batalha!");
+    speakAlert(t("successSpeech"));
+    toast.success(t("successToast"));
   };
 
   // Host Actions Post handler
@@ -308,9 +324,9 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm">Alertas de Voz Desativados</h4>
+              <h4 className="font-bold text-white text-sm">{t("title")}</h4>
               <p className="text-xs text-gray-400">
-                Os navegadores exigem que você interaja com a página antes que ela possa falar áudios.
+                {t("interactWarning")}
               </p>
             </div>
           </div>
@@ -318,7 +334,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
             onClick={unlockAudio}
             className="bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 shadow-[0_0_15px_-3px_rgba(129,140,248,0.4)]"
           >
-            Ativar Alertas de Voz 🔊
+            {t("button")}
           </Button>
         </div>
       )}

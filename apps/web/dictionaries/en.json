@@ -22,6 +22,9 @@
     "title": "Your Tibia Journey, Mapped.",
     "subtitle": "Level up and dominate faster than anyone. 🔥",
     "description": "Start tracking your character's daily XP progression!",
+    "redirects": {
+      "loginRequired": "Authentication Required: Please log in with Google to access the Profit Manager and dashboard features."
+    },
     "form": {
       "name": {
         "label": "Character Name",
@@ -271,7 +274,9 @@
         "label": "Paste your hunt session data",
         "placeholder": "Paste your session data below",
         "error": "The session data is invalid. Please ensure it is in the correct format.",
-        "description": "Paste your Tibia party hunt analyzer log directly below."
+        "description": "Paste your Tibia party hunt analyzer log directly below.",
+        "step1": "1. Copy log from Tibia party analyzer",
+        "step2": "2. Paste log here or click Paste button"
       },
       "result": {
         "title": "Loot Analyser",
@@ -868,5 +873,48 @@
         "content": "We reserve the right to update these terms of use periodically. Significant changes will be announced through the site or via an update in the footer. Continuous use of the platform after changes constitutes acceptance of the new terms."
       }
     ]
+  },
+  "Charms": {
+    "carnage": "Killing a creature has a chance to deal area Physical Damage.",
+    "curse": "Your attack curses the creature, dealing Death Damage.",
+    "divineWrath": "Your attack has a chance to deal Holy Damage.",
+    "dodge": "Dodges an attack without taking damage.",
+    "enflame": "Your attack burns the creature, dealing Fire Damage.",
+    "freeze": "Your attack freezes the creature, dealing Ice Damage.",
+    "lowBlow": "Adds critical hit chance.",
+    "overpower": "Chance to deal damage based on character's total health.",
+    "overflux": "Chance to deal damage based on character's total mana.",
+    "parry": "Reflects received damage back to the attacker.",
+    "poison": "Your attack poisons the creature, dealing Earth Damage.",
+    "savageBlow": "Adds extra critical damage.",
+    "wound": "Your attack wounds the creature, dealing Physical Damage.",
+    "zap": "Your attack electrocutes the creature, dealing Energy Damage."
+  },
+  "BossRoom": {
+    "title": "Voice Alerts Muted",
+    "interactWarning": "Browsers require you to interact with the page before playing spoken audio alerts.",
+    "button": "Enable Voice Alerts 🔊",
+    "successSpeech": "Voice successfully activated!",
+    "successToast": "Audio activated for this battle room!"
+  },
+  "bosses": {
+    "bakragore": {
+      "stepping_tiles": "Stepping tiles in five seconds! Prepare yourselves.",
+      "soul_feast": "Soul feast mechanic now! Leave the center.",
+      "pools": "Attention to the pools of blood!"
+    },
+    "goshinar": {
+      "soul_shift": "Soul shift! Align colors on the tiles.",
+      "trap_spawns": "Soul cages spawning in five seconds!",
+      "enrage_reset": "Enrage portal active! Reset the cycle."
+    },
+    "king_zelos": {
+      "pillar_trigger": "Activate the runic pillars now!",
+      "reflect_alert": "Reflect active! Stop attacking immediately."
+    },
+    "alptramum": {
+      "teleport_mirror": "Teleport to the mirror room in five seconds!",
+      "fear_gaze": "Fear gaze! Run to the edges."
+    }
   }
 }
