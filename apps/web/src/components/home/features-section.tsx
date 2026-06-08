@@ -1,17 +1,13 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
+import Image from "next/image";
 import {
   ArrowRight,
-  Coins,
-  Eye,
-  LineChart,
   Scale,
   Search,
   Timer,
   Users,
-  Wallet,
-  Volume2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GlowCard } from "@/components/shared/glow-card";
@@ -21,25 +17,25 @@ export function FeaturesSection() {
 
   const features = [
     {
-      icon: LineChart,
+      image: "/assets/XP_Boost.webp",
       title: t("xpTracking.title"),
       description: t("xpTracking.description"),
       href: "/dashboard",
     },
     {
-      icon: Wallet,
+      image: "/assets/Bar_of_Gold.gif",
       title: t("profitAnalytics.title"),
       description: t("profitAnalytics.description"),
       href: "/dashboard/profit-manager",
     },
     {
-      icon: Eye,
+      image: "/assets/Spying_Eye.webp",
       title: t("charmFinder.title"),
       description: t("charmFinder.description"),
       href: "/tools/charm-finder",
     },
     {
-      icon: Coins,
+      image: "/assets/Gold_Coin.gif",
       title: t("lootSplitter.title"),
       description: t("lootSplitter.description"),
       href: "/tools/loot-split",
@@ -57,7 +53,7 @@ export function FeaturesSection() {
       href: "/tools/compare-characters",
     },
     {
-      icon: Timer, // Or Zap
+      icon: Timer,
       title: t("experienceSimulator.title"),
       description: t("experienceSimulator.description"),
       href: "/tools/experience-simulator",
@@ -69,7 +65,7 @@ export function FeaturesSection() {
       href: "/dashboard/party",
     },
     {
-      icon: Volume2,
+      image: "/assets/Dragon_Lord.gif",
       title: t("bossCompanion.title"),
       description: t("bossCompanion.description"),
       href: "/tools/boss-companion",
@@ -98,8 +94,18 @@ export function FeaturesSection() {
             <GlowCard 
               className="p-8 bg-card/30 backdrop-blur-md border border-border/60 flex flex-col items-start text-left w-full h-full relative cursor-pointer"
             >
-              <div className="relative z-10 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6 shadow-sm">
-                <feature.icon className="w-8 h-8" />
+              <div className="relative z-10 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 shadow-sm overflow-hidden p-2">
+                {"image" in feature ? (
+                  <Image
+                    src={feature.image!}
+                    alt={feature.title}
+                    width={36}
+                    height={36}
+                    className="object-contain w-9 h-9"
+                  />
+                ) : (
+                  <feature.icon className="w-8 h-8 text-primary" />
+                )}
               </div>
 
               <div className="relative z-10 flex-1">
