@@ -280,6 +280,7 @@ export const CharacterInformation = () => {
               {formatNumberToLocale(totalExperience!)}
             </div>
           </div>
+        </div>
         {/* Estimated Health & Mana HUD Bars */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-black/10 border border-white/5 relative z-10">
           <div className="space-y-1">
