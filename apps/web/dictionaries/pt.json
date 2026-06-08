@@ -895,7 +895,10 @@
     "interactWarning": "Os navegadores exigem que você interaja com a página antes que ela possa falar áudios.",
     "button": "Ativar Alertas de Voz 🔊",
     "successSpeech": "Voz ativada com sucesso!",
-    "successToast": "Áudio ativado para esta sala de batalha!"
+    "successToast": "Áudio ativado para esta sala de batalha!",
+    "templatesLabel": "Modelos de Bosses Populares",
+    "templatesSubtitle": "Selecione um modelo de boss para preencher as mecânicas automaticamente.",
+    "templateLoaded": "Modelo de {bossName} carregado!"
   },
   "bosses": {
     "bakragore": {

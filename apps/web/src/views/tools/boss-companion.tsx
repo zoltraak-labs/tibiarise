@@ -17,6 +17,7 @@ export default function BossCompanionView() {
   const locale = params?.locale || "pt";
 
   const t = useTranslations();
+  const tRoom = useTranslations("BossRoom");
   const [loading, setLoading] = useState(false);
   
   // Custom Boss States
@@ -42,16 +43,32 @@ export default function BossCompanionView() {
         preAlertSeconds: m.preAlertSeconds,
       }))
     );
+    const translatedName = t(boss.name);
+    toast.success(tRoom("templateLoaded", { bossName: translatedName }));
   };
 
   const handleAddMechanic = () => {
     setSelectedBossId(null);
+    const num = customMechanics.length + 1;
+    const defaultName =
+      locale === "en"
+        ? `Mechanic ${num}`
+        : locale === "es"
+          ? `Mecánica ${num}`
+          : `Mecânica ${num}`;
+    const defaultVoiceAlert =
+      locale === "en"
+        ? "New mechanic in five seconds!"
+        : locale === "es"
+          ? "¡Nueva mecánica en cinco segundos!"
+          : "Nova mecânica em cinco segundos!";
+
     setCustomMechanics([
       ...customMechanics,
       {
-        name: `Mecânica ${customMechanics.length + 1}`,
+        name: defaultName,
         intervalSeconds: 60,
-        voiceAlert: "Nova mecânica em cinco segundos!",
+        voiceAlert: defaultVoiceAlert,
       },
     ]);
   };
@@ -162,18 +179,10 @@ export default function BossCompanionView() {
               <div className="space-y-3 pb-2">
                 <div className="flex flex-col gap-1">
                   <Label className="text-gray-300 font-semibold text-sm">
-                    {locale === "pt"
-                      ? "Modelos de Bosses Populares"
-                      : locale === "es"
-                        ? "Plantillas de Jefes Populares"
-                        : "Popular Boss Templates"}
+                    {tRoom("templatesLabel")}
                   </Label>
                   <span className="text-xs text-gray-400">
-                    {locale === "pt"
-                      ? "Selecione um modelo de boss para preencher as mecânicas automaticamente."
-                      : locale === "es"
-                        ? "Seleccione una plantilla de jefe para rellenar las mecánicas automáticamente."
-                        : "Select a boss template to automatically populate the mechanics."}
+                    {tRoom("templatesSubtitle")}
                   </span>
                 </div>
 
@@ -187,7 +196,7 @@ export default function BossCompanionView() {
                         onClick={() => handleSelectBossTemplate(boss)}
                         className={`relative flex flex-col text-left p-3.5 rounded-xl border transition-all duration-200 group ${
                           isSelected
-                            ? "border-primary bg-primary/10 shadow-[0_0_15px_rgba(var(--primary-rgb),0.15)]"
+                            ? "border-primary bg-primary/10 shadow-[0_0_15px_oklch(var(--primary)/0.15)]"
                             : "border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]"
                         }`}
                       >

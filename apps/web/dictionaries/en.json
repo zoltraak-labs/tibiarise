@@ -895,7 +895,10 @@
     "interactWarning": "Browsers require you to interact with the page before playing spoken audio alerts.",
     "button": "Enable Voice Alerts 🔊",
     "successSpeech": "Voice successfully activated!",
-    "successToast": "Audio activated for this battle room!"
+    "successToast": "Audio activated for this battle room!",
+    "templatesLabel": "Popular Boss Templates",
+    "templatesSubtitle": "Select a boss template to automatically populate the mechanics.",
+    "templateLoaded": "{bossName} template loaded!"
   },
   "bosses": {
     "bakragore": {

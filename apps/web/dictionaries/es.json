@@ -887,7 +887,10 @@
     "interactWarning": "Los navegadores requieren que interactúes con la página antes de reproducir alertas de audio.",
     "button": "Activar Alertas de Voz 🔊",
     "successSpeech": "¡Voz activada con éxito!",
-    "successToast": "¡Audio activado para esta sala de batalla!"
+    "successToast": "¡Audio activado para esta sala de batalla!",
+    "templatesLabel": "Plantillas de Jefes Populares",
+    "templatesSubtitle": "Seleccione una plantilla de jefe para rellenar las mecánicas automáticamente.",
+    "templateLoaded": "¡Plantilla de {bossName} cargada!"
   },
   "bosses": {
     "bakragore": {
