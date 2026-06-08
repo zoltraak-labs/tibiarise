@@ -170,12 +170,16 @@ export default function CompareCharactersView() {
       
       let dateLabel = `Day ${i + 1}`;
       if (fItem && fItem.date) {
-        dateLabel = new Date(fItem.date).toLocaleDateString(undefined, {
+        const d = new Date(fItem.date);
+        d.setDate(d.getDate() - 1);
+        dateLabel = d.toLocaleDateString(undefined, {
           month: "short",
           day: "numeric",
         });
       } else if (sItem && sItem.date) {
-        dateLabel = new Date(sItem.date).toLocaleDateString(undefined, {
+        const d = new Date(sItem.date);
+        d.setDate(d.getDate() - 1);
+        dateLabel = d.toLocaleDateString(undefined, {
           month: "short",
           day: "numeric",
         });
