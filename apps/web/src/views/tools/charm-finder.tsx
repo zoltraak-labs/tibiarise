@@ -22,6 +22,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CHARMS, Charm } from "@/data/charms";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useTranslations } from "next-intl";
 import { TibiaWikiCreature } from "@/models/tibia-data.model";
 import { useCharmFinderStore } from "@/stores/charm-finder.store";
 import { AlertCircle, Loader2, Sparkles, TrendingUp, Compass } from "lucide-react";
@@ -53,6 +60,7 @@ export default function CharmFinderView() {
     setCharacterHealth,
     setCharacterMana,
   } = useCharmFinderStore();
+  const tCharms = useTranslations("Charms");
   const [analyzerText, setAnalyzerText] = useState("");
   const [creaturesData, setCreaturesData] = useState<AnalyzedCreature[]>([]);
   const [configurations, setConfigurations] = useState<CharmConfiguration[]>(
@@ -484,36 +492,47 @@ export default function CharmFinderView() {
               <div className="grid grid-cols-2 gap-2">
                 {CHARMS.map((charm) => {
                   const isSelected = selectedCharms.includes(charm.name);
+                  const charmKey = charm.description.split(".")[1];
+                  const translatedDescription = tCharms(charmKey);
+
                   return (
-                    <div
-                      key={charm.name}
-                      onClick={() => toggleCharm(charm.name)}
-                      className={`flex items-center space-x-3 p-2.5 rounded-xl border cursor-pointer select-none transition-all duration-200 hover-lift ${
-                        isSelected 
-                          ? "bg-[#818CF8]/10 border-[#818CF8]/30 shadow-[0_0_15px_rgba(129,140,248,0.08)]" 
-                          : "bg-black/30 border-white/5 hover:bg-black/40 hover:border-white/10"
-                      }`}
-                    >
-                      <Checkbox
-                        id={`charm-${charm.name}`}
-                        checked={isSelected}
-                        onCheckedChange={() => {}} // handled by click container
-                        className="pointer-events-none border-white/20 data-[state=checked]:bg-[#818CF8] data-[state=checked]:border-[#818CF8]"
-                      />
-                      <Label
-                        htmlFor={`charm-${charm.name}`}
-                        className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white/90 pointer-events-none"
-                      >
-                        <Image
-                          src={charm.image}
-                          alt={charm.name}
-                          width={20}
-                          height={20}
-                          className="object-contain w-5 h-5 shrink-0"
-                        />
-                        {charm.name}
-                      </Label>
-                    </div>
+                    <TooltipProvider key={charm.name}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div
+                            onClick={() => toggleCharm(charm.name)}
+                            className={`flex items-center space-x-3 p-2.5 rounded-xl border cursor-pointer select-none transition-all duration-200 hover-lift ${
+                              isSelected 
+                                ? "bg-[#818CF8]/10 border-[#818CF8]/30 shadow-[0_0_15px_rgba(129,140,248,0.08)]" 
+                                : "bg-black/30 border-white/5 hover:bg-black/40 hover:border-white/10"
+                            }`}
+                          >
+                            <Checkbox
+                              id={`charm-${charm.name}`}
+                              checked={isSelected}
+                              onCheckedChange={() => {}} // handled by click container
+                              className="pointer-events-none border-white/20 data-[state=checked]:bg-[#818CF8] data-[state=checked]:border-[#818CF8]"
+                            />
+                            <Label
+                              htmlFor={`charm-${charm.name}`}
+                              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white/90 pointer-events-none"
+                            >
+                              <Image
+                                src={charm.image}
+                                alt={charm.name}
+                                width={20}
+                                height={20}
+                                className="object-contain w-5 h-5 shrink-0"
+                              />
+                              {charm.name}
+                            </Label>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent className="bg-black/95 border-white/10 text-white max-w-xs font-bold text-xs p-3">
+                          {translatedDescription}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   );
                 })}
               </div>

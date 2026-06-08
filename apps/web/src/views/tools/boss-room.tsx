@@ -66,6 +66,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     return alert;
   }, [tBosses]);
 
+  const translateText = useCallback((text: string) => {
+    if (text.startsWith("bosses.")) {
+      try {
+        const parts = text.split(".");
+        const key = parts.slice(1).join(".");
+        return tBosses(key);
+      } catch (err) {
+        return text;
+      }
+    }
+    return text;
+  }, [tBosses]);
+
   // Local state initialized with server pre-load
   const [room, setRoom] = useState<RoomState>(initialRoom);
   const [isHost, setIsHost] = useState(false);
@@ -312,7 +325,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
           { label: "Home", href: `/${locale}` },
           { label: "Tools", href: `/${locale}/tools` },
           { label: "Boss Companion", href: `/${locale}/tools/boss-companion` },
-          { label: room.bossName },
+          { label: translateText(room.bossName) },
         ]}
       />
 
@@ -324,9 +337,9 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm">{t("title")}</h4>
+              <h4 className="font-bold text-white text-sm">{t("title") || "Voice Alerts Muted"}</h4>
               <p className="text-xs text-gray-400">
-                {t("interactWarning")}
+                {t("interactWarning") || "Browsers require you to interact with the page before playing spoken audio alerts."}
               </p>
             </div>
           </div>
@@ -349,7 +362,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
               <span className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
                 SALA DE BATALHA
               </span>
-              <h1 className="text-2xl font-black text-white mt-1.5">{room.bossName}</h1>
+              <h1 className="text-2xl font-black text-white mt-1.5">{translateText(room.bossName)}</h1>
             </div>
 
             {/* Glowing Digital Chronometer */}
@@ -534,7 +547,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                     }`}
                   >
                     <div className="space-y-2 max-w-[70%]">
-                      <h3 className="font-extrabold text-white text-base leading-snug">{mec.name}</h3>
+                      <h3 className="font-extrabold text-white text-base leading-snug">{translateText(mec.name)}</h3>
                       <div className="flex flex-col gap-1">
                         <span className="text-xs text-gray-400 flex items-center gap-1">
                           Ciclo: {mec.intervalSeconds}s

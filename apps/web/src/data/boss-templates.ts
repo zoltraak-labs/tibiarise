@@ -15,23 +15,23 @@ export interface PredefinedBoss {
 export const PREDEFINED_BOSSES: PredefinedBoss[] = [
   {
     id: "bakragore",
-    name: "Bakragore (Rotten Blood)",
-    description: "Rotten Blood final boss. Highly coordination-heavy stepping phases and soul cleanses.",
+    name: "bosses.bakragore.name",
+    description: "bosses.bakragore.description",
     mechanics: [
       {
-        name: "Stepping Tiles (Pisos)",
+        name: "bosses.bakragore.mech_stepping_tiles",
         intervalSeconds: 60,
         voiceAlert: "bosses.bakragore.stepping_tiles",
         preAlertSeconds: 5,
       },
       {
-        name: "Soul Feast (Banquete)",
+        name: "bosses.bakragore.mech_soul_feast",
         intervalSeconds: 150,
         voiceAlert: "bosses.bakragore.soul_feast",
         preAlertSeconds: 7,
       },
       {
-        name: "Phase Check (Pools)",
+        name: "bosses.bakragore.mech_pools",
         intervalSeconds: 180,
         voiceAlert: "bosses.bakragore.pools",
         preAlertSeconds: 5,
@@ -40,23 +40,23 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
   },
   {
     id: "goshinar",
-    name: "Goshinar (Soul War)",
-    description: "Soul War final boss. Coordinate soul matching, cage trapping, and enrage timings.",
+    name: "bosses.goshinar.name",
+    description: "bosses.goshinar.description",
     mechanics: [
       {
-        name: "Soul Shift (Cores)",
+        name: "bosses.goshinar.mech_soul_shift",
         intervalSeconds: 90,
         voiceAlert: "bosses.goshinar.soul_shift",
         preAlertSeconds: 6,
       },
       {
-        name: "Trap Spawns (Gaiolas)",
+        name: "bosses.goshinar.mech_trap_spawns",
         intervalSeconds: 180,
         voiceAlert: "bosses.goshinar.trap_spawns",
         preAlertSeconds: 5,
       },
       {
-        name: "Enrage Reset",
+        name: "bosses.goshinar.mech_enrage_reset",
         intervalSeconds: 300,
         voiceAlert: "bosses.goshinar.enrage_reset",
         preAlertSeconds: 10,
@@ -65,17 +65,17 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
   },
   {
     id: "king-zelos",
-    name: "King Zelos (Grave Danger)",
-    description: "Grave Danger final boss. Precise coordinate checks for pillar activation and damage absorption reflection phases.",
+    name: "bosses.king_zelos.name",
+    description: "bosses.king_zelos.description",
     mechanics: [
       {
-        name: "Pillar Trigger (Pilares)",
+        name: "bosses.king_zelos.mech_pillar_trigger",
         intervalSeconds: 45,
         voiceAlert: "bosses.king_zelos.pillar_trigger",
         preAlertSeconds: 3,
       },
       {
-        name: "Reflect Alert (Reflect)",
+        name: "bosses.king_zelos.mech_reflect_alert",
         intervalSeconds: 120,
         voiceAlert: "bosses.king_zelos.reflect_alert",
         preAlertSeconds: 5,
@@ -84,17 +84,17 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
   },
   {
     id: "alptramum",
-    name: "Alptramum (Soul War)",
-    description: "Soul War boss. Teleports characters to mirror dimensions and triggers massive visual fear zones.",
+    name: "bosses.alptramum.name",
+    description: "bosses.alptramum.description",
     mechanics: [
       {
-        name: "Teleport mirror (Espelho)",
+        name: "bosses.alptramum.mech_teleport_mirror",
         intervalSeconds: 75,
         voiceAlert: "bosses.alptramum.teleport_mirror",
         preAlertSeconds: 5,
       },
       {
-        name: "Fear Gaze (Olhar)",
+        name: "bosses.alptramum.mech_fear_gaze",
         intervalSeconds: 150,
         voiceAlert: "bosses.alptramum.fear_gaze",
         preAlertSeconds: 5,

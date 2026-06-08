@@ -899,21 +899,39 @@
   },
   "bosses": {
     "bakragore": {
+      "name": "Bakragore (Rotten Blood)",
+      "description": "Rotten Blood final boss. Highly coordination-heavy stepping phases and soul cleanses.",
+      "mech_stepping_tiles": "Stepping Tiles (Pisos)",
       "stepping_tiles": "Stepping tiles in five seconds! Prepare yourselves.",
+      "mech_soul_feast": "Soul Feast (Banquete)",
       "soul_feast": "Soul feast mechanic now! Leave the center.",
+      "mech_pools": "Phase Check (Pools)",
       "pools": "Attention to the pools of blood!"
     },
     "goshinar": {
+      "name": "Goshinar (Soul War)",
+      "description": "Soul War final boss. Coordinate soul matching, cage trapping, and enrage timings.",
+      "mech_soul_shift": "Soul Shift (Cores)",
       "soul_shift": "Soul shift! Align colors on the tiles.",
+      "mech_trap_spawns": "Trap Spawns (Gaiolas)",
       "trap_spawns": "Soul cages spawning in five seconds!",
+      "mech_enrage_reset": "Enrage Reset",
       "enrage_reset": "Enrage portal active! Reset the cycle."
     },
     "king_zelos": {
+      "name": "King Zelos (Grave Danger)",
+      "description": "Grave Danger final boss. Precise coordinate checks for pillar activation and reflect phases.",
+      "mech_pillar_trigger": "Pillar Trigger (Pilares)",
       "pillar_trigger": "Activate the runic pillars now!",
+      "mech_reflect_alert": "Reflect Alert (Reflect)",
       "reflect_alert": "Reflect active! Stop attacking immediately."
     },
     "alptramum": {
+      "name": "Alptramum (Soul War)",
+      "description": "Soul War boss. Teleports characters to mirror dimensions and triggers fear zones.",
+      "mech_teleport_mirror": "Teleport mirror (Espelho)",
       "teleport_mirror": "Teleport to the mirror room in five seconds!",
+      "mech_fear_gaze": "Fear Gaze (Olhar)",
       "fear_gaze": "Fear gaze! Run to the edges."
     }
   }

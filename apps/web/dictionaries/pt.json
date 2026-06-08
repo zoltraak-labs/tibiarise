@@ -899,21 +899,39 @@
   },
   "bosses": {
     "bakragore": {
+      "name": "Bakragore (Rotten Blood)",
+      "description": "Boss final de Rotten Blood. Fases de pisar em ladrilhos e limpezas de alma de alta coordenação.",
+      "mech_stepping_tiles": "Pisos (Stepping Tiles)",
       "stepping_tiles": "Pisos em cinco segundos! Preparem-se.",
+      "mech_soul_feast": "Banquete (Soul Feast)",
       "soul_feast": "Mecânica do banquete de almas agora! Saiam do centro.",
+      "mech_pools": "Pools (Phase Check)",
       "pools": "Atenção para as poças de sangue!"
     },
     "goshinar": {
+      "name": "Goshinar (Soul War)",
+      "description": "Boss final de Soul War. Coordene correspondência de almas, armadilhas de gaiola e tempos de enrage.",
+      "mech_soul_shift": "Cores (Soul Shift)",
       "soul_shift": "Mudança de almas! Alinhem as cores nos pisos.",
+      "mech_trap_spawns": "Gaiolas (Trap Spawns)",
       "trap_spawns": "Gaiolas de almas nascendo em cinco segundos!",
+      "mech_enrage_reset": "Reset de Enrage",
       "enrage_reset": "Portal de enrage ativo! Reiniciem o ciclo."
     },
     "king_zelos": {
+      "name": "King Zelos (Grave Danger)",
+      "description": "Boss final de Grave Danger. Verificações precisas de coordenadas para ativação de pilares e reflexão.",
+      "mech_pillar_trigger": "Pilares (Pillar Trigger)",
       "pillar_trigger": "Ativem os pilares rúnicos agora!",
+      "mech_reflect_alert": "Reflect (Reflect Alert)",
       "reflect_alert": "Reflect ativo! Parem o ataque imediatamente."
     },
     "alptramum": {
+      "name": "Alptramum (Soul War)",
+      "description": "Boss de Soul War. Teleporta personagens para dimensões de espelho e aciona zonas de medo.",
+      "mech_teleport_mirror": "Espelho (Teleport mirror)",
       "teleport_mirror": "Teleporte para a sala dos espelhos em cinco segundos!",
+      "mech_fear_gaze": "Olhar (Fear Gaze)",
       "fear_gaze": "Olhar do medo! Corram para as bordas."
     }
   }
