@@ -149,6 +149,32 @@ export const CharacterInformation = () => {
   const daysPct = Math.min(100, (totalDays / 365) * 100);
 
   const currentLvl = Number(data!.character.level) || 1;
+  const hpAndMana = (() => {
+    const lvl = Math.max(1, currentLvl);
+    const lower = (data?.character.vocation || "").toLowerCase();
+    if (lower.includes("knight")) {
+      return {
+        hp: 185 + (lvl - 8) * 15,
+        mana: 90 + (lvl - 8) * 5,
+      };
+    } else if (lower.includes("paladin")) {
+      return {
+        hp: 150 + (lvl - 8) * 10,
+        mana: 150 + (lvl - 8) * 15,
+      };
+    } else if (lower.includes("sorcerer") || lower.includes("druid")) {
+      return {
+        hp: 130 + (lvl - 8) * 5,
+        mana: 210 + (lvl - 8) * 30,
+      };
+    } else {
+      return {
+        hp: 150 + (lvl - 8) * 5,
+        mana: 110 + (lvl - 8) * 5,
+      };
+    }
+  })();
+
   const share = {
     lower: Math.ceil(currentLvl / 1.5),
     upper: Math.floor(currentLvl * 1.5),
@@ -158,7 +184,7 @@ export const CharacterInformation = () => {
     <Card className="overflow-hidden glass-premium rounded-3xl relative group">
       {/* Decorative fankit ornate overlay in the top right */}
       <div 
-        className="absolute top-0 right-0 w-28 h-28 opacity-10 dark:opacity-20 pointer-events-none bg-contain bg-no-repeat bg-right-top"
+        className="absolute top-0 right-0 w-28 h-28 opacity-20 dark:opacity-40 pointer-events-none bg-contain bg-no-repeat bg-right-top"
         style={{ backgroundImage: `url('/assets/borders/Panel_ornate.png')` }}
       />
       <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/5 to-[#A78BFA]/5 opacity-50 pointer-events-none" />
@@ -252,6 +278,34 @@ export const CharacterInformation = () => {
             </div>
             <div className="text-2xl md:text-3xl font-black font-mono text-[#818CF8] drop-shadow-[0_0_12px_rgba(129,140,248,0.25)]">
               {formatNumberToLocale(totalExperience!)}
+            </div>
+          </div>
+        {/* Estimated Health & Mana HUD Bars */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-black/10 border border-white/5 relative z-10">
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs font-bold text-foreground">
+              <span className="flex items-center gap-1"><span className="text-red-500 font-black">♥</span> Health</span>
+              <span className="font-mono text-[10px]">{formatNumberToLocale(hpAndMana.hp)} / {formatNumberToLocale(hpAndMana.hp)}</span>
+            </div>
+            <div className="h-6 w-full bg-black/40 rounded-lg overflow-hidden border border-red-500/20 p-0.5 relative">
+              <div 
+                className="h-full bg-gradient-to-r from-red-600 to-red-500 rounded-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.25)] transition-all duration-300"
+                style={{ width: "100%" }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs font-bold text-foreground">
+              <span className="flex items-center gap-1"><span className="text-blue-500 font-black">♦</span> Mana</span>
+              <span className="font-mono text-[10px]">{formatNumberToLocale(hpAndMana.mana)} / {formatNumberToLocale(hpAndMana.mana)}</span>
+            </div>
+            <div className="h-6 w-full bg-black/40 rounded-lg overflow-hidden border border-blue-500/20 p-0.5 relative">
+              <div 
+                className="h-full bg-gradient-to-r from-blue-600 to-blue-500 rounded-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.25)] transition-all duration-300"
+                style={{ width: "100%" }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             </div>
           </div>
         </div>
