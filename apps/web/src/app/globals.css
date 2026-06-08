@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Light Mode - Premium Cool Slate Theme (Clean, Tech-focused, High Accessibility) */
   --background: oklch(0.96 0.005 250); /* Crisp cool light-gray #F4F5F7 */
@@ -70,10 +72,10 @@
 
 .dark {
   /* Dark Mode - Premium Cool Slate Theme (Comfortable & Tech-focused) */
-  --background: oklch(0.13 0.01 250); /* Clean dark charcoal-slate #121318 */
+  --background: oklch(0.15 0.01 250); /* Soft elevated slate-charcoal */
   --foreground: oklch(0.97 0.005 250); /* Cool white #F1F5F9 */
 
-  --card: oklch(0.19 0.015 250); /* Lighter clean dark-gray card for high contrast #1E2028 */
+  --card: oklch(0.21 0.015 250); /* Brighter card for clean definition */
   --card-foreground: oklch(0.97 0.005 250);
 
   --popover: oklch(0.19 0.015 250);
