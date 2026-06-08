@@ -47,7 +47,7 @@ export function ProgressTimeline() {
   const maxXP = Math.max(...last30.map((e: { experience: number }) => e.experience));
 
   const chartData = last30.map((entry: { date: string; experience: number; level: number }) => ({
-    date: entry.date,
+    date: moment(entry.date).subtract(1, "day").toISOString(),
     xp: entry.experience,
     level: entry.level,
     isZero: entry.experience === 0,
