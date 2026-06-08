@@ -60,7 +60,7 @@ export default function CharmFinderView() {
     setCharacterHealth,
     setCharacterMana,
   } = useCharmFinderStore();
-  const tCharms = useTranslations("Charms");
+  const t = useTranslations();
   const [analyzerText, setAnalyzerText] = useState("");
   const [creaturesData, setCreaturesData] = useState<AnalyzedCreature[]>([]);
   const [configurations, setConfigurations] = useState<CharmConfiguration[]>(
@@ -489,15 +489,14 @@ export default function CharmFinderView() {
               </div>
             </CardHeader>
             <CardContent className="pt-6 space-y-6">
-              <div className="grid grid-cols-2 gap-2">
-                {CHARMS.map((charm) => {
-                  const isSelected = selectedCharms.includes(charm.name);
-                  const charmKey = charm.description.split(".")[1];
-                  const translatedDescription = tCharms(charmKey);
+              <TooltipProvider>
+                <div className="grid grid-cols-2 gap-2">
+                  {CHARMS.map((charm) => {
+                    const isSelected = selectedCharms.includes(charm.name);
+                    const translatedDescription = t(charm.description);
 
-                  return (
-                    <TooltipProvider key={charm.name}>
-                      <Tooltip>
+                    return (
+                      <Tooltip key={charm.name}>
                         <TooltipTrigger asChild>
                           <div
                             onClick={() => toggleCharm(charm.name)}
@@ -532,10 +531,10 @@ export default function CharmFinderView() {
                           {translatedDescription}
                         </TooltipContent>
                       </Tooltip>
-                    </TooltipProvider>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              </TooltipProvider>
 
               {/* Dynamic Health & Mana settings */}
               {(selectedCharms.includes("Overpower") || selectedCharms.includes("Overflux")) && (

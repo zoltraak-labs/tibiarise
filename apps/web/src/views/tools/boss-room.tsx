@@ -53,19 +53,6 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   const locale = params?.locale || "pt";
   const inviteCode = initialRoom.inviteCode;
 
-  const translateVoiceAlert = useCallback((alert: string) => {
-    if (alert.startsWith("bosses.")) {
-      try {
-        const parts = alert.split(".");
-        const key = parts.slice(1).join(".");
-        return tBosses(key);
-      } catch (err) {
-        return alert;
-      }
-    }
-    return alert;
-  }, [tBosses]);
-
   const translateText = useCallback((text: string) => {
     if (text.startsWith("bosses.")) {
       try {
@@ -227,10 +214,10 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         lastSpokenRef.current[mec.id] !== currentCycle
       ) {
         lastSpokenRef.current[mec.id] = currentCycle;
-        speakAlert(translateVoiceAlert(mec.voiceAlert));
+        speakAlert(translateText(mec.voiceAlert));
       }
     });
-  }, [elapsed, room.mechanics, audioUnlocked, audioEnabled, room.status, speakAlert, translateVoiceAlert]);
+  }, [elapsed, room.mechanics, audioUnlocked, audioEnabled, room.status, speakAlert, translateText]);
 
   // Safe Browser Audio Unlock Capsule
   const unlockAudio = () => {
@@ -337,9 +324,11 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm">{t("title") || "Voice Alerts Muted"}</h4>
+              <h4 className="font-bold text-white text-sm">
+                {t.has("title") ? t("title") : "Voice Alerts Muted"}
+              </h4>
               <p className="text-xs text-gray-400">
-                {t("interactWarning") || "Browsers require you to interact with the page before playing spoken audio alerts."}
+                {t.has("interactWarning") ? t("interactWarning") : "Browsers require you to interact with the page before playing spoken audio alerts."}
               </p>
             </div>
           </div>
