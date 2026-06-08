@@ -14,18 +14,28 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { GlowCard } from "@/components/shared/glow-card";
+import { toast } from "sonner";
 
 const formSchema = searchBarSchema;
 
 export function HomeSearch({ locale }: { locale: string }) {
   const t = useTranslations("Homepage");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isSearching, setIsSearching] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("loginRequired") === "true") {
+      toast.error(t("redirects.loginRequired") || "Authentication required. Please log in.");
+      // Clean query params so toast doesn't trigger again on reload
+      router.replace(`/${locale}`);
+    }
+  }, [searchParams, t, router, locale]);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
