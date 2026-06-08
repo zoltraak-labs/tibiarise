@@ -22,6 +22,9 @@
     "title": "Tu Aventura en Tibia, Mapeada.",
     "subtitle": "Alcanza tu level goal y domina tu servidor más rápido. 🔥",
     "description": "¡Comienza a trackear el progreso diario de XP de tu personaje hoy mismo!",
+    "redirects": {
+      "loginRequired": "Autenticación Requerida: Inicie sesión con Google para acceder al Administrador de Ganancias y a las funciones del panel."
+    },
     "form": {
       "name": {
         "label": "Nombre del Personaje",
@@ -263,7 +266,9 @@
         "label": "Pega los datos del Party Hunt Analyzer",
         "placeholder": "Pega el texto del Party Hunt de tu hunt...",
         "error": "Los datos del Party Hunt son inválidos. Asegúrate de copiar el log correcto del juego.",
-        "description": "Pega el log del Party Hunt Analyzer de tu hunt directamente abajo."
+        "description": "Pega el log del Party Hunt Analyzer de tu hunt directamente abajo.",
+        "step1": "1. Copia el log del analizador de party de tu cliente Tibia",
+        "step2": "2. Pega el log aquí o haz clic en el botón de pegar"
       },
       "result": {
         "title": "Loot Split Analyzer",
@@ -856,9 +861,52 @@
         "content": "Las herramientas y simuladores de TibiaRise se proporcionan 'tal cual', sin garantías expresas o implícitas de precisión continua. No nos hacemos responsables de las pérdidas de personajes, discrepancias financieras en repartos acordados entre jugadores del juego o cualquier problema derivado de errores de cálculo en el simulador."
       },
       {
-        "title": "5. Modificaciones de los Términos",
-        "content": "Nos reservamos el derecho de actualizar estos términos de uso periódicamente. Los cambios significativos se comunicarán a través del sitio o mediante una actualización en el pie de página. El uso continuado de la plataforma después de los cambios constituye la aceptación de los nuevos términos."
+        "title": "5. Cambios en los Términos",
+        "content": "Nos reservamos el derecho de actualizar estos términos de uso periódicamente. Los cambios significativos se anunciarán a través del sitio o mediante una actualización en el pie de página. El uso continuado de la plataforma después de los cambios constituye la aceptación de los nuevos términos."
       }
     ]
+  },
+  "Charms": {
+    "carnage": "Matar a una criatura tiene la probabilidad de infligir Daño Físico en área.",
+    "curse": "Tu ataque maldice a la criatura infligiendo Daño de Muerte.",
+    "divineWrath": "Tu ataque tiene la probabilidad de infligir Daño Sagrado.",
+    "dodge": "Esquiva un ataque sin recibir daño.",
+    "enflame": "Tu ataque quema a la criatura infligiendo Daño de Fuego.",
+    "freeze": "Tu ataque congela a la criatura infligiendo Daño de Hielo.",
+    "lowBlow": "Añade probabilidad de golpe crítico.",
+    "overpower": "Probabilidad de infligir daño basado en la salud total del personaje.",
+    "overflux": "Probabilidad de infligir daño basado en el maná total del personaje.",
+    "parry": "Refleja el daño recibido de vuelta al atacante.",
+    "poison": "Tu ataque envenena a la criatura infligiendo Daño de Tierra.",
+    "savageBlow": "Añade daño crítico adicional.",
+    "wound": "Tu ataque hiere a la criatura infligiendo Daño Físico.",
+    "zap": "Tu ataque electrocuta a la criatura infligiendo Daño de Energía."
+  },
+  "BossRoom": {
+    "title": "Alertas de Voz Desactivadas",
+    "interactWarning": "Los navegadores requieren que interactúes con la página antes de reproducir alertas de audio.",
+    "button": "Activar Alertas de Voz 🔊",
+    "successSpeech": "¡Voz activada con éxito!",
+    "successToast": "¡Audio activado para esta sala de batalla!"
+  },
+  "bosses": {
+    "bakragore": {
+      "stepping_tiles": "¡Pisos en cinco segundos! Prepárense.",
+      "soul_feast": "¡Mecánica del banquete de almas ahora! Salgan del centro.",
+      "pools": "¡Atención a los charcos de sangre!"
+    },
+    "goshinar": {
+      "soul_shift": "¡Cambio de almas! Alineen las caras en los pisos.",
+      "trap_spawns": "¡Jaulas de almas naciendo en cinco segundos!",
+      "enrage_reset": "¡Portal de enrage activo! Reinicien el ciclo."
+    },
+    "king_zelos": {
+      "pillar_trigger": "¡Activen los pilares rúnicos ahora!",
+      "reflect_alert": "¡Reflect activo! Detengan el ataque de de inmediato."
+    },
+    "alptramum": {
+      "teleport_mirror": "¡Teletransporte a la sala de espejos en cinco segundos!",
+      "fear_gaze": "¡Mirada del miedo! Corran a los bordas."
+    }
   }
 }

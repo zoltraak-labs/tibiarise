@@ -21,19 +21,19 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
       {
         name: "Stepping Tiles (Pisos)",
         intervalSeconds: 60,
-        voiceAlert: "Pisos em cinco segundos! Preparem-se.",
+        voiceAlert: "bosses.bakragore.stepping_tiles",
         preAlertSeconds: 5,
       },
       {
         name: "Soul Feast (Banquete)",
         intervalSeconds: 150,
-        voiceAlert: "Mecânica do banquete de almas agora! Saiam do centro.",
+        voiceAlert: "bosses.bakragore.soul_feast",
         preAlertSeconds: 7,
       },
       {
         name: "Phase Check (Pools)",
         intervalSeconds: 180,
-        voiceAlert: "Atenção para as poças de sangue!",
+        voiceAlert: "bosses.bakragore.pools",
         preAlertSeconds: 5,
       }
     ]
@@ -46,19 +46,19 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
       {
         name: "Soul Shift (Cores)",
         intervalSeconds: 90,
-        voiceAlert: "Mudança de almas! Alinhem as cores nos pisos.",
+        voiceAlert: "bosses.goshinar.soul_shift",
         preAlertSeconds: 6,
       },
       {
         name: "Trap Spawns (Gaiolas)",
         intervalSeconds: 180,
-        voiceAlert: "Gaiolas de almas nascendo em cinco segundos!",
+        voiceAlert: "bosses.goshinar.trap_spawns",
         preAlertSeconds: 5,
       },
       {
         name: "Enrage Reset",
         intervalSeconds: 300,
-        voiceAlert: "Portal de enrage ativo! Reiniciem o ciclo.",
+        voiceAlert: "bosses.goshinar.enrage_reset",
         preAlertSeconds: 10,
       }
     ]
@@ -71,13 +71,13 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
       {
         name: "Pillar Trigger (Pilares)",
         intervalSeconds: 45,
-        voiceAlert: "Ativem os pilares rúnicos agora!",
+        voiceAlert: "bosses.king_zelos.pillar_trigger",
         preAlertSeconds: 3,
       },
       {
         name: "Reflect Alert (Reflect)",
         intervalSeconds: 120,
-        voiceAlert: "Reflect ativo! Parem o ataque imediatamente.",
+        voiceAlert: "bosses.king_zelos.reflect_alert",
         preAlertSeconds: 5,
       }
     ]
@@ -90,13 +90,13 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
       {
         name: "Teleport mirror (Espelho)",
         intervalSeconds: 75,
-        voiceAlert: "Teleporte para a sala dos espelhos em cinco segundos!",
+        voiceAlert: "bosses.alptramum.teleport_mirror",
         preAlertSeconds: 5,
       },
       {
         name: "Fear Gaze (Olhar)",
         intervalSeconds: 150,
-        voiceAlert: "Olhar do medo! Corram para as bordas.",
+        voiceAlert: "bosses.alptramum.fear_gaze",
         preAlertSeconds: 5,
       }
     ]

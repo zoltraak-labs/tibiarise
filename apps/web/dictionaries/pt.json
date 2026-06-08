@@ -22,6 +22,9 @@
     "title": "Sua Jornada no Tibia, Mapeada.",
     "subtitle": "Alcance sua meta de level e domine o servidor mais rápido. 🔥",
     "description": "Comece agora a monitorar o progresso diário de XP do seu personagem!",
+    "redirects": {
+      "loginRequired": "Autenticação Necessária: Faça login com o Google para acessar o Gerenciador de Lucro e os recursos do painel."
+    },
     "form": {
       "name": {
         "label": "Nome do Personagem",
@@ -271,7 +274,9 @@
         "label": "Cole os dados do Party Hunt Analyzer",
         "placeholder": "Cole o texto do Party Hunt de sua hunt...",
         "error": "Os dados do Party Hunt são inválidos. Certifique-se de copiar o log correto do Tibia.",
-        "description": "Cole o log do Party Hunt Analyzer de sua hunt diretamente abaixo."
+        "description": "Cole o log do Party Hunt Analyzer de sua hunt diretamente abaixo.",
+        "step1": "1. Copie o log do analisador de party do seu Tibia",
+        "step2": "2. Cole o log aqui ou clique no botão de colar"
       },
       "result": {
         "title": "Loot Split Analyzer",
@@ -865,8 +870,51 @@
       },
       {
         "title": "5. Alterações nos Termos",
-        "content": "Reservamo-nos o direito de atualizar estes termos de uso periodicamente. Mudanças significativas serão informadas através do site ou por meio de atualização no rodapé. O uso contínuo da plataforma após as alterações constitui aceitação dos novos termos."
+        "content": "Reservamo-nos o direito de atualizar estes termos de uso periodicamente. Mudanças significativas serão anunciadas através do site ou por meio de atualização no rodapé. O uso contínuo da plataforma após as alterações constitui aceitação dos novos termos."
       }
     ]
+  },
+  "Charms": {
+    "carnage": "Matando uma criatura tem chance de causar Physical Dano em área.",
+    "curse": "Seu ataque amaldiçoa a criatura causando Death Damage.",
+    "divineWrath": "Seu ataque tem chance de causar Holy Damage.",
+    "dodge": "Esquiva de um ataque sem sofrer dano.",
+    "enflame": "Seu ataque queima a criatura causando Fire Damage.",
+    "freeze": "Seu ataque congela a criatura causando Ice Damage.",
+    "lowBlow": "Adiciona chance de ataque crítico.",
+    "overpower": "Chance de causar dano baseado na vida total do personagem.",
+    "overflux": "Chance de causar dano baseado na mana total do personagem.",
+    "parry": "Reflecte dano recebido para o agressor.",
+    "poison": "Seu ataque envenena a criatura causando Earth Damage.",
+    "savageBlow": "Adiciona dano crítico extra.",
+    "wound": "Seu ataque fere a criatura causando Physical Damage.",
+    "zap": "Seu ataque eletrocuta a criatura causando Energy Damage."
+  },
+  "BossRoom": {
+    "title": "Alertas de Voz Desativados",
+    "interactWarning": "Os navegadores exigem que você interaja com a página antes que ela possa falar áudios.",
+    "button": "Ativar Alertas de Voz 🔊",
+    "successSpeech": "Voz ativada com sucesso!",
+    "successToast": "Áudio ativado para esta sala de batalha!"
+  },
+  "bosses": {
+    "bakragore": {
+      "stepping_tiles": "Pisos em cinco segundos! Preparem-se.",
+      "soul_feast": "Mecânica do banquete de almas agora! Saiam do centro.",
+      "pools": "Atenção para as poças de sangue!"
+    },
+    "goshinar": {
+      "soul_shift": "Mudança de almas! Alinhem as cores nos pisos.",
+      "trap_spawns": "Gaiolas de almas nascendo em cinco segundos!",
+      "enrage_reset": "Portal de enrage ativo! Reiniciem o ciclo."
+    },
+    "king_zelos": {
+      "pillar_trigger": "Ativem os pilares rúnicos agora!",
+      "reflect_alert": "Reflect ativo! Parem o ataque imediatamente."
+    },
+    "alptramum": {
+      "teleport_mirror": "Teleporte para a sala dos espelhos em cinco segundos!",
+      "fear_gaze": "Olhar do medo! Corram para as bordas."
+    }
   }
 }
