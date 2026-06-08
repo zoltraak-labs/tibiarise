@@ -891,22 +891,40 @@
   },
   "bosses": {
     "bakragore": {
-      "stepping_tiles": "¡Pisos en cinco segundos! Prepárense.",
-      "soul_feast": "¡Mecánica del banquete de almas ahora! Salgan del centro.",
-      "pools": "¡Atención a los charcos de sangre!"
+      "name": "Bakragore (Rotten Blood)",
+      "description": "Jefe final de Rotten Blood. Fases de pisar en baldosas y limpiezas de alma con alta coordinación.",
+      "mech_stepping_tiles": "Pisos (Stepping Tiles)",
+      "stepping_tiles": "Pisos en segundos! Prepárense.",
+      "mech_soul_feast": "Banquete (Soul Feast)",
+      "soul_feast": "Mecánica del banquete de almas ahora! Salgan del centro.",
+      "mech_pools": "Pools (Phase Check)",
+      "pools": "Atención a los charcos de sangre!"
     },
     "goshinar": {
-      "soul_shift": "¡Cambio de almas! Alineen las caras en los pisos.",
-      "trap_spawns": "¡Jaulas de almas naciendo en cinco segundos!",
+      "name": "Goshinar (Soul War)",
+      "description": "Jefe final de Soul War. Coordine coincidencia de almas, trampas de jaula y tiempos de enrage.",
+      "mech_soul_shift": "Colores (Soul Shift)",
+      "soul_shift": "Cambio de almas! Alineen los colores en los pisos.",
+      "mech_trap_spawns": "Jaulas (Trap Spawns)",
+      "trap_spawns": "¡Jaulas de almas apareciendo en cinco segundos!",
+      "mech_enrage_reset": "Reinicio de Enrage",
       "enrage_reset": "¡Portal de enrage activo! Reinicien el ciclo."
     },
     "king_zelos": {
+      "name": "King Zelos (Grave Danger)",
+      "description": "Jefe final de Grave Danger. Verificaciones precisas de coordenadas para activación de pilares y reflexión.",
+      "mech_pillar_trigger": "Pilares (Pillar Trigger)",
       "pillar_trigger": "¡Activen los pilares rúnicos ahora!",
-      "reflect_alert": "¡Reflect activo! Detengan el ataque de de inmediato."
+      "mech_reflect_alert": "Reflect (Reflect Alert)",
+      "reflect_alert": "¡Reflect activo! Detengan el ataque inmediatamente."
     },
     "alptramum": {
-      "teleport_mirror": "¡Teletransporte a la sala de espejos en cinco segundos!",
-      "fear_gaze": "¡Mirada del miedo! Corran a los bordas."
+      "name": "Alptramum (Soul War)",
+      "description": "Jefe de Soul War. Teletransporta personajes a dimensiones espejo y activa zonas de miedo.",
+      "mech_teleport_mirror": "Espejo (Teleport mirror)",
+      "teleport_mirror": "¡Teletransporte a la sala del espejo en cinco segundos!",
+      "mech_fear_gaze": "Mirada (Fear Gaze)",
+      "fear_gaze": "¡Mirada del miedo! Corran a los bordes."
     }
   }
 }
