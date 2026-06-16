@@ -413,6 +413,7 @@
     border: 2px solid oklch(0.60 0.25 320) !important;
     background: linear-gradient(135deg, oklch(0.20 0.05 280 / 0.95), oklch(0.12 0.04 250 / 0.95)) !important;
     animation: diamond-pulse 4s infinite ease-in-out !important;
+    color: oklch(0.97 0.005 250) !important;
   }
   .badge-tier-locked {
     border: 2px dashed oklch(0.88 0.008 250) !important;
