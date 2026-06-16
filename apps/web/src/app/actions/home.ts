@@ -6,13 +6,26 @@ import { unstable_cache } from "next/cache";
 async function _getHomeStats() {
   try {
     // 1. Get Top 3 Gainers from Yesterday
-    // Fetch distinct days (Left 10 chars = YYYY-MM-DD) to compare
-    const distinctDays = await prisma.$queryRaw<{ day: string }[]>`
-      SELECT DISTINCT SUBSTRING("date", 1, 10) as day
-      FROM "DailyExperience"
-      ORDER BY day DESC
-      LIMIT 2;
+    // Fetch the 2 most recent distinct days using max/index to avoid scanning 15M rows.
+    const maxDateResult = await prisma.$queryRaw<{ date: string }[]>`
+      SELECT MAX(date) as date FROM "DailyExperience";
     `;
+    const latestDate = maxDateResult[0]?.date;
+    const distinctDays: { day: string }[] = [];
+
+    if (latestDate) {
+      const latestDay = latestDate.substring(0, 10);
+      distinctDays.push({ day: latestDay });
+
+      // Get the maximum date before the start of the latest day
+      const prevDateResult = await prisma.$queryRaw<{ date: string }[]>`
+        SELECT MAX(date) as date FROM "DailyExperience" WHERE date < ${latestDay};
+      `;
+      const prevDate = prevDateResult[0]?.date;
+      if (prevDate) {
+        distinctDays.push({ day: prevDate.substring(0, 10) });
+      }
+    }
 
     let topGainers: any[] = [];
 
