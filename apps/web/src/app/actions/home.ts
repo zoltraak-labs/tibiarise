@@ -31,33 +31,25 @@ async function _getHomeStats() {
 
     if (distinctDays.length >= 2) {
       const latestDay = distinctDays[0].day;
-      const previousDay = distinctDays[1].day;
 
-      // Match any record that starts with the day string (YYYY-MM-DD)
-      const latestDayPattern = `${latestDay}%`;
-      const previousDayPattern = `${previousDay}%`;
-
-      // Note: We use LIKE to match timestamps starting with '2026-01-26' irrespective of time.
-      // We select the one with highest value to be safe (max) in case of duplicates,
-      // or just join. Assuming one entry per day per char usually.
-      // If duplicates exist, we should probably take MAX(value) or MAX(date).
-      // Let's assume unique constraint or just take one via simple join.
-      // Actually, to be safer against duplicates, we could use subqueries but that's expensive.
-      // Given current data structure, simpel join on date prefix works.
+      const getNextDay = (dayStr: string) => {
+        const date = new Date(dayStr + "T00:00:00Z");
+        date.setUTCDate(date.getUTCDate() + 1);
+        return date.toISOString().substring(0, 10);
+      };
+      const latestDayNext = getNextDay(latestDay);
 
       // Use Prisma raw query with parameter substitution for safety
       const result: any[] = await prisma.$queryRaw`
             SELECT 
                 c.id,
                 c.name as "characterName", 
-                (d1.value - d2.value) as "value",
-                d1.level
-            FROM "DailyExperience" d1
-            JOIN "DailyExperience" d2 ON d1."characterId" = d2."characterId"
-            JOIN "Character" c ON d1."characterId" = c.id
-            WHERE d1.date LIKE ${latestDayPattern}
-              AND d2.date LIKE ${previousDayPattern}
-            ORDER BY "value" DESC
+                de."xpGained" as "value",
+                de.level
+            FROM "DailyExperience" de
+            JOIN "Character" c ON de."characterId" = c.id
+            WHERE de.date >= ${latestDay} AND de.date < ${latestDayNext}
+            ORDER BY de."xpGained" DESC
             LIMIT 3;
         `;
       topGainers = result;
