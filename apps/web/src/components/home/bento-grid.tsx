@@ -2,7 +2,7 @@
 
 import { Link } from "@/i18n/routing";
 import { ArrowRight, Calculator, Crown, Users } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { GlowCard } from "@/components/shared/glow-card";
 
 interface BentoGridProps {
@@ -24,6 +24,7 @@ interface BentoGridProps {
 
 export function BentoGrid({ stats }: BentoGridProps) {
   const t = useTranslations("Homepage.Bento");
+  const locale = useLocale();
 
   return (
     <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 md:gap-6 h-full min-h-[500px]">
@@ -71,7 +72,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
                     </div>
                   </div>
                   <div className="text-sm font-mono text-success font-bold whitespace-nowrap bg-success/10 px-3 py-1 rounded-full tabular-nums">
-                    +{char.value.toLocaleString()} XP
+                    +{char.value.toLocaleString(locale)} XP
                   </div>
                 </div>
               ))
@@ -146,7 +147,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
             {t("community.title")}
           </h4>
           <p className="text-3xl md:text-4xl font-black text-primary mt-1 md:mt-2">
-            {stats.totalCharacters.toLocaleString()}
+            {stats.totalCharacters.toLocaleString(locale)}
           </p>
           <p className="text-xs md:text-sm text-muted-foreground mt-1 md:mt-1.5 font-medium leading-relaxed">
             {t("community.subtitle")}

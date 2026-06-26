@@ -18,13 +18,15 @@ import {
   useSearchHuntingPlaces,
 } from "@/queries/party.queries";
 import { MapPinIcon, PlusIcon, SwordsIcon, Trash2Icon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { parseSessionData } from "@/services/loot-split/parse-players-data";
 
 interface HuntSessionsTabProps {
   partyId: string;
   period?: string;
+  members?: any[];
 }
 
 function parseSessionAnalyzer(raw: string) {
@@ -92,8 +94,9 @@ function parseSessionAnalyzer(raw: string) {
   return { loot, supplies, balance: totalBalance, huntName, duration };
 }
 
-export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
+export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
+  const locale = useLocale();
   const { data: sessions, isLoading } = usePartyHuntSessions(partyId, period);
   const { invalidateAll } = useInvalidatePartyData();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -102,6 +105,8 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
   const [loading, setLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedHunt, setSelectedHunt] = useState(false);
+  const [playerMappings, setPlayerMappings] = useState<Record<string, string>>({});
+  const [unrecognizedPlayers, setUnrecognizedPlayers] = useState<string[]>([]);
 
   // Search logic
   const { data: searchResults } = useSearchHuntingPlaces(huntName);
@@ -127,6 +132,12 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
           balance: parsed.balance,
           duration: parsed.duration,
           rawSessionData: rawData,
+          playerMappings: Object.keys(playerMappings).reduce((acc, key) => {
+            if (playerMappings[key]) {
+              acc[key] = playerMappings[key];
+            }
+            return acc;
+          }, {} as Record<string, string>),
         };
       } else {
         data = {
@@ -143,6 +154,8 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
       setDialogOpen(false);
       setRawData("");
       setHuntName("");
+      setPlayerMappings({});
+      setUnrecognizedPlayers([]);
     } catch {
       toast.error(t("sessions.addError"));
     } finally {
@@ -163,7 +176,7 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
   const formatGold = (value: string) => {
     const num = parseInt(value);
     if (isNaN(num)) return "0";
-    return num.toLocaleString();
+    return num.toLocaleString(locale);
   };
 
   if (isLoading) {
@@ -235,19 +248,60 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
                 <textarea
                   value={rawData}
                   onChange={(e) => {
-                    setRawData(e.target.value);
-                    const parsed = parseSessionAnalyzer(e.target.value);
+                    const val = e.target.value;
+                    setRawData(val);
+                    const parsed = parseSessionAnalyzer(val);
                     if (parsed.huntName && !huntName) {
                       setHuntName(parsed.huntName);
-                      // Trigger search to see if it matches a valid place
-                      // We rely on the hook to fetch, and if user sees it they can select it
-                      // Or we can just set it as text, which is what we do here.
+                    }
+                    const parsedData = parseSessionData(val);
+                    if (typeof parsedData !== "string" && parsedData.players && members) {
+                      const memberNames = members.map((m) => m.character.name.toLowerCase());
+                      const unrecognized = parsedData.players
+                        .map((p) => p.name)
+                        .filter((name) => !memberNames.includes(name.toLowerCase()));
+                      setUnrecognizedPlayers(unrecognized);
+                      const initialMappings: Record<string, string> = {};
+                      unrecognized.forEach((name) => {
+                        initialMappings[name] = "";
+                      });
+                      setPlayerMappings(initialMappings);
+                    } else {
+                      setUnrecognizedPlayers([]);
+                      setPlayerMappings({});
                     }
                   }}
                   placeholder={t("sessions.sessionDataPlaceholder")}
                   className="w-full h-40 bg-background/50 border border-border/50 rounded-lg p-3 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
+
+              {unrecognizedPlayers.length > 0 && (
+                <div className="p-4 rounded-xl bg-accent/20 border border-border/50 space-y-3">
+                  <h4 className="text-sm font-semibold text-foreground">
+                    Assign Unrecognized Characters:
+                  </h4>
+                  <div className="space-y-2">
+                    {unrecognizedPlayers.map((name) => (
+                      <div key={name} className="flex items-center justify-between gap-4 text-sm">
+                        <span className="font-mono text-muted-foreground truncate max-w-[150px]">{name}</span>
+                        <select
+                          value={playerMappings[name] || ""}
+                          onChange={(e) => setPlayerMappings({ ...playerMappings, [name]: e.target.value })}
+                          className="bg-background border border-border/50 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                        >
+                          <option value="">Guest (Unassigned)</option>
+                          {members?.map((m) => (
+                            <option key={m.id} value={m.character.name}>
+                              {m.character.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               <Button
                 type="submit"
                 disabled={loading}

@@ -35,6 +35,24 @@ export const PartyDashboardView = () => {
 
   const { data: party, isLoading } = usePartyDetails(partyId);
 
+  const getMonthsList = (startDateStr: string | Date) => {
+    const start = new Date(startDateStr);
+    const end = new Date();
+    const months = [];
+    const currentDate = new Date(start.getFullYear(), start.getMonth(), 1);
+    
+    while (currentDate <= end) {
+      months.push({
+        value: `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}`,
+        label: currentDate.toLocaleString("default", { month: "long", year: "numeric" }),
+      });
+      currentDate.setMonth(currentDate.getMonth() + 1);
+    }
+    return months.reverse(); // Newest first
+  };
+
+  const monthOptions = party ? getMonthsList(party.createdAt) : [];
+
   if (isLoading) {
     return (
       <div className="container mx-auto py-12 px-4 min-h-dvh space-y-8">
@@ -220,20 +238,39 @@ export const PartyDashboardView = () => {
 
         {/* Period filter (not for overview) */}
         {activeTab !== "overview" && (
-          <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm">
-            {periodOptions.map((opt) => (
-              <button
-                key={opt.key || "all"}
-                onClick={() => setPeriod(opt.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
-                  period === opt.key
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
-                }`}
+          <div className="flex gap-2 items-center">
+            {/* Period filter buttons */}
+            <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm">
+              {periodOptions.map((opt) => (
+                <button
+                  key={opt.key || "all"}
+                  onClick={() => setPeriod(opt.key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                    period === opt.key
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            
+            {/* Month selector dropdown */}
+            <div className="bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm flex items-center">
+              <select
+                value={period && period.includes("-") ? period : ""}
+                onChange={(e) => setPeriod(e.target.value || undefined)}
+                className="bg-transparent border-0 text-xs font-medium text-muted-foreground focus:ring-0 focus:outline-none cursor-pointer py-1.5 px-2 hover:text-foreground transition-all duration-200"
               >
-                {opt.label}
-              </button>
-            ))}
+                <option value="" className="bg-card text-foreground">Select Month</option>
+                {monthOptions.map((m) => (
+                  <option key={m.value} value={m.value} className="bg-card text-foreground">
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         )}
       </div>
@@ -244,7 +281,7 @@ export const PartyDashboardView = () => {
           <PartyOverviewTab party={party} isOwner={isOwner} />
         )}
         {activeTab === "sessions" && (
-          <HuntSessionsTab partyId={partyId} period={period} />
+          <HuntSessionsTab partyId={partyId} period={period} members={party.members} />
         )}
         {activeTab === "drops" && (
           <DropsTab partyId={partyId} period={period} members={party.members} />

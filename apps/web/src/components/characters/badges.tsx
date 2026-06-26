@@ -23,7 +23,7 @@ import {
   calculateBadges,
 } from "@/utils/calculate-badges";
 import { Info } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 const BADGE_ICONS: Record<BadgeId, string> = {
   unstoppable: "🔥",
@@ -105,6 +105,7 @@ const BADGE_INFO_MODAL = [
 
 function BadgeItem({ badge }: { badge: Badge }) {
   const t = useTranslations("Badges");
+  const locale = useLocale();
   const name = t(`${badge.id}.name`);
 
   // Format current/threshold nicely (large numbers like XP as shortened text)
@@ -115,7 +116,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
     if (val >= 1000000) {
       return `${Math.round(val / 1000000)}kk`;
     }
-    return val.toLocaleString();
+    return val.toLocaleString(locale);
   };
 
   const description = badge.unlocked

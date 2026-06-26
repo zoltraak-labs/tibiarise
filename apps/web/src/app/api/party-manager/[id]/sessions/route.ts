@@ -1,23 +1,8 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
-import { subDays, subMonths, subWeeks } from "date-fns";
 import { NextRequest, NextResponse } from "next/server";
-
-function getDateFilter(period?: string | null): Date | undefined {
-  if (!period) return undefined;
-  const now = new Date();
-  switch (period) {
-    case "week":
-      return subWeeks(now, 1);
-    case "month":
-      return subMonths(now, 1);
-    case "year":
-      return subDays(now, 365);
-    default:
-      return undefined;
-  }
-}
+import { getDateFilterRange } from "@/utils/date-filter";
 
 // GET - List hunt sessions for a party
 export async function GET(
@@ -48,12 +33,12 @@ export async function GET(
     }
 
     const period = request.nextUrl.searchParams.get("period");
-    const dateFilter = getDateFilter(period);
+    const filterRange = getDateFilterRange(period);
 
     const sessions = await prisma.huntSession.findMany({
       where: {
         partyId: id,
-        ...(dateFilter ? { huntDate: { gte: dateFilter } } : {}),
+        ...(filterRange ? { huntDate: filterRange } : {}),
       },
       orderBy: { huntDate: "desc" },
     });
