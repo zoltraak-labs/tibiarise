@@ -96,23 +96,11 @@ export const ExperienceByWorldTable = () => {
       cell: ({ row }) => {
         const index = row.index;
         if (index === 0)
-          return (
-            <span className="text-xl drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]">
-              🥇
-            </span>
-          );
+          return <span className="text-xl">🥇</span>;
         if (index === 1)
-          return (
-            <span className="text-xl drop-shadow-[0_0_8px_rgba(226,232,240,0.5)]">
-              🥈
-            </span>
-          );
+          return <span className="text-xl">🥈</span>;
         if (index === 2)
-          return (
-            <span className="text-xl drop-shadow-[0_0_8px_rgba(217,119,6,0.5)]">
-              🥉
-            </span>
-          );
+          return <span className="text-xl">🥉</span>;
         return (
           <span className="font-mono text-muted-foreground/70 font-semibold pl-2">
             #{index + 1}
@@ -201,11 +189,11 @@ export const ExperienceByWorldTable = () => {
         const sign = Math.sign(gain);
         return (
           <span
-            className={`font-mono font-black text-sm ${
+            className={`font-mono font-black text-sm tabular-nums ${
               sign === 1
-                ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.35)]"
+                ? "text-emerald-400"
                 : sign === -1
-                  ? "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.35)]"
+                  ? "text-rose-400"
                   : "text-muted-foreground"
             }`}
           >
@@ -252,7 +240,7 @@ export const ExperienceByWorldTable = () => {
           </div>
 
           {/* Skeleton data table */}
-          <div className="rounded-[2rem] border border-white/5 bg-white/[0.01] backdrop-blur-md shadow-soft overflow-hidden">
+          <div className="rounded-[2rem] border border-white/5 bg-white/[0.01] backdrop-blur-md overflow-hidden">
             <div className="p-4 space-y-4 animate-pulse">
               {/* Header row */}
               <div className="grid grid-cols-5 pb-2 border-b border-white/5">
@@ -309,12 +297,12 @@ export const ExperienceByWorldTable = () => {
   return (
     <div className="w-full max-w-7xl mx-auto pb-20 space-y-12">
       {/* World header */}
-      <div className="p-6 glass-premium border border-white/5 rounded-3xl bg-gradient-to-r from-primary/5 via-transparent to-secondary/5">
+      <div className="p-6 glass-premium border border-white/5 rounded-3xl bg-primary/5">
         <div className="flex flex-col gap-1 text-center md:text-left">
           <div className="text-xs uppercase tracking-widest font-black text-muted-foreground">
             {t("serverRankings")}
           </div>
-          <h3 className="text-3xl md:text-4xl font-heading font-black text-foreground drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+          <h3 className="text-3xl md:text-4xl font-heading font-black text-foreground">
             {data.world.charAt(0).toUpperCase() +
               data.world.slice(1).toLowerCase()}
           </h3>
@@ -340,7 +328,7 @@ export const ExperienceByWorldTable = () => {
               <div className="flex flex-col items-center order-2 md:order-1 group">
                 {/* Character info */}
                 <div className="text-center mb-4 space-y-1 transform group-hover:-translate-y-1 transition-all duration-300">
-                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-400/10 border border-slate-400/20 text-slate-300 font-bold mb-1 shadow-[0_0_12px_rgba(226,232,240,0.1)]">
+                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-400/10 border border-slate-400/20 text-slate-300 font-bold mb-1">
                     2
                   </div>
                   <Link
@@ -353,12 +341,12 @@ export const ExperienceByWorldTable = () => {
                     {t("table.lvPrefix", { n: second.level })} •{" "}
                     {getVocationStyle(second.vocation).label}
                   </div>
-                  <div className="font-mono font-black text-sm text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">
+                  <div className="font-mono font-black text-sm text-emerald-400 tabular-nums">
                     +{formatNumberToLocale(second.experienceGained)} XP
                   </div>
                 </div>
                 {/* Pedestal */}
-                <div className="w-full h-32 md:h-44 rounded-t-3xl border border-secondary/10 bg-gradient-to-t from-secondary/10 via-secondary/3 to-transparent flex flex-col justify-end items-center pb-4 backdrop-blur-md shadow-[0_0_20px_rgba(167,139,250,0.04)] relative">
+                <div className="w-full h-32 md:h-44 rounded-t-3xl border border-secondary/10 bg-secondary/5 flex flex-col justify-end items-center pb-4 backdrop-blur-md relative">
                   <div className="absolute inset-0 bg-secondary/2 rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <Medal className="w-8 h-8 text-secondary opacity-60 mb-2" />
                   <span className="text-xs uppercase font-bold tracking-widest text-secondary/80">
@@ -378,19 +366,19 @@ export const ExperienceByWorldTable = () => {
                   </div>
                   <Link
                     href={`/character/${first.characterName}`}
-                    className="block font-black text-xl text-foreground hover:text-primary transition-colors drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
+                    className="block font-black text-xl text-foreground hover:text-primary transition-colors"
                   >
                     {first.characterName}
                   </Link>
                   <div className="text-xs text-primary font-semibold">
                     {t("table.lvPrefix", { n: first.level })} • {getVocationStyle(first.vocation).label}
                   </div>
-                  <div className="font-mono font-black text-base text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.55)]">
+                  <div className="font-mono font-black text-base text-emerald-400 tabular-nums">
                     +{formatNumberToLocale(first.experienceGained)} XP
                   </div>
                 </div>
                 {/* Pedestal */}
-                <div className="w-full h-40 md:h-56 rounded-t-[2.5rem] border border-primary/30 bg-gradient-to-t from-primary/25 via-primary/5 to-transparent flex flex-col justify-end items-center pb-6 backdrop-blur-lg relative">
+                <div className="w-full h-40 md:h-56 rounded-t-[2.5rem] border border-primary/30 bg-primary/10 flex flex-col justify-end items-center pb-6 backdrop-blur-lg relative">
                   <div className="absolute inset-0 bg-primary/5 rounded-t-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <Trophy className="w-12 h-12 text-primary mb-2" />
                   <span className="text-xs uppercase font-bold tracking-widest text-primary">
@@ -417,12 +405,12 @@ export const ExperienceByWorldTable = () => {
                   <div className="text-xs text-muted-foreground">
                     {t("table.lvPrefix", { n: third.level })} • {getVocationStyle(third.vocation).label}
                   </div>
-                  <div className="font-mono font-black text-sm text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">
+                  <div className="font-mono font-black text-sm text-emerald-400 tabular-nums">
                     +{formatNumberToLocale(third.experienceGained)} XP
                   </div>
                 </div>
                 {/* Pedestal */}
-                <div className="w-full h-24 md:h-36 rounded-t-3xl border border-white/5 bg-gradient-to-t from-white/5 via-white/1 to-white/0 flex flex-col justify-end items-center pb-4 backdrop-blur-md shadow-[0_0_15px_rgba(255,255,255,0.01)] relative">
+                <div className="w-full h-24 md:h-36 rounded-t-3xl border border-white/5 bg-white/[0.03] flex flex-col justify-end items-center pb-4 backdrop-blur-md relative">
                   <div className="absolute inset-0 bg-white/[0.01] rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <Medal className="w-8 h-8 text-amber-600 opacity-60 mb-2" />
                   <span className="text-xs uppercase font-bold tracking-widest text-muted-foreground">
@@ -499,7 +487,7 @@ export const ExperienceByWorldTable = () => {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-white/5 bg-white/[0.01] backdrop-blur-md shadow-2xl overflow-hidden p-2">
+        <div className="rounded-[2rem] border border-white/5 bg-white/[0.01] backdrop-blur-md overflow-hidden p-2">
           <DataTable table={table} />
         </div>
       </div>

@@ -39,7 +39,7 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
     experienceTable[experienceTable.length - 1].level;
 
   return (
-    <GlowCard className="w-full border border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+    <GlowCard className="w-full border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
       <CardHeader>
         <CardTitle>{characterInfo.name}</CardTitle>
         <div className="grid">

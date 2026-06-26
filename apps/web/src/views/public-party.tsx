@@ -146,7 +146,7 @@ export const PublicPartyView = () => {
         <div className="relative rounded-3xl overflow-hidden border border-border/50 bg-card/30 backdrop-blur-sm">
           <div className="h-32 bg-primary/5 w-full absolute top-0 left-0 z-0"></div>
           <div className="relative z-10 px-6 pt-16 pb-6 flex flex-col md:flex-row items-start md:items-end gap-6">
-            <Skeleton className="w-24 h-24 rounded-2xl border-4 border-background shadow-xl" />
+            <Skeleton className="w-24 h-24 rounded-2xl border-4 border-background" />
             <div className="flex-1 mb-2 space-y-2">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-8 w-48 rounded" />
@@ -240,7 +240,7 @@ export const PublicPartyView = () => {
               ))}
             </div>
 
-            <div className="p-6 rounded-xl border border-border/50 bg-gradient-to-br from-card/40 to-primary/5 space-y-3">
+            <div className="p-6 rounded-xl border border-border/50 bg-card/40 space-y-3">
               <Skeleton className="h-4 w-28 rounded" />
               <Skeleton className="h-3 w-full rounded" />
               <Skeleton className="h-3 w-5/6 rounded" />
@@ -281,7 +281,7 @@ export const PublicPartyView = () => {
       <div className="relative rounded-3xl overflow-hidden border border-border/50 bg-card/30 backdrop-blur-sm">
         <div className="h-32 bg-primary/5 w-full absolute top-0 left-0 z-0"></div>
         <div className="relative z-10 px-6 pt-16 pb-6 flex flex-col md:flex-row items-start md:items-end gap-6">
-          <div className="w-24 h-24 rounded-2xl bg-card border-4 border-background shadow-xl flex items-center justify-center text-4xl font-bold text-primary">
+          <div className="w-24 h-24 rounded-2xl bg-card border-4 border-background flex items-center justify-center text-4xl font-bold text-primary">
             {party.name.charAt(0)}
           </div>
           <div className="flex-1 mb-2">
@@ -389,7 +389,7 @@ export const PublicPartyView = () => {
             </div>
           )}
 
-          <div className="p-6 rounded-xl border border-border/50 bg-gradient-to-br from-card/40 to-primary/5">
+          <div className="p-6 rounded-xl border border-border/50 bg-card/40">
             <h3 className="font-semibold mb-2">{t("drops.aboutTitle")}</h3>
             <p className="text-sm text-muted-foreground">
               {t("drops.aboutDescription")}
@@ -590,7 +590,7 @@ function DropItem({
             <img
               src={imageUrl}
               alt={drop.itemName}
-              className="w-8 h-8 object-contain drop-shadow-md group-hover:scale-110 transition-transform duration-300"
+              className="w-8 h-8 object-contain group-hover:scale-110 transition-transform duration-300"
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={(e) => {
@@ -988,7 +988,7 @@ function PartyStats({
                     content={({ active, payload }: any) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-card border border-border p-2 rounded shadow-lg text-xs">
+                          <div className="bg-card border border-border p-2 rounded text-xs">
                             <p className="font-bold">{payload[0].payload.name}</p>
                             <p className="text-muted-foreground">
                               {formatTibiaNumber(payload[0].value as number)} XP

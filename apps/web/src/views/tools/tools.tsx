@@ -62,7 +62,7 @@ export default function ToolsView() {
       <SharedBreadcrumb items={[{ label: t("title") }]} className="mb-8" />
 
       <div className="text-center mb-8 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <h1 className="text-4xl md:text-5xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+        <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground text-balance">
           {t("title")}
         </h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -79,10 +79,10 @@ export default function ToolsView() {
           >
             <GlowCard
               glowColor={tool.glowColor}
-              className="group relative h-full p-6 flex flex-col gap-5 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft hover:shadow-lg transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
+              className="group relative h-full p-6 flex flex-col gap-5 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
             >
               {tool.badge && (
-                <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground shadow-sm">
+                <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground">
                   {tool.badge}
                 </Badge>
               )}
@@ -94,7 +94,7 @@ export default function ToolsView() {
                     width={48}
                     height={48}
                     alt={tool.alt}
-                    className="drop-shadow-md"
+                    className=""
                     unoptimized
                   />
                 ) : (

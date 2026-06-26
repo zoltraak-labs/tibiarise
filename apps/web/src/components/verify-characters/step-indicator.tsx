@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
@@ -25,9 +26,7 @@ export const StepIndicator = ({
       </div>
       <div className="grow mx-2 flex items-center">
         <Separator
-          className={`h-0.5 ${
-            verificationState.currentStep >= 1 ? "bg-primary" : "bg-border"
-          }`}
+          className={cn("h-0.5", verificationState.currentStep >= 1 ? "bg-primary" : "bg-border")}
         />
       </div>
       <div className="flex flex-col items-center">
@@ -43,9 +42,7 @@ export const StepIndicator = ({
       </div>
       <div className="grow mx-2 flex items-center">
         <Separator
-          className={`h-0.5 ${
-            verificationState.currentStep >= 2 ? "bg-primary" : "bg-border"
-          }`}
+          className={cn("h-0.5", verificationState.currentStep >= 2 ? "bg-primary" : "bg-border")}
         />
       </div>
       <div className="flex flex-col items-center">

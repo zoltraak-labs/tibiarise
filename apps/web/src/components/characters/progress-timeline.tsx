@@ -27,7 +27,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="bg-popover border rounded p-2 text-sm shadow-lg">
+    <div className="bg-popover border rounded p-2 text-sm">
       <p className="font-bold">{moment(item.payload.date).format("DD MMM")}</p>
       <p>{new Intl.NumberFormat().format(item.value)} XP</p>
       {item.payload.level > 0 && (

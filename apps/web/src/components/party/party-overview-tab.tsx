@@ -59,7 +59,7 @@ export function PartyOverviewTab({ party, isOwner }: PartyOverviewTabProps) {
               className="flex items-center justify-between p-3 rounded-xl bg-background/30 border border-border/30"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center ring-2 ring-primary/20 text-sm font-medium">
+                <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center ring-2 ring-primary/20 text-sm font-medium">
                   {member.character.name.charAt(0).toUpperCase()}
                 </div>
                 <div>

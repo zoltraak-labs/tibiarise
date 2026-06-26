@@ -61,7 +61,7 @@ export function CharacterGrid({ characters }: CharacterGridProps) {
           href={`/dashboard/characters/${character.name}`}
           className="block group"
         >
-          <Card className="h-full hover:border-primary/50 hover:shadow-soft-primary transition-all duration-300 relative overflow-hidden">
+          <Card className="h-full hover:border-primary/50 hover:transition-all duration-300 relative overflow-hidden">
             {/* Subtle ornate background asset */}
             <div 
               className="absolute top-0 right-0 w-16 h-16 opacity-5 dark:opacity-10 pointer-events-none bg-contain bg-no-repeat bg-right-top"
@@ -70,11 +70,11 @@ export function CharacterGrid({ characters }: CharacterGridProps) {
             
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
               <div className="flex items-center gap-3 truncate">
-                <div className="w-10 h-10 shrink-0 rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 flex items-center justify-center p-1 shadow-sm">
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 flex items-center justify-center p-1">
                   <img
                     src={getVocationIcon(character.vocation)}
                     alt={character.vocation || "Vocation"}
-                    className="w-full h-full object-contain filter drop-shadow-sm"
+                    className="w-full h-full object-contain filter"
                   />
                 </div>
                 <CardTitle className="text-lg font-bold truncate group-hover:text-primary transition-colors">

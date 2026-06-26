@@ -265,7 +265,7 @@ export const CharactersView: React.FC = () => {
   const renderVerificationForm = () => (
     <div className="flex flex-col items-center w-full max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col items-center mb-8 text-center space-y-2">
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+        <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
           {t("title")}
         </h1>
         <p className="text-muted-foreground text-lg">{t("description")}</p>
@@ -328,7 +328,7 @@ export const CharactersView: React.FC = () => {
         </Dialog>
       )}
 
-      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
         <CardHeader className="bg-muted/20 border-b border-border/50">
           <CardTitle className="text-xl">
             {verificationState.currentStep === 0 && t("steps.firstStep.title")}
@@ -461,7 +461,7 @@ export const CharactersView: React.FC = () => {
                     verificationState.isCodeRequesting ||
                     !verificationState.characterName
                   }
-                  className="rounded-xl h-12 px-8 shadow-soft-primary hover:glow-primary transition-all duration-300"
+                  className="rounded-xl h-12 px-8 transition-all duration-300"
                 >
                   {verificationState.isCodeRequesting ? (
                     <>
@@ -478,7 +478,7 @@ export const CharactersView: React.FC = () => {
                 <Button
                   onClick={verifyCharacter}
                   disabled={verificationState.isVerifying}
-                  className="rounded-xl h-12 px-8 shadow-soft-primary hover:glow-primary transition-all duration-300"
+                  className="rounded-xl h-12 px-8 transition-all duration-300"
                 >
                   {verificationState.isVerifying ? (
                     <>
@@ -500,13 +500,13 @@ export const CharactersView: React.FC = () => {
   const renderVerifiedCharactersTable = () => (
     <div className="flex flex-col items-center w-full max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="text-center space-y-2">
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+        <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
           {t("list.title")}
         </h1>
         <p className="text-muted-foreground text-lg">{t("list.description")}</p>
       </div>
 
-      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
         <div className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/20 border-b border-border/50">
           <div>
             <h3 className="text-xl font-bold">{t("list.subtitle")}</h3>
@@ -516,7 +516,7 @@ export const CharactersView: React.FC = () => {
           </div>
           <Button
             onClick={resetVerification}
-            className="rounded-full shadow-soft-primary hover:glow-primary transition-all duration-300"
+            className="rounded-full transition-all duration-300"
           >
             <PlusCircle className="mr-2 h-4 w-4" />
             {t("list.buttonLabel")}

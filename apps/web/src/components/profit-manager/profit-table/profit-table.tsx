@@ -411,7 +411,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
         </div>
       </div>
 
-      <div className="rounded-[2rem] border border-border/50 bg-card/60 backdrop-blur-md shadow-soft overflow-hidden">
+      <div className="rounded-[2rem] border border-border/50 bg-card/60 backdrop-blur-md overflow-hidden">
         <div className="p-1">
           <DataTable table={table} />
         </div>

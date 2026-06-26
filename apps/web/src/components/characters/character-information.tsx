@@ -187,22 +187,22 @@ export const CharacterInformation = () => {
         className="absolute top-0 right-0 w-28 h-28 opacity-20 dark:opacity-40 pointer-events-none bg-contain bg-no-repeat bg-right-top"
         style={{ backgroundImage: `url('/assets/borders/Panel_ornate.png')` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-50 pointer-events-none" />
+      <div className="absolute inset-0 bg-primary/5 opacity-50 pointer-events-none" />
 
       <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center gap-5 relative z-10 pb-6">
         {/* Large high-contrast fankit vocation portrait */}
-        <div className="w-18 h-18 shrink-0 rounded-2xl bg-black/20 dark:bg-white/5 border border-white/10 flex items-center justify-center p-2 shadow-premium group-hover:border-primary/45 transition-all duration-300">
+        <div className="w-18 h-18 shrink-0 rounded-2xl bg-black/20 dark:bg-white/5 border border-white/10 flex items-center justify-center p-2 group-hover:border-primary/45 transition-all duration-300">
           <img
             src={getVocationIcon(data?.character.vocation)}
             alt={data?.character.vocation ?? "Vocation"}
-            className="w-full h-full object-contain filter drop-shadow-[0_4px_8px_color-mix(in_oklch,var(--primary)_20%,black_80%)]"
+            className="w-full h-full object-contain"
           />
         </div>
 
         <div className="w-full">
           <div className="flex gap-2 flex-col-reverse md:flex-row justify-between items-start md:items-center">
             <CardTitle className="flex gap-3 items-center mb-2">
-              <span className="text-3xl font-heading font-black text-foreground drop-shadow-[0_0_12px_rgba(255,255,255,0.1)]">
+              <span className="text-3xl font-heading font-black text-foreground">
                 {data?.character.name}
               </span>
               {data?.character.isVerified && (
@@ -289,11 +289,10 @@ export const CharacterInformation = () => {
               <span className="font-mono text-[10px]">{formatNumberToLocale(hpAndMana.hp)} / {formatNumberToLocale(hpAndMana.hp)}</span>
             </div>
             <div className="h-6 w-full bg-black/40 rounded-lg overflow-hidden border border-red-500/20 p-0.5 relative">
-              <div 
-                className="h-full bg-gradient-to-r from-red-600 to-red-500 rounded-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.25)] transition-all duration-300"
+              <div
+                className="h-full bg-red-500 rounded-md transition-all duration-300"
                 style={{ width: "100%" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             </div>
           </div>
           <div className="space-y-1">
@@ -302,11 +301,10 @@ export const CharacterInformation = () => {
               <span className="font-mono text-[10px]">{formatNumberToLocale(hpAndMana.mana)} / {formatNumberToLocale(hpAndMana.mana)}</span>
             </div>
             <div className="h-6 w-full bg-black/40 rounded-lg overflow-hidden border border-blue-500/20 p-0.5 relative">
-              <div 
-                className="h-full bg-gradient-to-r from-blue-600 to-blue-500 rounded-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.25)] transition-all duration-300"
+              <div
+                className="h-full bg-blue-500 rounded-md transition-all duration-300"
                 style={{ width: "100%" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             </div>
           </div>
         </div>
@@ -317,14 +315,14 @@ export const CharacterInformation = () => {
             percentage={todayPct}
             value={todayXp > 0 ? compactXP(todayXp) : "—"}
             label={t("lastTrack")}
-            strokeColor="#34D399"
+            strokeColor="var(--color-emerald-400, #34D399)"
             icon={<Lightning className="w-3 h-3 text-emerald-400" />}
           />
           <RadialDial
             percentage={streakPct}
             value={streak}
             label={t("streakMilestones")}
-            strokeColor="#F59E0B"
+            strokeColor="var(--color-amber-500, #F59E0B)"
             icon={
               <Fire className="w-3 h-3 text-amber-500" />
             }

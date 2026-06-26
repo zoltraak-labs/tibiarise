@@ -54,10 +54,10 @@ export const ProfitManagerView: React.FC = () => {
   const isPageLoading = isLoadingCharacters || (selectedCharacter && isLoadingHistory);
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-screen">
+    <div className="container mx-auto py-12 px-4 min-h-dvh">
       <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
         <div className="space-y-1 text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+          <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground text-balance">
             {t("title")}
           </h2>
           <p className="text-muted-foreground">
@@ -104,11 +104,11 @@ export const ProfitManagerView: React.FC = () => {
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="rounded-xl px-6 py-5 shadow-soft-primary hover:glow-primary transition-all duration-300">
+              <Button className="rounded-xl px-6 py-5 transition-all duration-300">
                 {t("buttons.newProfit")}
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] shadow-soft border-border/50 backdrop-blur-xl">
+            <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
               <DialogHeader className="mb-4 mt-4">
                 <DialogTitle className="text-2xl font-heading font-bold">
                   {t("form.add.title")}
@@ -133,7 +133,7 @@ export const ProfitManagerView: React.FC = () => {
             {Array.from({ length: 2 }).map((_, idx) => (
               <div
                 key={idx}
-                className="relative overflow-hidden rounded-[2rem] border border-border/50 bg-card shadow-soft p-6 space-y-4 border-l-4 border-l-primary/30"
+                className="relative overflow-hidden rounded-[2rem] border border-border/50 bg-card p-6 space-y-4 border-l-4 border-l-primary/30"
               >
                 <div className="flex items-center gap-2">
                   <Skeleton className="h-8 w-8 rounded-lg" />
@@ -171,7 +171,7 @@ export const ProfitManagerView: React.FC = () => {
           </div>
 
           {/* Shimmering data table */}
-          <div className="rounded-[2rem] border border-border/50 bg-card/60 backdrop-blur-md shadow-soft overflow-hidden p-1">
+          <div className="rounded-[2rem] border border-border/50 bg-card/60 backdrop-blur-md overflow-hidden p-1">
             <div className="p-4 space-y-3">
               {Array.from({ length: 5 }).map((_, idx) => (
                 <div key={idx} className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">

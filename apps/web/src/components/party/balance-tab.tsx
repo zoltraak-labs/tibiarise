@@ -52,7 +52,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
   if (!balance) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm shadow-inner">
+      <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm">
         <WalletIcon className="h-10 w-10 text-muted-foreground/40 mb-4" />
         <p className="text-muted-foreground">{t("balance.noData")}</p>
       </div>
@@ -209,14 +209,14 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
   );
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="space-y-8 animate-in fade-in duration-700">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card, idx) => (
           <div
             key={card.label}
             style={{ animationDelay: `${idx * 50}ms` }}
-            className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-3 transition-all duration-300 hover:border-primary/30 hover:bg-card/50 shadow-sm animate-in zoom-in-95"
+            className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-3 transition-all duration-300 hover:border-primary/30 hover:bg-card/50 animate-in zoom-in-95"
           >
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-background/50 border border-border/50">
@@ -235,7 +235,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
       {/* Profit Breakdown */}
       {memberCount > 0 && (
-        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
+        <div className="space-y-4 animate-in fade-in duration-700 delay-100">
           <h3 className="text-xl font-bold flex items-center gap-2 px-1">
             <ChevronRightIcon size={24} className="text-primary" />
             Profit per Character
@@ -290,7 +290,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       )}
 
       {/* Sessions History (New Section) */}
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200">
+      <div className="space-y-6 animate-in fade-in duration-700 delay-200">
         <h3 className="text-xl font-bold flex items-center gap-2 px-1">
           <ChevronRightIcon size={24} className="text-primary" />
           {t("balance.historyTitle")}
@@ -342,7 +342,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
       {/* Aggregated Settlement (Total) */}
       {totalTransfersData && totalTransfersData.transfers.length > 0 && (
-        <div className="space-y-4 pt-8 border-t border-border/50 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500">
+        <div className="space-y-4 pt-8 border-t border-border/50 animate-in fade-in duration-700 delay-500">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold flex items-center gap-2">
               <ChevronRightIcon size={20} className="text-primary" />

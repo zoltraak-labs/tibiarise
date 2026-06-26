@@ -13,7 +13,7 @@ interface GlowCardProps extends Omit<HTMLMotionProps<"div">, "children"> {
 export function GlowCard({
   children,
   className,
-  glowColor = "rgba(129, 140, 248, 0.15)", // Periwinkle light glow
+  glowColor = "color-mix(in oklch, var(--primary) 15%, transparent)",
   enableTilt = true,
   ...props
 }: GlowCardProps) {
@@ -46,7 +46,7 @@ export function GlowCard({
 
   // Mouse coordinate mappings
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current || (isMobile && enableTilt)) return;
+    if (!cardRef.current || isMobile || !enableTilt) return;
 
     const rect = cardRef.current.getBoundingClientRect();
     const width = rect.width;
@@ -77,7 +77,7 @@ export function GlowCard({
 
   const borderBg = useTransform(
     [mouseX, mouseY],
-    ([x, y]) => `radial-gradient(150px circle at ${x}px ${y}px, rgba(129, 140, 248, 0.4) 0%, rgba(167, 139, 250, 0.2) 50%, transparent 100%)`
+    ([x, y]) => `radial-gradient(150px circle at ${x}px ${y}px, color-mix(in oklch, var(--primary) 40%, transparent) 0%, color-mix(in oklch, var(--primary) 20%, transparent) 50%, transparent 100%)`
   );
 
   return (
@@ -93,8 +93,8 @@ export function GlowCard({
       }}
       className={cn(
         "relative rounded-xl border border-border/80 bg-card text-card-foreground",
-        "shadow-soft transition-all duration-300",
-        "hover:shadow-2xl hover:border-primary/30",
+        "transition-all duration-300",
+        "hover:hover:border-primary/30",
         "overflow-hidden",
         className
       )}

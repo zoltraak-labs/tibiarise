@@ -11,10 +11,10 @@ export const PartyListView = () => {
   const { data: parties, isLoading } = useUserParties();
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-screen">
+    <div className="container mx-auto py-12 px-4 min-h-dvh">
       <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
         <div className="space-y-1 text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+          <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground text-balance">
             {t("title")}
           </h2>
           <p className="text-muted-foreground">{t("subtitle")}</p>

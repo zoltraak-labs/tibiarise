@@ -68,7 +68,7 @@ export const ExperienceTable = () => {
 
   return (
     <Card className="mt-8 glass-premium rounded-3xl overflow-hidden relative group">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/2 to-transparent opacity-30 pointer-events-none" />
+      <div className="absolute inset-0 bg-primary/[0.02] opacity-30 pointer-events-none" />
       
       <CardHeader className="border-b border-border/60 relative z-10 py-5">
         <div className="flex items-center gap-2">
@@ -118,9 +118,9 @@ export const ExperienceTable = () => {
                     <TableCell>
                       <span className={`font-mono font-black text-sm ${
                         isPositive
-                          ? "text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.15)] dark:drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]"
+                          ? "text-emerald-600 dark:text-emerald-400"
                           : isNegative
-                            ? "text-rose-600 dark:text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.15)] dark:drop-shadow-[0_0_8px_rgba(251,113,133,0.3)]"
+                            ? "text-rose-600 dark:text-rose-400"
                             : "text-muted-foreground"
                       }`}>
                         {isPositive

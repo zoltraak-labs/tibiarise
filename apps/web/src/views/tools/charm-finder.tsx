@@ -440,7 +440,7 @@ export default function CharmFinderView() {
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wide text-primary uppercase">
           <Sparkle className="h-3 w-3" /> {t("CharmFinderPage.title")}
         </div>
-        <h2 className="text-3xl md:text-5xl font-black tracking-tight text-foreground drop-shadow-sm">
+        <h2 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
           {t("CharmFinderPage.title")}
         </h2>
         <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
@@ -455,7 +455,7 @@ export default function CharmFinderView() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Step 1: Select Charms */}
-          <Card className="glass-premium border border-white/10 bg-white/[0.02] shadow-2xl rounded-3xl overflow-hidden">
+          <Card className="glass-premium border border-white/10 bg-white/[0.02] rounded-3xl overflow-hidden">
             <CardHeader className="border-b border-white/5 pb-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -572,7 +572,7 @@ export default function CharmFinderView() {
           </Card>
 
           {/* Step 2: Paste Hunt Analyzer */}
-          <Card className="glass-premium border border-white/10 bg-white/[0.02] shadow-2xl rounded-3xl overflow-hidden">
+          <Card className="glass-premium border border-white/10 bg-white/[0.02] rounded-3xl overflow-hidden">
             <CardHeader className="border-b border-white/5 pb-4">
               <CardTitle className="text-base font-bold text-white flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary/25 text-xs text-secondary font-bold">2</span>
@@ -646,7 +646,7 @@ export default function CharmFinderView() {
                           {t("CharmFinderPage.results.optimalDescription")}
                         </CardDescription>
                       </div>
-                      <Badge className="bg-primary text-primary-foreground font-black py-1 px-3 shadow-md">
+                      <Badge className="bg-primary text-primary-foreground font-black py-1 px-3">
                         {t("CharmFinderPage.results.efficiency")}
                       </Badge>
                     </div>
@@ -889,7 +889,7 @@ export default function CharmFinderView() {
           ) : !analysisError ? (
             
             /* Initial / Empty State */
-            <Card className="glass-premium border border-white/10 bg-white/[0.02] shadow-2xl rounded-3xl h-full">
+            <Card className="glass-premium border border-white/10 bg-white/[0.02] rounded-3xl h-full">
               <CardHeader className="border-b border-white/5 pb-4">
                 <CardTitle className="text-base font-bold text-white flex items-center gap-2">
                   <Compass className="h-5 w-5 text-muted-foreground/40" /> {t("CharmFinderPage.emptyState.title")}
@@ -900,7 +900,7 @@ export default function CharmFinderView() {
               </CardHeader>
               <CardContent className="pt-8">
                 <div className="flex flex-col items-center justify-center text-center text-muted-foreground py-10 space-y-6">
-                  <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-white/30 shadow-inner">
+                  <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-white/30">
                     <Sparkle className="w-8 h-8 text-muted-foreground/30" />
                   </div>
                   <div className="space-y-2">
@@ -910,7 +910,7 @@ export default function CharmFinderView() {
                     </p>
                   </div>
                   
-                  <div className="text-[10px] space-y-2 bg-black/40 p-4 rounded-2xl border border-white/5 max-w-sm w-full shadow-inner">
+                  <div className="text-[10px] space-y-2 bg-black/40 p-4 rounded-2xl border border-white/5 max-w-sm w-full">
                     <p className="font-bold text-primary flex items-center justify-center gap-1.5">{t("CharmFinderPage.tips.title")}</p>
                     <ul className="text-left list-disc list-inside space-y-1 text-muted-foreground font-semibold">
                       <li>{t("CharmFinderPage.tips.tip1")}</li>

@@ -2,21 +2,13 @@
 
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
 
 function AnimatedBar({ value }: { value: number }) {
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setWidth(value), 100);
-    return () => clearTimeout(timer);
-  }, [value]);
-
   return (
     <div className="w-full h-3 rounded-full bg-muted overflow-hidden mt-3">
       <div
-        className="h-full rounded-full bg-gold transition-all duration-1000 ease-out"
-        style={{ width: `${width}%` }}
+        className="h-full rounded-full bg-gold transition-[width] duration-1000 ease-out"
+        style={{ width: `${value}%` }}
       />
     </div>
   );

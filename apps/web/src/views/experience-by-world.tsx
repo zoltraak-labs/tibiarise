@@ -12,7 +12,7 @@ export default function ExperienceByWorld() {
   return (
     <HydrationBoundaryCustom>
       <Suspense>
-        <div className="container mx-auto flex flex-col gap-12 py-12 px-4 md:px-6 min-h-screen">
+        <div className="container mx-auto flex flex-col gap-12 py-12 px-4 md:px-6 min-h-dvh">
           {/* Breadcrumb */}
           <SharedBreadcrumb items={[{ label: t("title") }]} />
 

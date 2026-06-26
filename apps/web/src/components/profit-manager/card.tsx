@@ -31,18 +31,18 @@ export const ProfitManagerCard = ({
           : "neutral"
       : variant;
 
-  let glowColor = "rgba(129, 140, 248, 0.12)"; // periwinkle
+  let glowColor = "color-mix(in oklch, var(--primary) 12%, transparent)";
   if (finalVariant === "profit") {
-    glowColor = "rgba(52, 211, 153, 0.12)"; // green/mint
+    glowColor = "color-mix(in oklch, var(--success) 12%, transparent)";
   } else if (finalVariant === "loss") {
-    glowColor = "rgba(239, 68, 68, 0.12)"; // red/destructive
+    glowColor = "color-mix(in oklch, var(--destructive) 12%, transparent)";
   }
 
   return (
     <GlowCard
       glowColor={glowColor}
       className={cn(
-        "relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md shadow-soft p-6 transition-all duration-300",
+        "relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md p-6 transition-all duration-300",
         "cursor-default group",
         finalVariant === "profit" && "border-l-4 border-l-success",
         finalVariant === "loss" && "border-l-4 border-l-destructive",
@@ -88,7 +88,7 @@ export const ProfitManagerCard = ({
         {/* Value */}
         <div
           className={cn(
-            "text-3xl font-bold font-mono tracking-tight",
+            "text-3xl font-bold font-mono tabular-nums",
             finalVariant === "profit" && "text-success",
             finalVariant === "loss" && "text-destructive",
             finalVariant === "neutral" && "text-primary text-glow-primary",

@@ -50,7 +50,7 @@ export function MobileBottomDock() {
   return (
     <div className="lg:hidden">
       {/* Permanent Floating Dock Capsule */}
-      <nav className="fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 glass-premium rounded-full border border-white/10 z-50 flex items-center justify-around px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
+      <nav className="fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 glass-premium rounded-full border border-white/10 z-50 flex items-center justify-around px-4">
         {/* Home Option */}
         <Link
           href="/"
@@ -206,7 +206,7 @@ export function MobileBottomDock() {
                         {session.user?.name?.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full ring-2 ring-popover pulse-glow" />
+                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full ring-2 ring-popover" />
                   </div>
                   <div>
                     <h3 className="font-bold text-foreground">{session.user?.name}</h3>
@@ -225,7 +225,7 @@ export function MobileBottomDock() {
                       signInGoogleAction();
                     }}
                     variant="default"
-                    className="w-full flex gap-2 justify-center shadow-soft-primary text-xs"
+                    className="w-full flex gap-2 justify-center text-xs"
                   >
                     <SignIn size={16} />
                     {tMobileNav("drawer.signIn")}
@@ -381,7 +381,7 @@ function MobileMenuLink({ icon: Icon, title, href, onClick, active }: MobileMenu
       className={cn(
         "flex items-center gap-3 p-4 rounded-2xl border text-sm font-medium transition-all duration-300",
         active
-          ? "bg-primary/10 border-primary text-primary font-bold shadow-soft-primary"
+          ? "bg-primary/10 border-primary text-primary font-bold"
           : "bg-white/5 border-white/5 text-muted-foreground hover:text-foreground"
       )}
     >

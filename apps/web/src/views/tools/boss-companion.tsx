@@ -196,7 +196,7 @@ export default function BossCompanionView() {
                         onClick={() => handleSelectBossTemplate(boss)}
                         className={`relative flex flex-col text-left p-3.5 rounded-xl border transition-all duration-200 group ${
                           isSelected
-                            ? "border-primary bg-primary/10 shadow-[0_0_15px_oklch(var(--primary)/0.15)]"
+                            ? "border-primary bg-primary/10"
                             : "border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]"
                         }`}
                       >

@@ -12,10 +12,10 @@ export default async function PrivacyPolicyPage() {
 
   return (
     <div className="w-full max-w-4xl mx-auto py-12 px-4 relative">
-      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden p-8 md:p-12">
+      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden p-8 md:p-12">
         <div className="space-y-6">
           <div className="border-b border-border/30 pb-6 space-y-2">
-            <h1 className="text-4xl md:text-5xl font-heading font-black text-foreground bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+            <h1 className="text-4xl md:text-5xl font-heading font-black text-foreground text-balance">
               {t("title")}
             </h1>
             <p className="text-xs text-muted-foreground font-medium">

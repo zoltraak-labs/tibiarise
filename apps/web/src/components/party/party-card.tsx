@@ -48,7 +48,7 @@ export function PartyCard({ party }: PartyCardProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
 
   return (
-    <div className="group relative rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 transition-all duration-300 hover:border-primary/30 hover:shadow-soft">
+    <div className="group relative rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 transition-all duration-300 hover:border-primary/30">
       {/* Public badge */}
       {party.isPublic && (
         <span className="absolute top-4 right-4 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-medium">
@@ -80,7 +80,7 @@ export function PartyCard({ party }: PartyCardProps) {
           {party.members.slice(0, 5).map((member) => (
             <div
               key={member.id}
-              className="relative w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center ring-2 ring-background text-xs font-medium"
+              className="relative w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center ring-2 ring-background text-xs font-medium"
               title={member.character.name}
             >
               {member.isLeader && (
