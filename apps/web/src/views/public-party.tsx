@@ -22,7 +22,7 @@ import {
   UsersIcon,
   ZapIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -91,18 +91,18 @@ interface PublicPartyData {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-function formatGold(value: number): string {
+function formatGold(value: number, locale?: string): string {
   if (Math.abs(value) >= 1_000_000) {
     return `${(value / 1_000_000).toFixed(2)}kk`;
   }
   if (Math.abs(value) >= 1_000) {
     return `${(value / 1_000).toFixed(1)}k`;
   }
-  return value.toLocaleString();
+  return value.toLocaleString(locale);
 }
 
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString(undefined, {
+function formatDate(date: string, locale?: string): string {
+  return new Date(date).toLocaleDateString(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -125,6 +125,7 @@ const vocationIcons: Record<string, React.ReactNode> = {
 
 export const PublicPartyView = () => {
   const t = useTranslations("PublicParty");
+  const locale = useLocale();
   const params = useParams();
   const slug = params.slug as string;
 
@@ -397,7 +398,7 @@ export const PublicPartyView = () => {
             <div className="mt-4 pt-4 border-t border-border/30 text-xs text-muted-foreground flex justify-between">
               <span>
                 {t("header.createdOn", {
-                  date: formatDate(party.createdAt),
+                  date: formatDate(party.createdAt, locale),
                 })}
               </span>
               <span>{t("header.verified")}</span>
@@ -571,6 +572,7 @@ function DropItem({
   // Strategy: Try to use TibiaData/Wiki convention if no ID.
   // Note: static.tibia.com uses integer IDs.
   const t = useTranslations("PublicParty");
+  const locale = useLocale();
   const imageUrl = drop.itemId
     ? `https://static.tibia.com/images/charactertrade/objects/${drop.itemId}.gif`
     : `https://tibia.fandom.com/wiki/Special:FilePath/${formatWikiName(drop.itemName)}.gif`;
@@ -629,7 +631,7 @@ function DropItem({
           <div className="flex items-center justify-between gap-4">
             <span>{t("drops.tooltip.date")}</span>
             <span className="text-foreground">
-              {formatDate(drop.droppedAt)}
+              {formatDate(drop.droppedAt, locale)}
             </span>
           </div>
           {drop.source && (

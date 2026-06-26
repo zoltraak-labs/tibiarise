@@ -2,7 +2,7 @@
 
 import { usePartyBalance, usePartyHuntSessions } from "@/queries/party.queries";
 import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
-import { parseSessionData } from "@/services/loot-split/parse-players-data";
+import { parseSessionData, PlayerData } from "@/services/loot-split/parse-players-data";
 import {
   ArrowRightIcon,
   ChevronRightIcon,
@@ -14,7 +14,7 @@ import {
   TrendingUpIcon,
   WalletIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 interface BalanceTabProps {
@@ -24,6 +24,7 @@ interface BalanceTabProps {
 
 export function BalanceTab({ partyId, period }: BalanceTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
+  const locale = useLocale();
   const { data: balance, isLoading: isBalanceLoading } = usePartyBalance(
     partyId,
     period,
@@ -39,7 +40,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
     if (!value) return "0";
     const num = parseInt(value);
     if (isNaN(num)) return "0";
-    return num.toLocaleString();
+    return num.toLocaleString(locale);
   };
 
   if (isLoading) {
@@ -66,6 +67,24 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       if (!session.rawSessionData) return null;
       const parsed = parseSessionData(session.rawSessionData);
       if (typeof parsed === "string") return null;
+
+      // Apply per-session player mapping
+      parsed.players = parsed.players.reduce((acc, player) => {
+        const mappings = session.playerMappings as Record<string, string> | undefined;
+        const mappedName = mappings?.[player.name] || player.name;
+        
+        const existing = acc.find((p) => p.name === mappedName);
+        if (existing) {
+          existing.loot += player.loot;
+          existing.supplies += player.supplies;
+          existing.balance += player.balance;
+          existing.damage += player.damage;
+          existing.healing += player.healing;
+        } else {
+          acc.push({ ...player, name: mappedName });
+        }
+        return acc;
+      }, [] as PlayerData[]);
 
       // Update aggregate data for the total settlement
       parsed.players.forEach((player) => {
@@ -245,25 +264,25 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Sessions)</span>
               <p className={`text-xl font-bold font-heading ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
-                {profitSessions >= 0 ? "+" : ""}{profitSessions.toLocaleString()}
+                {profitSessions >= 0 ? "+" : ""}{profitSessions.toLocaleString(locale)}
               </p>
             </div>
             <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Drops)</span>
               <p className="text-xl font-bold font-heading text-success">
-                +{profitDropsGold.toLocaleString()}
+                +{profitDropsGold.toLocaleString(locale)}
               </p>
               {profitDropsTc > 0 && (
-                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString()} TC</p>
+                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString(locale)} TC</p>
               )}
             </div>
             <div className="rounded-2xl border border-primary/20 bg-primary/5 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-primary uppercase tracking-wider font-medium">Total Profit</span>
               <p className={`text-xl font-bold font-heading ${profitTotal >= 0 ? "text-success" : "text-destructive"}`}>
-                {profitTotal >= 0 ? "+" : ""}{profitTotal.toLocaleString()}
+                {profitTotal >= 0 ? "+" : ""}{profitTotal.toLocaleString(locale)}
               </p>
               {profitDropsTc > 0 && (
-                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString()} TC</p>
+                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString(locale)} TC</p>
               )}
             </div>
           </div>
@@ -277,10 +296,10 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                 <span className="font-medium truncate">{p.name}</span>
                 <div className="flex flex-col items-end shrink-0">
                   <span className={`font-bold font-heading text-lg ${p.profit >= 0 ? "text-success" : "text-destructive"}`}>
-                    {p.profit >= 0 ? "+" : ""}{p.profit.toLocaleString()}
+                    {p.profit >= 0 ? "+" : ""}{p.profit.toLocaleString(locale)}
                   </span>
                   {p.tc > 0 && (
-                    <span className="text-xs font-semibold text-blue-400">+{p.tc.toLocaleString()} TC</span>
+                    <span className="text-xs font-semibold text-blue-400">+{p.tc.toLocaleString(locale)} TC</span>
                   )}
                 </div>
               </div>

@@ -48,7 +48,7 @@ import {
   Trash2Icon,
   UserIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -60,6 +60,7 @@ interface DropsTabProps {
 
 export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
+  const locale = useLocale();
   const { data: drops, isLoading } = usePartyDrops(partyId, period);
   const { invalidateAll } = useInvalidatePartyData();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -197,7 +198,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   const formatGold = (value: string) => {
     const num = parseInt(value);
     if (isNaN(num)) return "0";
-    return num.toLocaleString();
+    return num.toLocaleString(locale);
   };
 
   if (isLoading) {
@@ -635,7 +636,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
                     </td>
                     <td className="p-4 text-right text-success font-medium">
-                      {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString()}
+                      {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString(locale)}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
                     </td>
                     <td className="p-4 text-muted-foreground text-sm">

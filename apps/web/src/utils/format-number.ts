@@ -6,8 +6,8 @@ export function numberToK(number: number) {
   });
 }
 
-export function formatNumberToLocaleString(number: number) {
-  return number.toLocaleString();
+export function formatNumberToLocaleString(number: number, locale?: string) {
+  return number.toLocaleString(locale);
 }
 
 export function formatNumberToLocale(number: number) {

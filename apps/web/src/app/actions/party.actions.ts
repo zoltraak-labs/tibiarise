@@ -173,6 +173,7 @@ export async function addHuntSession(
     supplies: number;
     balance: number;
     rawSessionData?: string;
+    playerMappings?: Record<string, string>;
   },
 ) {
   const user = await getAuthenticatedUser();
@@ -193,6 +194,7 @@ export async function addHuntSession(
       supplies: BigInt(data.supplies),
       balance: BigInt(data.balance),
       rawSessionData: data.rawSessionData,
+      playerMappings: data.playerMappings ? JSON.parse(JSON.stringify(data.playerMappings)) : undefined,
     },
   });
 

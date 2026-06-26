@@ -27,7 +27,7 @@ import {
 } from "@/services/loot-split/parse-players-data";
 import { formatNumberToLocaleString } from "@/utils/format-number";
 import { Label } from "@radix-ui/react-label";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -41,6 +41,7 @@ export default function LootSplitView() {
     useState<PlayerData[]>();
   const [transfers, setTransfers] = useState<CalculatorTransfer>();
   const t = useTranslations("LootSplitPage");
+  const locale = useLocale();
 
   const copyTransferMessage = (transfer: Transfer) => {
     navigator.clipboard.writeText(
@@ -56,6 +57,7 @@ export default function LootSplitView() {
         (transfer) =>
           `${transfer.from} needs to pay ${formatNumberToLocaleString(
             transfer.amount,
+            locale,
           )} to ${transfer.to}. (transfer ${transfer.amount} to ${transfer.to})`,
       )
       .join("\n");
@@ -261,6 +263,7 @@ export default function LootSplitView() {
                     <h4 className="text-2xl md:text-3xl font-black font-heading text-foreground">
                       {formatNumberToLocaleString(
                         transfers.profitEach * enabledPlayers!.length,
+                        locale,
                       )}{" "}
                       <span className="text-sm font-mono text-muted-foreground">
                         gp
@@ -282,7 +285,7 @@ export default function LootSplitView() {
                       Profit Share Each
                     </span>
                     <h4 className="text-2xl md:text-3xl font-black font-heading text-foreground">
-                      {formatNumberToLocaleString(transfers.profitEach)}{" "}
+                      {formatNumberToLocaleString(transfers.profitEach, locale)}{" "}
                       <span className="text-sm font-mono text-muted-foreground">
                         gp
                       </span>
@@ -402,7 +405,7 @@ export default function LootSplitView() {
                           </span>
                           <span>{t("form.result.transfersText") || "transfers"}</span>
                           <span className="font-mono text-success font-black bg-success/15 px-3 py-1 rounded-full text-xs">
-                            {formatNumberToLocaleString(transfer.amount)} gp
+                            {formatNumberToLocaleString(transfer.amount, locale)} gp
                           </span>
                           <span>{t("form.result.toText") || "to"}</span>
                           <span className="font-bold text-foreground">
