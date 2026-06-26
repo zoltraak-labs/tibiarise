@@ -1,7 +1,7 @@
 "use client";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { ArrowDown, ArrowUp, Minus, Calendar, Trophy, Award, Zap, TrendingUp, BarChart3, Flame, Target } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus, Calendar, Trophy, Medal, Lightning, TrendUp, ChartBar, Fire, Target } from "@phosphor-icons/react";
 import clsx from "clsx";
 import moment from "moment";
 import { useTranslations } from "next-intl";
@@ -104,12 +104,12 @@ export const ProgressLog = () => {
   );
 
   return (
-    <Card className="glass-premium rounded-3xl flex flex-col h-full relative overflow-hidden transition-all duration-500 hover:border-[#A78BFA]/30 hover:shadow-soft-primary">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#A78BFA]/2 to-transparent opacity-50 pointer-events-none" />
+    <Card className="glass-premium rounded-3xl flex flex-col h-full relative overflow-hidden transition-all duration-500 hover:border-secondary/30 hover:shadow-soft-primary">
+      <div className="absolute inset-0 bg-gradient-to-br from-secondary/2 to-transparent opacity-50 pointer-events-none" />
       <CardHeader className="pb-4 relative z-10">
         <div className="flex flex-col-reverse md:flex-row gap-2 justify-between items-center">
           <CardTitle className="font-heading font-black text-xl text-foreground">{t("title")}</CardTitle>
-          <Badge className="w-fit bg-[#A78BFA]/10 text-[#A78BFA] border border-[#A78BFA]/20 hover:bg-[#A78BFA]/25 font-bold px-3 py-1 rounded-xl">
+          <Badge className="w-fit bg-secondary/10 text-secondary border border-secondary/20 hover:bg-secondary/25 font-bold px-3 py-1 rounded-xl">
             {t("lastMonthLabel")}
           </Badge>
         </div>
@@ -117,7 +117,7 @@ export const ProgressLog = () => {
       <CardContent className="flex-1 flex flex-col justify-center pt-2 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <StatCapsule
-            icon={TrendingUp}
+            icon={TrendUp}
             label={t("xpGained")}
             value={formatNumberToLocale(totalExperienceMonth)}
             accentClass="text-primary"
@@ -129,13 +129,13 @@ export const ProgressLog = () => {
             accentClass="text-secondary"
           />
           <StatCapsule
-            icon={Zap}
+            icon={Lightning}
             label={t("averageXPByDay")}
             value={<span className="font-mono">{formatNumberToLocale(averageXPByDay)}</span>}
             accentClass="text-success"
           />
           <StatCapsule
-            icon={BarChart3}
+            icon={ChartBar}
             label={t("averageXPByWeek")}
             value={<span className="font-mono">{formatNumberToLocale(averageXPByWeek)}</span>}
             accentClass="text-primary"
@@ -148,7 +148,7 @@ export const ProgressLog = () => {
             accentClass="text-warning"
           />
           <StatCapsule
-            icon={Award}
+            icon={Medal}
             label={t("levelsGained")}
             value={
               <span className={clsx(
@@ -160,11 +160,11 @@ export const ProgressLog = () => {
                     : "text-destructive"
               )}>
                 {Math.sign(totalLevels) === 1 ? (
-                  <ArrowUp className="w-4 h-4" strokeWidth={3} />
+                  <ArrowUp className="w-4 h-4" weight="bold" />
                 ) : Math.sign(totalLevels) === 0 ? (
-                  <Minus className="w-4 h-4" strokeWidth={3} />
+                  <Minus className="w-4 h-4" weight="bold" />
                 ) : (
-                  <ArrowDown className="w-4 h-4" strokeWidth={3} />
+                  <ArrowDown className="w-4 h-4" weight="bold" />
                 )}
                 {totalLevels}
               </span>
@@ -172,7 +172,7 @@ export const ProgressLog = () => {
             accentClass="text-secondary"
           />
           <StatCapsule
-            icon={Flame}
+            icon={Fire}
             label={t("bestXPTracked")}
             value={
               bestDayEver
@@ -188,7 +188,7 @@ export const ProgressLog = () => {
             value={
               <span className="font-mono font-bold">
                 <span className="text-foreground">{activeDays}</span>
-                <span className="text-muted-foreground text-sm font-semibold"> / {experienceTable.length} days</span>
+                <span className="text-muted-foreground text-sm font-semibold">{t("totalDays", { n: experienceTable.length })}</span>
               </span>
             }
             extra={<span className="text-[10px] font-bold text-emerald-400/80">{consistencyPct}%</span>}

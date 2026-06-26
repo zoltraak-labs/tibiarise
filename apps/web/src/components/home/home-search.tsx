@@ -7,18 +7,16 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, SearchIcon } from "lucide-react";
+import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { GlowCard } from "@/components/shared/glow-card";
 import { toast } from "sonner";
 
 const formSchema = searchBarSchema;
@@ -49,50 +47,45 @@ export function HomeSearch({ locale }: { locale: string }) {
   };
 
   return (
-    <GlowCard className="p-6 md:p-8 rounded-[2.5rem] border border-border/60 bg-card/30 backdrop-blur-md">
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-col gap-4 relative z-10"
-        >
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem className="space-y-4">
-                <FormLabel className="text-xl font-heading font-bold ml-2 text-foreground/90">
-                  {t("form.name.label") || "Search Character"}
-                </FormLabel>
-                <div className="flex gap-3 relative">
-                  <FormControl>
-                    <Input
-                      className="h-16 px-8 rounded-full border border-border bg-background/40 focus:bg-background/80 focus:border-primary/50 focus:ring-primary/20 text-xl transition-all duration-300 placeholder:text-muted-foreground/50 shadow-inner"
-                      placeholder={
-                        t("form.name.placeholder") || "Character Name"
-                      }
-                      {...field}
-                    />
-                  </FormControl>
-                  <Button
-                    type="submit"
-                    size="icon"
-                    disabled={isSearching}
-                    aria-label="Search character"
-                    className="h-16 w-16 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 hover:glow-primary shadow-soft-primary transition-all duration-300 absolute right-0 top-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  >
-                    {isSearching ? (
-                      <Loader2 className="w-7 h-7 animate-spin" />
-                    ) : (
-                      <SearchIcon className="w-7 h-7" />
-                    )}
-                  </Button>
-                </div>
-                <FormMessage className="ml-4 font-medium text-destructive" />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
-    </GlowCard>
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-2 relative z-10"
+      >
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem className="space-y-0">
+              <div className="flex gap-3 relative">
+                <FormControl>
+                  <Input
+                    className="h-16 px-8 rounded-full border border-border/60 bg-card/60 dark:bg-card/40 backdrop-blur-md focus:bg-background/90 focus:border-primary/50 focus:ring-primary/20 text-xl transition-all duration-300 placeholder:text-muted-foreground/40 shadow-soft"
+                    placeholder={
+                      t("form.name.placeholder") || "Character Name"
+                    }
+                    {...field}
+                  />
+                </FormControl>
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={isSearching}
+                  aria-label="Search character"
+                  className="h-16 w-16 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 shadow-soft-primary transition-all duration-200 active:scale-95 absolute right-0 top-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                >
+                  {isSearching ? (
+                    <CircleNotch className="w-7 h-7 animate-spin" />
+                  ) : (
+                    <MagnifyingGlass className="w-7 h-7" weight="bold" />
+                  )}
+                </Button>
+              </div>
+              <FormMessage className="ml-4 pt-2 font-medium text-destructive" />
+            </FormItem>
+          )}
+        />
+      </form>
+    </Form>
   );
 }

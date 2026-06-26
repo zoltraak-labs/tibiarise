@@ -31,7 +31,7 @@ import {
 import { useTranslations } from "next-intl";
 import { TibiaWikiCreature } from "@/models/tibia-data.model";
 import { useCharmFinderStore } from "@/stores/charm-finder.store";
-import { AlertCircle, Loader2, Sparkles, TrendingUp, Compass } from "lucide-react";
+import { Warning, CircleNotch, Sparkle, TrendUp, Compass } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -228,11 +228,11 @@ export default function CharmFinderView() {
 
   const handleAnalyze = async () => {
     if (!analyzerText.trim()) {
-      toast.error("Please paste the Hunt Analyzer log.");
+      toast.error(t("CharmFinderPage.errors.pasteLog"));
       return;
     }
     if (selectedCharms.length === 0) {
-      toast.error("Please select at least one charm.");
+      toast.error(t("CharmFinderPage.errors.selectCharm"));
       return;
     }
 
@@ -397,8 +397,7 @@ export default function CharmFinderView() {
 
       setConfigurations(finalConfigs);
     } catch (error) {
-      const errorMessage =
-        "An error occurred while analyzing. Please check your input and try again.";
+      const errorMessage = t("CharmFinderPage.errors.analyzeError");
       toast.error(errorMessage);
       setAnalysisError(errorMessage);
       console.error(error);
@@ -429,8 +428,8 @@ export default function CharmFinderView() {
       <div className="w-full">
         <SharedBreadcrumb
           items={[
-            { label: "Tools", href: "/tools" },
-            { label: "Charm Finder" },
+            { label: t("ToolsPage.title"), href: "/tools" },
+            { label: t("CharmFinderPage.title") },
           ]}
           className="mb-1"
         />
@@ -439,13 +438,13 @@ export default function CharmFinderView() {
       {/* Hero Title */}
       <div className="text-center space-y-4 max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wide text-primary uppercase">
-          <Sparkles className="h-3 w-3 animate-pulse" /> Bestiary Arena
+          <Sparkle className="h-3 w-3" /> {t("CharmFinderPage.title")}
         </div>
-        <h2 className="text-3xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-[#818CF8] via-white to-[#A78BFA] bg-clip-text text-transparent drop-shadow-sm">
-          Charm Finder
+        <h2 className="text-3xl md:text-5xl font-black tracking-tight text-foreground drop-shadow-sm">
+          {t("CharmFinderPage.title")}
         </h2>
         <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-          Unlock the ultimate math. Paste your Hunt Analyzer log to instantly run a global search algorithm and find the perfect, most optimal charm setup for your hunt.
+          {t("CharmFinderPage.description")}
         </p>
       </div>
 
@@ -461,11 +460,11 @@ export default function CharmFinderView() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#818CF8]/25 text-xs text-[#818CF8] font-bold">1</span>
-                    Unlocked Charms
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/25 text-xs text-primary font-bold">1</span>
+                    {t("CharmFinderPage.step1.title")}
                   </CardTitle>
                   <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                    Select all the charms you currently own.
+                    {t("CharmFinderPage.step1.description")}
                   </CardDescription>
                 </div>
                 <div className="flex gap-2 shrink-0">
@@ -475,7 +474,7 @@ export default function CharmFinderView() {
                     onClick={handleSelectAll}
                     className="text-[10px] h-7 px-2.5 rounded-lg border-white/10 bg-white/5 text-white hover:bg-white/10 transition-all hover-lift"
                   >
-                    Select All
+                    {t("CharmFinderPage.selectAll")}
                   </Button>
                   <Button
                     variant="outline"
@@ -483,7 +482,7 @@ export default function CharmFinderView() {
                     onClick={handleClearAll}
                     className="text-[10px] h-7 px-2.5 rounded-lg border-white/10 bg-white/5 text-white hover:bg-white/10 transition-all hover-lift"
                   >
-                    Clear All
+                    {t("CharmFinderPage.clearAll")}
                   </Button>
                 </div>
               </div>
@@ -502,7 +501,7 @@ export default function CharmFinderView() {
                             onClick={() => toggleCharm(charm.name)}
                             className={`flex items-center space-x-3 p-2.5 rounded-xl border cursor-pointer select-none transition-all duration-200 hover-lift ${
                               isSelected 
-                                ? "bg-[#818CF8]/10 border-[#818CF8]/30 shadow-[0_0_15px_rgba(129,140,248,0.08)]" 
+                                ? "bg-primary/10 border-primary/30" 
                                 : "bg-black/30 border-white/5 hover:bg-black/40 hover:border-white/10"
                             }`}
                           >
@@ -510,7 +509,7 @@ export default function CharmFinderView() {
                               id={`charm-${charm.name}`}
                               checked={isSelected}
                               onCheckedChange={() => {}} // handled by click container
-                              className="pointer-events-none border-white/20 data-[state=checked]:bg-[#818CF8] data-[state=checked]:border-[#818CF8]"
+                              className="pointer-events-none border-white/20 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                             />
                             <Label
                               htmlFor={`charm-${charm.name}`}
@@ -541,28 +540,28 @@ export default function CharmFinderView() {
                 <div className="mt-4 flex flex-col gap-4 border-t border-white/5 pt-4 sm:flex-row">
                   {selectedCharms.includes("Overpower") && (
                     <div className="flex-1 space-y-2">
-                      <Label htmlFor="character-health" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Character HP</Label>
+                      <Label htmlFor="character-health" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t("CharmFinderPage.characterHP")}</Label>
                       <Input
                         id="character-health"
                         type="number"
-                        placeholder="e.g. 5000"
+                        placeholder={t("CharmFinderPage.form.hp.placeholder")}
                         value={characterHealth || ""}
                         onChange={(e) => setCharacterHealth(parseInt(e.target.value) || 0)}
-                        className="h-10 rounded-xl bg-black/40 border-white/10 text-white focus:ring-1 focus:ring-[#818CF8] focus:border-[#818CF8]"
+                        className="h-10 rounded-xl bg-black/40 border-white/10 text-white focus:ring-1 focus:ring-primary focus:border-primary"
                         min="0"
                       />
                     </div>
                   )}
                   {selectedCharms.includes("Overflux") && (
                     <div className="flex-1 space-y-2">
-                      <Label htmlFor="character-mana" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Character Mana</Label>
+                      <Label htmlFor="character-mana" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t("CharmFinderPage.characterMana")}</Label>
                       <Input
                         id="character-mana"
                         type="number"
-                        placeholder="e.g. 15000"
+                        placeholder={t("CharmFinderPage.form.mana.placeholder")}
                         value={characterMana || ""}
                         onChange={(e) => setCharacterMana(parseInt(e.target.value) || 0)}
-                        className="h-10 rounded-xl bg-black/40 border-white/10 text-white focus:ring-1 focus:ring-[#A78BFA] focus:border-[#A78BFA]"
+                        className="h-10 rounded-xl bg-black/40 border-white/10 text-white focus:ring-1 focus:ring-secondary focus:border-secondary"
                         min="0"
                       />
                     </div>
@@ -576,17 +575,17 @@ export default function CharmFinderView() {
           <Card className="glass-premium border border-white/10 bg-white/[0.02] shadow-2xl rounded-3xl overflow-hidden">
             <CardHeader className="border-b border-white/5 pb-4">
               <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#A78BFA]/25 text-xs text-[#A78BFA] font-bold">2</span>
-                Paste Hunt Log
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary/25 text-xs text-secondary font-bold">2</span>
+                {t("CharmFinderPage.step2.title")}
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                Copy session data from your Tibia Hunt Analyzer and paste below.
+                {t("CharmFinderPage.step2.description")}
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <Textarea
                 placeholder={`Paste your Hunt Analyzer session data here.\n\nExample:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct...`}
-                className="min-h-[180px] bg-black/40 border-white/10 text-white text-xs font-mono rounded-2xl p-4 focus-visible:ring-[#A78BFA]/50 focus-visible:ring-offset-0 focus:border-[#A78BFA]"
+                className="min-h-[180px] bg-black/40 border-white/10 text-white text-xs font-mono rounded-2xl p-4 focus-visible:ring-secondary/50 focus-visible:ring-offset-0 focus:border-secondary"
                 value={analyzerText}
                 onChange={(e) => setAnalyzerText(e.target.value)}
                 onKeyDown={(e) => {
@@ -598,20 +597,20 @@ export default function CharmFinderView() {
               />
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
                 <span className="text-[10px] text-muted-foreground font-semibold">
-                  Press <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">Ctrl+Enter</kbd> to analyze
+                  {t("CharmFinderPage.step2.hint")}
                 </span>
                 <Button
                   onClick={handleAnalyze}
                   disabled={isAnalyzing}
-                  className="w-full sm:w-auto min-w-[160px] rounded-xl bg-gradient-to-r from-[#818CF8] to-[#A78BFA] hover:from-[#818CF8]/90 hover:to-[#A78BFA]/90 text-black font-extrabold shadow-lg shadow-[#818CF8]/10 hover-lift"
+                  className="w-full sm:w-auto min-w-[160px] rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold hover-lift"
                 >
                   {isAnalyzing ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin text-black" />
-                      Analyzing...
+                      <CircleNotch className="mr-2 h-4 w-4 animate-spin text-black" />
+                      {t("CharmFinderPage.analyzeButton.loading")}
                     </>
                   ) : (
-                    "Find Optimal Setup"
+                    t("CharmFinderPage.analyzeButton.idle")
                   )}
                 </Button>
               </div>
@@ -625,7 +624,7 @@ export default function CharmFinderView() {
           {analysisError && (
             <Card className="border-rose-500/20 bg-rose-500/5 text-rose-200">
               <CardContent className="flex items-center gap-3 p-4">
-                <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+                <Warning className="w-5 h-5 text-rose-400 flex-shrink-0" />
                 <p className="text-xs font-medium">{analysisError}</p>
               </CardContent>
             </Card>
@@ -636,19 +635,19 @@ export default function CharmFinderView() {
               
               {/* Best recommendation card */}
               <div className="relative group overflow-hidden">
-                <div className="absolute -inset-1 bg-gradient-to-r from-[#818CF8] to-[#A78BFA] rounded-[2.1rem] blur-xl opacity-20 group-hover:opacity-30 transition duration-500" />
-                
-                <Card className="glass-premium border-2 border-[#818CF8]/40 bg-white/[0.02] backdrop-blur-md rounded-3xl overflow-hidden relative">
+                <div className="absolute -inset-1 bg-primary/20 rounded-[2.1rem] blur-xl opacity-20 group-hover:opacity-30 transition duration-500" />
+
+                <Card className="glass-premium border-2 border-primary/40 bg-white/[0.02] backdrop-blur-md rounded-3xl overflow-hidden relative">
                   <CardHeader className="border-b border-white/5 pb-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <CardTitle className="text-lg font-black text-white bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">Optimal Configuration</CardTitle>
+                        <CardTitle className="text-lg font-black text-foreground">{t("CharmFinderPage.results.optimalTitle")}</CardTitle>
                         <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                          Calculated global assignments for absolute peak DPS.
+                          {t("CharmFinderPage.results.optimalDescription")}
                         </CardDescription>
                       </div>
-                      <Badge className="bg-gradient-to-r from-[#818CF8] to-[#A78BFA] text-black font-black py-1 px-3 shadow-md">
-                        100% Efficiency
+                      <Badge className="bg-primary text-primary-foreground font-black py-1 px-3 shadow-md">
+                        {t("CharmFinderPage.results.efficiency")}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -706,16 +705,16 @@ export default function CharmFinderView() {
                                 </h4>
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="text-[10px] font-bold text-muted-foreground">
-                                    Kills: <span className="text-white">{item.count}</span>
+                                    {t("CharmFinderPage.results.kills", { count: item.count })}
                                   </span>
                                   {weaknesses.length > 0 && (
                                     <span className="text-[9px] font-black text-success bg-success/10 px-2 py-0.5 rounded-full border border-success/10 capitalize">
-                                      Weak: {weaknesses.join(", ")}
+                                      {t("CharmFinderPage.results.weak")} {weaknesses.join(", ")}
                                     </span>
                                   )}
                                   {immunities.length > 0 && (
                                     <span className="text-[9px] font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/10 capitalize">
-                                      Immune: {immunities.join(", ")}
+                                      {t("CharmFinderPage.results.immune")} {immunities.join(", ")}
                                     </span>
                                   )}
                                 </div>
@@ -727,12 +726,12 @@ export default function CharmFinderView() {
                               {assignedCharm ? (
                                 <>
                                   <div className="text-right">
-                                    <div className="font-extrabold text-[#818CF8] text-sm">
+                                    <div className="font-extrabold text-primary text-sm">
                                       {assignedCharm.name}
                                     </div>
                                     <div className="text-[10px] text-muted-foreground font-semibold">
                                       {damage
-                                        ? `~${Math.round(damage)} dmg/proc`
+                                        ? t("CharmFinderPage.results.dmgPerProc", { n: Math.round(damage) })
                                         : assignedCharm.element || assignedCharm.type}
                                     </div>
                                   </div>
@@ -755,7 +754,7 @@ export default function CharmFinderView() {
                                         cy="24"
                                         r={radius}
                                         fill="transparent"
-                                        stroke={percent > 100 ? "#34D399" : "#818CF8"}
+                                        stroke={percent > 100 ? "#34D399" : "var(--primary)"}
                                         strokeWidth={strokeWidth}
                                         strokeDasharray={circumference}
                                         strokeDashoffset={strokeDashoffset}
@@ -783,7 +782,7 @@ export default function CharmFinderView() {
                                 </>
                               ) : (
                                 <span className="text-xs text-muted-foreground bg-white/5 border border-white/5 py-1 px-3 rounded-xl font-medium">
-                                  {selectedCharms.length > 0 ? "No charm available" : "Select charms first"}
+                                  {selectedCharms.length > 0 ? t("CharmFinderPage.results.noCharm") : t("CharmFinderPage.results.selectCharms")}
                                 </span>
                               )}
                             </div>
@@ -799,7 +798,7 @@ export default function CharmFinderView() {
               {configurations.length > 1 && (
                 <div className="space-y-4">
                   <h3 className="text-base font-bold text-white flex items-center gap-2 border-b border-white/10 pb-2">
-                    <TrendingUp className="h-4 w-4 text-secondary" /> Alternative Configurations
+                    <TrendUp className="h-4 w-4 text-secondary" /> {t("CharmFinderPage.results.alternativeTitle")}
                   </h3>
                   
                   <Accordion type="single" collapsible className="w-full space-y-2">
@@ -811,7 +810,7 @@ export default function CharmFinderView() {
                       >
                         <AccordionTrigger className="hover:no-underline py-4">
                           <div className="flex items-center justify-between w-full pr-4 text-left">
-                            <span className="text-sm font-bold text-white">Option #{config.id + 1}</span>
+                            <span className="text-sm font-bold text-white">{t("CharmFinderPage.results.option", { n: config.id + 1 })}</span>
                             <Badge className="bg-white/5 border border-white/10 text-white font-extrabold">
                               {config.efficiency.toFixed(1)}% Efficiency
                             </Badge>
@@ -819,7 +818,7 @@ export default function CharmFinderView() {
                         </AccordionTrigger>
                         <AccordionContent className="pb-4 space-y-4 pt-2 border-t border-white/5">
                           <p className="text-xs text-muted-foreground">
-                            This setup yields an overall score of <span className="text-white font-bold">{Math.round(config.totalScore)}</span>, which is roughly <span className="text-rose-400 font-extrabold">{(100 - config.efficiency).toFixed(1)}%</span> less effective than the optimal recommendations above.
+                            {t("CharmFinderPage.results.alternativeDescription", { score: Math.round(config.totalScore), pct: (100 - config.efficiency).toFixed(1) })}
                           </p>
                           
                           <div className="space-y-3">
@@ -893,30 +892,30 @@ export default function CharmFinderView() {
             <Card className="glass-premium border border-white/10 bg-white/[0.02] shadow-2xl rounded-3xl h-full">
               <CardHeader className="border-b border-white/5 pb-4">
                 <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                  <Compass className="h-5 w-5 text-muted-foreground/40" /> Recommended Setup
+                  <Compass className="h-5 w-5 text-muted-foreground/40" /> {t("CharmFinderPage.emptyState.title")}
                 </CardTitle>
                 <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                  Algorithm results will be displayed here.
+                  {t("CharmFinderPage.emptyState.description")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-8">
                 <div className="flex flex-col items-center justify-center text-center text-muted-foreground py-10 space-y-6">
                   <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-white/30 shadow-inner">
-                    <Sparkles className="w-8 h-8 text-muted-foreground/30 animate-pulse" />
+                    <Sparkle className="w-8 h-8 text-muted-foreground/30" />
                   </div>
                   <div className="space-y-2">
-                    <p className="font-extrabold text-white">No Analysis Yet</p>
+                    <p className="font-extrabold text-white">{t("CharmFinderPage.emptyState.noAnalysis")}</p>
                     <p className="text-xs max-w-xs text-muted-foreground leading-relaxed">
-                      Select unlocked charms, paste your Hunt Analyzer log from Tibia, and click &quot;Find Optimal Setup&quot; to run the optimal solver.
+                      {t("CharmFinderPage.emptyState.instruction")}
                     </p>
                   </div>
                   
                   <div className="text-[10px] space-y-2 bg-black/40 p-4 rounded-2xl border border-white/5 max-w-sm w-full shadow-inner">
-                    <p className="font-bold text-primary flex items-center justify-center gap-1.5">💡 Expert Tips</p>
+                    <p className="font-bold text-primary flex items-center justify-center gap-1.5">{t("CharmFinderPage.tips.title")}</p>
                     <ul className="text-left list-disc list-inside space-y-1 text-muted-foreground font-semibold">
-                      <li>Select all charms you own to allow better optimization</li>
-                      <li>Use logs with substantial kills (100+) for better results</li>
-                      <li>The optimizer runs real-time elemental checks automatically</li>
+                      <li>{t("CharmFinderPage.tips.tip1")}</li>
+                      <li>{t("CharmFinderPage.tips.tip2")}</li>
+                      <li>{t("CharmFinderPage.tips.tip3")}</li>
                     </ul>
                   </div>
                 </div>

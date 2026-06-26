@@ -15,7 +15,7 @@ import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
-import { Calendar, History, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, ClockCounterClockwise, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { Button } from "../ui/button";
 
 export const ExperienceTable = () => {
@@ -60,7 +60,7 @@ export const ExperienceTable = () => {
   if (!characterTable || characterTable.length === 0) {
     return (
       <div className="mt-12 text-center glass-premium border border-white/5 rounded-3xl p-8 max-w-md mx-auto">
-        <History className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3 animate-pulse" />
+        <ClockCounterClockwise className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
         <span className="text-sm font-bold text-muted-foreground">{t("experienceTable.noExperience")}</span>
       </div>
     );
@@ -68,12 +68,12 @@ export const ExperienceTable = () => {
 
   return (
     <Card className="mt-8 glass-premium rounded-3xl overflow-hidden relative group">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/2 to-transparent opacity-30 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/2 to-transparent opacity-30 pointer-events-none" />
       
       <CardHeader className="border-b border-border/60 relative z-10 py-5">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-[#818CF8]/10 rounded-xl border border-[#818CF8]/20 text-[#818CF8]">
-            <History className="w-5 h-5" />
+          <div className="p-1.5 bg-primary/10 rounded-xl border border-primary/20 text-primary">
+            <ClockCounterClockwise className="w-5 h-5" />
           </div>
           <CardTitle className="font-heading font-black text-xl text-foreground">
             {t("experienceTable.title", { defaultMessage: "Experience History" })}
@@ -112,7 +112,7 @@ export const ExperienceTable = () => {
                     style={{ animationDelay: `${index * 50}ms` }}
                   >
                     <TableCell className="py-4 pl-6 font-semibold text-muted-foreground group-hover:text-foreground transition-colors flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-muted-foreground/40 group-hover:text-[#818CF8]/60 transition-colors" />
+                      <Calendar className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary/60 transition-colors" />
                       <span>{moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}</span>
                     </TableCell>
                     <TableCell>
@@ -130,7 +130,7 @@ export const ExperienceTable = () => {
                     </TableCell>
                     <TableCell className="py-4">
                       <span className="font-mono font-bold text-xs bg-muted/80 border border-border/80 px-2 py-0.5 rounded-lg text-foreground/85">
-                        Lv. {day.level}
+                        {t("experienceTable.lvPrefix", { n: day.level })}
                       </span>
                     </TableCell>
                     <TableCell className="py-4 font-mono text-right text-muted-foreground group-hover:text-foreground transition-colors pr-6 font-semibold">
@@ -146,7 +146,7 @@ export const ExperienceTable = () => {
         {pagination && pagination.total > pagination.pageSize && (
           <div className="flex items-center justify-between px-6 py-4 border-t border-white/5">
             <span className="text-xs text-muted-foreground">
-              {`Page ${page} of ${Math.ceil(pagination.total / pagination.pageSize)}`}
+              {t("experienceTable.pagination", { page, max: Math.ceil(pagination.total / pagination.pageSize) })}
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -156,7 +156,7 @@ export const ExperienceTable = () => {
                 onClick={() => setPage((p) => p - 1)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-white/5 disabled:opacity-30"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <CaretLeft className="w-4 h-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -165,7 +165,7 @@ export const ExperienceTable = () => {
                 onClick={() => setPage((p) => p + 1)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-white/5 disabled:opacity-30"
               >
-                <ChevronRight className="w-4 h-4" />
+                <CaretRight className="w-4 h-4" />
               </Button>
             </div>
           </div>

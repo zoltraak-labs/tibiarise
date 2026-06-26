@@ -2,7 +2,8 @@
 
 import { formatTibiaCurrency } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { Coins, TrendingDown, TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Coins, TrendDown, TrendUp } from "@phosphor-icons/react";
 
 interface ProfitTickerProps {
   recentHunts: {
@@ -16,6 +17,7 @@ interface ProfitTickerProps {
 }
 
 export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
+  const t = useTranslations("Homepage.Bento.ProfitTicker");
   // We duplicate the list to ensure seamless looping
   const tickerItems = [...recentHunts, ...recentHunts];
 
@@ -32,20 +34,20 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
           </div>
           <div>
             <h3 className="text-lg font-bold font-heading text-foreground">
-              Live Market Activity
+              {t("title")}
             </h3>
             <p className="text-xs text-muted-foreground">
-              Recent hunts tracked by community
+              {t("subtitle")}
             </p>
           </div>
         </div>
 
         <div className="mt-4 md:mt-0 bg-card border border-border/50 rounded-xl px-4 py-2 flex items-center gap-3 shadow-sm">
           <span className="text-sm text-muted-foreground font-medium">
-            Total Profit Tracked:
+            {t("totalProfitLabel")}
           </span>
-          <span className="text-lg font-black text-success font-mono">
-            {formatTibiaCurrency(totalProfit)} Gold
+          <span className="text-lg font-black text-success font-mono tabular-nums">
+            {t("gold", { amount: formatTibiaCurrency(totalProfit) })}
           </span>
         </div>
       </div>
@@ -72,15 +74,15 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
             {tickerItems.map((hunt, index) => (
               <div
                 key={`${hunt.id}-${index}`}
-                className="flex items-center gap-4 bg-background/80 border border-border/50 rounded-2xl px-5 py-3 min-w-[300px] shrink-0 shadow-sm hover:border-primary/30 transition-colors duration-300"
+                className="flex items-center gap-4 bg-background/80 border border-border/50 rounded-2xl px-5 py-3 min-w-[280px] shrink-0 shadow-sm hover:border-primary/30 transition-colors duration-300"
               >
                 <div
                   className={`p-2 rounded-xl ${hunt.profit >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}
                 >
                   {hunt.profit >= 0 ? (
-                    <TrendingUp size={18} />
+                    <TrendUp size={18} weight="bold" />
                   ) : (
-                    <TrendingDown size={18} />
+                    <TrendDown size={18} weight="bold" />
                   )}
                 </div>
 
@@ -95,7 +97,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
 
                 <div className="ml-auto flex flex-col items-end">
                   <span
-                    className={`font-mono font-bold text-sm ${hunt.profit >= 0 ? "text-success" : "text-destructive"}`}
+                    className={`font-mono font-bold text-sm tabular-nums ${hunt.profit >= 0 ? "text-success" : "text-destructive"}`}
                   >
                     {hunt.profit > 0 ? "+" : ""}
                     {formatTibiaCurrency(hunt.profit)}
@@ -109,10 +111,6 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
                 </div>
               </div>
             ))}
-            {/* Duplicate again to be safe for wide screens if needed, 
-                 but rely on the logic that tickerItems is already doubled. 
-                 Ideally, we'd use a more robust marquee lib, but this is a good start. 
-             */}
           </motion.div>
         </div>
       </div>

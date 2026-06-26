@@ -6,23 +6,23 @@ import { Link } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Drawer } from "vaul";
-import { 
-  Home, 
-  Compass, 
-  Wrench, 
-  Menu, 
-  LogIn, 
-  LogOut, 
-  Sword, 
-  BadgeDollarSign, 
-  Shield, 
-  Settings, 
-  X, 
-  HeartHandshake,
+import {
+  House,
+  Compass,
+  Wrench,
+  List,
+  SignIn,
+  SignOut,
+  Sword,
+  Wallet,
+  Shield,
+  GearSix,
+  X,
+  HandHeart,
   Calculator,
-  Compass as CompassIcon,
-  HelpCircle
-} from "lucide-react";
+  Scales,
+  type Icon as PhosphorIcon,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { SwitchTheme } from "../utils/switch-theme";
 import { LanguageSelector } from "../language-selector/language-selector";
@@ -37,6 +37,7 @@ export function MobileBottomDock() {
   const t = useTranslations("Header");
   const tSidebar = useTranslations("Sidebar");
   const tGeneral = useTranslations();
+  const tMobileNav = useTranslations("MobileNav");
 
   const [toolsOpen, setToolsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,8 +59,8 @@ export function MobileBottomDock() {
             isHomeActive ? "text-primary scale-110" : "text-muted-foreground"
           )}
         >
-          <Home size={20} />
-          <span className="text-[9px] font-bold">Home</span>
+          <House size={20} />
+          <span className="text-[9px] font-bold">{tMobileNav("home")}</span>
         </Link>
 
         {/* World Option */}
@@ -71,7 +72,7 @@ export function MobileBottomDock() {
           )}
         >
           <Compass size={20} />
-          <span className="text-[9px] font-bold">World</span>
+          <span className="text-[9px] font-bold">{tMobileNav("world")}</span>
         </Link>
 
         {/* Tools Trigger */}
@@ -83,7 +84,7 @@ export function MobileBottomDock() {
           )}
         >
           <Wrench size={20} />
-          <span className="text-[9px] font-bold">Tools</span>
+          <span className="text-[9px] font-bold">{tMobileNav("tools")}</span>
         </button>
 
         {/* Menu / Profile Trigger */}
@@ -105,9 +106,9 @@ export function MobileBottomDock() {
               <span className="absolute bottom-0 right-0 w-1.5 h-1.5 bg-success rounded-full ring-1 ring-background" />
             </div>
           ) : (
-            <Menu size={20} />
+            <List size={20} />
           )}
-          <span className="text-[9px] font-bold">Menu</span>
+          <span className="text-[9px] font-bold">{tMobileNav("menu")}</span>
         </button>
       </nav>
 
@@ -117,13 +118,13 @@ export function MobileBottomDock() {
       <Drawer.Root open={toolsOpen} onOpenChange={setToolsOpen}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
-          <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-[#0E1017] border-t border-white/5 rounded-t-[2rem] flex flex-col z-50 focus:outline-none outline-none">
+          <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-white/5 rounded-t-[2rem] flex flex-col z-50 focus:outline-none outline-none">
             {/* Grab Handle */}
             <div className="mx-auto w-12 h-1.5 bg-white/10 rounded-full my-4" />
             
             <div className="flex justify-between items-center px-6 pb-2 border-b border-white/5">
               <Drawer.Title className="text-lg font-bold font-heading text-foreground">
-                Tibia Rise Tools
+                {tMobileNav("toolsDrawer.title")}
               </Drawer.Title>
               <button 
                 onClick={() => setToolsOpen(false)}
@@ -138,29 +139,29 @@ export function MobileBottomDock() {
               <div className="grid grid-cols-2 gap-4">
                 <MobileToolLink
                   icon={Calculator}
-                  title="Loot Split"
-                  desc="Calculates party hunting profit splits."
+                  title={tMobileNav("toolCards.lootSplit")}
+                  desc={tMobileNav("toolCards.lootSplitDesc")}
                   href="/tools/loot-split"
                   onClick={() => setToolsOpen(false)}
                 />
                 <MobileToolLink
                   icon={Sword}
-                  title="Compare"
-                  desc="Compare two characters head-to-head."
+                  title={tMobileNav("toolCards.compare")}
+                  desc={tMobileNav("toolCards.compareDesc")}
                   href="/tools/compare-characters"
                   onClick={() => setToolsOpen(false)}
                 />
                 <MobileToolLink
-                  icon={CompassIcon}
-                  title="Charm Finder"
-                  desc="Explore and query the bestiary."
+                  icon={Compass}
+                  title={tMobileNav("toolCards.charmFinder")}
+                  desc={tMobileNav("toolCards.charmFinderDesc")}
                   href="/tools/charm-finder"
                   onClick={() => setToolsOpen(false)}
                 />
                 <MobileToolLink
-                  icon={BadgeDollarSign}
-                  title="Simulator"
-                  desc="Interactive experience simulator."
+                  icon={Scales}
+                  title={tMobileNav("toolCards.simulator")}
+                  desc={tMobileNav("toolCards.simulatorDesc")}
                   href="/tools/experience-simulator"
                   onClick={() => setToolsOpen(false)}
                 />
@@ -172,10 +173,10 @@ export function MobileBottomDock() {
                   onClick={() => setToolsOpen(false)}
                   className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/5 text-sm font-medium hover:bg-white/10 text-foreground"
                 >
-                  <HeartHandshake className="text-primary" size={20} />
+                  <HandHeart className="text-primary" size={20} />
                   <div>
-                    <p className="font-bold">Contribute / Support</p>
-                    <p className="text-xs text-muted-foreground">Keep the project running</p>
+                    <p className="font-bold">{tMobileNav("contribute")}</p>
+                    <p className="text-xs text-muted-foreground">{tMobileNav("contributeDesc")}</p>
                   </div>
                 </Link>
               </div>
@@ -190,7 +191,7 @@ export function MobileBottomDock() {
       <Drawer.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" />
-          <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-[#0E1017] border-t border-white/5 rounded-t-[2rem] flex flex-col z-50 focus:outline-none outline-none">
+          <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-white/5 rounded-t-[2rem] flex flex-col z-50 focus:outline-none outline-none">
             {/* Grab Handle */}
             <div className="mx-auto w-12 h-1.5 bg-white/10 rounded-full my-4" />
 
@@ -205,7 +206,7 @@ export function MobileBottomDock() {
                         {session.user?.name?.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full ring-2 ring-[#0E1017] pulse-glow" />
+                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full ring-2 ring-popover pulse-glow" />
                   </div>
                   <div>
                     <h3 className="font-bold text-foreground">{session.user?.name}</h3>
@@ -214,9 +215,9 @@ export function MobileBottomDock() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 py-2 text-center">
-                  <h3 className="font-bold text-lg text-foreground">Welcome to Tibia Rise</h3>
+                  <h3 className="font-bold text-lg text-foreground">{tMobileNav("drawer.welcomeTitle")}</h3>
                   <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-                    Sign in to customize settings and manage your private dashboard hunts.
+                    {tMobileNav("drawer.welcomeDescription")}
                   </p>
                   <Button
                     onClick={() => {
@@ -226,8 +227,8 @@ export function MobileBottomDock() {
                     variant="default"
                     className="w-full flex gap-2 justify-center shadow-soft-primary text-xs"
                   >
-                    <LogIn size={16} />
-                    Sign In with Google
+                    <SignIn size={16} />
+                    {tMobileNav("drawer.signIn")}
                   </Button>
                   <p className="text-[10px] text-muted-foreground/60 leading-normal pt-1 max-w-xs mx-auto">
                     {tGeneral.rich("LoginConsent", {
@@ -260,7 +261,7 @@ export function MobileBottomDock() {
               {/* Private Dashboard Section */}
               {session && (
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">
+                  <h4 className="text-[10px] font-semibold text-muted-foreground/70 tracking-wide mb-3">
                     {tSidebar("title") || "Dashboard Links"}
                   </h4>
                   <div className="grid grid-cols-2 gap-3">
@@ -272,7 +273,7 @@ export function MobileBottomDock() {
                       active={pathname.includes("/characters")}
                     />
                     <MobileMenuLink
-                      icon={BadgeDollarSign}
+                      icon={Wallet}
                       title={tSidebar("links.profitManager") || "Profit Manager"}
                       href="/dashboard/profit-manager"
                       onClick={() => setMenuOpen(false)}
@@ -286,7 +287,7 @@ export function MobileBottomDock() {
                       active={pathname.includes("/party") && pathname.includes("/dashboard")}
                     />
                     <MobileMenuLink
-                      icon={Settings}
+                      icon={GearSix}
                       title={tSidebar("links.settings") || "Settings"}
                       href="/dashboard/settings"
                       onClick={() => setMenuOpen(false)}
@@ -299,17 +300,17 @@ export function MobileBottomDock() {
               {/* Preferences: Language and Theme */}
               <div className="space-y-3 border-t border-white/5 pt-4">
                 <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                  Preferences
+                  {tMobileNav("drawer.preferences")}
                 </h4>
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5">
-                  <span className="text-sm font-medium text-foreground">Active Language</span>
+                  <span className="text-sm font-medium text-foreground">{tMobileNav("drawer.language")}</span>
                   <div className="scale-95 origin-right">
                     <LanguageSelector />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5">
-                  <span className="text-sm font-medium text-foreground">Aesthetic Theme</span>
+                  <span className="text-sm font-medium text-foreground">{tMobileNav("drawer.theme")}</span>
                   <SwitchTheme />
                 </div>
               </div>
@@ -325,8 +326,8 @@ export function MobileBottomDock() {
                     variant="ghost"
                     className="w-full justify-center text-destructive hover:bg-destructive/10 border border-destructive/10 rounded-2xl py-6 flex gap-2"
                   >
-                    <LogOut size={16} />
-                    Sign Out
+                    <SignOut size={16} />
+                    {tMobileNav("drawer.signOut")}
                   </Button>
                 </div>
               )}
@@ -339,7 +340,7 @@ export function MobileBottomDock() {
 }
 
 interface MobileToolLinkProps {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: PhosphorIcon;
   title: string;
   desc: string;
   href: string;
@@ -365,7 +366,7 @@ function MobileToolLink({ icon: Icon, title, desc, href, onClick }: MobileToolLi
 }
 
 interface MobileMenuLinkProps {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: PhosphorIcon;
   title: string;
   href: string;
   onClick: () => void;

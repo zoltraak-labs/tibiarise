@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
-import { ArrowRight, Calculator, Crown } from "lucide-react";
+import { ArrowRight, Calculator, Crown, Users } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { GlowCard } from "@/components/shared/glow-card";
 
@@ -70,7 +70,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
                       </span>
                     </div>
                   </div>
-                  <div className="text-sm font-mono text-success font-bold whitespace-nowrap bg-success/10 px-3 py-1 rounded-full">
+                  <div className="text-sm font-mono text-success font-bold whitespace-nowrap bg-success/10 px-3 py-1 rounded-full tabular-nums">
                     +{char.value.toLocaleString()} XP
                   </div>
                 </div>
@@ -152,8 +152,8 @@ export function BentoGrid({ stats }: BentoGridProps) {
             {t("community.subtitle")}
           </p>
         </div>
-        <div className="absolute right-6 top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl md:text-2xl transition-all duration-500">
-          👥
+        <div className="absolute right-6 top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary transition-all duration-500">
+          <Users className="w-5 h-5 md:w-7 md:h-7" />
         </div>
       </GlowCard>
 

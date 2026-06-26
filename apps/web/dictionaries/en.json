@@ -53,6 +53,12 @@
       "lootSplitter": {
         "title": "Loot Splitter",
         "subtitle": "Easy loot splits"
+      },
+      "ProfitTicker": {
+        "title": "Live Market Activity",
+        "subtitle": "Recent hunts tracked by community",
+        "totalProfitLabel": "Total Profit Tracked:",
+        "gold": "{amount} Gold"
       }
     },
     "Features": {
@@ -153,7 +159,9 @@
         "totalExperience": "Total Experience",
         "vocationRank": "Vocation Rank"
       },
-      "noExperience": "You have not gained any experience yet. Go back tomorrow!"
+      "noExperience": "You have not gained any experience yet. Go back tomorrow!",
+      "pagination": "Page {page} of {max}",
+      "lvPrefix": "Lv. {n}"
     },
     "progressLog": {
       "title": "Your Progress Log",
@@ -166,8 +174,16 @@
       "levelsGained": "Levels Achieved",
       "vocationRank": "Vocation Rank",
       "bestXPTracked": "Best XP Tracked",
-      "activeDays": "Active Days"
+      "activeDays": "Active Days",
+      "totalDays": "/ {n} days"
     },
+    "level": "Level",
+    "experience": "Experience",
+    "health": "Health",
+    "mana": "Mana",
+    "lastTrack": "Last Track",
+    "streakMilestones": "Streak Milestones",
+    "daysTracked": "Days Tracked",
     "achievements": "Achievements",
     "last30Days": "Last 30 Days"
   },
@@ -190,13 +206,36 @@
         "label": "Search"
       }
     },
+    "noResults": {
+      "title": "No rankings found",
+      "description": "Select a world and time period above, then click Search to view the premium leaderboard arena."
+    },
+    "serverRankings": "Active Server rankings",
+    "topGainers": {
+      "badge": "Top Gainers",
+      "title": "Top Gainers of {world}"
+    },
+    "podium": {
+      "first": "First Place",
+      "second": "Second Place",
+      "third": "Third Place"
+    },
+    "filterVocation": {
+      "label": "Filter by Vocation",
+      "placeholder": "Select vocation",
+      "all": "All Vocations"
+    },
+    "showing": "Showing {n} characters",
     "table": {
       "headers": {
         "name": "Player Name",
         "vocation": "Player Vocation",
         "levelAtBeggining": "Starting Level",
-        "xpGain": "XP Gained"
+        "xpGain": "XP Gained",
+        "rank": "Rank",
+        "level": "Level"
       },
+      "lvPrefix": "Lv. {n}",
       "trends": "Advanced Analytics: Compare XP growth trends among top players.",
       "xpAverage": "Analyze world XP averages against global player statistics."
     }
@@ -217,10 +256,22 @@
         "label": "Character Name",
         "placeholder": "Enter character name"
       },
+      "firstCharacter": {
+        "label": "Character One"
+      },
+      "secondCharacter": {
+        "label": "Character Two"
+      },
       "submit": {
         "label": "Compare Now"
       }
     },
+    "vs": "VS",
+    "badge": "Compare characters",
+    "statComparison": {
+      "title": "Stat Comparison"
+    },
+    "xpHistoryTitle": "30-Day XP History Comparison",
     "loading": "Comparing characters...",
     "error": "There was an error comparing characters. Please ensure the names are correct. If you've changed your name recently, try using your old name.",
     "card": {
@@ -304,6 +355,63 @@
       }
     }
   },
+  "CharmFinderPage": {
+    "title": "Charm Finder",
+    "description": "Paste your Hunt Analyzer log to run a global search and find the most optimal charm setup for your hunt.",
+    "badge": "Charm Finder",
+    "selectAll": "Select All",
+    "clearAll": "Clear All",
+    "characterHP": "Character HP",
+    "characterMana": "Character Mana",
+    "form": {
+      "hp": { "placeholder": "e.g. 5000" },
+      "mana": { "placeholder": "e.g. 15000" }
+    },
+    "step1": {
+      "title": "Unlocked Charms",
+      "description": "Select all the charms you currently own."
+    },
+    "step2": {
+      "title": "Paste Hunt Log",
+      "description": "Copy session data from your Tibia Hunt Analyzer and paste below.",
+      "hint": "Press Ctrl+Enter to analyze"
+    },
+    "analyzeButton": {
+      "loading": "Analyzing...",
+      "idle": "Find Optimal Setup"
+    },
+    "results": {
+      "optimalTitle": "Optimal Configuration",
+      "optimalDescription": "Calculated global assignments for absolute peak DPS.",
+      "efficiency": "100% Efficiency",
+      "kills": "Kills: {count}",
+      "weak": "Weak:",
+      "immune": "Immune:",
+      "dmgPerProc": "~{n} dmg/proc",
+      "noCharm": "No charm available",
+      "selectCharms": "Select charms first",
+      "alternativeTitle": "Alternative Configurations",
+      "option": "Option #{n}",
+      "alternativeDescription": "This setup yields an overall score of {score}, which is roughly {pct}% less effective than the optimal configuration above."
+    },
+    "emptyState": {
+      "title": "Recommended Setup",
+      "description": "Algorithm results will be displayed here.",
+      "noAnalysis": "No Analysis Yet",
+      "instruction": "Select unlocked charms, paste your Hunt Analyzer log from Tibia, and click \"Find Optimal Setup\" to run the optimal solver."
+    },
+    "tips": {
+      "title": "💡 Expert Tips",
+      "tip1": "Select all charms you own to allow better optimization",
+      "tip2": "Use logs with substantial kills (100+) for better results",
+      "tip3": "The optimizer runs real-time elemental checks automatically"
+    },
+    "errors": {
+      "pasteLog": "Please paste the Hunt Analyzer log.",
+      "selectCharm": "Please select at least one charm.",
+      "analyzeError": "An error occurred while analyzing. Please check your input and try again."
+    }
+  },
   "ToolsPage": {
     "title": "TibiaRise Arsenal",
     "description": "Dominate the game with our powerful toolkit. 🚀",
@@ -323,8 +431,14 @@
       "charmFinder": {
         "title": "Charm Finder",
         "description": "Find the best charms for your hunt based on creature density and weaknesses."
+      },
+      "bossCompanion": {
+        "title": "Boss Companion",
+        "description": "Real-time synchronized rooms with voice alerts to coordinate boss mechanics with your team."
       }
     },
+    "openTool": "Open Tool",
+    "newBadge": "New",
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Find the best charms for your hunt based on creature density and weaknesses."
@@ -338,6 +452,39 @@
       "profitManager": "Profit Manager",
       "partyTracker": "Party Tracker",
       "settings": "Settings"
+    },
+    "publicSectionTitle": "Tibia Rise",
+    "loginPrompt": "Connect your account to track your sessions and characters.",
+    "loginButton": "Login"
+  },
+  "MobileNav": {
+    "home": "Home",
+    "world": "World",
+    "tools": "Tools",
+    "menu": "Menu",
+    "toolsDrawer": {
+      "title": "Tibia Rise Tools"
+    },
+    "toolCards": {
+      "lootSplit": "Loot Split",
+      "lootSplitDesc": "Calculates party hunting profit splits.",
+      "compare": "Compare",
+      "compareDesc": "Compare two characters head-to-head.",
+      "charmFinder": "Charm Finder",
+      "charmFinderDesc": "Explore and query the bestiary.",
+      "simulator": "Simulator",
+      "simulatorDesc": "Interactive experience simulator."
+    },
+    "contribute": "Contribute / Support",
+    "contributeDesc": "Keep the project running",
+    "drawer": {
+      "welcomeTitle": "Welcome to Tibia Rise",
+      "welcomeDescription": "Sign in to customize settings and manage your private dashboard hunts.",
+      "signIn": "Sign In with Google",
+      "preferences": "Preferences",
+      "language": "Active Language",
+      "theme": "Aesthetic Theme",
+      "signOut": "Sign Out"
     }
   },
   "Dashboard": {
