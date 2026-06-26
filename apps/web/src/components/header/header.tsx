@@ -102,7 +102,7 @@ export const Header = () => {
                 onClick={signInGoogleAction}
                 variant="default"
                 size="sm"
-                className="shadow-soft-primary"
+                className=""
               >
                 Login
               </Button>

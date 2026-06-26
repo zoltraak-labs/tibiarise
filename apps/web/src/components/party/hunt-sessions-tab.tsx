@@ -179,12 +179,12 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl px-6 py-5 shadow-soft-primary hover:glow-primary transition-all duration-300">
+            <Button className="rounded-xl px-6 py-5 transition-all duration-300">
               <PlusIcon size={18} className="mr-2" />
               {t("sessions.addButton")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-lg bg-card text-card-foreground p-6 sm:rounded-[2rem] shadow-soft border-border/50 backdrop-blur-xl">
+          <DialogContent className="sm:max-w-lg bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-heading font-bold">
                 {t("sessions.addTitle")}
@@ -212,7 +212,7 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
                   searchResults &&
                   searchResults.length > 0 &&
                   !selectedHunt && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border/50 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border/50 rounded-lg max-h-48 overflow-y-auto">
                       {searchResults.map((place) => (
                         <button
                           key={place.name}
@@ -251,7 +251,7 @@ export function HuntSessionsTab({ partyId, period }: HuntSessionsTabProps) {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl py-5 shadow-soft-primary"
+                className="w-full rounded-xl py-5"
               >
                 {loading ? t("sessions.adding") : t("sessions.addButton")}
               </Button>

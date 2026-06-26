@@ -37,7 +37,7 @@ export function CookiePreferencesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-3xl p-6 shadow-soft">
+      <DialogContent className="sm:max-w-[500px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-3xl p-6">
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-2xl font-heading font-bold text-foreground">
             {t("title")}
@@ -89,7 +89,7 @@ export function CookiePreferencesDialog({
           </Button>
           <Button
             onClick={handleSave}
-            className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-primary-foreground font-semibold rounded-xl shadow-soft"
+            className="w-full sm:w-auto bg-primary text-primary-foreground font-semibold rounded-xl"
           >
             {t("save")}
           </Button>

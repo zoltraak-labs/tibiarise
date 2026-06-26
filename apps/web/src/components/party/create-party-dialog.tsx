@@ -64,12 +64,12 @@ export function CreatePartyDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-xl px-6 py-5 shadow-soft-primary hover:glow-primary transition-all duration-300">
+        <Button className="rounded-xl px-6 py-5 transition-all duration-300">
           <PlusIcon size={18} className="mr-2" />
           {t("buttons.createParty")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] shadow-soft border-border/50 backdrop-blur-xl">
+      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
         <DialogHeader className="mb-4 mt-4">
           <DialogTitle className="text-2xl font-heading font-bold">
             {t("form.create.title")}
@@ -122,7 +122,7 @@ export function CreatePartyDialog() {
           <Button
             type="submit"
             disabled={loading || !name || !characterId}
-            className="w-full rounded-xl py-5 shadow-soft-primary"
+            className="w-full rounded-xl py-5"
           >
             {loading ? t("form.create.loading") : t("buttons.createParty")}
           </Button>

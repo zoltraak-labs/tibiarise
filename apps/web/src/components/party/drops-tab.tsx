@@ -213,12 +213,12 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl px-6 py-5 shadow-soft-primary hover:glow-primary transition-all duration-300">
+            <Button className="rounded-xl px-6 py-5 transition-all duration-300">
               <PlusIcon size={18} className="mr-2" />
               {t("drops.addButton")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] shadow-soft border-border/50 backdrop-blur-xl">
+          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-heading font-bold">
                 {t("drops.addTitle")}
@@ -245,7 +245,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                 {showSuggestions &&
                   searchResults &&
                   searchResults.length > 0 && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border/50 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border/50 rounded-lg max-h-48 overflow-y-auto">
                       {searchResults.map((item) => (
                         <button
                           key={item.name}
@@ -391,7 +391,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
               <Button
                 type="submit"
                 disabled={loading || (!selectedItem && !itemSearch)}
-                className="w-full rounded-xl py-5 shadow-soft-primary"
+                className="w-full rounded-xl py-5"
               >
                 {loading ? t("drops.adding") : t("drops.addButton")}
               </Button>
@@ -400,7 +400,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
         </Dialog>
 
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] shadow-soft border-border/50 backdrop-blur-xl">
+          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-heading font-bold">
                 {t("drops.editTitle")}
@@ -563,7 +563,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl py-5 shadow-soft-primary"
+                  className="w-full rounded-xl py-5"
                 >
                   {loading ? t("drops.updating") : t("drops.updateButton")}
                 </Button>

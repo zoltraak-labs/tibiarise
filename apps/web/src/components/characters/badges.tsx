@@ -38,8 +38,8 @@ const BADGE_ICONS: Record<BadgeId, string> = {
 
 const TIER_CLASSES: Record<Badge["tier"], string> = {
   none: "badge-tier-locked",
-  bronze: "badge-tier-bronze shadow-sm",
-  silver: "badge-tier-silver shadow-md",
+  bronze: "badge-tier-bronze",
+  silver: "badge-tier-silver",
   gold: "badge-tier-gold",
   platinum: "badge-tier-platinum",
   diamond: "badge-tier-diamond",
@@ -146,7 +146,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
           </span>
         </div>
       </TooltipTrigger>
-      <TooltipContent className="p-3 max-w-100 bg-card border-2 border-border shadow-lg">
+      <TooltipContent className="p-3 max-w-100 bg-card border-2 border-border">
         <div className="flex flex-col gap-1">
           <div className="flex justify-between items-center gap-4 text-xs">
             <span className="font-bold block">{name}</span>
@@ -219,7 +219,7 @@ export function Badges() {
   const sorted = [...unlocked, ...locked];
 
   return (
-    <div className="mt-8 bg-card border-2 border-border rounded-2xl p-5 shadow-soft">
+    <div className="mt-8 bg-card border-2 border-border rounded-2xl p-5">
       <div className="flex justify-between items-center mb-5">
         <h3 className="text-lg font-bold flex items-center gap-2">
           <span>🏆</span> {t("achievements")}

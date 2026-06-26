@@ -137,7 +137,7 @@ export default function ExperienceSimulatorView() {
           
           {/* Sliders Console */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="glass-premium p-6 md:p-8 rounded-3xl border border-white/10 bg-white/[0.02] shadow-2xl space-y-8">
+            <div className="glass-premium p-6 md:p-8 rounded-3xl border border-white/10 bg-white/[0.02] space-y-8">
               <h3 className="text-lg font-bold tracking-tight text-white flex items-center gap-2 border-b border-white/5 pb-3">
                 <Target className="h-5 w-5 text-primary" /> Simulator Parameters
               </h3>
@@ -201,7 +201,7 @@ export default function ExperienceSimulatorView() {
                       }}
                       onBlur={commitDailyXp}
                       onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
-                      className="w-32 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-[#34D399] focus:ring-1 focus:ring-[#34D399] focus:outline-none"
+                      className="w-32 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">XP</span>
                   </div>
@@ -224,9 +224,7 @@ export default function ExperienceSimulatorView() {
             
             {/* Main Result Card */}
             <div className="relative group overflow-hidden">
-              <div className="absolute -inset-1 bg-gradient-to-r from-success to-primary rounded-[2.1rem] blur-xl opacity-20 group-hover:opacity-30 transition duration-500" />
-              
-              <GlowCard 
+                <GlowCard 
                 glowColor="rgba(52, 211, 153, 0.1)"
                 className="w-full p-6 md:p-8 border border-white/10 bg-white/[0.02] backdrop-blur-md rounded-3xl text-center space-y-6 relative overflow-hidden"
               >
@@ -236,20 +234,20 @@ export default function ExperienceSimulatorView() {
 
                 <div className="space-y-1">
                   <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">Estimated Timeline</span>
-                  <div className="text-5xl font-black bg-gradient-to-r from-primary to-success bg-clip-text text-transparent font-mono drop-shadow-[0_0_15px_rgba(52,211,153,0.15)]">
+                  <div className="text-5xl font-black text-primary font-mono tabular-nums">
                     {remainingDays} {remainingDays === 1 ? "Day" : "Days"}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-3 bg-black/30 border border-white/5 py-3 px-4 rounded-2xl w-fit mx-auto shadow-inner">
-                  <Calendar className="h-4 w-4 text-[#34D399]" />
+                <div className="flex items-center justify-center gap-3 bg-black/30 border border-white/5 py-3 px-4 rounded-2xl w-fit mx-auto">
+                  <Calendar className="h-4 w-4 text-emerald-400" />
                   <span className="text-sm font-bold text-success">
                     {moment().add(remainingDays, "days").format("DD / MM / YYYY")}
                   </span>
                 </div>
 
                 <div className="border-t border-white/5 pt-4 text-xs text-muted-foreground leading-relaxed text-left">
-                  By earning <span className="text-[#34D399] font-extrabold">{formatNumberToLocale(dailyExperience)}</span> XP daily, you will advance from Level <span className="text-[#818CF8] font-extrabold">{currentLevel}</span> to Level <span className="text-[#A78BFA] font-extrabold">{goalLevel}</span>.
+                  By earning <span className="text-emerald-400 font-extrabold">{formatNumberToLocale(dailyExperience)}</span> XP daily, you will advance from Level <span className="text-primary font-extrabold">{currentLevel}</span> to Level <span className="text-primary/80 font-extrabold">{goalLevel}</span>.
                 </div>
               </GlowCard>
             </div>
@@ -305,7 +303,7 @@ export default function ExperienceSimulatorView() {
                     <div className="flex justify-between items-center border-t border-white/5 pt-3">
                       <div>
                         <div className="text-[9px] font-bold text-muted-foreground uppercase">Days Remaining</div>
-                        <div className="text-xs font-extrabold text-[#34D399] font-mono mt-0.5">
+                        <div className="text-xs font-extrabold text-emerald-400 font-mono mt-0.5">
                           {milestone.days} {milestone.days === 1 ? "day" : "days"}
                         </div>
                       </div>

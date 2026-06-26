@@ -37,7 +37,7 @@ export const PartyDashboardView = () => {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-12 px-4 min-h-screen space-y-8">
+      <div className="container mx-auto py-12 px-4 min-h-dvh space-y-8">
         {/* Header Section */}
         <div className="space-y-4">
           <div className="inline-flex items-center">
@@ -108,7 +108,7 @@ export const PartyDashboardView = () => {
 
   if (!party) {
     return (
-      <div className="container mx-auto py-12 px-4 min-h-screen flex flex-col items-center justify-center gap-4">
+      <div className="container mx-auto py-12 px-4 min-h-dvh flex flex-col items-center justify-center gap-4">
         <h2 className="text-2xl font-bold">{t("partyNotFound")}</h2>
         <Link href="/dashboard/party">
           <Button variant="outline" className="rounded-xl">
@@ -153,7 +153,7 @@ export const PartyDashboardView = () => {
   ];
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-screen">
+    <div className="container mx-auto py-12 px-4 min-h-dvh">
       {/* Header */}
       <div className="mb-8">
         <Link
@@ -169,7 +169,7 @@ export const PartyDashboardView = () => {
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
               {party.name}
             </h2>
             {party.description && (

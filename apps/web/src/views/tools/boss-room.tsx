@@ -334,7 +334,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
           </div>
           <Button
             onClick={unlockAudio}
-            className="bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 shadow-[0_0_15px_-3px_rgba(129,140,248,0.4)]"
+            className="bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 "
           >
             {t("button")}
           </Button>
@@ -360,7 +360,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 <Clock className="w-2.5 h-2.5" /> CRONÔMETRO
               </div>
               
-              <span className="text-5xl font-black font-mono tracking-widest text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.15)]">
+              <span className="text-5xl font-black font-mono tracking-widest text-white ">
                 {formatStopwatch(elapsed)}
               </span>
 
@@ -531,7 +531,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                     key={mec.id}
                     className={`p-5 rounded-2xl border bg-black/20 backdrop-blur-md transition-all duration-300 relative overflow-hidden flex items-center justify-between ${
                       isWarning && room.status === "RUNNING"
-                        ? "border-red-500/40 shadow-[0_0_15px_-4px_rgba(239,68,68,0.2)] bg-red-500/5 animate-pulse"
+                        ? "border-red-500/40 bg-red-500/5 animate-pulse"
                         : "border-white/5"
                     }`}
                   >
@@ -562,7 +562,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                           cx="40"
                           cy="40"
                           r="34"
-                          stroke={isWarning && room.status === "RUNNING" ? "#EF4444" : "#818CF8"}
+                          stroke={isWarning && room.status === "RUNNING" ? "var(--destructive)" : "var(--primary)"}
                           strokeWidth="6"
                           fill="transparent"
                           strokeDasharray={2 * Math.PI * 34}

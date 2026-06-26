@@ -43,7 +43,7 @@ export function Sidebar({ className }: SidebarProps) {
     <TooltipProvider delayDuration={0}>
       <div
         className={cn(
-          "flex flex-col border-r border-border/50 transition-all duration-300 min-h-screen h-full",
+          "flex flex-col border-r border-border/50 transition-all duration-300 min-h-dvh h-full",
           "bg-sidebar",
           collapsed ? "w-16" : "w-64",
           className,
@@ -152,7 +152,7 @@ export function Sidebar({ className }: SidebarProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center ring-2 ring-primary/20">
+                  <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center ring-2 ring-primary/20">
                     {user.data?.user?.image ? (
                       <Avatar>
                         <AvatarImage
@@ -189,7 +189,7 @@ export function Sidebar({ className }: SidebarProps) {
               <TooltipTrigger asChild>
                 <div className="flex justify-center">
                   <div className="relative">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center ring-2 ring-primary/20">
+                    <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center ring-2 ring-primary/20">
                       {user.data?.user?.image ? (
                         <Avatar>
                           <AvatarImage

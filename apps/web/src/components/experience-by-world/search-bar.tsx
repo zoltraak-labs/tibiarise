@@ -53,11 +53,31 @@ export const SearchBarExperienceByWorld = () => {
 
   const { data, isLoading: worldsIsLoading } = useGetWorlds();
 
-  return worldsIsLoading ? (
-    <div className="w-full h-40 flex justify-center items-center">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-    </div>
-  ) : (
+  if (worldsIsLoading) {
+    return (
+      <div className="flex flex-col items-center w-full max-w-4xl mx-auto space-y-8">
+        <div className="text-center space-y-2 w-full">
+          <div className="h-12 w-96 max-w-full mx-auto rounded-xl bg-muted animate-pulse" />
+          <div className="h-6 w-64 mx-auto rounded bg-muted animate-pulse" />
+        </div>
+        <div className="w-full bg-card/60 border border-border/50 p-6 md:p-8 rounded-[2rem]">
+          <div className="flex flex-col gap-4 md:flex-row md:gap-6">
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-24 rounded bg-muted animate-pulse" />
+              <div className="h-12 w-full rounded-xl bg-muted animate-pulse" />
+            </div>
+            <div className="w-full md:w-48 space-y-2">
+              <div className="h-4 w-20 rounded bg-muted animate-pulse" />
+              <div className="h-12 w-full rounded-xl bg-muted animate-pulse" />
+            </div>
+            <div className="h-12 w-full md:w-24 mt-auto rounded-xl bg-muted animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
     <div className="flex flex-col items-center w-full max-w-4xl mx-auto space-y-8">
       <div className="text-center space-y-2">
         <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground">
@@ -66,8 +86,8 @@ export const SearchBarExperienceByWorld = () => {
         <p className="text-muted-foreground text-lg">{t("subtitle")}</p>
       </div>
 
-      <div className="w-full bg-card/60 backdrop-blur-md border border-border/50 shadow-soft p-6 md:p-8 rounded-[2rem] relative overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="w-full bg-card/60 backdrop-blur-md border border-border/50 p-6 md:p-8 rounded-[2rem] relative overflow-hidden group">
+        <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
         <Form {...form}>
           <form
@@ -145,7 +165,7 @@ export const SearchBarExperienceByWorld = () => {
             <Button
               type="submit"
               aria-label={t("form.submit.label")}
-              className="h-12 mb-2.5 w-full md:w-auto rounded-xl bg-primary hover:bg-primary/90 hover:glow-primary shadow-soft-primary transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 gap-2"
+              className="h-12 mb-2.5 w-full md:w-auto rounded-xl bg-primary hover:bg-primary/90 transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 gap-2"
             >
               <SearchIcon className="w-5 h-5" />
               <span className="md:sr-only">{t("form.submit.label")}</span>

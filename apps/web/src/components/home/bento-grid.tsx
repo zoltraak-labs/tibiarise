@@ -32,7 +32,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
         className="col-span-1 sm:col-span-2 md:col-span-4 md:row-span-2 relative overflow-hidden rounded-[2.5rem] border border-white/5 glass-premium min-h-[320px] md:min-h-0 md:aspect-auto"
       >
         <div className="absolute inset-0 bg-[url(/four-voc.webp)] bg-cover bg-center opacity-20 transition-transform duration-1000 ease-out" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent opacity-95" />
+        <div className="absolute inset-0 bg-background/80 opacity-95" />
 
         <div className="relative z-20 p-8 h-full flex flex-col justify-between">
           <div>
@@ -49,13 +49,13 @@ export function BentoGrid({ stats }: BentoGridProps) {
               stats.topGainers.map((char, i) => (
                 <div
                   key={char.id}
-                  className="flex items-center justify-between bg-white/5 dark:bg-black/30 backdrop-blur-md p-3 md:p-4 rounded-2xl border border-white/5 shadow-soft hover:bg-white/10 dark:hover:bg-black/50 transition-all duration-300 hover:scale-[1.01]"
+                  className="flex items-center justify-between bg-white/5 dark:bg-black/30 backdrop-blur-md p-3 md:p-4 rounded-2xl border border-white/5 hover:bg-white/10 dark:hover:bg-black/50 transition-all duration-300 hover:scale-[1.01]"
                 >
                   <div className="flex items-center gap-4">
                     <span
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-sm ${
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
                         i === 0
-                          ? "bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-primary/20"
+                          ? "bg-primary text-primary-foreground"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -101,7 +101,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
 
         <div className="relative z-10 h-full flex flex-col justify-between">
           <div>
-            <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground mb-6 shadow-lg shadow-secondary/20 transition-all duration-300">
+            <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground mb-6 transition-all duration-300">
               <Crown className="w-7 h-7 text-primary-foreground" />
             </div>
 

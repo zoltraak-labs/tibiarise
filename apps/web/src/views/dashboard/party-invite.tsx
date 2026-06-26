@@ -62,8 +62,8 @@ export const PartyInviteView = ({
   };
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-screen flex items-center justify-center">
-      <div className="w-full max-w-md bg-card border border-border/50 rounded-[2rem] p-8 shadow-soft backdrop-blur-sm animate-in fade-in zoom-in-95 duration-500">
+    <div className="container mx-auto py-12 px-4 min-h-dvh flex items-center justify-center">
+      <div className="w-full max-w-md bg-card border border-border/50 rounded-[2rem] p-8 backdrop-blur-sm animate-in fade-in zoom-in-95 duration-500">
         <div className="text-center mb-8">
           <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6 ring-4 ring-primary/5">
             <ShieldIcon className="h-10 w-10 text-primary" />
@@ -112,7 +112,7 @@ export const PartyInviteView = ({
           </div>
 
           <Button
-            className="w-full h-12 rounded-xl text-base font-medium shadow-soft-primary"
+            className="w-full h-12 rounded-xl text-base font-medium"
             onClick={handleJoin}
             disabled={loading || !characterId}
           >

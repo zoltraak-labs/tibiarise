@@ -60,7 +60,7 @@ export function HomeSearch({ locale }: { locale: string }) {
               <div className="flex gap-3 relative">
                 <FormControl>
                   <Input
-                    className="h-16 px-8 rounded-full border border-border/60 bg-card/60 dark:bg-card/40 backdrop-blur-md focus:bg-background/90 focus:border-primary/50 focus:ring-primary/20 text-xl transition-all duration-300 placeholder:text-muted-foreground/40 shadow-soft"
+                    className="h-16 px-8 rounded-full border border-border/60 bg-card/60 dark:bg-card/40 backdrop-blur-md focus:bg-background/90 focus:border-primary/50 focus:ring-primary/20 text-xl transition-all duration-300 placeholder:text-muted-foreground/40"
                     placeholder={
                       t("form.name.placeholder") || "Character Name"
                     }
@@ -72,7 +72,7 @@ export function HomeSearch({ locale }: { locale: string }) {
                   size="icon"
                   disabled={isSearching}
                   aria-label="Search character"
-                  className="h-16 w-16 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 shadow-soft-primary transition-all duration-200 active:scale-95 absolute right-0 top-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="h-16 w-16 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-200 active:scale-95 absolute right-0 top-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {isSearching ? (
                     <CircleNotch className="w-7 h-7 animate-spin" />

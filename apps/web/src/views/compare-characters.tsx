@@ -104,15 +104,15 @@ const TugOfWarBar = ({
       </div>
       <div className="relative h-2.5 w-full bg-black/40 rounded-full overflow-hidden border border-white/5">
         <div
-          className="absolute left-0 top-0 h-full bg-gradient-to-r from-primary/80 to-primary rounded-l-full transition-all duration-500 ease-out"
+          className="absolute left-0 top-0 h-full bg-primary rounded-l-full transition-all duration-500 ease-out"
           style={{ width: `${pct1}%` }}
         />
         <div
-          className="absolute right-0 top-0 h-full bg-gradient-to-l from-secondary/80 to-secondary rounded-r-full transition-all duration-500 ease-out"
+          className="absolute right-0 top-0 h-full bg-secondary rounded-r-full transition-all duration-500 ease-out"
           style={{ width: `${100 - pct1}%` }}
         />
         <div
-          className="absolute top-0 h-full w-[2px] bg-white drop-shadow-[0_0_4px_#fff] transition-all duration-500 ease-out"
+          className="absolute top-0 h-full w-[2px] bg-white transition-all duration-500 ease-out"
           style={{ left: `${pct1}%` }}
         />
       </div>
@@ -225,7 +225,7 @@ export default function CompareCharactersView() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wide text-primary uppercase">
             <Sword className="h-3 w-3" /> {t("badge")}
           </div>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-foreground drop-shadow-sm">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
             {t("title")}
           </h2>
           <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
@@ -234,8 +234,8 @@ export default function CompareCharactersView() {
         </div>
 
         {/* Sleek comparison form */}
-        <div className="w-full max-w-3xl mx-auto glass-premium p-6 md:p-8 rounded-3xl border border-white/10 bg-white/[0.02] shadow-2xl relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-tr from-primary/2 to-transparent pointer-events-none" />
+        <div className="w-full max-w-3xl mx-auto glass-premium p-6 md:p-8 rounded-3xl border border-white/10 bg-white/[0.02] relative overflow-hidden">
+          <div className="absolute inset-0 bg-primary/[0.02] pointer-events-none" />
           
           <Form {...form}>
             <form
@@ -262,7 +262,7 @@ export default function CompareCharactersView() {
                 />
 
                 <div className="flex justify-center items-center py-2">
-                  <div className="h-10 w-10 md:h-12 md:w-12 rounded-full border border-white/10 bg-white/5 backdrop-blur-md flex items-center justify-center text-muted-foreground shadow-inner">
+                  <div className="h-10 w-10 md:h-12 md:w-12 rounded-full border border-white/10 bg-white/5 backdrop-blur-md flex items-center justify-center text-muted-foreground">
                     <Sword className="h-5 w-5 text-white/60" />
                   </div>
                 </div>
@@ -321,7 +321,7 @@ export default function CompareCharactersView() {
 
                 {/* VS Badge */}
                 <div className="flex justify-center z-10">
-                  <div className="h-14 w-14 rounded-full border-2 border-primary/30 bg-card/80 backdrop-blur-xl flex items-center justify-center font-black text-primary text-lg shadow-[0_0_20px_var(--primary)]/20">
+                  <div className="h-14 w-14 rounded-full border-2 border-primary/30 bg-card/80 backdrop-blur-xl flex items-center justify-center font-black text-primary text-lg">
                     {t("vs")}
                   </div>
                 </div>

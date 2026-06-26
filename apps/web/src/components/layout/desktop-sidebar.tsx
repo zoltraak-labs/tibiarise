@@ -48,7 +48,7 @@ export function DesktopSidebar() {
   const isSettingsActive = pathname.includes("/settings");
 
   return (
-    <aside className="w-64 h-screen fixed top-0 left-0 flex flex-col glass-premium border-r border-white/5 z-40 select-none">
+    <aside className="w-64 h-dvh fixed top-0 left-0 flex flex-col glass-premium border-r border-white/5 z-40 select-none">
       {/* Brand Logo Header */}
       <div className="p-6 border-b border-white/5 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group transition-all duration-300">
@@ -148,7 +148,7 @@ export function DesktopSidebar() {
                 onClick={() => signInGoogleAction()}
                 variant="default"
                 size="sm"
-                className="w-full flex gap-2 justify-center shadow-soft-primary hover-lift text-xs"
+                className="w-full flex gap-2 justify-center hover-lift text-xs"
               >
                 <SignIn size={14} />
                 {tSidebar("loginButton")}
@@ -184,7 +184,7 @@ export function DesktopSidebar() {
                     {session.user?.name ? session.user.name.charAt(0).toUpperCase() : "U"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success rounded-full ring-2 ring-[#08090E] pulse-glow" />
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success rounded-full ring-2 ring-background" />
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-bold text-foreground truncate max-w-[110px]">
@@ -232,14 +232,14 @@ function SidebarNavItem({ icon: Icon, title, href, active }: SidebarNavItemProps
       className={cn(
         "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 relative overflow-hidden",
         active
-          ? "text-primary font-bold shadow-soft-primary"
+          ? "text-primary font-bold"
           : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
       )}
     >
       {active && (
         <>
           {/* Glowing Active indicator at the left border */}
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-3/5 rounded-r-full bg-gradient-to-b from-primary to-secondary shadow-[0_0_8px_var(--primary)]" />
+          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-3/5 rounded-r-full bg-primary" />
           <motion.span
             layoutId="active-desktop-nav-highlight"
             className="absolute inset-0 bg-primary/5 pointer-events-none -z-10"

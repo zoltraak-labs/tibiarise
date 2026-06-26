@@ -79,9 +79,7 @@ export function CookieConsent() {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50"
           >
-            <div className="relative border border-border/50 bg-card/65 backdrop-blur-xl shadow-large rounded-3xl p-6 overflow-hidden flex flex-col gap-4">
-              {/* Premium Glow effect */}
-              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="relative border border-border/50 bg-card/65 backdrop-blur-xl rounded-3xl p-6 overflow-hidden flex flex-col gap-4">
 
               <div className="space-y-1">
                 <h3 className="text-lg font-heading font-bold text-foreground flex items-center gap-2">
@@ -116,7 +114,7 @@ export function CookieConsent() {
                 </Button>
                 <Button
                   onClick={() => saveConsent(true)}
-                  className="flex-1 text-xs bg-gradient-to-r from-primary to-secondary text-primary-foreground font-semibold rounded-xl shadow-soft"
+                  className="flex-1 text-xs bg-primary text-primary-foreground font-semibold rounded-xl"
                 >
                   {t("acceptAll")}
                 </Button>

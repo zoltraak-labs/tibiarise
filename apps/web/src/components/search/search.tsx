@@ -53,7 +53,7 @@ export const Search = () => {
                 <FormControl>
                   <Input
                     placeholder={t("searchAnother.placeholder")}
-                    className="h-12 rounded-full border-2 border-border dark:border-white/10 bg-card dark:bg-card/90 hover:border-primary/50 dark:hover:border-primary/50 focus:border-primary dark:focus:border-primary focus:bg-card dark:focus:bg-card text-foreground transition-all duration-300 shadow-md focus:ring-4 focus:ring-primary/10 dark:focus:ring-primary/20 placeholder:text-muted-foreground/60 dark:placeholder:text-muted-foreground/50 pl-5"
+                    className="h-12 rounded-full border-2 border-border dark:border-white/10 bg-card dark:bg-card/90 hover:border-primary/50 dark:hover:border-primary/50 focus:border-primary dark:focus:border-primary focus:bg-card dark:focus:bg-card text-foreground transition-all duration-300 focus:ring-4 focus:ring-primary/10 dark:focus:ring-primary/20 placeholder:text-muted-foreground/60 dark:placeholder:text-muted-foreground/50 pl-5"
                     {...field}
                   />
                 </FormControl>
@@ -65,7 +65,7 @@ export const Search = () => {
         <Button
           type="submit"
           aria-label="Search"
-          className="w-16 h-12 bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 shadow-soft-primary hover:glow-primary rounded-full transition-all duration-300"
+          className="w-16 h-12 bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105-primary rounded-full transition-all duration-300"
         >
           <SearchIcon width={20} height={20} />
         </Button>

@@ -152,7 +152,7 @@ export default function LootSplitView() {
           ]}
           className="mb-2"
         />
-        <h1 className="text-4xl md:text-5xl font-heading font-black tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+        <h1 className="text-4xl md:text-5xl font-heading font-black text-foreground text-balance">
           {t("title") || "Loot Splitter"}
         </h1>
         <p className="text-sm md:text-base text-muted-foreground font-medium max-w-2xl leading-relaxed">
@@ -177,7 +177,7 @@ export default function LootSplitView() {
           <Button
             type="button"
             onClick={handleClipboardPaste}
-            className="w-full rounded-xl hover-lift bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold py-5 gap-2 shadow-soft-primary"
+            className="w-full rounded-xl hover-lift bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold py-5 gap-2"
           >
             📋 {t("form.result.pasteClipboard") || "Paste from Clipboard"}
           </Button>
@@ -192,9 +192,8 @@ export default function LootSplitView() {
                     <FormControl>
                       <div className="relative group/console flex flex-col justify-center items-center w-full">
                         {/* Glowing active outline */}
-                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-secondary rounded-2xl opacity-20 group-hover/console:opacity-40 blur transition duration-500" />
                         <Textarea
-                          className="relative min-h-[260px] w-full rounded-2xl border-2 border-dashed border-primary/50 bg-card/60 focus:bg-card focus:border-primary text-xs font-mono p-4 resize-none transition-all duration-300 placeholder:text-transparent shadow-inner outline-none focus-visible:ring-2 focus-visible:ring-primary/40 text-foreground"
+                          className="relative min-h-[260px] w-full rounded-2xl border-2 border-dashed border-primary/50 bg-card/60 focus:bg-card focus:border-primary text-xs font-mono p-4 resize-none transition-all duration-300 placeholder:text-transparent outline-none focus-visible:ring-2 focus-visible:ring-primary/40 text-foreground"
                           placeholder={
                             t("form.session.placeholder") ||
                             "Paste session log here..."
@@ -322,11 +321,11 @@ export default function LootSplitView() {
                       className={cn(
                         "flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-bold transition-all duration-300 outline-none hover-lift",
                         player.enabled
-                          ? "bg-primary/10 border-primary/20 text-primary shadow-soft-primary"
+                          ? "bg-primary/10 border-primary/20 text-primary"
                           : "bg-white/5 border-white/5 text-muted-foreground opacity-40",
                       )}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current pulse-glow" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-current " />
                       {player.name}
                     </button>
                   ))}
@@ -416,7 +415,7 @@ export default function LootSplitView() {
                           </code>
                           <Button
                             size="sm"
-                            className="bg-primary hover:bg-primary/90 h-9 px-3 rounded-xl text-xs hover-lift shadow-soft-primary shrink-0"
+                            className="bg-primary hover:bg-primary/90 h-9 px-3 rounded-xl text-xs hover-lift shrink-0"
                             onClick={() => copyTransferMessage(transfer)}
                           >
                             {t("form.result.copy") || "Copy"}
@@ -431,7 +430,7 @@ export default function LootSplitView() {
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
                     <Button
                       onClick={() => copyAllMessages(transfers.transfers)}
-                      className="w-full sm:w-auto rounded-xl hover-lift bg-primary text-primary-foreground hover:bg-primary/95 text-xs py-5 shadow-soft-primary"
+                      className="w-full sm:w-auto rounded-xl hover-lift bg-primary text-primary-foreground hover:bg-primary/95 text-xs py-5"
                     >
                       {t("form.result.copyFull") || "Copy Full Clipboard Message"}
                     </Button>
@@ -449,7 +448,7 @@ export default function LootSplitView() {
                                 player,
                               )
                             }
-                            className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold shadow-soft"
+                            className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold"
                           >
                             {t("form.result.copyPlayerTransfers", { player: player.name }) || `Copy ${player.name} transfers`}
                           </Button>

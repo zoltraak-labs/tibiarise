@@ -104,8 +104,8 @@ export const ProgressLog = () => {
   );
 
   return (
-    <Card className="glass-premium rounded-3xl flex flex-col h-full relative overflow-hidden transition-all duration-500 hover:border-secondary/30 hover:shadow-soft-primary">
-      <div className="absolute inset-0 bg-gradient-to-br from-secondary/2 to-transparent opacity-50 pointer-events-none" />
+    <Card className="glass-premium rounded-3xl flex flex-col h-full relative overflow-hidden transition-all duration-500 hover:border-secondary/30">
+      <div className="absolute inset-0 bg-secondary/[0.02] opacity-50 pointer-events-none" />
       <CardHeader className="pb-4 relative z-10">
         <div className="flex flex-col-reverse md:flex-row gap-2 justify-between items-center">
           <CardTitle className="font-heading font-black text-xl text-foreground">{t("title")}</CardTitle>

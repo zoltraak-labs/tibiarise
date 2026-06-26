@@ -101,7 +101,7 @@ export function SettingsView({
       </h1>
 
       {/* 🌐 PUBLIC PRIVACY SETTINGS */}
-      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="w-5 h-5" />
@@ -134,7 +134,7 @@ export function SettingsView({
       </GlowCard>
 
       {/* 🛡️ GDPR / LGPD DATA CONTROLS */}
-      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md shadow-soft rounded-[2rem] overflow-hidden">
+      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-red-500">
             <ShieldAlert className="w-5 h-5" />
@@ -183,7 +183,7 @@ export function SettingsView({
               onClick={() => setDeleteOpen(true)}
               disabled={deleting || loading}
               variant="destructive"
-              className="flex gap-2 items-center rounded-xl shadow-soft w-full md:w-auto self-start md:self-auto text-xs bg-red-600 hover:bg-red-700 text-white font-semibold"
+              className="flex gap-2 items-center rounded-xl w-full md:w-auto self-start md:self-auto text-xs bg-red-600 hover:bg-red-700 text-white font-semibold"
             >
               <Trash2 className="w-4 h-4" />
               {t("gdpr.delete.button") || "Delete Account"}
@@ -194,7 +194,7 @@ export function SettingsView({
 
       {/* ⚠️ DELETE ACCOUNT CONFIRMATION MODAL */}
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent className="sm:max-w-[480px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-3xl p-6 shadow-soft">
+        <DialogContent className="sm:max-w-[480px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-3xl p-6">
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-2xl font-heading font-bold text-red-500 flex items-center gap-2">
               <ShieldAlert className="w-6 h-6" />
@@ -218,7 +218,7 @@ export function SettingsView({
             <Button
               disabled={deleting}
               onClick={handleDeleteAccount}
-              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl shadow-soft text-xs"
+              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-xs"
             >
               {deleting ? "..." : (t("gdpr.delete.dialog.confirm") || "Permanently Delete")}
             </Button>
