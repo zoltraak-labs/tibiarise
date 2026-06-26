@@ -14,16 +14,12 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import {
-  ArrowUpDown,
-  Loader2,
-  SearchX,
+  ArrowsDownUp,
+  MagnifyingGlass,
   Trophy,
-  Sparkles,
-  Swords,
-  Shield,
-  Zap,
+  Sparkle,
   Medal,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DataTable } from "../general/data-table";
@@ -90,10 +86,10 @@ export const ExperienceByWorldTable = () => {
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="hover:text-[#818CF8]"
+            className="hover:text-primary"
           >
-            Rank
-            <ArrowUpDown className="ml-2 h-4 w-4" />
+            {t("table.headers.rank")}
+            <ArrowsDownUp className="ml-2 h-4 w-4" />
           </Button>
         );
       },
@@ -131,10 +127,10 @@ export const ExperienceByWorldTable = () => {
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="hover:text-[#818CF8]"
+            className="hover:text-primary"
           >
             {t("table.headers.name")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
+            <ArrowsDownUp className="ml-2 h-4 w-4" />
           </Button>
         );
       },
@@ -142,7 +138,7 @@ export const ExperienceByWorldTable = () => {
         return (
           <Link
             href={`/character/${row.original.characterName}`}
-            className="font-bold text-foreground hover:text-[#818CF8] hover:underline underline-offset-4 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+            className="font-bold text-foreground hover:text-primary hover:underline underline-offset-4 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
           >
             {row.original.characterName}
           </Link>
@@ -152,11 +148,11 @@ export const ExperienceByWorldTable = () => {
     {
       accessorKey: "level",
       header: () => (
-        <span className="pl-4 font-semibold text-muted-foreground">Level</span>
+        <span className="pl-4 font-semibold text-muted-foreground">{t("table.headers.level")}</span>
       ),
       cell: ({ row }) => (
         <span className="font-mono font-bold text-slate-300 bg-white/5 border border-white/5 px-2.5 py-0.5 rounded-lg text-xs">
-          Lv. {row.original.level}
+          {t("table.lvPrefix", { n: row.original.level })}
         </span>
       ),
     },
@@ -167,10 +163,10 @@ export const ExperienceByWorldTable = () => {
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="hover:text-[#818CF8]"
+            className="hover:text-primary"
           >
             {t("table.headers.vocation")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
+            <ArrowsDownUp className="ml-2 h-4 w-4" />
           </Button>
         );
       },
@@ -193,10 +189,10 @@ export const ExperienceByWorldTable = () => {
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="hover:text-[#818CF8]"
+            className="hover:text-primary"
           >
             {t("table.headers.xpGain")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
+            <ArrowsDownUp className="ml-2 h-4 w-4" />
           </Button>
         );
       },
@@ -290,14 +286,13 @@ export const ExperienceByWorldTable = () => {
     return (
       <div className="w-full max-w-7xl mx-auto pb-20">
         <div className="flex flex-col items-center justify-center py-20 gap-4 text-center glass-premium border border-white/5 rounded-3xl bg-white/[0.01] p-8 max-w-2xl mx-auto">
-          <SearchX className="w-16 h-16 text-muted-foreground/30 animate-pulse" />
+          <MagnifyingGlass className="w-16 h-16 text-muted-foreground/30" />
           <div className="space-y-2">
             <p className="text-xl font-black font-heading text-foreground">
-              No rankings found
+              {t("noResults.title")}
             </p>
             <p className="text-sm text-muted-foreground max-w-md">
-              Select a world and time period above, then click Search to view
-              the premium leaderboard arena.
+              {t("noResults.description")}
             </p>
           </div>
         </div>
@@ -314,10 +309,10 @@ export const ExperienceByWorldTable = () => {
   return (
     <div className="w-full max-w-7xl mx-auto pb-20 space-y-12">
       {/* World header */}
-      <div className="p-6 glass-premium border border-white/5 rounded-3xl bg-gradient-to-r from-[#818CF8]/5 via-transparent to-[#A78BFA]/5">
+      <div className="p-6 glass-premium border border-white/5 rounded-3xl bg-gradient-to-r from-primary/5 via-transparent to-secondary/5">
         <div className="flex flex-col gap-1 text-center md:text-left">
           <div className="text-xs uppercase tracking-widest font-black text-muted-foreground">
-            Active Server rankings
+            {t("serverRankings")}
           </div>
           <h3 className="text-3xl md:text-4xl font-heading font-black text-foreground drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]">
             {data.world.charAt(0).toUpperCase() +
@@ -330,14 +325,12 @@ export const ExperienceByWorldTable = () => {
       {podiumPlayers.length > 0 && (
         <div className="space-y-6">
           <div className="text-center space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#818CF8]/10 text-[#818CF8] border border-[#818CF8]/20">
-              <Sparkles className="w-3 h-3" />
-              <span>Podium Arena</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+              <Sparkle className="w-3 h-3" />
+              <span>{t("topGainers.badge")}</span>
             </div>
             <h4 className="text-2xl font-bold font-heading text-foreground">
-              Top Gainers of{" "}
-              {data.world.charAt(0).toUpperCase() +
-                data.world.slice(1).toLowerCase()}
+              {t("topGainers.title", { world: data.world.charAt(0).toUpperCase() + data.world.slice(1).toLowerCase() })}
             </h4>
           </div>
 
@@ -352,12 +345,12 @@ export const ExperienceByWorldTable = () => {
                   </div>
                   <Link
                     href={`/character/${second.characterName}`}
-                    className="block font-black text-base text-foreground hover:text-[#A78BFA] transition-colors"
+                    className="block font-black text-base text-foreground hover:text-secondary transition-colors"
                   >
                     {second.characterName}
                   </Link>
                   <div className="text-xs text-muted-foreground">
-                    Lv. {second.level} •{" "}
+                    {t("table.lvPrefix", { n: second.level })} •{" "}
                     {getVocationStyle(second.vocation).label}
                   </div>
                   <div className="font-mono font-black text-sm text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">
@@ -365,11 +358,11 @@ export const ExperienceByWorldTable = () => {
                   </div>
                 </div>
                 {/* Pedestal */}
-                <div className="w-full h-32 md:h-44 rounded-t-3xl border border-[#A78BFA]/10 bg-gradient-to-t from-[#A78BFA]/10 via-[#A78BFA]/3 to-[#A78BFA]/0 flex flex-col justify-end items-center pb-4 backdrop-blur-md shadow-[0_0_20px_rgba(167,139,250,0.04)] relative">
-                  <div className="absolute inset-0 bg-[#A78BFA]/2 rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <Medal className="w-8 h-8 text-[#A78BFA] opacity-60 mb-2" />
-                  <span className="text-xs uppercase font-bold tracking-widest text-[#A78BFA]/80">
-                    Second Place
+                <div className="w-full h-32 md:h-44 rounded-t-3xl border border-secondary/10 bg-gradient-to-t from-secondary/10 via-secondary/3 to-transparent flex flex-col justify-end items-center pb-4 backdrop-blur-md shadow-[0_0_20px_rgba(167,139,250,0.04)] relative">
+                  <div className="absolute inset-0 bg-secondary/2 rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <Medal className="w-8 h-8 text-secondary opacity-60 mb-2" />
+                  <span className="text-xs uppercase font-bold tracking-widest text-secondary/80">
+                    {t("podium.second")}
                   </span>
                 </div>
               </div>
@@ -380,28 +373,28 @@ export const ExperienceByWorldTable = () => {
               <div className="flex flex-col items-center order-1 md:order-2 group">
                 {/* Character info */}
                 <div className="text-center mb-4 space-y-1 transform group-hover:-translate-y-2 transition-all duration-300 relative z-10">
-                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#818CF8]/25 border border-[#818CF8]/40 text-[#818CF8] font-bold mb-1 shadow-[0_0_15px_rgba(129,140,248,0.3)] animate-pulse">
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary/25 border border-primary/40 text-primary font-bold mb-1">
                     <Trophy className="w-5 h-5 text-yellow-400" />
                   </div>
                   <Link
                     href={`/character/${first.characterName}`}
-                    className="block font-black text-xl text-foreground hover:text-[#818CF8] transition-colors drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
+                    className="block font-black text-xl text-foreground hover:text-primary transition-colors drop-shadow-[0_0_10px_rgba(255,255,255,0.15)]"
                   >
                     {first.characterName}
                   </Link>
-                  <div className="text-xs text-[#818CF8] font-semibold">
-                    Lv. {first.level} • {getVocationStyle(first.vocation).label}
+                  <div className="text-xs text-primary font-semibold">
+                    {t("table.lvPrefix", { n: first.level })} • {getVocationStyle(first.vocation).label}
                   </div>
                   <div className="font-mono font-black text-base text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.55)]">
                     +{formatNumberToLocale(first.experienceGained)} XP
                   </div>
                 </div>
                 {/* Pedestal */}
-                <div className="w-full h-40 md:h-56 rounded-t-[2.5rem] border border-[#818CF8]/30 bg-gradient-to-t from-[#818CF8]/25 via-[#818CF8]/5 to-[#818CF8]/0 flex flex-col justify-end items-center pb-6 backdrop-blur-lg shadow-[0_0_35px_rgba(129,140,248,0.12)] relative">
-                  <div className="absolute inset-0 bg-[#818CF8]/5 rounded-t-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <Trophy className="w-12 h-12 text-[#818CF8] mb-2 animate-bounce" />
-                  <span className="text-xs uppercase font-bold tracking-widest text-[#818CF8]">
-                    First Place
+                <div className="w-full h-40 md:h-56 rounded-t-[2.5rem] border border-primary/30 bg-gradient-to-t from-primary/25 via-primary/5 to-transparent flex flex-col justify-end items-center pb-6 backdrop-blur-lg relative">
+                  <div className="absolute inset-0 bg-primary/5 rounded-t-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <Trophy className="w-12 h-12 text-primary mb-2" />
+                  <span className="text-xs uppercase font-bold tracking-widest text-primary">
+                    {t("podium.first")}
                   </span>
                 </div>
               </div>
@@ -422,7 +415,7 @@ export const ExperienceByWorldTable = () => {
                     {third.characterName}
                   </Link>
                   <div className="text-xs text-muted-foreground">
-                    Lv. {third.level} • {getVocationStyle(third.vocation).label}
+                    {t("table.lvPrefix", { n: third.level })} • {getVocationStyle(third.vocation).label}
                   </div>
                   <div className="font-mono font-black text-sm text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">
                     +{formatNumberToLocale(third.experienceGained)} XP
@@ -433,7 +426,7 @@ export const ExperienceByWorldTable = () => {
                   <div className="absolute inset-0 bg-white/[0.01] rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <Medal className="w-8 h-8 text-amber-600 opacity-60 mb-2" />
                   <span className="text-xs uppercase font-bold tracking-widest text-muted-foreground">
-                    Third Place
+                    {t("podium.third")}
                   </span>
                 </div>
               </div>
@@ -450,7 +443,7 @@ export const ExperienceByWorldTable = () => {
               htmlFor="vocation"
               className="text-muted-foreground/80 text-xs uppercase tracking-wider font-bold ml-1"
             >
-              Filter by Vocation
+              {t("filterVocation.label")}
             </Label>
             <Select
               value={
@@ -463,37 +456,37 @@ export const ExperienceByWorldTable = () => {
                   ?.setFilterValue(value === "all" ? undefined : value)
               }
             >
-              <SelectTrigger className="bg-black/40 border-white/5 h-11 rounded-2xl text-foreground font-semibold focus-visible:ring-2 focus-visible:ring-[#818CF8]">
-                <SelectValue placeholder="Select vocation" />
+              <SelectTrigger className="bg-black/40 border-white/5 h-11 rounded-2xl text-foreground font-semibold focus-visible:ring-2 focus-visible:ring-primary">
+                <SelectValue placeholder={t("filterVocation.placeholder")} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 text-foreground">
                 <SelectItem
                   value="all"
-                  className="focus:bg-[#818CF8]/20 focus:text-white cursor-pointer font-semibold"
+                  className="focus:bg-primary/20 focus:text-white cursor-pointer font-semibold"
                 >
-                  All Vocations
+                  {t("filterVocation.all")}
                 </SelectItem>
                 <SelectItem
                   value="Knight"
-                  className="focus:bg-[#818CF8]/20 focus:text-white cursor-pointer font-semibold"
+                  className="focus:bg-primary/20 focus:text-white cursor-pointer font-semibold"
                 >
                   🛡️ Knight
                 </SelectItem>
                 <SelectItem
                   value="Paladin"
-                  className="focus:bg-[#818CF8]/20 focus:text-white cursor-pointer font-semibold"
+                  className="focus:bg-primary/20 focus:text-white cursor-pointer font-semibold"
                 >
                   🏹 Paladin
                 </SelectItem>
                 <SelectItem
                   value="Sorcerer"
-                  className="focus:bg-[#818CF8]/20 focus:text-white cursor-pointer font-semibold"
+                  className="focus:bg-primary/20 focus:text-white cursor-pointer font-semibold"
                 >
                   🔥 Sorcerer
                 </SelectItem>
                 <SelectItem
                   value="Druid"
-                  className="focus:bg-[#818CF8]/20 focus:text-white cursor-pointer font-semibold"
+                  className="focus:bg-primary/20 focus:text-white cursor-pointer font-semibold"
                 >
                   ❄️ Druid
                 </SelectItem>
@@ -502,7 +495,7 @@ export const ExperienceByWorldTable = () => {
           </div>
 
           <div className="text-xs text-muted-foreground font-black uppercase tracking-wider px-2">
-            Showing {table.getFilteredRowModel().rows.length} characters
+            {t("showing", { n: table.getFilteredRowModel().rows.length })}
           </div>
         </div>
 

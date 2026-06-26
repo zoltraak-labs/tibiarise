@@ -53,6 +53,12 @@
       "lootSplitter": {
         "title": "Loot Splitter",
         "subtitle": "Loot split fácil y rápido"
+      },
+      "ProfitTicker": {
+        "title": "Actividad del Mercado en Vivo",
+        "subtitle": "Hunts recientes registradas por la comunidad",
+        "totalProfitLabel": "Profit Total Registrado:",
+        "gold": "{amount} Gold"
       }
     },
     "Features": {
@@ -97,6 +103,13 @@
     }
   },
   "CharacterPage": {
+    "level": "Level",
+    "experience": "Experiencia",
+    "health": "Vida",
+    "mana": "Maná",
+    "lastTrack": "Último Seguimiento",
+    "streakMilestones": "Hitos de Racha",
+    "daysTracked": "Días Rastreados",
     "notFound": "Personaje no encontrado. TibiaRise solo trackea a jugadores en el top 1000 de los highscores de su servidor. Si estás por debajo de este rango, ¡sigue subiendo levels e inténtalo más tarde!",
     "notTracked": "Este personaje aún no tiene registros de XP en TibiaRise. ¡Ya empezamos a monitorear tu progreso diario! ¡Vuelve mañana para ver los primeros datos!",
     "description": "{vocation} de {world}",
@@ -147,7 +160,9 @@
         "totalExperience": "XP Total",
         "vocationRank": "Rank de la Vocación"
       },
-      "noExperience": "Aún no tienes registros de XP. ¡Vuelve mañana!"
+      "noExperience": "Aún no tienes registros de XP. ¡Vuelve mañana!",
+      "pagination": "Página {page} de {max}",
+      "lvPrefix": "Nv. {n}"
     },
     "progressLog": {
       "title": "Registro de Progreso",
@@ -160,7 +175,8 @@
       "levelsGained": "Levels Ganados",
       "vocationRank": "Rank de la Vocación",
       "bestXPTracked": "Mejor XP Registrado",
-      "activeDays": "Días Activos"
+      "activeDays": "Días Activos",
+      "totalDays": "/ {n} días"
     }
   },
   "ExperienceByWorldPage": {
@@ -184,14 +200,37 @@
     },
     "table": {
       "headers": {
+        "rank": "Rank",
+        "level": "Level",
         "name": "Jugador",
         "vocation": "Vocación",
         "levelAtBeggining": "Level Inicial",
         "xpGain": "XP Ganada"
       },
+      "lvPrefix": "Nv. {n}",
       "trends": "Análisis Avanzado: Compara las tendencias de ganancia de XP de los mejores jugadores de cada mundo.",
       "xpAverage": "Compara los promedios de XP del servidor frente a las estadísticas globales de Tibia."
-    }
+    },
+    "noResults": {
+      "title": "No se encontraron rankings",
+      "description": "Selecciona un mundo y período arriba, luego haz clic en Buscar para ver el ranking."
+    },
+    "serverRankings": "Rankings del Servidor Activo",
+    "topGainers": {
+      "badge": "Top Gainers",
+      "title": "Top Gainers de {world}"
+    },
+    "podium": {
+      "first": "Primer Lugar",
+      "second": "Segundo Lugar",
+      "third": "Tercer Lugar"
+    },
+    "filterVocation": {
+      "label": "Filtrar por Vocación",
+      "placeholder": "Seleccionar vocación",
+      "all": "Todas las Vocaciones"
+    },
+    "showing": "Mostrando {n} personajes"
   },
   "SupportPage": {
     "title": "Apoya a TibiaRise",
@@ -211,7 +250,9 @@
       },
       "submit": {
         "label": "Comparar Ahora"
-      }
+      },
+      "firstCharacter": { "label": "Personaje Uno" },
+      "secondCharacter": { "label": "Personaje Dos" }
     },
     "loading": "Buscando datos de comparación...",
     "error": "No se pudieron comparar los personajes. Asegúrate de que los nombres estén escritos correctamente. Si cambiaste tu nombre en el juego hace poco, intenta con tu nombre antiguo.",
@@ -227,6 +268,12 @@
       "medianXPByHour": "Promedio de XP por Hora",
       "deaths": "Total de Muertes"
     },
+    "vs": "VS",
+    "badge": "Comparar personajes",
+    "statComparison": {
+      "title": "Comparación de Estadísticas"
+    },
+    "xpHistoryTitle": "Historial de XP de los Últimos 30 Días",
     "achievementHistory": "Hazañas y 'Mejores Momentos' de cada personaje, como los mayores picos de XP en 24h.",
     "characterSuggestions": "Sugerencias automáticas de personajes con vocaciones o levels similares para comparar."
   },
@@ -296,6 +343,63 @@
       }
     }
   },
+  "CharmFinderPage": {
+    "title": "Charm Finder",
+    "description": "Pega el log de tu Hunt Analyzer para encontrar la configuración óptima de charms para tu hunt.",
+    "badge": "Charm Finder",
+    "selectAll": "Seleccionar Todo",
+    "clearAll": "Limpiar Selección",
+    "characterHP": "HP del Personaje",
+    "characterMana": "Maná del Personaje",
+    "form": {
+      "hp": { "placeholder": "Ej. 5000" },
+      "mana": { "placeholder": "Ej. 15000" }
+    },
+    "step1": {
+      "title": "Charms Desbloqueados",
+      "description": "Selecciona todos los charms que posees actualmente."
+    },
+    "step2": {
+      "title": "Pegar Log de Hunt",
+      "description": "Copia los datos de tu Hunt Analyzer de Tibia y pégalos abajo.",
+      "hint": "Presiona Ctrl+Enter para analizar"
+    },
+    "analyzeButton": {
+      "loading": "Analizando...",
+      "idle": "Encontrar Configuración Óptima"
+    },
+    "results": {
+      "optimalTitle": "Configuración Óptima",
+      "optimalDescription": "Asignaciones globales calculadas para el máximo DPS.",
+      "efficiency": "100% Eficiencia",
+      "kills": "Kills: {count}",
+      "weak": "Débil:",
+      "immune": "Inmune:",
+      "dmgPerProc": "~{n} daño/proc",
+      "noCharm": "Sin charm disponible",
+      "selectCharms": "Selecciona charms primero",
+      "alternativeTitle": "Configuraciones Alternativas",
+      "option": "Opción #{n}",
+      "alternativeDescription": "Esta configuración obtiene una puntuación de {score}, siendo un {pct}% menos efectiva que la configuración óptima anterior."
+    },
+    "emptyState": {
+      "title": "Configuración Recomendada",
+      "description": "Los resultados del algoritmo se mostrarán aquí.",
+      "noAnalysis": "Sin Análisis Aún",
+      "instruction": "Selecciona tus charms desbloqueados, pega el log del Hunt Analyzer de Tibia y haz clic en \"Encontrar Configuración Óptima\" para ejecutar el solver."
+    },
+    "tips": {
+      "title": "💡 Consejos de Experto",
+      "tip1": "Selecciona todos los charms que posees para permitir una mejor optimización",
+      "tip2": "Usa logs con muchos kills (100+) para mejores resultados",
+      "tip3": "El optimizador realiza verificaciones elementales en tiempo real automáticamente"
+    },
+    "errors": {
+      "pasteLog": "Pega el log del Hunt Analyzer.",
+      "selectCharm": "Selecciona al menos un charm.",
+      "analyzeError": "Ocurrió un error durante el análisis. Verifica tu entrada e inténtalo de nuevo."
+    }
+  },
   "ToolsPage": {
     "title": "Arsenal TibiaRise",
     "description": "Domina el juego con nuestro completo arsenal de herramientas. 🚀",
@@ -315,8 +419,14 @@
       "charmFinder": {
         "title": "Charm Finder",
         "description": "Encuentra las mejores opciones del Bestiary para sumar puntos y desbloquear charms velozmente."
+      },
+      "bossCompanion": {
+        "title": "Boss Companion",
+        "description": "Salas sincronizadas en tiempo real con alertas de voz para coordinar mecánicas de bosses con tu equipo."
       }
     },
+    "openTool": "Abrir Herramienta",
+    "newBadge": "Nuevo",
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Encuentra las mejores opciones del Bestiary para focar y liberar tus charms."
@@ -325,11 +435,44 @@
   "Sidebar": {
     "title": "Panel de Usuario",
     "backlink": "Salir al Dashboard",
+    "publicSectionTitle": "Tibia Rise",
+    "loginPrompt": "Conecta tu cuenta para rastrear tus sesiones y personajes.",
+    "loginButton": "Iniciar sesión",
     "links": {
       "characters": "Mis Personajes",
       "profitManager": "Profit Manager",
       "partyTracker": "Party Tracker",
       "settings": "Configuración"
+    }
+  },
+  "MobileNav": {
+    "home": "Inicio",
+    "world": "Mundo",
+    "tools": "Herramientas",
+    "menu": "Menú",
+    "toolsDrawer": {
+      "title": "Herramientas de Tibia Rise"
+    },
+    "toolCards": {
+      "lootSplit": "Loot Split",
+      "lootSplitDesc": "Calcula la división de loot de la party.",
+      "compare": "Comparar",
+      "compareDesc": "Compara dos personajes cara a cara.",
+      "charmFinder": "Charm Finder",
+      "charmFinderDesc": "Explora y consulta el bestiario.",
+      "simulator": "Simulador",
+      "simulatorDesc": "Simulador de experiencia interactivo."
+    },
+    "contribute": "Contribuir / Apoyar",
+    "contributeDesc": "Mantén el proyecto activo",
+    "drawer": {
+      "welcomeTitle": "Bienvenido a Tibia Rise",
+      "welcomeDescription": "Inicia sesión para personalizar ajustes y gestionar tus hunts privadas en el panel.",
+      "signIn": "Iniciar sesión con Google",
+      "preferences": "Preferencias",
+      "language": "Idioma Activo",
+      "theme": "Tema Estético",
+      "signOut": "Cerrar sesión"
     }
   },
   "Dashboard": {

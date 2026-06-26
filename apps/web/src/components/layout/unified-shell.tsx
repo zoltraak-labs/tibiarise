@@ -10,9 +10,8 @@ interface UnifiedShellProps {
 export function UnifiedShell({ children }: UnifiedShellProps) {
   return (
     <div className="relative min-h-screen bg-background overflow-x-hidden text-foreground">
-      {/* 🔮 PREMIUM AMBIENT BACKDROP GLOW ORBS */}
-      <div className="fixed top-[-10%] left-[-15%] w-[45rem] h-[45rem] bg-primary/5 rounded-full blur-[150px] pointer-events-none -z-10 animate-pulse duration-[8000ms]" />
-      <div className="fixed bottom-[-10%] right-[-15%] w-[40rem] h-[40rem] bg-secondary/5 rounded-full blur-[130px] pointer-events-none -z-10 animate-pulse duration-[6000ms]" />
+      <div className="fixed top-[-10%] left-[-15%] w-[45rem] h-[45rem] bg-primary/5 rounded-full blur-[150px] pointer-events-none -z-10" />
+      <div className="fixed bottom-[-10%] right-[-15%] w-[40rem] h-[40rem] bg-secondary/5 rounded-full blur-[130px] pointer-events-none -z-10" />
 
       {/* 🖥️ DESKTOP NAVIGATION SIDEBAR */}
       <div className="hidden lg:block">

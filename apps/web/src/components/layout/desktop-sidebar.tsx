@@ -5,19 +5,20 @@ import { Link } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { 
-  Home, 
-  Compass, 
-  Wrench, 
-  HeartHandshake, 
-  Sword, 
-  BadgeDollarSign, 
-  Shield, 
-  Settings, 
-  Users2, 
-  LogIn, 
-  LogOut 
-} from "lucide-react";
+import {
+  House,
+  Compass,
+  Wrench,
+  HandHeart,
+  Sword,
+  Wallet,
+  Shield,
+  GearSix,
+  Users,
+  SignIn,
+  SignOut,
+  type Icon as PhosphorIcon,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { SwitchTheme } from "../utils/switch-theme";
 import { LanguageSelector } from "../language-selector/language-selector";
@@ -74,12 +75,12 @@ export function DesktopSidebar() {
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-7 scrollbar-thin">
         {/* Public Portal Section */}
         <div className="space-y-2">
-          <h5 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-3 mb-3">
-            Tibia Rise
+          <h5 className="text-[10px] font-semibold text-muted-foreground/70 tracking-wide px-3 mb-3">
+            {tSidebar("publicSectionTitle")}
           </h5>
           <nav className="space-y-1.5">
             <SidebarNavItem
-              icon={Home}
+              icon={House}
               title={t("nav.search") || "Home Search"}
               href="/"
               active={isHomeActive}
@@ -97,7 +98,7 @@ export function DesktopSidebar() {
               active={isToolsActive}
             />
             <SidebarNavItem
-              icon={HeartHandshake}
+              icon={HandHeart}
               title={t("nav.contribute") || "Contribute"}
               href="/support"
               active={isSupportActive}
@@ -107,7 +108,7 @@ export function DesktopSidebar() {
 
         {/* Private Dashboard / Auth Section */}
         <div className="space-y-2">
-          <h5 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-3 mb-3">
+          <h5 className="text-[10px] font-semibold text-muted-foreground/70 tracking-wide px-3 mb-3">
             {tSidebar("title") || "User Hub"}
           </h5>
           {session ? (
@@ -118,8 +119,9 @@ export function DesktopSidebar() {
                 href="/dashboard/characters"
                 active={isCharactersActive}
               />
+
               <SidebarNavItem
-                icon={BadgeDollarSign}
+                icon={Wallet}
                 title={tSidebar("links.profitManager") || "Profit Manager"}
                 href="/dashboard/profit-manager"
                 active={isProfitActive}
@@ -131,7 +133,7 @@ export function DesktopSidebar() {
                 active={isPartyActive}
               />
               <SidebarNavItem
-                icon={Settings}
+                icon={GearSix}
                 title={tSidebar("links.settings") || "Settings"}
                 href="/dashboard/settings"
                 active={isSettingsActive}
@@ -140,7 +142,7 @@ export function DesktopSidebar() {
           ) : (
             <div className="p-4 rounded-2xl bg-white/5 border border-white/5 text-center space-y-3">
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Connect your account to track your sessions and characters.
+                {tSidebar("loginPrompt")}
               </p>
               <Button
                 onClick={() => signInGoogleAction()}
@@ -148,8 +150,8 @@ export function DesktopSidebar() {
                 size="sm"
                 className="w-full flex gap-2 justify-center shadow-soft-primary hover-lift text-xs"
               >
-                <LogIn size={14} />
-                Login
+                <SignIn size={14} />
+                {tSidebar("loginButton")}
               </Button>
               <p className="text-[10px] text-muted-foreground/60 leading-normal pt-1">
                 {tGeneral.rich("LoginConsent", {
@@ -200,7 +202,7 @@ export function DesktopSidebar() {
               onClick={() => signOut()}
               aria-label="Logout"
             >
-              <LogOut size={14} />
+              <SignOut size={14} />
             </Button>
           </div>
         )}
@@ -217,7 +219,7 @@ export function DesktopSidebar() {
 }
 
 interface SidebarNavItemProps {
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: PhosphorIcon;
   title: string;
   href: string;
   active: boolean;

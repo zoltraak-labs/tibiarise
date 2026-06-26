@@ -8,7 +8,7 @@ import {
 import { Link } from "@/i18n/routing";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { VerifiedIcon, Flame, Zap, Shield, CalendarCheck } from "lucide-react";
+import { Seal, Fire, Lightning, Shield, CalendarCheck } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Badge } from "../ui/badge";
 import {
@@ -25,7 +25,7 @@ const RadialDial = ({
   percentage,
   value,
   label,
-  strokeColor = "#818CF8",
+  strokeColor = "var(--primary)",
   icon,
 }: {
   percentage: number;
@@ -187,7 +187,7 @@ export const CharacterInformation = () => {
         className="absolute top-0 right-0 w-28 h-28 opacity-20 dark:opacity-40 pointer-events-none bg-contain bg-no-repeat bg-right-top"
         style={{ backgroundImage: `url('/assets/borders/Panel_ornate.png')` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-[#818CF8]/5 to-[#A78BFA]/5 opacity-50 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-50 pointer-events-none" />
 
       <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center gap-5 relative z-10 pb-6">
         {/* Large high-contrast fankit vocation portrait */}
@@ -195,7 +195,7 @@ export const CharacterInformation = () => {
           <img
             src={getVocationIcon(data?.character.vocation)}
             alt={data?.character.vocation ?? "Vocation"}
-            className="w-full h-full object-contain filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.4)]"
+            className="w-full h-full object-contain filter drop-shadow-[0_4px_8px_color-mix(in_oklch,var(--primary)_20%,black_80%)]"
           />
         </div>
 
@@ -209,7 +209,7 @@ export const CharacterInformation = () => {
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
-                      <VerifiedIcon className="text-[#818CF8] w-6 h-6 animate-pulse" />
+                      <Seal className="text-primary w-6 h-6" />
                     </TooltipTrigger>
                     <TooltipContent className="bg-black/95 border-white/10 text-white font-bold">
                       {t("verifiedAt", {
@@ -227,7 +227,7 @@ export const CharacterInformation = () => {
                 <Tooltip>
                   <TooltipTrigger>
                     <Badge className="w-fit text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 cursor-default shadow-none transition-colors rounded-xl px-3 py-1 gap-1">
-                      <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20 animate-pulse" />
+                      <Fire className="w-3.5 h-3.5 text-amber-400" />
                       <span>
                         {streak} {t("streak.label")}
                       </span>
@@ -250,7 +250,7 @@ export const CharacterInformation = () => {
           </CardDescription>
           {data?.character.guild.name && (
             <Link
-              className="text-xs font-black uppercase tracking-wider text-[#818CF8] hover:text-[#818CF8]/80 mt-2 inline-flex items-center gap-1.5 transition-colors bg-[#818CF8]/10 border border-[#818CF8]/20 px-3 py-1 rounded-xl"
+              className="text-xs font-black uppercase tracking-wider text-primary hover:text-primary/80 mt-2 inline-flex items-center gap-1.5 transition-colors bg-primary/10 border border-primary/20 px-3 py-1 rounded-xl"
               target="_blank"
               href={`https://www.tibia.com/community/?subtopic=guilds&page=view&GuildName=${data?.character.guild.name}`}
             >
@@ -266,7 +266,7 @@ export const CharacterInformation = () => {
         <div className="flex flex-col md:flex-row md:justify-between gap-6 p-6 glass-premium rounded-2xl">
           <div className="grid gap-1">
             <div className="text-xs font-black text-muted-foreground uppercase tracking-wider">
-              Level
+              {t("level")}
             </div>
             <div className="text-4xl md:text-5xl font-black text-foreground">
               {data?.character.level}
@@ -274,9 +274,9 @@ export const CharacterInformation = () => {
           </div>
           <div className="grid gap-1 md:text-right">
             <div className="text-xs font-black text-muted-foreground uppercase tracking-wider">
-              Experience
+              {t("experience")}
             </div>
-            <div className="text-2xl md:text-3xl font-black font-mono text-[#818CF8] drop-shadow-[0_0_12px_rgba(129,140,248,0.25)]">
+            <div className="text-2xl md:text-3xl font-black font-mono text-primary">
               {formatNumberToLocale(totalExperience!)}
             </div>
           </div>
@@ -285,7 +285,7 @@ export const CharacterInformation = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-black/10 border border-white/5 relative z-10">
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-bold text-foreground">
-              <span className="flex items-center gap-1"><span className="text-red-500 font-black">♥</span> Health</span>
+              <span className="flex items-center gap-1"><span className="text-red-500 font-black">♥</span> {t("health")}</span>
               <span className="font-mono text-[10px]">{formatNumberToLocale(hpAndMana.hp)} / {formatNumberToLocale(hpAndMana.hp)}</span>
             </div>
             <div className="h-6 w-full bg-black/40 rounded-lg overflow-hidden border border-red-500/20 p-0.5 relative">
@@ -298,7 +298,7 @@ export const CharacterInformation = () => {
           </div>
           <div className="space-y-1">
             <div className="flex justify-between text-xs font-bold text-foreground">
-              <span className="flex items-center gap-1"><span className="text-blue-500 font-black">♦</span> Mana</span>
+              <span className="flex items-center gap-1"><span className="text-blue-500 font-black">♦</span> {t("mana")}</span>
               <span className="font-mono text-[10px]">{formatNumberToLocale(hpAndMana.mana)} / {formatNumberToLocale(hpAndMana.mana)}</span>
             </div>
             <div className="h-6 w-full bg-black/40 rounded-lg overflow-hidden border border-blue-500/20 p-0.5 relative">
@@ -316,25 +316,25 @@ export const CharacterInformation = () => {
           <RadialDial
             percentage={todayPct}
             value={todayXp > 0 ? compactXP(todayXp) : "—"}
-            label="Last Track"
+            label={t("lastTrack")}
             strokeColor="#34D399"
-            icon={<Zap className="w-3 h-3 text-emerald-400" />}
+            icon={<Lightning className="w-3 h-3 text-emerald-400" />}
           />
           <RadialDial
             percentage={streakPct}
             value={streak}
-            label="Streak Milestones"
+            label={t("streakMilestones")}
             strokeColor="#F59E0B"
             icon={
-              <Flame className="w-3 h-3 text-amber-500 fill-amber-500/20" />
+              <Fire className="w-3 h-3 text-amber-500" />
             }
           />
           <RadialDial
             percentage={daysPct}
             value={totalDays}
-            label="Days Tracked"
-            strokeColor="#A78BFA"
-            icon={<CalendarCheck className="w-3 h-3 text-[#A78BFA]" />}
+            label={t("daysTracked")}
+            strokeColor="var(--secondary)"
+            icon={<CalendarCheck className="w-3 h-3 text-secondary" />}
           />
         </div>
 
