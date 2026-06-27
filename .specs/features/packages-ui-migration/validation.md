@@ -2,7 +2,7 @@
 
 **Date**: 2026-06-27
 **Spec**: `.specs/features/packages-ui-migration/spec.md`
-**Diff range**: `HEAD~5..HEAD`
+**Diff range**: `d9d34b0d098e4883d523b65479e6c519abeb0ab4..HEAD`
 **Verifier**: independent sub-agent (author ≠ verifier)
 
 ---
@@ -27,8 +27,8 @@
 | WHEN import migration is completed THEN local UI components SHALL be removed | Directory deleted | `apps/web/src/components/ui/` does not exist | ✅ PASS |
 | WHEN running tsc THEN compile without errors | Successful build | `apps/web` — `npm run build` exits with code 0 | ✅ PASS |
 | WHEN in light mode THEN background is warm paper and text is deep ink | `var(--paper)` and `var(--ink)` | [globals.css:8-9](file:///home/guih/www/tibiarise/apps/web/src/app/globals.css#L8-L9) — `--background: var(--paper); --foreground: var(--ink);` | ✅ PASS |
-| WHEN in dark mode THEN use inverted medieval tones | Background `#0c0a08`, text `var(--paper)` | [globals.css:75-76](file:///home/guih/www/tibiarise/apps/web/src/app/globals.css#L75-L76) — `--background: #0c0a08; --foreground: var(--paper);` | ✅ PASS |
-| WHEN using Tailwind color classes THEN map correctly to CSS variables | `@theme inline` mappings registered | [globals.css:143-166](file:///home/guih/www/tibiarise/apps/web/src/app/globals.css#L143-L166) — `@theme inline { ... }` | ✅ PASS |
+| WHEN in dark mode THEN use inverted medieval tones | Background `#0c0a08`, text `var(--paper)` | [globals.css:76-77](file:///home/guih/www/tibiarise/apps/web/src/app/globals.css#L76-L77) — `--background: #0c0a08; --foreground: var(--paper);` | ✅ PASS |
+| WHEN using Tailwind color classes THEN map correctly to CSS variables | `@theme inline` mappings registered | [globals.css:144-219](file:///home/guih/www/tibiarise/apps/web/src/app/globals.css#L144-L219) — `@theme inline { ... }` | ✅ PASS |
 
 **Status**: ✅ All ACs covered
 
@@ -108,7 +108,7 @@ No issues found.
 
 **Overall**: ✅ Ready
 
-**Spec-anchored check**: 6/6 ACs matched spec outcome | 0 spec-precision gaps
+**Spec-anchored check**: 6/6 ACs matched spec outcome | 0 spec-precision gaps flagged
 **Sensor**: N/A
 **Gate**: Build passed
 
