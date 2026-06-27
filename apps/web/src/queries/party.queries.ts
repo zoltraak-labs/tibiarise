@@ -51,6 +51,7 @@ export interface HuntSession {
   supplies: string;
   balance: string;
   rawSessionData: string | null;
+  playerMappings?: any;
   createdAt: string;
   updatedAt: string;
 }

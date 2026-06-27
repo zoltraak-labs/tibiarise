@@ -4,66 +4,62 @@
 @variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Light Mode - Premium Cool Slate Theme (Clean, Tech-focused, High Accessibility) */
-  --background: oklch(0.96 0.005 250); /* Crisp cool light-gray #F4F5F7 */
-  --foreground: oklch(0.22 0.01 250); /* Deep slate charcoal-black #1A1D25 */
+  /* Light Mode - Warm Medieval Theme (based on @tibiarise/ui variables) */
+  --background: var(--paper);
+  --foreground: var(--ink);
 
-  --card: oklch(1 0 0); /* Pure crisp white (stands out beautifully) #FFFFFF */
-  --card-foreground: oklch(0.22 0.01 250);
+  --card: var(--paper-2);
+  --card-foreground: var(--ink-2);
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 250);
+  --popover: var(--paper-2);
+  --popover-foreground: var(--ink-2);
 
-  --primary: oklch(0.48 0.18 265); /* Brand Blue/Indigo #4F46E5 */
-  --primary-foreground: oklch(0.98 0.005 250);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
 
-  --secondary: oklch(
-    0.42 0.1 265
-  ); /* Muted slate-blue, harmonizes with primary */
-  --secondary-foreground: oklch(0.98 0.005 250);
+  --secondary: var(--paper-3);
+  --secondary-foreground: var(--ink-2);
 
-  --success: oklch(0.42 0.14 145); /* Dark Forest Green for perfect contrast */
-  --success-foreground: oklch(1 0 0);
+  --success: var(--sage);
+  --success-foreground: var(--sage-light);
 
-  --warning: oklch(0.45 0.12 75); /* Dark Amber */
-  --warning-foreground: oklch(1 0 0);
+  --warning: #c9a84c;
+  --warning-foreground: var(--ink);
 
-  --destructive: oklch(0.48 0.16 25); /* Safe Crimson Red */
-  --destructive-foreground: oklch(0.98 0.005 250);
+  --destructive: var(--terra);
+  --destructive-foreground: var(--terra-light);
 
-  --muted: oklch(0.92 0.005 250); /* Soft cool slate-gray #E8EAED */
-  --muted-foreground: oklch(0.45 0.01 250);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-3);
 
-  --accent: oklch(0.92 0.005 250);
-  --accent-foreground: oklch(0.22 0.01 250);
+  --accent: var(--paper-2);
+  --accent-foreground: var(--ink);
 
-  --border: oklch(0.88 0.008 250); /* Clean slate border dividers #D1D5DB */
-  --input: oklch(0.88 0.008 250);
-  --ring: oklch(0.48 0.18 265);
+  --border: var(--border);
+  --input: var(--border-strong);
+  --ring: var(--sage-mid);
 
-  --chart-1: oklch(0.48 0.18 265);
-  --chart-2: oklch(0.42 0.16 295);
-  --chart-3: oklch(0.45 0.12 75);
-  --chart-4: oklch(0.42 0.14 145);
-  --chart-5: oklch(0.48 0.16 25);
+  --chart-1: var(--sage);
+  --chart-2: var(--terra);
+  --chart-3: var(--ink-2);
+  --chart-4: var(--sage-mid);
+  --chart-5: var(--ink-3);
 
-  --sidebar: oklch(
-    0.94 0.005 250
-  ); /* Clean sidebar matching the cool theme #EBECEF */
-  --sidebar-foreground: oklch(0.22 0.01 250);
-  --sidebar-primary: oklch(0.48 0.18 265);
-  --sidebar-primary-foreground: oklch(0.98 0.005 250);
-  --sidebar-accent: oklch(0.9 0.01 250);
-  --sidebar-accent-foreground: oklch(0.22 0.01 250);
-  --sidebar-border: oklch(0.85 0.008 250);
-  --sidebar-ring: oklch(0.48 0.18 265);
+  --sidebar: var(--paper-2);
+  --sidebar-foreground: var(--ink-2);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: var(--paper-3);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--sage-mid);
 
   /* Gradients & Shadows - Light Mode */
-  --card-gradient-start: oklch(1 0 0);
-  --card-gradient-end: oklch(0.97 0.005 250);
+  --card-gradient-start: var(--paper-2);
+  --card-gradient-end: var(--paper);
 
-  --sidebar-gradient-start: oklch(0.95 0.005 250);
-  --sidebar-gradient-end: oklch(0.92 0.005 250);
+  --sidebar-gradient-start: var(--paper-2);
+  --sidebar-gradient-end: var(--paper-3);
 
   --shadow-sm: none;
   --shadow-md: none;
@@ -75,65 +71,63 @@
 }
 
 .dark {
-  /* Dark Mode - Premium Cool Slate Theme (Comfortable & Tech-focused) */
-  --background: oklch(0.16 0 0);
-  --foreground: oklch(0.97 0.005 250); /* Cool white #F1F5F9 */
+  /* Dark Mode - Inverted Medieval Theme (Comfortable & Tech-focused) */
+  --background: #0c0a08;
+  --foreground: var(--paper);
 
-  --card: oklch(0.19 0 0);
-  --card-foreground: oklch(0.97 0.005 250);
+  --card: #16120E;
+  --card-foreground: var(--paper-2);
 
-  --popover: oklch(0.19 0 0);
-  --popover-foreground: oklch(0.97 0.005 250);
+  --popover: #16120E;
+  --popover-foreground: var(--paper-2);
 
-  /* Primary: Periwinkle #818CF8 */
-  --primary: oklch(0.7 0.16 265);
-  --primary-foreground: oklch(0.13 0.01 250);
+  --primary: var(--sage-mid);
+  --primary-foreground: #0c0a08;
 
-  /* Secondary: Muted periwinkle — harmonizes with primary, avoids purple AI cliche */
-  --secondary: oklch(0.62 0.1 265);
-  --secondary-foreground: oklch(0.13 0.01 250);
+  --secondary: #241E18;
+  --secondary-foreground: var(--paper-2);
 
   /* Semantic Colors */
-  --success: oklch(0.72 0.15 150); /* Mint Green #34D399 */
-  --success-foreground: oklch(0.13 0.01 250);
+  --success: var(--sage-mid);
+  --success-foreground: #0c0a08;
 
-  --warning: oklch(0.77 0.15 80);
-  --warning-foreground: oklch(0.13 0.01 250);
+  --warning: #c9a84c;
+  --warning-foreground: #0c0a08;
 
-  --destructive: oklch(0.65 0.18 25);
-  --destructive-foreground: oklch(0.97 0.005 250);
+  --destructive: var(--terra);
+  --destructive-foreground: var(--terra-light);
 
-  --muted: oklch(0.19 0 0);
-  --muted-foreground: oklch(0.7 0.02 250);
+  --muted: #16120E;
+  --muted-foreground: var(--ink-3);
 
-  --accent: oklch(0.19 0 0);
-  --accent-foreground: oklch(0.97 0.005 250);
+  --accent: #241E18;
+  --accent-foreground: var(--paper);
 
-  --border: oklch(0.26 0.015 250 / 0.8); /* Clean slate border dividers */
-  --input: oklch(0.26 0.015 250 / 0.8);
-  --ring: oklch(0.7 0.16 265);
+  --border: rgba(246, 244, 240, 0.12);
+  --input: rgba(246, 244, 240, 0.20);
+  --ring: var(--sage-mid);
 
-  --chart-1: oklch(0.7 0.16 265);
-  --chart-2: oklch(0.65 0.18 285);
-  --chart-3: oklch(0.77 0.15 80);
-  --chart-4: oklch(0.72 0.15 150);
-  --chart-5: oklch(0.65 0.18 25);
+  --chart-1: var(--sage-mid);
+  --chart-2: var(--terra);
+  --chart-3: var(--paper-3);
+  --chart-4: var(--sage);
+  --chart-5: var(--ink-3);
 
-  --sidebar: oklch(0.19 0 0);
-  --sidebar-foreground: oklch(0.97 0.005 250);
-  --sidebar-primary: oklch(0.7 0.16 265);
-  --sidebar-primary-foreground: oklch(0.13 0.01 250);
-  --sidebar-accent: oklch(0.14 0 0);
-  --sidebar-accent-foreground: oklch(0.97 0.005 250);
-  --sidebar-border: oklch(0.26 0.01 250 / 0.6);
-  --sidebar-ring: oklch(0.7 0.16 265);
+  --sidebar: #100d0b;
+  --sidebar-foreground: var(--paper-2);
+  --sidebar-primary: var(--sage-mid);
+  --sidebar-primary-foreground: #0c0a08;
+  --sidebar-accent: #241E18;
+  --sidebar-accent-foreground: var(--paper);
+  --sidebar-border: rgba(246, 244, 240, 0.08);
+  --sidebar-ring: var(--sage-mid);
 
   /* Gradient Variables - Dark Mode */
-  --card-gradient-start: oklch(0.19 0 0);
-  --card-gradient-end: oklch(0.08 0 0);
+  --card-gradient-start: #16120E;
+  --card-gradient-end: #0c0a08;
 
-  --sidebar-gradient-start: oklch(0.19 0 0);
-  --sidebar-gradient-end: oklch(0.08 0 0);
+  --sidebar-gradient-start: #16120E;
+  --sidebar-gradient-end: #100d0b;
 
   /* Shadows disabled */
   --shadow-sm: none;
