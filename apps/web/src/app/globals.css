@@ -35,7 +35,8 @@
   --accent: var(--paper-2);
   --accent-foreground: var(--ink);
 
-  --border: var(--border);
+  --border: rgba(22, 18, 14, 0.10);
+  --border-strong: rgba(22, 18, 14, 0.18);
   --input: var(--border-strong);
   --ring: var(--sage-mid);
 
@@ -104,7 +105,8 @@
   --accent-foreground: var(--paper);
 
   --border: rgba(246, 244, 240, 0.12);
-  --input: rgba(246, 244, 240, 0.20);
+  --border-strong: rgba(246, 244, 240, 0.20);
+  --input: var(--border-strong);
   --ring: var(--sage-mid);
 
   --chart-1: var(--sage-mid);
@@ -163,6 +165,24 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-paper-4: var(--paper-4);
+  --color-sage: var(--sage);
+  --color-sage-mid: var(--sage-mid);
+  --color-sage-light: var(--sage-light);
+  --color-sage-dark: var(--sage-dark);
+  --color-terra: var(--terra);
+  --color-terra-light: var(--terra-light);
+
+  --color-border-default: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
