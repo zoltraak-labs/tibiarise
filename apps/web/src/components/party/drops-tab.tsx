@@ -6,9 +6,9 @@ import {
   toggleDropSold,
   updateDrop,
 } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@tibiarise/ui";
+import { Calendar } from "@tibiarise/ui";
+import { Checkbox } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
@@ -16,21 +16,21 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@tibiarise/ui";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
 import {
   PartyMember,

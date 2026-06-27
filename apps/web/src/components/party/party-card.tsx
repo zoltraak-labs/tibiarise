@@ -1,11 +1,11 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import type { Party } from "@/queries/party.queries";
 import { Crown, Users2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@tibiarise/ui";
 
 export function PartyCardSkeleton() {
   return (

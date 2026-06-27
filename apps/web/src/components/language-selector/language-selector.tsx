@@ -6,7 +6,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-} from "@/components/ui/select";
+} from "@tibiarise/ui";
 import { getCookie, setCookie } from "cookies-next/client";
 import { US, BR, ES } from "country-flag-icons/react/3x2";
 import { GlobeIcon } from "lucide-react";

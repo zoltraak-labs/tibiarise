@@ -1,7 +1,7 @@
 "use client";
 
 import { getInviteLink } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { CheckIcon, CopyIcon, LinkIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";

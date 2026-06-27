@@ -1,7 +1,7 @@
 "use client";
 
 import { searchBarSchema } from "@/app/schemas/search-bar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Form,
   FormControl,
@@ -9,8 +9,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCookie } from "cookies-next/client";
 import { SearchIcon } from "lucide-react";

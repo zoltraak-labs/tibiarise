@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@tibiarise/ui";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";

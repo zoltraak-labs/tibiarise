@@ -1,7 +1,7 @@
 "use client";
 
 import { createParty } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
@@ -9,16 +9,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@tibiarise/ui";
 import { useInvalidatePartyData } from "@/queries/party.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 import { PlusIcon } from "lucide-react";

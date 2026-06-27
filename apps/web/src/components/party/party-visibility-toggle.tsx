@@ -1,7 +1,7 @@
 "use client";
 
 import { togglePublicProfile } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { useInvalidatePartyData } from "@/queries/party.queries";
 import { GlobeIcon, LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";

@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@tibiarise/ui";
+import { ScrollArea } from "@tibiarise/ui";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@radix-ui/react-avatar";
