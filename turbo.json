@@ -21,6 +21,10 @@
     },
     "db:migrate": {
       "cache": false
+    },
+    "storybook": {
+      "cache": false,
+      "persistent": true
     }
   }
 }

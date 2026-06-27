@@ -48,3 +48,5 @@ coverage
 # Generated root public folder
 /public/
 
+# Storybook
+**/storybook-static
