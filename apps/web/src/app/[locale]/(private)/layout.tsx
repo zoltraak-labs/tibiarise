@@ -1,4 +1,4 @@
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@tibiarise/ui";
 import Providers from "@/components/utils/providers/providers";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { routing } from "@/i18n/routing";
