@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  /* Colors */
+  --ink: #16120E;
+  --ink-2: #48443E;
+  --ink-3: #8C887F;
+  --ink-4: #C4C0B8;
+  --paper: #F6F4F0;
+  --paper-2: #EDEAE4;
+  --paper-3: #E0DDD6;
+  --paper-4: #D4D0C8;
+  --sage: #4A6741;
+  --sage-mid: #7AAD6E;
+  --sage-light: #EBF0E8;
+  --sage-dark: #324728;
+  --terra: #A05040;
+  --terra-light: #F0E8E4;
+  --border: rgba(22, 18, 14, 0.10);
+  --border-strong: rgba(22, 18, 14, 0.18);
+
+  /* Fonts */
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'Courier New', monospace;
+
+  /* Border Radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+}
+
+@theme {
+  /* Theme mapping to Brand Guide */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-paper-4: var(--paper-4);
+  --color-sage: var(--sage);
+  --color-sage-mid: var(--sage-mid);
+  --color-sage-light: var(--sage-light);
+  --color-sage-dark: var(--sage-dark);
+  --color-terra: var(--terra);
+  --color-terra-light: var(--terra-light);
+  
+  --color-border-default: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  /* Custom Spacing Tokens */
+  --spacing-space-1: 4px;
+  --spacing-space-2: 8px;
+  --spacing-space-3: 12px;
+  --spacing-space-4: 16px;
+  --spacing-space-5: 24px;
+  --spacing-space-6: 32px;
+  --spacing-space-8: 48px;
+  --spacing-space-10: 64px;
+}
