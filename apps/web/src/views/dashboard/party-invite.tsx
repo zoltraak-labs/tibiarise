@@ -1,14 +1,14 @@
 "use client";
 
 import { acceptInvite } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@tibiarise/ui";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 import { Loader2Icon, ShieldIcon, Users2Icon } from "lucide-react";
 import { useSession } from "next-auth/react";

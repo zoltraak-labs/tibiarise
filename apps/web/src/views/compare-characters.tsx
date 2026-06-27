@@ -1,9 +1,9 @@
 "use client";
 import { CharacterCard } from "@/components/compare-characters/character-card";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@tibiarise/ui";
+import { Card, CardContent, CardHeader } from "@tibiarise/ui";
+import { Skeleton } from "@tibiarise/ui";
 import {
   Form,
   FormControl,
@@ -11,8 +11,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
 import { formatNumberToLocale } from "@/utils/format-number";

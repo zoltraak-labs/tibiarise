@@ -5,9 +5,9 @@ import { ArrowDown, ArrowUp, Minus, Calendar, Trophy, Medal, Lightning, TrendUp,
 import clsx from "clsx";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import { Badge } from "../ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Skeleton } from "../ui/skeleton";
+import { Badge } from "@tibiarise/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@tibiarise/ui";
+import { Skeleton } from "@tibiarise/ui";
 
 export const ProgressLog = () => {
   const t = useTranslations("CharacterPage.progressLog");

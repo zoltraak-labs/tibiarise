@@ -6,7 +6,7 @@ import { HuntSessionsTab } from "@/components/party/hunt-sessions-tab";
 import { InviteDialog } from "@/components/party/invite-dialog";
 import { PartyOverviewTab } from "@/components/party/party-overview-tab";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { usePartyDetails } from "@/queries/party.queries";
 import {
@@ -21,7 +21,7 @@ import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@tibiarise/ui";
 
 type Tab = "overview" | "sessions" | "drops" | "balance";
 

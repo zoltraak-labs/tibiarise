@@ -2,8 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
-import { Badge } from "../ui/badge";
-import { Separator } from "../ui/separator";
+import { Badge } from "@tibiarise/ui";
+import { Separator } from "@tibiarise/ui";
 
 export const StepIndicator = ({
   verificationState,

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import { toast } from "sonner";
 import { Sparkles, Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
 import { PREDEFINED_BOSSES } from "@/data/boss-templates";

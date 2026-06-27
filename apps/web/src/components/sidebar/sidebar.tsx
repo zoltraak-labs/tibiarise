@@ -25,7 +25,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AvatarFallback, AvatarImage } from "../ui/avatar";
+import { AvatarFallback, AvatarImage } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 import { motion } from "framer-motion";
 

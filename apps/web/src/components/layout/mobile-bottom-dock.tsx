@@ -26,8 +26,8 @@ import {
 import { cn } from "@/lib/utils";
 import { SwitchTheme } from "../utils/switch-theme";
 import { LanguageSelector } from "../language-selector/language-selector";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Button } from "../ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { signOut } from "next-auth/react";
 

@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Button } from "../ui/button";
+import { Button } from "@tibiarise/ui";
 import { flexRender, Table as ReactTable } from "@tanstack/react-table";
 import {
   Table,
@@ -8,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../ui/table";
+} from "@tibiarise/ui";
 
 interface DataTableProps {
   table: ReactTable<any>;

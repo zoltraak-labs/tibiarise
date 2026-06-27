@@ -10,15 +10,15 @@ import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { Seal, Fire, Lightning, Shield, CalendarCheck } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { Badge } from "../ui/badge";
+import { Badge } from "@tibiarise/ui";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../ui/card";
-import { Skeleton } from "../ui/skeleton";
+} from "@tibiarise/ui";
+import { Skeleton } from "@tibiarise/ui";
 import { Goal } from "./goal";
 
 const RadialDial = ({

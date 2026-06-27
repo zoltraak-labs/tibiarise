@@ -8,7 +8,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { Ribbon } from "../ribbon/ribbon";
-import { Button } from "../ui/button";
+import { Button } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 import { ProfileActions } from "./profile-actions";
 
