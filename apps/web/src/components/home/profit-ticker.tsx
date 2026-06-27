@@ -42,7 +42,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
           </div>
         </div>
 
-        <div className="mt-4 md:mt-0 bg-card border border-border/50 rounded-xl px-4 py-2 flex items-center gap-3">
+        <div className="mt-4 md:mt-0 bg-paper-2 border border-border-default rounded-[var(--radius-sm)] px-4 py-2 flex items-center gap-3">
           <span className="text-sm text-muted-foreground font-medium">
             {t("totalProfitLabel")}
           </span>
@@ -53,7 +53,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
       </div>
 
       {/* Marquee Container */}
-      <div className="relative w-full overflow-hidden bg-card/30 border-y border-border/50 backdrop-blur-md py-6">
+      <div className="relative w-full overflow-hidden bg-muted/20 border-y border-border/50 py-6">
         {/* Gradient Masks */}
         <div className="absolute left-0 top-0 bottom-0 w-32 bg-background z-10 pointer-events-none [mask-image:linear-gradient(to_right,white,transparent)]" />
         <div className="absolute right-0 top-0 bottom-0 w-32 bg-background z-10 pointer-events-none [mask-image:linear-gradient(to_left,white,transparent)]" />

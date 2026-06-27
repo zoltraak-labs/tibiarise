@@ -1,20 +1,6 @@
 "use client";
 
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-
-import { Button } from "@tibiarise/ui";
-import { Checkbox } from "@tibiarise/ui";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Textarea } from "@tibiarise/ui";
-import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/routing";
 import {
   calculateTransfers,
   CalculatorTransfer,
@@ -26,443 +12,682 @@ import {
   SessionData,
 } from "@/services/loot-split/parse-players-data";
 import { formatNumberToLocaleString } from "@/utils/format-number";
-import { Label } from "@radix-ui/react-label";
+import { cn } from "@/lib/utils";
+import { Card } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { v4 as uuid } from "uuid";
+
+const SAMPLE_LOG = `Session data: From 2024-01-15, 10:00:00 to 2024-01-15, 12:30:00
+Session: 2:30h
+Loot Type: Market
+Loot: 3,847,200
+Supplies: 1,245,600
+Balance: 2,601,600
+
+Kharsek (Leader)
+  Loot: 1,543,800
+  Supplies: 498,240
+  Balance: 1,045,560
+
+Dejairzin
+  Loot: 1,231,104
+  Supplies: 373,680
+  Balance: 857,424
+
+Blasted Bojack
+  Loot: 769,440
+  Supplies: 249,120
+  Balance: 520,320
+
+Norcy
+  Loot: 302,856
+  Supplies: 124,560
+  Balance: 178,296`;
 
 export default function LootSplitView() {
-  const form = useForm();
-  const [sessionData, setSessionData] = useState<SessionData>();
-  const [originalPlayersData, setOriginalPlayersData] =
-    useState<PlayerData[]>();
-  const [transfers, setTransfers] = useState<CalculatorTransfer>();
   const t = useTranslations("LootSplitPage");
   const locale = useLocale();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const copyTransferMessage = (transfer: Transfer) => {
-    navigator.clipboard.writeText(
-      `transfer ${transfer.amount} to ${transfer.to}`,
-    );
+  const [rawText, setRawText] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const [pasteError, setPasteError] = useState(false);
+  const [sessionData, setSessionData] = useState<SessionData>();
+  const [originalPlayersData, setOriginalPlayersData] = useState<PlayerData[]>();
+  const [transfers, setTransfers] = useState<CalculatorTransfer>();
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [copiedFull, setCopiedFull] = useState(false);
+  const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
 
-    toast(t("form.result.copied"));
-  };
+  const enabledPlayers = sessionData?.players.filter((p) => p.enabled) ?? [];
+  const fairShare =
+    transfers && enabledPlayers.length > 0
+      ? Math.round(transfers.profitEach)
+      : 0;
 
-  const copyAllMessages = (transfers: Transfer[]) => {
-    const transfersString = transfers
-      .map(
-        (transfer) =>
-          `${transfer.from} needs to pay ${formatNumberToLocaleString(
-            transfer.amount,
-            locale,
-          )} to ${transfer.to}. (transfer ${transfer.amount} to ${transfer.to})`,
-      )
-      .join("\n");
+  function copyText(text: string, setter: (v: any) => void, key: any) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    setter(key);
+    setTimeout(() => setter(null), 1800);
+  }
 
-    navigator.clipboard.writeText(transfersString);
-    toast(t("form.result.copied"));
-  };
+  function transferCmd(t: Transfer) {
+    return `transfer ${t.amount} to ${t.to}`;
+  }
 
-  const copyAllTransfersMessage = (
-    transfers: Transfer[],
-    player: PlayerData,
-  ) => {
-    const transfersString = transfers
-      .filter((transfer) => transfer.from === player.name)
-      .map((transfer) => `transfer ${transfer.amount} to ${transfer.to}`)
-      .join(" / ");
+  function applyText(text: string) {
+    setRawText(text);
+    setPasteError(false);
+    const parsed = parseSessionData(text);
+    if (typeof parsed === "string") {
+      setPasteError(true);
+      return;
+    }
+    setSessionData(parsed);
+    setOriginalPlayersData(parsed.players);
+    const result = calculateTransfers(parsed.players);
+    setTransfers(result);
+  }
 
-    navigator.clipboard.writeText(transfersString);
-    toast(t("form.result.copied"));
-  };
+  async function handleClipboardPaste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) applyText(text);
+    } catch {
+      textareaRef.current?.focus();
+    }
+  }
 
-  const calculateLootSplit = async (sessionData: SessionData) => {
-    const transfers = await calculateTransfers(sessionData.players);
-    setSessionData(sessionData);
-    setTransfers(transfers);
-  };
+  function handleTextChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    const text = e.target.value;
+    setRawText(text);
+    setPasteError(false);
+    if (!text.trim()) {
+      setSessionData(undefined);
+      setTransfers(undefined);
+      return;
+    }
+    const parsed = parseSessionData(text);
+    if (typeof parsed === "string") {
+      setPasteError(true);
+      return;
+    }
+    setSessionData(parsed);
+    setOriginalPlayersData(parsed.players);
+    const result = calculateTransfers(parsed.players);
+    setTransfers(result);
+  }
 
-  const handleTogglePlayer = (player: PlayerData) => {
-    calculateLootSplit({
+  function handleClear() {
+    setRawText("");
+    setSessionData(undefined);
+    setTransfers(undefined);
+    setPasteError(false);
+  }
+
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(false);
+    const text = e.dataTransfer.getData("text");
+    if (text) applyText(text);
+  }
+
+  function handleTogglePlayer(player: PlayerData) {
+    if (!sessionData) return;
+    const updated = {
       ...sessionData,
-      players: sessionData?.players.map((p) =>
-        p.name === player.name
-          ? {
-              ...p,
-              enabled: !p.enabled,
-            }
-          : p,
+      players: sessionData.players.map((p) =>
+        p.name === player.name ? { ...p, enabled: !p.enabled } : p,
       ),
-    } as SessionData);
-  };
+    };
+    setSessionData(updated);
+    const result = calculateTransfers(updated.players);
+    setTransfers(result);
+  }
 
-  const handleAddExtraExpense = (player: PlayerData, value: number) => {
-    const originalBalance = originalPlayersData?.find(
+  function handleAddExtraExpense(player: PlayerData, value: number) {
+    if (!sessionData || !originalPlayersData) return;
+    const originalBalance = originalPlayersData.find(
       (p) => p.name === player.name,
     )?.balance;
-
-    calculateLootSplit({
+    const updated = {
       ...sessionData,
-      players: sessionData?.players?.map((p) =>
+      players: sessionData.players.map((p) =>
         p.name === player.name && p.enabled
           ? {
               ...p,
-              balance: isNaN(value)
-                ? originalBalance
-                : originalBalance! - value,
+              balance: isNaN(value) ? (originalBalance ?? p.balance) : (originalBalance ?? p.balance) - value,
             }
           : p,
       ),
-    } as SessionData);
-  };
+    };
+    setSessionData(updated);
+    const result = calculateTransfers(updated.players);
+    setTransfers(result);
+  }
 
-  const handlePasteSessionData = async (data: string) => {
-    const sessionData = await parseSessionData(data);
-    if (typeof sessionData === "string") {
-      toast(t("form.session.error"));
-      return;
-    }
+  function copyAllMessages() {
+    if (!transfers) return;
+    const text = transfers.transfers
+      .map(
+        (tr) =>
+          `${tr.from} needs to pay ${formatNumberToLocaleString(tr.amount, locale)} to ${tr.to}. (transfer ${tr.amount} to ${tr.to})`,
+      )
+      .join("\n");
+    navigator.clipboard.writeText(text);
+    toast(t("form.result.copied"));
+  }
 
-    setSessionData(sessionData);
-    setOriginalPlayersData(sessionData.players);
-    calculateLootSplit(sessionData);
-  };
+  function getInitials(name: string) {
+    return name
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  }
 
-  const handleClipboardPaste = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (!text) return;
-      form.setValue("session", text);
-      handlePasteSessionData(text);
-    } catch (err) {
-      toast(t("form.result.clipboardBlocked") || "Clipboard access blocked. Please use Ctrl+V to paste directly.");
-    }
-  };
-
-  const enabledPlayers = sessionData?.players.filter((p) => p.enabled);
   return (
-    <div className="w-full space-y-8 select-none">
-      {/* 🧭 Breadcrumb & Header */}
-      <div className="flex flex-col gap-3">
-        <SharedBreadcrumb
-          items={[
-            { label: "Tools", href: "/tools" },
-            { label: t("title") || "Loot Splitter" },
-          ]}
-          className="mb-2"
-        />
-        <h1 className="text-4xl md:text-5xl font-heading font-black text-foreground text-balance">
-          {t("title") || "Loot Splitter"}
-        </h1>
-        <p className="text-sm md:text-base text-muted-foreground font-medium max-w-2xl leading-relaxed">
-          {t("description") ||
-            "Easily calculate party hunting shares, expenses, and bank transfers."}
-        </p>
+    <div className="px-8 py-6 pb-12 min-h-dvh max-w-[1100px] mx-auto">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-5">
+        <Link href="/" className="text-sage hover:underline">
+          Home
+        </Link>
+        <span>›</span>
+        <Link href="/tools" className="hover:underline">
+          {t("breadcrumbTools") || "Tools"}
+        </Link>
+        <span>›</span>
+        <span>{t("title") || "Loot Split"}</span>
       </div>
 
-      {/* 🎛️ Dual-Pane Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Pane: Session paste console */}
-        <div className="lg:col-span-4 glass-premium p-6 rounded-[2rem] border border-white/5 space-y-6 flex flex-col">
-          <div className="space-y-1">
-            <h2 className="text-lg font-heading font-bold text-foreground">
-              {t("form.session.label") || "Session Log"}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {t("form.session.description") || "Paste your Tibia party hunt analyzer log directly below."}
-            </p>
+      {/* Header */}
+      <h1 className="text-[40px] font-bold tracking-[-0.035em] text-foreground mb-1.5 leading-none">
+        {t("title") || "Loot Split"}
+      </h1>
+      <p className="text-[13px] text-sage italic mb-7 leading-relaxed">
+        {t("description") ||
+          "It makes it easier to calculate the division of loot between team members."}
+      </p>
+
+      {/* Two-column layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[14px]">
+
+        {/* ── Left: Input ── */}
+        <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
+          <div>
+            <div className="text-[15px] font-medium tracking-[-0.015em] text-foreground mb-1">
+              {t("form.session.label") || "Paste your hunt session data"}
+            </div>
+            <div className="font-mono text-[11px] text-muted-foreground">
+              {t("form.session.description") ||
+                "Paste your Tibia party hunt analyzer log directly below."}
+            </div>
           </div>
 
-          <Button
+          {/* Paste button */}
+          <button
             type="button"
             onClick={handleClipboardPaste}
-            className="w-full rounded-xl hover-lift bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold py-5 gap-2"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-foreground text-background rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
           >
-            📋 {t("form.result.pasteClipboard") || "Paste from Clipboard"}
-          </Button>
+            <svg
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              viewBox="0 0 24 24"
+            >
+              <rect x="9" y="2" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            {t("form.result.pasteClipboard") || "Paste from Clipboard"}
+          </button>
 
-          <Form {...form}>
-            <form className="space-y-4">
-              <FormField
-                control={form.control}
-                name="session"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <div className="relative group/console flex flex-col justify-center items-center w-full">
-                        {/* Glowing active outline */}
-                        <Textarea
-                          className="relative min-h-[260px] w-full rounded-2xl border-2 border-dashed border-primary/50 bg-card/60 focus:bg-card focus:border-primary text-xs font-mono p-4 resize-none transition-all duration-300 placeholder:text-transparent outline-none focus-visible:ring-2 focus-visible:ring-primary/40 text-foreground"
-                          placeholder={
-                            t("form.session.placeholder") ||
-                            "Paste session log here..."
-                          }
-                          {...field}
-                          onPaste={(e) =>
-                            handlePasteSessionData(
-                              e.clipboardData.getData("text"),
-                            )
-                          }
-                        />
-                        {!form.watch("session") && (
-                          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4 space-y-4 text-center">
-                            <Image
-                              src="/assets/Treasure_Chest.gif"
-                              alt="Treasure Chest"
-                              width={64}
-                              height={64}
-                              className="opacity-80 animate-pulse"
-                            />
-                            <div className="space-y-1 px-4">
-                              <p className="text-xs font-bold text-foreground/85">
-                                {t("form.session.step1") || "1. Copy log from Tibia party analyzer"}
-                              </p>
-                              <p className="text-[11px] text-muted-foreground">
-                                {t("form.session.step2") || "2. Paste log here or click Paste button"}
-                              </p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </form>
-          </Form>
-        </div>
+          {/* Dropzone textarea */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={handleDrop}
+            className={cn(
+              "relative flex-1 min-h-[220px] rounded-[var(--radius-sm)] overflow-hidden transition-colors",
+              isDragging
+                ? "border-[1.5px] border-dashed border-sage bg-sage-light"
+                : pasteError
+                  ? "border-[1.5px] border-dashed border-destructive/60 bg-background"
+                  : "border-[1.5px] border-dashed border-border-strong bg-paper",
+            )}
+          >
+            {!rawText && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none p-5 text-center">
+                <svg
+                  width="30"
+                  height="30"
+                  fill="none"
+                  stroke="var(--color-ink-4)"
+                  strokeWidth="1"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="12" y2="17" />
+                </svg>
+                <div>
+                  <div className="font-mono text-[11px] font-medium text-foreground mb-1">
+                    {t("form.session.step1") ||
+                      "1. Copy log from Tibia party analyzer"}
+                  </div>
+                  <div className="font-mono text-[11px] text-muted-foreground">
+                    {t("form.session.step2") ||
+                      "2. Paste log here or click Paste button"}
+                  </div>
+                </div>
+              </div>
+            )}
+            <textarea
+              ref={textareaRef}
+              value={rawText}
+              onChange={handleTextChange}
+              onPaste={(e) => applyText(e.clipboardData.getData("text"))}
+              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-foreground resize-none leading-[1.65]"
+            />
+          </div>
 
-        {/* Right Pane: Results and Interactive Splitters */}
-        <div className="lg:col-span-8 glass-premium p-6 md:p-8 rounded-[2rem] border border-white/5 space-y-8 min-h-[420px] flex flex-col justify-center">
-          {!sessionData && (
-            <div className="text-center py-16 space-y-4">
-              <span className="text-5xl animate-bounce inline-block">📊</span>
-              <h3 className="text-xl font-bold text-foreground">
-                {t("form.result.awaitingLogs") || "Awaiting Party Hunt Logs"}
-              </h3>
-              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                {t("form.result.description") ||
-                  "Paste your Tibia session analyzer statistics on the left side to decompose party earnings."}
-              </p>
+          {/* Error state */}
+          {pasteError && (
+            <div className="font-mono text-[11px] text-destructive px-3 py-2 bg-destructive/5 border border-destructive/20 rounded-[var(--radius-sm)]">
+              {t("form.session.error") ||
+                "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
             </div>
           )}
 
-          {sessionData && transfers && (
-            <div className="space-y-8">
-              {/* Summary Stats Capsules */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-success/5 border border-success/15 hover:bg-success/10 transition-colors flex items-center justify-between">
-                  <div className="space-y-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-success">
-                      Total Profit
-                    </span>
-                    <h4 className="text-2xl md:text-3xl font-black font-heading text-foreground">
-                      {formatNumberToLocaleString(
-                        transfers.profitEach * enabledPlayers!.length,
-                        locale,
-                      )}{" "}
-                      <span className="text-sm font-mono text-muted-foreground">
-                        gp
-                      </span>
-                    </h4>
-                  </div>
-                  <Image
-                    src="/assets/Gold_Coin.gif"
-                    alt="Gold Coin"
-                    width={36}
-                    height={36}
-                    className="h-9 w-9 object-contain"
-                  />
-                </div>
+          {/* Footer actions */}
+          <div className="flex gap-2">
+            {rawText ? (
+              <button
+                onClick={handleClear}
+                className="flex-1 py-[9px] font-mono text-[11px] tracking-[0.04em] text-muted-foreground border border-border rounded-[var(--radius-sm)] bg-transparent cursor-pointer hover:border-border-strong hover:text-foreground transition-colors"
+              >
+                {t("form.clear") || "Clear"}
+              </button>
+            ) : (
+              <button
+                onClick={() => applyText(SAMPLE_LOG)}
+                className="flex-1 py-[9px] font-mono text-[11px] tracking-[0.04em] text-sage border border-border rounded-[var(--radius-sm)] bg-transparent cursor-pointer hover:border-sage transition-colors"
+              >
+                {t("form.loadSample") || "Load sample data"}
+              </button>
+            )}
+          </div>
+        </Card>
 
-                <div className="p-5 rounded-2xl bg-primary/5 border border-primary/15 hover:bg-primary/10 transition-colors flex items-center justify-between">
-                  <div className="space-y-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                      Profit Share Each
-                    </span>
-                    <h4 className="text-2xl md:text-3xl font-black font-heading text-foreground">
-                      {formatNumberToLocaleString(transfers.profitEach, locale)}{" "}
-                      <span className="text-sm font-mono text-muted-foreground">
-                        gp
-                      </span>
-                    </h4>
-                  </div>
-                  <Image
-                    unoptimized
-                    src="/assets/Gold_Coin.gif"
-                    alt="Gold Coin"
-                    width={36}
-                    height={36}
-                    className="h-9 w-9 object-contain"
-                  />
+        {/* ── Right: Results ── */}
+        <Card radius="md" padding="none" className="flex flex-col overflow-hidden min-h-[420px]">
+          {!sessionData || !transfers ? (
+            /* Empty state */
+            <div className="flex-1 flex flex-col items-center justify-center gap-4 p-12 text-center">
+              <div className="w-[52px] h-[52px] rounded-[var(--radius-md)] bg-paper-3 border border-border flex items-center justify-center">
+                <svg
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="var(--color-ink-4)"
+                  strokeWidth="1.2"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 21V9" />
+                </svg>
+              </div>
+              <div>
+                <div className="text-[16px] font-medium tracking-[-0.015em] text-foreground mb-1.5">
+                  {t("form.result.awaitingLogs") || "Awaiting Party Hunt Logs"}
+                </div>
+                <div className="font-mono text-[12px] text-muted-foreground leading-relaxed max-w-[280px] mx-auto">
+                  {t("form.result.description") ||
+                    "Paste your hunt session data on the left and get an instant breakdown."}
                 </div>
               </div>
+            </div>
+          ) : (
+            /* Results */
+            <div className="flex-1 overflow-y-auto p-[22px] flex flex-col gap-[22px]">
 
-              {/* Toggle players chips section */}
-              <div className="space-y-3 pt-4 border-t border-white/5">
-                <div className="space-y-1">
-                  <h3 className="text-base font-heading font-bold text-foreground flex items-center gap-2">
-                    {t("form.result.removePlayers") || "Active Hunters"}
-                    <span className="text-xs">🚫</span>
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {t("form.result.removePlayersDescription") ||
-                      "Toggle a hunter off if they left early or won't participate in this split."}
-                  </p>
+              {/* Session header + player toggles */}
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="text-[15px] font-medium tracking-[-0.015em] text-foreground mb-1">
+                    Session Breakdown
+                  </div>
+                  <div className="font-mono text-[11px] text-muted-foreground">
+                    {enabledPlayers.length} players active
+                  </div>
                 </div>
-
-                <div className="flex flex-wrap gap-2.5 pt-2">
+                <div className="flex flex-wrap gap-1.5 justify-end max-w-[260px]">
                   {sessionData.players.map((player) => (
                     <button
-                      key={uuid()}
+                      key={player.name}
                       type="button"
                       onClick={() => handleTogglePlayer(player)}
                       className={cn(
-                        "flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-bold transition-all duration-300 outline-none hover-lift",
+                        "font-mono text-[10px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer",
                         player.enabled
-                          ? "bg-primary/10 border-primary/20 text-primary"
-                          : "bg-white/5 border-white/5 text-muted-foreground opacity-40",
+                          ? "bg-sage-light border-sage-mid/40 text-sage"
+                          : "bg-paper-3 border-border text-muted-foreground opacity-50",
                       )}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current " />
                       {player.name}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Extra Expenses inputs deck */}
-              <div className="space-y-4 pt-4 border-t border-white/5">
-                <div className="space-y-1">
-                  <h3 className="text-base font-heading font-bold text-foreground flex items-center gap-2">
-                    {t("form.result.addExtraExpenses") ||
-                      "Add Additional Expenses"}
-                    <span className="text-xs">💸</span>
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {t("form.result.addExtraExpensesDescription") ||
-                      "Enter any personal expenses (potions, runes, prey cards) to offset splits."}
-                  </p>
-                </div>
+              {/* Session totals */}
+              <div className="grid grid-cols-3 gap-[10px]">
+                {[
+                  {
+                    label: "Total Loot",
+                    value: sessionData.players.reduce(
+                      (s, p) => s + (p.loot ?? 0),
+                      0,
+                    ),
+                    colorClass: "text-foreground",
+                  },
+                  {
+                    label: "Total Supplies",
+                    value: sessionData.players.reduce(
+                      (s, p) => s + (p.supplies ?? 0),
+                      0,
+                    ),
+                    colorClass: "text-muted-foreground",
+                  },
+                  {
+                    label: "Total Balance",
+                    value: transfers.profitEach * enabledPlayers.length,
+                    colorClass: "text-sage",
+                  },
+                ].map((s) => (
+                  <div
+                    key={s.label}
+                    className="bg-paper-3 border border-border rounded-[var(--radius-sm)] p-3.5"
+                  >
+                    <div className="font-mono text-[9px] text-muted-foreground mb-1.5 uppercase tracking-[0.1em]">
+                      {s.label}
+                    </div>
+                    <div
+                      className={cn(
+                        "font-mono text-[14px] font-medium",
+                        s.colorClass,
+                      )}
+                    >
+                      {formatNumberToLocaleString(s.value, locale)}
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  {sessionData.players.map(
-                    (player, index) =>
-                      player.enabled && (
-                        <div
-                          key={`${player.name}-${player.damage}-${index}`}
-                          className="flex flex-col gap-2 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors"
-                        >
-                          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                            {player.name}
-                          </label>
-                          <div className="relative">
-                            <Input
-                              type="number"
-                              onChange={(e) =>
-                                handleAddExtraExpense(
-                                  player,
-                                  parseInt(e.target.value),
-                                )
-                              }
-                              placeholder="0"
-                              className="h-10 px-4 pr-10 rounded-xl border border-white/10 bg-black/20 focus:border-primary/50 text-sm w-full"
-                            />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold font-mono">
-                              gp
-                            </span>
-                          </div>
-                        </div>
-                      ),
-                  )}
+              {/* Fair share callout */}
+              <div className="flex items-center gap-2.5 bg-sage-light border border-sage-mid/40 rounded-[var(--radius-sm)] px-[14px] py-[10px]">
+                <svg
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="var(--color-sage)"
+                  strokeWidth="1.5"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 22C6.48 22 2 17.52 2 12S6.48 2 12 2s10 4.48 10 10-4.48 10-10 10z" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div className="font-mono text-[11px] text-sage">
+                  Fair share per player:{" "}
+                  <strong>
+                    {formatNumberToLocaleString(fairShare, locale)}
+                  </strong>{" "}
+                  gold each
                 </div>
               </div>
 
-              {/* 💸 Dynamic bank transfers ledger capsules */}
-              <div className="space-y-4 pt-6 border-t border-white/5">
-                <h3 className="text-lg font-heading font-bold text-foreground text-center">
-                  {t("form.result.recommendedTransfers") || "Recommended Bank Transfers"}
-                </h3>
-
-                {transfers.transfers.length === 0 ? (
-                  <div className="p-6 rounded-2xl bg-white/5 border border-dashed border-white/10 text-center text-sm text-muted-foreground">
-                    {t("form.result.balanced") || "Split is perfectly balanced. No bank transfers needed!"}
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {transfers.transfers.map((transfer) => (
+              {/* Player breakdown table */}
+              <div>
+                <div className="font-mono text-[9px] text-muted-foreground mb-2 uppercase tracking-[0.1em]">
+                  Player breakdown
+                </div>
+                <div className="bg-paper border border-border rounded-[var(--radius-sm)] overflow-hidden">
+                  <div className="grid grid-cols-[1fr_80px_80px_80px_100px] gap-2 px-[14px] py-[9px] bg-paper-3 border-b border-border">
+                    {(
+                      [
+                        ["Player", "text-left"],
+                        ["Loot", "text-right"],
+                        ["Supplies", "text-right"],
+                        ["Balance", "text-right"],
+                        ["Adjustment", "text-right"],
+                      ] as [string, string][]
+                    ).map(([h, align]) => (
                       <div
-                        key={uuid()}
-                        className="flex flex-col sm:flex-row items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all duration-300 gap-3"
+                        key={h}
+                        className={cn(
+                          "font-mono text-[9px] text-muted-foreground uppercase tracking-[0.09em]",
+                          align,
+                        )}
                       >
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                          <span className="font-bold text-foreground">
-                            {transfer.from}
-                          </span>
-                          <span>{t("form.result.transfersText") || "transfers"}</span>
-                          <span className="font-mono text-success font-black bg-success/15 px-3 py-1 rounded-full text-xs">
-                            {formatNumberToLocaleString(transfer.amount, locale)} gp
-                          </span>
-                          <span>{t("form.result.toText") || "to"}</span>
-                          <span className="font-bold text-foreground">
-                            {transfer.to}
+                        {h}
+                      </div>
+                    ))}
+                  </div>
+                  {enabledPlayers.map((p, i) => {
+                    const diff = p.balance - fairShare;
+                    const isPos = diff > 1;
+                    const isNeg = diff < -1;
+                    return (
+                      <div
+                        key={p.name}
+                        className={cn(
+                          "grid grid-cols-[1fr_80px_80px_80px_100px] gap-2 px-[14px] py-[11px] items-center",
+                          i < enabledPlayers.length - 1 &&
+                            "border-b border-border",
+                        )}
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-semibold text-sage flex-shrink-0">
+                            {getInitials(p.name)}
+                          </div>
+                          <div className="text-[12px] font-medium text-foreground">
+                            {p.name}
+                          </div>
+                        </div>
+                        <div className="font-mono text-[11px] text-muted-foreground text-right">
+                          {formatNumberToLocaleString(p.loot ?? 0, locale)}
+                        </div>
+                        <div className="font-mono text-[11px] text-muted-foreground text-right">
+                          {formatNumberToLocaleString(p.supplies ?? 0, locale)}
+                        </div>
+                        <div className="font-mono text-[11px] text-foreground text-right font-medium">
+                          {formatNumberToLocaleString(p.balance, locale)}
+                        </div>
+                        <div className="text-right">
+                          <span
+                            className={cn(
+                              "font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full",
+                              isPos &&
+                                "text-destructive bg-destructive/8 border border-destructive/20",
+                              isNeg &&
+                                "text-sage bg-sage-light border border-sage-mid/30",
+                              !isPos &&
+                                !isNeg &&
+                                "text-muted-foreground bg-paper-3 border border-border",
+                            )}
+                          >
+                            {isPos
+                              ? `−${formatNumberToLocaleString(Math.abs(diff), locale)}`
+                              : isNeg
+                                ? `+${formatNumberToLocaleString(Math.abs(diff), locale)}`
+                                : "Even"}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
-                          <code className="text-xs font-mono bg-black/40 px-3 py-2 rounded-xl border border-white/5 text-foreground select-all w-full text-center sm:text-left truncate">
-                            transfer {transfer.amount} to {transfer.to}
-                          </code>
-                          <Button
-                            size="sm"
-                            className="bg-primary hover:bg-primary/90 h-9 px-3 rounded-xl text-xs hover-lift shrink-0"
-                            onClick={() => copyTransferMessage(transfer)}
-                          >
-                            {t("form.result.copy") || "Copy"}
-                          </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Additional expenses */}
+              {enabledPlayers.length > 0 && (
+                <div>
+                  <div className="font-mono text-[9px] text-muted-foreground mb-2 uppercase tracking-[0.1em]">
+                    {t("form.result.addExtraExpenses") ||
+                      "Additional expenses (optional)"}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {enabledPlayers.map((player, index) => (
+                      <div
+                        key={`${player.name}-${index}`}
+                        className="flex items-center gap-2 bg-paper-3 border border-border rounded-[var(--radius-sm)] px-3 py-2"
+                      >
+                        <div className="font-mono text-[10px] text-muted-foreground flex-1 truncate">
+                          {player.name}
+                        </div>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            onChange={(e) =>
+                              handleAddExtraExpense(
+                                player,
+                                parseInt(e.target.value),
+                              )
+                            }
+                            placeholder="0"
+                            className="w-[80px] bg-paper border border-border rounded-[var(--radius-sm)] px-2 py-1 pr-6 font-mono text-[11px] text-foreground outline-none focus:border-sage-mid/60 text-right"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-muted-foreground pointer-events-none">
+                            gp
+                          </span>
                         </div>
                       </div>
                     ))}
                   </div>
-                )}
+                </div>
+              )}
 
-                {transfers.transfers.length > 0 && (
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-                    <Button
-                      onClick={() => copyAllMessages(transfers.transfers)}
-                      className="w-full sm:w-auto rounded-xl hover-lift bg-primary text-primary-foreground hover:bg-primary/95 text-xs py-5"
-                    >
-                      {t("form.result.copyFull") || "Copy Full Clipboard Message"}
-                    </Button>
-                    {sessionData.players.map(
-                      (player) =>
-                        player.enabled &&
-                        transfers.transfers.filter(
-                          (p) => p.from === player.name,
-                        ).length > 0 && (
-                          <Button
-                            key={uuid()}
-                            onClick={() =>
-                              copyAllTransfersMessage(
-                                transfers.transfers,
-                                player,
-                              )
-                            }
-                            className="w-full sm:w-auto rounded-xl hover-lift bg-white/5 border border-white/10 hover:bg-white/10 text-xs py-5 text-foreground hover:text-foreground/80 font-semibold"
+              {/* Required transfers */}
+              {transfers.transfers.length > 0 ? (
+                <div>
+                  <div className="font-mono text-[9px] text-muted-foreground mb-2 uppercase tracking-[0.1em]">
+                    {t("form.result.recommendedTransfers") ||
+                      "Required transfers"}
+                  </div>
+                  <div className="flex flex-col gap-[7px]">
+                    {transfers.transfers.map((transfer, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 bg-paper border border-border rounded-[var(--radius-sm)] px-4 py-[11px] flex-wrap"
+                      >
+                        <div className="w-[22px] h-[22px] rounded-full bg-destructive/8 border border-destructive/20 flex items-center justify-center flex-shrink-0">
+                          <svg
+                            width="9"
+                            height="9"
+                            fill="none"
+                            stroke="var(--color-destructive)"
+                            strokeWidth="2"
+                            viewBox="0 0 12 12"
                           >
-                            {t("form.result.copyPlayerTransfers", { player: player.name }) || `Copy ${player.name} transfers`}
-                          </Button>
-                        ),
+                            <path d="M1 6h10M7 2l4 4-4 4" />
+                          </svg>
+                        </div>
+                        <div className="text-[13px] font-medium text-destructive">
+                          {transfer.from}
+                        </div>
+                        <div className="font-mono text-[10px] text-muted-foreground flex items-center gap-1">
+                          {t("form.result.transfersText") || "pays"}
+                          <span className="font-mono font-semibold text-[11px] text-foreground bg-paper-3 border border-border px-2 py-0.5 rounded-full ml-0.5">
+                            {formatNumberToLocaleString(transfer.amount, locale)}
+                          </span>
+                          {t("form.result.toText") || "to"}
+                        </div>
+                        <div className="text-[13px] font-medium text-sage">
+                          {transfer.to}
+                        </div>
+                        <div className="ml-auto flex items-center gap-[7px]">
+                          <div className="font-mono text-[10px] text-muted-foreground bg-paper-3 border border-border px-[10px] py-1 rounded-full hidden sm:block">
+                            {transferCmd(transfer)}
+                          </div>
+                          <button
+                            onClick={() =>
+                              copyText(transferCmd(transfer), setCopiedIdx, i)
+                            }
+                            className={cn(
+                              "font-mono text-[11px] font-semibold px-3 py-[5px] rounded-full border-none cursor-pointer transition-colors",
+                              copiedIdx === i
+                                ? "bg-sage text-white"
+                                : "bg-foreground text-background",
+                            )}
+                          >
+                            {copiedIdx === i
+                              ? t("form.result.copied") || "Copied!"
+                              : t("form.result.copy") || "Copy"}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Footer copy actions */}
+                  <div className="flex items-center gap-4 mt-[14px] flex-wrap">
+                    <button
+                      onClick={copyAllMessages}
+                      className={cn(
+                        "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-semibold border-none cursor-pointer transition-colors",
+                        copiedFull
+                          ? "bg-sage text-white"
+                          : "bg-foreground text-background",
+                      )}
+                    >
+                      {copiedFull
+                        ? t("form.result.copied") || "Copied!"
+                        : t("form.result.copyFull") || "Copy Full Clipboard Message"}
+                    </button>
+                    {[...new Set(transfers.transfers.map((tr) => tr.from))].map(
+                      (payer) => (
+                        <button
+                          key={payer}
+                          onClick={() => {
+                            const text = transfers.transfers
+                              .filter((tr) => tr.from === payer)
+                              .map(transferCmd)
+                              .join("\n");
+                            copyText(text, setCopiedPayer, payer);
+                          }}
+                          className={cn(
+                            "font-mono text-[11px] bg-transparent border-none p-0 cursor-pointer transition-colors",
+                            copiedPayer === payer
+                              ? "text-sage"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {copiedPayer === payer
+                            ? `Copied ${payer}!`
+                            : `Copy ${payer} transfers`}
+                        </button>
+                      ),
                     )}
                   </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="font-mono text-[12px] text-muted-foreground p-5 border border-dashed border-border rounded-[var(--radius-sm)] text-center">
+                  {t("form.result.balanced") ||
+                    "Split is perfectly balanced. No bank transfers needed!"}
+                </div>
+              )}
             </div>
           )}
-        </div>
+        </Card>
       </div>
     </div>
   );

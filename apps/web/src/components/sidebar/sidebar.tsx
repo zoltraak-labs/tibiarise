@@ -7,6 +7,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  Logo,
 } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -54,20 +55,7 @@ export function Sidebar({ className }: SidebarProps) {
           <div className="flex items-center justify-between">
             {!collapsed && (
               <Link href="/" className="flex items-center gap-2 group">
-                <Image
-                  src="/logo-dark.svg"
-                  alt="Tibia Rise Logo"
-                  width={160}
-                  height={100}
-                  className="block dark:hidden transition-transform group-hover:scale-105"
-                />
-                <Image
-                  src="/logo.svg"
-                  alt="Tibia Rise Logo"
-                  width={160}
-                  height={100}
-                  className="hidden dark:block transition-transform group-hover:scale-105"
-                />
+                <Logo />
               </Link>
             )}
             <Tooltip>
@@ -256,7 +244,10 @@ function NavItem({ icon: Icon, title, href, active, collapsed }: NavItemProps) {
 
       <Icon
         size={18}
-        className={cn("shrink-0 transition-colors z-10", active && "text-primary")}
+        className={cn(
+          "shrink-0 transition-colors z-10",
+          active && "text-primary",
+        )}
       />
       {!collapsed && <span className="z-10">{title}</span>}
     </Link>

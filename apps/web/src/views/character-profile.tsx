@@ -18,31 +18,49 @@ export default function CharacterProfileView() {
 
   return (
     <HydrationBoundaryCustom>
-      <Suspense fallback={<div>{t("General.loading")}</div>}>
-        <div className="px-4 md:px-0 container mx-auto">
+      <Suspense fallback={<div className="p-8 text-muted-foreground text-sm">{t("General.loading")}</div>}>
+        <div className="pb-12">
+          {/* Search strip */}
           <Search />
+
           {!data?.character && !isLoading ? (
-            <div className="text-center">{t("CharacterPage.notFound")}</div>
+            <div className="px-8 py-16 text-center text-muted-foreground text-sm">
+              {t("CharacterPage.notFound")}
+            </div>
           ) : (
             <>
               {data?.experienceTable && data.experienceTable.length === 0 && (
-                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 p-4 mb-4 rounded-xl flex items-center justify-center font-medium text-sm text-center">
+                <div className="mx-8 mb-0 bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 px-4 py-3 rounded-[var(--radius-sm)] text-sm text-center">
                   {t("CharacterPage.notTracked")}
                 </div>
               )}
+
+              {/* XP Hero */}
               <XpHeroStat />
-              <div className="grid md:grid-cols-2 gap-4 mt-8">
-                <CardBorderOrnate>
-                  <CharacterInformation />
-                </CardBorderOrnate>
+
+              {/* 2-col: Character card + Progress Log */}
+              <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
+                <CharacterInformation />
                 {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
                   <ProgressLog />
                 )}
               </div>
-              <Badges />
-              <ProgressTimeline />
+
+              {/* Achievements */}
+              <div className="px-8 mb-[14px]">
+                <Badges />
+              </div>
+
+              {/* 30-day bar chart */}
+              <div className="px-8 mb-[14px]">
+                <ProgressTimeline />
+              </div>
+
+              {/* XP table */}
               {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
-                <ExperienceTable />
+                <div className="px-8">
+                  <ExperienceTable />
+                </div>
               )}
             </>
           )}
@@ -50,9 +68,4 @@ export default function CharacterProfileView() {
       </Suspense>
     </HydrationBoundaryCustom>
   );
-}
-
-// Simple layout visual wrapper helper for clean card structure if needed
-function CardBorderOrnate({ children }: { children: React.ReactNode }) {
-  return <div className="h-full">{children}</div>;
 }

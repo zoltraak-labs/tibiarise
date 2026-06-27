@@ -1,928 +1,554 @@
 "use client";
 
 import { getCreatureDetails } from "@/app/actions/charm-finder";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@tibiarise/ui";
-import { Badge } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@tibiarise/ui";
-import { Checkbox } from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
-import { Textarea } from "@tibiarise/ui";
+import { Link } from "@/i18n/routing";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@tibiarise/ui";
+import { Button, Card, Checkbox, Input, Label, Textarea } from "@tibiarise/ui";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@tibiarise/ui";
 import { CHARMS, Charm } from "@/data/charms";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { TibiaWikiCreature } from "@/models/tibia-data.model";
 import { useCharmFinderStore } from "@/stores/charm-finder.store";
-import { Warning, CircleNotch, Sparkle, TrendUp, Compass } from "@phosphor-icons/react";
+import { Warning, CircleNotch, Star, TrendUp, Diamond } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface CharmConfiguration {
   id: number;
-  assignments: Map<string, Charm>; // Creature Name -> Charm
-  damagePerProc: Map<string, number>; // Creature Name -> Damage per proc
+  assignments: Map<string, Charm>;
+  damagePerProc: Map<string, number>;
   totalScore: number;
-  efficiency: number; // Percentage relative to best score
+  efficiency: number;
 }
 
 interface AnalyzedCreature {
   name: string;
   count: number;
   data?: TibiaWikiCreature;
-  // bestCharm and score removed from here as they belong to a specific configuration
 }
+
+// Small colored diamond icon matching the design
+function CharmDot({ color }: { color: string }) {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" style={{ flexShrink: 0 }}>
+      <rect x="5" y="0.5" width="6.5" height="6.5" rx="1.5" transform="rotate(45 5 5)" fill={color} opacity="0.85" />
+    </svg>
+  );
+}
+
+const CHARM_COLORS: Record<string, string> = {
+  Carnage: "#A05040", Curse: "#7A6090", "Divine Wrath": "#C4A040",
+  Dodge: "#4A6741", Enflame: "#B05A30", Freeze: "#4A80A0",
+  "Low Blow": "#A05040", Overpower: "#7A6090", Overflux: "#4A6741",
+  Parry: "#6080A0", Poison: "#5A7A40", "Savage Blow": "#A05040",
+  Wound: "#904040", Zap: "#8090C0",
+};
 
 export default function CharmFinderView() {
   const {
-    selectedCharms,
-    toggleCharm,
-    characterHealth,
-    characterMana,
-    setCharacterHealth,
-    setCharacterMana,
+    selectedCharms, toggleCharm,
+    characterHealth, characterMana,
+    setCharacterHealth, setCharacterMana,
   } = useCharmFinderStore();
   const t = useTranslations();
   const [analyzerText, setAnalyzerText] = useState("");
   const [creaturesData, setCreaturesData] = useState<AnalyzedCreature[]>([]);
-  const [configurations, setConfigurations] = useState<CharmConfiguration[]>(
-    [],
-  );
+  const [configurations, setConfigurations] = useState<CharmConfiguration[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const handleSelectAll = useCallback(() => {
-    CHARMS.forEach((charm) => {
-      if (!selectedCharms.includes(charm.name)) {
-        toggleCharm(charm.name);
-      }
-    });
+    CHARMS.forEach((charm) => { if (!selectedCharms.includes(charm.name)) toggleCharm(charm.name); });
   }, [selectedCharms, toggleCharm]);
 
   const handleClearAll = useCallback(() => {
-    CHARMS.forEach((charm) => {
-      if (selectedCharms.includes(charm.name)) {
-        toggleCharm(charm.name);
-      }
-    });
+    CHARMS.forEach((charm) => { if (selectedCharms.includes(charm.name)) toggleCharm(charm.name); });
   }, [selectedCharms, toggleCharm]);
 
-  // Auto-scroll to results on mobile after analysis
   useEffect(() => {
     if (configurations.length > 0 && resultsRef.current) {
-      const isMobile = window.innerWidth < 768;
-      if (isMobile) {
-        resultsRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }
+      if (window.innerWidth < 768) resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [configurations]);
 
-  // toggleCharm removed from here as it comes from store
-
   const parseLog = (text: string) => {
-    // 1. Extract content between "Killed Monsters:" and "Looted Items:" (or end of string)
-    // Using [\s\S]*? for multiline non-greedy match
-    const sectionRegex = /Killed Monsters:([\s\S]*?)(?:Looted Items:|$)/i;
-    const sectionMatch = text.match(sectionRegex);
-
-    if (!sectionMatch) {
-      // Fallback: try to match simple lines if headers are missing,
-      // but user explicitly said "Killed Monsters" is present.
-      // If not found, maybe return empty or try parsing whole text?
-      // Let's return empty to be safe as per requirement.
-      return [];
-    }
-
-    const killedMonstersSection = sectionMatch[1];
-
-    // 2. Parse individual lines in that section
-    const lineRegex = /(\d+)x\s+([a-zA-Z\s'-]+)/g;
-    const matches = [...killedMonstersSection.matchAll(lineRegex)];
+    const sectionMatch = text.match(/Killed Monsters:([\s\S]*?)(?:Looted Items:|$)/i);
+    if (!sectionMatch) return [];
     const creatures: Record<string, number> = {};
-
-    for (const match of matches) {
-      const count = parseInt(match[1]);
+    for (const match of [...sectionMatch[1].matchAll(/(\d+)x\s+([a-zA-Z\s'-]+)/g)]) {
       const name = match[2].trim();
-      if (name.toLowerCase().includes("session")) continue;
-      creatures[name] = (creatures[name] || 0) + count;
+      if (!name.toLowerCase().includes("session")) creatures[name] = (creatures[name] || 0) + parseInt(match[1]);
     }
-
     return Object.entries(creatures).map(([name, count]) => ({ name, count }));
   };
 
-  const fetchCreatureData = async (
-    name: string,
-  ): Promise<TibiaWikiCreature | null> => {
-    // TibiaWiki handles the title casing in the server action, but we can do it here too if needed.
-    // However, it's cleaner to just call the server action.
-    try {
-      const data = await getCreatureDetails(name);
-      return data;
-    } catch (error) {
-      console.error("Fetch error", error);
-      return null;
-    }
+  const fetchCreatureData = async (name: string): Promise<TibiaWikiCreature | null> => {
+    try { return await getCreatureDetails(name); } catch { return null; }
   };
 
-  const calculateBestCharm = (
-    creature: TibiaWikiCreature,
-    count: number,
-    charmName: string,
-  ) => {
+  const calculateBestCharm = (creature: TibiaWikiCreature, count: number, charmName: string) => {
     const charm = CHARMS.find((c) => c.name === charmName);
     if (!charm) return { score: 0, damage: 0 };
-
-    let score = 0;
-    let damage = 0;
-    // HP from TibiaWiki is string with commas, e.g. "2,500"
-    const hp =
-      typeof creature.hp === "string"
-        ? parseInt(creature.hp.replace(/,/g, "")) || 0
-        : 0;
-    const baseDamage = 0.05 * hp; // 5% of max HP
+    const hp = typeof creature.hp === "string" ? parseInt(creature.hp.replace(/,/g, "")) || 0 : 0;
+    const baseDamage = 0.05 * hp;
+    let score = 0, damage = 0;
 
     if (charm.name === "Overpower") {
-      const charHealthDamage = characterHealth * 0.05;
-      const monsterMaxDamage = hp * 0.08;
-      damage = Math.min(charHealthDamage, monsterMaxDamage);
+      damage = Math.min(characterHealth * 0.05, hp * 0.08);
       score = count * damage;
     } else if (charm.name === "Overflux") {
-      const charManaDamage = characterMana * 0.025;
-      const monsterMaxDamage = hp * 0.08;
-      damage = Math.min(charManaDamage, monsterMaxDamage);
+      damage = Math.min(characterMana * 0.025, hp * 0.08);
       score = count * damage;
     } else if (charm.type === "Damage" && charm.element) {
-      // Check effectiveness using *DmgMod fields
-      // Format is "100%", "110%", "0%" (immune)
-      // "100%?" means uncertain but usually 100%.
-      // We need to map charm element to the correct field
-      // 'Ice' -> iceDmgMod
-
-      const modKey =
-        `${charm.element.toLowerCase()}DmgMod` as keyof TibiaWikiCreature;
+      const modKey = `${charm.element.toLowerCase()}DmgMod` as keyof TibiaWikiCreature;
       // @ts-ignore
       const modString = creature[modKey];
-
       let modifier = 1.0;
       if (typeof modString === "string") {
-        // Remove % and ? and parse
-        const cleanString = modString.replace("%", "").replace("?", "");
-        const percentage = parseInt(cleanString);
-        if (!isNaN(percentage)) {
-          modifier = percentage / 100;
-        }
+        const pct = parseInt(modString.replace("%", "").replace("?", ""));
+        if (!isNaN(pct)) modifier = pct / 100;
       }
-
-      // Mitigation calculation
-      // Formula: Damage * MitigationMultiplier
-      // MitigationMultiplier = 1 - (Mitigation / 100)
-      // Where Mitigation is a percentage (e.g. 2.92)
-
-      let mitigation = 0;
-      if (creature.mitigation) {
-        const mitVal = parseFloat(creature.mitigation);
-        if (!isNaN(mitVal)) {
-          mitigation = mitVal;
-        }
-      }
-      const mitigationMultiplier = 1 - mitigation / 100;
-
-      damage = baseDamage * modifier * mitigationMultiplier;
+      const mitigation = creature.mitigation ? (parseFloat(creature.mitigation) || 0) : 0;
+      damage = baseDamage * modifier * (1 - mitigation / 100);
       score = count * damage;
     } else if (charm.type === "Critical") {
-      // For critical, we estimate equivalent damage
-      damage = hp * 0.03;
-      score = count * damage;
+      damage = hp * 0.03; score = count * damage;
     } else if (charm.type === "Utility") {
-      // Dodge, Parry, Adrenaline Burst, etc.
-      // These are useful regardless of element, so give them a positive score
-      // Assume roughly 2% effectiveness relative to HP for defensive/utility value
-      damage = hp * 0.02;
-      score = count * damage;
+      damage = hp * 0.02; score = count * damage;
     }
-
     return { score, damage };
   };
 
-  const handleAnalyze = async () => {
-    if (!analyzerText.trim()) {
-      toast.error(t("CharmFinderPage.errors.pasteLog"));
-      return;
+  const getElementalModPercent = (creature: TibiaWikiCreature, charm: Charm) => {
+    if (!charm.element) return 100;
+    const modKey = `${charm.element.toLowerCase()}DmgMod` as keyof TibiaWikiCreature;
+    // @ts-ignore
+    const modString = creature[modKey];
+    if (typeof modString === "string") {
+      const pct = parseInt(modString.replace("%", "").replace("?", ""));
+      if (!isNaN(pct)) return pct;
     }
-    if (selectedCharms.length === 0) {
-      toast.error(t("CharmFinderPage.errors.selectCharm"));
-      return;
-    }
+    return 100;
+  };
 
-    setIsAnalyzing(true);
-    setAnalysisError(null);
-    setCreaturesData([]);
-    setConfigurations([]);
+  const handleAnalyze = async () => {
+    if (!analyzerText.trim()) { toast.error(t("CharmFinderPage.errors.pasteLog")); return; }
+    if (selectedCharms.length === 0) { toast.error(t("CharmFinderPage.errors.selectCharm")); return; }
+
+    setIsAnalyzing(true); setAnalysisError(null); setCreaturesData([]); setConfigurations([]);
 
     try {
-      const parsed = parseLog(analyzerText);
-
-      // Sort by count desc to prioritize checking most killed
-      parsed.sort((a, b) => b.count - a.count);
-
-      // Limit to top 15 unique creatures to ensure we cover the important ones
-      const topCreatures = parsed.slice(0, 15);
-
-      // 1. Fetch data for all creatures first
+      const parsed = parseLog(analyzerText).sort((a, b) => b.count - a.count).slice(0, 15);
       const loadedCreatures: AnalyzedCreature[] = [];
-
-      for (const item of topCreatures) {
+      for (const item of parsed) {
         const data = await fetchCreatureData(item.name);
-        loadedCreatures.push({
-          name: item.name,
-          count: item.count,
-          data: data || undefined,
-        });
+        loadedCreatures.push({ name: item.name, count: item.count, data: data || undefined });
       }
-
       setCreaturesData(loadedCreatures);
 
-      // 2. Global Optimization (Backtracking)
-      // We want to find top 3 charm configurations.
+      const activeCreatures = loadedCreatures.slice(0, Math.max(12, selectedCharms.length + 2));
+      const validSolutions: { assignments: Map<string, string>; score: number }[] = [];
 
-      const availableCharms = selectedCharms;
-      const creatures = loadedCreatures; // Already sorted by count DESC
-
-      // Limit to top creatures to keep recursion fast.
-      const limit = Math.max(12, availableCharms.length + 2);
-      const activeCreatures = creatures.slice(0, limit);
-
-      const validSolutions: {
-        assignments: Map<string, string>;
-        score: number;
-      }[] = [];
-
-      const solve = (
-        creatureIdx: number,
-        currentScore: number,
-        currentAssignment: Map<string, string>,
-        usedCharms: Set<string>,
-      ) => {
-        // Base case: processed all active creatures
-        if (creatureIdx >= activeCreatures.length) {
-          if (currentScore > 0) {
-            validSolutions.push({
-              assignments: new Map(currentAssignment),
-              score: currentScore,
-            });
-          }
-          return;
-        }
-
-        const creature = activeCreatures[creatureIdx];
-
-        // Option 1: Don't assign any charm to this creature
-        solve(creatureIdx + 1, currentScore, currentAssignment, usedCharms);
-
-        // Option 2: Try assigning each available charm
+      const solve = (idx: number, score: number, assignment: Map<string, string>, used: Set<string>) => {
+        if (idx >= activeCreatures.length) { if (score > 0) validSolutions.push({ assignments: new Map(assignment), score }); return; }
+        const creature = activeCreatures[idx];
+        solve(idx + 1, score, assignment, used);
         if (creature.data) {
-          for (const charmName of availableCharms) {
-            if (!usedCharms.has(charmName)) {
-              const { score } = calculateBestCharm(
-                creature.data,
-                creature.count,
-                charmName,
-              );
-
-              if (score > 0) {
-                usedCharms.add(charmName);
-                currentAssignment.set(creature.name, charmName);
-
-                solve(
-                  creatureIdx + 1,
-                  currentScore + score,
-                  currentAssignment,
-                  usedCharms,
-                );
-
-                // Backtrack
-                usedCharms.delete(charmName);
-                currentAssignment.delete(creature.name);
+          for (const charmName of selectedCharms) {
+            if (!used.has(charmName)) {
+              const { score: s } = calculateBestCharm(creature.data, creature.count, charmName);
+              if (s > 0) {
+                used.add(charmName); assignment.set(creature.name, charmName);
+                solve(idx + 1, score + s, assignment, used);
+                used.delete(charmName); assignment.delete(creature.name);
               }
             }
           }
         }
       };
-
       solve(0, 0, new Map(), new Set());
 
-      // Sort solutions by score DESC
       validSolutions.sort((a, b) => b.score - a.score);
-
-      // Filter to keep top unique solutions (assignments map must be different)
-      const uniqueSolutions: {
-        assignments: Map<string, string>;
-        score: number;
-      }[] = [];
-      const seenAssignments = new Set<string>();
-
+      const unique: typeof validSolutions = [];
+      const seen = new Set<string>();
       for (const sol of validSolutions) {
-        // Create a canonical string representation of the assignment for deduplication
-        const entries = Array.from(sol.assignments.entries()).sort();
-        const key = JSON.stringify(entries);
-
-        if (!seenAssignments.has(key)) {
-          seenAssignments.add(key);
-          uniqueSolutions.push(sol);
-        }
-
-        if (uniqueSolutions.length >= 3) break; // Keep top 3
+        const key = JSON.stringify(Array.from(sol.assignments.entries()).sort());
+        if (!seen.has(key)) { seen.add(key); unique.push(sol); }
+        if (unique.length >= 3) break;
       }
 
-      // If no solutions found (e.g. no creatures fetched), return empty
-      if (uniqueSolutions.length === 0) {
-        setConfigurations([]);
-        return;
-      }
+      if (!unique.length) { setConfigurations([]); return; }
+      const bestScore = unique[0].score;
 
-      const bestScore = uniqueSolutions[0].score;
-
-      const finalConfigs: CharmConfiguration[] = uniqueSolutions.map(
-        (sol, idx) => {
-          const assignments = new Map<string, Charm>();
-          const damagePerProc = new Map<string, number>();
-
-          sol.assignments.forEach((charmName, creatureName) => {
-            const charm = CHARMS.find((c) => c.name === charmName);
-            const creature = loadedCreatures.find(
-              (c) => c.name === creatureName,
-            );
-            if (charm && creature && creature.data) {
-              assignments.set(creatureName, charm);
-              const { damage } = calculateBestCharm(
-                creature.data,
-                creature.count,
-                charmName,
-              );
-              damagePerProc.set(creatureName, damage);
-            }
-          });
-
-          return {
-            id: idx,
-            assignments,
-            damagePerProc,
-            totalScore: sol.score,
-            efficiency: (sol.score / bestScore) * 100,
-          };
-        },
-      );
-
-      setConfigurations(finalConfigs);
+      setConfigurations(unique.map((sol, idx) => {
+        const assignments = new Map<string, Charm>();
+        const damagePerProc = new Map<string, number>();
+        sol.assignments.forEach((charmName, creatureName) => {
+          const charm = CHARMS.find((c) => c.name === charmName);
+          const creature = loadedCreatures.find((c) => c.name === creatureName);
+          if (charm && creature?.data) {
+            assignments.set(creatureName, charm);
+            damagePerProc.set(creatureName, calculateBestCharm(creature.data, creature.count, charmName).damage);
+          }
+        });
+        return { id: idx, assignments, damagePerProc, totalScore: sol.score, efficiency: (sol.score / bestScore) * 100 };
+      }));
     } catch (error) {
-      const errorMessage = t("CharmFinderPage.errors.analyzeError");
-      toast.error(errorMessage);
-      setAnalysisError(errorMessage);
-      console.error(error);
+      const msg = t("CharmFinderPage.errors.analyzeError");
+      toast.error(msg); setAnalysisError(msg); console.error(error);
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  // Helper to extract the damage mod percentage for circular gauge
-  const getElementalModPercent = (creature: TibiaWikiCreature, charm: Charm) => {
-    if (!charm.element) return 100;
-    const modKey = `${charm.element.toLowerCase()}DmgMod` as keyof TibiaWikiCreature;
-    const modString = creature[modKey];
-    
-    let modifier = 100;
-    if (typeof modString === "string") {
-      const cleanString = modString.replace("%", "").replace("?", "");
-      const percentage = parseInt(cleanString);
-      if (!isNaN(percentage)) {
-        modifier = percentage;
-      }
-    }
-    return modifier;
-  };
+  const unlockedCount = selectedCharms.length;
 
   return (
-    <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-6xl animate-fade-in">
-      <div className="w-full">
-        <SharedBreadcrumb
-          items={[
-            { label: t("ToolsPage.title"), href: "/tools" },
-            { label: t("CharmFinderPage.title") },
-          ]}
-          className="mb-1"
-        />
+    <div className="px-8 py-6 pb-12 min-h-dvh max-w-[1100px] mx-auto">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">Home</Link>
+        <span>›</span>
+        <Link href="/tools" className="hover:underline">{t("ToolsPage.title")}</Link>
+        <span>›</span>
+        <span>{t("CharmFinderPage.title")}</span>
       </div>
 
-      {/* Hero Title */}
-      <div className="text-center space-y-4 max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wide text-primary uppercase">
-          <Sparkle className="h-3 w-3" /> {t("CharmFinderPage.title")}
-        </div>
-        <h2 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
+      {/* Page header */}
+      <div className="text-center mb-8">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-2.5 flex items-center justify-center gap-1.5">
+          <Diamond className="w-2.5 h-2.5 text-sage" weight="fill" />
           {t("CharmFinderPage.title")}
-        </h2>
-        <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+        </div>
+        <h1 className="text-[clamp(32px,5vw,48px)] font-light tracking-[-0.04em] text-foreground mb-3 leading-[1.05]">
+          Charm <strong className="font-medium">Finder</strong>
+        </h1>
+        <p className="text-[14px] text-muted-foreground leading-relaxed max-w-[500px] mx-auto">
           {t("CharmFinderPage.description")}
         </p>
       </div>
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Left Column: Configuration */}
-        <div className="lg:col-span-5 space-y-6">
-          
-          {/* Step 1: Select Charms */}
-          <Card className="glass-premium border border-white/10 bg-white/[0.02] rounded-3xl overflow-hidden">
-            <CardHeader className="border-b border-white/5 pb-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/25 text-xs text-primary font-bold">1</span>
-                    {t("CharmFinderPage.step1.title")}
-                  </CardTitle>
-                  <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                    {t("CharmFinderPage.step1.description")}
-                  </CardDescription>
+      {/* Two-column layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[14px] items-start">
+
+        {/* LEFT column */}
+        <div className="flex flex-col gap-[14px]">
+
+          {/* Card 1: Unlocked Charms */}
+          <Card radius="md" padding="md">
+            <div className="flex items-start justify-between mb-1">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/30 flex items-center justify-center text-sage flex-shrink-0">
+                  <Star className="w-3.5 h-3.5" weight="duotone" />
                 </div>
-                <div className="flex gap-2 shrink-0">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleSelectAll}
-                    className="text-[10px] h-7 px-2.5 rounded-lg border-white/10 bg-white/5 text-white hover:bg-white/10 transition-all hover-lift"
-                  >
-                    {t("CharmFinderPage.selectAll")}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleClearAll}
-                    className="text-[10px] h-7 px-2.5 rounded-lg border-white/10 bg-white/5 text-white hover:bg-white/10 transition-all hover-lift"
-                  >
-                    {t("CharmFinderPage.clearAll")}
-                  </Button>
-                </div>
+                <div className="text-[14px] font-medium text-foreground">{t("CharmFinderPage.step1.title")}</div>
               </div>
-            </CardHeader>
-            <CardContent className="pt-6 space-y-6">
-              <TooltipProvider>
-                <div className="grid grid-cols-2 gap-2">
-                  {CHARMS.map((charm) => {
-                    const isSelected = selectedCharms.includes(charm.name);
-                    const translatedDescription = t(charm.description);
+              <div className="flex gap-1.5">
+                <button
+                  onClick={handleSelectAll}
+                  className="font-mono text-[10px] text-sage bg-sage-light border border-sage-mid/40 rounded-full px-2.5 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
+                >
+                  {t("CharmFinderPage.selectAll")}
+                </button>
+                <button
+                  onClick={handleClearAll}
+                  className="font-mono text-[10px] text-muted-foreground bg-muted/40 border border-border/50 rounded-full px-2.5 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
+                >
+                  {t("CharmFinderPage.clearAll")}
+                </button>
+              </div>
+            </div>
 
-                    return (
-                      <Tooltip key={charm.name}>
-                        <TooltipTrigger asChild>
-                          <div
-                            onClick={() => toggleCharm(charm.name)}
-                            className={`flex items-center space-x-3 p-2.5 rounded-xl border cursor-pointer select-none transition-all duration-200 hover-lift ${
-                              isSelected 
-                                ? "bg-primary/10 border-primary/30" 
-                                : "bg-black/30 border-white/5 hover:bg-black/40 hover:border-white/10"
-                            }`}
-                          >
-                            <Checkbox
-                              id={`charm-${charm.name}`}
-                              checked={isSelected}
-                              onCheckedChange={() => {}} // handled by click container
-                              className="pointer-events-none border-white/20 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                            />
-                            <Label
-                              htmlFor={`charm-${charm.name}`}
-                              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white/90 pointer-events-none"
-                            >
-                              <Image
-                                src={charm.image}
-                                alt={charm.name}
-                                width={20}
-                                height={20}
-                                className="object-contain w-5 h-5 shrink-0"
-                              />
-                              {charm.name}
-                            </Label>
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent className="bg-black/95 border-white/10 text-white max-w-xs font-bold text-xs p-3">
-                          {translatedDescription}
-                        </TooltipContent>
-                      </Tooltip>
-                    );
-                  })}
-                </div>
-              </TooltipProvider>
-
-              {/* Dynamic Health & Mana settings */}
-              {(selectedCharms.includes("Overpower") || selectedCharms.includes("Overflux")) && (
-                <div className="mt-4 flex flex-col gap-4 border-t border-white/5 pt-4 sm:flex-row">
-                  {selectedCharms.includes("Overpower") && (
-                    <div className="flex-1 space-y-2">
-                      <Label htmlFor="character-health" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t("CharmFinderPage.characterHP")}</Label>
-                      <Input
-                        id="character-health"
-                        type="number"
-                        placeholder={t("CharmFinderPage.form.hp.placeholder")}
-                        value={characterHealth || ""}
-                        onChange={(e) => setCharacterHealth(parseInt(e.target.value) || 0)}
-                        className="h-10 rounded-xl bg-black/40 border-white/10 text-white focus:ring-1 focus:ring-primary focus:border-primary"
-                        min="0"
-                      />
-                    </div>
-                  )}
-                  {selectedCharms.includes("Overflux") && (
-                    <div className="flex-1 space-y-2">
-                      <Label htmlFor="character-mana" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t("CharmFinderPage.characterMana")}</Label>
-                      <Input
-                        id="character-mana"
-                        type="number"
-                        placeholder={t("CharmFinderPage.form.mana.placeholder")}
-                        value={characterMana || ""}
-                        onChange={(e) => setCharacterMana(parseInt(e.target.value) || 0)}
-                        className="h-10 rounded-xl bg-black/40 border-white/10 text-white focus:ring-1 focus:ring-secondary focus:border-secondary"
-                        min="0"
-                      />
-                    </div>
-                  )}
-                </div>
+            <p className="text-[12px] text-muted-foreground mb-3.5 ml-[38px]">
+              {t("CharmFinderPage.step1.description")}
+              {unlockedCount > 0 && (
+                <span className="text-sage font-medium"> {unlockedCount} selecionado{unlockedCount !== 1 ? "s" : ""}.</span>
               )}
-            </CardContent>
+            </p>
+
+            <TooltipProvider>
+              <div className="grid grid-cols-2 gap-1.5">
+                {CHARMS.map((charm) => {
+                  const isSelected = selectedCharms.includes(charm.name);
+                  const dotColor = CHARM_COLORS[charm.name] || "#4A6741";
+                  return (
+                    <Tooltip key={charm.name}>
+                      <TooltipTrigger asChild>
+                        <div
+                          onClick={() => toggleCharm(charm.name)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] cursor-pointer select-none transition-colors"
+                          style={{
+                            background: isSelected ? "var(--color-sage-light)" : "var(--color-paper-3, #e8e5e0)",
+                            border: `0.5px solid ${isSelected ? "var(--color-sage-mid)" : "rgba(22,18,14,0.10)"}`,
+                          }}
+                        >
+                          {/* Checkbox */}
+                          <div className="flex-shrink-0 w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-colors"
+                            style={{
+                              borderColor: isSelected ? "var(--color-sage)" : "rgba(120,113,108,0.4)",
+                              background: isSelected ? "var(--color-sage)" : "transparent",
+                            }}>
+                            {isSelected && (
+                              <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                                <path d="M1.5 4L3.2 5.7L6.5 2.3" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                            )}
+                          </div>
+                          <CharmDot color={dotColor} />
+                          <span className="text-[12px] truncate" style={{
+                            fontWeight: isSelected ? 500 : 400,
+                            color: isSelected ? "var(--color-sage-dark, #2d3f2a)" : "var(--color-ink-2, #3d3530)",
+                          }}>
+                            {charm.name}
+                          </span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs text-xs">
+                        {t(charm.description)}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+              </div>
+            </TooltipProvider>
+
+            {/* HP/Mana inputs for Overpower/Overflux */}
+            {(selectedCharms.includes("Overpower") || selectedCharms.includes("Overflux")) && (
+              <div className="flex gap-3 mt-4 pt-4 border-t border-border/50">
+                {selectedCharms.includes("Overpower") && (
+                  <div className="flex-1 space-y-1.5">
+                    <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">{t("CharmFinderPage.characterHP")}</Label>
+                    <Input type="number" placeholder={t("CharmFinderPage.form.hp.placeholder")} value={characterHealth || ""} onChange={(e) => setCharacterHealth(parseInt(e.target.value) || 0)} className="h-9 text-[13px]" min="0" />
+                  </div>
+                )}
+                {selectedCharms.includes("Overflux") && (
+                  <div className="flex-1 space-y-1.5">
+                    <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">{t("CharmFinderPage.characterMana")}</Label>
+                    <Input type="number" placeholder={t("CharmFinderPage.form.mana.placeholder")} value={characterMana || ""} onChange={(e) => setCharacterMana(parseInt(e.target.value) || 0)} className="h-9 text-[13px]" min="0" />
+                  </div>
+                )}
+              </div>
+            )}
           </Card>
 
-          {/* Step 2: Paste Hunt Analyzer */}
-          <Card className="glass-premium border border-white/10 bg-white/[0.02] rounded-3xl overflow-hidden">
-            <CardHeader className="border-b border-white/5 pb-4">
-              <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary/25 text-xs text-secondary font-bold">2</span>
-                {t("CharmFinderPage.step2.title")}
-              </CardTitle>
-              <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                {t("CharmFinderPage.step2.description")}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              <Textarea
-                placeholder={`Paste your Hunt Analyzer session data here.\n\nExample:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct...`}
-                className="min-h-[180px] bg-black/40 border-white/10 text-white text-xs font-mono rounded-2xl p-4 focus-visible:ring-secondary/50 focus-visible:ring-offset-0 focus:border-secondary"
-                value={analyzerText}
-                onChange={(e) => setAnalyzerText(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                    e.preventDefault();
-                    handleAnalyze();
-                  }
-                }}
-              />
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                <span className="text-[10px] text-muted-foreground font-semibold">
-                  {t("CharmFinderPage.step2.hint")}
-                </span>
-                <Button
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing}
-                  className="w-full sm:w-auto min-w-[160px] rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold hover-lift"
-                >
-                  {isAnalyzing ? (
-                    <>
-                      <CircleNotch className="mr-2 h-4 w-4 animate-spin text-black" />
-                      {t("CharmFinderPage.analyzeButton.loading")}
-                    </>
-                  ) : (
-                    t("CharmFinderPage.analyzeButton.idle")
-                  )}
-                </Button>
+          {/* Card 2: Hunt Log */}
+          <Card radius="md" padding="md">
+            <div className="flex items-center gap-2.5 mb-1">
+              <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-muted/40 border border-border/40 flex items-center justify-center text-muted-foreground flex-shrink-0">
+                <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
               </div>
-            </CardContent>
+              <div className="text-[14px] font-medium text-foreground">{t("CharmFinderPage.step2.title")}</div>
+            </div>
+            <p className="text-[12px] text-muted-foreground mb-3 ml-[38px]">{t("CharmFinderPage.step2.description")}</p>
+
+            <Textarea
+              placeholder={`Paste your Hunt Analyzer session data here.\n\nExample:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct...`}
+              className="min-h-[160px] font-mono text-[11.5px] bg-muted/20 border-border/60 rounded-[var(--radius-sm)] resize-y focus-visible:ring-sage/30 focus-visible:border-sage/50"
+              value={analyzerText}
+              onChange={(e) => setAnalyzerText(e.target.value)}
+              onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); handleAnalyze(); } }}
+            />
+
+            {analysisError && (
+              <div className="font-mono text-[11px] text-destructive bg-destructive/8 border border-destructive/20 rounded-[var(--radius-sm)] px-3 py-2 mt-2.5 flex items-center gap-2">
+                <Warning className="w-3.5 h-3.5 flex-shrink-0" />
+                {analysisError}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between mt-3.5">
+              <span className="font-mono text-[10px] text-muted-foreground">{t("CharmFinderPage.step2.hint")}</span>
+              <Button
+                onClick={handleAnalyze}
+                disabled={isAnalyzing}
+                className="h-9 px-4 text-[13px] font-medium bg-foreground text-background hover:bg-foreground/90 rounded-[var(--radius-sm)] gap-2"
+              >
+                {isAnalyzing ? (
+                  <><CircleNotch className="w-3.5 h-3.5 animate-spin" />{t("CharmFinderPage.analyzeButton.loading")}</>
+                ) : t("CharmFinderPage.analyzeButton.idle")}
+              </Button>
+            </div>
           </Card>
         </div>
 
-        {/* Right Column: Analysis Results */}
-        <div ref={resultsRef} className="lg:col-span-7 space-y-6">
-          
-          {analysisError && (
-            <Card className="border-rose-500/20 bg-rose-500/5 text-rose-200">
-              <CardContent className="flex items-center gap-3 p-4">
-                <Warning className="w-5 h-5 text-rose-400 flex-shrink-0" />
-                <p className="text-xs font-medium">{analysisError}</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {configurations.length > 0 && creaturesData.length > 0 ? (
-            <div className="space-y-8">
-              
-              {/* Best recommendation card */}
-              <div className="relative group overflow-hidden">
-                <div className="absolute -inset-1 bg-primary/20 rounded-[2.1rem] blur-xl opacity-20 group-hover:opacity-30 transition duration-500" />
-
-                <Card className="glass-premium border-2 border-primary/40 bg-white/[0.02] backdrop-blur-md rounded-3xl overflow-hidden relative">
-                  <CardHeader className="border-b border-white/5 pb-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <CardTitle className="text-lg font-black text-foreground">{t("CharmFinderPage.results.optimalTitle")}</CardTitle>
-                        <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                          {t("CharmFinderPage.results.optimalDescription")}
-                        </CardDescription>
-                      </div>
-                      <Badge className="bg-primary text-primary-foreground font-black py-1 px-3">
-                        {t("CharmFinderPage.results.efficiency")}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-6">
-                    <div className="space-y-4">
-                      {creaturesData.map((item, idx) => {
-                        const bestConfig = configurations[0];
-                        const assignedCharm = bestConfig.assignments.get(item.name);
-                        const damage = bestConfig.damagePerProc.get(item.name);
-
-                        // Weakness and immunities
-                        const weaknesses = item.data?.weakness || [];
-                        const immunities = item.data?.immune || [];
-
-                        // Circle gauge values if charm element exists
-                        let percent = 100;
-                        if (item.data && assignedCharm) {
-                          percent = getElementalModPercent(item.data, assignedCharm);
-                        }
-
-                        // SVG Circular gauge properties
-                        const radius = 22;
-                        const strokeWidth = 3.5;
-                        const circumference = 2 * Math.PI * radius;
-                        // Limit to maximum 150% visual cap
-                        const fillPercent = Math.min(150, percent);
-                        const strokeDashoffset = circumference - (fillPercent / 150) * circumference;
-
-                        return (
-                          <div
-                            key={idx}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4 last:border-0 last:pb-0"
-                          >
-                            <div className="flex items-start gap-4">
-                              {item.data?.image_url ? (
-                                <div className="h-12 w-12 bg-black/40 border border-white/5 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
-                                  <Image
-                                    src={item.data.image_url}
-                                    alt={item.name}
-                                    width={44}
-                                    height={44}
-                                    className="object-contain"
-                                    unoptimized
-                                  />
-                                </div>
-                              ) : (
-                                <div className="h-12 w-12 bg-black/40 border border-white/5 rounded-xl flex items-center justify-center shrink-0">
-                                  <span className="text-white/20 text-xs font-black">?</span>
-                                </div>
-                              )}
-                              
-                              <div className="space-y-1.5">
-                                <h4 className="font-extrabold capitalize text-white text-sm">
-                                  {item.name}
-                                </h4>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-[10px] font-bold text-muted-foreground">
-                                    {t("CharmFinderPage.results.kills", { count: item.count })}
-                                  </span>
-                                  {weaknesses.length > 0 && (
-                                    <span className="text-[9px] font-black text-success bg-success/10 px-2 py-0.5 rounded-full border border-success/10 capitalize">
-                                      {t("CharmFinderPage.results.weak")} {weaknesses.join(", ")}
-                                    </span>
-                                  )}
-                                  {immunities.length > 0 && (
-                                    <span className="text-[9px] font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/10 capitalize">
-                                      {t("CharmFinderPage.results.immune")} {immunities.join(", ")}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Bestiary Ring (Circular Gauge) + Charm Assignment */}
-                            <div className="flex items-center gap-3 self-end sm:self-center">
-                              {assignedCharm ? (
-                                <>
-                                  <div className="text-right">
-                                    <div className="font-extrabold text-primary text-sm">
-                                      {assignedCharm.name}
-                                    </div>
-                                    <div className="text-[10px] text-muted-foreground font-semibold">
-                                      {damage
-                                        ? t("CharmFinderPage.results.dmgPerProc", { n: Math.round(damage) })
-                                        : assignedCharm.element || assignedCharm.type}
-                                    </div>
-                                  </div>
-
-                                  {/* Circular Runic SVG Ring */}
-                                  <div className="relative h-12 w-12 shrink-0 flex items-center justify-center">
-                                    <svg className="absolute w-full h-full transform -rotate-90">
-                                      {/* Background circle */}
-                                      <circle
-                                        cx="24"
-                                        cy="24"
-                                        r={radius}
-                                        fill="transparent"
-                                        stroke="rgba(255, 255, 255, 0.05)"
-                                        strokeWidth={strokeWidth}
-                                      />
-                                      {/* Foreground glow ring */}
-                                      <circle
-                                        cx="24"
-                                        cy="24"
-                                        r={radius}
-                                        fill="transparent"
-                                        stroke={percent > 100 ? "#34D399" : "var(--primary)"}
-                                        strokeWidth={strokeWidth}
-                                        strokeDasharray={circumference}
-                                        strokeDashoffset={strokeDashoffset}
-                                        strokeLinecap="round"
-                                        className="transition-all duration-500"
-                                      />
-                                    </svg>
-                                    
-                                    {/* Centered Charm Image */}
-                                    <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-black/60 border border-white/10 z-10">
-                                      <Image
-                                        src={assignedCharm.image}
-                                        alt={assignedCharm.name}
-                                        width={20}
-                                        height={20}
-                                        className="object-contain"
-                                      />
-                                    </div>
-                                    
-                                    {/* Tiny element percentage pill */}
-                                    <div className="absolute -bottom-1.5 -right-1 bg-black border border-white/10 rounded-full px-1 py-0.5 text-[8px] font-black font-mono text-white/90">
-                                      {percent}%
-                                    </div>
-                                  </div>
-                                </>
-                              ) : (
-                                <span className="text-xs text-muted-foreground bg-white/5 border border-white/5 py-1 px-3 rounded-xl font-medium">
-                                  {selectedCharms.length > 0 ? t("CharmFinderPage.results.noCharm") : t("CharmFinderPage.results.selectCharms")}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </CardContent>
-                </Card>
+        {/* RIGHT column — Results */}
+        <div ref={resultsRef}>
+          <Card radius="md" padding="md" className="min-h-[300px]">
+            <div className="flex items-center gap-2.5 mb-1">
+              <div className={`w-7 h-7 rounded-[var(--radius-sm)] flex items-center justify-center flex-shrink-0 transition-colors ${configurations.length > 0 ? "bg-sage-light border border-sage-mid/30 text-sage" : "bg-muted/40 border border-border/40 text-muted-foreground"}`}>
+                <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
               </div>
-
-              {/* Alternatives Accordion */}
-              {configurations.length > 1 && (
-                <div className="space-y-4">
-                  <h3 className="text-base font-bold text-white flex items-center gap-2 border-b border-white/10 pb-2">
-                    <TrendUp className="h-4 w-4 text-secondary" /> {t("CharmFinderPage.results.alternativeTitle")}
-                  </h3>
-                  
-                  <Accordion type="single" collapsible className="w-full space-y-2">
-                    {configurations.slice(1).map((config) => (
-                      <AccordionItem 
-                        key={config.id} 
-                        value={`item-${config.id}`}
-                        className="glass-premium border border-white/5 bg-white/[0.01] rounded-2xl overflow-hidden px-4"
-                      >
-                        <AccordionTrigger className="hover:no-underline py-4">
-                          <div className="flex items-center justify-between w-full pr-4 text-left">
-                            <span className="text-sm font-bold text-white">{t("CharmFinderPage.results.option", { n: config.id + 1 })}</span>
-                            <Badge className="bg-white/5 border border-white/10 text-white font-extrabold">
-                              {config.efficiency.toFixed(1)}% Efficiency
-                            </Badge>
-                          </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-4 space-y-4 pt-2 border-t border-white/5">
-                          <p className="text-xs text-muted-foreground">
-                            {t("CharmFinderPage.results.alternativeDescription", { score: Math.round(config.totalScore), pct: (100 - config.efficiency).toFixed(1) })}
-                          </p>
-                          
-                          <div className="space-y-3">
-                            {creaturesData.map((item, idx) => {
-                              const assignedCharm = config.assignments.get(item.name);
-                              const damage = config.damagePerProc.get(item.name);
-                              const bestConfigCharm = configurations[0].assignments.get(item.name);
-                              const isDifferent = assignedCharm?.name !== bestConfigCharm?.name;
-
-                              return (
-                                <div
-                                  key={idx}
-                                  className={`flex items-center justify-between border-b border-white/5 py-2 last:border-0 last:pb-0 ${
-                                    isDifferent ? "bg-orange-500/5 border-orange-500/10 -mx-3 px-3 rounded-xl" : ""
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-2">
-                                    {item.data?.image_url && (
-                                      <Image
-                                        src={item.data.image_url}
-                                        alt={item.name}
-                                        width={24}
-                                        height={24}
-                                        className="object-contain"
-                                        unoptimized
-                                      />
-                                    )}
-                                    <span className="capitalize text-xs font-semibold text-white/90">
-                                      {item.name}
-                                    </span>
-                                  </div>
-                                  
-                                  <div className="text-right">
-                                    {assignedCharm ? (
-                                      <div className="flex items-center justify-end gap-2">
-                                        <div className="text-right">
-                                          <div className={`text-xs font-extrabold ${isDifferent ? "text-orange-400" : "text-muted-foreground"}`}>
-                                            {assignedCharm.name}
-                                          </div>
-                                          <div className="text-[9px] text-muted-foreground font-mono">
-                                            {damage ? `~${Math.round(damage)} dmg` : ""}
-                                          </div>
-                                        </div>
-                                        <Image
-                                          src={assignedCharm.image}
-                                          alt={assignedCharm.name}
-                                          width={20}
-                                          height={20}
-                                          className="object-contain w-5 h-5 shrink-0"
-                                        />
-                                      </div>
-                                    ) : (
-                                      <span className="text-xs text-muted-foreground">-</span>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                </div>
-              )}
-
+              <div className="text-[14px] font-medium text-foreground">{t("CharmFinderPage.emptyState.title")}</div>
             </div>
-          ) : !analysisError ? (
-            
-            /* Initial / Empty State */
-            <Card className="glass-premium border border-white/10 bg-white/[0.02] rounded-3xl h-full">
-              <CardHeader className="border-b border-white/5 pb-4">
-                <CardTitle className="text-base font-bold text-white flex items-center gap-2">
-                  <Compass className="h-5 w-5 text-muted-foreground/40" /> {t("CharmFinderPage.emptyState.title")}
-                </CardTitle>
-                <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                  {t("CharmFinderPage.emptyState.description")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-8">
-                <div className="flex flex-col items-center justify-center text-center text-muted-foreground py-10 space-y-6">
-                  <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-white/30">
-                    <Sparkle className="w-8 h-8 text-muted-foreground/30" />
-                  </div>
-                  <div className="space-y-2">
-                    <p className="font-extrabold text-white">{t("CharmFinderPage.emptyState.noAnalysis")}</p>
-                    <p className="text-xs max-w-xs text-muted-foreground leading-relaxed">
-                      {t("CharmFinderPage.emptyState.instruction")}
-                    </p>
-                  </div>
-                  
-                  <div className="text-[10px] space-y-2 bg-black/40 p-4 rounded-2xl border border-white/5 max-w-sm w-full">
-                    <p className="font-bold text-primary flex items-center justify-center gap-1.5">{t("CharmFinderPage.tips.title")}</p>
-                    <ul className="text-left list-disc list-inside space-y-1 text-muted-foreground font-semibold">
-                      <li>{t("CharmFinderPage.tips.tip1")}</li>
-                      <li>{t("CharmFinderPage.tips.tip2")}</li>
-                      <li>{t("CharmFinderPage.tips.tip3")}</li>
-                    </ul>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
+            <p className="text-[12px] text-muted-foreground mb-4 ml-[38px]">{t("CharmFinderPage.emptyState.description")}</p>
 
+            {/* Loading */}
+            {isAnalyzing && (
+              <div className="flex flex-col items-center justify-center py-16 gap-3">
+                <CircleNotch className="w-8 h-8 text-sage animate-spin" />
+                <span className="font-mono text-[11px] text-muted-foreground tracking-[0.06em] uppercase">Analisando hunt…</span>
+              </div>
+            )}
+
+            {/* Empty state */}
+            {!isAnalyzing && configurations.length === 0 && (
+              <div className="flex flex-col items-center text-center py-10 gap-4">
+                <div className="opacity-15">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="20" y="2" width="25" height="25" rx="4" transform="rotate(45 20 20)" fill="var(--color-sage, #4A6741)" />
+                    <rect x="20" y="8" width="14" height="14" rx="2" transform="rotate(45 20 20)" fill="var(--color-paper-2, #EDEAE4)" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="text-[13px] font-medium text-muted-foreground mb-1.5">{t("CharmFinderPage.emptyState.noAnalysis")}</div>
+                  <p className="text-[12px] text-muted-foreground leading-relaxed max-w-[260px] mx-auto">
+                    {t("CharmFinderPage.emptyState.instruction")}
+                  </p>
+                </div>
+                {/* Tips box */}
+                <div className="w-full bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] p-3.5 text-left mt-1">
+                  <div className="text-[12px] font-medium text-foreground mb-2.5 flex items-center gap-1.5">
+                    <span>💡</span> {t("CharmFinderPage.tips.title")}
+                  </div>
+                  <ul className="flex flex-col gap-1.5">
+                    {[t("CharmFinderPage.tips.tip1"), t("CharmFinderPage.tips.tip2"), t("CharmFinderPage.tips.tip3")].map((tip, i) => (
+                      <li key={i} className="flex gap-2 text-[11px] text-muted-foreground leading-snug">
+                        <span className="text-sage font-mono text-[10px] mt-0.5 flex-shrink-0">→</span>
+                        {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Results */}
+            {!isAnalyzing && configurations.length > 0 && (
+              <div>
+                {/* Summary tiles */}
+                <div className="flex gap-2 mb-4">
+                  {[
+                    { label: "Criaturas", value: creaturesData.length },
+                    { label: "Slots usados", value: `${configurations[0].assignments.size} / ${selectedCharms.length}` },
+                  ].map((s) => (
+                    <div key={s.label} className="flex-1 bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3 py-2.5">
+                      <div className="font-mono text-[18px] font-medium text-foreground tracking-[-0.02em] leading-none">{s.value}</div>
+                      <div className="font-mono text-[10px] text-muted-foreground mt-1">{s.label}</div>
+                    </div>
+                  ))}
+                  <button
+                    onClick={() => { setConfigurations([]); setCreaturesData([]); setAnalyzerText(""); setAnalysisError(null); }}
+                    className="self-stretch px-3.5 bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] font-mono text-[10px] text-muted-foreground cursor-pointer hover:brightness-95 transition-[filter]"
+                  >
+                    Limpar
+                  </button>
+                </div>
+
+                {/* Best config — assignment rows */}
+                <div className="divide-y divide-border/40">
+                  {creaturesData.map((item, i) => {
+                    const assignedCharm = configurations[0].assignments.get(item.name);
+                    const damage = configurations[0].damagePerProc.get(item.name);
+                    const maxCount = Math.max(...creaturesData.map((c) => c.count));
+                    const progress = Math.min(99, Math.round((item.count / Math.max(maxCount, 1)) * 100));
+                    const dotColor = assignedCharm ? CHARM_COLORS[assignedCharm.name] || "#4A6741" : "#aaa";
+
+                    return (
+                      <div key={i} className="grid py-2.5" style={{ gridTemplateColumns: "20px 1fr auto", gap: "10px", alignItems: "center" }}>
+                        <span className="font-mono text-[10px] text-muted-foreground text-center">{i + 1}</span>
+                        <div>
+                          <div className="flex items-center gap-2 mb-1.5">
+                            {item.data?.image_url && (
+                              <Image src={item.data.image_url} alt={item.name} width={20} height={20} className="object-contain flex-shrink-0" unoptimized />
+                            )}
+                            <span className="text-[13px] font-medium text-foreground capitalize">{item.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 h-[3px] bg-muted/50 rounded-full overflow-hidden">
+                              <div className="h-full bg-sage rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+                            </div>
+                            <span className="font-mono text-[10px] text-muted-foreground flex-shrink-0">{item.count.toLocaleString()}x</span>
+                          </div>
+                        </div>
+                        {assignedCharm ? (
+                          <div className="flex items-center gap-1.5 bg-sage-light border border-sage-mid/40 px-2.5 py-1 rounded-full">
+                            <CharmDot color={dotColor} />
+                            <span className="font-mono text-[10px] font-medium whitespace-nowrap" style={{ color: "var(--color-sage-dark, #2d3f2a)" }}>
+                              {assignedCharm.name}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground">—</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Footer note */}
+                <div className="mt-4 p-3 bg-sage-light border border-sage-mid/30 rounded-[var(--radius-sm)]">
+                  <p className="font-mono text-[10.5px] text-sage leading-relaxed">
+                    A barra de progresso estima a eficiência relativa com base nos kills da sessão. Resultados podem variar conforme kills anteriores.
+                  </p>
+                </div>
+
+                {/* Alternative configs */}
+                {configurations.length > 1 && (
+                  <div className="mt-5 pt-4 border-t border-border/50">
+                    <div className="text-[12px] font-medium text-foreground mb-3 flex items-center gap-1.5">
+                      <TrendUp className="w-3.5 h-3.5 text-sage" />
+                      {t("CharmFinderPage.results.alternativeTitle")}
+                    </div>
+                    <Accordion type="single" collapsible className="space-y-1.5">
+                      {configurations.slice(1).map((config) => (
+                        <AccordionItem key={config.id} value={`item-${config.id}`} className="bg-muted/20 border border-border/50 rounded-[var(--radius-sm)] overflow-hidden px-3">
+                          <AccordionTrigger className="hover:no-underline py-3 text-[13px] font-medium">
+                            <div className="flex items-center justify-between w-full pr-3">
+                              <span>{t("CharmFinderPage.results.option", { n: config.id + 1 })}</span>
+                              <span className="font-mono text-[10px] bg-muted/50 border border-border/40 px-2 py-0.5 rounded-full text-muted-foreground">
+                                {config.efficiency.toFixed(1)}%
+                              </span>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="pb-3 pt-2 border-t border-border/40">
+                            <div className="space-y-2">
+                              {creaturesData.map((item, idx) => {
+                                const assignedCharm = config.assignments.get(item.name);
+                                const bestCharm = configurations[0].assignments.get(item.name);
+                                const isDiff = assignedCharm?.name !== bestCharm?.name;
+                                return (
+                                  <div key={idx} className={`flex items-center justify-between py-1.5 ${isDiff ? "text-amber-600" : ""}`}>
+                                    <div className="flex items-center gap-2">
+                                      {item.data?.image_url && <Image src={item.data.image_url} alt={item.name} width={18} height={18} className="object-contain" unoptimized />}
+                                      <span className="capitalize text-[12px]">{item.name}</span>
+                                    </div>
+                                    {assignedCharm ? (
+                                      <div className="flex items-center gap-1.5">
+                                        <span className={`font-mono text-[11px] font-medium ${isDiff ? "text-amber-600" : "text-muted-foreground"}`}>{assignedCharm.name}</span>
+                                        <CharmDot color={CHARM_COLORS[assignedCharm.name] || "#4A6741"} />
+                                      </div>
+                                    ) : <span className="text-muted-foreground text-[11px]">—</span>}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  </div>
+                )}
+              </div>
+            )}
+          </Card>
         </div>
       </div>
     </div>

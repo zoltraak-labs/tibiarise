@@ -1,13 +1,10 @@
 "use client";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { ArrowDown, ArrowUp, Minus, Calendar, Trophy, Medal, Lightning, TrendUp, ChartBar, Fire, Target } from "@phosphor-icons/react";
-import clsx from "clsx";
+import { ArrowDown, ArrowUp, Minus } from "@phosphor-icons/react";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import { Badge } from "@tibiarise/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@tibiarise/ui";
-import { Skeleton } from "@tibiarise/ui";
+import { Card, Skeleton } from "@tibiarise/ui";
 
 export const ProgressLog = () => {
   const t = useTranslations("CharacterPage.progressLog");
@@ -17,17 +14,8 @@ export const ProgressLog = () => {
   const experienceTable =
     data?.experienceTable && data.experienceTable.length > 0
       ? data.experienceTable
-      : [
-          {
-            date: new Date(),
-            experience: 0,
-            level: Number(data?.character?.level) || 0,
-            totalExperience: 0,
-            vocationRank: "",
-          },
-        ];
+      : [{ date: new Date(), experience: 0, level: Number(data?.character?.level) || 0, totalExperience: 0, vocationRank: "" }];
 
-  const experienceTableCopy = [...experienceTable];
   const weeklyExperience = experienceTable.slice(0, 7);
 
   const totalExperienceMonth = experienceTable.reduce(
@@ -43,159 +31,90 @@ export const ProgressLog = () => {
   const averageXPByDay = totalExperienceMonth / experienceTable.length;
   const averageXPByWeek = totalExperienceMonth / 4;
 
-  const sortedExperience = experienceTableCopy.sort(
-    (a, b) => b.experience - a.experience,
-  );
-
-  const totalLevels: number | undefined =
-    experienceTable[0].level -
-    experienceTable[experienceTable.length - 1].level;
-
+  const sortedExperience = [...experienceTable].sort((a, b) => b.experience - a.experience);
+  const totalLevels: number = experienceTable[0].level - experienceTable[experienceTable.length - 1].level;
   const activeDays = experienceTable.filter((e) => e.experience > 0).length;
-  const consistencyPct = experienceTable.length > 0
-    ? Math.round((activeDays / experienceTable.length) * 100)
-    : 0;
 
   if (isLoading) {
     return (
-      <Card className="glass-premium rounded-3xl flex flex-col h-full animate-pulse">
-        <CardHeader className="pb-2">
-          <div className="flex flex-col-reverse md:flex-row gap-2 justify-between items-center">
-            <Skeleton className="h-6 w-32 rounded bg-white/10" />
-            <Skeleton className="h-6 w-24 rounded-full bg-white/10" />
-          </div>
-        </CardHeader>
-        <CardContent className="flex-1 flex flex-col justify-center gap-4 pt-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <Skeleton key={i} className="h-16 rounded-2xl bg-white/10" />
-            ))}
-          </div>
-        </CardContent>
+      <Card radius="md" padding="md">
+        <div className="grid grid-cols-2 gap-3">
+          {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-14 rounded-[var(--radius-sm)]" />)}
+        </div>
       </Card>
     );
   }
 
-  const StatCapsule = ({
-    icon: Icon,
-    label,
-    value,
-    extra,
-    accentClass
-  }: {
-    icon: any;
-    label: string;
-    value: React.ReactNode;
-    extra?: React.ReactNode;
-    accentClass?: string;
-  }) => (
-    <div className="flex items-center gap-4 p-4 rounded-2xl border border-border/50 bg-muted/25 hover:bg-muted/50 hover:-translate-y-0.5 transition-all duration-300 group">
-      <div className={clsx("p-2.5 rounded-xl border border-border/50 bg-background dark:bg-white/[0.02] transition-colors", accentClass)}>
-        <Icon className="w-5 h-5" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="text-[10px] uppercase tracking-wider font-black text-muted-foreground">{label}</div>
-        <div className="text-base font-black text-foreground mt-0.5 truncate flex items-baseline gap-1.5">
-          {value}
-          {extra}
-        </div>
-      </div>
-    </div>
-  );
+  const stats = [
+    {
+      l: t("xpGained"),
+      v: formatNumberToLocale(totalExperienceMonth),
+      dir: Math.sign(totalExperienceMonth),
+    },
+    {
+      l: t("lastWeekXP"),
+      v: formatNumberToLocale(lastWeekXP),
+      dir: null,
+    },
+    {
+      l: t("averageXPByDay"),
+      v: formatNumberToLocale(averageXPByDay),
+      dir: null,
+    },
+    {
+      l: t("averageXPByWeek"),
+      v: formatNumberToLocale(averageXPByWeek),
+      dir: null,
+    },
+    {
+      l: t("bestXPMonth"),
+      v: `+${formatNumberToLocale(sortedExperience[0].experience)}`,
+      dir: 1,
+      sub: moment(sortedExperience[0].date).subtract(1, "day").format("DD/MM"),
+    },
+    {
+      l: t("levelsGained"),
+      v: totalLevels,
+      dir: Math.sign(totalLevels),
+      isLevel: true,
+    },
+    {
+      l: t("bestXPTracked"),
+      v: bestDayEver ? `+${formatNumberToLocale(bestDayEver.xp)}` : "—",
+      dir: bestDayEver ? 1 : null,
+      sub: bestDayEver ? moment(bestDayEver.date).subtract(1, "day").format("DD/MM/YY") : undefined,
+    },
+    {
+      l: t("activeDays"),
+      v: `${activeDays} / ${experienceTable.length}`,
+      dir: null,
+    },
+  ];
 
   return (
-    <Card className="glass-premium rounded-3xl flex flex-col h-full relative overflow-hidden transition-all duration-500 hover:border-secondary/30">
-      <div className="absolute inset-0 bg-secondary/[0.02] opacity-50 pointer-events-none" />
-      <CardHeader className="pb-4 relative z-10">
-        <div className="flex flex-col-reverse md:flex-row gap-2 justify-between items-center">
-          <CardTitle className="font-heading font-black text-xl text-foreground">{t("title")}</CardTitle>
-          <Badge className="w-fit bg-secondary/10 text-secondary border border-secondary/20 hover:bg-secondary/25 font-bold px-3 py-1 rounded-xl">
-            {t("lastMonthLabel")}
-          </Badge>
+    <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
+      <div className="flex items-center justify-between">
+        <div className="text-[15px] font-medium text-foreground">{t("title")}</div>
+        <div className="font-mono text-[10px] bg-foreground text-background px-2.5 py-1 rounded-[var(--radius-sm)] font-medium">
+          {t("lastMonthLabel")}
         </div>
-      </CardHeader>
-      <CardContent className="flex-1 flex flex-col justify-center pt-2 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <StatCapsule
-            icon={TrendUp}
-            label={t("xpGained")}
-            value={formatNumberToLocale(totalExperienceMonth)}
-            accentClass="text-primary"
-          />
-          <StatCapsule
-            icon={Calendar}
-            label={t("lastWeekXP")}
-            value={formatNumberToLocale(lastWeekXP)}
-            accentClass="text-secondary"
-          />
-          <StatCapsule
-            icon={Lightning}
-            label={t("averageXPByDay")}
-            value={<span className="font-mono">{formatNumberToLocale(averageXPByDay)}</span>}
-            accentClass="text-success"
-          />
-          <StatCapsule
-            icon={ChartBar}
-            label={t("averageXPByWeek")}
-            value={<span className="font-mono">{formatNumberToLocale(averageXPByWeek)}</span>}
-            accentClass="text-primary"
-          />
-          <StatCapsule
-            icon={Trophy}
-            label={t("bestXPMonth")}
-            value={<span className="text-success font-mono font-bold">+{formatNumberToLocale(sortedExperience[0].experience)}</span>}
-            extra={<span className="text-muted-foreground/60 text-[10px] font-bold">({moment(sortedExperience[0].date).subtract(1, "day").format("DD/MM")})</span>}
-            accentClass="text-warning"
-          />
-          <StatCapsule
-            icon={Medal}
-            label={t("levelsGained")}
-            value={
-              <span className={clsx(
-                "font-black font-mono flex items-center gap-1",
-                Math.sign(totalLevels) === 1
-                  ? "text-success"
-                  : Math.sign(totalLevels) === 0
-                    ? "text-muted-foreground"
-                    : "text-destructive"
-              )}>
-                {Math.sign(totalLevels) === 1 ? (
-                  <ArrowUp className="w-4 h-4" weight="bold" />
-                ) : Math.sign(totalLevels) === 0 ? (
-                  <Minus className="w-4 h-4" weight="bold" />
-                ) : (
-                  <ArrowDown className="w-4 h-4" weight="bold" />
-                )}
-                {totalLevels}
-              </span>
-            }
-            accentClass="text-secondary"
-          />
-          <StatCapsule
-            icon={Fire}
-            label={t("bestXPTracked")}
-            value={
-              bestDayEver
-                ? <span className="text-amber-400 font-mono font-bold">+{formatNumberToLocale(bestDayEver.xp)}</span>
-                : <span className="text-muted-foreground">—</span>
-            }
-            extra={bestDayEver ? <span className="text-muted-foreground/60 text-[10px] font-bold">({moment(bestDayEver.date).subtract(1, "day").format("DD/MM/YY")})</span> : undefined}
-            accentClass="text-amber-400"
-          />
-          <StatCapsule
-            icon={Target}
-            label={t("activeDays")}
-            value={
-              <span className="font-mono font-bold">
-                <span className="text-foreground">{activeDays}</span>
-                <span className="text-muted-foreground text-sm font-semibold">{t("totalDays", { n: experienceTable.length })}</span>
-              </span>
-            }
-            extra={<span className="text-[10px] font-bold text-emerald-400/80">{consistencyPct}%</span>}
-            accentClass="text-emerald-400"
-          />
-        </div>
-      </CardContent>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {stats.map((s) => (
+          <div key={s.l} className="bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3 py-2.5">
+            <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground mb-1.5">{s.l}</div>
+            <div className={`font-mono text-[13px] font-medium flex items-center gap-1 ${
+              s.dir === 1 ? "text-sage" : s.dir === -1 ? "text-destructive" : "text-foreground"
+            }`}>
+              {s.isLevel && s.dir === 1 && <ArrowUp size={11} weight="bold" />}
+              {s.isLevel && s.dir === 0 && <Minus size={11} weight="bold" />}
+              {s.isLevel && s.dir === -1 && <ArrowDown size={11} weight="bold" />}
+              {s.v}
+              {s.sub && <span className="text-muted-foreground/50 text-[9px] font-normal ml-0.5">({s.sub})</span>}
+            </div>
+          </div>
+        ))}
+      </div>
     </Card>
   );
 };

@@ -24,6 +24,7 @@ import {
 } from "@/utils/calculate-badges";
 import { Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Card } from "@tibiarise/ui";
 
 const BADGE_ICONS: Record<BadgeId, string> = {
   unstoppable: "🔥",
@@ -36,13 +37,13 @@ const BADGE_ICONS: Record<BadgeId, string> = {
   power_gamer: "⚡",
 };
 
-const TIER_CLASSES: Record<Badge["tier"], string> = {
-  none: "badge-tier-locked",
-  bronze: "badge-tier-bronze",
-  silver: "badge-tier-silver",
-  gold: "badge-tier-gold",
-  platinum: "badge-tier-platinum",
-  diamond: "badge-tier-diamond",
+const TIER_BORDER: Record<Badge["tier"], string> = {
+  none: "rgba(120,113,108,0.3)",
+  bronze: "#9A6B3A",
+  silver: "#9B9B9B",
+  gold: "#C49A3A",
+  platinum: "#9B9B9B",
+  diamond: "#7C6FC9",
 };
 
 const RARITY_COLORS: Record<Badge["rarity"], string> = {
@@ -129,22 +130,21 @@ function BadgeItem({ badge }: { badge: Badge }) {
   const tierText = t(`tier.${badge.tier}`);
   const rarityText = t(`rarity.${badge.rarity}`);
 
+  const borderColor = badge.unlocked ? TIER_BORDER[badge.tier] : TIER_BORDER.none;
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
-          className={cn(
-            "flex flex-col items-center gap-1.5 p-3 rounded-xl cursor-default select-none w-32 shrink-0 snap-start transition-all duration-300",
-            TIER_CLASSES[badge.tier],
-          )}
+          className="flex flex-col items-center gap-1.5 py-2 px-3.5 rounded-[var(--radius-sm)] cursor-default select-none shrink-0 snap-start bg-card transition-colors hover:bg-muted/30"
+          style={{ border: `1.5px solid ${borderColor}`, minWidth: 90 }}
         >
-          <span className="text-3xl">{BADGE_ICONS[badge.id]}</span>
-          <span className="text-[10px] font-bold tracking-wide uppercase opacity-75">
+          <div className="font-mono text-[9px] tracking-[0.1em] uppercase font-medium" style={{ color: borderColor }}>
             {badge.unlocked ? tierText : t("tier.none")}
-          </span>
-          <span className="text-xs font-semibold text-center leading-tight line-clamp-1 w-full">
+          </div>
+          <div className="text-[11px] font-medium text-foreground text-center leading-tight">
             {name}
-          </span>
+          </div>
         </div>
       </TooltipTrigger>
       <TooltipContent className="p-3 max-w-100 bg-card border-2 border-border">
@@ -220,11 +220,9 @@ export function Badges() {
   const sorted = [...unlocked, ...locked];
 
   return (
-    <div className="mt-8 bg-card border-2 border-border rounded-2xl p-5">
-      <div className="flex justify-between items-center mb-5">
-        <h3 className="text-lg font-bold flex items-center gap-2">
-          <span>🏆</span> {t("achievements")}
-        </h3>
+    <Card radius="md" padding="md">
+      <div className="flex justify-between items-center mb-4">
+        <div className="text-[15px] font-medium text-foreground">{t("achievements")}</div>
 
         <Dialog>
           <DialogTrigger asChild>
@@ -369,12 +367,12 @@ export function Badges() {
       </div>
 
       <TooltipProvider>
-        <div className="flex flex-nowrap md:flex-wrap gap-4 justify-start overflow-x-auto md:overflow-x-visible pb-4 md:pb-0 snap-x snap-mandatory scrollbar-none -mx-5 px-5 md:mx-0 md:px-0">
+        <div className="flex flex-wrap gap-2">
           {sorted.map((badge) => (
             <BadgeItem key={badge.id} badge={badge} />
           ))}
         </div>
       </TooltipProvider>
-    </div>
+    </Card>
   );
 }

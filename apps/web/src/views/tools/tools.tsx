@@ -1,12 +1,15 @@
 "use client";
 
-import { GlowCard } from "@/components/shared/glow-card";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Badge } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
-import { SpeakerHigh } from "@phosphor-icons/react";
+import {
+  MagnifyingGlass,
+  Divide,
+  UsersThree,
+  ChartLineUp,
+  SpeakerHigh,
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { Card } from "@tibiarise/ui";
 
 export default function ToolsView() {
   const t = useTranslations("ToolsPage");
@@ -14,109 +17,84 @@ export default function ToolsView() {
   const tools = [
     {
       href: "/tools/charm-finder",
-      glowColor: "rgba(129, 140, 248, 0.15)",
-      badge: t("newBadge"),
-      imageSrc: "/assets/charms/Carnage_Icon.gif",
+      isNew: true,
+      icon: <MagnifyingGlass className="w-5 h-5" />,
       title: t("tools.charmFinder.title"),
       description: t("tools.charmFinder.description"),
-      alt: "Charm Finder Icon",
     },
     {
       href: "/tools/loot-split",
-      glowColor: "rgba(129, 140, 248, 0.15)",
-      imageSrc: "/assets/Bar_of_Gold.gif",
+      isNew: false,
+      icon: <Divide className="w-5 h-5" />,
       title: t("tools.lootSplit.title"),
       description: t("tools.lootSplit.description"),
-      alt: "Bar of Gold Icon",
     },
     {
       href: "/tools/compare-characters",
-      glowColor: "rgba(129, 140, 248, 0.15)",
-      imageSrc: "/assets/Spying_Eye.webp",
+      isNew: false,
+      icon: <UsersThree className="w-5 h-5" />,
       title: t("tools.compareCharacters.title"),
       description: t("tools.compareCharacters.description"),
-      alt: "Spying Eye Icon",
     },
     {
       href: "/tools/experience-simulator",
-      glowColor: "rgba(129, 140, 248, 0.15)",
-      imageSrc: "/assets/XP_Boost.webp",
+      isNew: false,
+      icon: <ChartLineUp className="w-5 h-5" />,
       title: t("tools.experienceSimulator.title"),
       description: t("tools.experienceSimulator.description"),
-      alt: "XP Boost Icon",
     },
     {
       href: "/tools/boss-companion",
-      glowColor: "rgba(129, 140, 248, 0.15)",
-      badge: t("newBadge"),
-      icon: <SpeakerHigh className="w-12 h-12 text-primary" />,
+      isNew: true,
+      icon: <SpeakerHigh className="w-5 h-5" />,
       title: t("tools.bossCompanion.title"),
       description: t("tools.bossCompanion.description"),
-      alt: "Boss Companion Icon",
     },
   ];
 
   return (
-    <div className="container mx-auto py-6">
+    <div className="px-8 py-6 pb-12 min-h-dvh max-w-[900px] mx-auto">
       {/* Breadcrumb */}
-      <SharedBreadcrumb items={[{ label: t("title") }]} className="mb-8" />
+      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">Home</Link>
+        <span>›</span>
+        <span>{t("title")}</span>
+      </div>
 
-      <div className="text-center mb-8 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground text-balance">
-          {t("title")}
+      {/* Header */}
+      <div className="pb-6 mb-6 border-b border-border/50">
+        <h1 className="text-[34px] font-light tracking-[-0.03em] text-foreground mb-2">
+          TibiaRise <strong className="font-medium">Arsenal</strong>
         </h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-[14px] text-muted-foreground leading-relaxed max-w-[480px]">
           {t("description")}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Tool grid — 3 columns */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
         {tools.map((tool) => (
-          <Link
-            key={tool.href}
-            href={tool.href}
-            className="focus-visible:outline-none flex flex-col"
-          >
-            <GlowCard
-              glowColor={tool.glowColor}
-              className="group relative h-full p-6 flex flex-col gap-5 overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {tool.badge && (
-                <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground">
-                  {tool.badge}
-                </Badge>
-              )}
-
-              <div className="relative z-10 w-12 h-12 rounded-xl flex items-center justify-center group-hover:opacity-90 transition-opacity duration-300">
-                {tool.imageSrc ? (
-                  <Image
-                    src={tool.imageSrc}
-                    width={48}
-                    height={48}
-                    alt={tool.alt}
-                    className=""
-                    unoptimized
-                  />
-                ) : (
-                  tool.icon
+          <Link key={tool.href} href={tool.href} className="group block">
+            <Card radius="md" padding="md" className="cursor-pointer hover:brightness-95 transition-[filter] h-full flex flex-col gap-4">
+              <div className="flex items-start justify-between">
+                <div className="w-10 h-10 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/30 flex items-center justify-center text-sage flex-shrink-0">
+                  {tool.icon}
+                </div>
+                {tool.isNew && (
+                  <span className="font-mono text-[9px] font-medium tracking-[0.06em] bg-foreground text-background px-2.5 py-1 rounded-full">
+                    {t("newBadge")}
+                  </span>
                 )}
               </div>
-
-              <div className="relative z-10 space-y-1.5">
-                <h2 className="text-xl font-bold group-hover:text-primary transition-colors duration-300">
+              <div>
+                <div className="text-[15px] font-medium text-foreground mb-1.5 group-hover:text-sage transition-colors">
                   {tool.title}
-                </h2>
-                <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
+                </div>
+                <div className="text-[13px] text-muted-foreground leading-snug">
                   {tool.description}
-                </p>
+                </div>
               </div>
-
-              <div className="mt-auto pt-2 relative z-10 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
-                <span className="text-primary font-medium text-sm flex items-center gap-1">
-                  {t("openTool")} →
-                </span>
-              </div>
-            </GlowCard>
+            </Card>
           </Link>
         ))}
       </div>

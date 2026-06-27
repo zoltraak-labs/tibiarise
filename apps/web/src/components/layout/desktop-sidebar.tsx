@@ -14,7 +14,6 @@ import {
   Wallet,
   Shield,
   GearSix,
-  Users,
   SignIn,
   SignOut,
   type Icon as PhosphorIcon,
@@ -26,7 +25,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
 import { Button } from "@tibiarise/ui";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { signOut } from "next-auth/react";
-import { motion } from "framer-motion";
 
 export function DesktopSidebar() {
   const { data: session } = useSession();
@@ -35,184 +33,134 @@ export function DesktopSidebar() {
   const tSidebar = useTranslations("Sidebar");
   const tGeneral = useTranslations();
 
-  // Determine active states for public navigation links
   const isHomeActive = pathname === "/en" || pathname === "/pt" || pathname === "/" || pathname.endsWith("/(public)");
   const isWorldActive = pathname.includes("/world");
   const isToolsActive = pathname.includes("/tools");
   const isSupportActive = pathname.includes("/support");
 
-  // Determine active states for private dashboard links
   const isCharactersActive = pathname.includes("/characters");
   const isProfitActive = pathname.includes("/profit-manager");
   const isPartyActive = pathname.includes("/party") && pathname.includes("/dashboard");
   const isSettingsActive = pathname.includes("/settings");
 
+  const initials = session?.user?.name
+    ? session.user.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()
+    : "U";
+
   return (
-    <aside className="w-64 h-dvh fixed top-0 left-0 flex flex-col glass-premium border-r border-white/5 z-40 select-none">
-      {/* Brand Logo Header */}
-      <div className="p-6 border-b border-white/5 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 group transition-all duration-300">
+    <aside className="w-56 h-dvh fixed top-0 left-0 flex flex-col bg-sidebar border-r border-border/50 z-40 select-none">
+      {/* Brand Logo */}
+      <div className="px-[18px] py-5 border-b border-border/50 flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <Image
             src="/logo-dark.svg"
-            alt="Tibia Rise Logo"
-            width={140}
-            height={44}
-            className="block dark:hidden transition-transform group-hover:scale-[1.02]"
+            alt="TibiaRise"
+            width={120}
+            height={38}
+            className="block dark:hidden"
             priority
           />
           <Image
             src="/logo.svg"
-            alt="Tibia Rise Logo"
-            width={140}
-            height={44}
-            className="hidden dark:block transition-transform group-hover:scale-[1.02]"
+            alt="TibiaRise"
+            width={120}
+            height={38}
+            className="hidden dark:block"
             priority
           />
         </Link>
       </div>
 
-      {/* Navigation List */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-7 scrollbar-thin">
-        {/* Public Portal Section */}
-        <div className="space-y-2">
-          <h5 className="text-[10px] font-semibold text-muted-foreground/70 tracking-wide px-3 mb-3">
-            {tSidebar("publicSectionTitle")}
-          </h5>
-          <nav className="space-y-1.5">
-            <SidebarNavItem
-              icon={House}
-              title={t("nav.search") || "Home Search"}
-              href="/"
-              active={isHomeActive}
-            />
-            <SidebarNavItem
-              icon={Compass}
-              title={t("nav.experienceByWorld") || "World Rankings"}
-              href="/world"
-              active={isWorldActive}
-            />
-            <SidebarNavItem
-              icon={Wrench}
-              title={t("nav.tools") || "Tools Hub"}
-              href="/tools"
-              active={isToolsActive}
-            />
-            <SidebarNavItem
-              icon={HandHeart}
-              title={t("nav.contribute") || "Contribute"}
-              href="/support"
-              active={isSupportActive}
-            />
+      {/* Navigation */}
+      <div className="flex-1 overflow-y-auto scrollbar-none">
+        {/* Public section */}
+        <div className="px-[18px] pt-4 pb-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-muted-foreground/50 font-medium">
+          {tSidebar("publicSectionTitle")}
+        </div>
+        <nav className="px-0">
+          <SidebarNavItem icon={House} title={t("nav.search") || "Home Search"} href="/" active={isHomeActive} />
+          <SidebarNavItem icon={Compass} title={t("nav.experienceByWorld") || "Rankings"} href="/world" active={isWorldActive} />
+          <SidebarNavItem icon={Wrench} title={t("nav.tools") || "Tools"} href="/tools" active={isToolsActive} />
+          <SidebarNavItem icon={HandHeart} title={t("nav.contribute") || "Support"} href="/support" active={isSupportActive} />
+        </nav>
+
+        {/* User dashboard section */}
+        <div className="px-[18px] pt-4 pb-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-muted-foreground/50 font-medium">
+          {tSidebar("title") || "User Hub"}
+        </div>
+        {session ? (
+          <nav className="px-0">
+            <SidebarNavItem icon={Sword} title={tSidebar("links.characters") || "Characters"} href="/dashboard/characters" active={isCharactersActive} />
+            <SidebarNavItem icon={Wallet} title={tSidebar("links.profitManager") || "Profit Manager"} href="/dashboard/profit-manager" active={isProfitActive} />
+            <SidebarNavItem icon={Shield} title={tSidebar("links.partyTracker") || "Party Tracker"} href="/dashboard/party" active={isPartyActive} />
+            <SidebarNavItem icon={GearSix} title={tSidebar("links.settings") || "Settings"} href="/dashboard/settings" active={isSettingsActive} />
           </nav>
-        </div>
-
-        {/* Private Dashboard / Auth Section */}
-        <div className="space-y-2">
-          <h5 className="text-[10px] font-semibold text-muted-foreground/70 tracking-wide px-3 mb-3">
-            {tSidebar("title") || "User Hub"}
-          </h5>
-          {session ? (
-            <nav className="space-y-1.5">
-              <SidebarNavItem
-                icon={Sword}
-                title={tSidebar("links.characters") || "Characters"}
-                href="/dashboard/characters"
-                active={isCharactersActive}
-              />
-
-              <SidebarNavItem
-                icon={Wallet}
-                title={tSidebar("links.profitManager") || "Profit Manager"}
-                href="/dashboard/profit-manager"
-                active={isProfitActive}
-              />
-              <SidebarNavItem
-                icon={Shield}
-                title={tSidebar("links.partyTracker") || "Party Tracker"}
-                href="/dashboard/party"
-                active={isPartyActive}
-              />
-              <SidebarNavItem
-                icon={GearSix}
-                title={tSidebar("links.settings") || "Settings"}
-                href="/dashboard/settings"
-                active={isSettingsActive}
-              />
-            </nav>
-          ) : (
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/5 text-center space-y-3">
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {tSidebar("loginPrompt")}
-              </p>
-              <Button
-                onClick={() => signInGoogleAction()}
-                variant="default"
-                size="sm"
-                className="w-full flex gap-2 justify-center hover-lift text-xs"
-              >
-                <SignIn size={14} />
-                {tSidebar("loginButton")}
-              </Button>
-              <p className="text-[10px] text-muted-foreground/60 leading-normal pt-1">
-                {tGeneral.rich("LoginConsent", {
-                  terms: (chunks) => (
-                    <Link href="/terms" className="underline hover:text-primary transition-colors">
-                      {chunks}
-                    </Link>
-                  ),
-                  privacy: (chunks) => (
-                    <Link href="/privacy" className="underline hover:text-primary transition-colors">
-                      {chunks}
-                    </Link>
-                  ),
-                })}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Footer Controls & User profile */}
-      <div className="p-4 border-t border-white/5 space-y-4 bg-black/10">
-        {session && (
-          <div className="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/5">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="relative">
-                <Avatar className="w-9 h-9 border border-primary/20">
-                  <AvatarImage src={session.user?.image || ""} alt={session.user?.name || "Avatar"} />
-                  <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-                    {session.user?.name ? session.user.name.charAt(0).toUpperCase() : "U"}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success rounded-full ring-2 ring-background" />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-bold text-foreground truncate max-w-[110px]">
-                  {session.user?.name}
-                </span>
-                <span className="text-[10px] text-muted-foreground truncate max-w-[110px]">
-                  {session.user?.email}
-                </span>
-              </div>
-            </div>
+        ) : (
+          <div className="mx-3 my-2 p-3 rounded-lg bg-muted/30 border border-border/50 text-center space-y-2.5">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {tSidebar("loginPrompt")}
+            </p>
             <Button
-              variant="ghost"
-              size="icon"
-              className="w-8 h-8 rounded-lg hover:bg-destructive/10 hover:text-destructive text-muted-foreground transition-colors"
-              onClick={() => signOut()}
-              aria-label="Logout"
+              onClick={() => signInGoogleAction()}
+              variant="default"
+              size="sm"
+              className="w-full flex gap-2 justify-center text-xs h-8"
             >
-              <SignOut size={14} />
+              <SignIn size={13} />
+              {tSidebar("loginButton")}
             </Button>
+            <p className="text-[10px] text-muted-foreground/60 leading-normal">
+              {tGeneral.rich("LoginConsent", {
+                terms: (chunks) => (
+                  <Link href="/terms" className="underline hover:text-primary transition-colors">{chunks}</Link>
+                ),
+                privacy: (chunks) => (
+                  <Link href="/privacy" className="underline hover:text-primary transition-colors">{chunks}</Link>
+                ),
+              })}
+            </p>
           </div>
         )}
+      </div>
 
-        <div className="flex items-center justify-between px-2">
-          <div className="flex items-center gap-1.5">
-            <LanguageSelector />
+      {/* Footer: user + controls */}
+      <div className="border-t border-border/50">
+        {session && (
+          <div className="px-[18px] py-3.5 flex items-center gap-2.5">
+            <div className="relative flex-shrink-0">
+              <Avatar className="w-7 h-7 border border-primary/20">
+                <AvatarImage src={session.user?.image || ""} alt={session.user?.name || "Avatar"} />
+                <AvatarFallback className="bg-sage-light text-sage font-mono text-[10px] font-medium">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <span className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full ring-1 ring-sidebar" />
+            </div>
+            <div className="flex flex-col min-w-0 flex-1">
+              <span className="text-xs font-medium text-foreground truncate">{session.user?.name}</span>
+              <span className="text-[10px] text-muted-foreground truncate font-mono">{session.user?.email}</span>
+            </div>
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              <LanguageSelector />
+              <SwitchTheme />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-7 h-7 rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground/50 transition-colors"
+                onClick={() => signOut()}
+                aria-label="Logout"
+              >
+                <SignOut size={13} />
+              </Button>
+            </div>
           </div>
-          <SwitchTheme />
-        </div>
+        )}
+        {!session && (
+          <div className="px-[18px] py-3 flex items-center justify-between">
+            <LanguageSelector />
+            <SwitchTheme />
+          </div>
+        )}
       </div>
     </aside>
   );
@@ -230,28 +178,17 @@ function SidebarNavItem({ icon: Icon, title, href, active }: SidebarNavItemProps
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 relative overflow-hidden",
+        "flex items-center gap-2.5 px-[18px] py-2.5 text-[13px] transition-colors duration-100 border-l-2",
         active
-          ? "text-primary font-bold"
-          : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          ? "text-sage border-l-sage bg-sage-light dark:bg-sage/10 font-medium"
+          : "text-muted-foreground border-l-transparent hover:text-foreground hover:bg-muted/30"
       )}
     >
-      {active && (
-        <>
-          {/* Glowing Active indicator at the left border */}
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-3/5 rounded-r-full bg-primary" />
-          <motion.span
-            layoutId="active-desktop-nav-highlight"
-            className="absolute inset-0 bg-primary/5 pointer-events-none -z-10"
-            transition={{ type: "spring", stiffness: 380, damping: 30 }}
-          />
-        </>
-      )}
       <Icon
-        size={18}
-        className={cn("shrink-0 transition-colors z-10", active ? "text-primary" : "text-muted-foreground")}
+        size={14}
+        className={cn("shrink-0 transition-colors", active ? "text-sage opacity-100" : "opacity-55")}
       />
-      <span className="z-10 truncate">{title}</span>
+      <span className="truncate">{title}</span>
     </Link>
   );
 }
