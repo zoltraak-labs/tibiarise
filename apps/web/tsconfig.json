@@ -24,6 +24,12 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@tibiarise/ui": [
+        "../../packages/ui/src/index.ts"
+      ],
+      "@tibiarise/ui/*": [
+        "../../packages/ui/src/*"
       ]
     },
     "target": "ES2017"

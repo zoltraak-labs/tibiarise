@@ -76,6 +76,21 @@
   --background: #0c0a08;
   --foreground: var(--paper);
 
+  /* Override UI package paper/border tokens for dark mode */
+  --paper: #F6F4F0;
+  --paper-2: #16120E;
+  --paper-3: #1e1a16;
+  --paper-4: #241e18;
+  --ink: #F6F4F0;
+  --ink-2: #C4C0B8;
+  --ink-3: #8C887F;
+  --ink-4: #48443E;
+  --border: rgba(246, 244, 240, 0.10);
+  --border-strong: rgba(246, 244, 240, 0.18);
+  --sage-light: rgba(74, 103, 65, 0.15);
+  --sage-mid: #7AAD6E;
+  --terra-light: rgba(160, 80, 64, 0.15);
+
   --card: #16120E;
   --card-foreground: var(--paper-2);
 
@@ -192,6 +207,7 @@
   --color-forest: #4a7c4e;
   --color-magic: #3b5ba5;
   --color-tprimary: #5c57f2;
+  --radius: 12px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
