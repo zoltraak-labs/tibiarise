@@ -1,7 +1,7 @@
 import { CharacterData } from "@/models/character-data.model";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { CardContent, CardHeader, CardTitle } from "../ui/card";
+import { CardContent, CardHeader, CardTitle } from "@tibiarise/ui";
 import { GlowCard } from "@/components/shared/glow-card";
 
 interface CharacterCardProps {

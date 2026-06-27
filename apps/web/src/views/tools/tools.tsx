@@ -2,7 +2,7 @@
 
 import { GlowCard } from "@/components/shared/glow-card";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { SpeakerHigh } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";

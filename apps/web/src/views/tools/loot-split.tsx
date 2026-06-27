@@ -2,8 +2,8 @@
 
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@tibiarise/ui";
+import { Checkbox } from "@tibiarise/ui";
 import {
   Form,
   FormControl,
@@ -11,9 +11,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
+import { Textarea } from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
 import {
   calculateTransfers,

@@ -1,17 +1,17 @@
 "use client";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 import {
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@tibiarise/ui";
 import { GlowCard } from "@/components/shared/glow-card";
-import { DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DialogContent, DialogTitle } from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import {
   Table,
   TableBody,
@@ -19,8 +19,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@tibiarise/ui";
+import { Skeleton } from "@tibiarise/ui";
 import { HowToVerify } from "@/components/verify-characters/how-to-verify";
 import { StepIndicator } from "@/components/verify-characters/step-indicator";
 import { useGetCharacterDataByName } from "@/queries/character-data.queries";

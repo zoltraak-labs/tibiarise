@@ -23,9 +23,9 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DataTable } from "../general/data-table";
-import { Button } from "../ui/button";
-import { Label } from "../ui/label";
-import { Skeleton } from "../ui/skeleton";
+import { Button } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
+import { Skeleton } from "@tibiarise/ui";
 import { useSearchParams } from "next/navigation";
 import {
   Select,
@@ -33,7 +33,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from "@tibiarise/ui";
 
 const getVocationStyle = (vocation: string) => {
   const voc = vocation.toLowerCase();

@@ -27,7 +27,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
+} from "@tibiarise/ui";
 
 interface GoalProps {
   experienceTable: ExperienceTableValue[];

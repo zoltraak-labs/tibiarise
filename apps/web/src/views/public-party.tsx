@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   TooltipContent,
   TooltipTrigger,
   Tooltip as UITooltip,
-} from "@/components/ui/tooltip";
+} from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@tibiarise/ui";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronLeftIcon,

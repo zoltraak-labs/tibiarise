@@ -5,7 +5,7 @@ import {
   CharacterGrid,
 } from "@/components/dashboard/character-grid";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";

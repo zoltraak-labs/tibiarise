@@ -13,10 +13,10 @@ import {
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Skeleton } from "../ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@tibiarise/ui";
+import { Skeleton } from "@tibiarise/ui";
 import { Calendar, ClockCounterClockwise, CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { Button } from "../ui/button";
+import { Button } from "@tibiarise/ui";
 
 export const ExperienceTable = () => {
   const t = useTranslations("CharacterPage");

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { LanguageSelector } from "../language-selector/language-selector";
-import { Drawer, DrawerContent, DrawerTrigger } from "../ui/drawer";
+import { Drawer, DrawerContent, DrawerTrigger } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 
 export const MobileHeader = () => {

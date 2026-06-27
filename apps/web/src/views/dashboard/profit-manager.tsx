@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button"; // Assuming default import path
-import { Label } from "@/components/ui/label"; // Assuming default import path
+import { Button } from "@tibiarise/ui"; // Assuming default import path
+import { Label } from "@tibiarise/ui"; // Assuming default import path
 import React, { useState, useEffect } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@tibiarise/ui";
 // Assuming default import path
 import { AddProfitEntry } from "@/components/profit-manager/add-profit-entry";
 import { ProfitManagerCards } from "@/components/profit-manager/profit-manager-cards";
@@ -15,14 +15,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@tibiarise/ui";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"; // New import for Select
+} from "@tibiarise/ui"; // New import for Select
 import { Link } from "@/i18n/routing";
 import { useProfitHistory } from "@/queries/profit-manager.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
