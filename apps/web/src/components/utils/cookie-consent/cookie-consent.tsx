@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { getCookie, setCookie } from "cookies-next/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { CookiePreferencesDialog } from "./cookie-preferences-dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 
 export function CookieConsent() {

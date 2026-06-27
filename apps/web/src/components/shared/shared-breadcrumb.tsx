@@ -5,7 +5,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { Home } from "lucide-react";
 import React from "react";

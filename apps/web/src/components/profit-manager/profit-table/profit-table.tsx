@@ -1,6 +1,6 @@
 import { DataTable } from "@/components/general/data-table";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
 import {
   ProfitEntry,

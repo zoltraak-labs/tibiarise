@@ -7,13 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@tibiarise/ui";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import {

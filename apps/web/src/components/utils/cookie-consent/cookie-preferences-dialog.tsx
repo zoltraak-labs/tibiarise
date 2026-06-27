@@ -9,10 +9,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+} from "@tibiarise/ui";
+import { Switch } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 
 interface CookiePreferencesDialogProps {
   open: boolean;

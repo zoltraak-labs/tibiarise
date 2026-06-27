@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@tibiarise/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@tibiarise/ui";
 import { Skull, TrendingUp, Users } from "lucide-react";
 import Link from "next/link";
 

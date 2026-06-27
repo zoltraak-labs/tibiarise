@@ -1,15 +1,15 @@
 "use client";
 
 import { searchBarSchema } from "@/app/schemas/search-bar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
