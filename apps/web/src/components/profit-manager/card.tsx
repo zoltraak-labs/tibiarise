@@ -6,6 +6,7 @@ interface ProfitManagerCardProps {
   title: string;
   icon?: React.ReactNode;
   highlight: string;
+  rawLabel?: string;
   note?: string;
   variant?: "profit" | "loss" | "neutral";
 }
@@ -14,6 +15,7 @@ export const ProfitManagerCard = ({
   title,
   icon,
   highlight,
+  rawLabel,
   note,
   variant = "neutral",
 }: ProfitManagerCardProps) => {
@@ -59,7 +61,7 @@ export const ProfitManagerCard = ({
         finalVariant === "loss" && "text-destructive",
         finalVariant === "neutral" && "text-foreground",
       )}>
-        {numericValue < 0 ? "-" : ""}{new Intl.NumberFormat().format(Math.abs(numericValue))}
+        {rawLabel ?? (numericValue < 0 ? "-" : "") + new Intl.NumberFormat().format(Math.abs(numericValue))}
       </div>
       {note && (
         <p className="font-mono text-[11px] text-muted-foreground mt-2 truncate">{note}</p>
