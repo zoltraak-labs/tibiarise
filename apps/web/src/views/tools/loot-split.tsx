@@ -496,7 +496,7 @@ export default function LootSplitView() {
                         )}
                       >
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-semibold text-sage flex-shrink-0">
+                          <div className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-medium text-sage flex-shrink-0">
                             {getInitials(p.name)}
                           </div>
                           <div className="text-[12px] font-medium text-foreground">
@@ -515,7 +515,7 @@ export default function LootSplitView() {
                         <div className="text-right">
                           <span
                             className={cn(
-                              "font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full",
+                              "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full",
                               isPos &&
                                 "text-destructive bg-destructive/8 border border-destructive/20",
                               isNeg &&
@@ -606,7 +606,7 @@ export default function LootSplitView() {
                         </div>
                         <div className="font-mono text-[10px] text-muted-foreground flex items-center gap-1">
                           {t("form.result.transfersText") || "pays"}
-                          <span className="font-mono font-semibold text-[11px] text-foreground bg-paper-3 border border-border px-2 py-0.5 rounded-full ml-0.5">
+                          <span className="font-mono font-medium text-[11px] text-foreground bg-paper-3 border border-border px-2 py-0.5 rounded-full ml-0.5">
                             {formatNumberToLocaleString(transfer.amount, locale)}
                           </span>
                           {t("form.result.toText") || "to"}
@@ -623,7 +623,7 @@ export default function LootSplitView() {
                               copyText(transferCmd(transfer), setCopiedIdx, i)
                             }
                             className={cn(
-                              "font-mono text-[11px] font-semibold px-3 py-[5px] rounded-full border-none cursor-pointer transition-colors",
+                              "font-mono text-[11px] font-medium px-3 py-[5px] rounded-full border-none cursor-pointer transition-colors",
                               copiedIdx === i
                                 ? "bg-sage text-white"
                                 : "bg-foreground text-background",
