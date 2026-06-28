@@ -30,7 +30,7 @@ export default function CharacterProfileView() {
           ) : (
             <>
               {data?.experienceTable && data.experienceTable.length === 0 && (
-                <div className="mx-8 mb-0 bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 px-4 py-3 rounded-[var(--radius-sm)] text-sm text-center">
+                <div className="mx-8 mb-0 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-sm text-sm text-center">
                   {t("CharacterPage.notTracked")}
                 </div>
               )}
