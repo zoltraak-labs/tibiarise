@@ -64,12 +64,12 @@ export function CreatePartyDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-xl px-6 py-5 transition-all duration-300">
+        <Button className="rounded-lg px-6 py-5 transition-all">
           <PlusIcon size={18} className="mr-2" />
           {t("buttons.createParty")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
         <DialogHeader className="mb-4 mt-4">
           <DialogTitle className="text-2xl font-sans font-medium">
             {t("form.create.title")}
@@ -86,7 +86,7 @@ export function CreatePartyDialog() {
               placeholder={t("form.create.namePlaceholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-background/50 border-border/50 rounded-lg"
+              className="bg-background border-border rounded-lg"
               required
             />
           </div>
@@ -99,13 +99,13 @@ export function CreatePartyDialog() {
               placeholder={t("form.create.descriptionPlaceholder")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="bg-background/50 border-border/50 rounded-lg"
+              className="bg-background border-border rounded-lg"
             />
           </div>
           <div className="space-y-2">
             <Label>{t("form.create.characterLabel")}</Label>
             <Select value={characterId} onValueChange={setCharacterId}>
-              <SelectTrigger className="bg-background/50 border-border/50 rounded-lg">
+              <SelectTrigger className="bg-background border-border rounded-lg">
                 <SelectValue
                   placeholder={t("form.create.characterPlaceholder")}
                 />
@@ -122,7 +122,7 @@ export function CreatePartyDialog() {
           <Button
             type="submit"
             disabled={loading || !name || !characterId}
-            className="w-full rounded-xl py-5"
+            className="w-full rounded-lg py-5"
           >
             {loading ? t("form.create.loading") : t("buttons.createParty")}
           </Button>

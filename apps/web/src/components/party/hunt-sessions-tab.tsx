@@ -192,12 +192,12 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl px-6 py-5 transition-all duration-300">
+            <Button className="rounded-lg px-6 py-5 transition-all">
               <PlusIcon size={18} className="mr-2" />
               {t("sessions.addButton")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-lg bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+          <DialogContent className="sm:max-w-lg bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("sessions.addTitle")}
@@ -219,13 +219,13 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                   onFocus={() => setShowSuggestions(true)}
                   // onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                   placeholder={t("sessions.huntNamePlaceholder")}
-                  className="bg-background/50 border-border/50 rounded-lg"
+                  className="bg-background border-border rounded-lg"
                 />
                 {showSuggestions &&
                   searchResults &&
                   searchResults.length > 0 &&
                   !selectedHunt && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border/50 rounded-lg max-h-48 overflow-y-auto">
+                     <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-md max-h-48 overflow-y-auto">
                       {searchResults.map((place) => (
                         <button
                           key={place.name}
@@ -272,12 +272,12 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                     }
                   }}
                   placeholder={t("sessions.sessionDataPlaceholder")}
-                  className="w-full h-40 bg-background/50 border border-border/50 rounded-lg p-3 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-40 bg-background border border-border rounded-md p-3 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
               {unrecognizedPlayers.length > 0 && (
-                <div className="p-4 rounded-xl bg-accent/20 border border-border/50 space-y-3">
+                 <div className="p-4 rounded-md bg-accent/50 border border-border space-y-3">
                   <h4 className="text-sm font-semibold text-foreground">
                     Assign Unrecognized Characters:
                   </h4>
@@ -288,7 +288,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                         <select
                           value={playerMappings[name] || ""}
                           onChange={(e) => setPlayerMappings({ ...playerMappings, [name]: e.target.value })}
-                          className="bg-background border border-border/50 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                           className="bg-background border border-border rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                         >
                           <option value="">Guest (Unassigned)</option>
                           {members?.map((m) => (
@@ -305,7 +305,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl py-5"
+                className="w-full rounded-lg py-5"
               >
                 {loading ? t("sessions.adding") : t("sessions.addButton")}
               </Button>
@@ -315,16 +315,16 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
       </div>
 
       {!sessions || sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm">
+        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-xl bg-card">
           <SwordsIcon className="h-10 w-10 text-muted-foreground/40 mb-4" />
           <p className="text-muted-foreground">{t("sessions.noSessions")}</p>
         </div>
       ) : (
-        <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm overflow-hidden">
+        <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/50">
+                <tr className="border-b border-border">
                   <th className="text-left p-4 font-medium text-muted-foreground">
                     {t("sessions.table.name")}
                   </th>

@@ -214,12 +214,12 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl px-6 py-5 transition-all duration-300">
+            <Button className="rounded-lg px-6 py-5 transition-all">
               <PlusIcon size={18} className="mr-2" />
               {t("drops.addButton")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.addTitle")}
@@ -240,13 +240,13 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={t("drops.itemPlaceholder")}
-                  className="bg-background/50 border-border/50 rounded-lg"
+                  className="bg-background border-border rounded-lg"
                   required
                 />
                 {showSuggestions &&
                   searchResults &&
                   searchResults.length > 0 && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border/50 rounded-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg max-h-48 overflow-y-auto">
                       {searchResults.map((item) => (
                         <button
                           key={item.name}
@@ -268,7 +268,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="bg-background/50 border-border/50 rounded-lg"
+                    className="bg-background border-border rounded-lg"
                   />
                 </div>
                 <div className="space-y-2">
@@ -277,7 +277,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
-                    className="bg-background/50 border-border/50 rounded-lg"
+                    className="bg-background border-border rounded-lg"
                   />
                 </div>
               </div>
@@ -322,7 +322,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     value={characterName || "__none__"}
                     onValueChange={(v) => setCharacterName(v === "__none__" ? "" : v)}
                   >
-                    <SelectTrigger className="bg-background/50 border-border/50 rounded-lg">
+                    <SelectTrigger className="bg-background border-border rounded-lg">
                       <SelectValue placeholder="Select character (optional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -347,7 +347,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
                     placeholder={t("drops.sourcePlaceholder")}
-                    className="pl-10 bg-background/50 border-border/50 rounded-lg"
+                    className="pl-10 bg-background border-border rounded-lg"
                   />
                 </div>
               </div>
@@ -368,7 +368,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal bg-background/50 border-border/50",
+                        "w-full justify-start text-left font-normal bg-background border-border",
                         !date && "text-muted-foreground",
                       )}
                     >
@@ -392,7 +392,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
               <Button
                 type="submit"
                 disabled={loading || (!selectedItem && !itemSearch)}
-                className="w-full rounded-xl py-5"
+                className="w-full rounded-lg py-5"
               >
                 {loading ? t("drops.adding") : t("drops.addButton")}
               </Button>
@@ -401,7 +401,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
         </Dialog>
 
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.editTitle")}
@@ -417,7 +417,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   <Input
                     value={editingDrop.itemName}
                     disabled
-                    className="bg-muted/50 border-border/50 rounded-lg opacity-70"
+                    className="bg-muted border-border rounded-lg opacity-70"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -433,7 +433,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           quantity: parseInt(e.target.value) || 0,
                         })
                       }
-                      className="bg-background/50 border-border/50 rounded-lg"
+                      className="bg-background border-border rounded-lg"
                     />
                   </div>
                   <div className="space-y-2">
@@ -446,7 +446,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           value: e.target.value,
                         })
                       }
-                      className="bg-background/50 border-border/50 rounded-lg"
+                      className="bg-background border-border rounded-lg"
                     />
                   </div>
                 </div>
@@ -510,7 +510,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                         })
                       }
                       placeholder={t("drops.sourcePlaceholder")}
-                      className="pl-10 bg-background/50 border-border/50 rounded-lg"
+                      className="pl-10 bg-background border-border rounded-lg"
                     />
                   </div>
                 </div>
@@ -536,7 +536,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal bg-background/50 border-border/50",
+                          "w-full justify-start text-left font-normal bg-background border-border",
                           !editDate && "text-muted-foreground",
                         )}
                       >
@@ -564,7 +564,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl py-5"
+                  className="w-full rounded-lg py-5"
                 >
                   {loading ? t("drops.updating") : t("drops.updateButton")}
                 </Button>
@@ -575,12 +575,12 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       </div>
 
       {!drops || drops.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm">
+        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-xl bg-card">
           <GemIcon className="h-10 w-10 text-muted-foreground/40 mb-4" />
           <p className="text-muted-foreground">{t("drops.noDrops")}</p>
         </div>
       ) : (
-        <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm overflow-hidden">
+        <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

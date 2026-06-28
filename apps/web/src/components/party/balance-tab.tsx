@@ -53,7 +53,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
   if (!balance) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm">
+      <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-xl bg-card">
         <WalletIcon className="h-10 w-10 text-muted-foreground/40 mb-4" />
         <p className="text-muted-foreground">{t("balance.noData")}</p>
       </div>
@@ -180,7 +180,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {transfers.map((transfer, idx) => (
         <div
           key={`${transfer.from}-${transfer.to}-${idx}`}
-          className="group relative rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 overflow-hidden transition-all duration-300 hover:border-primary/30 hover:bg-card/60"
+          className="group relative rounded-lg border border-border bg-card p-4 overflow-hidden transition-colors hover:border-border-strong hover:bg-paper-3"
         >
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -235,10 +235,10 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           <div
             key={card.label}
             style={{ animationDelay: `${idx * 50}ms` }}
-            className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-3 transition-all duration-300 hover:border-primary/30 hover:bg-card/50 animate-in zoom-in-95"
+            className="rounded-lg border border-border bg-card p-6 space-y-3 transition-colors hover:border-border-strong hover:bg-paper-3 animate-in zoom-in-95"
           >
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-background/50 border border-border/50">
+              <div className="p-2 rounded-lg bg-background border border-border">
                 {card.icon}
               </div>
               <span className="text-sm text-muted-foreground font-medium truncate">
@@ -261,28 +261,28 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           </h3>
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
+            <div className="rounded-lg border border-border bg-card p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Sessions)</span>
               <p className={`text-xl font-medium font-sans ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
                 {profitSessions >= 0 ? "+" : ""}{profitSessions.toLocaleString(locale)}
               </p>
             </div>
-            <div className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
+            <div className="rounded-lg border border-border bg-card p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Drops)</span>
               <p className="text-xl font-medium font-sans text-success">
                 +{profitDropsGold.toLocaleString(locale)}
               </p>
               {profitDropsTc > 0 && (
-                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString(locale)} TC</p>
+                <p className="text-sm font-semibold text-ink-2">+{profitDropsTc.toLocaleString(locale)} TC</p>
               )}
             </div>
-            <div className="rounded-xl border border-primary/20 bg-primary/5 backdrop-blur-sm p-4 space-y-1">
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-1">
               <span className="text-xs text-primary uppercase tracking-wider font-medium">Total Profit</span>
               <p className={`text-xl font-medium font-sans ${profitTotal >= 0 ? "text-success" : "text-destructive"}`}>
                 {profitTotal >= 0 ? "+" : ""}{profitTotal.toLocaleString(locale)}
               </p>
               {profitDropsTc > 0 && (
-                <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString(locale)} TC</p>
+                <p className="text-sm font-semibold text-ink-2">+{profitDropsTc.toLocaleString(locale)} TC</p>
               )}
             </div>
           </div>
@@ -291,7 +291,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             {profitPerPlayer.map((p) => (
               <div
                 key={p.name}
-                className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 flex items-center justify-between gap-4"
+                className="rounded-lg border border-border bg-card p-4 flex items-center justify-between gap-4"
               >
                 <span className="font-medium truncate">{p.name}</span>
                 <div className="flex flex-col items-end shrink-0">
@@ -299,7 +299,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                     {p.profit >= 0 ? "+" : ""}{p.profit.toLocaleString(locale)}
                   </span>
                   {p.tc > 0 && (
-                    <span className="text-xs font-semibold text-blue-400">+{p.tc.toLocaleString(locale)} TC</span>
+                    <span className="text-xs font-semibold text-ink-2">+{p.tc.toLocaleString(locale)} TC</span>
                   )}
                 </div>
               </div>
@@ -325,7 +325,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               )
               .map((session) => (
                 <div key={session.id} className="space-y-4">
-                  <div className="flex items-center justify-between bg-muted/30 px-4 py-2 rounded-xl border border-border/40">
+                  <div className="flex items-center justify-between bg-muted/30 px-4 py-2 rounded-lg border border-border">
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 rounded-full bg-primary" />
                       <span className="font-bold text-sm">
@@ -351,7 +351,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/50 rounded-[2rem] bg-card/20">
+          <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-xl bg-card">
             <p className="text-sm text-muted-foreground">
               {t("balance.noHistory")}
             </p>
