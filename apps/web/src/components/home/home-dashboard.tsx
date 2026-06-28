@@ -102,7 +102,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                     <div className="text-[13px] font-medium text-foreground truncate">{char.characterName}</div>
                     <div className="text-[11px] text-muted-foreground font-mono">Level {char.level}</div>
                   </div>
-                  <div className="font-mono text-[12px] font-medium text-sage bg-sage-light dark:bg-sage/10 px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">
+                  <div className="font-mono text-[12px] font-medium text-sage bg-sage-light px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">
                     +{char.value.toLocaleString(locale)} xp
                   </div>
                 </div>
@@ -194,8 +194,6 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
 
           {/* Scrolling ticker */}
           <div className="relative overflow-hidden">
-            <div className="absolute left-0 inset-y-0 w-12 bg-gradient-to-r from-card to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 inset-y-0 w-12 bg-gradient-to-l from-card to-transparent z-10 pointer-events-none" />
             <div className="overflow-hidden">
               <motion.div
                 className="flex gap-3 pr-3"

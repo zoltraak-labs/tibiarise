@@ -97,7 +97,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
 
                 <div className="ml-auto flex flex-col items-end">
                   <span
-                    className={`font-mono font-bold text-sm tabular-nums ${hunt.profit >= 0 ? "text-success" : "text-destructive"}`}
+                    className={`font-mono font-medium text-sm tabular-nums ${hunt.profit >= 0 ? "text-success" : "text-destructive"}`}
                   >
                     {hunt.profit > 0 ? "+" : ""}
                     {formatTibiaCurrency(hunt.profit)}
