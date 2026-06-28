@@ -20,21 +20,19 @@ export default function ExperienceByWorld() {
             <span>{t("title")}</span>
           </div>
 
-          {/* Header */}
-          <div className="flex items-end justify-between gap-4 pb-6 mb-6 border-b border-border/50">
+          {/* Header + inline filters */}
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 mb-6 border-b border-border/50">
             <div>
               <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground mb-1">
                 {t("title")}
               </h1>
               <p className="font-mono text-[12px] text-muted-foreground">{t("subtitle")}</p>
             </div>
+            <SearchBarExperienceByWorld />
           </div>
 
-          {/* Filters + Table */}
-          <div className="flex flex-col gap-6">
-            <SearchBarExperienceByWorld />
-            <ExperienceByWorldTable />
-          </div>
+          {/* Table with server banner, podium, vocation filter */}
+          <ExperienceByWorldTable />
         </div>
       </Suspense>
     </HydrationBoundaryCustom>

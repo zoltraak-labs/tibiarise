@@ -1,4 +1,3 @@
-import { GlowCard } from "@/components/shared/glow-card";
 import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 
@@ -12,7 +11,7 @@ export default async function TermsOfUsePage() {
 
   return (
     <div className="w-full max-w-4xl mx-auto py-12 px-4 relative">
-      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden p-8 md:p-12">
+      <div className="border border-border/50 bg-card rounded-xl overflow-hidden p-8 md:p-12">
         <div className="space-y-6">
           <div className="border-b border-border/30 pb-6 space-y-2">
             <h1 className="text-4xl md:text-5xl font-sans font-light text-foreground text-balance">
@@ -40,7 +39,7 @@ export default async function TermsOfUsePage() {
             ))}
           </div>
         </div>
-      </GlowCard>
+      </div>
     </div>
   );
 }
