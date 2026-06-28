@@ -14,16 +14,24 @@ export default function ExperienceSimulatorView() {
 
   const [currentLevel, setCurrentLevel] = useState<number>(300);
   const [goalLevel, setGoalLevel] = useState<number>(400);
-  const [dailyExperience, setDailyExperience] = useState<number>(5000000);
+  const [dailyExperience, setDailyExperience] = useState<number>(50000000);
+  const [hoursPerDay, setHoursPerDay] = useState<number>(8);
 
   const [currentLevelInput, setCurrentLevelInput] = useState<string>("300");
   const [goalLevelInput, setGoalLevelInput] = useState<string>("400");
-  const [dailyXpInput, setDailyXpInput] = useState<string>("5,000,000");
+  const [dailyXpInput, setDailyXpInput] = useState<string>("50,000,000");
 
   const [remainingDays, setRemainingDays] = useState(0);
   const [remainingXP, setRemainingXP] = useState(0);
   const [currentXP, setCurrentXP] = useState(0);
   const [goalXP, setGoalXP] = useState(0);
+
+  const XP_PRESETS = [
+    { label: "Casual",   xp: 10000000,  hours: 4  },
+    { label: "Regular",  xp: 50000000,  hours: 8  },
+    { label: "Hardcore", xp: 150000000, hours: 14 },
+    { label: "No-lifer", xp: 300000000, hours: 20 },
+  ];
 
   // Perform simulator calculations in real time
   useEffect(() => {
@@ -37,6 +45,8 @@ export default function ExperienceSimulatorView() {
     setRemainingXP(remXP);
     setRemainingDays(days);
   }, [currentLevel, goalLevel, dailyExperience]);
+
+  const xpPerHour = hoursPerDay > 0 ? Math.round(dailyExperience / hoursPerDay) : 0;
 
   const commitCurrentLevel = () => {
     const parsed = parseInt(currentLevelInput, 10);
@@ -69,6 +79,12 @@ export default function ExperienceSimulatorView() {
     commitCurrentLevel();
     commitGoalLevel();
     commitDailyXp();
+  };
+
+  const applyPreset = (preset: typeof XP_PRESETS[0]) => {
+    setDailyExperience(preset.xp);
+    setDailyXpInput(preset.xp.toLocaleString("en-US"));
+    setHoursPerDay(preset.hours);
   };
 
   // Calculate milestones (25%, 50%, 75% of the XP gap)
@@ -137,7 +153,7 @@ export default function ExperienceSimulatorView() {
           
           {/* Sliders Console */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="glass-premium p-6 md:p-8 rounded-3xl border border-white/10 bg-white/[0.02] space-y-8">
+            <div className="glass-premium p-6 md:p-8 rounded-xl border border-white/10 bg-white/[0.02] space-y-8">
               <h3 className="text-lg font-bold tracking-tight text-white flex items-center gap-2 border-b border-white/5 pb-3">
                 <Target className="h-5 w-5 text-primary" /> Simulator Parameters
               </h3>
@@ -184,6 +200,28 @@ export default function ExperienceSimulatorView() {
                 <p className="text-[10px] text-muted-foreground font-mono text-right">&gt; current level</p>
               </div>
 
+              {/* Hunt Performance Presets */}
+              <div className="space-y-3">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Hunt Performance
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {XP_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      onClick={() => applyPreset(preset)}
+                      className={`text-[11px] font-semibold py-2 px-1 rounded-lg border transition-all ${
+                        dailyExperience === preset.xp
+                          ? "border-primary/50 bg-primary/10 text-primary"
+                          : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20 hover:bg-white/[0.04]"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Daily XP */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
@@ -209,6 +247,27 @@ export default function ExperienceSimulatorView() {
                 <p className="text-[10px] text-muted-foreground font-mono text-right">XP per day</p>
               </div>
 
+              {/* Hours per Day */}
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Hours per Day
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      max={24}
+                      value={hoursPerDay}
+                      onChange={(e) => setHoursPerDay(Math.max(1, Math.min(24, Number(e.target.value))))}
+                      className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-blue-400 focus:ring-1 focus:ring-blue-400 focus:outline-none"
+                    />
+                    <span className="text-xs font-bold text-muted-foreground">h/day</span>
+                  </div>
+                </div>
+                <p className="text-[10px] text-muted-foreground font-mono text-right">hunting hours per day</p>
+              </div>
+
               <button
                 onClick={handleCalculate}
                 className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
@@ -226,7 +285,7 @@ export default function ExperienceSimulatorView() {
             <div className="relative group overflow-hidden">
                 <GlowCard 
                 glowColor="rgba(52, 211, 153, 0.1)"
-                className="w-full p-6 md:p-8 border border-white/10 bg-white/[0.02] backdrop-blur-md rounded-3xl text-center space-y-6 relative overflow-hidden"
+                className="w-full p-6 md:p-8 border border-white/10 bg-white/[0.02] backdrop-blur-md rounded-xl text-center space-y-6 relative overflow-hidden"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-10">
                   <Sparkles className="h-16 w-16 text-white" />
@@ -239,7 +298,7 @@ export default function ExperienceSimulatorView() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-3 bg-black/30 border border-white/5 py-3 px-4 rounded-2xl w-fit mx-auto">
+                <div className="flex items-center justify-center gap-3 bg-black/30 border border-white/5 py-3 px-4 rounded-xl w-fit mx-auto">
                   <Calendar className="h-4 w-4 text-emerald-400" />
                   <span className="text-sm font-bold text-success">
                     {moment().add(remainingDays, "days").format("DD / MM / YYYY")}
@@ -254,16 +313,28 @@ export default function ExperienceSimulatorView() {
 
             {/* Experience Ledger Grid */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="glass-premium p-4 rounded-2xl border border-white/5 bg-white/[0.01]">
+              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
                 <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Remaining XP</div>
                 <div className="text-base font-black text-white font-mono mt-1">
                   {formatNumberToLocale(remainingXP)}
                 </div>
               </div>
-              <div className="glass-premium p-4 rounded-2xl border border-white/5 bg-white/[0.01]">
+              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
                 <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Goal XP</div>
                 <div className="text-base font-black text-white font-mono mt-1">
                   {formatNumberToLocale(goalXP)}
+                </div>
+              </div>
+              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
+                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider font-mono">XP per Hour</div>
+                <div className="text-base font-black text-blue-400 font-mono mt-1">
+                  {formatNumberToLocale(xpPerHour)}
+                </div>
+              </div>
+              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
+                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Weeks Required</div>
+                <div className="text-base font-black text-white font-mono mt-1">
+                  {dailyExperience > 0 ? (remainingDays / 7).toFixed(1) : "∞"}
                 </div>
               </div>
             </div>
@@ -282,7 +353,7 @@ export default function ExperienceSimulatorView() {
               {milestones.map((milestone) => (
                 <div 
                   key={milestone.percent}
-                  className="glass-premium p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-all hover-lift relative overflow-hidden"
+                  className="glass-premium p-5 rounded-xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-all hover-lift relative overflow-hidden"
                 >
                   <div className="absolute top-0 right-0 p-3 text-5xl font-black text-white/5 font-mono pointer-events-none select-none">
                     {milestone.percent}%

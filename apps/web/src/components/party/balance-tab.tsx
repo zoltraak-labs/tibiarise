@@ -180,7 +180,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {transfers.map((transfer, idx) => (
         <div
           key={`${transfer.from}-${transfer.to}-${idx}`}
-          className="group relative rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 overflow-hidden transition-all duration-300 hover:border-primary/30 hover:bg-card/60"
+          className="group relative rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 overflow-hidden transition-all duration-300 hover:border-primary/30 hover:bg-card/60"
         >
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -261,13 +261,13 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           </h3>
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
+            <div className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Sessions)</span>
               <p className={`text-xl font-medium font-sans ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
                 {profitSessions >= 0 ? "+" : ""}{profitSessions.toLocaleString(locale)}
               </p>
             </div>
-            <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
+            <div className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Drops)</span>
               <p className="text-xl font-medium font-sans text-success">
                 +{profitDropsGold.toLocaleString(locale)}
@@ -276,7 +276,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                 <p className="text-sm font-semibold text-blue-400">+{profitDropsTc.toLocaleString(locale)} TC</p>
               )}
             </div>
-            <div className="rounded-2xl border border-primary/20 bg-primary/5 backdrop-blur-sm p-4 space-y-1">
+            <div className="rounded-xl border border-primary/20 bg-primary/5 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-primary uppercase tracking-wider font-medium">Total Profit</span>
               <p className={`text-xl font-medium font-sans ${profitTotal >= 0 ? "text-success" : "text-destructive"}`}>
                 {profitTotal >= 0 ? "+" : ""}{profitTotal.toLocaleString(locale)}
@@ -291,7 +291,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             {profitPerPlayer.map((p) => (
               <div
                 key={p.name}
-                className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 flex items-center justify-between gap-4"
+                className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 flex items-center justify-between gap-4"
               >
                 <span className="font-medium truncate">{p.name}</span>
                 <div className="flex flex-col items-end shrink-0">

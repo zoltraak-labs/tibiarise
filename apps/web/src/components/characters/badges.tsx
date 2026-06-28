@@ -297,7 +297,7 @@ export function Badges() {
                 return (
                   <div
                     key={info.id}
-                    className="p-4 bg-muted/30 border border-border rounded-2xl flex flex-col gap-3"
+                    className="p-4 bg-muted/30 border border-border rounded-xl flex flex-col gap-3"
                   >
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2.5">

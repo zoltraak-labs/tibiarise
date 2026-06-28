@@ -74,7 +74,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
             {tickerItems.map((hunt, index) => (
               <div
                 key={`${hunt.id}-${index}`}
-                className="flex items-center gap-4 bg-background/80 border border-border/50 rounded-2xl px-5 py-3 min-w-[280px] shrink-0 hover:border-primary/30 transition-colors duration-300"
+                className="flex items-center gap-4 bg-background/80 border border-border/50 rounded-xl px-5 py-3 min-w-[280px] shrink-0 hover:border-primary/30 transition-colors duration-300"
               >
                 <div
                   className={`p-2 rounded-xl ${hunt.profit >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}
