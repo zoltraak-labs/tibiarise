@@ -346,7 +346,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         
         {/* ROOM CORE STATUS & STOPWATCH (4 cols) */}
         <div className="md:col-span-4 space-y-6">
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl text-center space-y-6">
+          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl text-center space-y-6">
             <div>
               <span className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
                 SALA DE BATALHA
@@ -355,7 +355,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
             </div>
 
             {/* Glowing Digital Chronometer */}
-            <div className="py-8 rounded-2xl bg-black/30 border border-white/5 relative overflow-hidden group">
+            <div className="py-8 rounded-xl bg-black/30 border border-white/5 relative overflow-hidden group">
               <div className="absolute top-2 right-2 flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[9px] text-gray-400">
                 <Clock className="w-2.5 h-2.5" /> CRONÔMETRO
               </div>
@@ -443,7 +443,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
           </div>
 
           {/* Individual Client TTS Config sliders */}
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl space-y-4">
+          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl space-y-4">
             <h3 className="font-bold text-white text-sm flex items-center justify-between">
               <span>🔊 Configurações da Sua Voz</span>
               <Button
@@ -507,7 +507,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
         {/* TIMERS VISUAL DECKS - DYNAMIC RING METERS (8 cols) */}
         <div className="md:col-span-8 space-y-6">
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
+          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl">
             <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-secondary animate-pulse" /> Mecânicas Ativas
             </h2>
@@ -529,7 +529,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 return (
                   <div
                     key={mec.id}
-                    className={`p-5 rounded-2xl border bg-black/20 backdrop-blur-md transition-all duration-300 relative overflow-hidden flex items-center justify-between ${
+                    className={`p-5 rounded-xl border bg-black/20 backdrop-blur-md transition-all duration-300 relative overflow-hidden flex items-center justify-between ${
                       isWarning && room.status === "RUNNING"
                         ? "border-red-500/40 bg-red-500/5 animate-pulse"
                         : "border-white/5"
@@ -591,7 +591,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       {/* Adjust mechanics live dialog drawer overlay */}
       {isSettingsOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="glass-premium p-6 rounded-2xl border border-white/10 bg-neutral-900 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6 animate-zoom-in">
+          <div className="glass-premium p-6 rounded-xl border border-white/10 bg-neutral-900 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6 animate-zoom-in">
             <div>
               <h2 className="text-xl font-bold text-white">⚙️ Ajustar Tempos das Mecânicas</h2>
               <p className="text-xs text-gray-400 mt-1">

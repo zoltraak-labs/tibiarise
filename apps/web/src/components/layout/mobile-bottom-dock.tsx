@@ -171,7 +171,7 @@ export function MobileBottomDock() {
                 <Link
                   href="/support"
                   onClick={() => setToolsOpen(false)}
-                  className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/5 text-sm font-medium hover:bg-white/10 text-foreground"
+                  className="flex items-center gap-3 p-4 rounded-xl bg-white/5 border border-white/5 text-sm font-medium hover:bg-white/10 text-foreground"
                 >
                   <HandHeart className="text-primary" size={20} />
                   <div>
@@ -302,14 +302,14 @@ export function MobileBottomDock() {
                 <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                   {tMobileNav("drawer.preferences")}
                 </h4>
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
                   <span className="text-sm font-medium text-foreground">{tMobileNav("drawer.language")}</span>
                   <div className="scale-95 origin-right">
                     <LanguageSelector />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
                   <span className="text-sm font-medium text-foreground">{tMobileNav("drawer.theme")}</span>
                   <SwitchTheme />
                 </div>
@@ -324,7 +324,7 @@ export function MobileBottomDock() {
                       signOut();
                     }}
                     variant="ghost"
-                    className="w-full justify-center text-destructive hover:bg-destructive/10 border border-destructive/10 rounded-2xl py-6 flex gap-2"
+                    className="w-full justify-center text-destructive hover:bg-destructive/10 border border-destructive/10 rounded-xl py-6 flex gap-2"
                   >
                     <SignOut size={16} />
                     {tMobileNav("drawer.signOut")}
@@ -352,7 +352,7 @@ function MobileToolLink({ icon: Icon, title, desc, href, onClick }: MobileToolLi
     <Link
       href={href}
       onClick={onClick}
-      className="flex flex-col gap-2 p-4 rounded-2xl bg-white/5 border border-white/5 text-left hover:bg-white/10 transition-colors"
+      className="flex flex-col gap-2 p-4 rounded-xl bg-white/5 border border-white/5 text-left hover:bg-white/10 transition-colors"
     >
       <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
         <Icon size={18} />
@@ -379,7 +379,7 @@ function MobileMenuLink({ icon: Icon, title, href, onClick, active }: MobileMenu
       href={href}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-3 p-4 rounded-2xl border text-sm font-medium transition-all duration-300",
+        "flex items-center gap-3 p-4 rounded-xl border text-sm font-medium transition-all duration-300",
         active
           ? "bg-primary/10 border-primary text-primary font-bold"
           : "bg-white/5 border-white/5 text-muted-foreground hover:text-foreground"

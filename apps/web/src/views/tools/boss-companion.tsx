@@ -166,7 +166,7 @@ export default function BossCompanionView() {
         {/* LEFT COLUMN: Custom Boss Creator (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Standalone Custom Boss Creator */}
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
+          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl">
             <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
               <Plus className="w-5 h-5 text-secondary" /> Criar Boss Personalizado
             </h2>
@@ -317,7 +317,7 @@ export default function BossCompanionView() {
 
         {/* RIGHT COLUMN: Join Existing Room (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
+          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl">
             <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" /> Entrar em uma Sala Ativa
             </h2>
@@ -346,7 +346,7 @@ export default function BossCompanionView() {
             </div>
           </div>
 
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl text-center space-y-4">
+          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl text-center space-y-4">
             <h3 className="font-bold text-white text-sm">💡 Como funciona?</h3>
             <div className="grid grid-cols-3 gap-3 text-left">
               <div className="p-3 rounded-lg bg-white/[0.01] border border-white/5">
@@ -363,6 +363,37 @@ export default function BossCompanionView() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Supported Bosses Grid */}
+      <div className="mt-12">
+        <h2 className="text-xl font-bold text-white mb-2">Bosses Suportados</h2>
+        <p className="text-sm text-gray-400 mb-6">
+          Selecione um template ao criar uma sala ou configure mecânicas personalizadas para qualquer boss.
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {PREDEFINED_BOSSES.map((boss) => (
+            <button
+              key={boss.id}
+              type="button"
+              onClick={() => handleSelectBossTemplate(boss)}
+              className="group relative text-left p-4 rounded-xl border border-white/5 bg-white/[0.02] hover:border-primary/30 hover:bg-primary/5 transition-all duration-200"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="w-2 h-2 rounded-full bg-primary mt-1 group-hover:scale-125 transition-transform" />
+                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider border border-white/10 bg-white/5 px-2 py-0.5 rounded-full">
+                  {boss.mechanics.length} mecânicas
+                </span>
+              </div>
+              <div className="font-extrabold text-sm text-white group-hover:text-primary transition-colors mb-1">
+                {t(boss.name)}
+              </div>
+              <div className="text-[11px] text-gray-500 line-clamp-2 leading-tight">
+                {t(boss.description)}
+              </div>
+            </button>
+          ))}
         </div>
       </div>
     </div>

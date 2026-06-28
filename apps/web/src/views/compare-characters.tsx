@@ -1,8 +1,5 @@
 "use client";
-import { CharacterCard } from "@/components/compare-characters/character-card";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Button } from "@tibiarise/ui";
-import { Card, CardContent, CardHeader } from "@tibiarise/ui";
 import { Skeleton } from "@tibiarise/ui";
 import {
   Form,
@@ -13,11 +10,12 @@ import {
   FormMessage,
 } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X, Sword, TrendUp, Medal, Lightning } from "@phosphor-icons/react";
+import { Sword, TrendUp } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,196 +29,220 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
+import type { CharacterData } from "@/models/character-data.model";
 
-const CharacterCardSkeleton = () => (
-  <Card className="w-full glass-premium border border-white/10 bg-white/2 backdrop-blur-md rounded-3xl overflow-hidden animate-pulse">
-    <CardHeader className="space-y-4">
-      <Skeleton className="h-7 w-40 rounded-xl bg-white/10" />
-      <div className="grid gap-2">
-        <Skeleton className="h-4 w-12 rounded-lg bg-white/10" />
-        <Skeleton className="h-8 w-16 rounded-xl bg-white/10" />
-      </div>
-      <div className="grid gap-2">
-        <Skeleton className="h-4 w-24 rounded-lg bg-white/10" />
-        <Skeleton className="h-8 w-36 rounded-xl bg-white/10" />
-      </div>
-    </CardHeader>
-    <CardContent>
-      <hr className="my-4 border-white/5" />
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-5 w-32 rounded-lg bg-white/10" />
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="flex justify-between items-center">
-            <Skeleton className="h-4 w-28 rounded-lg bg-white/10" />
-            <Skeleton className="h-4 w-20 rounded-lg bg-white/10" />
-          </div>
-        ))}
-      </div>
-    </CardContent>
-  </Card>
-);
+// ── Types ────────────────────────────────────────────────────────────────────
 
 const formSchema = z.object({
   firstCharacter: z.string().min(1, "Name is required"),
   secondCharacter: z.string().min(1, "Name is required"),
 });
 
-const TugOfWarBar = ({
-  label,
-  val1,
-  val2,
-  val1Formatted,
-  val2Formatted,
-  higherIsBetter = true,
-}: {
-  label: string;
-  val1: number;
-  val2: number;
-  val1Formatted: string;
-  val2Formatted: string;
-  higherIsBetter?: boolean;
-}) => {
-  const total = val1 + val2;
-  const pct1 = total === 0 ? 50 : (val1 / total) * 100;
-  
-  const isWinner1 = higherIsBetter ? val1 > val2 : val1 < val2;
-  const isWinner2 = higherIsBetter ? val2 > val1 : val2 < val1;
-  const isTie = val1 === val2;
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function getMonthXP(c: CharacterData) {
+  if (!c?.experienceTable) return 0;
+  return c.experienceTable.reduce((acc, curr) => acc + curr.experience, 0);
+}
+
+function getMonthLevels(c: CharacterData) {
+  if (!c?.experienceTable || c.experienceTable.length === 0) return 0;
+  return c.experienceTable[0].level - c.experienceTable[c.experienceTable.length - 1].level;
+}
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+// ── CharHeader ───────────────────────────────────────────────────────────────
+
+function CharHeader({ char, side }: { char: CharacterData; side: "left" | "right" }) {
+  const info = char.character;
+  const isLeft = side === "left";
 
   return (
-    <div className="space-y-2 w-full glass-premium p-5 rounded-2xl border border-white/5 bg-white/[0.01]">
-      <div className="flex justify-between items-center text-xs font-bold tracking-wider text-muted-foreground uppercase">
-        <span>{label}</span>
-      </div>
-      <div className="flex justify-between items-end gap-4">
-        <div className={`text-base md:text-lg font-black font-mono transition-all duration-300 ${isWinner1 && !isTie ? 'text-primary text-lg md:text-xl' : 'text-muted-foreground/60'}`}>
-          {val1Formatted}
-          {isWinner1 && !isTie && <span className="ml-1 text-xs">👑</span>}
-        </div>
-        <div className={`text-base md:text-lg font-black font-mono transition-all duration-300 ${isWinner2 && !isTie ? 'text-secondary text-lg md:text-xl' : 'text-muted-foreground/60'}`}>
-          {isWinner2 && !isTie && <span className="mr-1 text-xs">👑</span>}
-          {val2Formatted}
+    <div className={`flex flex-col items-center gap-3 py-6 px-4 ${isLeft ? "border-r border-border/30" : ""}`}>
+      <div className="relative">
+        <div className={`w-14 h-14 rounded-full flex items-center justify-center font-mono text-lg font-bold
+          ${isLeft ? "bg-primary/15 border-2 border-primary/30 text-primary" : "bg-secondary/15 border-2 border-secondary/30 text-secondary"}`}>
+          {initials(info.name)}
         </div>
       </div>
-      <div className="relative h-2.5 w-full bg-black/40 rounded-full overflow-hidden border border-white/5">
-        <div
-          className="absolute left-0 top-0 h-full bg-primary rounded-l-full transition-all duration-500 ease-out"
-          style={{ width: `${pct1}%` }}
-        />
-        <div
-          className="absolute right-0 top-0 h-full bg-secondary rounded-r-full transition-all duration-500 ease-out"
-          style={{ width: `${100 - pct1}%` }}
-        />
-        <div
-          className="absolute top-0 h-full w-[2px] bg-white transition-all duration-500 ease-out"
-          style={{ left: `${pct1}%` }}
-        />
+      <div className="text-center space-y-1">
+        <div className="text-base font-bold text-foreground">{info.name}</div>
+        <div className="text-xs text-muted-foreground font-mono">{info.vocation} · {info.world}</div>
+        {info.guild?.name && (
+          <div className={`text-[11px] font-semibold ${isLeft ? "text-primary" : "text-secondary"}`}>
+            {info.guild.name}
+          </div>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <span className="font-mono text-[10px] bg-white/5 border border-white/10 rounded-full px-3 py-1 text-muted-foreground">
+          Lv {info.level}
+        </span>
       </div>
     </div>
   );
-};
+}
+
+// ── StatRow ──────────────────────────────────────────────────────────────────
+
+function StatRow({
+  label,
+  a,
+  b,
+  fmtFn,
+  higherWins = true,
+}: {
+  label: string;
+  a: number;
+  b: number;
+  fmtFn?: (v: number) => string;
+  higherWins?: boolean;
+}) {
+  const fmt = fmtFn ?? ((v: number) => formatNumberToLocale(v));
+  const maxVal = Math.max(a, b) || 1;
+  const aWins = higherWins ? a > b : a < b;
+  const bWins = higherWins ? b > a : b < a;
+  const tied = a === b;
+
+  return (
+    <div className="grid grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border/20 last:border-0">
+      {/* A side */}
+      <div className="flex items-center gap-2 justify-end">
+        <span className={`font-mono text-sm transition-all ${aWins && !tied ? "font-bold text-primary" : "text-muted-foreground"}`}>
+          {fmt(a)}
+          {aWins && !tied && <span className="ml-1">👑</span>}
+        </span>
+        <div className="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${aWins && !tied ? "bg-primary" : "bg-white/20"}`}
+            style={{ width: `${(a / maxVal) * 100}%` }}
+          />
+        </div>
+      </div>
+      {/* Label */}
+      <div className="font-mono text-[9px] text-muted-foreground/60 text-center uppercase tracking-widest px-1">
+        {label}
+      </div>
+      {/* B side */}
+      <div className="flex items-center gap-2">
+        <div className="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${bWins && !tied ? "bg-secondary" : "bg-white/20"}`}
+            style={{ width: `${(b / maxVal) * 100}%` }}
+          />
+        </div>
+        <span className={`font-mono text-sm transition-all ${bWins && !tied ? "font-bold text-secondary" : "text-muted-foreground"}`}>
+          {bWins && !tied && <span className="mr-1">👑</span>}
+          {fmt(b)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── Section label ─────────────────────────────────────────────────────────────
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="py-2 px-4 bg-white/[0.03] border-y border-border/20 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest">
+      {children}
+    </div>
+  );
+}
+
+// ── Skeleton ─────────────────────────────────────────────────────────────────
+
+function CompareSkeleton() {
+  return (
+    <div className="rounded-xl border border-border/30 bg-card/40 backdrop-blur-md overflow-hidden animate-pulse">
+      <div className="grid grid-cols-[1fr_60px_1fr]">
+        {[0, 1].map((i) => (
+          <div key={i} className="flex flex-col items-center gap-3 py-6 px-4">
+            <div className="w-14 h-14 rounded-full bg-white/10" />
+            <div className="space-y-2 text-center w-full">
+              <div className="h-4 bg-white/10 rounded w-24 mx-auto" />
+              <div className="h-3 bg-white/5 rounded w-32 mx-auto" />
+            </div>
+          </div>
+        ))}
+      </div>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="grid grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border/20">
+          <div className="h-3 bg-white/10 rounded w-20 ml-auto" />
+          <div className="h-3 bg-white/5 rounded w-16 mx-auto" />
+          <div className="h-3 bg-white/10 rounded w-20" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function CompareCharactersView() {
   const [firstCharacter, setFirstCharacter] = useState("");
   const [secondCharacter, setSecondCharacter] = useState("");
-  const {
-    data: characters,
-    isLoading,
-    isError,
-  } = useCompareCharacters({
+
+  const { data: characters, isLoading, isError } = useCompareCharacters({
     firstCharacter,
     secondCharacter,
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstCharacter: "",
-      secondCharacter: "",
-    },
+    defaultValues: { firstCharacter: "", secondCharacter: "" },
   });
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
     setFirstCharacter(data.firstCharacter);
     setSecondCharacter(data.secondCharacter);
   };
 
   const t = useTranslations("CompareCharactersPage");
 
-  // Format chart data for dual AreaChart comparing past 30 days XP
-  const buildChartData = () => {
-    if (!characters?.firstCharacter || !characters?.secondCharacter) return [];
-    
-    const firstExp = characters.firstCharacter.experienceTable || [];
-    const secondExp = characters.secondCharacter.experienceTable || [];
-    
-    const firstReversed = [...firstExp].reverse();
-    const secondReversed = [...secondExp].reverse();
-    
-    const maxDays = Math.max(firstReversed.length, secondReversed.length);
-    const count = Math.min(30, maxDays);
-    const data = [];
-    
-    const name1 = characters.firstCharacter.character.name;
-    const name2 = characters.secondCharacter.character.name;
-
-    for (let i = 0; i < count; i++) {
-      const fItem = firstReversed[firstReversed.length - count + i];
-      const sItem = secondReversed[secondReversed.length - count + i];
-      
-      let dateLabel = `Day ${i + 1}`;
-      if (fItem && fItem.date) {
-        const d = new Date(fItem.date);
-        d.setDate(d.getDate() - 1);
-        dateLabel = d.toLocaleDateString(undefined, {
-          month: "short",
-          day: "numeric",
-        });
-      } else if (sItem && sItem.date) {
-        const d = new Date(sItem.date);
-        d.setDate(d.getDate() - 1);
-        dateLabel = d.toLocaleDateString(undefined, {
-          month: "short",
-          day: "numeric",
-        });
-      }
-
-      data.push({
-        name: dateLabel,
-        [name1]: fItem ? Math.max(0, fItem.experience) : 0,
-        [name2]: sItem ? Math.max(0, sItem.experience) : 0,
-      });
-    }
-    return data;
-  };
-
-  const chartData = buildChartData();
-
-  // Helper values for tug-of-war comparison
   const char1 = characters?.firstCharacter;
   const char2 = characters?.secondCharacter;
 
-  const getMonthXP = (c: any) => {
-    if (!c?.experienceTable) return 0;
-    return c.experienceTable.reduce((acc: number, curr: any) => acc + curr.experience, 0);
-  };
-
-  const getMonthLevels = (c: any) => {
-    if (!c?.experienceTable || c.experienceTable.length === 0) return 0;
-    return c.experienceTable[0].level - c.experienceTable[c.experienceTable.length - 1].level;
-  };
+  // Build dual timeline chart data
+  const chartData = (() => {
+    if (!char1 || !char2) return [];
+    const first = [...(char1.experienceTable || [])].reverse();
+    const second = [...(char2.experienceTable || [])].reverse();
+    const count = Math.min(30, Math.max(first.length, second.length));
+    const name1 = char1.character.name;
+    const name2 = char2.character.name;
+    return Array.from({ length: count }, (_, i) => {
+      const f = first[first.length - count + i];
+      const s = second[second.length - count + i];
+      const d = f?.date ?? s?.date;
+      const label = d
+        ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        : `Day ${i + 1}`;
+      return {
+        name: label,
+        [name1]: Math.max(0, f?.experience ?? 0),
+        [name2]: Math.max(0, s?.experience ?? 0),
+      };
+    });
+  })();
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-6xl">
-        <div className="w-full">
-          <SharedBreadcrumb
-            items={[{ label: "Tools", href: "/tools" }, { label: t("title") }]}
-            className="mb-1"
-          />
-        </div>
+      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-5xl">
+        <SharedBreadcrumb
+          items={[{ label: "Tools", href: "/tools" }, { label: t("title") }]}
+          className="mb-1"
+        />
 
-        {/* Hero title */}
+        {/* Hero */}
         <div className="text-center space-y-4 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wide text-primary uppercase">
             <Sword className="h-3 w-3" /> {t("badge")}
@@ -233,26 +255,23 @@ export default function CompareCharactersView() {
           </p>
         </div>
 
-        {/* Sleek comparison form */}
-        <div className="w-full max-w-3xl mx-auto glass-premium p-6 md:p-8 rounded-3xl border border-white/10 bg-white/[0.02] relative overflow-hidden">
-          <div className="absolute inset-0 bg-primary/[0.02] pointer-events-none" />
-          
+        {/* Search form */}
+        <div className="w-full max-w-3xl mx-auto glass-premium p-6 md:p-8 rounded-xl border border-white/10 bg-white/[0.02]">
           <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-6"
-            >
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-4">
                 <FormField
                   control={form.control}
                   name="firstCharacter"
                   render={({ field }) => (
-                    <FormItem className="w-full">
-                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("form.firstCharacter.label")}</FormLabel>
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {t("form.firstCharacter.label")}
+                      </FormLabel>
                       <FormControl>
                         <Input
                           placeholder={t("form.name.placeholder")}
-                          className="bg-black/30 border-white/10 text-white rounded-2xl py-6 px-4 focus:ring-1 focus:ring-primary/50 focus:border-primary transition-all hover:bg-black/40"
+                          className="bg-black/30 border-white/10 rounded-xl py-6 px-4"
                           {...field}
                         />
                       </FormControl>
@@ -260,23 +279,23 @@ export default function CompareCharactersView() {
                     </FormItem>
                   )}
                 />
-
-                <div className="flex justify-center items-center py-2">
-                  <div className="h-10 w-10 md:h-12 md:w-12 rounded-full border border-white/10 bg-white/5 backdrop-blur-md flex items-center justify-center text-muted-foreground">
+                <div className="flex justify-center">
+                  <div className="h-10 w-10 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-muted-foreground">
                     <Sword className="h-5 w-5 text-white/60" />
                   </div>
                 </div>
-
                 <FormField
                   control={form.control}
                   name="secondCharacter"
                   render={({ field }) => (
-                    <FormItem className="w-full">
-                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("form.secondCharacter.label")}</FormLabel>
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {t("form.secondCharacter.label")}
+                      </FormLabel>
                       <FormControl>
                         <Input
                           placeholder={t("form.name.placeholder")}
-                          className="bg-black/30 border-white/10 text-white rounded-2xl py-6 px-4 focus:ring-1 focus:ring-primary/50 focus:border-primary transition-all hover:bg-black/40"
+                          className="bg-black/30 border-white/10 rounded-xl py-6 px-4"
                           {...field}
                         />
                       </FormControl>
@@ -285,180 +304,143 @@ export default function CompareCharactersView() {
                   )}
                 />
               </div>
-
-              <Button
-                type="submit"
-                className="w-full rounded-2xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold hover-lift"
-              >
+              <Button type="submit" className="w-full rounded-xl py-6 font-extrabold">
                 {t("form.submit.label")}
               </Button>
             </form>
           </Form>
         </div>
 
-        {/* Result Area */}
+        {/* Results */}
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl mx-auto mt-4">
-            <CharacterCardSkeleton />
-            <CharacterCardSkeleton />
-          </div>
+          <CompareSkeleton />
         ) : isError ? (
-          <div className="w-full max-w-2xl mx-auto glass-premium p-6 rounded-2xl border border-rose-500/20 bg-rose-500/5 text-rose-200 text-center text-sm">
+          <div className="w-full max-w-2xl mx-auto p-6 rounded-xl border border-rose-500/20 bg-rose-500/5 text-rose-200 text-center text-sm">
             {t("error")}
           </div>
-        ) : (
-          char1 && char2 && (
-            <div className="space-y-12 w-full max-w-5xl mx-auto mt-4 animate-fade-in">
-              
-              {/* Head-to-Head Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 md:gap-4">
-                
-                {/* Character 1 Card */}
-                <div className="relative group">
-                  <div className="absolute -inset-1 bg-primary/20 rounded-[2.1rem] blur-xl opacity-20 group-hover:opacity-40 transition duration-500" />
-                  <CharacterCard character={char1} />
-                </div>
+        ) : char1 && char2 ? (
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
-                {/* VS Badge */}
-                <div className="flex justify-center z-10">
-                  <div className="h-14 w-14 rounded-full border-2 border-primary/30 bg-card/80 backdrop-blur-xl flex items-center justify-center font-black text-primary text-lg">
-                    {t("vs")}
+            {/* ── Comparison card ── */}
+            <div className="rounded-xl border border-border/30 bg-card/40 backdrop-blur-md overflow-hidden">
+
+              {/* Character headers */}
+              <div className="grid grid-cols-[1fr_60px_1fr]">
+                <CharHeader char={char1} side="left" />
+                <div className="flex items-center justify-center border-x border-border/30">
+                  <div className="w-8 h-8 rounded-full border border-border/30 bg-white/5 flex items-center justify-center">
+                    <Sword className="w-4 h-4 text-muted-foreground/40" />
                   </div>
                 </div>
-
-                {/* Character 2 Card */}
-                <div className="relative group">
-                  <div className="absolute -inset-1 bg-secondary/20 rounded-[2.1rem] blur-xl opacity-20 group-hover:opacity-40 transition duration-500" />
-                  <CharacterCard character={char2} />
-                </div>
-
+                <CharHeader char={char2} side="right" />
               </div>
 
-              {/* Tug of War stats panel */}
-              <div className="space-y-6">
-                <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-                  <Medal className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-bold tracking-tight text-white">{t("statComparison.title")}</h3>
-                </div>
+              {/* Level & Progress */}
+              <SectionLabel>Level &amp; Progress</SectionLabel>
+              <StatRow
+                label="Level"
+                a={Number(char1.character.level)}
+                b={Number(char2.character.level)}
+                fmtFn={(v) => String(v)}
+              />
+              <StatRow
+                label="Total XP"
+                a={char1.experienceTable[0]?.totalExperience ?? 0}
+                b={char2.experienceTable[0]?.totalExperience ?? 0}
+              />
+              <StatRow
+                label="XP (30d)"
+                a={getMonthXP(char1)}
+                b={getMonthXP(char2)}
+              />
+              <StatRow
+                label="Levels (30d)"
+                a={getMonthLevels(char1)}
+                b={getMonthLevels(char2)}
+                fmtFn={(v) => String(v)}
+              />
+              <StatRow
+                label="Avg XP/Day"
+                a={Math.round(getMonthXP(char1) / 30)}
+                b={Math.round(getMonthXP(char2) / 30)}
+              />
+              <StatRow
+                label="Avg XP/Week"
+                a={Math.round(getMonthXP(char1) / 4.3)}
+                b={Math.round(getMonthXP(char2) / 4.3)}
+              />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <TugOfWarBar
-                    label={t("card.level")}
-                    val1={Number(char1.character.level) || 0}
-                    val2={Number(char2.character.level) || 0}
-                    val1Formatted={String(char1.character.level)}
-                    val2Formatted={String(char2.character.level)}
-                  />
-                  <TugOfWarBar
-                    label={t("card.experience")}
-                    val1={char1.experienceTable[0]?.totalExperience || 0}
-                    val2={char2.experienceTable[0]?.totalExperience || 0}
-                    val1Formatted={formatNumberToLocale(char1.experienceTable[0]?.totalExperience)}
-                    val2Formatted={formatNumberToLocale(char2.experienceTable[0]?.totalExperience)}
-                  />
-                  <TugOfWarBar
-                    label={`${t("card.xpGained")} (30d)`}
-                    val1={getMonthXP(char1)}
-                    val2={getMonthXP(char2)}
-                    val1Formatted={formatNumberToLocale(getMonthXP(char1))}
-                    val2Formatted={formatNumberToLocale(getMonthXP(char2))}
-                  />
-                  <TugOfWarBar
-                    label={`${t("card.levelsGained")} (30d)`}
-                    val1={getMonthLevels(char1)}
-                    val2={getMonthLevels(char2)}
-                    val1Formatted={String(getMonthLevels(char1))}
-                    val2Formatted={String(getMonthLevels(char2))}
-                  />
-                  <TugOfWarBar
-                    label={t("card.medianXPByDay")}
-                    val1={getMonthXP(char1) / 30}
-                    val2={getMonthXP(char2) / 30}
-                    val1Formatted={formatNumberToLocale(Math.round(getMonthXP(char1) / 30))}
-                    val2Formatted={formatNumberToLocale(Math.round(getMonthXP(char2) / 30))}
-                  />
-                  <TugOfWarBar
-                    label={t("card.medianXPByWeek")}
-                    val1={getMonthXP(char1) / 4.3}
-                    val2={getMonthXP(char2) / 4.3}
-                    val1Formatted={formatNumberToLocale(Math.round(getMonthXP(char1) / 4.3))}
-                    val2Formatted={formatNumberToLocale(Math.round(getMonthXP(char2) / 4.3))}
-                  />
-                </div>
-              </div>
-
-              {/* Recharts Dual Timeline Chart */}
-              {chartData.length > 1 && (
-                <div className="space-y-6">
-                  <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-                    <TrendUp className="h-5 w-5 text-primary" />
-                    <h3 className="text-xl font-bold tracking-tight text-white">{t("xpHistoryTitle")}</h3>
-                  </div>
-
-                  <div className="glass-premium p-6 rounded-3xl border border-white/10 bg-white/[0.01] h-[350px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="colorChar1" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2}/>
-                            <stop offset="95%" stopColor="var(--primary)" stopOpacity={0}/>
-                          </linearGradient>
-                          <linearGradient id="colorChar2" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="var(--secondary)" stopOpacity={0.2}/>
-                            <stop offset="95%" stopColor="var(--secondary)" stopOpacity={0}/>
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                        <XAxis 
-                          dataKey="name" 
-                          stroke="rgba(255,255,255,0.4)" 
-                          tick={{ fontSize: 10 }}
-                          tickLine={false}
-                        />
-                        <YAxis 
-                          stroke="rgba(255,255,255,0.4)" 
-                          tick={{ fontSize: 10 }}
-                          tickLine={false}
-                          tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}k` : v}
-                        />
-                        <Tooltip
-                          contentStyle={{ 
-                            backgroundColor: "rgba(8, 9, 14, 0.9)", 
-                            borderColor: "rgba(255, 255, 255, 0.1)",
-                            borderRadius: "16px",
-                            backdropFilter: "blur(12px)",
-                            fontSize: "12px"
-                          }}
-                          itemStyle={{ fontSize: "12px" }}
-                          labelStyle={{ fontWeight: "bold", color: "#fff", marginBottom: "4px" }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey={char1.character.name}
-                          stroke="var(--primary)"
-                          strokeWidth={2.5}
-                          fillOpacity={1}
-                          fill="url(#colorChar1)"
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey={char2.character.name}
-                          stroke="var(--secondary)"
-                          strokeWidth={2.5}
-                          fillOpacity={1}
-                          fill="url(#colorChar2)"
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              )}
-
+              {/* Account */}
+              <SectionLabel>Account</SectionLabel>
+              <StatRow
+                label="Streak"
+                a={char1.character.streak ?? 0}
+                b={char2.character.streak ?? 0}
+                fmtFn={(v) => `${v}d`}
+              />
             </div>
-          )
-        )}
+
+            {/* ── XP Timeline chart ── */}
+            {chartData.length > 1 && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+                  <TrendUp className="h-5 w-5 text-primary" />
+                  <h3 className="text-xl font-bold tracking-tight text-white">{t("xpHistoryTitle")}</h3>
+                </div>
+                <div className="glass-premium p-6 rounded-xl border border-white/10 bg-white/[0.01] h-[300px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="colorChar1" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
+                          <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="colorChar2" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="var(--secondary)" stopOpacity={0.2} />
+                          <stop offset="95%" stopColor="var(--secondary)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                      <XAxis dataKey="name" stroke="rgba(255,255,255,0.3)" tick={{ fontSize: 10 }} tickLine={false} />
+                      <YAxis
+                        stroke="rgba(255,255,255,0.3)"
+                        tick={{ fontSize: 10 }}
+                        tickLine={false}
+                        tickFormatter={(v) =>
+                          v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}k` : v
+                        }
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "rgba(8,9,14,0.9)",
+                          borderColor: "rgba(255,255,255,0.1)",
+                          borderRadius: "12px",
+                          fontSize: "12px",
+                        }}
+                        labelStyle={{ fontWeight: "bold", color: "#fff", marginBottom: "4px" }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey={char1.character.name}
+                        stroke="var(--primary)"
+                        strokeWidth={2}
+                        fill="url(#colorChar1)"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey={char2.character.name}
+                        stroke="var(--secondary)"
+                        strokeWidth={2}
+                        fill="url(#colorChar2)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : null}
       </div>
     </HydrationBoundaryCustom>
   );
 }
-
