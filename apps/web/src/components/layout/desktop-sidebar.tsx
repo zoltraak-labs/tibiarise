@@ -21,7 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { SwitchTheme } from "../utils/switch-theme";
 import { LanguageSelector } from "../language-selector/language-selector";
-import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
+import { Avatar, AvatarFallback, AvatarImage, Logo } from "@tibiarise/ui";
 import { Button } from "@tibiarise/ui";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { signOut } from "next-auth/react";
@@ -33,41 +33,36 @@ export function DesktopSidebar() {
   const tSidebar = useTranslations("Sidebar");
   const tGeneral = useTranslations();
 
-  const isHomeActive = pathname === "/en" || pathname === "/pt" || pathname === "/" || pathname.endsWith("/(public)");
+  const isHomeActive =
+    pathname === "/en" ||
+    pathname === "/pt" ||
+    pathname === "/" ||
+    pathname.endsWith("/(public)");
   const isWorldActive = pathname.includes("/world");
   const isToolsActive = pathname.includes("/tools");
   const isSupportActive = pathname.includes("/support");
 
   const isCharactersActive = pathname.includes("/characters");
   const isProfitActive = pathname.includes("/profit-manager");
-  const isPartyActive = pathname.includes("/party") && pathname.includes("/dashboard");
+  const isPartyActive =
+    pathname.includes("/party") && pathname.includes("/dashboard");
   const isSettingsActive = pathname.includes("/settings");
 
   const initials = session?.user?.name
-    ? session.user.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()
+    ? session.user.name
+        .split(" ")
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
     : "U";
 
   return (
-    <aside className="w-56 h-dvh fixed top-0 left-0 flex flex-col bg-sidebar border-r border-border/50 z-40 select-none">
+    <aside className="w-[220px] h-dvh fixed top-0 left-0 flex flex-col bg-sidebar border-r border-border/50 z-40 select-none">
       {/* Brand Logo */}
       <div className="px-[18px] py-5 border-b border-border/50 flex items-center gap-2.5">
         <Link href="/" className="flex items-center gap-2.5">
-          <Image
-            src="/logo-dark.svg"
-            alt="TibiaRise"
-            width={120}
-            height={38}
-            className="block dark:hidden"
-            priority
-          />
-          <Image
-            src="/logo.svg"
-            alt="TibiaRise"
-            width={120}
-            height={38}
-            className="hidden dark:block"
-            priority
-          />
+          <Logo />
         </Link>
       </div>
 
@@ -78,10 +73,30 @@ export function DesktopSidebar() {
           {tSidebar("publicSectionTitle")}
         </div>
         <nav className="px-0">
-          <SidebarNavItem icon={House} title={t("nav.search") || "Home Search"} href="/" active={isHomeActive} />
-          <SidebarNavItem icon={Compass} title={t("nav.experienceByWorld") || "Rankings"} href="/world" active={isWorldActive} />
-          <SidebarNavItem icon={Wrench} title={t("nav.tools") || "Tools"} href="/tools" active={isToolsActive} />
-          <SidebarNavItem icon={HandHeart} title={t("nav.contribute") || "Support"} href="/support" active={isSupportActive} />
+          <SidebarNavItem
+            icon={House}
+            title={t("nav.search") || "Home Search"}
+            href="/"
+            active={isHomeActive}
+          />
+          <SidebarNavItem
+            icon={Compass}
+            title={t("nav.experienceByWorld") || "Rankings"}
+            href="/world"
+            active={isWorldActive}
+          />
+          <SidebarNavItem
+            icon={Wrench}
+            title={t("nav.tools") || "Tools"}
+            href="/tools"
+            active={isToolsActive}
+          />
+          <SidebarNavItem
+            icon={HandHeart}
+            title={t("nav.contribute") || "Support"}
+            href="/support"
+            active={isSupportActive}
+          />
         </nav>
 
         {/* User dashboard section */}
@@ -90,10 +105,30 @@ export function DesktopSidebar() {
         </div>
         {session ? (
           <nav className="px-0">
-            <SidebarNavItem icon={Sword} title={tSidebar("links.characters") || "Characters"} href="/dashboard/characters" active={isCharactersActive} />
-            <SidebarNavItem icon={Wallet} title={tSidebar("links.profitManager") || "Profit Manager"} href="/dashboard/profit-manager" active={isProfitActive} />
-            <SidebarNavItem icon={Shield} title={tSidebar("links.partyTracker") || "Party Tracker"} href="/dashboard/party" active={isPartyActive} />
-            <SidebarNavItem icon={GearSix} title={tSidebar("links.settings") || "Settings"} href="/dashboard/settings" active={isSettingsActive} />
+            <SidebarNavItem
+              icon={Sword}
+              title={tSidebar("links.characters") || "Characters"}
+              href="/dashboard/characters"
+              active={isCharactersActive}
+            />
+            <SidebarNavItem
+              icon={Wallet}
+              title={tSidebar("links.profitManager") || "Profit Manager"}
+              href="/dashboard/profit-manager"
+              active={isProfitActive}
+            />
+            <SidebarNavItem
+              icon={Shield}
+              title={tSidebar("links.partyTracker") || "Party Tracker"}
+              href="/dashboard/party"
+              active={isPartyActive}
+            />
+            <SidebarNavItem
+              icon={GearSix}
+              title={tSidebar("links.settings") || "Settings"}
+              href="/dashboard/settings"
+              active={isSettingsActive}
+            />
           </nav>
         ) : (
           <div className="mx-3 my-2 p-3 rounded-lg bg-muted/30 border border-border/50 text-center space-y-2.5">
@@ -112,10 +147,20 @@ export function DesktopSidebar() {
             <p className="text-[10px] text-muted-foreground/60 leading-normal">
               {tGeneral.rich("LoginConsent", {
                 terms: (chunks) => (
-                  <Link href="/terms" className="underline hover:text-primary transition-colors">{chunks}</Link>
+                  <Link
+                    href="/terms"
+                    className="underline hover:text-primary transition-colors"
+                  >
+                    {chunks}
+                  </Link>
                 ),
                 privacy: (chunks) => (
-                  <Link href="/privacy" className="underline hover:text-primary transition-colors">{chunks}</Link>
+                  <Link
+                    href="/privacy"
+                    className="underline hover:text-primary transition-colors"
+                  >
+                    {chunks}
+                  </Link>
                 ),
               })}
             </p>
@@ -129,7 +174,10 @@ export function DesktopSidebar() {
           <div className="px-[18px] py-3.5 flex items-center gap-2.5">
             <div className="relative flex-shrink-0">
               <Avatar className="w-7 h-7 border border-primary/20">
-                <AvatarImage src={session.user?.image || ""} alt={session.user?.name || "Avatar"} />
+                <AvatarImage
+                  src={session.user?.image || ""}
+                  alt={session.user?.name || "Avatar"}
+                />
                 <AvatarFallback className="bg-sage-light text-sage font-mono text-[10px] font-medium">
                   {initials}
                 </AvatarFallback>
@@ -137,8 +185,12 @@ export function DesktopSidebar() {
               <span className="absolute bottom-0 right-0 w-2 h-2 bg-success rounded-full ring-1 ring-sidebar" />
             </div>
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-xs font-medium text-foreground truncate">{session.user?.name}</span>
-              <span className="text-[10px] text-muted-foreground truncate font-mono">{session.user?.email}</span>
+              <span className="text-xs font-medium text-foreground truncate">
+                {session.user?.name}
+              </span>
+              <span className="text-[10px] text-muted-foreground truncate font-mono">
+                {session.user?.email}
+              </span>
             </div>
             <div className="flex items-center gap-1.5 flex-shrink-0">
               <LanguageSelector />
@@ -173,20 +225,28 @@ interface SidebarNavItemProps {
   active: boolean;
 }
 
-function SidebarNavItem({ icon: Icon, title, href, active }: SidebarNavItemProps) {
+function SidebarNavItem({
+  icon: Icon,
+  title,
+  href,
+  active,
+}: SidebarNavItemProps) {
   return (
     <Link
       href={href}
       className={cn(
         "flex items-center gap-2.5 px-[18px] py-2.5 text-[13px] transition-colors duration-100 border-l-2",
         active
-          ? "text-sage border-l-sage bg-sage-light dark:bg-sage/10 font-medium"
-          : "text-muted-foreground border-l-transparent hover:text-foreground hover:bg-muted/30"
+          ? "text-sage border-l-sage bg-sage-light font-medium"
+          : "text-muted-foreground border-l-transparent hover:text-foreground hover:bg-muted/30",
       )}
     >
       <Icon
         size={14}
-        className={cn("shrink-0 transition-colors", active ? "text-sage opacity-100" : "opacity-55")}
+        className={cn(
+          "shrink-0 transition-colors",
+          active ? "text-sage opacity-100" : "opacity-55",
+        )}
       />
       <span className="truncate">{title}</span>
     </Link>
