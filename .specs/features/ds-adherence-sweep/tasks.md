@@ -31,11 +31,11 @@ One atomic commit per task. Each task: edit → gate passes → commit.
 - [x] **T3.1** Add `scripts/check-ds-adherence.sh` (fonts / off-palette colors /
   premium-effects greps; exit 1 on violation; accepts optional path scope).
   → Gate: script runs; reports current violation set. Commit.
-- [ ] **T3.2** Shell: `desktop-sidebar.tsx` width → 220px, drop any gradient;
+- [x] **T3.2** Shell: `desktop-sidebar.tsx` width → 220px, drop any gradient;
   verify section labels / nav active / user card vs `index.html`;
   `mobile-bottom-dock.tsx` de-slop (effects → flat).
   → Gate: `AC components/layout`; TS. Commit.
-- [ ] **T3.3** Home: `page.tsx` hero clamp → 40→72; `home/home-dashboard.tsx` +
+- [x] **T3.3** Home: `page.tsx` hero clamp → 40→72; `home/home-dashboard.tsx` +
   `home/features-section.tsx` → flat DS cards (remove glass/gradient/shadow).
   → Gate: `AC components/home app/[locale]/(public)/page.tsx`; TS. Commit.
 
