@@ -22,7 +22,7 @@ One atomic commit per task. Each task: edit → gate passes → commit.
 - [x] **T2.1** `globals.css` radius → DS scale (sm6/md10/lg14/xl20/pill100); remove
   `--radius` calc base; map stray `rounded-2xl/3xl` → `rounded-xl`.
   → Gate: grep radius values; TS. Commit.
-- [ ] **T2.2** `globals.css` `.dark` → DS dark palette (`#16120E` surfaces, ink
+- [x] **T2.2** `globals.css` `.dark` → DS dark palette (`#16120E` surfaces, ink
   inversions, sage-mid accent, `--sage-light` rgba). Remove `#0c0a08`.
   → Gate: grep no `#0c0a08`; TS. Commit.
 
