@@ -18,7 +18,13 @@ export default function CharacterProfileView() {
 
   return (
     <HydrationBoundaryCustom>
-      <Suspense fallback={<div className="p-8 text-muted-foreground text-sm">{t("General.loading")}</div>}>
+      <Suspense
+        fallback={
+          <div className="p-8 text-muted-foreground text-sm">
+            {t("General.loading")}
+          </div>
+        }
+      >
         <div className="pb-12">
           {/* Search strip */}
           <Search />
@@ -41,9 +47,9 @@ export default function CharacterProfileView() {
               {/* 2-col: Character card + Progress Log */}
               <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
                 <CharacterInformation />
-                {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
-                  <ProgressLog />
-                )}
+                {(isLoading ||
+                  (data?.experienceTable &&
+                    data.experienceTable.length > 0)) && <ProgressLog />}
               </div>
 
               {/* Achievements */}
@@ -57,7 +63,8 @@ export default function CharacterProfileView() {
               </div>
 
               {/* XP table */}
-              {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
+              {(isLoading ||
+                (data?.experienceTable && data.experienceTable.length > 0)) && (
                 <div className="px-8">
                   <ExperienceTable />
                 </div>
