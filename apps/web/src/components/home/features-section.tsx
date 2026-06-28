@@ -64,8 +64,8 @@ type Feature = { title: string; description: string; href: string; icon: Phospho
 function FeatureCard({ feature, large = false }: { feature: Feature; large?: boolean }) {
   return (
     <Link href={feature.href} className="group block">
-      <Card radius="md" padding="md" className="hover:brightness-95 transition-[filter] cursor-pointer h-full">
-        <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-sage-light dark:bg-sage/10 flex items-center justify-center mb-3.5">
+      <Card radius="md" padding="md" className="hover:bg-paper-3 hover:border-border-strong transition-colors duration-100 cursor-pointer h-full">
+        <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-sage-light flex items-center justify-center mb-3.5">
           <feature.icon size={16} className="text-sage" weight="duotone" />
         </div>
         <div className={`font-medium text-foreground mb-1.5 group-hover:text-sage transition-colors ${large ? "text-[14px]" : "text-[14px]"}`}>

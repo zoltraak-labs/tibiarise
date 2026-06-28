@@ -14,11 +14,12 @@ export default async function Home() {
     <main className="w-full min-h-dvh flex flex-col">
       {/* Hero */}
       <section className="px-8 md:px-12 py-16 md:py-[72px] text-center border-b border-border/50">
-        <h1 className="text-[clamp(36px,5vw,64px)] font-light tracking-[-0.035em] leading-[1.05] text-foreground mb-4">
+        <h1 className="text-[clamp(40px,5vw,72px)] font-light tracking-[-0.035em] leading-[1.05] text-foreground mb-4">
           {t("title") || "Your Tibia Journey, Mapped."}
         </h1>
         <p className="text-[15px] text-muted-foreground leading-relaxed max-w-[440px] mx-auto mb-8">
-          {t("description") || "Comece agora a monitorar o progresso diário de XP do seu personagem."}
+          {t("description") ||
+            "Comece agora a monitorar o progresso diário de XP do seu personagem."}
         </p>
         <div className="max-w-[480px] mx-auto">
           <HomeSearch locale={locale} />
