@@ -8,16 +8,20 @@ import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/co
 import { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { Sora, Geist, JetBrains_Mono } from "next/font/google";
+import { DM_Sans, DM_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import "../../globals.css";
 
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const jetbrainsMono = JetBrains_Mono({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-dm-sans",
+});
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
 });
 
 export const metadata: Metadata = {
@@ -40,7 +44,6 @@ export default async function RootLayout(
 
   const messages = await getMessages();
   const cookiesStore = await cookies();
-
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -72,10 +75,10 @@ export default async function RootLayout(
           content="https://i.imgur.com/MT1S4xX.png"
         />
 
-        <link rel="shortcut icon" href="/icon.svg" type="image/x-icon" />
+        <link rel="shortcut icon" href="/mark.svg" type="image/x-icon" />
       </head>
       <body
-        className={`${sora.variable} ${geist.variable} ${jetbrainsMono.variable} font-sans antialiased text-foreground bg-background`}
+        className={`${dmSans.variable} ${dmMono.variable} font-sans antialiased text-foreground bg-background`}
       >
         <NextIntlClientProvider messages={messages}>
           <Providers>
