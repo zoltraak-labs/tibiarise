@@ -64,7 +64,7 @@ export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
           {t("buttons.invite")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
         <DialogHeader className="mb-4 mt-4">
           <DialogTitle className="text-2xl font-sans font-medium">
             {t("invite.title")}
@@ -84,7 +84,7 @@ export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
               <Input
                 value={inviteLink}
                 readOnly
-                className="bg-background/50 border-border/50 rounded-lg text-sm"
+                className="bg-background border-border rounded-lg text-sm"
               />
               <Button
                 onClick={handleCopy}

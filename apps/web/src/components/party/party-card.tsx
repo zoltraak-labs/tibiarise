@@ -3,39 +3,23 @@
 import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import type { Party } from "@/queries/party.queries";
-import { Crown, Users2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@tibiarise/ui";
 
 export function PartyCardSkeleton() {
   return (
-    <div className="relative rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-4">
-      <div className="space-y-4">
-        {/* Party name & description */}
-        <div className="space-y-2">
-          <Skeleton className="h-5 w-2/3 rounded-md" />
-          <Skeleton className="h-4 w-5/6 rounded-md" />
-        </div>
-
-        {/* Members count line */}
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-4 w-4 rounded-full" />
-          <Skeleton className="h-4 w-24 rounded-md" />
-        </div>
-
-        {/* Member avatars */}
-        <div className="flex -space-x-2">
-          {Array.from({ length: 4 }).map((_, idx) => (
-            <Skeleton
-              key={idx}
-              className="w-8 h-8 rounded-full ring-2 ring-background"
-            />
-          ))}
-        </div>
-
-        {/* Actions Button */}
-        <Skeleton className="h-10 w-full rounded-xl mt-2" />
+    <div className="bg-card border border-border/60 rounded-[var(--radius-md)] p-5 space-y-3">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-[18px] w-1/3 rounded-md" />
+        <Skeleton className="h-5 w-14 rounded-full" />
       </div>
+      <Skeleton className="h-[11px] w-2/3 rounded-md" />
+      <div className="flex -space-x-2 py-1">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <Skeleton key={idx} className="w-7 h-7 rounded-full ring-2 ring-background" />
+        ))}
+      </div>
+      <Skeleton className="h-10 w-full rounded-[var(--radius-sm)]" />
     </div>
   );
 }
@@ -48,67 +32,52 @@ export function PartyCard({ party }: PartyCardProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
 
   return (
-    <div className="group relative rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 transition-all duration-300 hover:border-primary/30">
-      {/* Public badge */}
-      {party.isPublic && (
-        <span className="absolute top-4 right-4 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-medium">
-          {t("publicBadge")}
-        </span>
-      )}
-
-      <div className="space-y-4">
-        {/* Party name */}
-        <div>
-          <h3 className="text-lg font-bold group-hover:text-primary transition-colors">
-            {party.name}
-          </h3>
-          {party.description && (
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-              {party.description}
-            </p>
-          )}
+    <div className="bg-card border border-border/60 rounded-[var(--radius-md)] p-5 hover:border-border transition-colors">
+      {/* Name + public badge */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-[17px] font-medium tracking-[-0.015em] text-foreground">
+          {party.name}
         </div>
-
-        {/* Members */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Users2Icon size={16} />
-          <span>{t("memberCount", { count: party.members.length })}</span>
-        </div>
-
-        {/* Member avatars */}
-        <div className="flex -space-x-2">
-          {party.members.slice(0, 5).map((member) => (
-            <div
-              key={member.id}
-              className="relative w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center ring-2 ring-background text-xs font-medium"
-              title={member.character.name}
-            >
-              {member.isLeader && (
-                <Crown
-                  size={10}
-                  className="absolute -top-1 -right-1 text-yellow-500"
-                />
-              )}
-              {member.character.name.charAt(0).toUpperCase()}
-            </div>
-          ))}
-          {party.members.length > 5 && (
-            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center ring-2 ring-background text-xs font-medium text-muted-foreground">
-              +{party.members.length - 5}
-            </div>
-          )}
-        </div>
-
-        {/* Actions */}
-        <Link href={`/dashboard/party/${party.id}`}>
-          <Button
-            variant="outline"
-            className="w-full rounded-xl border-primary/20 hover:bg-primary/5 hover:text-primary transition-colors mt-2"
-          >
-            {t("buttons.viewParty")}
-          </Button>
-        </Link>
+        {party.isPublic && (
+          <span className="font-mono text-[10px] bg-sage-light text-sage border border-sage-mid/40 px-2.5 py-1 rounded-full font-medium tracking-[0.06em]">
+            {t("publicBadge")}
+          </span>
+        )}
       </div>
+
+      {/* Metadata */}
+      <div className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-3">
+        <span>{party.members.length} {party.members.length === 1 ? "member" : "members"}</span>
+      </div>
+
+      {/* Avatar stack */}
+      <div className="flex mb-4">
+        {party.members.slice(0, 5).map((member, i) => (
+          <div
+            key={member.id}
+            title={member.character.name}
+            className="w-7 h-7 rounded-full bg-sage-light border-2 border-background flex items-center justify-center font-mono text-[10px] font-medium text-sage relative"
+            style={{ marginLeft: i === 0 ? 0 : -8, zIndex: party.members.length - i }}
+          >
+            {member.character.name.charAt(0).toUpperCase()}
+          </div>
+        ))}
+        {party.members.length > 5 && (
+          <div
+            className="w-7 h-7 rounded-full bg-muted border-2 border-background flex items-center justify-center font-mono text-[9px] text-muted-foreground"
+            style={{ marginLeft: -8 }}
+          >
+            +{party.members.length - 5}
+          </div>
+        )}
+      </div>
+
+      {/* View button */}
+      <Link href={`/dashboard/party/${party.id}`}>
+        <button className="w-full font-sans text-[13px] font-medium bg-foreground text-background rounded-[var(--radius-sm)] py-2.5 cursor-pointer hover:opacity-90 transition-opacity">
+          {t("buttons.viewParty")}
+        </button>
+      </Link>
     </div>
   );
 }
