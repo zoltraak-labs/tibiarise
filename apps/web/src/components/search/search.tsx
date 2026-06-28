@@ -2,11 +2,17 @@
 
 import { searchBarSchema } from "@/app/schemas/search-bar";
 import { Button } from "@tibiarise/ui";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@tibiarise/ui";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCookie } from "cookies-next/client";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -33,7 +39,10 @@ export const Search = () => {
         {t("searchAnother.label")}
       </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="w-full max-w-[480px]">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="w-full max-w-[480px]"
+        >
           <FormField
             control={form.control}
             name="name"
@@ -49,9 +58,9 @@ export const Search = () => {
                     <Button
                       type="submit"
                       aria-label="Search"
-                      className="h-10 w-10 rounded-none bg-foreground text-background hover:bg-foreground/90 transition-colors flex-shrink-0"
+                      className="rounded-none bg-foreground text-background hover:bg-foreground/90 transition-colors"
                     >
-                      <MagnifyingGlass size={14} weight="bold" />
+                      <MagnifyingGlassIcon size={16} weight="bold" />
                     </Button>
                   </div>
                 </FormControl>
