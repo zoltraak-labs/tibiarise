@@ -51,22 +51,22 @@ One atomic commit per task. Each task: edit → gate passes → commit.
 
 ## Phase 5 — Party / Dashboard / Profit (DSA-08/09)
 
-- [ ] **T5.1** `components/party/*` (balance-tab, drops-tab, hunt-sessions-tab,
+- [x] **T5.1** `components/party/*` (balance-tab, drops-tab, hunt-sessions-tab,
   party-overview-tab, invite-dialog, create-party-dialog): blue→sage/ink,
   effects→flat. → Gate: `AC components/party`; TS. Commit.
-- [ ] **T5.2** `views/dashboard/*` (party-dashboard, party-invite, characters) +
+- [x] **T5.2** `views/dashboard/*` (party-dashboard, party-invite, characters) +
   `components/dashboard/*` + `views/public-party.tsx`. → Gate: `AC views/dashboard components/dashboard views/public-party.tsx`; TS. Commit.
-- [ ] **T5.3** Profit-manager files flagged by AC. → Gate: `AC components/profit-manager`; TS. Commit.
+- [x] **T5.3** Profit-manager files flagged by AC. → Gate: `AC components/profit-manager`; TS. Commit.
 
 ## Phase 6 — Header / utils + globals purge + final gate (DSA-03/04/10)
 
-- [ ] **T6.1** `components/header/*` (header, mobile-header) + `components/utils/*`
+- [x] **T6.1** `components/header/*` (header, mobile-header) + `components/utils/*`
   (cookie-consent, cookie-preferences-dialog). → Gate: `AC components/header components/utils`; TS. Commit.
-- [ ] **T6.2** Purge `globals.css`: delete `.glass*`, `.shimmer`, `.hover-lift`,
+- [x] **T6.2** Purge `globals.css`: delete `.glass*`, `.shimmer`, `.hover-lift`,
   `.pulse-glow`, `.bg-gradient-*`, `.stat-card-*`, `.badge-tier-*`, noise overlay,
   `--color-gold/forest/magic/tprimary`, gold `--warning`.
   → Gate: `AC` globals section clean; TS. Commit.
-- [ ] **T6.3** Final: repo-wide `bash scripts/check-ds-adherence.sh` exits 0;
+- [x] **T6.3** Final: repo-wide `bash scripts/check-ds-adherence.sh` exits 0;
   `next build` passes. → Gate: `AC` (whole tree) = 0; BUILD. Commit.
 
 ## Then: Verifier (auto, never prompted)
