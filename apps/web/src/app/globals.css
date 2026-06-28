@@ -72,55 +72,53 @@
 }
 
 .dark {
-  /* Dark Mode - Inverted Medieval Theme (Comfortable & Tech-focused) */
-  --background: #0c0a08;
-  --foreground: var(--paper);
+  /* Dark Mode - Warm Medieval Theme (based on @tibiarise/ui variables) */
+  --background: #16120E;
+  --foreground: var(--ink);
 
   /* Override UI package paper/border tokens for dark mode */
-  --paper: #F6F4F0;
-  --paper-2: #16120E;
-  --paper-3: #1e1a16;
-  --paper-4: #241e18;
+  --paper: #16120E;
+  --paper-2: #1E1A14;
+  --paper-3: #252018;
+  --paper-4: #2E2920;
   --ink: #F6F4F0;
-  --ink-2: #C4C0B8;
-  --ink-3: #8C887F;
+  --ink-2: #C4BFB6;
+  --ink-3: #7A766E;
   --ink-4: #48443E;
-  --border: rgba(246, 244, 240, 0.10);
-  --border-strong: rgba(246, 244, 240, 0.18);
-  --sage-light: rgba(74, 103, 65, 0.15);
+  --border: rgba(246, 244, 240, 0.08);
+  --border-strong: rgba(246, 244, 240, 0.14);
+  --sage-light: rgba(122, 173, 110, 0.14);
   --sage-mid: #7AAD6E;
   --terra-light: rgba(160, 80, 64, 0.15);
 
-  --card: #16120E;
-  --card-foreground: var(--paper-2);
+  --card: var(--paper-2);
+  --card-foreground: var(--ink-2);
 
-  --popover: #16120E;
-  --popover-foreground: var(--paper-2);
+  --popover: var(--paper-2);
+  --popover-foreground: var(--ink-2);
 
   --primary: var(--sage-mid);
-  --primary-foreground: #0c0a08;
+  --primary-foreground: #16120E;
 
-  --secondary: #241E18;
-  --secondary-foreground: var(--paper-2);
+  --secondary: var(--paper-3);
+  --secondary-foreground: var(--ink-2);
 
   /* Semantic Colors */
   --success: var(--sage-mid);
-  --success-foreground: #0c0a08;
+  --success-foreground: #16120E;
 
   --warning: #c9a84c;
-  --warning-foreground: #0c0a08;
+  --warning-foreground: #16120E;
 
   --destructive: var(--terra);
   --destructive-foreground: var(--terra-light);
 
-  --muted: #16120E;
+  --muted: var(--paper-2);
   --muted-foreground: var(--ink-3);
 
-  --accent: #241E18;
-  --accent-foreground: var(--paper);
+  --accent: var(--paper-2);
+  --accent-foreground: var(--ink);
 
-  --border: rgba(246, 244, 240, 0.12);
-  --border-strong: rgba(246, 244, 240, 0.20);
   --input: var(--border-strong);
   --ring: var(--sage-mid);
 
@@ -130,21 +128,21 @@
   --chart-4: var(--sage);
   --chart-5: var(--ink-3);
 
-  --sidebar: #100d0b;
-  --sidebar-foreground: var(--paper-2);
-  --sidebar-primary: var(--sage-mid);
-  --sidebar-primary-foreground: #0c0a08;
-  --sidebar-accent: #241E18;
-  --sidebar-accent-foreground: var(--paper);
-  --sidebar-border: rgba(246, 244, 240, 0.08);
+  --sidebar: var(--paper-2);
+  --sidebar-foreground: var(--ink-2);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #16120E;
+  --sidebar-accent: var(--paper-3);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
   --sidebar-ring: var(--sage-mid);
 
   /* Gradient Variables - Dark Mode */
-  --card-gradient-start: #16120E;
-  --card-gradient-end: #0c0a08;
+  --card-gradient-start: var(--paper-2);
+  --card-gradient-end: var(--paper);
 
-  --sidebar-gradient-start: #16120E;
-  --sidebar-gradient-end: #100d0b;
+  --sidebar-gradient-start: var(--paper-2);
+  --sidebar-gradient-end: var(--paper-3);
 
   /* Shadows disabled */
   --shadow-sm: none;
