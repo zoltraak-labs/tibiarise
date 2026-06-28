@@ -8,6 +8,6 @@
 * **AD-005 (2026-06-28)**: Map off-palette UI to DS palette. Gamified badge tiers and the extra accent colors (gold `#c9a84c`, "magic" blue `#3b5ba5`, "tprimary" violet `#5c57f2`) are not in the DS; collapse them into sage/ink/terra + paper neutrals (positive→sage, negative/caution→terra, else→ink/paper).
 
 ## Handoff Snapshot
-* **Status**: Completed Phase 2 (Token foundation: radius + dark mode).
+* **Status**: Completed Phase 4 (Characters / Compare / Tools).
 * **Active Branch**: feat/design-system
-* **Next Steps**: Execute Phase 3 of `.specs/features/ds-adherence-sweep/tasks.md` (Adherence gate + Shell + Home). Gate: `scripts/check-ds-adherence.sh` + `tsc`.
+* **Next Steps**: Execute Phase 5 of `.specs/features/ds-adherence-sweep/tasks.md` (Party / Dashboard / Profit).

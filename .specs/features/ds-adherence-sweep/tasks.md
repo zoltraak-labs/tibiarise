@@ -41,12 +41,12 @@ One atomic commit per task. Each task: edit → gate passes → commit.
 
 ## Phase 4 — Characters / Compare / Tools (DSA-08/09)
 
-- [ ] **T4.1** `characters/badges.tsx` (tiers → DS palette; drop `badge-tier-*` +
+- [x] **T4.1** `characters/badges.tsx` (tiers → DS palette; drop `badge-tier-*` +
   oklch) + `characters/progress-timeline.tsx`. → Gate: `AC components/characters`; TS. Commit.
-- [ ] **T4.2** `views/compare-characters.tsx` (rose→terra) +
+- [x] **T4.2** `views/compare-characters.tsx` (rose→terra) +
   `components/compare-characters/character-card.tsx`. → Gate: `AC`; TS. Commit.
-- [ ] **T4.3** `views/character-profile.tsx` (amber→terra/neutral). → Gate: `AC`; TS. Commit.
-- [ ] **T4.4** `views/tools/*` (boss-companion, boss-room + flagged) emerald→sage,
+- [x] **T4.3** `views/character-profile.tsx` (amber→terra/neutral). → Gate: `AC`; TS. Commit.
+- [x] **T4.4** `views/tools/*` (boss-companion, boss-room + flagged) emerald→sage,
   effects→flat; `views/experience-simulator.tsx`. → Gate: `AC views/tools views/experience-simulator.tsx`; TS. Commit.
 
 ## Phase 5 — Party / Dashboard / Profit (DSA-08/09)
