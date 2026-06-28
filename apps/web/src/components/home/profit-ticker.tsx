@@ -33,7 +33,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
             <Coins className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-bold font-heading text-foreground">
+            <h3 className="text-lg font-medium font-sans text-foreground">
               {t("title")}
             </h3>
             <p className="text-xs text-muted-foreground">

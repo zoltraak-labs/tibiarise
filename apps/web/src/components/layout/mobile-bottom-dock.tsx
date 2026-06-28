@@ -123,7 +123,7 @@ export function MobileBottomDock() {
             <div className="mx-auto w-12 h-1.5 bg-white/10 rounded-full my-4" />
             
             <div className="flex justify-between items-center px-6 pb-2 border-b border-white/5">
-              <Drawer.Title className="text-lg font-bold font-heading text-foreground">
+              <Drawer.Title className="text-lg font-medium font-sans text-foreground">
                 {tMobileNav("toolsDrawer.title")}
               </Drawer.Title>
               <button 

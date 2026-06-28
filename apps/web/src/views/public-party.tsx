@@ -287,7 +287,7 @@ export const PublicPartyView = () => {
           </div>
           <div className="flex-1 mb-2">
             <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-3xl font-heading font-bold">{party.name}</h1>
+              <h1 className="text-3xl font-sans font-medium">{party.name}</h1>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary border border-primary/20 uppercase tracking-wide">
                 {t("header.publicBadge")}
               </span>
@@ -481,7 +481,7 @@ function MemberCard({
           <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
             {t("members.level")}
           </span>
-          <span className="text-xl font-bold font-heading">{char.level}</span>
+          <span className="text-xl font-medium font-sans">{char.level}</span>
         </div>
       </div>
 
@@ -904,7 +904,7 @@ function PartyStats({
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
                 {t("totalXP")}
               </span>
-              <span className="text-2xl font-bold font-heading text-primary">
+              <span className="text-2xl font-medium font-sans text-primary">
                 {formatTibiaNumber(totalXp)}
               </span>
             </div>
@@ -912,13 +912,13 @@ function PartyStats({
             <div className="col-span-2 grid grid-cols-3 gap-3">
               <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
                 <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Sessions</span>
-                <span className={`text-lg font-bold font-heading ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
+                <span className={`text-lg font-medium font-sans ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
                   {profitSessions >= 0 ? "+" : ""}{formatTibiaNumber(profitSessions)}
                 </span>
               </div>
               <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
                 <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Drops</span>
-                <span className="text-lg font-bold font-heading text-success">
+                <span className="text-lg font-medium font-sans text-success">
                   +{formatTibiaNumber(profitDropsGold)}
                 </span>
                 {profitDropsTc > 0 && (
@@ -927,7 +927,7 @@ function PartyStats({
               </div>
               <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 backdrop-blur-sm flex flex-col justify-center">
                 <span className="text-xs text-primary uppercase tracking-wider font-medium mb-1">Total</span>
-                <span className={`text-lg font-bold font-heading ${totalProfit >= 0 ? "text-success" : "text-destructive"}`}>
+                <span className={`text-lg font-medium font-sans ${totalProfit >= 0 ? "text-success" : "text-destructive"}`}>
                   {totalProfit >= 0 ? "+" : ""}{formatTibiaNumber(totalProfit)}
                 </span>
                 {profitDropsTc > 0 && (
@@ -941,7 +941,7 @@ function PartyStats({
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
                 {t("totalTime")}
               </span>
-              <span className="text-xl font-bold font-heading flex items-center gap-2">
+              <span className="text-xl font-medium font-sans flex items-center gap-2">
                 <ClockIcon size={18} className="text-muted-foreground" />
                 {Math.floor(totalTime / 60)}h {totalTime % 60}m
               </span>
@@ -951,7 +951,7 @@ function PartyStats({
             <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
               {t("mostHunted")}
             </span>
-            <span className="text-lg font-bold font-heading truncate">
+            <span className="text-lg font-medium font-sans truncate">
               {favoriteHunt || "-"}
             </span>
           </div>
@@ -960,7 +960,7 @@ function PartyStats({
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
                 {t("totalTime")}
               </span>
-              <span className="text-xl font-bold font-heading flex items-center gap-2">
+              <span className="text-xl font-medium font-sans flex items-center gap-2">
                 <ClockIcon size={18} className="text-muted-foreground" />
                 {Math.floor(totalTime / 60)}h {totalTime % 60}m
               </span>
@@ -1024,7 +1024,7 @@ function PartyStats({
                 >
                   <span className="font-medium text-sm">{p.name}</span>
                   <div className="flex flex-col items-end">
-                    <span className={`font-bold font-heading ${p.gold >= 0 ? "text-success" : "text-destructive"}`}>
+                    <span className={`font-medium font-sans ${p.gold >= 0 ? "text-success" : "text-destructive"}`}>
                       {p.gold >= 0 ? "+" : ""}{formatTibiaNumber(p.gold)}
                     </span>
                     {p.tc > 0 && (
