@@ -525,14 +525,14 @@ export default function CharmFinderView() {
                                 const bestCharm = configurations[0].assignments.get(item.name);
                                 const isDiff = assignedCharm?.name !== bestCharm?.name;
                                 return (
-                                  <div key={idx} className={`flex items-center justify-between py-1.5 ${isDiff ? "text-amber-600" : ""}`}>
+                                  <div key={idx} className={`flex items-center justify-between py-1.5 ${isDiff ? "text-destructive" : ""}`}>
                                     <div className="flex items-center gap-2">
                                       {item.data?.image_url && <Image src={item.data.image_url} alt={item.name} width={18} height={18} className="object-contain" unoptimized />}
                                       <span className="capitalize text-[12px]">{item.name}</span>
                                     </div>
                                     {assignedCharm ? (
                                       <div className="flex items-center gap-1.5">
-                                        <span className={`font-mono text-[11px] font-medium ${isDiff ? "text-amber-600" : "text-muted-foreground"}`}>{assignedCharm.name}</span>
+                                        <span className={`font-mono text-[11px] font-medium ${isDiff ? "text-destructive" : "text-muted-foreground"}`}>{assignedCharm.name}</span>
                                         <CharmDot color={CHARM_COLORS[assignedCharm.name] || "#4A6741"} />
                                       </div>
                                     ) : <span className="text-muted-foreground text-[11px]">—</span>}

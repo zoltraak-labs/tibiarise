@@ -1,6 +1,6 @@
 "use client";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { GlowCard } from "@/components/shared/glow-card";
+import { Card } from "@tibiarise/ui";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { levelExperience } from "@/utils/level-formulae";
@@ -153,8 +153,8 @@ export default function ExperienceSimulatorView() {
           
           {/* Sliders Console */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="glass-premium p-6 md:p-8 rounded-xl border border-white/10 bg-white/[0.02] space-y-8">
-              <h3 className="text-lg font-bold tracking-tight text-white flex items-center gap-2 border-b border-white/5 pb-3">
+            <div className="p-6 md:p-8 rounded-xl border border-border bg-card space-y-8">
+              <h3 className="text-lg font-medium tracking-tight text-foreground flex items-center gap-2 border-b border-border/20 pb-3">
                 <Target className="h-5 w-5 text-primary" /> Simulator Parameters
               </h3>
 
@@ -171,7 +171,7 @@ export default function ExperienceSimulatorView() {
                       onChange={(e) => setCurrentLevelInput(e.target.value)}
                       onBlur={commitCurrentLevel}
                       onKeyDown={(e) => e.key === "Enter" && commitCurrentLevel()}
-                      className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-lg px-2 py-1 text-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">LVL</span>
                   </div>
@@ -192,7 +192,7 @@ export default function ExperienceSimulatorView() {
                       onChange={(e) => setGoalLevelInput(e.target.value)}
                       onBlur={commitGoalLevel}
                       onKeyDown={(e) => e.key === "Enter" && commitGoalLevel()}
-                      className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-secondary focus:ring-1 focus:ring-secondary focus:outline-none"
+                      className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-lg px-2 py-1 text-secondary focus:ring-1 focus:ring-secondary focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">LVL</span>
                   </div>
@@ -213,7 +213,7 @@ export default function ExperienceSimulatorView() {
                       className={`text-[11px] font-semibold py-2 px-1 rounded-lg border transition-all ${
                         dailyExperience === preset.xp
                           ? "border-primary/50 bg-primary/10 text-primary"
-                          : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20 hover:bg-white/[0.04]"
+                          : "border-border bg-paper-3 text-muted-foreground hover:border-border-strong hover:bg-paper-2"
                       }`}
                     >
                       {preset.label}
@@ -239,7 +239,7 @@ export default function ExperienceSimulatorView() {
                       }}
                       onBlur={commitDailyXp}
                       onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
-                      className="w-32 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none"
+                      className="w-32 bg-paper border border-border text-right font-medium font-mono text-sm rounded-lg px-2 py-1 text-sage focus:ring-1 focus:ring-sage focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">XP</span>
                   </div>
@@ -260,7 +260,7 @@ export default function ExperienceSimulatorView() {
                       max={24}
                       value={hoursPerDay}
                       onChange={(e) => setHoursPerDay(Math.max(1, Math.min(24, Number(e.target.value))))}
-                      className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-blue-400 focus:ring-1 focus:ring-blue-400 focus:outline-none"
+                      className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-lg px-2 py-1 text-ink-2 focus:ring-1 focus:ring-ring focus:outline-none"
                     />
                     <span className="text-xs font-bold text-muted-foreground">h/day</span>
                   </div>
@@ -283,57 +283,58 @@ export default function ExperienceSimulatorView() {
             
             {/* Main Result Card */}
             <div className="relative group overflow-hidden">
-                <GlowCard 
-                glowColor="rgba(52, 211, 153, 0.1)"
-                className="w-full p-6 md:p-8 border border-white/10 bg-white/[0.02] backdrop-blur-md rounded-xl text-center space-y-6 relative overflow-hidden"
+              <Card 
+                radius="xl"
+                padding="none"
+                className="w-full p-6 md:p-8 border border-border bg-card text-center space-y-6 relative overflow-hidden"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-10">
-                  <Sparkles className="h-16 w-16 text-white" />
+                  <Sparkles className="h-16 w-16 text-ink-3/20" />
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">Estimated Timeline</span>
-                  <div className="text-5xl font-black text-primary font-mono tabular-nums">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-3">Estimated Timeline</span>
+                  <div className="text-5xl font-medium text-primary font-mono tabular-nums">
                     {remainingDays} {remainingDays === 1 ? "Day" : "Days"}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-3 bg-black/30 border border-white/5 py-3 px-4 rounded-xl w-fit mx-auto">
-                  <Calendar className="h-4 w-4 text-emerald-400" />
-                  <span className="text-sm font-bold text-success">
+                <div className="flex items-center justify-center gap-3 bg-paper-3 border border-border py-3 px-4 rounded-xl w-fit mx-auto">
+                  <Calendar className="h-4 w-4 text-sage" />
+                  <span className="text-sm font-bold text-sage">
                     {moment().add(remainingDays, "days").format("DD / MM / YYYY")}
                   </span>
                 </div>
 
-                <div className="border-t border-white/5 pt-4 text-xs text-muted-foreground leading-relaxed text-left">
-                  By earning <span className="text-emerald-400 font-extrabold">{formatNumberToLocale(dailyExperience)}</span> XP daily, you will advance from Level <span className="text-primary font-extrabold">{currentLevel}</span> to Level <span className="text-primary/80 font-extrabold">{goalLevel}</span>.
+                <div className="border-t border-border/20 pt-4 text-xs text-ink-3 leading-relaxed text-left">
+                  By earning <span className="text-sage font-medium">{formatNumberToLocale(dailyExperience)}</span> XP daily, you will advance from Level <span className="text-primary font-medium">{currentLevel}</span> to Level <span className="text-primary/80 font-medium">{goalLevel}</span>.
                 </div>
-              </GlowCard>
+              </Card>
             </div>
 
             {/* Experience Ledger Grid */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Remaining XP</div>
-                <div className="text-base font-black text-white font-mono mt-1">
+              <div className="p-4 rounded-xl border border-border bg-paper-3">
+                <div className="text-[10px] font-bold text-ink-3 uppercase tracking-wider">Remaining XP</div>
+                <div className="text-base font-medium text-foreground font-mono mt-1">
                   {formatNumberToLocale(remainingXP)}
                 </div>
               </div>
-              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Goal XP</div>
-                <div className="text-base font-black text-white font-mono mt-1">
+              <div className="p-4 rounded-xl border border-border bg-paper-3">
+                <div className="text-[10px] font-bold text-ink-3 uppercase tracking-wider">Total Goal XP</div>
+                <div className="text-base font-medium text-foreground font-mono mt-1">
                   {formatNumberToLocale(goalXP)}
                 </div>
               </div>
-              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider font-mono">XP per Hour</div>
-                <div className="text-base font-black text-blue-400 font-mono mt-1">
+              <div className="p-4 rounded-xl border border-border bg-paper-3">
+                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider font-mono">XP per Hour</div>
+                <div className="text-base font-medium text-sage-mid font-mono mt-1">
                   {formatNumberToLocale(xpPerHour)}
                 </div>
               </div>
-              <div className="glass-premium p-4 rounded-xl border border-white/5 bg-white/[0.01]">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Weeks Required</div>
-                <div className="text-base font-black text-white font-mono mt-1">
+              <div className="p-4 rounded-xl border border-border bg-paper-3">
+                <div className="text-[10px] font-bold text-ink-3 uppercase tracking-wider">Weeks Required</div>
+                <div className="text-base font-medium text-foreground font-mono mt-1">
                   {dailyExperience > 0 ? (remainingDays / 7).toFixed(1) : "∞"}
                 </div>
               </div>
@@ -345,7 +346,7 @@ export default function ExperienceSimulatorView() {
         {/* Milestone Progression Timeline */}
         {milestones.length > 0 && (
           <div className="space-y-6 mt-4">
-            <h3 className="text-xl font-bold tracking-tight text-white flex items-center gap-2 border-b border-white/10 pb-3">
+            <h3 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2 border-b border-border/20 pb-3">
               <TrendingUp className="h-5 w-5 text-primary" /> Goal Progress Milestones
             </h3>
 
@@ -353,28 +354,28 @@ export default function ExperienceSimulatorView() {
               {milestones.map((milestone) => (
                 <div 
                   key={milestone.percent}
-                  className="glass-premium p-5 rounded-xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-all hover-lift relative overflow-hidden"
+                  className="p-5 rounded-xl border border-border bg-paper-3 hover:border-border-strong hover:bg-paper-2 transition-all relative overflow-hidden"
                 >
-                  <div className="absolute top-0 right-0 p-3 text-5xl font-black text-white/5 font-mono pointer-events-none select-none">
+                  <div className="absolute top-0 right-0 p-3 text-5xl font-medium text-ink-4/10 font-mono pointer-events-none select-none">
                     {milestone.percent}%
                   </div>
                   
                   <div className="space-y-4">
-                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[10px] font-bold text-primary uppercase">
+                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-2 border border-border text-[10px] font-bold text-primary uppercase">
                       <Award className="h-3 w-3" /> Milestone
                     </div>
 
                     <div>
                       <div className="text-[10px] font-bold text-muted-foreground uppercase">Target Level</div>
-                      <div className="text-2xl font-black text-white font-mono mt-0.5">
+                      <div className="text-2xl font-medium text-foreground font-mono mt-0.5">
                         Lvl {milestone.level}
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center border-t border-white/5 pt-3">
+                    <div className="flex justify-between items-center border-t border-border/20 pt-3">
                       <div>
                         <div className="text-[9px] font-bold text-muted-foreground uppercase">Days Remaining</div>
-                        <div className="text-xs font-extrabold text-emerald-400 font-mono mt-0.5">
+                        <div className="text-xs font-medium text-sage font-mono mt-0.5">
                           {milestone.days} {milestone.days === 1 ? "day" : "days"}
                         </div>
                       </div>

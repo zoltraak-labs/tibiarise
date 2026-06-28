@@ -318,23 +318,23 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
       {/* Browser Speech Unlock Banner */}
       {!audioUnlocked && (
-        <div className="mt-8 glass-premium p-4 rounded-xl border border-primary/20 bg-primary/5 flex flex-col md:flex-row items-center justify-between gap-4 animate-fade-in animate-pulse">
+        <div className="mt-8 p-4 rounded-xl border border-border bg-paper-2 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-primary/15 flex items-center justify-center text-primary">
+            <div className="h-10 w-10 rounded-full bg-paper-3 flex items-center justify-center text-foreground">
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm">
+              <h4 className="font-bold text-foreground text-sm">
                 {t.has("title") ? t("title") : "Voice Alerts Muted"}
               </h4>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-ink-3">
                 {t.has("interactWarning") ? t("interactWarning") : "Browsers require you to interact with the page before playing spoken audio alerts."}
               </p>
             </div>
           </div>
           <Button
             onClick={unlockAudio}
-            className="bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 "
+            className="bg-primary hover:bg-primary/95 text-primary-foreground font-medium px-6 "
           >
             {t("button")}
           </Button>
@@ -346,49 +346,49 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         
         {/* ROOM CORE STATUS & STOPWATCH (4 cols) */}
         <div className="md:col-span-4 space-y-6">
-          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl text-center space-y-6">
+          <div className="p-6 rounded-xl border border-border bg-card text-center space-y-6">
             <div>
-              <span className="px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
+              <span className="px-2 py-0.5 rounded bg-paper-3 border border-border text-[10px] font-semibold text-ink-3 uppercase tracking-widest">
                 SALA DE BATALHA
               </span>
-              <h1 className="text-2xl font-black text-white mt-1.5">{translateText(room.bossName)}</h1>
+              <h1 className="text-2xl font-bold text-foreground mt-1.5">{translateText(room.bossName)}</h1>
             </div>
 
             {/* Glowing Digital Chronometer */}
-            <div className="py-8 rounded-xl bg-black/30 border border-white/5 relative overflow-hidden group">
-              <div className="absolute top-2 right-2 flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/5 border border-white/5 text-[9px] text-gray-400">
+            <div className="py-8 rounded-xl bg-paper-3 border border-border relative overflow-hidden group">
+              <div className="absolute top-2 right-2 flex items-center gap-1.5 px-2 py-0.5 rounded bg-paper-2 border border-border text-[9px] text-ink-3">
                 <Clock className="w-2.5 h-2.5" /> CRONÔMETRO
               </div>
               
-              <span className="text-5xl font-black font-mono tracking-widest text-white ">
+              <span className="text-5xl font-medium font-mono tracking-widest text-foreground ">
                 {formatStopwatch(elapsed)}
               </span>
 
               <div className="mt-4 flex items-center justify-center gap-2">
                 <span className={`h-2 w-2 rounded-full ${
                   room.status === "RUNNING"
-                    ? "bg-emerald-400 animate-ping"
+                    ? "bg-sage animate-ping"
                     : room.status === "PAUSED"
-                    ? "bg-amber-400"
-                    : "bg-gray-500"
+                    ? "bg-destructive"
+                    : "bg-ink-4"
                 }`} />
-                <span className="text-[10px] font-bold tracking-wider text-gray-400 uppercase">
+                <span className="text-[10px] font-bold tracking-wider text-ink-3 uppercase">
                   {room.status === "RUNNING" ? "Batalha Ativa" : room.status === "PAUSED" ? "Pausado" : "Aguardando Início"}
                 </span>
               </div>
             </div>
 
             {/* Sharing Block */}
-            <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] flex items-center justify-between gap-3">
+            <div className="p-4 rounded-xl border border-border bg-paper-3 flex items-center justify-between gap-3">
               <div className="text-left">
-                <span className="text-[9px] text-gray-500 uppercase block font-semibold">CÓDIGO DE ACESSO</span>
-                <span className="text-sm font-bold text-white font-mono">{inviteCode}</span>
+                <span className="text-[9px] text-ink-3 uppercase block font-semibold">CÓDIGO DE ACESSO</span>
+                <span className="text-sm font-medium text-foreground font-mono">{inviteCode}</span>
               </div>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={copyInvite}
-                className="border-white/10 hover:bg-white/5 text-xs text-gray-300 gap-1.5 h-8"
+                className="border-border hover:bg-paper-2 text-xs text-foreground gap-1.5 h-8"
               >
                 Copiar Link <Copy className="w-3 h-3" />
               </Button>
@@ -405,14 +405,14 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   {room.status !== "RUNNING" ? (
                     <Button
                       onClick={() => sendRoomAction("START")}
-                      className="bg-emerald-500 hover:bg-emerald-550 text-white font-bold col-span-2 gap-2 h-11"
+                      className="bg-sage hover:bg-sage/90 text-foreground font-medium col-span-2 gap-2 h-11"
                     >
                       <Play className="w-4 h-4 fill-current" /> Iniciar Combate
                     </Button>
                   ) : (
                     <Button
                       onClick={() => sendRoomAction("PAUSE")}
-                      className="bg-amber-500 hover:bg-amber-550 text-white font-bold col-span-2 gap-2 h-11"
+                      className="bg-destructive hover:bg-destructive/90 text-destructive-foreground font-medium col-span-2 gap-2 h-11"
                     >
                       <Pause className="w-4 h-4 fill-current" /> Pausar Combate
                     </Button>
@@ -421,7 +421,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   <Button
                     variant="outline"
                     onClick={() => sendRoomAction("RESET")}
-                    className="border-white/10 hover:bg-white/5 text-gray-300 gap-1.5 h-10"
+                    className="border-border hover:bg-paper-2 text-foreground gap-1.5 h-10"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Reiniciar
                   </Button>
@@ -429,28 +429,28 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   <Button
                     variant="outline"
                     onClick={() => setIsSettingsOpen(true)}
-                    className="border-white/10 hover:bg-white/5 text-gray-300 gap-1.5 h-10"
+                    className="border-border hover:bg-paper-2 text-foreground gap-1.5 h-10"
                   >
                     <Settings className="w-3.5 h-3.5" /> Ajustar Tempos
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] text-xs text-gray-400 flex items-center justify-center gap-2">
+              <div className="p-4 rounded-xl border border-border bg-paper-3 text-xs text-ink-3 flex items-center justify-center gap-2">
                 <Users className="w-4 h-4 text-secondary" /> Aguardando sincronização do líder...
               </div>
             )}
           </div>
 
           {/* Individual Client TTS Config sliders */}
-          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl space-y-4">
-            <h3 className="font-bold text-white text-sm flex items-center justify-between">
+          <div className="p-6 rounded-xl border border-border bg-card space-y-4">
+            <h3 className="font-bold text-foreground text-sm flex items-center justify-between">
               <span>🔊 Configurações da Sua Voz</span>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setAudioEnabled(!audioEnabled)}
-                className={`h-7 w-7 rounded-lg ${audioEnabled ? "text-primary" : "text-gray-500"}`}
+                className={`h-7 w-7 rounded-lg ${audioEnabled ? "text-primary" : "text-ink-3"}`}
               >
                 {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </Button>
@@ -458,7 +458,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
             <div className="space-y-3.5">
               <div>
-                <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <div className="flex justify-between text-xs text-ink-3 mb-1">
                   <span>Volume da Voz ({Math.round(speechVolume * 100)}%)</span>
                 </div>
                 <input
@@ -468,12 +468,12 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   step="0.1"
                   value={speechVolume}
                   onChange={(e) => setSpeechVolume(parseFloat(e.target.value))}
-                  className="w-full h-1 bg-white/5 rounded-lg appearance-none cursor-pointer accent-primary"
+                  className="w-full h-1 bg-paper-3 rounded-lg appearance-none cursor-pointer accent-primary"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <div className="flex justify-between text-xs text-ink-3 mb-1">
                   <span>Velocidade ({speechRate}x)</span>
                 </div>
                 <input
@@ -483,19 +483,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   step="0.1"
                   value={speechRate}
                   onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-                  className="w-full h-1 bg-white/5 rounded-lg appearance-none cursor-pointer accent-secondary"
+                  className="w-full h-1 bg-paper-3 rounded-lg appearance-none cursor-pointer accent-secondary"
                 />
               </div>
 
               <div>
-                <Label className="text-[10px] text-gray-500 uppercase block mb-1">Sintetizador de Voz</Label>
+                <Label className="text-[10px] text-ink-3 uppercase block mb-1">Sintetizador de Voz</Label>
                 <select
                   value={selectedVoiceName}
                   onChange={(e) => setSelectedVoiceName(e.target.value)}
-                  className="w-full bg-black/25 border border-white/5 rounded-lg text-xs h-9 px-2 text-white outline-none focus:border-primary/40"
+                  className="w-full bg-paper-3 border border-border rounded-lg text-xs h-9 px-2 text-foreground outline-none focus:border-primary/40"
                 >
                   {availableVoices.map((voice, i) => (
-                    <option key={i} value={voice.name} className="bg-neutral-900">
+                    <option key={i} value={voice.name} className="bg-card">
                       {voice.name} ({voice.lang})
                     </option>
                   ))}
@@ -507,9 +507,9 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
         {/* TIMERS VISUAL DECKS - DYNAMIC RING METERS (8 cols) */}
         <div className="md:col-span-8 space-y-6">
-          <div className="glass-premium p-6 rounded-xl border border-white/5 bg-card/45 backdrop-blur-xl">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-secondary animate-pulse" /> Mecânicas Ativas
+          <div className="p-6 rounded-xl border border-border bg-card">
+            <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-secondary" /> Mecânicas Ativas
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -529,19 +529,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 return (
                   <div
                     key={mec.id}
-                    className={`p-5 rounded-xl border bg-black/20 backdrop-blur-md transition-all duration-300 relative overflow-hidden flex items-center justify-between ${
+                    className={`p-5 rounded-xl border transition-all duration-300 relative overflow-hidden flex items-center justify-between ${
                       isWarning && room.status === "RUNNING"
-                        ? "border-red-500/40 bg-red-500/5 animate-pulse"
-                        : "border-white/5"
+                        ? "border-destructive/40 bg-destructive/10 animate-pulse"
+                        : "border-border bg-paper-3"
                     }`}
                   >
                     <div className="space-y-2 max-w-[70%]">
-                      <h3 className="font-extrabold text-white text-base leading-snug">{translateText(mec.name)}</h3>
+                      <h3 className="font-bold text-foreground text-base leading-snug">{translateText(mec.name)}</h3>
                       <div className="flex flex-col gap-1">
-                        <span className="text-xs text-gray-400 flex items-center gap-1">
+                        <span className="text-xs text-ink-3 flex items-center gap-1">
                           Ciclo: {mec.intervalSeconds}s
                         </span>
-                        <span className="text-[10px] text-gray-500 italic flex items-center gap-1.5 h-6">
+                        <span className="text-[10px] text-ink-3 italic flex items-center gap-1.5 h-6">
                           <Volume2 className="w-3.5 h-3.5 text-secondary" /> &quot;{mec.voiceAlert}&quot;
                         </span>
                       </div>
@@ -554,7 +554,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                           cx="40"
                           cy="40"
                           r="34"
-                          stroke="rgba(255,255,255,0.03)"
+                          stroke="var(--border)"
                           strokeWidth="6"
                           fill="transparent"
                         />
@@ -572,12 +572,12 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                       </svg>
                       
                       <div className="flex flex-col items-center">
-                        <span className={`text-xl font-black font-mono leading-none ${
-                          isWarning && room.status === "RUNNING" ? "text-red-400" : "text-white"
+                        <span className={`text-xl font-medium font-mono leading-none ${
+                          isWarning && room.status === "RUNNING" ? "text-destructive" : "text-foreground"
                         }`}>
                           {remainingSec}
                         </span>
-                        <span className="text-[8px] text-gray-500 font-bold uppercase mt-0.5">SEGUNDOS</span>
+                        <span className="text-[8px] text-ink-3 font-bold uppercase mt-0.5">SEGUNDOS</span>
                       </div>
                     </div>
                   </div>
@@ -590,11 +590,11 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
       {/* Adjust mechanics live dialog drawer overlay */}
       {isSettingsOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="glass-premium p-6 rounded-xl border border-white/10 bg-neutral-900 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6 animate-zoom-in">
+        <div className="fixed inset-0 bg-background/80 z-50 flex items-center justify-center p-4">
+          <div className="p-6 rounded-xl border border-border bg-card max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6 animate-zoom-in">
             <div>
-              <h2 className="text-xl font-bold text-white">⚙️ Ajustar Tempos das Mecânicas</h2>
-              <p className="text-xs text-gray-400 mt-1">
+              <h2 className="text-xl font-bold text-foreground">⚙️ Ajustar Tempos das Mecânicas</h2>
+              <p className="text-xs text-ink-3 mt-1">
                 Ajuste os tempos, modifique alertas de voz ou adicione mecânicas. As mudanças serão propagadas em tempo real para todos na sala.
               </p>
             </div>
@@ -603,19 +603,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
               {editMechanics.map((mec, index) => (
                 <div
                   key={mec.id}
-                  className="p-4 rounded-xl border border-white/5 bg-white/[0.01] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                  className="p-4 rounded-xl border border-border bg-paper-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
                 >
                   <div className="md:col-span-4">
-                    <span className="text-[10px] text-gray-500 block mb-1">MECÂNICA</span>
+                    <span className="text-[10px] text-ink-3 block mb-1">MECÂNICA</span>
                     <Input
                       placeholder="Ex: Pisar nos pisos"
                       value={mec.name}
                       onChange={(e) => handleEditMechanicChange(mec.id, "name", e.target.value)}
-                      className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                      className="bg-paper border-border text-xs h-8 text-foreground"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <span className="text-[10px] text-gray-500 block mb-1">INTERVALO (SEG)</span>
+                    <span className="text-[10px] text-ink-3 block mb-1">INTERVALO (SEG)</span>
                     <Input
                       type="number"
                       placeholder="60"
@@ -623,20 +623,20 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                       onChange={(e) =>
                         handleEditMechanicChange(mec.id, "intervalSeconds", parseInt(e.target.value) || 0)
                       }
-                      className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                      className="bg-paper border-border text-xs h-8 text-foreground"
                     />
                   </div>
                   <div className="md:col-span-4">
-                    <span className="text-[10px] text-gray-500 block mb-1">VOZ DE ALERTA</span>
+                    <span className="text-[10px] text-ink-3 block mb-1">VOZ DE ALERTA</span>
                     <Input
                       placeholder="Fale isto"
                       value={mec.voiceAlert}
                       onChange={(e) => handleEditMechanicChange(mec.id, "voiceAlert", e.target.value)}
-                      className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                      className="bg-paper border-border text-xs h-8 text-foreground"
                     />
                   </div>
                   <div className="md:col-span-1">
-                    <span className="text-[10px] text-gray-500 block mb-1">PRÉ (SEG)</span>
+                    <span className="text-[10px] text-ink-3 block mb-1">PRÉ (SEG)</span>
                     <Input
                       type="number"
                       placeholder="5"
@@ -644,7 +644,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                       onChange={(e) =>
                         handleEditMechanicChange(mec.id, "preAlertSeconds", parseInt(e.target.value) || 0)
                       }
-                      className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                      className="bg-paper border-border text-xs h-8 text-foreground"
                     />
                   </div>
                   <div className="md:col-span-1 flex justify-center pb-0.5">
@@ -653,7 +653,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleRemoveEditMechanic(mec.id)}
-                      className="h-8 w-8 text-gray-400 hover:text-red-400 hover:bg-white/5"
+                      className="h-8 w-8 text-ink-3 hover:text-destructive hover:bg-paper-2"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -665,26 +665,26 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 type="button"
                 variant="outline"
                 onClick={handleAddEditMechanic}
-                className="w-full border-dashed border-white/10 hover:bg-white/5 text-gray-400 text-xs h-9 gap-1.5"
+                className="w-full border-dashed border-border hover:bg-paper-2 text-ink-3 text-xs h-9 gap-1.5"
               >
                 <Plus className="w-4 h-4" /> Adicionar Nova Mecânica
               </Button>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+            <div className="flex justify-end gap-3 pt-4 border-t border-border">
               <Button
                 variant="ghost"
                 onClick={() => {
                   setEditMechanics(room.mechanics);
                   setIsSettingsOpen(false);
                 }}
-                className="hover:bg-white/5 text-gray-300"
+                className="hover:bg-paper-2 text-ink-2"
               >
                 Cancelar
               </Button>
               <Button
                 onClick={saveLiveMechanics}
-                className="bg-primary hover:bg-primary/95 text-primary-foreground"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 Salvar e Sincronizar Sala 💾
               </Button>
