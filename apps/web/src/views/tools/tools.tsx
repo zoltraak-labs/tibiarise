@@ -53,10 +53,12 @@ export default function ToolsView() {
   ];
 
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh max-w-[900px] mx-auto">
+    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
       {/* Breadcrumb */}
       <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">Home</Link>
+        <Link href="/" className="text-sage hover:underline">
+          Home
+        </Link>
         <span>›</span>
         <span>{t("title")}</span>
       </div>
@@ -75,7 +77,11 @@ export default function ToolsView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
         {tools.map((tool) => (
           <Link key={tool.href} href={tool.href} className="group block">
-            <Card radius="md" padding="md" className="cursor-pointer hover:brightness-95 transition-[filter] h-full flex flex-col gap-4">
+            <Card
+              radius="md"
+              padding="md"
+              className="cursor-pointer hover:brightness-95 transition-[filter] h-full flex flex-col gap-4"
+            >
               <div className="flex items-start justify-between">
                 <div className="w-10 h-10 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/30 flex items-center justify-center text-sage flex-shrink-0">
                   {tool.icon}

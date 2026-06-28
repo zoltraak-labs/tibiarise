@@ -18,9 +18,13 @@ export function SwitchTheme() {
     <div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon">
-            <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-            <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-7 h-7 p-0 text-foreground/40 hover:text-foreground/70 hover:bg-transparent"
+          >
+            <Sun className="h-[13px] w-[13px] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+            <Moon className="absolute h-[13px] w-[13px] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
             <span className="sr-only">Toggle theme</span>
           </Button>
         </DropdownMenuTrigger>

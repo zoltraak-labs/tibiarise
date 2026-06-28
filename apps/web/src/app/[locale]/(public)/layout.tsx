@@ -26,6 +26,18 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "Tibia Rise",
+  description: "Discover a new level of immersion in Tibia with TibiaRise.",
+  openGraph: {
+    type: "website",
+    url: "https://tibiarise.app/",
+    title: "Tibia Rise",
+    description: "Discover a new level of immersion in Tibia with TibiaRise.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tibia Rise",
+    description: "Discover a new level of immersion in Tibia with TibiaRise.",
+  },
 };
 
 export default async function RootLayout(
@@ -48,33 +60,6 @@ export default async function RootLayout(
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        <meta name="title" content="Tibia Rise" />
-        <meta
-          name="description"
-          content="Discover a new level of immersion in Tibia with TibiaRise."
-        />
-
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://tibiarise.app/" />
-        <meta property="og:title" content="Tibia Rise" />
-        <meta
-          property="og:description"
-          content="Discover a new level of immersion in Tibia with TibiaRise."
-        />
-        <meta property="og:image" content="https://i.imgur.com/MT1S4xX.png" />
-
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content="https://tibiarise.app/" />
-        <meta property="twitter:title" content="Tibia Rise" />
-        <meta
-          property="twitter:description"
-          content="Discover a new level of immersion in Tibia with TibiaRise."
-        />
-        <meta
-          property="twitter:image"
-          content="https://i.imgur.com/MT1S4xX.png"
-        />
-
         <link rel="shortcut icon" href="/mark.svg" type="image/x-icon" />
       </head>
       <body
