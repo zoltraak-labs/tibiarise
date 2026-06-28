@@ -137,7 +137,7 @@ function PartyDashboardTab({
                     {s.duration ? ` · ${Math.floor(s.duration / 60)}h ${s.duration % 60}m` : ""}
                   </div>
                 </div>
-                <div className="font-mono text-sm font-bold text-primary">{fmt(parseInt(s.balance))}</div>
+                <div className="font-mono text-sm font-medium text-primary">{fmt(parseInt(s.balance))}</div>
               </div>
             ))
           )}

@@ -2,12 +2,12 @@
 
 import { Button } from "@tibiarise/ui";
 import { ScrollArea } from "@tibiarise/ui";
+import { Logo } from "@tibiarise/ui";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  Logo,
 } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,12 @@ export function Sidebar({ className }: SidebarProps) {
           <div className="flex items-center justify-between">
             {!collapsed && (
               <Link href="/" className="flex items-center gap-2 group">
-                <Logo />
+                <Image
+                  src="/logo.svg"
+                  alt="Tibia Rise Logo"
+                  width={32}
+                  height={32}
+                />
               </Link>
             )}
             <Tooltip>

@@ -253,7 +253,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
       cell: ({ row }) => (
         <span
           className={cn(
-            "font-bold font-mono",
+            "font-medium font-mono",
             Number(row.original.netProfit) < 0
               ? "text-destructive"
               : "text-success",
