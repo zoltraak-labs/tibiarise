@@ -221,7 +221,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
             <DialogHeader className="mb-4 mt-4">
-              <DialogTitle className="text-2xl font-heading font-bold">
+              <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.addTitle")}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
@@ -403,7 +403,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
           <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
             <DialogHeader className="mb-4 mt-4">
-              <DialogTitle className="text-2xl font-heading font-bold">
+              <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.editTitle")}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">

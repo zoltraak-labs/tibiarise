@@ -199,7 +199,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
             <DialogHeader className="mb-4 mt-4">
-              <DialogTitle className="text-2xl font-heading font-bold">
+              <DialogTitle className="text-2xl font-sans font-medium">
                 {t("sessions.addTitle")}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">

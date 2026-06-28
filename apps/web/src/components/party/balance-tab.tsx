@@ -202,7 +202,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             <div className="flex items-center gap-4">
               <div className="flex-1 space-y-1">
                 <p className="text-sm font-bold truncate">{transfer.from}</p>
-                <p className="text-lg font-black text-primary font-heading">
+                <p className="text-lg font-medium text-primary font-sans">
                   {formatGold(transfer.amount.toString())}
                 </p>
               </div>
@@ -245,7 +245,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                 {card.label}
               </span>
             </div>
-            <p className={`text-2xl font-bold font-heading ${card.color}`}>
+            <p className={`text-2xl font-medium font-sans ${card.color}`}>
               {card.value}
             </p>
           </div>
@@ -263,13 +263,13 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Sessions)</span>
-              <p className={`text-xl font-bold font-heading ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
+              <p className={`text-xl font-medium font-sans ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
                 {profitSessions >= 0 ? "+" : ""}{profitSessions.toLocaleString(locale)}
               </p>
             </div>
             <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Profit (Drops)</span>
-              <p className="text-xl font-bold font-heading text-success">
+              <p className="text-xl font-medium font-sans text-success">
                 +{profitDropsGold.toLocaleString(locale)}
               </p>
               {profitDropsTc > 0 && (
@@ -278,7 +278,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             </div>
             <div className="rounded-2xl border border-primary/20 bg-primary/5 backdrop-blur-sm p-4 space-y-1">
               <span className="text-xs text-primary uppercase tracking-wider font-medium">Total Profit</span>
-              <p className={`text-xl font-bold font-heading ${profitTotal >= 0 ? "text-success" : "text-destructive"}`}>
+              <p className={`text-xl font-medium font-sans ${profitTotal >= 0 ? "text-success" : "text-destructive"}`}>
                 {profitTotal >= 0 ? "+" : ""}{profitTotal.toLocaleString(locale)}
               </p>
               {profitDropsTc > 0 && (
@@ -295,7 +295,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               >
                 <span className="font-medium truncate">{p.name}</span>
                 <div className="flex flex-col items-end shrink-0">
-                  <span className={`font-bold font-heading text-lg ${p.profit >= 0 ? "text-success" : "text-destructive"}`}>
+                  <span className={`font-medium font-sans text-lg ${p.profit >= 0 ? "text-success" : "text-destructive"}`}>
                     {p.profit >= 0 ? "+" : ""}{p.profit.toLocaleString(locale)}
                   </span>
                   {p.tc > 0 && (

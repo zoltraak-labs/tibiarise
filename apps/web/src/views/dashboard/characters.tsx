@@ -265,7 +265,7 @@ export const CharactersView: React.FC = () => {
   const renderVerificationForm = () => (
     <div className="flex flex-col items-center w-full max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col items-center mb-8 text-center space-y-2">
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
+        <h1 className="text-3xl md:text-4xl font-sans font-medium text-foreground text-balance">
           {t("title")}
         </h1>
         <p className="text-muted-foreground text-lg">{t("description")}</p>
@@ -500,7 +500,7 @@ export const CharactersView: React.FC = () => {
   const renderVerifiedCharactersTable = () => (
     <div className="flex flex-col items-center w-full max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="text-center space-y-2">
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
+        <h1 className="text-3xl md:text-4xl font-sans font-medium text-foreground text-balance">
           {t("list.title")}
         </h1>
         <p className="text-muted-foreground text-lg">{t("list.description")}</p>

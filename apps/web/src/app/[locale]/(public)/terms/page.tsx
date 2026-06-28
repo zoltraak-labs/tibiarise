@@ -15,7 +15,7 @@ export default async function TermsOfUsePage() {
       <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden p-8 md:p-12">
         <div className="space-y-6">
           <div className="border-b border-border/30 pb-6 space-y-2">
-            <h1 className="text-4xl md:text-5xl font-heading font-black text-foreground text-balance">
+            <h1 className="text-4xl md:text-5xl font-sans font-light text-foreground text-balance">
               {t("title")}
             </h1>
             <p className="text-xs text-muted-foreground font-medium">
@@ -30,7 +30,7 @@ export default async function TermsOfUsePage() {
           <div className="space-y-8 pt-4">
             {sections.map((section, idx) => (
               <div key={idx} className="space-y-3">
-                <h2 className="text-xl md:text-2xl font-heading font-bold text-foreground">
+                <h2 className="text-xl md:text-2xl font-sans font-medium text-foreground">
                   {section.title}
                 </h2>
                 <p className="text-sm text-foreground/75 leading-relaxed font-sans">

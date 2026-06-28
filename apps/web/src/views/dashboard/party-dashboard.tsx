@@ -8,7 +8,7 @@ import { PartyOverviewTab } from "@/components/party/party-overview-tab";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
 import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
-import { usePartyDetails } from "@/queries/party.queries";
+import { usePartyBalance, usePartyDetails, usePartyHuntSessions } from "@/queries/party.queries";
 import {
   ChevronLeftIcon,
   ExternalLink,
@@ -16,6 +16,7 @@ import {
   LayoutDashboardIcon,
   SwordsIcon,
   WalletIcon,
+  TrendingUpIcon,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
@@ -23,17 +24,140 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Skeleton } from "@tibiarise/ui";
 
-type Tab = "overview" | "sessions" | "drops" | "balance";
+type Tab = "dashboard" | "overview" | "sessions" | "drops" | "balance";
+
+// ── Dashboard overview tab ────────────────────────────────────────────────────
+
+function fmt(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}kk`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}k`;
+  return n.toLocaleString();
+}
+
+function PartyDashboardTab({
+  balance,
+  sessions,
+  members,
+  onNavigate,
+}: {
+  balance: import("@/queries/party.queries").PartyBalance | undefined;
+  sessions: import("@/queries/party.queries").HuntSession[];
+  members: import("@/queries/party.queries").PartyMember[];
+  onNavigate: (tab: Tab) => void;
+}) {
+  const netBalance = balance ? parseInt(balance.netBalance) : 0;
+  const totalLoot = balance ? parseInt(balance.totalLoot) : 0;
+  const totalSupplies = balance ? parseInt(balance.totalSupplies) : 0;
+  const sessionCount = balance?.sessionCount ?? 0;
+  const avgProfit = sessionCount > 0 ? Math.round(netBalance / sessionCount) : 0;
+  const dropCount = balance?.dropCount ?? 0;
+
+  const topSessions = [...sessions]
+    .sort((a, b) => parseInt(b.balance) - parseInt(a.balance))
+    .slice(0, 5);
+
+  const heroStats = [
+    { label: "Total Profit", value: fmt(netBalance), sub: `${sessionCount} sessions`, accent: true },
+    { label: "Total Loot", value: fmt(totalLoot), sub: `${fmt(totalSupplies)} in supplies`, accent: false },
+    { label: "Avg Profit", value: fmt(avgProfit), sub: "per session", accent: false },
+    { label: "Drops Logged", value: String(dropCount), sub: "items recorded", accent: false },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Hero stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {heroStats.map((s) => (
+          <div
+            key={s.label}
+            className={`rounded-[1.5rem] border p-5 space-y-2 ${
+              s.accent
+                ? "border-primary/30 bg-primary/5"
+                : "border-border/50 bg-card/40 backdrop-blur-sm"
+            }`}
+          >
+            <div className={`text-xs font-bold uppercase tracking-wider ${s.accent ? "text-primary" : "text-muted-foreground"}`}>
+              {s.label}
+            </div>
+            <div className={`text-3xl font-black tracking-tight ${s.accent ? "text-primary" : "text-foreground"}`}>
+              {s.value}
+            </div>
+            <div className={`text-xs ${s.accent ? "text-primary/70" : "text-muted-foreground"}`}>
+              {s.sub}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+        {/* Members card */}
+        <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6">
+          <h3 className="text-sm font-bold text-foreground mb-4">Party Members</h3>
+          <div className="space-y-3">
+            {members.map((m) => (
+              <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-background/30 border border-border/20">
+                <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
+                  {m.character.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-foreground truncate">{m.character.name}</div>
+                  <div className="text-xs text-muted-foreground font-mono">
+                    {m.character.vocation ?? "Unknown"} · Lv {m.character.level} · {m.character.world}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Top sessions */}
+        <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm overflow-hidden">
+          <div className="px-5 py-4 border-b border-border/30 flex justify-between items-center">
+            <h3 className="text-sm font-bold text-foreground">Top Sessions</h3>
+            <button
+              onClick={() => onNavigate("sessions")}
+              className="text-xs font-mono text-primary hover:underline"
+            >
+              View all →
+            </button>
+          </div>
+          {topSessions.length === 0 ? (
+            <div className="px-5 py-8 text-center text-muted-foreground text-sm">No sessions yet</div>
+          ) : (
+            topSessions.map((s, i) => (
+              <div
+                key={s.id}
+                className="flex items-center gap-3 px-5 py-3 border-b border-border/20 last:border-0"
+              >
+                <div className="font-mono text-xs text-muted-foreground/50 w-4">{i + 1}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-foreground truncate">{s.huntName}</div>
+                  <div className="font-mono text-[10px] text-muted-foreground">
+                    {new Date(s.huntDate).toLocaleDateString()}
+                    {s.duration ? ` · ${Math.floor(s.duration / 60)}h ${s.duration % 60}m` : ""}
+                  </div>
+                </div>
+                <div className="font-mono text-sm font-bold text-primary">{fmt(parseInt(s.balance))}</div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const PartyDashboardView = () => {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const params = useParams();
   const partyId = params.id as string;
   const session = useSession();
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [period, setPeriod] = useState<string | undefined>(undefined);
 
   const { data: party, isLoading } = usePartyDetails(partyId);
+  const { data: balance } = usePartyBalance(partyId);
+  const { data: sessions } = usePartyHuntSessions(partyId);
 
   const getMonthsList = (startDateStr: string | Date) => {
     const start = new Date(startDateStr);
@@ -146,6 +270,11 @@ export const PartyDashboardView = () => {
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
     {
+      key: "dashboard",
+      label: "Dashboard",
+      icon: <TrendingUpIcon size={16} />,
+    },
+    {
       key: "overview",
       label: t("tabs.overview"),
       icon: <LayoutDashboardIcon size={16} />,
@@ -155,10 +284,10 @@ export const PartyDashboardView = () => {
       label: t("tabs.sessions"),
       icon: <SwordsIcon size={16} />,
     },
-    { key: "drops", label: t("tabs.drops"), icon: <GemIcon size={16} /> },
+    { key: "drops", label: "Drops & Rares", icon: <GemIcon size={16} /> },
     {
       key: "balance",
-      label: t("tabs.balance"),
+      label: "Profit & Splits",
       icon: <WalletIcon size={16} />,
     },
   ];
@@ -187,7 +316,7 @@ export const PartyDashboardView = () => {
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
+            <h2 className="text-3xl md:text-4xl font-sans font-medium text-foreground text-balance">
               {party.name}
             </h2>
             {party.description && (
@@ -237,7 +366,7 @@ export const PartyDashboardView = () => {
         </div>
 
         {/* Period filter (not for overview) */}
-        {activeTab !== "overview" && (
+        {activeTab !== "overview" && activeTab !== "dashboard" && (
           <div className="flex gap-2 items-center">
             {/* Period filter buttons */}
             <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm">
@@ -277,6 +406,14 @@ export const PartyDashboardView = () => {
 
       {/* Tab Content */}
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {activeTab === "dashboard" && (
+          <PartyDashboardTab
+            balance={balance}
+            sessions={sessions ?? []}
+            members={party.members}
+            onNavigate={setActiveTab}
+          />
+        )}
         {activeTab === "overview" && (
           <PartyOverviewTab party={party} isOwner={isOwner} />
         )}

@@ -82,7 +82,7 @@ export function CookieConsent() {
             <div className="relative border border-border/50 bg-card/65 backdrop-blur-xl rounded-3xl p-6 overflow-hidden flex flex-col gap-4">
 
               <div className="space-y-1">
-                <h3 className="text-lg font-heading font-bold text-foreground flex items-center gap-2">
+                <h3 className="text-lg font-sans font-medium text-foreground flex items-center gap-2">
                   {t("title")}
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
