@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@tibiarise/ui";
-import { GlowCard } from "@/components/shared/glow-card";
 import { DialogContent, DialogTitle } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import {
@@ -328,8 +327,8 @@ export const CharactersView: React.FC = () => {
         </Dialog>
       )}
 
-      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
-        <CardHeader className="bg-muted/20 border-b border-border/50">
+      <div className="w-full border border-border bg-card rounded-xl overflow-hidden">
+        <CardHeader className="bg-muted/20 border-b border-border">
           <CardTitle className="text-xl">
             {verificationState.currentStep === 0 && t("steps.firstStep.title")}
             {verificationState.currentStep === 1 && t("steps.secondStep.title")}
@@ -493,7 +492,7 @@ export const CharactersView: React.FC = () => {
             </>
           )}
         </CardFooter>
-      </GlowCard>
+      </div>
     </div>
   );
 
@@ -506,8 +505,8 @@ export const CharactersView: React.FC = () => {
         <p className="text-muted-foreground text-lg">{t("list.description")}</p>
       </div>
 
-      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
-        <div className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/20 border-b border-border/50">
+      <div className="w-full border border-border bg-card rounded-xl overflow-hidden">
+        <div className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/20 border-b border-border">
           <div>
             <h3 className="text-xl font-bold">{t("list.subtitle")}</h3>
             <p className="text-sm text-muted-foreground">
@@ -598,7 +597,7 @@ export const CharactersView: React.FC = () => {
             </div>
           )}
         </div>
-      </GlowCard>
+      </div>
     </div>
   );
 

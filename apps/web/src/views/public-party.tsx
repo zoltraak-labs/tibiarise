@@ -144,10 +144,10 @@ export const PublicPartyView = () => {
     return (
       <div className="container mx-auto py-8 px-4 md:px-6 min-h-[80vh] flex flex-col gap-10">
         {/* Header Profile Style Skeleton */}
-        <div className="relative rounded-xl overflow-hidden border border-border/50 bg-card/30 backdrop-blur-sm">
+        <div className="relative rounded-lg overflow-hidden border border-border bg-card">
           <div className="h-32 bg-primary/5 w-full absolute top-0 left-0 z-0"></div>
           <div className="relative z-10 px-6 pt-16 pb-6 flex flex-col md:flex-row items-start md:items-end gap-6">
-            <Skeleton className="w-24 h-24 rounded-xl border-4 border-background" />
+            <Skeleton className="w-24 h-24 rounded-lg border-4 border-background" />
             <div className="flex-1 mb-2 space-y-2">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-8 w-48 rounded" />
@@ -174,14 +174,14 @@ export const PublicPartyView = () => {
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 gap-4">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-2 flex flex-col justify-center">
+                    <div key={i} className="p-4 rounded-lg border border-border bg-card space-y-2 flex flex-col justify-center">
                       <Skeleton className="h-3 w-16 rounded" />
                       <Skeleton className="h-6 w-24 rounded" />
                     </div>
                   ))}
                 </div>
                 {/* Chart Box */}
-                <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-between h-[150px]">
+                <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-between h-[150px]">
                   <Skeleton className="h-3 w-28 rounded" />
                   <div className="space-y-2 py-2">
                     {Array.from({ length: 3 }).map((_, i) => (
@@ -202,10 +202,10 @@ export const PublicPartyView = () => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="p-5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-4">
+                  <div key={i} className="p-5 rounded-lg border border-border bg-card space-y-4">
                     <div className="flex justify-between items-start">
                       <div className="flex items-center gap-3">
-                        <Skeleton className="w-12 h-12 rounded-xl" />
+                        <Skeleton className="w-12 h-12 rounded-lg" />
                         <div className="space-y-2">
                           <Skeleton className="h-4 w-32 rounded" />
                           <Skeleton className="h-3 w-24 rounded" />
@@ -235,13 +235,13 @@ export const PublicPartyView = () => {
             {/* Gallery Grid */}
             <div className="grid grid-cols-3 gap-3">
               {Array.from({ length: 12 }).map((_, i) => (
-                <div key={i} className="aspect-square rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex items-center justify-center">
+                <div key={i} className="aspect-square rounded-lg border border-border bg-card flex items-center justify-center">
                   <Skeleton className="w-8 h-8 rounded" />
                 </div>
               ))}
             </div>
 
-            <div className="p-6 rounded-xl border border-border/50 bg-card/40 space-y-3">
+            <div className="p-6 rounded-lg border border-border bg-card space-y-3">
               <Skeleton className="h-4 w-28 rounded" />
               <Skeleton className="h-3 w-full rounded" />
               <Skeleton className="h-3 w-5/6 rounded" />
@@ -279,10 +279,10 @@ export const PublicPartyView = () => {
   return (
     <div className="container mx-auto py-8 px-4 md:px-6 min-h-[80vh] flex flex-col gap-10">
       {/* Header Profile Style */}
-      <div className="relative rounded-xl overflow-hidden border border-border/50 bg-card/30 backdrop-blur-sm">
+      <div className="relative rounded-lg overflow-hidden border border-border bg-card">
         <div className="h-32 bg-primary/5 w-full absolute top-0 left-0 z-0"></div>
         <div className="relative z-10 px-6 pt-16 pb-6 flex flex-col md:flex-row items-start md:items-end gap-6">
-          <div className="w-24 h-24 rounded-xl bg-card border-4 border-background flex items-center justify-center text-4xl font-bold text-primary">
+          <div className="w-24 h-24 rounded-lg bg-card border-4 border-background flex items-center justify-center text-4xl font-bold text-primary">
             {party.name.charAt(0)}
           </div>
           <div className="flex-1 mb-2">
@@ -422,7 +422,7 @@ function MemberCard({
 
   if (!char) {
     return (
-      <div className="group relative p-5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm hover:border-primary/30 transition-all duration-300">
+      <div className="group relative p-5 rounded-lg border border-border bg-card hover:border-border-strong hover:bg-paper-3 transition-colors">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
             ?
@@ -452,12 +452,12 @@ function MemberCard({
   });
 
   return (
-    <div className="group relative p-5 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm hover:bg-card/60 hover:border-primary/30 transition-all duration-300 overflow-hidden">
+    <div className="group relative p-5 rounded-lg border border-border bg-card hover:bg-paper-3 hover:border-border-strong transition-colors overflow-hidden">
       <div className="relative z-10 flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="relative">
             {/* Vocation Icon Badge */}
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
+            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
               {vocationIcons[char.vocation] || <ShieldIcon size={20} />}
             </div>
           </div>
@@ -580,7 +580,7 @@ function DropItem({
   return (
     <UITooltip delayDuration={0}>
       <TooltipTrigger asChild>
-        <div className="group aspect-square rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm hover:bg-card hover:border-primary/50 transition-all duration-300 flex items-center justify-center relative overflow-hidden cursor-help">
+        <div className="group aspect-square rounded-lg border border-border bg-card hover:bg-paper-3 hover:border-border-strong transition-colors flex items-center justify-center relative overflow-hidden cursor-help">
           {/* Quantity Badge */}
           {(count || drop.quantity) > 1 && (
             <div className="absolute top-1 right-1 bg-background/80 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-border">
@@ -614,11 +614,11 @@ function DropItem({
           {/* Currency Badge for Value context (Subtle) */}
           <div className="absolute bottom-1 left-1 opacity-0 group-hover:opacity-100 transition-opacity">
             {drop.currency === "TIBIA_COIN" ? (
-              <div className="bg-blue-500/10 text-blue-500 text-[10px] px-1 rounded">
+              <div className="bg-sage-light text-sage text-[10px] px-1 rounded">
                 TC
               </div>
             ) : (
-              <div className="bg-yellow-500/10 text-yellow-500 text-[10px] px-1 rounded">
+              <div className="bg-muted text-muted-foreground text-[10px] px-1 rounded">
                 G
               </div>
             )}
@@ -706,7 +706,7 @@ function TimelineSection({
               </div>
 
               {event.type === "session" ? (
-                <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm">
+                <div className="p-4 rounded-lg border border-border bg-card">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-bold text-foreground">
                       {t("timeline.hunt", {
@@ -727,10 +727,10 @@ function TimelineSection({
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm border-l-yellow-500/50 border-l-4">
+                <div className="p-4 rounded-lg border border-border bg-card border-l-sage border-l-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center shrink-0">
-                      <GemIcon size={18} className="text-yellow-500" />
+                    <div className="w-10 h-10 rounded-lg bg-sage-light flex items-center justify-center shrink-0">
+                      <GemIcon size={18} className="text-sage" />
                     </div>
                     <div>
                       <div className="font-medium text-foreground">
@@ -900,7 +900,7 @@ function PartyStats({
         {/* Stats Cards */}
         <div className="grid grid-cols-2 gap-4">
           {mode === "xp" ? (
-            <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+            <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-center">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
                 {t("totalXP")}
               </span>
@@ -910,34 +910,34 @@ function PartyStats({
             </div>
           ) : (
             <div className="col-span-2 grid grid-cols-3 gap-3">
-              <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+              <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-center">
                 <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Sessions</span>
                 <span className={`text-lg font-medium font-sans ${profitSessions >= 0 ? "text-success" : "text-destructive"}`}>
                   {profitSessions >= 0 ? "+" : ""}{formatTibiaNumber(profitSessions)}
                 </span>
               </div>
-              <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+              <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-center">
                 <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Drops</span>
                 <span className="text-lg font-medium font-sans text-success">
                   +{formatTibiaNumber(profitDropsGold)}
                 </span>
                 {profitDropsTc > 0 && (
-                  <span className="text-xs font-semibold text-blue-400">+{formatTibiaNumber(profitDropsTc)} TC</span>
+                  <span className="text-xs font-semibold text-ink-2">+{formatTibiaNumber(profitDropsTc)} TC</span>
                 )}
               </div>
-              <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 backdrop-blur-sm flex flex-col justify-center">
+              <div className="p-4 rounded-lg border border-primary/20 bg-primary/5 flex flex-col justify-center">
                 <span className="text-xs text-primary uppercase tracking-wider font-medium mb-1">Total</span>
                 <span className={`text-lg font-medium font-sans ${totalProfit >= 0 ? "text-success" : "text-destructive"}`}>
                   {totalProfit >= 0 ? "+" : ""}{formatTibiaNumber(totalProfit)}
                 </span>
                 {profitDropsTc > 0 && (
-                  <span className="text-xs font-semibold text-blue-400">+{formatTibiaNumber(profitDropsTc)} TC</span>
+                  <span className="text-xs font-semibold text-ink-2">+{formatTibiaNumber(profitDropsTc)} TC</span>
                 )}
               </div>
             </div>
           )}
           {mode === "xp" && (
-            <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+            <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-center">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
                 {t("totalTime")}
               </span>
@@ -947,7 +947,7 @@ function PartyStats({
               </span>
             </div>
           )}
-          <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+          <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-center">
             <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
               {t("mostHunted")}
             </span>
@@ -956,7 +956,7 @@ function PartyStats({
             </span>
           </div>
           {mode === "profit" && (
-            <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col justify-center">
+            <div className="p-4 rounded-lg border border-border bg-card flex flex-col justify-center">
               <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">
                 {t("totalTime")}
               </span>
@@ -970,7 +970,7 @@ function PartyStats({
 
         {/* Chart / Profit Cards */}
         {mode === "xp" ? (
-          <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm flex flex-col">
+          <div className="p-4 rounded-lg border border-border bg-card flex flex-col">
             <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-4">
               {t("xpBreakdown")}
             </span>
@@ -1020,7 +1020,7 @@ function PartyStats({
               {profitContribution.map((p) => (
                 <div
                   key={p.name}
-                  className="rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm px-4 py-3 flex items-center justify-between"
+                  className="rounded-lg border border-border bg-card px-4 py-3 flex items-center justify-between"
                 >
                   <span className="font-medium text-sm">{p.name}</span>
                   <div className="flex flex-col items-end">
@@ -1028,7 +1028,7 @@ function PartyStats({
                       {p.gold >= 0 ? "+" : ""}{formatTibiaNumber(p.gold)}
                     </span>
                     {p.tc > 0 && (
-                      <span className="text-xs font-semibold text-blue-400">+{formatTibiaNumber(p.tc)} TC</span>
+                      <span className="text-xs font-semibold text-ink-2">+{formatTibiaNumber(p.tc)} TC</span>
                     )}
                   </div>
                 </div>
