@@ -173,7 +173,7 @@ export function DesktopSidebar() {
         {session && (
           <div className="px-[18px] py-3.5 flex items-center gap-2.5">
             <div className="relative flex-shrink-0">
-              <Avatar className="w-7 h-7 border border-primary/20">
+              <Avatar className="w-7 h-7 border-[1.5px] border-sage-mid">
                 <AvatarImage
                   src={session.user?.image || ""}
                   alt={session.user?.name || "Avatar"}
