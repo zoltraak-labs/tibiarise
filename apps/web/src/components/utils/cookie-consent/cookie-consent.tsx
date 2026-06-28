@@ -79,7 +79,7 @@ export function CookieConsent() {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50"
           >
-            <div className="relative border border-border/50 bg-card/65 backdrop-blur-xl rounded-xl p-6 overflow-hidden flex flex-col gap-4">
+            <div className="relative border border-border/50 bg-card rounded-xl p-6 overflow-hidden flex flex-col gap-4">
 
               <div className="space-y-1">
                 <h3 className="text-lg font-sans font-medium text-foreground flex items-center gap-2">

@@ -37,7 +37,7 @@ export function CookiePreferencesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-xl p-6">
+      <DialogContent className="sm:max-w-[500px] border border-border/60 bg-card rounded-xl p-6">
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-2xl font-sans font-medium text-foreground">
             {t("title")}
