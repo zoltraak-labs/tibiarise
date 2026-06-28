@@ -654,8 +654,8 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                         onClick={() => handleToggleSold(d.id)}
                         className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
                           d.sold
-                            ? "bg-success/20 text-success hover:bg-success/30"
-                            : "bg-warning/20 text-warning hover:bg-warning/30"
+                            ? "bg-sage-light text-sage hover:bg-sage-light/80"
+                            : "bg-terra-light text-terra hover:bg-terra-light/80"
                         }`}
                       >
                         {d.sold ? t("drops.sold") : t("drops.unsold")}
