@@ -13,7 +13,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="bg-card border border-border/60 rounded-[var(--radius-sm)] px-3 py-2 text-[12px] shadow-sm">
+    <div className="bg-card border border-border/60 rounded-sm px-3 py-2 text-[12px]">
       <p className="font-mono font-medium text-foreground mb-0.5">{moment(item.payload.date).format("DD MMM")}</p>
       <p className="font-mono text-sage">{new Intl.NumberFormat().format(item.value)} XP</p>
       {item.payload.level > 0 && (
@@ -63,7 +63,7 @@ export function ProgressTimeline() {
                     key={index}
                     fill={
                       entry.isZero ? "var(--color-paper-3, #e8e5e0)" :
-                      entry.isNegative ? "#EF4444" :
+                      entry.isNegative ? "var(--color-terra, #a05040)" :
                       entry.isBest ? "var(--color-sage, #4A6741)" :
                       "var(--color-sage-mid, #7AAD6E)"
                     }

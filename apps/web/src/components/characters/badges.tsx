@@ -47,10 +47,10 @@ const TIER_BORDER: Record<Badge["tier"], string> = {
 };
 
 const RARITY_COLORS: Record<Badge["rarity"], string> = {
-  common: "text-muted-foreground",
-  rare: "text-blue-500 font-semibold dark:text-blue-400",
-  epic: "text-purple-500 font-semibold dark:text-purple-400",
-  legendary: "text-amber-500 font-bold dark:text-amber-400",
+  common: "text-ink-3",
+  rare: "text-sage-mid font-medium",
+  epic: "text-sage font-medium",
+  legendary: "text-terra font-medium",
 };
 
 const BADGE_INFO_MODAL = [
@@ -130,24 +130,36 @@ function BadgeItem({ badge }: { badge: Badge }) {
   const tierText = t(`tier.${badge.tier}`);
   const rarityText = t(`rarity.${badge.rarity}`);
 
-  const borderColor = badge.unlocked ? TIER_BORDER[badge.tier] : TIER_BORDER.none;
-
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
-          className="flex flex-col items-center gap-1.5 py-2 px-3.5 rounded-[var(--radius-sm)] cursor-default select-none shrink-0 snap-start bg-card transition-colors hover:bg-muted/30"
-          style={{ border: `1.5px solid ${borderColor}`, minWidth: 90 }}
+          className={cn(
+            "flex flex-col items-center gap-1.5 py-2 px-3.5 rounded-sm cursor-default select-none shrink-0 snap-start transition-colors min-w-[90px] border-[1.5px]",
+            badge.unlocked
+              ? "bg-sage-light border-sage-mid hover:bg-sage-light/80"
+              : "bg-paper-3 border-border hover:bg-paper-3/80"
+          )}
         >
-          <div className="font-mono text-[9px] tracking-[0.1em] uppercase font-medium" style={{ color: borderColor }}>
+          <div
+            className={cn(
+              "font-mono text-[9px] tracking-[0.1em] uppercase font-medium",
+              badge.unlocked ? "text-sage-mid" : "text-ink-3"
+            )}
+          >
             {badge.unlocked ? tierText : t("tier.none")}
           </div>
-          <div className="text-[11px] font-medium text-foreground text-center leading-tight">
+          <div
+            className={cn(
+              "text-[11px] font-medium text-center leading-tight",
+              badge.unlocked ? "text-foreground" : "text-ink-3"
+            )}
+          >
             {name}
           </div>
         </div>
       </TooltipTrigger>
-      <TooltipContent className="p-3 max-w-100 bg-card border-2 border-border">
+      <TooltipContent className="p-3 max-w-100 bg-card border border-border">
         <div className="flex flex-col gap-1">
           <div className="flex justify-between items-center gap-4 text-xs">
             <span className="font-bold block">{name}</span>
@@ -317,43 +329,43 @@ export function Badges() {
                     <p className="text-xs text-muted-foreground">{bDesc}</p>
 
                     <div className="grid grid-cols-5 gap-2 mt-1">
-                      <div className="flex flex-col items-center p-2 rounded-xl bg-amber-700/5 border border-amber-700/10 text-center">
-                        <span className="text-[9px] font-bold text-amber-700 dark:text-amber-600 uppercase leading-none">
+                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
+                        <span className="text-[9px] font-bold text-ink-3 uppercase leading-none">
                           Bronze 🥉
                         </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none">
+                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
                           {thresholds[0]}
                         </span>
                       </div>
-                      <div className="flex flex-col items-center p-2 rounded-xl bg-slate-400/5 border border-slate-400/10 text-center">
-                        <span className="text-[9px] font-bold text-slate-400 dark:text-slate-300 uppercase leading-none">
+                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
+                        <span className="text-[9px] font-bold text-ink-3 uppercase leading-none">
                           Prata 🥈
                         </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none">
+                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
                           {thresholds[1]}
                         </span>
                       </div>
-                      <div className="flex flex-col items-center p-2 rounded-xl bg-yellow-500/5 border border-yellow-500/10 text-center">
-                        <span className="text-[9px] font-bold text-yellow-600 dark:text-yellow-500 uppercase leading-none">
+                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
+                        <span className="text-[9px] font-bold text-ink uppercase leading-none">
                           Ouro 🥇
                         </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none">
+                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
                           {thresholds[2]}
                         </span>
                       </div>
-                      <div className="flex flex-col items-center p-2 rounded-xl bg-cyan-500/5 border border-cyan-500/10 text-center">
-                        <span className="text-[9px] font-bold text-cyan-600 dark:text-cyan-500 uppercase leading-none">
+                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
+                        <span className="text-[9px] font-bold text-sage-mid uppercase leading-none">
                           Platina 💎
                         </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none">
+                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
                           {thresholds[3]}
                         </span>
                       </div>
-                      <div className="flex flex-col items-center p-2 rounded-xl bg-purple-500/5 border border-purple-500/25 text-center shadow-xs">
-                        <span className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase leading-none">
+                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
+                        <span className="text-[9px] font-bold text-sage uppercase leading-none">
                           Diamante 🌌
                         </span>
-                        <span className="text-[11px] font-bold mt-1 text-purple-500 dark:text-purple-300 leading-none">
+                        <span className="text-[11px] font-bold mt-1 text-foreground leading-none">
                           {thresholds[4]}
                         </span>
                       </div>
