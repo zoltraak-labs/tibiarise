@@ -3,7 +3,6 @@
 import { CreatePartyDialog } from "@/components/party/create-party-dialog";
 import { PartyCard, PartyCardSkeleton } from "@/components/party/party-card";
 import { useUserParties } from "@/queries/party.queries";
-import { ShieldIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export const PartyListView = () => {
@@ -11,36 +10,43 @@ export const PartyListView = () => {
   const { data: parties, isLoading } = useUserParties();
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-dvh">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
-        <div className="space-y-1 text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground text-balance">
+    <div className="px-8 py-6 pb-12 min-h-dvh">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-7">
+        <div>
+          <h1 className="text-[28px] font-medium tracking-[-0.025em] text-foreground mb-1">
             {t("title")}
-          </h2>
-          <p className="text-muted-foreground">{t("subtitle")}</p>
+          </h1>
+          <div className="font-mono text-[12px] text-muted-foreground">
+            {t("subtitle")}
+          </div>
         </div>
         <CreatePartyDialog />
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
           {Array.from({ length: 3 }).map((_, idx) => (
             <PartyCardSkeleton key={idx} />
           ))}
         </div>
       ) : !parties || parties.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 md:p-24 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm animate-in fade-in zoom-in-95 duration-500">
-          <div className="h-24 w-24 rounded-full bg-primary/5 flex items-center justify-center mb-6">
-            <ShieldIcon className="h-10 w-10 text-primary/40" />
+        <div className="flex flex-col items-center justify-center py-16 gap-4 border border-dashed border-border/60 rounded-[var(--radius-md)] bg-card/20 text-center">
+          <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
+            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" className="text-muted-foreground/40">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
           </div>
-          <h3 className="text-xl font-bold mb-2">{t("noPartiesTitle")}</h3>
-          <p className="text-muted-foreground text-center max-w-md mb-8">
-            {t("noPartiesDescription")}
-          </p>
+          <div>
+            <p className="text-[14px] font-medium text-foreground mb-1">{t("noPartiesTitle")}</p>
+            <p className="font-mono text-[12px] text-muted-foreground max-w-sm mx-auto">{t("noPartiesDescription")}</p>
+          </div>
           <CreatePartyDialog />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
           {parties.map((party) => (
             <PartyCard key={party.id} party={party} />
           ))}

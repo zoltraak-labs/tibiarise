@@ -70,10 +70,10 @@ function PartyDashboardTab({
         {heroStats.map((s) => (
           <div
             key={s.label}
-            className={`rounded-[1.5rem] border p-5 space-y-2 ${
+            className={`rounded-lg border p-5 space-y-2 ${
               s.accent
                 ? "border-primary/30 bg-primary/5"
-                : "border-border/50 bg-card/40 backdrop-blur-sm"
+                : "border-border bg-card"
             }`}
           >
             <div className={`text-xs font-bold uppercase tracking-wider ${s.accent ? "text-primary" : "text-muted-foreground"}`}>
@@ -91,11 +91,11 @@ function PartyDashboardTab({
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
         {/* Members card */}
-        <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6">
+        <div className="rounded-lg border border-border bg-card p-6">
           <h3 className="text-sm font-bold text-foreground mb-4">Party Members</h3>
           <div className="space-y-3">
             {members.map((m) => (
-              <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-background/30 border border-border/20">
+              <div key={m.id} className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border">
                 <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
                   {m.character.name.charAt(0).toUpperCase()}
                 </div>
@@ -111,8 +111,8 @@ function PartyDashboardTab({
         </div>
 
         {/* Top sessions */}
-        <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-border/30 flex justify-between items-center">
+        <div className="rounded-lg border border-border bg-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-border flex justify-between items-center">
             <h3 className="text-sm font-bold text-foreground">Top Sessions</h3>
             <button
               onClick={() => onNavigate("sessions")}
@@ -198,7 +198,7 @@ export const PartyDashboardView = () => {
         </div>
 
         {/* Tab Navigation Section */}
-        <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm w-fit">
+        <div className="flex gap-1 bg-card p-1 rounded-lg border border-border w-fit">
           {Array.from({ length: 4 }).map((_, idx) => (
             <Skeleton key={idx} className="h-9 w-24 rounded-lg" />
           ))}
@@ -208,8 +208,8 @@ export const PartyDashboardView = () => {
         <div className="space-y-8">
           {/* Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-3">
+             {Array.from({ length: 3 }).map((_, idx) => (
+              <div key={idx} className="rounded-lg border border-border bg-card p-6 space-y-3">
                 <div className="flex items-center gap-2">
                   <Skeleton className="h-4 w-4 rounded-full" />
                   <Skeleton className="h-4 w-24 rounded" />
@@ -220,16 +220,16 @@ export const PartyDashboardView = () => {
           </div>
 
           {/* Members List */}
-          <div className="rounded-[1.5rem] border border-border/50 bg-card/40 backdrop-blur-sm p-6 space-y-6">
+           <div className="rounded-lg border border-border bg-card p-6 space-y-6">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-32 rounded" />
               <Skeleton className="h-9 w-28 rounded-lg" />
             </div>
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, idx) => (
-                <div
+                 <div
                   key={idx}
-                  className="flex items-center justify-between p-3 rounded-xl bg-background/30 border border-border/30"
+                  className="flex items-center justify-between p-3 rounded-lg bg-background border border-border"
                 >
                   <div className="flex items-center gap-3">
                     <Skeleton className="w-10 h-10 rounded-full" />
@@ -348,7 +348,7 @@ export const PartyDashboardView = () => {
 
       {/* Tab Navigation */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-        <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm">
+        <div className="flex gap-1 bg-card p-1 rounded-lg border border-border">
           {tabs.map((tab) => (
             <button
               key={tab.key}
@@ -369,7 +369,7 @@ export const PartyDashboardView = () => {
         {activeTab !== "overview" && activeTab !== "dashboard" && (
           <div className="flex gap-2 items-center">
             {/* Period filter buttons */}
-            <div className="flex gap-1 bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm">
+             <div className="flex gap-1 bg-card p-1 rounded-lg border border-border">
               {periodOptions.map((opt) => (
                 <button
                   key={opt.key || "all"}
@@ -386,7 +386,7 @@ export const PartyDashboardView = () => {
             </div>
             
             {/* Month selector dropdown */}
-            <div className="bg-card/40 p-1 rounded-xl border border-border/50 backdrop-blur-sm flex items-center">
+             <div className="bg-card p-1 rounded-lg border border-border flex items-center">
               <select
                 value={period && period.includes("-") ? period : ""}
                 onChange={(e) => setPeriod(e.target.value || undefined)}
