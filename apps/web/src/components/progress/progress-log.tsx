@@ -94,23 +94,23 @@ export const ProgressLog = () => {
   return (
     <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
       <div className="flex items-center justify-between">
-        <div className="text-[15px] font-medium text-foreground">{t("title")}</div>
-        <div className="font-mono text-[10px] bg-foreground text-background px-2.5 py-1 rounded-[var(--radius-sm)] font-medium">
+        <div className="text-[15px] font-medium text-ink">{t("title")}</div>
+        <div className="font-mono text-[10px] bg-ink text-paper px-2.5 py-1 rounded-sm font-medium">
           {t("lastMonthLabel")}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s) => (
-          <div key={s.l} className="bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3 py-2.5">
-            <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground mb-1.5">{s.l}</div>
+          <div key={s.l} className="bg-paper-3 border border-border rounded-sm px-3 py-2.5">
+            <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1.5">{s.l}</div>
             <div className={`font-mono text-[13px] font-medium flex items-center gap-1 ${
-              s.dir === 1 ? "text-sage" : s.dir === -1 ? "text-destructive" : "text-foreground"
+              s.dir === 1 ? "text-sage" : s.dir === -1 ? "text-terra" : "text-ink"
             }`}>
               {s.isLevel && s.dir === 1 && <ArrowUp size={11} weight="bold" />}
               {s.isLevel && s.dir === 0 && <Minus size={11} weight="bold" />}
               {s.isLevel && s.dir === -1 && <ArrowDown size={11} weight="bold" />}
               {s.v}
-              {s.sub && <span className="text-muted-foreground/50 text-[9px] font-normal ml-0.5">({s.sub})</span>}
+              {s.sub && <span className="text-ink-3 text-[9px] font-normal ml-0.5">({s.sub})</span>}
             </div>
           </div>
         ))}
