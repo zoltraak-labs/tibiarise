@@ -191,26 +191,28 @@ export default function LootSplitView() {
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh max-w-[1100px] mx-auto">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-5">
+      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">
           Home
         </Link>
         <span>›</span>
-        <Link href="/tools" className="hover:underline">
-          {t("breadcrumbTools") || "Tools"}
+        <Link href="/tools" className="text-sage hover:underline">
+          Arsenal TibiaRise
         </Link>
         <span>›</span>
         <span>{t("title") || "Loot Split"}</span>
       </div>
 
       {/* Header */}
-      <h1 className="text-[40px] font-bold tracking-[-0.035em] text-foreground mb-1.5 leading-none">
-        {t("title") || "Loot Split"}
-      </h1>
-      <p className="text-[13px] text-sage italic mb-7 leading-relaxed">
-        {t("description") ||
-          "It makes it easier to calculate the division of loot between team members."}
-      </p>
+      <div className="pb-6 mb-6 border-b border-border/50">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+          {t("title") || "Loot Split"}
+        </h1>
+        <p className="font-mono text-[12px] text-muted-foreground">
+          {t("description") ||
+            "It makes it easier to calculate the division of loot between team members."}
+        </p>
+      </div>
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[14px]">
