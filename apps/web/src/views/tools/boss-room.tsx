@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
+import { Link } from "@/i18n/routing";
 import { Button } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import { Label } from "@tibiarise/ui";
@@ -314,14 +314,22 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       <div className="absolute top-10 left-10 w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-[300px] h-[300px] bg-secondary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
 
-      <SharedBreadcrumb
-        items={[
-          { label: "Home", href: `/${locale}` },
-          { label: "Tools", href: `/${locale}/tools` },
-          { label: "Boss Companion", href: `/${locale}/tools/boss-companion` },
-          { label: translateText(room.bossName) },
-        ]}
-      />
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">
+          Home
+        </Link>
+        <span>›</span>
+        <Link href="/tools" className="text-sage hover:underline">
+          Arsenal TibiaRise
+        </Link>
+        <span>›</span>
+        <Link href="/tools/boss-companion" className="text-sage hover:underline">
+          Boss Companion
+        </Link>
+        <span>›</span>
+        <span>{translateText(room.bossName)}</span>
+      </div>
 
       {/* Browser Speech Unlock Banner */}
       {!audioUnlocked && (
