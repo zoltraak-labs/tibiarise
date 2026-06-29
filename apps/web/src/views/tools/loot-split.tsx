@@ -191,7 +191,7 @@ export default function LootSplitView() {
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh max-w-[1100px] mx-auto">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">
           Home
         </Link>
@@ -205,25 +205,25 @@ export default function LootSplitView() {
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border/50">
-        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
           {t("title") || "Loot Split"}
         </h1>
-        <p className="font-mono text-[12px] text-muted-foreground">
+        <p className="font-mono text-[12px] text-ink-3">
           {t("description") ||
             "It makes it easier to calculate the division of loot between team members."}
         </p>
       </div>
 
       {/* Two-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[14px]">
+      <div className="grid grid-cols-[420px_1fr] gap-[14px]">
 
         {/* ── Left: Input ── */}
         <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
           <div>
-            <div className="text-[15px] font-medium tracking-[-0.015em] text-foreground mb-1">
+            <div className="text-[15px] font-medium tracking-[-0.015em] text-ink mb-1">
               {t("form.session.label") || "Paste your hunt session data"}
             </div>
-            <div className="font-mono text-[11px] text-muted-foreground">
+            <div className="font-mono text-[11px] text-ink-3">
               {t("form.session.description") ||
                 "Paste your Tibia party hunt analyzer log directly below."}
             </div>
@@ -233,7 +233,7 @@ export default function LootSplitView() {
           <Button
             type="button"
             onClick={handleClipboardPaste}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-foreground text-background rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-ink text-paper rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
           >
             <svg
               width="13"
@@ -262,7 +262,7 @@ export default function LootSplitView() {
               isDragging
                 ? "border-[1.5px] border-dashed border-sage bg-sage-light"
                 : pasteError
-                  ? "border-[1.5px] border-dashed border-destructive/60 bg-background"
+                  ? "border-[1.5px] border-dashed border-terra bg-paper"
                   : "border-[1.5px] border-dashed border-border-strong bg-paper",
             )}
           >
@@ -304,7 +304,7 @@ export default function LootSplitView() {
 
           {/* Error state */}
           {pasteError && (
-            <div className="font-mono text-[11px] text-destructive px-3 py-2 bg-destructive/5 border border-destructive/20 rounded-[var(--radius-sm)]">
+            <div className="font-mono text-[11px] text-terra px-3 py-2 bg-terra-light border border-terra-light rounded-[var(--radius-sm)]">
               {t("form.session.error") ||
                 "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
             </div>
@@ -478,7 +478,7 @@ export default function LootSplitView() {
                       <div
                         key={h}
                         className={cn(
-                          "font-mono text-[9px] text-muted-foreground uppercase tracking-[0.09em]",
+                          "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
                           align,
                         )}
                       >
@@ -496,7 +496,7 @@ export default function LootSplitView() {
                         className={cn(
                           "grid grid-cols-[1fr_80px_80px_80px_100px] gap-2 px-[14px] py-[11px] items-center",
                           i < enabledPlayers.length - 1 &&
-                            "border-b border-border",
+                             "border-b border-border",
                         )}
                       >
                         <div className="flex items-center gap-2">
@@ -519,14 +519,14 @@ export default function LootSplitView() {
                         <div className="text-right">
                           <span
                             className={cn(
-                              "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full",
+                              "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border",
                               isPos &&
-                                "text-destructive bg-destructive/8 border border-destructive/20",
+                                "text-terra bg-terra-light border-terra-light",
                               isNeg &&
-                                "text-sage bg-sage-light border border-sage-mid/30",
+                                "text-sage bg-sage-light border-sage-light/30",
                               !isPos &&
                                 !isNeg &&
-                                "text-muted-foreground bg-paper-3 border border-border",
+                                "text-muted-foreground bg-paper-3 border-border",
                             )}
                           >
                             {isPos
@@ -593,19 +593,19 @@ export default function LootSplitView() {
                         key={i}
                         className="flex items-center gap-3 bg-paper border border-border rounded-[var(--radius-sm)] px-4 py-[11px] flex-wrap"
                       >
-                        <div className="w-[22px] h-[22px] rounded-full bg-destructive/8 border border-destructive/20 flex items-center justify-center flex-shrink-0">
+                        <div className="w-[22px] h-[22px] rounded-full bg-terra-light border border-terra-light flex items-center justify-center flex-shrink-0">
                           <svg
                             width="9"
                             height="9"
                             fill="none"
-                            stroke="var(--color-destructive)"
+                            stroke="var(--color-terra)"
                             strokeWidth="2"
                             viewBox="0 0 12 12"
                           >
                             <path d="M1 6h10M7 2l4 4-4 4" />
                           </svg>
                         </div>
-                        <div className="text-[13px] font-medium text-destructive">
+                        <div className="text-[13px] font-medium text-terra">
                           {transfer.from}
                         </div>
                         <div className="font-mono text-[10px] text-muted-foreground flex items-center gap-1">
@@ -631,7 +631,7 @@ export default function LootSplitView() {
                               "font-mono text-[11px] font-medium px-3 py-[5px] rounded-full border-none cursor-pointer transition-colors",
                               copiedIdx === i
                                 ? "bg-sage text-white"
-                                : "bg-foreground text-background",
+                                : "bg-ink text-paper",
                             )}
                           >
                             {copiedIdx === i
@@ -652,7 +652,7 @@ export default function LootSplitView() {
                         "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-semibold border-none cursor-pointer transition-colors",
                         copiedFull
                           ? "bg-sage text-white"
-                          : "bg-foreground text-background",
+                          : "bg-ink text-paper",
                       )}
                     >
                       {copiedFull
