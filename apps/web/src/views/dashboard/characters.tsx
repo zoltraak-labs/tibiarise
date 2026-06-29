@@ -256,7 +256,7 @@ export const CharactersView: React.FC = () => {
   return (
     <div className="px-8 py-6">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5">
+      <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-1.5">
         <Link href="/" className="text-sage hover:underline">Home</Link>
         <span>›</span>
         <span>Meus Personagens</span>
@@ -265,16 +265,16 @@ export const CharactersView: React.FC = () => {
       {/* Header */}
       <div className="flex justify-between items-end mb-7">
         <div>
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
             Meus Personagens
           </h1>
-          <p className="font-mono text-[12px] text-muted-foreground">
+          <p className="font-mono text-[12px] text-ink-3">
             {verifiedCharacters?.length ?? 0} personagens verificados.
           </p>
         </div>
         <Button
           onClick={() => setShowVerificationForm(true)}
-          className="font-sans text-[13px] font-medium bg-foreground text-background rounded-[var(--radius-sm)] px-5 py-2.5 flex items-center gap-1.5"
+          className="font-sans text-[13px] font-medium bg-ink text-paper rounded-sm px-5 py-2.5 flex items-center gap-1.5 hover:bg-ink/90"
         >
           <Plus className="w-3.5 h-3.5" />
           Adicionar Personagem
@@ -299,14 +299,14 @@ export const CharactersView: React.FC = () => {
               <StepIndicator verificationState={verificationState} />
             </div>
 
-            <div className="w-full border border-border bg-card rounded-xl overflow-hidden mt-6">
-              <CardHeader className="bg-muted/20 border-b border-border">
-                <CardTitle className="text-xl">
+            <div className="w-full border border-border bg-paper-2 rounded-md overflow-hidden mt-6">
+              <CardHeader className="bg-paper-3 border-b border-border">
+                <CardTitle className="text-xl text-ink">
                   {verificationState.currentStep === 0 && t("steps.firstStep.title")}
                   {verificationState.currentStep === 1 && t("steps.secondStep.title")}
                   {verificationState.currentStep === 2 && t("steps.thirdStep.title")}
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-ink-3">
                   {verificationState.currentStep === 0 &&
                     t("steps.firstStep.description")}
                   {verificationState.currentStep === 1 &&
@@ -318,18 +318,18 @@ export const CharactersView: React.FC = () => {
 
               <CardContent className="p-6 md:p-8">
                 {verificationState.error && (
-                  <Alert variant="destructive" className="mb-6 rounded-xl">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>{verificationState.error}</AlertDescription>
+                  <Alert variant="destructive" className="mb-6 rounded-sm bg-terra/10 border border-terra/30 text-terra">
+                    <AlertCircle className="h-4 w-4 text-terra" />
+                    <AlertDescription className="text-terra">{verificationState.error}</AlertDescription>
                   </Alert>
                 )}
 
                 {verificationState.isVerified ? (
                   <div className="flex flex-col items-center py-6">
-                    <div className="h-20 w-20 rounded-full bg-success/10 flex items-center justify-center mb-6">
-                      <CheckCircle className="h-10 w-10 text-success" />
+                    <div className="h-20 w-20 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center mb-6">
+                      <CheckCircle className="h-10 w-10 text-sage" />
                     </div>
-                    <p className="text-center text-xl font-medium text-foreground">
+                    <p className="text-center text-xl font-medium text-ink">
                       {t("steps.thirdStep.successMessage")}
                     </p>
                   </div>
@@ -337,10 +337,10 @@ export const CharactersView: React.FC = () => {
                   <>
                     {verificationState.currentStep === 0 && (
                       <div className="space-y-4">
-                        <div className="space-y-2">
+                        <div className="space-y-2 flex flex-col">
                           <label
-                            htmlFor="characterName"
-                            className="text-sm font-medium ml-1"
+                             htmlFor="characterName"
+                             className="text-sm font-medium ml-1 text-ink-2"
                           >
                             {t("steps.firstStep.inputLabel")}
                           </label>
@@ -350,7 +350,7 @@ export const CharactersView: React.FC = () => {
                             value={verificationState.characterName}
                             onChange={handleCharacterNameChange}
                             disabled={verificationState.isCodeRequesting}
-                            className="h-12 rounded-xl bg-background/50 border-border/50"
+                            className="h-12 rounded-sm bg-paper-3 border border-border text-ink"
                           />
                         </div>
                       </div>
@@ -358,23 +358,23 @@ export const CharactersView: React.FC = () => {
 
                     {verificationState.currentStep === 1 && (
                       <div className="space-y-4">
-                        <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 space-y-4">
+                        <div className="bg-paper-3 border border-border rounded-sm p-6 space-y-4">
                           <div className="space-y-2">
-                            <h4 className="font-medium text-foreground">
+                            <h4 className="font-medium text-ink">
                               {t("steps.secondStep.verificationCodeLabel")}
                             </h4>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-sm text-ink-3">
                               {t("steps.secondStep.verificationCodeDetails")}
                             </p>
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <div className="flex-1 bg-background border border-border rounded-xl p-4 text-center font-mono text-xl tracking-widest select-all">
+                            <div className="flex-1 bg-paper-2 border border-border rounded-sm p-4 text-center font-mono text-xl tracking-widest text-ink select-all">
                               {verificationState.receivedCode}
                             </div>
                             <Button
                               size="icon"
-                              className="h-14 w-14 rounded-xl shrink-0"
+                              className="h-14 w-14 rounded-sm shrink-0 bg-paper-3 border border-border text-ink hover:bg-paper-3/80"
                               onClick={() => {
                                 navigator.clipboard.writeText(
                                   verificationState.receivedCode || "",
@@ -395,7 +395,7 @@ export const CharactersView: React.FC = () => {
               </CardContent>
 
               <CardFooter
-                className={`bg-muted/20 border-t border-border/50 p-6 flex ${
+                className={`bg-paper-3 border-t border-border p-6 flex ${
                   verificationState.currentStep === 1
                     ? "justify-between"
                     : "justify-end"
@@ -408,7 +408,7 @@ export const CharactersView: React.FC = () => {
                       setVerificationState({ ...verificationState, currentStep: 0 })
                     }
                     disabled={verificationState.isVerifying}
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-ink-3 hover:text-ink hover:bg-paper-2"
                   >
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     {t("steps.secondStep.backButton")}
@@ -418,7 +418,7 @@ export const CharactersView: React.FC = () => {
                 {verificationState.isVerified ? (
                   <Button
                     onClick={resetVerification}
-                    className="rounded-xl h-12 px-8"
+                    className="bg-ink text-paper hover:bg-ink/90 rounded-sm h-12 px-8"
                   >
                     <UserCheck className="mr-2 h-4 w-4" />
                     Verify Another Character
@@ -432,7 +432,7 @@ export const CharactersView: React.FC = () => {
                           verificationState.isCodeRequesting ||
                           !verificationState.characterName
                         }
-                        className="rounded-xl h-12 px-8 transition-all duration-300"
+                        className="bg-ink text-paper hover:bg-ink/90 rounded-sm h-12 px-8 transition-all duration-300"
                       >
                         {verificationState.isCodeRequesting ? (
                           <>
@@ -449,7 +449,7 @@ export const CharactersView: React.FC = () => {
                       <Button
                         onClick={verifyCharacter}
                         disabled={verificationState.isVerifying}
-                        className="rounded-xl h-12 px-8 transition-all duration-300"
+                        className="bg-ink text-paper hover:bg-ink/90 rounded-sm h-12 px-8 transition-all duration-300"
                       >
                         {verificationState.isVerifying ? (
                           <>
@@ -475,31 +475,31 @@ export const CharactersView: React.FC = () => {
           open={characterExistsModal}
           onOpenChange={setCharacterExistsModal}
         >
-          <DialogContent className="sm:rounded-[2rem]">
-            <DialogTitle>{t("confirmCharacterDialog.title")}</DialogTitle>
+          <DialogContent className="sm:rounded-md bg-paper-2 border border-border">
+            <DialogTitle className="text-ink">{t("confirmCharacterDialog.title")}</DialogTitle>
             <div className="py-4">
-              <p className="text-muted-foreground mb-4">
+              <p className="text-ink-3 mb-4">
                 {t("confirmCharacterDialog.description")}
               </p>
               {characterData && (
-                <div className="bg-muted/50 p-4 rounded-xl border border-border/50 space-y-2">
+                <div className="bg-paper-3 p-4 rounded-sm border border-border space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Name:</span>
-                    <span className="font-medium">{characterData.name}</span>
+                    <span className="text-ink-3">Name:</span>
+                    <span className="font-medium text-ink">{characterData.name}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Vocation:</span>
-                    <span className="font-medium">
+                    <span className="text-ink-3">Vocation:</span>
+                    <span className="font-medium text-ink font-mono">
                       {characterData.vocation}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Level:</span>
-                    <span className="font-medium">{characterData.level}</span>
+                    <span className="text-ink-3">Level:</span>
+                    <span className="font-medium text-ink font-mono">{characterData.level}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">World:</span>
-                    <span className="font-medium">{characterData.world}</span>
+                    <span className="text-ink-3">World:</span>
+                    <span className="font-medium text-ink font-mono">{characterData.world}</span>
                   </div>
                 </div>
               )}
@@ -507,11 +507,11 @@ export const CharactersView: React.FC = () => {
             <Button
               onClick={confirmAndRequestCode}
               disabled={createVerificationCode.isPending}
-              className="w-full rounded-xl h-12"
+              className="w-full bg-ink text-paper hover:bg-ink/90 rounded-sm h-12"
             >
               {createVerificationCode.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-paper" />
                   {t("buttons.requestingCode")}
                 </>
               ) : (
