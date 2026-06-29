@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
+import { Skeleton } from "@tibiarise/ui";
 
 export interface Character {
   id: string;
@@ -8,10 +9,10 @@ export interface Character {
   world: string;
   vocation?: string | null;
   level: number;
-  experience: string;
-  streak: number;
-  createdAt: string;
-  updatedAt: string;
+  experience?: string;
+  streak?: number;
+  createdAt?: string;
+  updatedAt?: string;
   userId?: string | null;
   verified?: boolean | null;
   verifiedAt?: string | null;
@@ -19,6 +20,8 @@ export interface Character {
 
 interface CharacterGridProps {
   characters: Character[];
+  loading?: boolean;
+  onAdd?: () => void;
 }
 
 function getVocationShort(vocation?: string | null) {
@@ -40,29 +43,26 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export function CharacterGrid({ characters }: CharacterGridProps) {
-  if (characters.length === 0) {
+export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps) {
+  if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 gap-4 border border-dashed border-border/60 rounded-[var(--radius-md)] bg-card/20 text-center">
-        <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
-          <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" className="text-muted-foreground/40">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-          </svg>
-        </div>
-        <div>
-          <p className="text-[14px] font-medium text-foreground mb-1">No Characters Found</p>
-          <p className="font-mono text-[12px] text-muted-foreground max-w-xs mx-auto">
-            You haven&apos;t added any characters yet.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/characters/new"
-          className="font-sans text-[13px] font-medium bg-foreground text-background px-5 py-2.5 rounded-[var(--radius-sm)] hover:opacity-90 transition-opacity"
-        >
-          Add Your First Character
-        </Link>
+      <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="bg-card border border-border/60 rounded-[var(--radius-md)] p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <Skeleton className="w-10 h-10 rounded-full" />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-3.5 w-1/2" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Skeleton className="h-14 rounded-[var(--radius-sm)]" />
+              <Skeleton className="h-14 rounded-[var(--radius-sm)]" />
+            </div>
+            <Skeleton className="h-4 w-1/3 mt-1" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -102,7 +102,7 @@ export function CharacterGrid({ characters }: CharacterGridProps) {
               <div className="bg-muted/30 rounded-[var(--radius-sm)] px-3 py-2">
                 <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground mb-1">Streak</div>
                 <div className="font-mono text-[18px] font-medium text-sage tracking-[-0.02em] leading-none">
-                  {character.streak}d
+                  {character.streak ?? 0}d
                 </div>
               </div>
             </div>
@@ -117,6 +117,22 @@ export function CharacterGrid({ characters }: CharacterGridProps) {
           </div>
         </Link>
       ))}
+
+      {onAdd && (
+        <div
+          onClick={onAdd}
+          className="bg-transparent border border-dashed border-border/60 rounded-[var(--radius-md)] p-5 flex flex-col items-center justify-center gap-2.5 cursor-pointer min-h-[160px] hover:border-border hover:bg-card/30 transition-colors"
+        >
+          <div className="w-9 h-9 rounded-full bg-card border border-border/60 flex items-center justify-center">
+            <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <span className="font-sans text-[13px] text-muted-foreground text-center leading-snug">
+            Adicionar<br/>personagem
+          </span>
+        </div>
+      )}
     </div>
   );
 }
