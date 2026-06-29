@@ -66,24 +66,24 @@ function CharHeader({ char, side }: { char: CharacterData; side: "left" | "right
   const isLeft = side === "left";
 
   return (
-    <div className={`flex flex-col items-center gap-3 py-6 px-4 ${isLeft ? "border-r border-border/30" : ""}`}>
+    <div className={`flex flex-col items-center gap-3 py-6 px-4 ${isLeft ? "border-r border-border" : ""}`}>
       <div className="relative">
-        <div className={`w-14 h-14 rounded-full flex items-center justify-center font-sans text-lg font-bold
-          ${isLeft ? "bg-primary/15 border-2 border-primary/30 text-primary" : "bg-secondary/15 border-2 border-secondary/30 text-secondary"}`}>
+        <div className={`w-14 h-14 rounded-pill flex items-center justify-center font-sans text-lg font-bold border
+          ${isLeft ? "bg-sage-light border-sage text-sage-dark" : "bg-paper-3 border-border text-ink-2"}`}>
           {initials(info.name)}
         </div>
       </div>
       <div className="text-center space-y-1">
-        <div className="text-base font-bold text-foreground">{info.name}</div>
-        <div className="text-xs text-muted-foreground font-mono">{info.vocation} · {info.world}</div>
+        <div className="text-base font-bold text-ink">{info.name}</div>
+        <div className="text-xs text-ink-3 font-mono">{info.vocation} · {info.world}</div>
         {info.guild?.name && (
-          <div className={`text-[11px] font-semibold ${isLeft ? "text-primary" : "text-secondary"}`}>
+          <div className={`text-[11px] font-semibold ${isLeft ? "text-sage" : "text-ink-2"}`}>
             {info.guild.name}
           </div>
         )}
       </div>
       <div className="flex gap-2">
-        <span className="font-mono text-[10px] bg-white/5 border border-white/10 rounded-full px-3 py-1 text-muted-foreground">
+        <span className="font-mono text-[10px] bg-paper-3 border border-border rounded-pill px-3 py-1 text-ink-3">
           Lv {info.level}
         </span>
       </div>
@@ -113,33 +113,33 @@ function StatRow({
   const tied = a === b;
 
   return (
-    <div className="grid grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border/20 last:border-0">
+    <div className="grid grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border last:border-0">
       {/* A side */}
       <div className="flex items-center gap-2 justify-end">
-        <span className={`font-mono text-sm transition-all ${aWins && !tied ? "font-medium text-primary" : "text-muted-foreground"}`}>
+        <span className={`font-mono text-sm transition-all ${aWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}>
           {fmt(a)}
           {aWins && !tied && <span className="ml-1">👑</span>}
         </span>
-        <div className="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden">
+        <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${aWins && !tied ? "bg-primary" : "bg-white/20"}`}
+            className={`h-full rounded-pill transition-all duration-500 ${aWins && !tied ? "bg-sage" : "bg-ink-4"}`}
             style={{ width: `${(a / maxVal) * 100}%` }}
           />
         </div>
       </div>
       {/* Label */}
-      <div className="font-mono text-[9px] text-muted-foreground/60 text-center uppercase tracking-widest px-1">
+      <div className="font-mono text-[9px] text-ink-3/60 text-center uppercase tracking-widest px-1">
         {label}
       </div>
       {/* B side */}
       <div className="flex items-center gap-2">
-        <div className="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden">
+        <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${bWins && !tied ? "bg-secondary" : "bg-white/20"}`}
+            className={`h-full rounded-pill transition-all duration-500 ${bWins && !tied ? "bg-sage" : "bg-ink-4"}`}
             style={{ width: `${(b / maxVal) * 100}%` }}
           />
         </div>
-        <span className={`font-mono text-sm transition-all ${bWins && !tied ? "font-medium text-secondary" : "text-muted-foreground"}`}>
+        <span className={`font-mono text-sm transition-all ${bWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}>
           {bWins && !tied && <span className="mr-1">👑</span>}
           {fmt(b)}
         </span>
@@ -152,7 +152,7 @@ function StatRow({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="py-2 px-4 bg-white/[0.03] border-y border-border/20 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest">
+    <div className="py-2 px-4 bg-paper-3 border-y border-border font-mono text-[9px] text-ink-3 uppercase tracking-widest">
       {children}
     </div>
   );
@@ -162,23 +162,23 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 function CompareSkeleton() {
   return (
-    <div className="rounded-xl border border-border/30 bg-card overflow-hidden animate-pulse">
+    <div className="rounded-md border border-border bg-paper-2 overflow-hidden animate-pulse">
       <div className="grid grid-cols-[1fr_60px_1fr]">
         {[0, 1].map((i) => (
           <div key={i} className="flex flex-col items-center gap-3 py-6 px-4">
-            <div className="w-14 h-14 rounded-full bg-paper-3" />
+            <div className="w-14 h-14 rounded-pill bg-paper-3" />
             <div className="space-y-2 text-center w-full">
-              <div className="h-4 bg-paper-3 rounded w-24 mx-auto" />
-              <div className="h-3 bg-paper-4 rounded w-32 mx-auto" />
+              <div className="h-4 bg-paper-3 rounded-sm w-24 mx-auto" />
+              <div className="h-3 bg-paper-4 rounded-sm w-32 mx-auto" />
             </div>
           </div>
         ))}
       </div>
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="grid grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border/20">
-          <div className="h-3 bg-white/10 rounded w-20 ml-auto" />
-          <div className="h-3 bg-white/5 rounded w-16 mx-auto" />
-          <div className="h-3 bg-white/10 rounded w-20" />
+        <div key={i} className="grid grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border">
+          <div className="h-3 bg-paper-3 rounded-sm w-20 ml-auto" />
+          <div className="h-3 bg-paper-4 rounded-sm w-16 mx-auto" />
+          <div className="h-3 bg-paper-3 rounded-sm w-20" />
         </div>
       ))}
     </div>
@@ -238,12 +238,12 @@ export default function CompareCharactersView() {
     <HydrationBoundaryCustom>
       <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-5xl">
         {/* Breadcrumb */}
-        <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
-          <Link href="/" className="text-sage hover:underline">
+        <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
+          <Link href="/" className="text-ink-3 hover:text-ink hover:underline">
             Home
           </Link>
           <span>›</span>
-          <Link href="/tools" className="text-sage hover:underline">
+          <Link href="/tools" className="text-ink-3 hover:text-ink hover:underline">
             Arsenal TibiaRise
           </Link>
           <span>›</span>
@@ -251,17 +251,17 @@ export default function CompareCharactersView() {
         </div>
 
         {/* Header */}
-        <div className="pb-6 mb-6 border-b border-border/50">
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+        <div className="pb-6 mb-6 border-b border-border">
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
             {t("title")}
           </h1>
-          <p className="font-mono text-[12px] text-muted-foreground">
+          <p className="font-mono text-[12px] text-ink-3">
             {t("description")}
           </p>
         </div>
 
         {/* Search form */}
-        <div className="w-full max-w-3xl mx-auto p-6 md:p-8 rounded-xl border border-border bg-card">
+        <div className="w-full max-w-3xl mx-auto p-6 md:p-8 rounded-md border border-border bg-paper-2">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-4">
@@ -270,22 +270,22 @@ export default function CompareCharactersView() {
                   name="firstCharacter"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-ink-3">
                         {t("form.firstCharacter.label")}
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder={t("form.name.placeholder")}
-                          className="bg-paper border-border rounded-xl py-6 px-4"
+                          className="bg-paper border-border rounded-md py-6 px-4"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-destructive text-xs" />
+                      <FormMessage className="text-terra text-xs" />
                     </FormItem>
                   )}
                 />
                 <div className="flex justify-center">
-                  <div className="h-10 w-10 rounded-full border border-border bg-paper-3 flex items-center justify-center text-muted-foreground">
+                  <div className="h-10 w-10 rounded-pill border border-border bg-paper-3 flex items-center justify-center text-ink-3">
                     <Sword className="h-5 w-5 text-ink-3" />
                   </div>
                 </div>
@@ -294,22 +294,22 @@ export default function CompareCharactersView() {
                   name="secondCharacter"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-ink-3">
                         {t("form.secondCharacter.label")}
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder={t("form.name.placeholder")}
-                          className="bg-paper border-border rounded-xl py-6 px-4"
+                          className="bg-paper border-border rounded-md py-6 px-4"
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-destructive text-xs" />
+                      <FormMessage className="text-terra text-xs" />
                     </FormItem>
                   )}
                 />
               </div>
-              <Button type="submit" className="w-full rounded-xl py-6 font-medium">
+              <Button type="submit" className="w-full rounded-md py-6 font-medium bg-sage hover:bg-sage-dark text-paper">
                 {t("form.submit.label")}
               </Button>
             </form>
@@ -320,21 +320,21 @@ export default function CompareCharactersView() {
         {isLoading ? (
           <CompareSkeleton />
         ) : isError ? (
-          <div className="w-full max-w-2xl mx-auto p-6 rounded-xl border border-destructive/20 bg-destructive/10 text-destructive text-center text-sm">
+          <div className="w-full max-w-2xl mx-auto p-6 rounded-md border border-terra/20 bg-terra-light/10 text-terra text-center text-sm">
             {t("error")}
           </div>
         ) : char1 && char2 ? (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
             {/* ── Comparison card ── */}
-            <div className="rounded-xl border border-border/30 bg-card overflow-hidden">
+            <div className="rounded-md border border-border bg-paper-2 overflow-hidden">
 
               {/* Character headers */}
               <div className="grid grid-cols-[1fr_60px_1fr]">
                 <CharHeader char={char1} side="left" />
-                <div className="flex items-center justify-center border-x border-border/30">
-                  <div className="w-8 h-8 rounded-full border border-border/30 bg-paper-3 flex items-center justify-center">
-                    <Sword className="w-4 h-4 text-muted-foreground/40" />
+                <div className="flex items-center justify-center border-x border-border">
+                  <div className="w-8 h-8 rounded-pill border border-border bg-paper-3 flex items-center justify-center">
+                    <Sword className="w-4 h-4 text-ink-3" />
                   </div>
                 </div>
                 <CharHeader char={char2} side="right" />
@@ -388,23 +388,13 @@ export default function CompareCharactersView() {
             {/* ── XP Timeline chart ── */}
             {chartData.length > 1 && (
               <div className="space-y-4">
-                <div className="flex items-center gap-2 border-b border-border/20 pb-3">
-                  <TrendUp className="h-5 w-5 text-sage-mid" />
-                  <h3 className="text-xl font-bold tracking-tight text-foreground">{t("xpHistoryTitle")}</h3>
+                <div className="flex items-center gap-2 border-b border-border pb-3">
+                  <TrendUp className="h-5 w-5 text-sage" />
+                  <h3 className="text-xl font-bold tracking-tight text-ink">{t("xpHistoryTitle")}</h3>
                 </div>
-                <div className="p-6 rounded-xl border border-border bg-card h-[300px]">
+                <div className="p-6 rounded-md border border-border bg-paper-2 h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorChar1" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                        </linearGradient>
-                        <linearGradient id="colorChar2" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="var(--secondary)" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="var(--secondary)" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                       <XAxis dataKey="name" stroke="var(--color-ink-3)" tick={{ fontSize: 10 }} tickLine={false} />
                       <YAxis
@@ -419,7 +409,7 @@ export default function CompareCharactersView() {
                         contentStyle={{
                           backgroundColor: "var(--color-paper-2)",
                           borderColor: "var(--border)",
-                          borderRadius: "10px",
+                          borderRadius: "var(--radius-md)",
                           fontSize: "12px",
                         }}
                         labelStyle={{ fontWeight: "bold", color: "var(--color-ink)", marginBottom: "4px" }}
@@ -427,16 +417,16 @@ export default function CompareCharactersView() {
                       <Area
                         type="monotone"
                         dataKey={char1.character.name}
-                        stroke="var(--primary)"
+                        stroke="var(--sage)"
                         strokeWidth={2}
-                        fill="url(#colorChar1)"
+                        fill="transparent"
                       />
                       <Area
                         type="monotone"
                         dataKey={char2.character.name}
-                        stroke="var(--secondary)"
+                        stroke="var(--color-ink-3)"
                         strokeWidth={2}
-                        fill="url(#colorChar2)"
+                        fill="transparent"
                       />
                     </AreaChart>
                   </ResponsiveContainer>
