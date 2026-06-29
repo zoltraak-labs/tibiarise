@@ -11,6 +11,7 @@ import { TibiaWikiCreature } from "@/models/tibia-data.model";
 import { useCharmFinderStore } from "@/stores/charm-finder.store";
 import { Warning, CircleNotch, Star, TrendUp, Diamond } from "@phosphor-icons/react";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -208,7 +209,7 @@ export default function CharmFinderView() {
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh max-w-[1100px] mx-auto">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">Home</Link>
         <span>›</span>
         <Link href="/tools" className="text-sage hover:underline">Arsenal TibiaRise</Link>
@@ -218,10 +219,10 @@ export default function CharmFinderView() {
 
       {/* Page header */}
       <div className="pb-6 mb-6 border-b border-border/50">
-        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
           {t("CharmFinderPage.title")}
         </h1>
-        <p className="font-mono text-[12px] text-muted-foreground">
+        <p className="font-mono text-[12px] text-ink-3">
           {t("CharmFinderPage.subtitle")}
         </p>
       </div>
@@ -239,7 +240,7 @@ export default function CharmFinderView() {
                 <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/30 flex items-center justify-center text-sage flex-shrink-0">
                   <Star className="w-3.5 h-3.5" weight="duotone" />
                 </div>
-                <div className="text-[14px] font-medium text-foreground">{t("CharmFinderPage.step1.title")}</div>
+                <div className="text-[14px] font-medium text-ink">{t("CharmFinderPage.step1.title")}</div>
               </div>
               <div className="flex gap-1.5">
                 <button
@@ -250,14 +251,14 @@ export default function CharmFinderView() {
                 </button>
                 <button
                   onClick={handleClearAll}
-                  className="font-mono text-[10px] text-muted-foreground bg-muted/40 border border-border/50 rounded-full px-2.5 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
+                  className="font-mono text-[10px] text-ink-3 bg-paper-3 border border-border rounded-full px-2.5 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
                 >
                   {t("CharmFinderPage.clearAll")}
                 </button>
               </div>
             </div>
 
-            <p className="text-[12px] text-muted-foreground mb-3.5 ml-[38px]">
+            <p className="text-[12px] text-ink-3 mb-3.5 ml-[38px]">
               {t("CharmFinderPage.step1.description")}
               {unlockedCount > 0 && (
                 <span className="text-sage font-medium"> {unlockedCount} selecionado{unlockedCount !== 1 ? "s" : ""}.</span>
@@ -274,18 +275,16 @@ export default function CharmFinderView() {
                       <TooltipTrigger asChild>
                         <div
                           onClick={() => toggleCharm(charm.name)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] cursor-pointer select-none transition-colors"
-                          style={{
-                            background: isSelected ? "var(--color-sage-light)" : "var(--color-paper-3, #e8e5e0)",
-                            border: `0.5px solid ${isSelected ? "var(--color-sage-mid)" : "rgba(22,18,14,0.10)"}`,
-                          }}
+                          className={cn(
+                            "flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] cursor-pointer select-none transition-colors border",
+                            isSelected ? "bg-sage-light border-sage-mid" : "bg-paper-3 border-border"
+                          )}
                         >
                           {/* Checkbox */}
-                          <div className="flex-shrink-0 w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-colors"
-                            style={{
-                              borderColor: isSelected ? "var(--color-sage)" : "rgba(120,113,108,0.4)",
-                              background: isSelected ? "var(--color-sage)" : "transparent",
-                            }}>
+                          <div className={cn(
+                            "flex-shrink-0 w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-colors",
+                            isSelected ? "border-sage bg-sage" : "border-border-strong bg-transparent"
+                          )}>
                             {isSelected && (
                               <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
                                 <path d="M1.5 4L3.2 5.7L6.5 2.3" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -293,10 +292,10 @@ export default function CharmFinderView() {
                             )}
                           </div>
                           <CharmDot color={dotColor} />
-                          <span className="text-[12px] truncate" style={{
-                            fontWeight: isSelected ? 500 : 400,
-                            color: isSelected ? "var(--color-sage-dark, #2d3f2a)" : "var(--color-ink-2, #3d3530)",
-                          }}>
+                          <span className={cn(
+                            "text-[12px] truncate font-sans",
+                            isSelected ? "font-medium text-sage-dark" : "font-normal text-ink-2"
+                          )}>
                             {charm.name}
                           </span>
                         </div>
@@ -315,13 +314,13 @@ export default function CharmFinderView() {
               <div className="flex gap-3 mt-4 pt-4 border-t border-border/50">
                 {selectedCharms.includes("Overpower") && (
                   <div className="flex-1 space-y-1.5">
-                    <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">{t("CharmFinderPage.characterHP")}</Label>
+                    <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3">{t("CharmFinderPage.characterHP")}</Label>
                     <Input type="number" placeholder={t("CharmFinderPage.form.hp.placeholder")} value={characterHealth || ""} onChange={(e) => setCharacterHealth(parseInt(e.target.value) || 0)} className="h-9 text-[13px]" min="0" />
                   </div>
                 )}
                 {selectedCharms.includes("Overflux") && (
                   <div className="flex-1 space-y-1.5">
-                    <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">{t("CharmFinderPage.characterMana")}</Label>
+                    <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3">{t("CharmFinderPage.characterMana")}</Label>
                     <Input type="number" placeholder={t("CharmFinderPage.form.mana.placeholder")} value={characterMana || ""} onChange={(e) => setCharacterMana(parseInt(e.target.value) || 0)} className="h-9 text-[13px]" min="0" />
                   </div>
                 )}
@@ -332,38 +331,38 @@ export default function CharmFinderView() {
           {/* Card 2: Hunt Log */}
           <Card radius="md" padding="md">
             <div className="flex items-center gap-2.5 mb-1">
-              <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-muted/40 border border-border/40 flex items-center justify-center text-muted-foreground flex-shrink-0">
+              <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-paper-3 border border-border flex items-center justify-center text-ink-3 flex-shrink-0">
                 <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                   <line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
                 </svg>
               </div>
-              <div className="text-[14px] font-medium text-foreground">{t("CharmFinderPage.step2.title")}</div>
+              <div className="text-[14px] font-medium text-ink">{t("CharmFinderPage.step2.title")}</div>
             </div>
-            <p className="text-[12px] text-muted-foreground mb-3 ml-[38px]">{t("CharmFinderPage.step2.description")}</p>
+            <p className="text-[12px] text-ink-3 mb-3 ml-[38px]">{t("CharmFinderPage.step2.description")}</p>
 
             <Textarea
               placeholder={`Paste your Hunt Analyzer session data here.\n\nExample:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct...`}
-              className="min-h-[160px] font-mono text-[11.5px] bg-muted/20 border-border/60 rounded-[var(--radius-sm)] resize-y focus-visible:ring-sage/30 focus-visible:border-sage/50"
+              className="min-h-[160px] font-mono text-[11.5px] bg-paper border-border-strong rounded-[var(--radius-sm)] resize-y focus-visible:ring-sage/30 focus-visible:border-sage/50"
               value={analyzerText}
               onChange={(e) => setAnalyzerText(e.target.value)}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); handleAnalyze(); } }}
             />
 
             {analysisError && (
-              <div className="font-mono text-[11px] text-destructive bg-destructive/8 border border-destructive/20 rounded-[var(--radius-sm)] px-3 py-2 mt-2.5 flex items-center gap-2">
+              <div className="font-mono text-[11px] text-terra bg-terra-light border border-terra-light rounded-[var(--radius-sm)] px-3 py-2 mt-2.5 flex items-center gap-2">
                 <Warning className="w-3.5 h-3.5 flex-shrink-0" />
                 {analysisError}
               </div>
             )}
 
             <div className="flex items-center justify-between mt-3.5">
-              <span className="font-mono text-[10px] text-muted-foreground">{t("CharmFinderPage.step2.hint")}</span>
+              <span className="font-mono text-[10px] text-ink-3">{t("CharmFinderPage.step2.hint")}</span>
               <Button
                 onClick={handleAnalyze}
                 disabled={isAnalyzing}
-                className="h-9 px-4 text-[13px] font-medium bg-foreground text-background hover:bg-foreground/90 rounded-[var(--radius-sm)] gap-2"
+                className="h-9 px-4 text-[13px] font-medium bg-ink text-paper hover:opacity-90 rounded-[var(--radius-sm)] gap-2 border-none"
               >
                 {isAnalyzing ? (
                   <><CircleNotch className="w-3.5 h-3.5 animate-spin" />{t("CharmFinderPage.analyzeButton.loading")}</>
@@ -377,20 +376,20 @@ export default function CharmFinderView() {
         <div ref={resultsRef}>
           <Card radius="md" padding="md" className="min-h-[300px]">
             <div className="flex items-center gap-2.5 mb-1">
-              <div className={`w-7 h-7 rounded-[var(--radius-sm)] flex items-center justify-center flex-shrink-0 transition-colors ${configurations.length > 0 ? "bg-sage-light border border-sage-mid/30 text-sage" : "bg-muted/40 border border-border/40 text-muted-foreground"}`}>
+              <div className={`w-7 h-7 rounded-[var(--radius-sm)] flex items-center justify-center flex-shrink-0 transition-colors ${configurations.length > 0 ? "bg-sage-light border border-sage-mid/30 text-sage" : "bg-paper-3 border border-border text-ink-3"}`}>
                 <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
               </div>
-              <div className="text-[14px] font-medium text-foreground">{t("CharmFinderPage.emptyState.title")}</div>
+              <div className="text-[14px] font-medium text-ink">{t("CharmFinderPage.emptyState.title")}</div>
             </div>
-            <p className="text-[12px] text-muted-foreground mb-4 ml-[38px]">{t("CharmFinderPage.emptyState.description")}</p>
+            <p className="text-[12px] text-ink-3 mb-4 ml-[38px]">{t("CharmFinderPage.emptyState.description")}</p>
 
             {/* Loading */}
             {isAnalyzing && (
               <div className="flex flex-col items-center justify-center py-16 gap-3">
                 <CircleNotch className="w-8 h-8 text-sage animate-spin" />
-                <span className="font-mono text-[11px] text-muted-foreground tracking-[0.06em] uppercase">Analisando hunt…</span>
+                <span className="font-mono text-[11px] text-ink-3 tracking-[0.06em] uppercase">Analisando hunt…</span>
               </div>
             )}
 
@@ -400,23 +399,23 @@ export default function CharmFinderView() {
                 <div className="opacity-15">
                   <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
                     <rect x="20" y="2" width="25" height="25" rx="4" transform="rotate(45 20 20)" fill="var(--color-sage, #4A6741)" />
-                    <rect x="20" y="8" width="14" height="14" rx="2" transform="rotate(45 20 20)" fill="var(--color-paper-2, #EDEAE4)" />
+                    <rect x="20" y="8" width="14" height="14" rx="2" transform="rotate(45 20 20)" fill="var(--color-paper-2)" />
                   </svg>
                 </div>
                 <div>
-                  <div className="text-[13px] font-medium text-muted-foreground mb-1.5">{t("CharmFinderPage.emptyState.noAnalysis")}</div>
-                  <p className="text-[12px] text-muted-foreground leading-relaxed max-w-[260px] mx-auto">
+                  <div className="text-[13px] font-medium text-ink-2 mb-1.5">{t("CharmFinderPage.emptyState.noAnalysis")}</div>
+                  <p className="text-[12px] text-ink-3 leading-relaxed max-w-[260px] mx-auto">
                     {t("CharmFinderPage.emptyState.instruction")}
                   </p>
                 </div>
                 {/* Tips box */}
-                <div className="w-full bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] p-3.5 text-left mt-1">
-                  <div className="text-[12px] font-medium text-foreground mb-2.5 flex items-center gap-1.5">
+                <div className="w-full bg-paper-3 border border-border rounded-[var(--radius-sm)] p-3.5 text-left mt-1">
+                  <div className="text-[12px] font-medium text-ink mb-2.5 flex items-center gap-1.5">
                     <span>💡</span> {t("CharmFinderPage.tips.title")}
                   </div>
                   <ul className="flex flex-col gap-1.5">
                     {[t("CharmFinderPage.tips.tip1"), t("CharmFinderPage.tips.tip2"), t("CharmFinderPage.tips.tip3")].map((tip, i) => (
-                      <li key={i} className="flex gap-2 text-[11px] text-muted-foreground leading-snug">
+                      <li key={i} className="flex gap-2 text-[11px] text-ink-3 leading-snug">
                         <span className="text-sage font-mono text-[10px] mt-0.5 flex-shrink-0">→</span>
                         {tip}
                       </li>
@@ -435,14 +434,14 @@ export default function CharmFinderView() {
                     { label: "Criaturas", value: creaturesData.length },
                     { label: "Slots usados", value: `${configurations[0].assignments.size} / ${selectedCharms.length}` },
                   ].map((s) => (
-                    <div key={s.label} className="flex-1 bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3 py-2.5">
-                      <div className="font-mono text-[18px] font-medium text-foreground tracking-[-0.02em] leading-none">{s.value}</div>
-                      <div className="font-mono text-[10px] text-muted-foreground mt-1">{s.label}</div>
+                    <div key={s.label} className="flex-1 bg-paper-3 border border-border rounded-[var(--radius-sm)] px-3 py-2.5">
+                      <div className="font-mono text-[18px] font-medium text-ink tracking-[-0.02em] leading-none">{s.value}</div>
+                      <div className="font-mono text-[10px] text-ink-3 mt-1">{s.label}</div>
                     </div>
                   ))}
                   <button
                     onClick={() => { setConfigurations([]); setCreaturesData([]); setAnalyzerText(""); setAnalysisError(null); }}
-                    className="self-stretch px-3.5 bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] font-mono text-[10px] text-muted-foreground cursor-pointer hover:brightness-95 transition-[filter]"
+                    className="self-stretch px-3.5 bg-paper-3 border border-border rounded-[var(--radius-sm)] font-mono text-[10px] text-ink-3 cursor-pointer hover:brightness-95 transition-[filter]"
                   >
                     Limpar
                   </button>
@@ -459,19 +458,19 @@ export default function CharmFinderView() {
 
                     return (
                       <div key={i} className="grid py-2.5" style={{ gridTemplateColumns: "20px 1fr auto", gap: "10px", alignItems: "center" }}>
-                        <span className="font-mono text-[10px] text-muted-foreground text-center">{i + 1}</span>
+                        <span className="font-mono text-[10px] text-ink-3 text-center">{i + 1}</span>
                         <div>
                           <div className="flex items-center gap-2 mb-1.5">
                             {item.data?.image_url && (
                               <Image src={item.data.image_url} alt={item.name} width={20} height={20} className="object-contain flex-shrink-0" unoptimized />
                             )}
-                            <span className="text-[13px] font-medium text-foreground capitalize">{item.name}</span>
+                            <span className="text-[13px] font-medium text-ink capitalize">{item.name}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <div className="flex-1 h-[3px] bg-muted/50 rounded-full overflow-hidden">
+                            <div className="flex-1 h-[3px] bg-paper-3 rounded-full overflow-hidden">
                               <div className="h-full bg-sage rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
                             </div>
-                            <span className="font-mono text-[10px] text-muted-foreground flex-shrink-0">{item.count.toLocaleString()}x</span>
+                            <span className="font-mono text-[10px] text-ink-3 flex-shrink-0">{item.count.toLocaleString()}x</span>
                           </div>
                         </div>
                         {assignedCharm ? (
@@ -482,7 +481,7 @@ export default function CharmFinderView() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-muted-foreground">—</span>
+                          <span className="text-[11px] text-ink-3">—</span>
                         )}
                       </div>
                     );
@@ -499,17 +498,17 @@ export default function CharmFinderView() {
                 {/* Alternative configs */}
                 {configurations.length > 1 && (
                   <div className="mt-5 pt-4 border-t border-border/50">
-                    <div className="text-[12px] font-medium text-foreground mb-3 flex items-center gap-1.5">
+                    <div className="text-[12px] font-medium text-ink mb-3 flex items-center gap-1.5">
                       <TrendUp className="w-3.5 h-3.5 text-sage" />
                       {t("CharmFinderPage.results.alternativeTitle")}
                     </div>
                     <Accordion type="single" collapsible className="space-y-1.5">
                       {configurations.slice(1).map((config) => (
-                        <AccordionItem key={config.id} value={`item-${config.id}`} className="bg-muted/20 border border-border/50 rounded-[var(--radius-sm)] overflow-hidden px-3">
+                        <AccordionItem key={config.id} value={`item-${config.id}`} className="bg-paper-3 border border-border rounded-[var(--radius-sm)] overflow-hidden px-3">
                           <AccordionTrigger className="hover:no-underline py-3 text-[13px] font-medium">
                             <div className="flex items-center justify-between w-full pr-3">
-                              <span>{t("CharmFinderPage.results.option", { n: config.id + 1 })}</span>
-                              <span className="font-mono text-[10px] bg-muted/50 border border-border/40 px-2 py-0.5 rounded-full text-muted-foreground">
+                              <span className="text-ink">{t("CharmFinderPage.results.option", { n: config.id + 1 })}</span>
+                              <span className="font-mono text-[10px] bg-paper-2 border border-border px-2 py-0.5 rounded-full text-ink-3">
                                 {config.efficiency.toFixed(1)}%
                               </span>
                             </div>
@@ -521,17 +520,17 @@ export default function CharmFinderView() {
                                 const bestCharm = configurations[0].assignments.get(item.name);
                                 const isDiff = assignedCharm?.name !== bestCharm?.name;
                                 return (
-                                  <div key={idx} className={`flex items-center justify-between py-1.5 ${isDiff ? "text-destructive" : ""}`}>
+                                  <div key={idx} className={cn("flex items-center justify-between py-1.5", isDiff ? "text-terra" : "")}>
                                     <div className="flex items-center gap-2">
                                       {item.data?.image_url && <Image src={item.data.image_url} alt={item.name} width={18} height={18} className="object-contain" unoptimized />}
-                                      <span className="capitalize text-[12px]">{item.name}</span>
+                                      <span className="capitalize text-[12px] text-ink-2">{item.name}</span>
                                     </div>
                                     {assignedCharm ? (
                                       <div className="flex items-center gap-1.5">
-                                        <span className={`font-mono text-[11px] font-medium ${isDiff ? "text-destructive" : "text-muted-foreground"}`}>{assignedCharm.name}</span>
+                                        <span className={cn("font-mono text-[11px] font-medium", isDiff ? "text-terra" : "text-ink-3")}>{assignedCharm.name}</span>
                                         <CharmDot color={CHARM_COLORS[assignedCharm.name] || "#4A6741"} />
                                       </div>
-                                    ) : <span className="text-muted-foreground text-[11px]">—</span>}
+                                    ) : <span className="text-ink-3 text-[11px]">—</span>}
                                   </div>
                                 );
                               })}
