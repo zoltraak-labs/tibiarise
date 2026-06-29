@@ -35,13 +35,13 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <Card radius="md" padding="none" className="overflow-hidden">
-      <div className="px-5 py-3 border-b border-border/50">
-        <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-muted-foreground font-medium">
+    <Card radius="md" padding="none" className="overflow-hidden border border-border">
+      <div className="px-5 py-3 border-b border-border">
+        <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 font-medium">
           {label}
         </div>
       </div>
-      <div className="divide-y divide-border/40">{children}</div>
+      <div className="divide-y divide-border">{children}</div>
     </Card>
   );
 }
@@ -58,10 +58,10 @@ function SettingRow({
   return (
     <div className="px-5 py-4 flex items-center justify-between gap-6">
       <div>
-        <div className="text-[13px] font-medium text-foreground mb-0.5">
+        <div className="text-[13px] font-medium text-ink mb-0.5">
           {title}
         </div>
-        <div className="text-[12px] text-muted-foreground leading-snug max-w-sm">
+        <div className="text-[12px] text-ink-3 leading-snug max-w-sm">
           {description}
         </div>
       </div>
@@ -137,7 +137,7 @@ export function SettingsView({
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">
           Home
         </Link>
@@ -146,11 +146,11 @@ export function SettingsView({
       </div>
 
       {/* Header */}
-      <div className="pb-6 mb-6 border-b border-border/50">
-        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground mb-1">
+      <div className="pb-6 mb-6 border-b border-border">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
           {t("title") || "Settings"}
         </h1>
-        <p className="font-mono text-[12px] text-muted-foreground">
+        <p className="font-mono text-[12px] text-ink-3">
           Manage your account preferences.
         </p>
       </div>
@@ -202,7 +202,7 @@ export function SettingsView({
                 onClick={handleExportData}
                 disabled={exporting || loading}
                 variant="outline"
-                className="h-8 px-4 rounded-[var(--radius-sm)] text-[12px] gap-1.5 border-border/60"
+                className="h-8 px-4 text-[12px] gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 {exporting
@@ -222,7 +222,7 @@ export function SettingsView({
                 onClick={() => setDeleteOpen(true)}
                 disabled={deleting || loading}
                 variant="destructive"
-                className="h-8 px-4 rounded-[var(--radius-sm)] text-[12px] gap-1.5"
+                className="h-8 px-4 text-[12px] gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t("gdpr.delete.button") || "Delete account"}
@@ -234,13 +234,13 @@ export function SettingsView({
 
       {/* Delete confirmation dialog */}
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent className="sm:max-w-[480px] border-border/60 bg-card rounded-[var(--radius-md)] p-6">
+        <DialogContent className="sm:max-w-[480px] border border-border bg-paper-2 rounded-md p-6">
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-[18px] font-medium text-destructive flex items-center gap-2">
+            <DialogTitle className="text-[18px] font-medium text-terra flex items-center gap-2">
               <ShieldAlert className="w-5 h-5" />
               {t("gdpr.delete.dialog.title") || "Delete Account"}
             </DialogTitle>
-            <DialogDescription className="text-[13px] text-muted-foreground leading-relaxed">
+            <DialogDescription className="text-[13px] text-ink-3 leading-relaxed">
               {t("gdpr.delete.dialog.description") ||
                 "This action is irreversible. All your data, linked characters, and hunt histories will be permanently deleted."}
             </DialogDescription>
@@ -250,7 +250,7 @@ export function SettingsView({
               variant="outline"
               disabled={deleting}
               onClick={() => setDeleteOpen(false)}
-              className="h-9 px-5 rounded-[var(--radius-sm)] text-[13px]"
+              className="h-9 px-5 text-[13px]"
             >
               {t("gdpr.delete.dialog.cancel") || "Cancel"}
             </Button>
@@ -258,7 +258,7 @@ export function SettingsView({
               disabled={deleting}
               onClick={handleDeleteAccount}
               variant="destructive"
-              className="h-9 px-5 rounded-[var(--radius-sm)] text-[13px]"
+              className="h-9 px-5 text-[13px]"
             >
               {deleting
                 ? "…"
