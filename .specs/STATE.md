@@ -12,6 +12,6 @@
 * **AD-007 (2026-06-29)**: Party & My Characters UI adjustments. Three screens diverge from the design spec: party cards lack Invite button, party dashboard header lacks Loot Split button, and the My Characters page uses a two-state table flow instead of the grid-cards-always-visible pattern. Keeping verification code flow; only changing layout. Feature spec: `.specs/features/party-mycharacters-ui-adjustments/`. Also updating `MyCharactersScreen.jsx` in the UI kit to reflect the 3-step verification modal.
 
 ## Handoff Snapshot
-* **Status**: Party & My Characters UI adjustments (AD-007) implemented. T1–T4 completed and verified successfully. T5 was skipped per user request.
+* **Status**: Design System visual conformance sweep (`ds-visual-conformance`) implemented and verified successfully. All 12 tasks completed and validated.
 * **Active Branch**: feat/design-system
-* **Next Steps**: Run independent feature-level validation, generate validation.md report, and conclude.
+* **Next Steps**: None. All screens updated and verified against the design system tokens.
