@@ -50,23 +50,23 @@ export const ProfitManagerView: React.FC = () => {
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">Home</Link>
         <span>›</span>
         <span>{t("title")}</span>
       </div>
 
       {/* Header */}
-      <div className="flex items-end justify-between gap-4 pb-6 mb-6 border-b border-border/50">
+      <div className="flex items-end justify-between gap-4 pb-6 mb-6 border-b border-border">
         <div>
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground mb-1">{t("title")}</h1>
-          <p className="font-mono text-[12px] text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">{t("title")}</h1>
+          <p className="font-mono text-[12px] text-ink-3">{t("subtitle")}</p>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Character selector */}
           <div className="flex items-center gap-2">
-            <Label htmlFor="characterSelect" className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground whitespace-nowrap">
+            <Label htmlFor="characterSelect" className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 whitespace-nowrap">
               {t("form.characterSelect.label")}
             </Label>
             <Select
@@ -74,12 +74,12 @@ export const ProfitManagerView: React.FC = () => {
               value={selectedCharacter || ""}
               defaultValue={characters?.[0]?.id || ""}
             >
-              <SelectTrigger id="characterSelect" className="h-9 text-[13px] bg-card border-border/70 rounded-[var(--radius-sm)] w-44 focus:ring-sage/20">
+              <SelectTrigger id="characterSelect" className="h-9 text-[13px] bg-paper-2 border border-border-strong rounded-sm w-44 focus:ring-sage/20 text-ink">
                 <SelectValue placeholder={t("form.characterSelect.placeholder")} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-paper-2 border border-border text-ink">
                 {characters?.map((char) => (
-                  <SelectItem key={char.id} value={char.id}>{char.name}</SelectItem>
+                  <SelectItem key={char.id} value={char.id} className="focus:bg-paper-3 focus:text-ink">{char.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -88,15 +88,15 @@ export const ProfitManagerView: React.FC = () => {
           {/* New entry dialog */}
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="h-9 px-4 rounded-[var(--radius-sm)] bg-foreground text-background hover:bg-foreground/90 text-[13px] font-medium gap-2">
+              <Button className="h-9 px-4 rounded-sm bg-ink text-paper hover:bg-ink/90 text-[13px] font-medium gap-2">
                 <Plus size={14} weight="bold" />
                 {t("buttons.newProfit")}
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 rounded-[var(--radius-md)] border-border/60">
+            <DialogContent className="sm:max-w-[425px] bg-paper-2 text-ink p-6 rounded-md border border-border">
               <DialogHeader className="mb-4 mt-4">
-                <DialogTitle className="text-[20px] font-medium tracking-[-0.02em]">{t("form.add.title")}</DialogTitle>
-                <DialogDescription className="text-[13px] text-muted-foreground">{t("form.add.description")}</DialogDescription>
+                <DialogTitle className="text-[20px] font-medium tracking-[-0.02em] text-ink">{t("form.add.title")}</DialogTitle>
+                <DialogDescription className="text-[13px] text-ink-3">{t("form.add.description")}</DialogDescription>
               </DialogHeader>
               <AddProfitEntry character={String(selectedCharacter)} setIsDialogOpen={setIsDialogOpen} />
             </DialogContent>
@@ -119,14 +119,14 @@ export const ProfitManagerView: React.FC = () => {
           </div>
         </div>
       ) : !history || history?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-3 border border-border/60 border-dashed rounded-[var(--radius-md)] bg-card/30">
-          <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
-            <Coins className="h-5 w-5 text-muted-foreground/40" />
+        <div className="flex flex-col items-center justify-center py-16 gap-3 border border-dashed border-border rounded-md bg-paper-2">
+          <div className="w-12 h-12 rounded-full bg-paper-3 border border-border flex items-center justify-center">
+            <Coins className="h-5 w-5 text-ink-3" />
           </div>
-          <p className="text-[14px] font-medium text-foreground">{t("noEntriesTitle")}</p>
-          <p className="text-[13px] text-muted-foreground text-center max-w-sm">{t("noProfitEntries")}</p>
-          <Button onClick={() => setIsDialogOpen(true)} variant="outline"
-            className="mt-2 h-9 px-5 rounded-[var(--radius-sm)] text-[13px]">
+          <p className="text-[14px] font-medium text-ink">{t("noEntriesTitle")}</p>
+          <p className="text-[13px] text-ink-3 text-center max-w-sm">{t("noProfitEntries")}</p>
+          <Button onClick={() => setIsDialogOpen(true)}
+            className="mt-2 h-9 px-5 rounded-sm bg-ink text-paper hover:bg-ink/90 text-[13px]">
             {t("buttons.addFirstHunt")}
           </Button>
         </div>
@@ -136,7 +136,7 @@ export const ProfitManagerView: React.FC = () => {
 
           <div className="space-y-3">
             <div className="flex justify-end">
-              <span className="font-mono text-[10px] text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-border/50">
+              <span className="font-mono text-[10px] text-ink-3 bg-paper-3 px-3 py-1.5 rounded-full border border-border">
                 {t.rich("tibiaTradeNote", {
                   tibiaTrade: (chunks) => (
                     <Link href="https://tibiatrade.gg/" target="_blank" rel="noopener noreferrer"
