@@ -544,10 +544,10 @@ function BadgeItem({ badge }: { badge: Badge }) {
           </div>
         </div>
       </TooltipTrigger>
-      <TooltipContent className="p-3 max-w-100 bg-card border border-border">
+      <TooltipContent className="p-3 max-w-100 bg-paper-2 border border-border rounded-md">
         <div className="flex flex-col gap-1">
           <div className="flex justify-between items-center gap-4 text-xs">
-            <span className="font-bold block">{name}</span>
+            <span className="font-bold block text-ink">{name}</span>
             <span
               className="text-[10px] uppercase font-bold tracking-wider block"
               style={{
@@ -559,22 +559,22 @@ function BadgeItem({ badge }: { badge: Badge }) {
           </div>
 
           {badge.unlocked && (
-            <div className="text-[10px] text-muted-foreground font-semibold">{tierText}</div>
+            <div className="text-[10px] text-ink-3 font-semibold">{tierText}</div>
           )}
 
-          <p className="text-xs mt-1 text-foreground leading-normal">{description}</p>
+          <p className="text-xs mt-1 text-ink leading-normal">{description}</p>
 
           {(!badge.unlocked || badge.tier !== "lendario") && (
             <div className="mt-2.5 flex flex-col gap-1 w-full">
-              <div className="flex justify-between text-[10px] text-muted-foreground">
+              <div className="flex justify-between text-[10px] text-ink-3">
                 <span>Progresso</span>
                 <span>{Math.round(badge.progress * 100)}%</span>
               </div>
-              <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden border border-border/20">
+              <div className="h-1.5 w-full bg-paper-3 rounded-pill overflow-hidden border border-border">
                 <div
                   className={cn(
-                    "h-full rounded-full transition-all duration-500",
-                    badge.tier === "none" ? "bg-muted-foreground/60" : "bg-primary"
+                    "h-full rounded-pill transition-all duration-500",
+                    badge.tier === "none" ? "bg-ink-3" : "bg-sage"
                   )}
                   style={{ width: `${badge.progress * 100}%` }}
                 />
@@ -609,21 +609,21 @@ export function Badges() {
   return (
     <Card radius="md" padding="md">
       <div className="flex justify-between items-center mb-4">
-        <div className="text-[15px] font-medium text-foreground">{t("achievements")}</div>
+        <div className="text-[15px] font-medium text-ink">{t("achievements")}</div>
 
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted py-1.5 px-3 rounded-full border border-border transition-all cursor-pointer">
+            <Button className="flex items-center gap-1.5 text-xs font-semibold text-ink-3 hover:text-ink hover:bg-paper-3 py-1.5 px-3 rounded-pill border border-border transition-all cursor-pointer bg-transparent">
               <Info className="h-3.5 w-3.5" />
               <span>Como Obter?</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-paper-2 border border-border rounded-md">
             <DialogHeader>
-              <DialogTitle className="text-[17px] font-medium tracking-[-0.02em]">
+              <DialogTitle className="text-[17px] font-medium tracking-[-0.02em] text-ink">
                 Guia de Conquistas
               </DialogTitle>
-              <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">
+              <p className="text-[13px] text-ink-3 mt-1 leading-relaxed">
                 Alcance cada tier para desbloquear molduras de perfil exclusivas.
               </p>
             </DialogHeader>

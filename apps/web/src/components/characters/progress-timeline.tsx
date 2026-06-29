@@ -13,11 +13,11 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="bg-card border border-border/60 rounded-sm px-3 py-2 text-[12px]">
-      <p className="font-mono font-medium text-foreground mb-0.5">{moment(item.payload.date).format("DD MMM")}</p>
+    <div className="bg-paper-2 border border-border rounded-sm px-3 py-2 text-[12px]">
+      <p className="font-mono font-medium text-ink mb-0.5">{moment(item.payload.date).format("DD MMM")}</p>
       <p className="font-mono text-sage">{new Intl.NumberFormat().format(item.value)} XP</p>
       {item.payload.level > 0 && (
-        <p className="font-mono text-muted-foreground text-[10px] mt-0.5">lv. {item.payload.level} ↑</p>
+        <p className="font-mono text-ink-3 text-[10px] mt-0.5">lv. {item.payload.level} ↑</p>
       )}
     </div>
   );
@@ -43,7 +43,7 @@ export function ProgressTimeline() {
 
   return (
     <Card radius="md" padding="md">
-      <div className="text-[15px] font-medium text-foreground mb-4">{t("last30Days")}</div>
+      <div className="text-[15px] font-medium text-ink mb-4">{t("last30Days")}</div>
       <div className="overflow-x-auto">
         <div style={{ minWidth: 560 }}>
           <ResponsiveContainer width="100%" height={120}>
@@ -56,7 +56,7 @@ export function ProgressTimeline() {
                 tickLine={false}
               />
               <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
-              <ReferenceLine y={0} stroke="var(--border-color, oklch(var(--border)))" strokeWidth={1} />
+              <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1} />
               <Bar dataKey="xp" radius={[2, 2, 0, 0]}>
                 {chartData.map((entry: { isZero: boolean; isNegative: boolean; isBest: boolean }, index: number) => (
                   <Cell
