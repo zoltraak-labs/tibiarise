@@ -1,0 +1,92 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+```bash
+# Install dependencies (always from root)
+npm install
+
+# Generate Prisma Client (required before dev/build)
+npm run db:generate
+
+# Development
+npm run dev:web        # web app only (Next.js with Turbopack)
+npm run dev:cron       # cron service only
+npm run dev            # all apps
+
+# Build
+npm run build          # full build (runs copy-public.js + turbo build)
+
+# Lint
+npm run lint           # all packages via turbo
+
+# UI component library (Storybook)
+npm run ui:storybook
+
+# Database
+npm run db:migrate     # run migrations
+npm run db:push        # push schema directly (dev only)
+
+# Add a shadcn component to the web app
+cd apps/web && npx shadcn@latest add <component>
+```
+
+There are no automated tests in this project.
+
+## Architecture
+
+Turborepo monorepo with NPM workspaces. Node 20 required.
+
+```
+apps/
+  web/          # Next.js 15 frontend (deployed to Vercel)
+  cron/         # Cron job service (deployed to Coolify/VPS)
+packages/
+  database/     # Shared Prisma client (PostgreSQL)
+  shared/       # Shared TypeScript models and utility functions
+  ui/           # Internal design system component library
+```
+
+### `@tibiarise/web` (apps/web)
+
+Next.js 15 App Router with:
+- **next-intl** for i18n — three locales: `en`, `pt`, `es` (default: `en`). All routes live under `app/[locale]/`.
+- **Route groups**: `(private)` routes (dashboard, settings) require auth; `(public)` routes do not. Auth check is enforced in `src/middleware.ts`.
+- **next-auth v5** with Google OAuth only. Session user ID is threaded through JWT callbacks in `src/auth.ts`.
+- **React Query** (`@tanstack/react-query`) for data fetching in client components. Query hooks live in `src/queries/`.
+- **Jotai** and **Zustand** for local/global client state. Stores in `src/stores/`.
+- **Zod** for validation schemas in `src/app/schemas/`.
+
+Directory layout inside `apps/web/src/`:
+- `app/` — Next.js route files (page.tsx, layout.tsx, API routes)
+- `views/` — full-page React components (one per route, imported by page.tsx)
+- `components/` — shared UI components organized by feature/domain
+- `queries/` — React Query hooks
+- `services/` — server-side data access / external API calls
+- `models/` — TypeScript types for domain entities
+- `stores/` — Zustand and Jotai state
+- `lib/utils.ts` — `cn()` helper + Tibia-specific formatters (currency, experience)
+- `i18n/routing.ts` — next-intl routing config
+
+### `@tibiarise/ui` (packages/ui)
+
+Internal component library built on Radix UI primitives + Tailwind CSS. Exports from `src/index.ts`. Components wrap shadcn patterns but live here rather than in the app so they can be shared. Storybook is the development environment for this package.
+
+**Design System**: The canonical design reference is in `ui_kits/tibiarise-app/index.html`. Key tokens: medieval/parchment palette, `30px medium` h1 page titles, `12px mono` subtitles, inline mono breadcrumbs with sage-colored links. Dark mode uses deep ink surfaces (`#16120E`/`#1E1A14`/`#252018`/`#2E2920`) per AD-004.
+
+### `@tibiarise/database` (packages/database)
+
+Prisma client singleton shared across apps. Schema in `prisma/schema.prisma`. Key models: `Character`, `User`, `DailyExperience`, `ProfitEntry`, `Party`, `PartyMember`.
+
+### `@tibiarise/shared` (packages/shared)
+
+Pure TypeScript — models and utility functions (formatting, calculations). No framework dependencies.
+
+## Key Conventions
+
+- **Path alias**: `@/` maps to `apps/web/src/` in the web app.
+- **Styling**: Tailwind CSS v4 with `cn()` from `@/lib/utils`. Components from `@tibiarise/ui` preferred over inline shadcn.
+- **External data**: Tibia game data is fetched from the TibiaData API (external). Internal data goes through Prisma/PostgreSQL.
+- **Feature specs**: Active feature planning lives in `.specs/features/`. Project decisions are logged in `.specs/STATE.md`.
