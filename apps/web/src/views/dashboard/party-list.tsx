@@ -14,10 +14,10 @@ export const PartyListView = () => {
       {/* Header */}
       <div className="flex items-start justify-between mb-7">
         <div>
-          <h1 className="text-[28px] font-medium tracking-[-0.025em] text-foreground mb-1">
+          <h1 className="text-[28px] font-medium tracking-[-0.025em] text-ink mb-1">
             {t("title")}
           </h1>
-          <div className="font-mono text-[12px] text-muted-foreground">
+          <div className="font-mono text-[12px] text-ink-3">
             {t("subtitle")}
           </div>
         </div>
@@ -31,17 +31,17 @@ export const PartyListView = () => {
           ))}
         </div>
       ) : !parties || parties.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-4 border border-dashed border-border/60 rounded-[var(--radius-md)] bg-card/20 text-center">
-          <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
-            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" className="text-muted-foreground/40">
+        <div className="flex flex-col items-center justify-center py-16 gap-4 border border-dashed border-border rounded-md bg-paper-2 text-center">
+          <div className="w-12 h-12 rounded-full bg-paper-3 border border-border flex items-center justify-center">
+            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" className="text-ink-3">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           </div>
           <div>
-            <p className="text-[14px] font-medium text-foreground mb-1">{t("noPartiesTitle")}</p>
-            <p className="font-mono text-[12px] text-muted-foreground max-w-sm mx-auto">{t("noPartiesDescription")}</p>
+            <p className="text-[14px] font-medium text-ink mb-1">{t("noPartiesTitle")}</p>
+            <p className="font-mono text-[12px] text-ink-3 max-w-sm mx-auto">{t("noPartiesDescription")}</p>
           </div>
           <CreatePartyDialog />
         </div>
