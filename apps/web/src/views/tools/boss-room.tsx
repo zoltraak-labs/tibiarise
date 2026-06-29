@@ -7,6 +7,13 @@ import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { Button } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import { Label } from "@tibiarise/ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@tibiarise/ui";
 import { toast } from "sonner";
 import {
   Play,
@@ -489,17 +496,21 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
               <div>
                 <Label className="text-[10px] text-ink-3 uppercase block mb-1">Sintetizador de Voz</Label>
-                <select
+                <Select
                   value={selectedVoiceName}
-                  onChange={(e) => setSelectedVoiceName(e.target.value)}
-                  className="w-full bg-paper-3 border border-border rounded-lg text-xs h-9 px-2 text-foreground outline-none focus:border-primary/40"
+                  onValueChange={setSelectedVoiceName}
                 >
-                  {availableVoices.map((voice, i) => (
-                    <option key={i} value={voice.name} className="bg-card">
-                      {voice.name} ({voice.lang})
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full bg-paper-3 border border-border rounded-lg text-xs h-9 px-2 text-foreground outline-none focus:border-primary/40">
+                    <SelectValue placeholder="Select voice" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableVoices.map((voice, i) => (
+                      <SelectItem key={i} value={voice.name}>
+                        {voice.name} ({voice.lang})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>

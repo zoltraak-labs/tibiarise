@@ -9,9 +9,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@tibiarise/ui";
+import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { Avatar } from "@radix-ui/react-avatar";
 import {
   BadgeDollarSign,
   ChevronLeftIcon,
@@ -26,7 +26,6 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AvatarFallback, AvatarImage } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 import { motion } from "framer-motion";
 

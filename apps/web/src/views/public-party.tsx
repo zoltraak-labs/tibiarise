@@ -23,8 +23,9 @@ import {
   ZapIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -576,6 +577,15 @@ function DropItem({
   const imageUrl = drop.itemId
     ? `https://static.tibia.com/images/charactertrade/objects/${drop.itemId}.gif`
     : `https://tibia.fandom.com/wiki/Special:FilePath/${formatWikiName(drop.itemName)}.gif`;
+  const [resolvedImageUrl, setResolvedImageUrl] = useState(imageUrl);
+  const [fallbackTried, setFallbackTried] = useState(false);
+  const [showBrokenStyle, setShowBrokenStyle] = useState(false);
+
+  useEffect(() => {
+    setResolvedImageUrl(imageUrl);
+    setFallbackTried(false);
+    setShowBrokenStyle(false);
+  }, [imageUrl]);
 
   return (
     <UITooltip delayDuration={0}>
@@ -589,24 +599,28 @@ function DropItem({
           )}
 
           <div className="relative z-10 p-2">
-            <img
-              src={imageUrl}
+            <Image
+              src={resolvedImageUrl}
               alt={drop.itemName}
-              className="w-8 h-8 object-contain group-hover:scale-110 transition-transform duration-300"
+              width={32}
+              height={32}
+              unoptimized
+              className={`w-8 h-8 object-contain group-hover:scale-110 transition-transform duration-300 ${showBrokenStyle ? "opacity-50" : ""}`}
               loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                // Fallback to a secondary source or placeholder
-                const target = e.currentTarget;
-                if (target.src.includes("tibia.fandom.com")) {
-                  // Try tibiawiki.com.br as second attempt
-                  // Note: TibiaWiki.com.br might use different naming, but usually similar
-                  target.src = `https://www.tibiawiki.com.br/wiki/Special:FilePath/${formatWikiName(drop.itemName)}.gif`;
-                } else {
-                  target.src =
-                    "https://static.tibia.com/images/charactertrade/objects/0.gif";
-                  target.style.opacity = "0.5";
+              onError={() => {
+                // Fallback to secondary source, then placeholder.
+                if (!fallbackTried && resolvedImageUrl.includes("tibia.fandom.com")) {
+                  setResolvedImageUrl(
+                    `https://www.tibiawiki.com.br/wiki/Special:FilePath/${formatWikiName(drop.itemName)}.gif`,
+                  );
+                  setFallbackTried(true);
+                  return;
                 }
+
+                setResolvedImageUrl(
+                  "https://static.tibia.com/images/charactertrade/objects/0.gif",
+                );
+                setShowBrokenStyle(true);
               }}
             />
           </div>
@@ -871,7 +885,8 @@ function PartyStats({
           {t("title")}
         </h2>
         <div className="flex gap-1 bg-muted/40 p-1 rounded-lg border border-border/50 text-xs">
-          <button
+          <Button
+            type="button"
             onClick={() => setMode("xp")}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-md font-medium transition-all ${
               mode === "xp"
@@ -881,8 +896,9 @@ function PartyStats({
           >
             <ZapIcon size={12} />
             XP
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
             onClick={() => setMode("profit")}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-md font-medium transition-all ${
               mode === "profit"
@@ -892,7 +908,7 @@ function PartyStats({
           >
             <CoinsIcon size={12} />
             Profit
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -27,6 +27,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  Separator,
 } from "@tibiarise/ui";
 
 interface GoalProps {
@@ -136,14 +137,14 @@ export const Goal = ({ experienceTable }: GoalProps) => {
                 })}
               </p>
 
-              <hr />
+              <Separator />
 
               <span>
                 {t("goal.result.estimatedDate")}:{" "}
                 {moment().add(days, "d").format("DD/MM/YYYY")}
               </span>
 
-              <hr />
+              <Separator />
 
               <span className="text-center text-sm">
                 {t.rich("goal.disclaimer.message", {

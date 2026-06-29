@@ -3,6 +3,7 @@
 import { acceptInvite } from "@/app/actions/party.actions";
 import { Button } from "@tibiarise/ui";
 import {
+  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -82,9 +83,9 @@ export const PartyInviteView = ({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+            <Label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
               {t("invite.selectCharacter")}
-            </label>
+            </Label>
             <Select value={characterId} onValueChange={setCharacterId}>
               <SelectTrigger className="w-full h-12 rounded-xl bg-background/50 border-border/50">
                 <SelectValue

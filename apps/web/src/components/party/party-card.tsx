@@ -74,9 +74,9 @@ export function PartyCard({ party }: PartyCardProps) {
 
       {/* View button */}
       <Link href={`/dashboard/party/${party.id}`}>
-        <button className="w-full font-sans text-[13px] font-medium bg-foreground text-background rounded-[var(--radius-sm)] py-2.5 cursor-pointer hover:opacity-90 transition-opacity">
+        <Button className="w-full font-sans text-[13px] font-medium bg-foreground text-background rounded-[var(--radius-sm)] py-2.5 cursor-pointer hover:opacity-90 transition-opacity">
           {t("buttons.viewParty")}
-        </button>
+        </Button>
       </Link>
     </div>
   );

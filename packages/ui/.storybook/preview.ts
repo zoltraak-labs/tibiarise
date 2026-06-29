@@ -18,6 +18,11 @@ const preview: Preview = {
         { name: "white", value: "#FFFFFF" },
       ],
     },
+    options: {
+      storySort: {
+        order: ["Introduction", "*"],
+      },
+    },
   },
 };
 

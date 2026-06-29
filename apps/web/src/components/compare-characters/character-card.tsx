@@ -1,7 +1,7 @@
 import { CharacterData } from "@/models/character-data.model";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@tibiarise/ui";
+import { Card, CardContent, CardHeader, CardTitle, Separator } from "@tibiarise/ui";
 
 interface CharacterCardProps {
   character: CharacterData;
@@ -53,7 +53,7 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
         </div>
       </CardHeader>
       <CardContent>
-        <hr className="my-4 border-border/60" />
+        <Separator className="my-4 border-border/60" />
 
         <div className="flex flex-col gap-2">
           <h3 className="font-bold">{t("card.lastMonthLabel")}</h3>

@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/routing";
+import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 
 export const Footer = () => {
@@ -43,14 +44,15 @@ export const Footer = () => {
           {t("terms")}
         </Link>
         <span>•</span>
-        <button
+        <Button
+          type="button"
           onClick={() => {
             window.dispatchEvent(new CustomEvent("tibiarise-open-cookie-preferences"));
           }}
           className="hover:text-primary transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium text-muted-foreground"
         >
           {t("cookies")}
-        </button>
+        </Button>
       </div>
 
       <span className="text-xs">

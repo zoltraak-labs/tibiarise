@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  Button,
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -20,103 +20,494 @@ import {
   Badge,
   BadgeId,
   BadgeRarity,
+  BadgeTier,
   calculateBadges,
 } from "@/utils/calculate-badges";
 import { Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@tibiarise/ui";
 
-const BADGE_ICONS: Record<BadgeId, string> = {
-  unstoppable: "🔥",
-  dedicated: "📅",
-  speed_leveler: "🚀",
-  top_hunter: "🏆",
-  peak_hunter: "🎯",
-  legendary_hero: "👑",
-  xp_millionaire: "💰",
-  power_gamer: "⚡",
+// ── Tier visual tokens ────────────────────────────────────────────────────────
+const TIER_STYLE: Record<
+  BadgeTier,
+  { bg: string; color: string; border: string }
+> = {
+  none: {
+    bg: "var(--paper-3)",
+    color: "var(--ink-3)",
+    border: "var(--border)",
+  },
+  novato: {
+    bg: "#F5EDE4",
+    color: "#9B6B38",
+    border: "rgba(160,112,58,0.25)",
+  },
+  cacador: {
+    bg: "#EFEEEC",
+    color: "#5B6270",
+    border: "rgba(107,114,128,0.25)",
+  },
+  veterano: {
+    bg: "#F5EDD8",
+    color: "#907830",
+    border: "rgba(160,136,64,0.25)",
+  },
+  mestre: {
+    bg: "#E4EDF5",
+    color: "#3868A0",
+    border: "rgba(72,120,168,0.25)",
+  },
+  lendario: {
+    bg: "var(--sage-light)",
+    color: "var(--sage-dark)",
+    border: "rgba(74,103,65,0.25)",
+  },
 };
 
-const TIER_BORDER: Record<Badge["tier"], string> = {
-  none: "rgba(120,113,108,0.3)",
-  bronze: "#9A6B3A",
-  silver: "#9B9B9B",
-  gold: "#C49A3A",
-  platinum: "#9B9B9B",
-  diamond: "#7C6FC9",
+const RARITY_BADGE_STYLE: Record<BadgeRarity, { bg: string; color: string }> = {
+  common: { bg: "var(--paper-3)", color: "var(--ink-3)" },
+  rare: { bg: "#E4EDF5", color: "#3868A0" },
+  epic: { bg: "var(--sage-light)", color: "var(--sage-dark)" },
+  legendary: { bg: "var(--ink)", color: "var(--paper)" },
 };
 
-const RARITY_COLORS: Record<Badge["rarity"], string> = {
-  common: "text-ink-3",
-  rare: "text-sage-mid font-medium",
-  epic: "text-sage font-medium",
-  legendary: "text-terra font-medium",
+// ── Guide data ────────────────────────────────────────────────────────────────
+type GuideTier = {
+  label: string;
+  value: string;
 };
 
-const BADGE_INFO_MODAL = [
+type GuideEntry = {
+  id: string;
+  rarity: BadgeRarity;
+  iconSymbol: string;
+  iconBg: string;
+  iconColor: string;
+  tiers: GuideTier[];
+};
+
+type GuideSection = {
+  label: string;
+  entries: GuideEntry[];
+};
+
+const GUIDE_SECTIONS: GuideSection[] = [
   {
-    id: "unstoppable" as BadgeId,
-    rarity: "epic" as BadgeRarity,
-    icon: "🔥",
-    thresholds: ["7 dias", "30 dias", "90 dias", "180 dias", "365 dias"],
+    label: "Consistência",
+    entries: [
+      {
+        id: "sem_intervalo",
+        rarity: "epic",
+        iconSymbol: "▲",
+        iconBg: "var(--terra-light)",
+        iconColor: "var(--terra)",
+        tiers: [
+          { label: "Novato", value: "7 dias" },
+          { label: "Caçador", value: "30 dias" },
+          { label: "Veterano", value: "90 dias" },
+          { label: "Mestre", value: "180 dias" },
+          { label: "Lendário", value: "365 dias" },
+        ],
+      },
+      {
+        id: "presenca",
+        rarity: "common",
+        iconSymbol: "●",
+        iconBg: "var(--paper-3)",
+        iconColor: "var(--ink-3)",
+        tiers: [
+          { label: "Novato", value: "15 dias" },
+          { label: "Caçador", value: "60 dias" },
+          { label: "Veterano", value: "150 dias" },
+          { label: "Mestre", value: "365 dias" },
+          { label: "Lendário", value: "730 dias" },
+        ],
+      },
+    ],
   },
   {
-    id: "dedicated" as BadgeId,
-    rarity: "common" as BadgeRarity,
-    icon: "📅",
-    thresholds: ["15 dias", "45 dias", "120 dias", "300 dias", "730 dias"],
+    label: "Evolução",
+    entries: [
+      {
+        id: "ascensao",
+        rarity: "rare",
+        iconSymbol: "↑",
+        iconBg: "var(--sage-light)",
+        iconColor: "var(--sage)",
+        tiers: [
+          { label: "Novato", value: "1 lv" },
+          { label: "Caçador", value: "2 lvs" },
+          { label: "Veterano", value: "3 lvs" },
+          { label: "Mestre", value: "5 lvs" },
+          { label: "Lendário", value: "10 lvs" },
+        ],
+      },
+      {
+        id: "a_grande_conta",
+        rarity: "legendary",
+        iconSymbol: "■",
+        iconBg: "var(--sage-light)",
+        iconColor: "var(--sage-dark)",
+        tiers: [
+          { label: "Novato", value: "100M XP" },
+          { label: "Caçador", value: "1B XP" },
+          { label: "Veterano", value: "10B XP" },
+          { label: "Mestre", value: "50B XP" },
+          { label: "Lendário", value: "100B XP" },
+        ],
+      },
+    ],
   },
   {
-    id: "speed_leveler" as BadgeId,
-    rarity: "rare" as BadgeRarity,
-    icon: "🚀",
-    thresholds: ["1 lvl", "2 lvls", "3 lvls", "5 lvls", "8 lvls"],
+    label: "Performance",
+    entries: [
+      {
+        id: "predador",
+        rarity: "epic",
+        iconSymbol: "★",
+        iconBg: "var(--terra-light)",
+        iconColor: "var(--terra)",
+        tiers: [
+          { label: "Novato", value: "2× média" },
+          { label: "Caçador", value: "4× média" },
+          { label: "Veterano", value: "8× média" },
+          { label: "Mestre", value: "15× média" },
+          { label: "Lendário", value: "30× média" },
+        ],
+      },
+      {
+        id: "elite",
+        rarity: "legendary",
+        iconSymbol: "◎",
+        iconBg: "var(--paper-3)",
+        iconColor: "var(--ink-2)",
+        tiers: [
+          { label: "Novato", value: "500K/h" },
+          { label: "Caçador", value: "1M/h" },
+          { label: "Veterano", value: "2M/h" },
+          { label: "Mestre", value: "5M/h" },
+          { label: "Lendário", value: "10M/h" },
+        ],
+      },
+    ],
   },
   {
-    id: "top_hunter" as BadgeId,
-    rarity: "epic" as BadgeRarity,
-    icon: "🏆",
-    thresholds: ["2x média", "4x média", "8x média", "15x média", "30x média"],
+    label: "Economia",
+    entries: [
+      {
+        id: "cacador_de_ouro",
+        rarity: "rare",
+        iconSymbol: "◆",
+        iconBg: "#F5EDD8",
+        iconColor: "#A08840",
+        tiers: [
+          { label: "Novato", value: "1M gp" },
+          { label: "Caçador", value: "10M gp" },
+          { label: "Veterano", value: "100M gp" },
+          { label: "Mestre", value: "1B gp" },
+          { label: "Lendário", value: "10B gp" },
+        ],
+      },
+    ],
   },
   {
-    id: "peak_hunter" as BadgeId,
-    rarity: "rare" as BadgeRarity,
-    icon: "🎯",
-    thresholds: ["5kk", "20kk", "50kk", "100kk", "250kk"],
-  },
-  {
-    id: "legendary_hero" as BadgeId,
-    rarity: "legendary" as BadgeRarity,
-    icon: "👑",
-    thresholds: ["Lvl 100", "Lvl 300", "Lvl 600", "Lvl 1000", "Lvl 2000"],
-  },
-  {
-    id: "xp_millionaire" as BadgeId,
-    rarity: "rare" as BadgeRarity,
-    icon: "💰",
-    thresholds: ["25kk", "100kk", "250kk", "500kk", "1.5kkk"],
-  },
-  {
-    id: "power_gamer" as BadgeId,
-    rarity: "epic" as BadgeRarity,
-    icon: "⚡",
-    thresholds: ["10kk", "40kk", "100kk", "200kk", "600kk"],
+    label: "Social",
+    entries: [
+      {
+        id: "forca_do_grupo",
+        rarity: "common",
+        iconSymbol: "◉",
+        iconBg: "#E4EDF5",
+        iconColor: "#4878A8",
+        tiers: [
+          { label: "Novato", value: "5" },
+          { label: "Caçador", value: "25" },
+          { label: "Veterano", value: "75" },
+          { label: "Mestre", value: "200" },
+          { label: "Lendário", value: "500" },
+        ],
+      },
+    ],
   },
 ];
 
+const TIER_PILL_STYLE = [
+  { label: "Novato", bg: "#F5EDE4", dot: "#A0703A", text: "#9B6B38", border: "rgba(160,112,58,0.2)" },
+  { label: "Caçador", bg: "#EFEEEC", dot: "#6B7280", text: "#5B6270", border: "rgba(107,114,128,0.2)" },
+  { label: "Veterano", bg: "#F5EDD8", dot: "#A08840", text: "#907830", border: "rgba(160,136,64,0.2)" },
+  { label: "Mestre", bg: "#E4EDF5", dot: "#4878A8", text: "#3868A0", border: "rgba(72,120,168,0.2)" },
+  { label: "Lendário", bg: "var(--sage-light)", dot: "var(--sage)", text: "var(--sage-dark)", border: "rgba(74,103,65,0.22)" },
+];
+
+const TIER_CARD_STYLE = [
+  { bg: "#F5EDE4", label: "#A0703A", value: "#9B6B38", border: "rgba(160,112,58,0.2)" },
+  { bg: "#EFEEEC", label: "#6B7280", value: "#5B6270", border: "rgba(107,114,128,0.2)" },
+  { bg: "#F5EDD8", label: "#A08840", value: "#907830", border: "rgba(160,136,64,0.2)" },
+  { bg: "#E4EDF5", label: "#4878A8", value: "#3868A0", border: "rgba(72,120,168,0.2)" },
+  { bg: "var(--sage-light)", label: "var(--sage)", value: "var(--sage-dark)", border: "rgba(74,103,65,0.22)" },
+];
+
+const GUIDE_NAMES: Record<string, string> = {
+  sem_intervalo: "Sem Intervalo",
+  presenca: "Presença",
+  ascensao: "Ascensão",
+  a_grande_conta: "A Grande Conta",
+  predador: "Predador",
+  elite: "Elite",
+  cacador_de_ouro: "Caçador de Ouro",
+  forca_do_grupo: "Força do Grupo",
+};
+
+const GUIDE_DESCRIPTIONS: Record<string, string> = {
+  sem_intervalo: "Dias consecutivos com XP registrado.",
+  presenca: "Dias totais com atividade registrada no TibiaRise.",
+  ascensao: "Levels conquistados nos últimos 7 dias.",
+  a_grande_conta: "XP total acumulado nos seus registros.",
+  predador: "Melhor dia de XP em relação à média do mês.",
+  elite: "XP/hora médio nas últimas 10 sessões registradas.",
+  cacador_de_ouro: "Profit líquido total registrado no Profit Manager.",
+  forca_do_grupo: "Sessões de party registradas no Party Tracker.",
+};
+
+const RARITY_LABEL: Record<BadgeRarity, string> = {
+  common: "COMUM",
+  rare: "RARO",
+  epic: "ÉPICO",
+  legendary: "LENDÁRIO",
+};
+
+// ── Guide modal ───────────────────────────────────────────────────────────────
+function AchievementsGuide() {
+  return (
+    <div className="flex flex-col gap-0">
+      {/* Tier legend */}
+      <div
+        style={{
+          padding: "10px 0 14px",
+          borderBottom: "0.5px solid rgba(22,18,14,0.10)",
+          display: "flex",
+          alignItems: "center",
+          gap: 5,
+          overflowX: "auto",
+          flexWrap: "wrap",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 10,
+            fontWeight: 500,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--ink-3)",
+            marginRight: 8,
+            flexShrink: 0,
+          }}
+        >
+          Tiers
+        </span>
+        {TIER_PILL_STYLE.map((tier, i) => (
+          <div key={tier.label} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 5,
+                padding: "4px 10px",
+                borderRadius: 100,
+                background: tier.bg,
+                border: `0.5px solid ${tier.border}`,
+                flexShrink: 0,
+              }}
+            >
+              <div
+                style={{
+                  width: 5,
+                  height: 5,
+                  borderRadius: "50%",
+                  background: tier.dot,
+                  flexShrink: 0,
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 10,
+                  fontWeight: 500,
+                  color: tier.text,
+                  letterSpacing: "0.04em",
+                }}
+              >
+                {tier.label}
+              </span>
+            </div>
+            {i < TIER_PILL_STYLE.length - 1 && (
+              <span style={{ color: "var(--ink-4)", fontSize: 10, padding: "0 1px" }}>→</span>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Achievement sections */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 24, paddingTop: 20 }}>
+        {GUIDE_SECTIONS.map((section) => (
+          <div key={section.label} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {/* Section header */}
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 10,
+                fontWeight: 500,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                color: "var(--ink-3)",
+                paddingBottom: 9,
+                borderBottom: "0.5px solid rgba(22,18,14,0.10)",
+              }}
+            >
+              {section.label}
+            </div>
+
+            {/* Achievements */}
+            {section.entries.map((entry) => {
+              const rarityStyle = RARITY_BADGE_STYLE[entry.rarity];
+              return (
+                <div
+                  key={entry.id}
+                  style={{
+                    background: "var(--paper-2)",
+                    borderRadius: 10,
+                    padding: "14px 16px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 11,
+                  }}
+                >
+                  {/* Header row */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 8,
+                        background: entry.iconBg,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        color: entry.iconColor,
+                        fontSize: 15,
+                        fontFamily: "var(--font-mono)",
+                        lineHeight: 1,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {entry.iconSymbol}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: 14,
+                          fontWeight: 500,
+                          color: "var(--ink)",
+                          letterSpacing: "-0.015em",
+                        }}
+                      >
+                        {GUIDE_NAMES[entry.id]}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "var(--ink-3)",
+                          marginTop: 3,
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {GUIDE_DESCRIPTIONS[entry.id]}
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 9,
+                        fontWeight: 500,
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        padding: "3px 8px",
+                        borderRadius: 5,
+                        background: rarityStyle.bg,
+                        color: rarityStyle.color,
+                        flexShrink: 0,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {RARITY_LABEL[entry.rarity]}
+                    </div>
+                  </div>
+
+                  {/* Tier threshold cards */}
+                  <div style={{ display: "flex", gap: 5 }}>
+                    {entry.tiers.map((tier, i) => {
+                      const cs = TIER_CARD_STYLE[i];
+                      return (
+                        <div
+                          key={tier.label}
+                          style={{
+                            flex: 1,
+                            padding: "8px 9px",
+                            borderRadius: 7,
+                            background: cs.bg,
+                            border: `0.5px solid ${cs.border}`,
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: 8,
+                              fontWeight: 500,
+                              letterSpacing: "0.09em",
+                              textTransform: "uppercase",
+                              color: cs.label,
+                              marginBottom: 4,
+                            }}
+                          >
+                            {tier.label}
+                          </div>
+                          <div
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: 12,
+                              fontWeight: 500,
+                              color: cs.value,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {tier.value}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Badge chip ────────────────────────────────────────────────────────────────
 function BadgeItem({ badge }: { badge: Badge }) {
   const t = useTranslations("Badges");
   const locale = useLocale();
   const name = t(`${badge.id}.name`);
+  const tierStyle = TIER_STYLE[badge.tier];
 
-  // Format current/threshold nicely (large numbers like XP as shortened text)
   const formatValue = (val: number) => {
-    if (val >= 1000000000) {
-      return `${(val / 1000000000).toFixed(1)}kkk`;
-    }
-    if (val >= 1000000) {
-      return `${Math.round(val / 1000000)}kk`;
-    }
+    if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}B`;
+    if (val >= 1_000_000) return `${Math.round(val / 1_000_000)}M`;
     return val.toLocaleString(locale);
   };
 
@@ -128,32 +519,26 @@ function BadgeItem({ badge }: { badge: Badge }) {
       });
 
   const tierText = t(`tier.${badge.tier}`);
-  const rarityText = t(`rarity.${badge.rarity}`);
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
-          className={cn(
-            "flex flex-col items-center gap-1.5 py-2 px-3.5 rounded-sm cursor-default select-none shrink-0 snap-start transition-colors min-w-[90px] border-[1.5px]",
-            badge.unlocked
-              ? "bg-sage-light border-sage-mid hover:bg-sage-light/80"
-              : "bg-paper-3 border-border hover:bg-paper-3/80"
-          )}
+          className="flex flex-col items-center gap-1.5 py-2 px-3.5 rounded-sm cursor-default select-none shrink-0 snap-start transition-colors min-w-[90px] border"
+          style={{
+            background: tierStyle.bg,
+            borderColor: tierStyle.border,
+          }}
         >
           <div
-            className={cn(
-              "font-mono text-[9px] tracking-[0.1em] uppercase font-medium",
-              badge.unlocked ? "text-sage-mid" : "text-ink-3"
-            )}
+            className="font-mono text-[9px] tracking-[0.1em] uppercase font-medium"
+            style={{ color: tierStyle.color }}
           >
             {badge.unlocked ? tierText : t("tier.none")}
           </div>
           <div
-            className={cn(
-              "text-[11px] font-medium text-center leading-tight",
-              badge.unlocked ? "text-foreground" : "text-ink-3"
-            )}
+            className="text-[11px] font-medium text-center leading-tight"
+            style={{ color: badge.unlocked ? "var(--ink)" : "var(--ink-3)" }}
           >
             {name}
           </div>
@@ -164,25 +549,22 @@ function BadgeItem({ badge }: { badge: Badge }) {
           <div className="flex justify-between items-center gap-4 text-xs">
             <span className="font-bold block">{name}</span>
             <span
-              className={cn(
-                "text-[10px] uppercase font-bold tracking-wider block",
-                RARITY_COLORS[badge.rarity],
-              )}
+              className="text-[10px] uppercase font-bold tracking-wider block"
+              style={{
+                color: RARITY_BADGE_STYLE[badge.rarity].color,
+              }}
             >
-              {rarityText}
+              {RARITY_LABEL[badge.rarity]}
             </span>
           </div>
 
-          <div className="text-[10px] text-muted-foreground font-semibold">
-            {badge.unlocked ? `${t("tier.none")}: ${tierText}` : t("tier.none")}
-          </div>
+          {badge.unlocked && (
+            <div className="text-[10px] text-muted-foreground font-semibold">{tierText}</div>
+          )}
 
-          <p className="text-xs mt-1 text-foreground leading-normal">
-            {description}
-          </p>
+          <p className="text-xs mt-1 text-foreground leading-normal">{description}</p>
 
-          {/* Custom progress bar in tooltip */}
-          {!badge.unlocked || badge.tier !== "diamond" ? (
+          {(!badge.unlocked || badge.tier !== "lendario") && (
             <div className="mt-2.5 flex flex-col gap-1 w-full">
               <div className="flex justify-between text-[10px] text-muted-foreground">
                 <span>Progresso</span>
@@ -192,44 +574,37 @@ function BadgeItem({ badge }: { badge: Badge }) {
                 <div
                   className={cn(
                     "h-full rounded-full transition-all duration-500",
-                    badge.tier === "none"
-                      ? "bg-muted-foreground/60"
-                      : "bg-primary",
+                    badge.tier === "none" ? "bg-muted-foreground/60" : "bg-primary"
                   )}
                   style={{ width: `${badge.progress * 100}%` }}
                 />
               </div>
             </div>
-          ) : null}
+          )}
         </div>
       </TooltipContent>
     </Tooltip>
   );
 }
 
+// ── Badges card ───────────────────────────────────────────────────────────────
 export function Badges() {
   const { data } = useGetCharacterData();
   const t = useTranslations("CharacterPage");
-  const tBadges = useTranslations("Badges");
 
   if (!data) return null;
 
   const badges = calculateBadges(data);
-  const unlocked = badges.filter((b: Badge) => b.unlocked);
-  const locked = badges.filter((b: Badge) => !b.unlocked);
-
-  // Sort unlocked by tier strength (diamond > platinum > gold > silver > bronze)
-  const tierWeights: Record<Badge["tier"], number> = {
-    diamond: 5,
-    platinum: 4,
-    gold: 3,
-    silver: 2,
-    bronze: 1,
+  const tierWeights: Record<BadgeTier, number> = {
+    lendario: 5,
+    mestre: 4,
+    veterano: 3,
+    cacador: 2,
+    novato: 1,
     none: 0,
   };
 
-  unlocked.sort((a, b) => tierWeights[b.tier] - tierWeights[a.tier]);
-  const sorted = [...unlocked, ...locked];
+  const sorted = [...badges].sort((a, b) => tierWeights[b.tier] - tierWeights[a.tier]);
 
   return (
     <Card radius="md" padding="md">
@@ -238,142 +613,21 @@ export function Badges() {
 
         <Dialog>
           <DialogTrigger asChild>
-            <button className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted py-1.5 px-3 rounded-full border border-border transition-all cursor-pointer">
+            <Button className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted py-1.5 px-3 rounded-full border border-border transition-all cursor-pointer">
               <Info className="h-3.5 w-3.5" />
               <span>Como Obter?</span>
-            </button>
+            </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                <span>🏆</span> Guia de Conquistas (Com Tier Diamante 🌌)
+              <DialogTitle className="text-[17px] font-medium tracking-[-0.02em]">
+                Guia de Conquistas
               </DialogTitle>
-              <DialogDescription>
-                Descubra todas as conquistas do TibiaRise e os requisitos para
-                evoluir suas molduras metálicas e cósmicas.
-              </DialogDescription>
+              <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">
+                Alcance cada tier para desbloquear molduras de perfil exclusivas.
+              </p>
             </DialogHeader>
-
-            <div className="grid gap-4 mt-4">
-              {BADGE_INFO_MODAL.map((info) => {
-                const bName = tBadges(`${info.id}.name`);
-                const bDesc = tBadges(`${info.id}.description`);
-
-                // Calculate dynamic thresholds for Speed Leveler based on character level
-                const level = Number(data.character.level || 0);
-                let thresholds = info.thresholds;
-                if (info.id === "speed_leveler") {
-                  if (level >= 1000) {
-                    thresholds = [
-                      "1 lvl",
-                      "2 lvls",
-                      "3 lvls",
-                      "4 lvls",
-                      "5 lvls",
-                    ];
-                  } else if (level >= 600) {
-                    thresholds = [
-                      "1 lvl",
-                      "2 lvls",
-                      "4 lvls",
-                      "6 lvls",
-                      "10 lvls",
-                    ];
-                  } else if (level >= 300) {
-                    thresholds = [
-                      "2 lvls",
-                      "4 lvls",
-                      "8 lvls",
-                      "12 lvls",
-                      "18 lvls",
-                    ];
-                  } else if (level >= 100) {
-                    thresholds = [
-                      "3 lvls",
-                      "6 lvls",
-                      "12 lvls",
-                      "20 lvls",
-                      "30 lvls",
-                    ];
-                  } else {
-                    thresholds = [
-                      "5 lvls",
-                      "10 lvls",
-                      "20 lvls",
-                      "35 lvls",
-                      "50 lvls",
-                    ];
-                  }
-                }
-
-                return (
-                  <div
-                    key={info.id}
-                    className="p-4 bg-muted/30 border border-border rounded-xl flex flex-col gap-3"
-                  >
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-2xl">{info.icon}</span>
-                        <span className="font-bold text-sm">{bName}</span>
-                      </div>
-                      <span
-                        className={cn(
-                          "text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-card border border-border/60",
-                          RARITY_COLORS[info.rarity],
-                        )}
-                      >
-                        {tBadges(`rarity.${info.rarity}`)}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground">{bDesc}</p>
-
-                    <div className="grid grid-cols-5 gap-2 mt-1">
-                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
-                        <span className="text-[9px] font-bold text-ink-3 uppercase leading-none">
-                          Bronze 🥉
-                        </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
-                          {thresholds[0]}
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
-                        <span className="text-[9px] font-bold text-ink-3 uppercase leading-none">
-                          Prata 🥈
-                        </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
-                          {thresholds[1]}
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
-                        <span className="text-[9px] font-bold text-ink uppercase leading-none">
-                          Ouro 🥇
-                        </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
-                          {thresholds[2]}
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
-                        <span className="text-[9px] font-bold text-sage-mid uppercase leading-none">
-                          Platina 💎
-                        </span>
-                        <span className="text-[11px] font-semibold mt-1 leading-none text-foreground">
-                          {thresholds[3]}
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center p-2 rounded-md bg-paper-2 border border-border text-center">
-                        <span className="text-[9px] font-bold text-sage uppercase leading-none">
-                          Diamante 🌌
-                        </span>
-                        <span className="text-[11px] font-bold mt-1 text-foreground leading-none">
-                          {thresholds[4]}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <AchievementsGuide />
           </DialogContent>
         </Dialog>
       </div>
