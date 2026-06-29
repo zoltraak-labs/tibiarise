@@ -13,6 +13,20 @@ import {
 import { Input } from "@tibiarise/ui";
 import { Label } from "@tibiarise/ui";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Textarea,
+} from "@tibiarise/ui";
+import {
   useInvalidatePartyData,
   usePartyHuntSessions,
   useSearchHuntingPlaces,
@@ -227,7 +241,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                   !selectedHunt && (
                      <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-md max-h-48 overflow-y-auto">
                       {searchResults.map((place) => (
-                        <button
+                        <Button
                           key={place.name}
                           type="button"
                           onClick={() => handleSelectHunt(place.name)}
@@ -238,14 +252,14 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                             className="text-muted-foreground"
                           />
                           {place.name}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   )}
               </div>
               <div className="space-y-2">
                 <Label>{t("sessions.sessionDataLabel")}</Label>
-                <textarea
+                <Textarea
                   value={rawData}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -285,18 +299,27 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                     {unrecognizedPlayers.map((name) => (
                       <div key={name} className="flex items-center justify-between gap-4 text-sm">
                         <span className="font-mono text-muted-foreground truncate max-w-[150px]">{name}</span>
-                        <select
-                          value={playerMappings[name] || ""}
-                          onChange={(e) => setPlayerMappings({ ...playerMappings, [name]: e.target.value })}
-                           className="bg-background border border-border rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                        <Select
+                          value={playerMappings[name] || "__unassigned__"}
+                          onValueChange={(value) =>
+                            setPlayerMappings({
+                              ...playerMappings,
+                              [name]: value === "__unassigned__" ? "" : value,
+                            })
+                          }
                         >
-                          <option value="">Guest (Unassigned)</option>
-                          {members?.map((m) => (
-                            <option key={m.id} value={m.character.name}>
-                              {m.character.name}
-                            </option>
-                          ))}
-                        </select>
+                          <SelectTrigger className="bg-background border border-border rounded-md px-2 py-1 text-sm">
+                            <SelectValue placeholder="Guest (Unassigned)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="__unassigned__">Guest (Unassigned)</SelectItem>
+                            {members?.map((m) => (
+                              <SelectItem key={m.id} value={m.character.name}>
+                                {m.character.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
                     ))}
                   </div>
@@ -322,57 +345,57 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
       ) : (
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left p-4 font-medium text-muted-foreground">
+            <Table className="w-full text-sm">
+              <TableHeader>
+                <TableRow className="border-b border-border">
+                  <TableHead className="text-left p-4 font-medium text-muted-foreground">
                     {t("sessions.table.name")}
-                  </th>
-                  <th className="text-left p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-left p-4 font-medium text-muted-foreground">
                     {t("sessions.table.date")}
-                  </th>
-                  <th className="text-right p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-right p-4 font-medium text-muted-foreground">
                     {t("sessions.table.loot")}
-                  </th>
-                  <th className="text-right p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-right p-4 font-medium text-muted-foreground">
                     {t("sessions.table.supplies")}
-                  </th>
-                  <th className="text-right p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-right p-4 font-medium text-muted-foreground">
                     {t("sessions.table.balance")}
-                  </th>
-                  <th className="text-right p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="text-right p-4 font-medium text-muted-foreground">
                     {t("sessions.table.duration")}
-                  </th>
-                  <th className="p-4" />
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="p-4" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {sessions.map((s) => (
-                  <tr
+                  <TableRow
                     key={s.id}
                     className="border-b border-border/30 hover:bg-accent/30 transition-colors"
                   >
-                    <td className="p-4 font-medium">{s.huntName}</td>
-                    <td className="p-4 text-muted-foreground">
+                    <TableCell className="p-4 font-medium">{s.huntName}</TableCell>
+                    <TableCell className="p-4 text-muted-foreground">
                       {new Date(s.huntDate).toLocaleDateString()}
-                    </td>
-                    <td className="p-4 text-right text-success">
+                    </TableCell>
+                    <TableCell className="p-4 text-right text-success">
                       {formatGold(s.loot)}
-                    </td>
-                    <td className="p-4 text-right text-destructive">
+                    </TableCell>
+                    <TableCell className="p-4 text-right text-destructive">
                       {formatGold(s.supplies)}
-                    </td>
-                    <td
+                    </TableCell>
+                    <TableCell
                       className={`p-4 text-right font-medium ${parseInt(s.balance) >= 0 ? "text-success" : "text-destructive"}`}
                     >
                       {formatGold(s.balance)}
-                    </td>
-                    <td className="p-4 text-right text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="p-4 text-right text-muted-foreground">
                       {s.duration
                         ? `${Math.floor(s.duration / 60)}h ${s.duration % 60}m`
                         : "-"}
-                    </td>
-                    <td className="p-4 text-right">
+                    </TableCell>
+                    <TableCell className="p-4 text-right">
                       <Button
                         variant="ghost"
                         size="icon"
@@ -381,11 +404,11 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                       >
                         <Trash2Icon size={14} />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

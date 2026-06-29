@@ -3,6 +3,7 @@
 import { usePartyBalance, usePartyHuntSessions } from "@/queries/party.queries";
 import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
 import { parseSessionData, PlayerData } from "@/services/loot-split/parse-players-data";
+import { Button } from "@tibiarise/ui";
 import {
   ArrowRightIcon,
   ChevronRightIcon,
@@ -187,7 +188,8 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {t("balance.transferFrom")}
               </span>
-              <button
+              <Button
+                type="button"
                 onClick={() =>
                   copyToClipboard(
                     `${transfer.from} pays ${formatGold(transfer.amount.toString())} to ${transfer.to}`,
@@ -196,7 +198,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                 className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-primary/10 text-primary"
               >
                 <CopyIcon size={14} />
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-center gap-4">

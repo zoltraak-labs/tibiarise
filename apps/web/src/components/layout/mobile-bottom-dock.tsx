@@ -76,7 +76,8 @@ export function MobileBottomDock() {
         </Link>
 
         {/* Tools Trigger */}
-        <button
+        <Button
+          type="button"
           onClick={() => setToolsOpen(true)}
           className={cn(
             "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none",
@@ -85,10 +86,11 @@ export function MobileBottomDock() {
         >
           <Wrench size={20} />
           <span className="text-[9px] font-medium">{tMobileNav("tools")}</span>
-        </button>
+        </Button>
 
         {/* Menu / Profile Trigger */}
-        <button
+        <Button
+          type="button"
           onClick={() => setMenuOpen(true)}
           className={cn(
             "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none",
@@ -109,7 +111,7 @@ export function MobileBottomDock() {
             <List size={20} />
           )}
           <span className="text-[9px] font-medium">{tMobileNav("menu")}</span>
-        </button>
+        </Button>
       </nav>
 
       {/* ============================================
@@ -126,12 +128,13 @@ export function MobileBottomDock() {
               <Drawer.Title className="text-lg font-medium font-sans text-foreground">
                 {tMobileNav("toolsDrawer.title")}
               </Drawer.Title>
-              <button 
+              <Button
+                type="button"
                 onClick={() => setToolsOpen(false)}
                 className="w-8 h-8 rounded-full bg-paper-3 flex items-center justify-center text-muted-foreground"
               >
                 <X size={16} />
-              </button>
+              </Button>
             </div>
 
             {/* List of tools */}

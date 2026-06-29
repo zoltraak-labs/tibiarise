@@ -1,6 +1,6 @@
 "use client";
 import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Card } from "@tibiarise/ui";
+import { Button, Card, Input, Label } from "@tibiarise/ui";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { levelExperience } from "@/utils/level-formulae";
@@ -161,11 +161,11 @@ export default function ExperienceSimulatorView() {
               {/* Current Level */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("form.currentLevel.label")}
-                  </label>
+                  </Label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <Input
                       type="number"
                       value={currentLevelInput}
                       onChange={(e) => setCurrentLevelInput(e.target.value)}
@@ -182,11 +182,11 @@ export default function ExperienceSimulatorView() {
               {/* Goal Level */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("form.goalLevel.label")}
-                  </label>
+                  </Label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <Input
                       type="number"
                       value={goalLevelInput}
                       onChange={(e) => setGoalLevelInput(e.target.value)}
@@ -202,13 +202,14 @@ export default function ExperienceSimulatorView() {
 
               {/* Hunt Performance Presets */}
               <div className="space-y-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Hunt Performance
-                </label>
+                </Label>
                 <div className="grid grid-cols-4 gap-2">
                   {XP_PRESETS.map((preset) => (
-                    <button
+                    <Button
                       key={preset.label}
+                      type="button"
                       onClick={() => applyPreset(preset)}
                       className={`text-[11px] font-semibold py-2 px-1 rounded-lg border transition-all ${
                         dailyExperience === preset.xp
@@ -217,7 +218,7 @@ export default function ExperienceSimulatorView() {
                       }`}
                     >
                       {preset.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -225,11 +226,11 @@ export default function ExperienceSimulatorView() {
               {/* Daily XP */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("form.dailyExperience.label")}
-                  </label>
+                  </Label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <Input
                       type="text"
                       inputMode="numeric"
                       value={dailyXpInput}
@@ -250,11 +251,11 @@ export default function ExperienceSimulatorView() {
               {/* Hours per Day */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Hours per Day
-                  </label>
+                  </Label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <Input
                       type="number"
                       min={1}
                       max={24}
@@ -268,13 +269,13 @@ export default function ExperienceSimulatorView() {
                 <p className="text-[10px] text-muted-foreground font-mono text-right">hunting hours per day</p>
               </div>
 
-              <button
+              <Button
                 onClick={handleCalculate}
                 className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all"
               >
                 <Zap className="h-4 w-4" />
                 Calculate
-              </button>
+              </Button>
             </div>
           </div>
 

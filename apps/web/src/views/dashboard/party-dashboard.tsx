@@ -7,6 +7,13 @@ import { InviteDialog } from "@/components/party/invite-dialog";
 import { PartyOverviewTab } from "@/components/party/party-overview-tab";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
 import { Button } from "@tibiarise/ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { usePartyBalance, usePartyDetails, usePartyHuntSessions } from "@/queries/party.queries";
 import {
@@ -114,12 +121,13 @@ function PartyDashboardTab({
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="px-5 py-4 border-b border-border flex justify-between items-center">
             <h3 className="text-sm font-bold text-foreground">Top Sessions</h3>
-            <button
+            <Button
+              type="button"
               onClick={() => onNavigate("sessions")}
               className="text-xs font-mono text-primary hover:underline"
             >
               View all →
-            </button>
+            </Button>
           </div>
           {topSessions.length === 0 ? (
             <div className="px-5 py-8 text-center text-muted-foreground text-sm">No sessions yet</div>
@@ -350,8 +358,9 @@ export const PartyDashboardView = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div className="flex gap-1 bg-card p-1 rounded-lg border border-border">
           {tabs.map((tab) => (
-            <button
+            <Button
               key={tab.key}
+              type="button"
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeTab === tab.key
@@ -361,7 +370,7 @@ export const PartyDashboardView = () => {
             >
               {tab.icon}
               <span className="hidden sm:inline">{tab.label}</span>
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -371,8 +380,9 @@ export const PartyDashboardView = () => {
             {/* Period filter buttons */}
              <div className="flex gap-1 bg-card p-1 rounded-lg border border-border">
               {periodOptions.map((opt) => (
-                <button
+                <Button
                   key={opt.key || "all"}
+                  type="button"
                   onClick={() => setPeriod(opt.key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                     period === opt.key
@@ -381,24 +391,30 @@ export const PartyDashboardView = () => {
                   }`}
                 >
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
             
             {/* Month selector dropdown */}
              <div className="bg-card p-1 rounded-lg border border-border flex items-center">
-              <select
-                value={period && period.includes("-") ? period : ""}
-                onChange={(e) => setPeriod(e.target.value || undefined)}
-                className="bg-transparent border-0 text-xs font-medium text-muted-foreground focus:ring-0 focus:outline-none cursor-pointer py-1.5 px-2 hover:text-foreground transition-all duration-200"
+              <Select
+                value={period && period.includes("-") ? period : "__none__"}
+                onValueChange={(value) =>
+                  setPeriod(value === "__none__" ? undefined : value)
+                }
               >
-                <option value="" className="bg-card text-foreground">Select Month</option>
-                {monthOptions.map((m) => (
-                  <option key={m.value} value={m.value} className="bg-card text-foreground">
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="bg-transparent border-0 text-xs font-medium text-muted-foreground py-1.5 px-2 hover:text-foreground transition-all duration-200 h-auto">
+                  <SelectValue placeholder="Select Month" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Select Month</SelectItem>
+                  {monthOptions.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
         )}

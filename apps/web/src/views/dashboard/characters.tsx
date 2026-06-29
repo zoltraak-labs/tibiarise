@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@tibiarise/ui";
-import { DialogContent, DialogTitle } from "@tibiarise/ui";
+import { Dialog, DialogContent, DialogTitle } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import {
   Table,
@@ -29,7 +29,6 @@ import {
   useCreateVerificationCode,
   useUpdateVerificationCode,
 } from "@/queries/verify-character.queries";
-import { Dialog } from "@radix-ui/react-dialog";
 import {
   AlertCircle,
   ArrowLeft,

@@ -13,7 +13,7 @@ import {
 } from "@/services/loot-split/parse-players-data";
 import { formatNumberToLocaleString } from "@/utils/format-number";
 import { cn } from "@/lib/utils";
-import { Card } from "@tibiarise/ui";
+import { Button, Card, Input, Textarea } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -228,7 +228,7 @@ export default function LootSplitView() {
           </div>
 
           {/* Paste button */}
-          <button
+          <Button
             type="button"
             onClick={handleClipboardPaste}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-foreground text-background rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
@@ -245,7 +245,7 @@ export default function LootSplitView() {
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
             {t("form.result.pasteClipboard") || "Paste from Clipboard"}
-          </button>
+          </Button>
 
           {/* Dropzone textarea */}
           <div
@@ -291,7 +291,7 @@ export default function LootSplitView() {
                 </div>
               </div>
             )}
-            <textarea
+            <Textarea
               ref={textareaRef}
               value={rawText}
               onChange={handleTextChange}
@@ -311,19 +311,21 @@ export default function LootSplitView() {
           {/* Footer actions */}
           <div className="flex gap-2">
             {rawText ? (
-              <button
+              <Button
+                type="button"
                 onClick={handleClear}
                 className="flex-1 py-[9px] font-mono text-[11px] tracking-[0.04em] text-muted-foreground border border-border rounded-[var(--radius-sm)] bg-transparent cursor-pointer hover:border-border-strong hover:text-foreground transition-colors"
               >
                 {t("form.clear") || "Clear"}
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                type="button"
                 onClick={() => applyText(SAMPLE_LOG)}
                 className="flex-1 py-[9px] font-mono text-[11px] tracking-[0.04em] text-sage border border-border rounded-[var(--radius-sm)] bg-transparent cursor-pointer hover:border-sage transition-colors"
               >
                 {t("form.loadSample") || "Load sample data"}
-              </button>
+              </Button>
             )}
           </div>
         </Card>
@@ -372,7 +374,7 @@ export default function LootSplitView() {
                 </div>
                 <div className="flex flex-wrap gap-1.5 justify-end max-w-[260px]">
                   {sessionData.players.map((player) => (
-                    <button
+                    <Button
                       key={player.name}
                       type="button"
                       onClick={() => handleTogglePlayer(player)}
@@ -384,7 +386,7 @@ export default function LootSplitView() {
                       )}
                     >
                       {player.name}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -555,7 +557,7 @@ export default function LootSplitView() {
                           {player.name}
                         </div>
                         <div className="relative">
-                          <input
+                          <Input
                             type="number"
                             onChange={(e) =>
                               handleAddExtraExpense(
@@ -618,7 +620,8 @@ export default function LootSplitView() {
                           <div className="font-mono text-[10px] text-muted-foreground bg-paper-3 border border-border px-[10px] py-1 rounded-full hidden sm:block">
                             {transferCmd(transfer)}
                           </div>
-                          <button
+                          <Button
+                            type="button"
                             onClick={() =>
                               copyText(transferCmd(transfer), setCopiedIdx, i)
                             }
@@ -632,7 +635,7 @@ export default function LootSplitView() {
                             {copiedIdx === i
                               ? t("form.result.copied") || "Copied!"
                               : t("form.result.copy") || "Copy"}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ))}
@@ -640,7 +643,8 @@ export default function LootSplitView() {
 
                   {/* Footer copy actions */}
                   <div className="flex items-center gap-4 mt-[14px] flex-wrap">
-                    <button
+                    <Button
+                      type="button"
                       onClick={copyAllMessages}
                       className={cn(
                         "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-semibold border-none cursor-pointer transition-colors",
@@ -652,11 +656,12 @@ export default function LootSplitView() {
                       {copiedFull
                         ? t("form.result.copied") || "Copied!"
                         : t("form.result.copyFull") || "Copy Full Clipboard Message"}
-                    </button>
+                    </Button>
                     {[...new Set(transfers.transfers.map((tr) => tr.from))].map(
                       (payer) => (
-                        <button
+                        <Button
                           key={payer}
+                          type="button"
                           onClick={() => {
                             const text = transfers.transfers
                               .filter((tr) => tr.from === payer)
@@ -674,7 +679,7 @@ export default function LootSplitView() {
                           {copiedPayer === payer
                             ? `Copied ${payer}!`
                             : `Copy ${payer} transfers`}
-                        </button>
+                        </Button>
                       ),
                     )}
                   </div>

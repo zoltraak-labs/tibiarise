@@ -28,8 +28,15 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
 import {
@@ -248,14 +255,14 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   searchResults.length > 0 && (
                     <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg max-h-48 overflow-y-auto">
                       {searchResults.map((item) => (
-                        <button
+                        <Button
                           key={item.name}
                           type="button"
                           onClick={() => handleSelectItem(item)}
                           className="w-full text-left px-3 py-2 hover:bg-accent/50 text-sm transition-colors"
                         >
                           {item.name}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   )}
@@ -283,34 +290,16 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
               </div>
               <div className="space-y-2">
                 <Label>{t("drops.currencyLabel")}</Label>
-                <div className="flex space-x-4">
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="radio"
-                      id="currency-gold"
-                      value="GOLD"
-                      checked={currency === "GOLD"}
-                      onChange={() => setCurrency("GOLD")}
-                      className="accent-primary"
-                    />
-                    <Label htmlFor="currency-gold" className="cursor-pointer">
-                      Gold
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="radio"
-                      id="currency-tc"
-                      value="TIBIA_COIN"
-                      checked={currency === "TIBIA_COIN"}
-                      onChange={() => setCurrency("TIBIA_COIN")}
-                      className="accent-primary"
-                    />
-                    <Label htmlFor="currency-tc" className="cursor-pointer">
-                      Tibia Coin
-                    </Label>
-                  </div>
-                </div>
+                <Select value={currency} onValueChange={(v) => setCurrency(v as "GOLD" | "TIBIA_COIN")}>
+                  <SelectTrigger className="bg-background border-border rounded-lg">
+                    <SelectValue placeholder="Select currency" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectLabel>Currency</SelectLabel>
+                    <SelectItem value="GOLD">Gold</SelectItem>
+                    <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               {members.length > 0 && (
                 <div className="space-y-2">
@@ -452,47 +441,24 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                 </div>
                 <div className="space-y-2">
                   <Label>{t("drops.currencyLabel")}</Label>
-                  <div className="flex space-x-4">
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="radio"
-                        id="edit-currency-gold"
-                        value="GOLD"
-                        checked={editingDrop.currency === "GOLD"}
-                        onChange={() =>
-                          setEditingDrop({ ...editingDrop, currency: "GOLD" })
-                        }
-                        className="accent-primary"
-                      />
-                      <Label
-                        htmlFor="edit-currency-gold"
-                        className="cursor-pointer"
-                      >
-                        Gold
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="radio"
-                        id="edit-currency-tc"
-                        value="TIBIA_COIN"
-                        checked={editingDrop.currency === "TIBIA_COIN"}
-                        onChange={() =>
-                          setEditingDrop({
-                            ...editingDrop,
-                            currency: "TIBIA_COIN",
-                          })
-                        }
-                        className="accent-primary"
-                      />
-                      <Label
-                        htmlFor="edit-currency-tc"
-                        className="cursor-pointer"
-                      >
-                        Tibia Coin
-                      </Label>
-                    </div>
-                  </div>
+                  <Select
+                    value={editingDrop.currency}
+                    onValueChange={(v) =>
+                      setEditingDrop({
+                        ...editingDrop,
+                        currency: v as "GOLD" | "TIBIA_COIN",
+                      })
+                    }
+                  >
+                    <SelectTrigger className="bg-background border-border rounded-lg">
+                      <SelectValue placeholder="Select currency" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectLabel>Currency</SelectLabel>
+                      <SelectItem value="GOLD">Gold</SelectItem>
+                      <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label>{t("drops.sourceLabel")}</Label>
@@ -582,42 +548,42 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       ) : (
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-muted/30 border-b border-border/30 text-left">
-                  <th className="p-4 font-medium text-muted-foreground">
+            <Table className="w-full text-sm">
+              <TableHeader>
+                <TableRow className="bg-muted/30 border-b border-border/30 text-left">
+                  <TableHead className="p-4 font-medium text-muted-foreground">
                     {t("drops.table.item")}
-                  </th>
-                  <th className="p-4 font-medium text-muted-foreground text-right">
+                  </TableHead>
+                  <TableHead className="p-4 font-medium text-muted-foreground text-right">
                     {t("drops.table.quantity")}
-                  </th>
-                  <th className="p-4 font-medium text-muted-foreground text-right">
+                  </TableHead>
+                  <TableHead className="p-4 font-medium text-muted-foreground text-right">
                     {t("drops.table.value")}
-                  </th>
-                  <th className="p-4 font-medium text-muted-foreground text-right">
+                  </TableHead>
+                  <TableHead className="p-4 font-medium text-muted-foreground text-right">
                     {t("drops.table.total")}
-                  </th>
-                  <th className="p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="p-4 font-medium text-muted-foreground">
                     Dropped by
-                  </th>
-                  <th className="p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="p-4 font-medium text-muted-foreground">
                     {t("drops.table.status")}
-                  </th>
-                  <th className="p-4 font-medium text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="p-4 font-medium text-muted-foreground">
                     {t("drops.table.date")}
-                  </th>
-                  <th className="p-4 w-[50px]"></th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="p-4 w-[50px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {drops.map((d) => (
-                  <tr
+                  <TableRow
                     key={d.id}
                     className={`border-b border-border/30 hover:bg-accent/30 transition-colors ${
                       d.sold ? "opacity-60 bg-muted/10" : ""
                     }`}
                   >
-                    <td className="p-4 font-medium">
+                    <TableCell className="p-4 font-medium">
                       <span className={d.sold ? "line-through" : ""}>
                         {d.itemName}
                       </span>
@@ -627,19 +593,19 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           {d.source}
                         </div>
                       )}
-                    </td>
-                    <td className="p-4 text-right text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="p-4 text-right text-muted-foreground">
                       {d.quantity}
-                    </td>
-                    <td className="p-4 text-right text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="p-4 text-right text-muted-foreground">
                       {formatGold(d.value)}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
-                    </td>
-                    <td className="p-4 text-right text-success font-medium">
+                    </TableCell>
+                    <TableCell className="p-4 text-right text-success font-medium">
                       {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString(locale)}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
-                    </td>
-                    <td className="p-4 text-muted-foreground text-sm">
+                    </TableCell>
+                    <TableCell className="p-4 text-muted-foreground text-sm">
                       {d.characterName ? (
                         <span className="flex items-center gap-1">
                           <UserIcon size={12} />
@@ -648,9 +614,10 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       ) : (
                         <span className="text-muted-foreground/40">—</span>
                       )}
-                    </td>
-                    <td className="p-4">
-                      <button
+                    </TableCell>
+                    <TableCell className="p-4">
+                      <Button
+                        type="button"
                         onClick={() => handleToggleSold(d.id)}
                         className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
                           d.sold
@@ -659,12 +626,12 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                         }`}
                       >
                         {d.sold ? t("drops.sold") : t("drops.unsold")}
-                      </button>
-                    </td>
-                    <td className="p-4 text-muted-foreground">
+                      </Button>
+                    </TableCell>
+                    <TableCell className="p-4 text-muted-foreground">
                       {new Date(d.droppedAt).toLocaleDateString()}
-                    </td>
-                    <td className="p-4 text-right flex items-center justify-end space-x-1">
+                    </TableCell>
+                    <TableCell className="p-4 text-right flex items-center justify-end space-x-1">
                       <Button
                         variant="ghost"
                         size="icon"
@@ -681,11 +648,11 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       >
                         <Trash2Icon size={14} />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}
