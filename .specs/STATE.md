@@ -10,6 +10,6 @@
 * **AD-006 (2026-06-29)**: Page header DS conformance sweep. Six public views (tools, loot-split, charm-finder, compare-characters, boss-companion, experience-simulator) have page headers (breadcrumb + title + subtitle) deviating from the DS pattern (30px medium h1, mono 12px subtitle, inline mono breadcrumb with sage links). Character-profile was fixed in this session as the reference. Feature spec: `.specs/features/page-header-ds-conformance/`.
 
 ## Handoff Snapshot
-* **Status**: Page header DS conformance plan written. Ready for execution.
+* **Status**: Page header DS conformance sweep (T1–T6) completed and validated.
 * **Active Branch**: feat/design-system
-* **Next Steps**: Execute T1–T6 from `.specs/features/page-header-ds-conformance/tasks.md`.
+* **Next Steps**: Merge branch or proceed to next feature tasks.
