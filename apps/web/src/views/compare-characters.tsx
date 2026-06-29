@@ -1,5 +1,5 @@
 "use client";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
+import { Link } from "@/i18n/routing";
 import { Skeleton } from "@tibiarise/ui";
 import {
   Form,
@@ -237,20 +237,25 @@ export default function CompareCharactersView() {
   return (
     <HydrationBoundaryCustom>
       <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-5xl">
-        <SharedBreadcrumb
-          items={[{ label: "Tools", href: "/tools" }, { label: t("title") }]}
-          className="mb-1"
-        />
+        {/* Breadcrumb */}
+        <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+          <Link href="/" className="text-sage hover:underline">
+            Home
+          </Link>
+          <span>›</span>
+          <Link href="/tools" className="text-sage hover:underline">
+            Arsenal TibiaRise
+          </Link>
+          <span>›</span>
+          <span>{t("badge")}</span>
+        </div>
 
-        {/* Hero */}
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-3 border border-border text-xs font-medium tracking-wide text-sage-mid uppercase">
-            <Sword className="h-3 w-3" /> {t("badge")}
-          </div>
-          <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground">
+        {/* Header */}
+        <div className="pb-6 mb-6 border-b border-border/50">
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
             {t("title")}
-          </h2>
-          <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+          </h1>
+          <p className="font-mono text-[12px] text-muted-foreground">
             {t("description")}
           </p>
         </div>
