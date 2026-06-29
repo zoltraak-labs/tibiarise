@@ -60,15 +60,15 @@ export default function ToolsView() {
           Home
         </Link>
         <span>›</span>
-        <span>{t("title")}</span>
+        <span>TibiaRise Arsenal</span>
       </div>
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border/50">
-        <h1 className="text-[34px] font-light tracking-[-0.03em] text-foreground mb-2">
-          TibiaRise <strong className="font-medium">Arsenal</strong>
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+          TibiaRise Arsenal
         </h1>
-        <p className="text-[14px] text-muted-foreground leading-relaxed max-w-[480px]">
+        <p className="font-mono text-[12px] text-muted-foreground">
           {t("description")}
         </p>
       </div>
