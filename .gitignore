@@ -50,3 +50,6 @@ coverage
 
 # Storybook
 **/storybook-static
+
+# Claude
+.claude/skills/
