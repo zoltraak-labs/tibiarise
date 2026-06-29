@@ -444,6 +444,10 @@
     "charmFinder": {
       "title": "Charm finder",
       "description": "Find the best charms for your hunt based on creature density and weaknesses."
+    },
+    "BossCompanionPage": {
+      "title": "Boss Companion",
+      "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team."
     }
   },
   "Sidebar": {

@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
+import { Link } from "@/i18n/routing";
 import { Button } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import { Label } from "@tibiarise/ui";
 import { toast } from "sonner";
-import { Sparkles, Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
+import { Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
 import { PREDEFINED_BOSSES } from "@/data/boss-templates";
 import { useTranslations } from "next-intl";
 
@@ -142,23 +142,26 @@ export default function BossCompanionView() {
       <div className="absolute top-10 left-10 w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-[300px] h-[300px] bg-secondary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
 
-      <SharedBreadcrumb
-        items={[
-          { label: "Home", href: `/${locale}` },
-          { label: "Tools", href: `/${locale}/tools` },
-          { label: "Boss Companion" },
-        ]}
-      />
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">
+          Home
+        </Link>
+        <span>›</span>
+        <Link href="/tools" className="text-sage hover:underline">
+          Arsenal TibiaRise
+        </Link>
+        <span>›</span>
+        <span>{t("BossCompanionPage.title")}</span>
+      </div>
 
-      <div className="mt-8 mb-12 text-center max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-paper-3 text-sage-mid text-xs font-semibold uppercase tracking-wider mb-4">
-          <Sparkles className="w-3.5 h-3.5" /> Sincronizado Em Tempo Real
-        </div>
-        <h1 className="text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-          Boss Companion
+      {/* Header */}
+      <div className="pb-6 mb-6 border-b border-border/50">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
+          {t("BossCompanionPage.title")}
         </h1>
-        <p className="mt-4 text-base text-ink-3">
-          Monte uma sala de boss, convide seu time e ouça os alertas de mecânica perfeitamente coordenados e por voz nativa no navegador de todos!
+        <p className="font-mono text-[12px] text-muted-foreground">
+          {t("BossCompanionPage.subtitle")}
         </p>
       </div>
 

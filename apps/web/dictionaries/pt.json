@@ -444,6 +444,10 @@
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Encontre as melhores opções do Bestiary para pontuar e liberar seus charms."
+    },
+    "BossCompanionPage": {
+      "title": "Boss Companion",
+      "subtitle": "Salas em tempo real com alertas de voz para coordenar mecânicas de boss com seu grupo."
     }
   },
   "Sidebar": {
