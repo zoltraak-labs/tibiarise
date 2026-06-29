@@ -58,12 +58,12 @@ export const SearchBarExperienceByWorld = () => {
           name="name"
           render={({ field }) => (
             <FormItem className="flex flex-col gap-1.5 min-w-[200px]">
-              <FormLabel className="font-mono text-[9px] tracking-[0.1em] uppercase text-muted-foreground">
+              <FormLabel className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3">
                 {t("form.world.label")}
               </FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
-                  <SelectTrigger className="h-9 text-[13px] bg-card border-border/70 rounded-[var(--radius-sm)] focus:ring-sage/20 focus:border-sage/50">
+                  <SelectTrigger className="h-9 text-[13px] bg-paper-2 border border-border-strong rounded-sm text-ink-2">
                     <SelectValue placeholder="Select World" />
                   </SelectTrigger>
                 </FormControl>
@@ -88,12 +88,12 @@ export const SearchBarExperienceByWorld = () => {
           name="filter"
           render={({ field }) => (
             <FormItem className="flex flex-col gap-1.5 min-w-[160px]">
-              <FormLabel className="font-mono text-[9px] tracking-[0.1em] uppercase text-muted-foreground">
+              <FormLabel className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3">
                 {t("form.filter.label")}
               </FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
-                  <SelectTrigger className="h-9 text-[13px] bg-card border-border/70 rounded-[var(--radius-sm)] focus:ring-sage/20 focus:border-sage/50">
+                  <SelectTrigger className="h-9 text-[13px] bg-paper-2 border border-border-strong rounded-sm text-ink-2">
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
@@ -111,7 +111,7 @@ export const SearchBarExperienceByWorld = () => {
         <Button
           type="submit"
           size="icon"
-          className="h-9 w-9 rounded-[var(--radius-sm)] bg-foreground text-background hover:bg-foreground/90 transition-colors shrink-0"
+          className="h-9 w-9 rounded-sm bg-ink text-paper hover:bg-ink-2 transition-colors shrink-0"
           aria-label={t("form.submit.label")}
         >
           <MagnifyingGlass size={14} weight="bold" />

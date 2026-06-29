@@ -14,19 +14,19 @@ export default function ExperienceByWorld() {
       <Suspense>
         <div className="min-h-dvh px-8 py-6 pb-12">
           {/* Breadcrumb */}
-          <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
+          <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
             <Link href="/" className="text-sage hover:underline">Home</Link>
             <span>›</span>
             <span>{t("title")}</span>
           </div>
 
           {/* Header + inline filters */}
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 mb-6 border-b border-border/50">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 mb-6 border-b border-border">
             <div>
-              <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground mb-1">
+              <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
                 {t("title")}
               </h1>
-              <p className="font-mono text-[12px] text-muted-foreground">{t("subtitle")}</p>
+              <p className="font-mono text-[12px] text-ink-3">{t("subtitle")}</p>
             </div>
             <SearchBarExperienceByWorld />
           </div>
