@@ -9,7 +9,9 @@
 
 * **AD-006 (2026-06-29)**: Page header DS conformance sweep. Six public views (tools, loot-split, charm-finder, compare-characters, boss-companion, experience-simulator) have page headers (breadcrumb + title + subtitle) deviating from the DS pattern (30px medium h1, mono 12px subtitle, inline mono breadcrumb with sage links). Character-profile was fixed in this session as the reference. Feature spec: `.specs/features/page-header-ds-conformance/`.
 
+* **AD-007 (2026-06-29)**: Party & My Characters UI adjustments. Three screens diverge from the design spec: party cards lack Invite button, party dashboard header lacks Loot Split button, and the My Characters page uses a two-state table flow instead of the grid-cards-always-visible pattern. Keeping verification code flow; only changing layout. Feature spec: `.specs/features/party-mycharacters-ui-adjustments/`. Also updating `MyCharactersScreen.jsx` in the UI kit to reflect the 3-step verification modal.
+
 ## Handoff Snapshot
-* **Status**: Page header DS conformance sweep (T1–T6) completed and validated.
+* **Status**: Party & My Characters UI adjustments (AD-007) implemented. T1–T4 completed and verified successfully. T5 was skipped per user request.
 * **Active Branch**: feat/design-system
-* **Next Steps**: Merge branch or proceed to next feature tasks.
+* **Next Steps**: Run independent feature-level validation, generate validation.md report, and conclude.
