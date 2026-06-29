@@ -332,6 +332,19 @@ export const PartyDashboardView = () => {
             )}
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/tools/loot-split">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-[12px] h-9 px-3.5 gap-1.5 border-border/60 text-muted-foreground hover:text-foreground"
+              >
+                <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <path d="M3 9h18M9 21V9"/>
+                </svg>
+                Loot Split
+              </Button>
+            </Link>
             {party.slug && (
               <Link href={`/party/${party.slug}`} target="_blank">
                 <Button variant="ghost" size="sm" className="rounded-lg">
