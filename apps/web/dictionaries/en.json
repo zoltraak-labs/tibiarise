@@ -358,6 +358,7 @@
   },
   "CharmFinderPage": {
     "title": "Charm finder",
+    "subtitle": "Paste your Hunt Analyzer log to find the optimal charm setup.",
     "description": "Paste your Hunt Analyzer log to find the most optimal charm setup for your hunt.",
     "badge": "Charm finder",
     "selectAll": "Select All",

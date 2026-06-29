@@ -358,6 +358,7 @@
   },
   "CharmFinderPage": {
     "title": "Charm Finder",
+    "subtitle": "Cole o log do Hunt Analyzer para encontrar a configuração ideal de charms.",
     "description": "Cole o log do seu Hunt Analyzer para encontrar a configuração ideal de charms para sua hunt.",
     "badge": "Charm Finder",
     "selectAll": "Selecionar todos",

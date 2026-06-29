@@ -211,22 +211,18 @@ export default function CharmFinderView() {
       <div className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">Home</Link>
         <span>›</span>
-        <Link href="/tools" className="hover:underline">{t("ToolsPage.title")}</Link>
+        <Link href="/tools" className="text-sage hover:underline">Arsenal TibiaRise</Link>
         <span>›</span>
         <span>{t("CharmFinderPage.title")}</span>
       </div>
 
       {/* Page header */}
-      <div className="text-center mb-8">
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-2.5 flex items-center justify-center gap-1.5">
-          <Diamond className="w-2.5 h-2.5 text-sage" weight="fill" />
+      <div className="pb-6 mb-6 border-b border-border/50">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1">
           {t("CharmFinderPage.title")}
-        </div>
-        <h1 className="text-[clamp(32px,5vw,48px)] font-light tracking-[-0.04em] text-foreground mb-3 leading-[1.05]">
-          Charm <strong className="font-medium">Finder</strong>
         </h1>
-        <p className="text-[14px] text-muted-foreground leading-relaxed max-w-[500px] mx-auto">
-          {t("CharmFinderPage.description")}
+        <p className="font-mono text-[12px] text-muted-foreground">
+          {t("CharmFinderPage.subtitle")}
         </p>
       </div>
 

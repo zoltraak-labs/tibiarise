@@ -354,6 +354,7 @@
   },
   "CharmFinderPage": {
     "title": "Charm Finder",
+    "subtitle": "Pega tu log del Hunt Analyzer para encontrar la configuración óptima de charms.",
     "description": "Pega el log de tu Hunt Analyzer para encontrar la configuración óptima de charms para tu hunt.",
     "badge": "Charm Finder",
     "selectAll": "Seleccionar todo",
