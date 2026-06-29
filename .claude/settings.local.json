@@ -26,7 +26,10 @@
       "Bash(node -e \"const p=require\\('./packages/ui/package.json'\\); console.log\\(JSON.stringify\\(p.scripts,null,2\\)\\)\")",
       "Bash(cd /home/guih/.claude/projects/-home-guih-www-tibiarise/memory/)",
       "Bash(cat MEMORY.md)",
-      "Bash(xargs ls)"
+      "Bash(xargs ls)",
+      "Bash(npx next *)",
+      "Bash(node -e \"const d = require\\('/home/guih/www/tibiarise/apps/web/dictionaries/en.json'\\); console.log\\(JSON.stringify\\({ToolsPage: d.ToolsPage, LootSplitPage: d.LootSplitPage, ExperienceSimulatorPage: d.ExperienceSimulatorPage, BossCompanionPage: d.BossCompanionPage, CompareCharactersPage: d.CompareCharactersPage, CharmFinderPage: d.CharmFinderPage, BossRoom: d.BossRoom}, null, 2\\)\\)\")",
+      "Bash(node -e \"const d = require\\('/home/guih/www/tibiarise/apps/web/dictionaries/en.json'\\); console.log\\(JSON.stringify\\({BossCompanionPage: d.BossCompanionPage, CompareCharactersPage: d.CompareCharactersPage, CharmFinderPage: d.CharmFinderPage?.title}, null, 2\\)\\)\")"
     ]
   }
 }

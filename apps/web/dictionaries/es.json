@@ -110,6 +110,7 @@
     "lastTrack": "Último seguimiento",
     "streakMilestones": "Hitos de racha",
     "daysTracked": "Días rastreados",
+    "breadcrumb": "Buscar Personaje",
     "notFound": "Personaje no encontrado. TibiaRise solo trackea a jugadores en el top 1000 de los highscores de su servidor. Si estás por debajo de este rango, sigue subiendo levels e inténtalo más tarde.",
     "notTracked": "Este personaje aún no tiene registros de XP en TibiaRise. Ya empezamos a monitorear tu progreso diario. Vuelve mañana para ver los primeros datos.",
     "description": "{vocation} de {world}",
@@ -177,7 +178,15 @@
       "bestXPTracked": "Mejor XP registrado",
       "activeDays": "Días activos",
       "totalDays": "/ {n} días"
-    }
+    },
+    "hero": {
+      "xpThisMonth": "XP este mes",
+      "dayStreak": "días activos",
+      "avgDay": "prom. / día",
+      "bestDay": "mejor día"
+    },
+    "achievements": "Conquistas",
+    "last30Days": "Últimos 30 días"
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",

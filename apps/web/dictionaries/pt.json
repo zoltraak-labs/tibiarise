@@ -185,7 +185,8 @@
     "streakMilestones": "Marcos de sequência",
     "daysTracked": "Dias rastreados",
     "achievements": "Conquistas",
-    "last30Days": "Últimos 30 dias"
+    "last30Days": "Últimos 30 dias",
+    "breadcrumb": "Buscar Personagem"
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",

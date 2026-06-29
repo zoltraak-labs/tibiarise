@@ -7,7 +7,9 @@
 * **AD-004 (2026-06-28)**: Dark mode realigned to DS palette. Keep the dark-mode toggle but retune surfaces to the DS dark values (`#16120E`/`#1E1A14`/`#252018`/`#2E2920`, sage-mid accent) per the DS tweaks-panel reference, replacing the `#0c0a08` theme from AD-002.
 * **AD-005 (2026-06-28)**: Map off-palette UI to DS palette. Gamified badge tiers and the extra accent colors (gold `#c9a84c`, "magic" blue `#3b5ba5`, "tprimary" violet `#5c57f2`) are not in the DS; collapse them into sage/ink/terra + paper neutrals (positive→sage, negative/caution→terra, else→ink/paper).
 
+* **AD-006 (2026-06-29)**: Page header DS conformance sweep. Six public views (tools, loot-split, charm-finder, compare-characters, boss-companion, experience-simulator) have page headers (breadcrumb + title + subtitle) deviating from the DS pattern (30px medium h1, mono 12px subtitle, inline mono breadcrumb with sage links). Character-profile was fixed in this session as the reference. Feature spec: `.specs/features/page-header-ds-conformance/`.
+
 ## Handoff Snapshot
-* **Status**: Completed Design System Adherence Sweep and fully verified.
+* **Status**: Page header DS conformance plan written. Ready for execution.
 * **Active Branch**: feat/design-system
-* **Next Steps**: None. Ready for merge.
+* **Next Steps**: Execute T1–T6 from `.specs/features/page-header-ds-conformance/tasks.md`.
