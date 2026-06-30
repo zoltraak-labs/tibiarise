@@ -1,5 +1,12 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
+import {
+  getDayKey,
+  computeXpGained,
+  classifyWorldFetch,
+  buildSnapshotRows,
+  HighscoreSnapshotInput,
+} from "./lib/experience-ingest";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -50,8 +57,10 @@ interface TibiaDataCharacterResponse {
 
 interface ProcessingStats {
   worldsProcessed: number;
+  worldsPartial: number;
   worldsTotal: number;
   worldsFailed: number;
+  failedPagesCount: number;
   charactersCreated: number;
   charactersUpdated: number;
   dailyExperiencesCreated: number;
@@ -159,7 +168,7 @@ const apiLimiter = new RateLimiter(API_RATE_LIMIT);
 async function fetchHighscorePage(
   page: number,
   world: string,
-): Promise<HighscoreList[]> {
+): Promise<HighscoreList[] | null> {
   const result = await fetchWithRetry(
     async () => {
       const response = await fetch(
@@ -177,7 +186,7 @@ async function fetchHighscorePage(
     { context: `Fetch highscore page ${page} for ${world}` },
   );
 
-  return result || [];
+  return result;
 }
 
 async function fetchCharacterDetails(
@@ -229,7 +238,7 @@ async function processWorld(
     console.log(`[${world}] Starting processing...`);
 
     // Fetch all pages with rate limiting and delays
-    const results: PromiseSettledResult<HighscoreList[]>[] = [];
+    const results: PromiseSettledResult<HighscoreList[] | null>[] = [];
 
     // Process in smaller batches with delays to avoid rate limiting
     const PAGES_PER_BATCH = 5;
@@ -255,26 +264,39 @@ async function processWorld(
         );
       }
     }
-    const allHighscores: HighscoreList[] = [];
 
-    results.forEach((result, index) => {
-      if (result.status === "fulfilled") {
+    const allHighscores: HighscoreList[] = [];
+    const pageOutcomes = results.map((result, index) => {
+      const ok = result.status === "fulfilled" && result.value !== null;
+      if (ok && result.value) {
         allHighscores.push(...result.value);
       } else {
         console.warn(
-          `[${world}] Failed to fetch page ${index + 1}: ${result.reason}`,
+          `[${world}] Failed to fetch page ${index + 1}: ${
+            result.status === "rejected" ? result.reason : "API returned null"
+          }`,
         );
       }
+      return { ok };
     });
 
-    if (allHighscores.length === 0) {
-      console.warn(`[${world}] No highscores data found`);
+    const classification = classifyWorldFetch(pageOutcomes);
+    stats.failedPagesCount += classification.failedPages;
+
+    if (classification.status === "failed") {
+      console.warn(`[${world}] All highscore pages failed to fetch`);
       stats.worldsFailed++;
       stats.errors.push({
         world,
-        error: "No highscores data retrieved",
+        error: "All highscore pages failed to fetch",
       });
       return;
+    }
+
+    if (classification.status === "partial") {
+      console.warn(
+        `[${world}] Partial highscores data fetched (${classification.failedPages}/${classification.totalPages} failed)`,
+      );
     }
 
     const uniqueHighscores = Array.from(
@@ -286,25 +308,9 @@ async function processWorld(
     );
 
     const today = new Date();
-    const todayDateOnly = getDateOnly(today);
-
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayDateOnly = getDateOnly(yesterday);
-
-    const todayRecordsCount = await prisma.dailyExperience.count({
-      where: {
-        character: { world },
-        date: { startsWith: todayDateOnly },
-      },
-    });
-
-    if (todayRecordsCount > 0) {
-      console.log(`[${world}] Already processed today, skipping`);
-      return;
-    }
-
     const names = uniqueHighscores.map((h) => h.name);
+    
+    // Fetch existing characters in DB matching the names
     const existingCharacters = await prisma.character.findMany({
       where: { name: { in: names } },
       select: {
@@ -324,10 +330,24 @@ async function processWorld(
       existingCharacters.map((c: ExistingChar) => [c.name, c]),
     );
 
-    // Fetch the most recent daily experiences in the last 3 days to be resilient to missing days/cron down-time
+    // Fetch existing character IDs that already have a snapshot for today using dateKey
+    const todayDateKey = getDayKey(today);
+    const existingCharIds = existingCharacters.map((c) => c.id);
+    const todayDailyExperiences = await prisma.dailyExperience.findMany({
+      where: {
+        characterId: { in: existingCharIds },
+        dateKey: todayDateKey,
+      },
+      select: { characterId: true },
+    });
+    const todayDateKeys = new Set<string>(
+      todayDailyExperiences.map((de) => de.characterId)
+    );
+
+    // Fetch the most recent daily experiences in the last 3 days to calculate xpGained and streak
     const threeDaysAgo = new Date(today);
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-    const threeDaysAgoDateOnly = getDateOnly(threeDaysAgo);
+    const threeDaysAgoDateOnly = threeDaysAgo.toISOString().split("T")[0];
 
     const recentExperiences = await prisma.dailyExperience.findMany({
       where: {
@@ -339,7 +359,6 @@ async function processWorld(
     });
 
     // Map characterId -> most recent daily experience record (value, date) in the last 3 days
-    type RecentExp = (typeof recentExperiences)[number];
     const lastExpMap = new Map<string, { value: bigint; date: string }>();
     for (const exp of recentExperiences) {
       if (!lastExpMap.has(exp.characterId)) {
@@ -357,15 +376,6 @@ async function processWorld(
       createdAt: Date;
     }[] = [];
 
-    const newDailyExperiences: {
-      characterId: string;
-      date: string;
-      value: bigint;
-      level: number;
-      world: string;
-      xpGained: bigint;
-    }[] = [];
-
     const characterUpdates: {
       id: string;
       updates: {
@@ -373,9 +383,10 @@ async function processWorld(
         experience?: bigint;
         level?: number;
         world?: string;
-        name?: string;
         formerWorlds?: string[];
+        name?: string;
         formerNames?: string[];
+        vocation?: string;
       };
     }[] = [];
 
@@ -408,17 +419,11 @@ async function processWorld(
             });
 
             if (formerNameMatches.length > 0) {
-              // Found a match! This is a rename.
-              // Pick the most relevant one (technically should be only one active, but handle list)
               existingChar = formerNameMatches[0];
 
               console.log(
                 `[${world}] Detected name change: ${existingChar.name} -> ${data.name}`,
               );
-
-              // Prepare rename update immediately or part of standard update?
-              // We need to treat this char as "existing" now, but with pending updates.
-              // We will let the standard logic handle the updates, but we need to inject the rename fields.
             }
           }
         } catch (err) {
@@ -450,28 +455,22 @@ async function processWorld(
         // Calculate XP gained today
         let xpGainedToday = BigInt(0);
         if (lastExp !== undefined) {
-          // XP gained = today's total XP - last recorded total XP
           xpGainedToday = BigInt(data.value) - lastExp.value;
         } else {
-          // No yesterday/recent record, use total XP as gained
           xpGainedToday = BigInt(data.value);
         }
 
-        // Streak logic:
+        // Streak logic
         if (xpGainedToday === BigInt(0)) {
           currentStreak = 0;
         } else {
           if (lastExp !== undefined) {
-            // Check the gap between last record and today.
-            // If the gap is <= 2 days, we continue the streak.
-            // Allow up to 2.2 days to account for cron time variation.
             const diffTime = new Date(currentTimestamp).getTime() - new Date(lastExp.date).getTime();
             const diffDays = diffTime / (1000 * 60 * 60 * 24);
             
             if (diffDays <= 2.2) {
               currentStreak = (existingChar.streak || 0) + 1;
             } else {
-              // Gap is too large, reset streak to 1
               currentStreak = 1;
             }
           } else {
@@ -537,24 +536,11 @@ async function processWorld(
             updates,
           });
         }
-
-        const xpGainedForRecord =
-          lastExp !== undefined && BigInt(data.value) > lastExp.value
-            ? BigInt(data.value) - lastExp.value
-            : BigInt(0);
-
-        newDailyExperiences.push({
-          characterId,
-          date: currentTimestamp,
-          value: BigInt(data.value),
-          level: data.level,
-          world,
-          xpGained: xpGainedForRecord,
-        });
       }
     }
 
     // Insert new characters in batches
+    let createdCharacters: { id: string; name: string }[] = [];
     if (newCharacters.length > 0) {
       console.log(`[${world}] Creating ${newCharacters.length} new characters`);
       const characterChunks = chunk(newCharacters, BATCH_SIZE);
@@ -570,39 +556,23 @@ async function processWorld(
 
       // Fetch IDs for newly created characters
       const newCharacterNames = newCharacters.map((c) => c.name);
-      const createdCharacters = await prisma.character.findMany({
+      createdCharacters = await prisma.character.findMany({
         where: {
           name: { in: newCharacterNames },
           world,
         },
         select: { id: true, name: true },
       });
-
-      type CreatedChar = (typeof createdCharacters)[number];
-      const newCharacterDailies = createdCharacters.map((c: CreatedChar) => ({
-        characterId: c.id,
-        date: currentTimestamp,
-        value:
-          newCharacters.find((nc) => nc.name === c.name)?.experience ||
-          BigInt(0),
-        level: newCharacters.find((nc) => nc.name === c.name)?.level || 1,
-        world,
-        xpGained: BigInt(0),
-      }));
-
-      newDailyExperiences.push(...newCharacterDailies);
     }
 
     // Batch update characters with controlled concurrency
     if (characterUpdates.length > 0) {
       console.log(`[${world}] Updating ${characterUpdates.length} characters`);
 
-      // Smaller batches to avoid timeout - 100 concurrent updates at a time
       const UPDATE_BATCH_SIZE = 100;
       const updateChunks = chunk(characterUpdates, UPDATE_BATCH_SIZE);
 
       for (const batch of updateChunks) {
-        // Use Promise.allSettled to continue even if some updates fail
         const results = await Promise.allSettled(
           batch.map((u) =>
             prisma.character.update({
@@ -612,7 +582,6 @@ async function processWorld(
           ),
         );
 
-        // Count successes and failures
         const succeeded = results.filter(
           (r) => r.status === "fulfilled",
         ).length;
@@ -627,6 +596,50 @@ async function processWorld(
         stats.charactersUpdated += succeeded;
       }
     }
+
+    // Unified list of character snapshot inputs to build new snapshot rows
+    const highscoreInputs: HighscoreSnapshotInput[] = [];
+
+    // Add existing characters
+    for (const data of uniqueHighscores) {
+      const existingChar = characterByName.get(data.name);
+      if (existingChar) {
+        highscoreInputs.push({
+          characterId: existingChar.id,
+          name: data.name,
+          value: BigInt(data.value),
+          level: data.level,
+        });
+      }
+    }
+
+    // Add newly created characters
+    for (const cc of createdCharacters) {
+      const matchingHighscore = uniqueHighscores.find((h) => h.name === cc.name);
+      if (matchingHighscore) {
+        highscoreInputs.push({
+          characterId: cc.id,
+          name: cc.name,
+          value: BigInt(matchingHighscore.value),
+          level: matchingHighscore.level,
+        });
+      }
+    }
+
+    // Map lastExpMap for build
+    const lastExpMapForBuild = new Map<string, bigint>();
+    for (const [charId, exp] of lastExpMap.entries()) {
+      lastExpMapForBuild.set(charId, exp.value);
+    }
+
+    // Build the snapshot rows using the pure module
+    const newDailyExperiences = buildSnapshotRows({
+      highscores: highscoreInputs,
+      lastExpMap: lastExpMapForBuild,
+      todayDateKeys,
+      world,
+      runDate: today,
+    });
 
     // Insert daily experiences in batches
     if (newDailyExperiences.length > 0) {
@@ -647,10 +660,18 @@ async function processWorld(
 
     const executionTime = (Date.now() - startTime) / 1000;
     console.log(
-      `[${world}] ✓ Completed in ${executionTime.toFixed(2)}s - ${newCharacters.length} new, ${characterUpdates.length} updated, ${newDailyExperiences.length} daily records`,
+      `[${world}] ✓ Completed in ${executionTime.toFixed(2)}s - ${
+        newCharacters.length
+      } new, ${characterUpdates.length} updated, ${
+        newDailyExperiences.length
+      } daily records`,
     );
 
-    stats.worldsProcessed++;
+    if (classification.status === "partial") {
+      stats.worldsPartial++;
+    } else {
+      stats.worldsProcessed++;
+    }
   } catch (error) {
     console.error(`[${world}] ✗ Failed:`, error);
     stats.worldsFailed++;
@@ -672,8 +693,10 @@ export async function seedPlayersExperience(): Promise<{
 
   const stats: ProcessingStats = {
     worldsProcessed: 0,
+    worldsPartial: 0,
     worldsTotal: 0,
     worldsFailed: 0,
+    failedPagesCount: 0,
     charactersCreated: 0,
     charactersUpdated: 0,
     dailyExperiencesCreated: 0,
@@ -703,7 +726,7 @@ export async function seedPlayersExperience(): Promise<{
 
   const executionTime = (Date.now() - startTime) / 1000;
 
-  const summary = `Processed ${stats.worldsProcessed}/${stats.worldsTotal} worlds in ${executionTime.toFixed(2)}s - Created: ${stats.charactersCreated} chars, Updated: ${stats.charactersUpdated} chars, Daily exp: ${stats.dailyExperiencesCreated}`;
+  const summary = `Processed ${stats.worldsProcessed}/${stats.worldsTotal} worlds (Partial: ${stats.worldsPartial}, Failed: ${stats.worldsFailed}, Failed pages: ${stats.failedPagesCount}) in ${executionTime.toFixed(2)}s - Created: ${stats.charactersCreated} chars, Updated: ${stats.charactersUpdated} chars, Daily exp: ${stats.dailyExperiencesCreated}`;
 
   console.log(summary);
 
