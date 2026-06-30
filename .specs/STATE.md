@@ -11,7 +11,9 @@
 
 * **AD-007 (2026-06-29)**: Party & My Characters UI adjustments. Three screens diverge from the design spec: party cards lack Invite button, party dashboard header lacks Loot Split button, and the My Characters page uses a two-state table flow instead of the grid-cards-always-visible pattern. Keeping verification code flow; only changing layout. Feature spec: `.specs/features/party-mycharacters-ui-adjustments/`. Also updating `MyCharactersScreen.jsx` in the UI kit to reflect the 3-step verification modal.
 
+* **AD-008 (2026-06-30)**: Daily experience ingestion reliability (TIB-11). The cron `seed` job silently dropped players when a highscore page failed and locked the day via a world-level guard, causing gaps. Fix: add a nullable `dateKey` (`YYYY-MM-DD`) column to `DailyExperience` with `@@unique([characterId, dateKey])` for per-day idempotency (the full-ISO `date` column is preserved untouched because `home.ts` consumes it via string-prefix comparisons); replace the world-level skip guard with per-character backfill so same-day re-runs complete partial days; classify each world fetch as success/partial/failed (persist nothing when all pages fail); store `xpGained` as a **signed** delta (negative on death is legitimate, see memory `daily-xp-death-loss`). Display stays diff-based and unchanged; fix-forward only (no historical backfill). Feature spec: `.specs/features/daily-experience-ingestion/`.
+
 ## Handoff Snapshot
-* **Status**: Design System visual conformance sweep (`ds-visual-conformance`) implemented and verified successfully. All 12 tasks completed and validated.
-* **Active Branch**: feat/design-system
-* **Next Steps**: None. All screens updated and verified against the design system tokens.
+* **Status**: TIB-11 daily-experience ingestion — fully implemented and verified using tlc-spec-driven verification (Approach A). All 3 tasks completed, unit tested with 10 passing tests, build gate verified, and discrimination sensor verified.
+* **Active Branch**: feature/tib-11-refactor-daily-experience-calculation
+* **Next Steps**: None. Ready for review and merge.
