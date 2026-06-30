@@ -17,6 +17,8 @@ import { Button, Card, Input, Textarea } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { PlayerBreakdownTable } from "@/components/loot-split/player-breakdown-table";
+
 
 export default function LootSplitView() {
   const t = useTranslations("LootSplitPage");
@@ -33,8 +35,10 @@ export default function LootSplitView() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [copiedFull, setCopiedFull] = useState(false);
   const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
+  const [expenses, setExpenses] = useState<Record<string, number>>({});
 
   const enabledPlayers = sessionData?.players.filter((p) => p.enabled) ?? [];
+  const disabledPlayers = sessionData?.players.filter((p) => !p.enabled) ?? [];
   const fairShare =
     transfers && enabledPlayers.length > 0
       ? Math.round(transfers.profitEach)
@@ -50,6 +54,17 @@ export default function LootSplitView() {
     return `transfer ${t.amount} to ${t.to}`;
   }
 
+  const getAdjustedPlayers = (players: PlayerData[], currentExpenses: Record<string, number>) => {
+    return players.map((p) => {
+      const exp = p.enabled ? (currentExpenses[p.name] || 0) : 0;
+      const original = originalPlayersData?.find((op) => op.name === p.name);
+      return {
+        ...p,
+        balance: (original?.balance ?? p.balance) - exp,
+      };
+    });
+  };
+
   function applyText(text: string) {
     setRawText(text);
     setPasteError(false);
@@ -60,6 +75,7 @@ export default function LootSplitView() {
     }
     setSessionData(parsed);
     setOriginalPlayersData(parsed.players);
+    setExpenses({});
     const result = calculateTransfers(parsed.players);
     setTransfers(result);
   }
@@ -80,6 +96,7 @@ export default function LootSplitView() {
     if (!text.trim()) {
       setSessionData(undefined);
       setTransfers(undefined);
+      setExpenses({});
       return;
     }
     const parsed = parseSessionData(text);
@@ -89,6 +106,7 @@ export default function LootSplitView() {
     }
     setSessionData(parsed);
     setOriginalPlayersData(parsed.players);
+    setExpenses({});
     const result = calculateTransfers(parsed.players);
     setTransfers(result);
   }
@@ -98,6 +116,7 @@ export default function LootSplitView() {
     setSessionData(undefined);
     setTransfers(undefined);
     setPasteError(false);
+    setExpenses({});
   }
 
   function handleDrop(e: React.DragEvent) {
@@ -107,39 +126,29 @@ export default function LootSplitView() {
     if (text) applyText(text);
   }
 
-  function handleTogglePlayer(player: PlayerData) {
+  function handleTogglePlayer(name: string) {
     if (!sessionData) return;
+    const updatedPlayers = sessionData.players.map((p) =>
+      p.name === name ? { ...p, enabled: !p.enabled } : p
+    );
     const updated = {
       ...sessionData,
-      players: sessionData.players.map((p) =>
-        p.name === player.name ? { ...p, enabled: !p.enabled } : p,
-      ),
+      players: updatedPlayers,
     };
     setSessionData(updated);
-    const result = calculateTransfers(updated.players);
+
+    const adjustedPlayers = getAdjustedPlayers(updatedPlayers, expenses);
+    const result = calculateTransfers(adjustedPlayers);
     setTransfers(result);
   }
 
-  function handleAddExtraExpense(player: PlayerData, value: number) {
-    if (!sessionData || !originalPlayersData) return;
-    const originalBalance = originalPlayersData.find(
-      (p) => p.name === player.name,
-    )?.balance;
-    const updated = {
-      ...sessionData,
-      players: sessionData.players.map((p) =>
-        p.name === player.name && p.enabled
-          ? {
-              ...p,
-              balance: isNaN(value)
-                ? (originalBalance ?? p.balance)
-                : (originalBalance ?? p.balance) - value,
-            }
-          : p,
-      ),
-    };
-    setSessionData(updated);
-    const result = calculateTransfers(updated.players);
+  function handleAddExtraExpense(name: string, value: number) {
+    if (!sessionData) return;
+    const newExpenses = { ...expenses, [name]: value };
+    setExpenses(newExpenses);
+
+    const adjustedPlayers = getAdjustedPlayers(sessionData.players, newExpenses);
+    const result = calculateTransfers(adjustedPlayers);
     setTransfers(result);
   }
 
@@ -331,23 +340,6 @@ export default function LootSplitView() {
                     {enabledPlayers.length} players active
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5 justify-end max-w-[260px]">
-                  {sessionData.players.map((player) => (
-                    <Button
-                      key={player.name}
-                      type="button"
-                      onClick={() => handleTogglePlayer(player)}
-                      className={cn(
-                        "font-mono text-[10px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer",
-                        player.enabled
-                          ? "bg-sage-light border-sage-mid/40 text-sage"
-                          : "bg-paper-3 border-border text-ink-3 opacity-50",
-                      )}
-                    >
-                      {player.name}
-                    </Button>
-                  ))}
-                </div>
               </div>
 
               {/* Session totals */}
@@ -421,121 +413,22 @@ export default function LootSplitView() {
                 <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
                   Player breakdown
                 </div>
-                <div className="bg-paper border border-border rounded-[var(--radius-sm)] overflow-hidden">
-                  <div className="grid grid-cols-[1fr_80px_80px_80px_100px] gap-2 px-[14px] py-[9px] bg-paper-3 border-b border-border">
-                    {(
-                      [
-                        ["Player", "text-left"],
-                        ["Loot", "text-right"],
-                        ["Supplies", "text-right"],
-                        ["Balance", "text-right"],
-                        ["Adjustment", "text-right"],
-                      ] as [string, string][]
-                    ).map(([h, align]) => (
-                      <div
-                        key={h}
-                        className={cn(
-                          "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
-                          align,
-                        )}
-                      >
-                        {h}
-                      </div>
-                    ))}
-                  </div>
-                  {enabledPlayers.map((p, i) => {
-                    const diff = p.balance - fairShare;
-                    const isPos = diff > 1;
-                    const isNeg = diff < -1;
-                    return (
-                      <div
-                        key={p.name}
-                        className={cn(
-                          "grid grid-cols-[1fr_80px_80px_80px_100px] gap-2 px-[14px] py-[11px] items-center",
-                          i < enabledPlayers.length - 1 &&
-                            "border-b border-border",
-                        )}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-medium text-sage flex-shrink-0">
-                            {getInitials(p.name)}
-                          </div>
-                          <div className="text-[12px] font-medium text-ink">
-                            {p.name}
-                          </div>
-                        </div>
-                        <div className="font-mono text-[11px] text-ink-2 text-right">
-                          {formatNumberToLocaleString(p.loot ?? 0, locale)}
-                        </div>
-                        <div className="font-mono text-[11px] text-ink-2 text-right">
-                          {formatNumberToLocaleString(p.supplies ?? 0, locale)}
-                        </div>
-                        <div className="font-mono text-[11px] text-ink text-right font-medium">
-                          {formatNumberToLocaleString(p.balance, locale)}
-                        </div>
-                        <div className="text-right">
-                          <span
-                            className={cn(
-                              "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border",
-                              isPos &&
-                                "text-terra bg-terra-light border-terra-light",
-                              isNeg &&
-                                "text-sage bg-sage-light border-sage-light/30",
-                              !isPos &&
-                                !isNeg &&
-                                "text-ink-3 bg-paper-3 border-border",
-                            )}
-                          >
-                            {isPos
-                              ? `−${formatNumberToLocaleString(Math.abs(diff), locale)}`
-                              : isNeg
-                                ? `+${formatNumberToLocaleString(Math.abs(diff), locale)}`
-                                : "Even"}
-                          </span>
-                        </div>
-                      </div>
-                    );
+                <PlayerBreakdownTable
+                  activePlayers={enabledPlayers.map((p) => {
+                    const exp = expenses[p.name] || 0;
+                    const original = originalPlayersData?.find((op) => op.name === p.name);
+                    return {
+                      ...p,
+                      balance: (original?.balance ?? p.balance) - exp,
+                    };
                   })}
-                </div>
+                  removedPlayers={disabledPlayers}
+                  fairShare={fairShare}
+                  expenses={expenses}
+                  onToggleRemove={handleTogglePlayer}
+                  onExpenseChange={handleAddExtraExpense}
+                />
               </div>
-
-              {/* Additional expenses */}
-              {enabledPlayers.length > 0 && (
-                <div>
-                  <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
-                    {t("form.result.addExtraExpenses") ||
-                      "Additional expenses (optional)"}
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {enabledPlayers.map((player, index) => (
-                      <div
-                        key={`${player.name}-${index}`}
-                        className="flex items-center gap-2 bg-paper-3 border border-border rounded-[var(--radius-sm)] px-3 py-2"
-                      >
-                        <div className="font-mono text-[10px] text-ink-3 flex-1 truncate">
-                          {player.name}
-                        </div>
-                        <div className="relative">
-                          <Input
-                            type="number"
-                            onChange={(e) =>
-                              handleAddExtraExpense(
-                                player,
-                                parseInt(e.target.value),
-                              )
-                            }
-                            placeholder="0"
-                            className="w-[80px] bg-paper border border-border rounded-[var(--radius-sm)] px-2 py-1 pr-6 font-mono text-[11px] text-ink outline-none focus:border-sage-mid/60 text-right"
-                          />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-ink-4 pointer-events-none">
-                            gp
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Required transfers */}
               {transfers.transfers.length > 0 ? (
