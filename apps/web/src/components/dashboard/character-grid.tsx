@@ -72,7 +72,7 @@ export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps
       {characters.map((character) => (
         <Link
           key={character.id}
-          href={`/dashboard/characters/${character.name}`}
+          href={`/character/${character.name}`}
           className="block group"
         >
           <div className="bg-paper-2 border border-border rounded-md p-5 hover:border-border-strong transition-colors h-full">

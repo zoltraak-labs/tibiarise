@@ -18,14 +18,13 @@ function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
   const { data } = useGetCharacterData();
   const router = useRouter();
-  const locale = (getCookie("NEXT_LOCALE") as string) || "en";
   const [searchValue, setSearchValue] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchValue.trim();
     if (trimmed.length >= 2) {
-      router.push(`/${locale}/character/${trimmed}`);
+      router.push(`/character/${trimmed}`);
     }
   };
 
