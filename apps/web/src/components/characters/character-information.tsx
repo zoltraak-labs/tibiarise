@@ -49,12 +49,14 @@ export const CharacterInformation = () => {
     .toUpperCase();
 
   const currentLvl = Number(data?.character.level) || 1;
+  // HP / Mana derived from level + vocation (standard Tibia formulae, base 185 HP / 90 Mana at level 8)
   const hpAndMana = (() => {
+    const steps = currentLvl - 8;
     const lower = (data?.character.vocation || "").toLowerCase();
-    if (lower.includes("knight")) return { hp: 185 + (currentLvl - 8) * 15, mana: 90 + (currentLvl - 8) * 5 };
-    if (lower.includes("paladin")) return { hp: 150 + (currentLvl - 8) * 10, mana: 150 + (currentLvl - 8) * 15 };
-    if (lower.includes("sorcerer") || lower.includes("druid")) return { hp: 130 + (currentLvl - 8) * 5, mana: 210 + (currentLvl - 8) * 30 };
-    return { hp: 150 + (currentLvl - 8) * 5, mana: 110 + (currentLvl - 8) * 5 };
+    if (lower.includes("knight")) return { hp: 185 + steps * 15, mana: 90 + steps * 5 };
+    if (lower.includes("paladin")) return { hp: 185 + steps * 10, mana: 90 + steps * 15 };
+    if (lower.includes("sorcerer") || lower.includes("druid")) return { hp: 185 + steps * 5, mana: 90 + steps * 30 };
+    return { hp: 185 + steps * 5, mana: 90 + steps * 5 };
   })();
 
   const share = { lower: Math.ceil(currentLvl / 1.5), upper: Math.floor(currentLvl * 1.5) };
@@ -75,12 +77,12 @@ export const CharacterInformation = () => {
     <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
       {/* Header: avatar + name + badges */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-pill bg-sage-light border-[1.5px] border-sage-mid flex items-center justify-center font-mono text-[13px] font-medium text-sage flex-shrink-0">
+        <div className="w-10 h-10 rounded-pill bg-sage-light border-2 border-sage-mid flex items-center justify-center font-mono text-[14px] font-medium text-sage flex-shrink-0">
           {initials}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[15px] font-medium text-ink truncate">{data?.character.name}</span>
+            <span className="text-[16px] font-medium text-ink truncate">{data?.character.name}</span>
             {data?.character.isVerified && (
               <TooltipProvider>
                 <Tooltip>
@@ -129,7 +131,7 @@ export const CharacterInformation = () => {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">{t("level")}</div>
-          <div className="text-[36px] font-light tracking-[-0.04em] text-ink leading-none">
+          <div className="text-[34px] font-light tracking-[-0.04em] text-ink leading-none">
             <strong className="font-medium">{data?.character.level}</strong>
           </div>
         </div>
@@ -141,30 +143,30 @@ export const CharacterInformation = () => {
 
       {/* HP / Mana bars */}
       {[
-        { label: t("health"), pct: 0.98, color: "var(--terra)" },
-        { label: t("mana"),   pct: 0.95, color: "#4A7AAD" },
+        { label: t("health"), value: hpAndMana.hp, color: "#B85050" },
+        { label: t("mana"),   value: hpAndMana.mana, color: "#4A7AAD" },
       ].map((bar) => (
         <div key={bar.label}>
           <div className="flex justify-between mb-1.5">
-            <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink-3">{bar.label}</span>
-            <span className="font-mono text-[9px] text-ink-3">{Math.round(bar.pct * 100)}%</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">{bar.label}</span>
+            <span className="font-mono text-[10px] text-ink-3">{formatNumberToLocale(bar.value)}</span>
           </div>
-          <div className="h-[5px] bg-paper-3 rounded-pill overflow-hidden border border-border">
-            <div className="h-full rounded-pill" style={{ width: `${bar.pct * 100}%`, background: bar.color }} />
+          <div className="h-1.5 bg-paper-3 rounded-[3px] overflow-hidden">
+            <div className="h-full w-full rounded-[3px]" style={{ background: bar.color }} />
           </div>
         </div>
       ))}
 
-      {/* 3 circle stat tiles */}
-      <div className="flex gap-3">
+      {/* 3 stat chips */}
+      <div className="flex gap-2">
         {[
           { v: todayXp > 0 ? compactXP(todayXp) : "—", l: t("lastTrack") },
           { v: String(streak), l: t("streakMilestones") },
           { v: String(totalDays), l: t("daysTracked") },
         ].map((s) => (
-          <div key={s.l} className="flex-1 bg-paper-3 border border-border rounded-pill aspect-square flex flex-col items-center justify-center gap-1 p-2 text-center">
-            <div className="text-[17px] font-medium tracking-[-0.02em] text-ink leading-none">{s.v}</div>
-            <div className="font-mono text-[8px] uppercase tracking-[0.04em] text-ink-3 leading-tight px-1">{s.l}</div>
+          <div key={s.l} className="flex-1 bg-paper-3 border border-border rounded-sm p-2.5 text-center">
+            <div className="text-[16px] font-medium tracking-[-0.02em] text-ink leading-none mb-1">{s.v}</div>
+            <div className="font-mono text-[9px] uppercase tracking-[0.04em] text-ink-3 leading-tight">{s.l}</div>
           </div>
         ))}
       </div>

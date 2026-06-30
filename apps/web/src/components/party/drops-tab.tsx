@@ -211,27 +211,27 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+        <div className="animate-spin h-8 w-8 border-2 border-ink border-t-transparent rounded-full" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-lg px-6 py-5 transition-all">
-              <PlusIcon size={18} className="mr-2" />
+            <button className="inline-flex items-center gap-1.5 bg-ink text-paper font-sans text-[13px] font-medium rounded-sm px-4 py-2 cursor-pointer transition-opacity hover:opacity-90">
+              <PlusIcon size={14} />
               {t("drops.addButton")}
-            </Button>
+            </button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
+          <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.addTitle")}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription className="text-ink-3">
                 {t("drops.addDescription")}
               </DialogDescription>
             </DialogHeader>
@@ -247,13 +247,13 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={t("drops.itemPlaceholder")}
-                  className="bg-background border-border rounded-lg"
+                  className="bg-paper border-border rounded-lg"
                   required
                 />
                 {showSuggestions &&
                   searchResults &&
                   searchResults.length > 0 && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-paper-2 border border-border rounded-lg max-h-48 overflow-y-auto">
                       {searchResults.map((item) => (
                         <Button
                           key={item.name}
@@ -275,7 +275,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="bg-background border-border rounded-lg"
+                    className="bg-paper border-border rounded-lg"
                   />
                 </div>
                 <div className="space-y-2">
@@ -284,14 +284,14 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
-                    className="bg-background border-border rounded-lg"
+                    className="bg-paper border-border rounded-lg"
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label>{t("drops.currencyLabel")}</Label>
                 <Select value={currency} onValueChange={(v) => setCurrency(v as "GOLD" | "TIBIA_COIN")}>
-                  <SelectTrigger className="bg-background border-border rounded-lg">
+                  <SelectTrigger className="bg-paper border-border rounded-lg">
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
@@ -304,14 +304,14 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
               {members.length > 0 && (
                 <div className="space-y-2">
                   <Label className="flex items-center gap-1.5">
-                    <UserIcon size={13} className="text-muted-foreground" />
+                    <UserIcon size={13} className="text-ink-3" />
                     Dropped by
                   </Label>
                   <Select
                     value={characterName || "__none__"}
                     onValueChange={(v) => setCharacterName(v === "__none__" ? "" : v)}
                   >
-                    <SelectTrigger className="bg-background border-border rounded-lg">
+                    <SelectTrigger className="bg-paper border-border rounded-lg">
                       <SelectValue placeholder="Select character (optional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -329,14 +329,14 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                 <Label>{t("drops.sourceLabel")}</Label>
                 <div className="relative">
                   <MapPinIcon
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3"
                     size={16}
                   />
                   <Input
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
                     placeholder={t("drops.sourcePlaceholder")}
-                    className="pl-10 bg-background border-border rounded-lg"
+                    className="pl-10 bg-paper border-border rounded-lg"
                   />
                 </div>
               </div>
@@ -357,8 +357,8 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal bg-background border-border",
-                        !date && "text-muted-foreground",
+                        "w-full justify-start text-left font-normal bg-paper border-border",
+                        !date && "text-ink-3",
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
@@ -390,12 +390,12 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
         </Dialog>
 
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
+          <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.editTitle")}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription className="text-ink-3">
                 {t("drops.editDescription")}
               </DialogDescription>
             </DialogHeader>
@@ -406,7 +406,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   <Input
                     value={editingDrop.itemName}
                     disabled
-                    className="bg-muted border-border rounded-lg opacity-70"
+                    className="bg-paper-3 border-border rounded-lg opacity-70"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -422,7 +422,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           quantity: parseInt(e.target.value) || 0,
                         })
                       }
-                      className="bg-background border-border rounded-lg"
+                      className="bg-paper border-border rounded-lg"
                     />
                   </div>
                   <div className="space-y-2">
@@ -435,7 +435,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           value: e.target.value,
                         })
                       }
-                      className="bg-background border-border rounded-lg"
+                      className="bg-paper border-border rounded-lg"
                     />
                   </div>
                 </div>
@@ -450,7 +450,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       })
                     }
                   >
-                    <SelectTrigger className="bg-background border-border rounded-lg">
+                    <SelectTrigger className="bg-paper border-border rounded-lg">
                       <SelectValue placeholder="Select currency" />
                     </SelectTrigger>
                     <SelectContent>
@@ -464,7 +464,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   <Label>{t("drops.sourceLabel")}</Label>
                   <div className="relative">
                     <MapPinIcon
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3"
                       size={16}
                     />
                     <Input
@@ -476,7 +476,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                         })
                       }
                       placeholder={t("drops.sourcePlaceholder")}
-                      className="pl-10 bg-background border-border rounded-lg"
+                      className="pl-10 bg-paper border-border rounded-lg"
                     />
                   </div>
                 </div>
@@ -502,8 +502,8 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal bg-background border-border",
-                          !editDate && "text-muted-foreground",
+                          "w-full justify-start text-left font-normal bg-paper border-border",
+                          !editDate && "text-ink-3",
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
@@ -541,113 +541,105 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       </div>
 
       {!drops || drops.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-xl bg-card">
-          <GemIcon className="h-10 w-10 text-muted-foreground/40 mb-4" />
-          <p className="text-muted-foreground">{t("drops.noDrops")}</p>
+        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-md bg-paper-2">
+          <GemIcon className="h-8 w-8 text-ink-4 mb-3" />
+          <p className="font-mono text-[12px] text-ink-3">{t("drops.noDrops")}</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-border bg-card overflow-hidden">
+        <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
           <div className="overflow-x-auto">
             <Table className="w-full text-sm">
               <TableHeader>
-                <TableRow className="bg-muted/30 border-b border-border/30 text-left">
-                  <TableHead className="p-4 font-medium text-muted-foreground">
+                <TableRow className="bg-paper-3 border-b border-border">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
                     {t("drops.table.item")}
                   </TableHead>
-                  <TableHead className="p-4 font-medium text-muted-foreground text-right">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 text-right">
                     {t("drops.table.quantity")}
                   </TableHead>
-                  <TableHead className="p-4 font-medium text-muted-foreground text-right">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 text-right">
                     {t("drops.table.value")}
                   </TableHead>
-                  <TableHead className="p-4 font-medium text-muted-foreground text-right">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 text-right">
                     {t("drops.table.total")}
                   </TableHead>
-                  <TableHead className="p-4 font-medium text-muted-foreground">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
                     Dropped by
                   </TableHead>
-                  <TableHead className="p-4 font-medium text-muted-foreground">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
                     {t("drops.table.status")}
                   </TableHead>
-                  <TableHead className="p-4 font-medium text-muted-foreground">
+                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
                     {t("drops.table.date")}
                   </TableHead>
-                  <TableHead className="p-4 w-[50px]"></TableHead>
+                  <TableHead className="px-4 py-2.5 w-[56px]" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {drops.map((d) => (
                   <TableRow
                     key={d.id}
-                    className={`border-b border-border/30 hover:bg-accent/30 transition-colors ${
-                      d.sold ? "opacity-60 bg-muted/10" : ""
-                    }`}
+                    className={`border-b border-border hover:bg-paper-3 transition-colors ${d.sold ? "opacity-60" : ""}`}
                   >
-                    <TableCell className="p-4 font-medium">
-                      <span className={d.sold ? "line-through" : ""}>
+                    <TableCell className="px-4 py-3">
+                      <div className={`text-[13px] font-medium text-ink ${d.sold ? "line-through" : ""}`}>
                         {d.itemName}
-                      </span>
+                      </div>
                       {d.source && (
-                        <div className="flex items-center text-xs text-muted-foreground mt-1">
-                          <MapPinIcon size={10} className="mr-1" />
+                        <div className="flex items-center gap-1 font-mono text-[10px] text-ink-4 mt-0.5">
+                          <MapPinIcon size={9} />
                           {d.source}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="p-4 text-right text-muted-foreground">
+                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-3">
                       {d.quantity}
                     </TableCell>
-                    <TableCell className="p-4 text-right text-muted-foreground">
+                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-2">
                       {formatGold(d.value)}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
                     </TableCell>
-                    <TableCell className="p-4 text-right text-success font-medium">
+                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] font-medium text-ink">
                       {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString(locale)}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
                     </TableCell>
-                    <TableCell className="p-4 text-muted-foreground text-sm">
+                    <TableCell className="px-4 py-3 font-mono text-[12px] text-ink-4">
                       {d.characterName ? (
                         <span className="flex items-center gap-1">
-                          <UserIcon size={12} />
+                          <UserIcon size={11} className="flex-shrink-0" />
                           {d.characterName}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground/40">—</span>
+                        <span>—</span>
                       )}
                     </TableCell>
-                    <TableCell className="p-4">
-                      <Button
+                    <TableCell className="px-4 py-3">
+                      <button
                         type="button"
                         onClick={() => handleToggleSold(d.id)}
-                        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                          d.sold
-                            ? "bg-sage-light text-sage hover:bg-sage-light/80"
-                            : "bg-terra-light text-terra hover:bg-terra-light/80"
-                        }`}
+                        className="font-mono text-[10px] font-medium bg-paper-3 text-ink-3 border border-border px-[9px] py-[3px] rounded-full hover:border-border-strong transition-colors cursor-pointer"
                       >
                         {d.sold ? t("drops.sold") : t("drops.unsold")}
-                      </Button>
+                      </button>
                     </TableCell>
-                    <TableCell className="p-4 text-muted-foreground">
+                    <TableCell className="px-4 py-3 font-mono text-[11px] text-ink-3">
                       {new Date(d.droppedAt).toLocaleDateString()}
                     </TableCell>
-                    <TableCell className="p-4 text-right flex items-center justify-end space-x-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleEditClick(d)}
-                        className="h-8 w-8 hover:text-primary"
-                      >
-                        <PencilIcon size={14} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDelete(d.id)}
-                        className="h-8 w-8 hover:text-destructive"
-                      >
-                        <Trash2Icon size={14} />
-                      </Button>
+                    <TableCell className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => handleEditClick(d)}
+                          className="text-ink-4 hover:text-ink-2 transition-colors p-1 cursor-pointer"
+                        >
+                          <PencilIcon size={13} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(d.id)}
+                          className="text-ink-4 hover:text-ink-2 transition-colors p-1 cursor-pointer"
+                        >
+                          <Trash2Icon size={13} />
+                        </button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

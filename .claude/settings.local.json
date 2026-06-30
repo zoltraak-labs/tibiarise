@@ -29,7 +29,15 @@
       "Bash(xargs ls)",
       "Bash(npx next *)",
       "Bash(node -e \"const d = require\\('/home/guih/www/tibiarise/apps/web/dictionaries/en.json'\\); console.log\\(JSON.stringify\\({ToolsPage: d.ToolsPage, LootSplitPage: d.LootSplitPage, ExperienceSimulatorPage: d.ExperienceSimulatorPage, BossCompanionPage: d.BossCompanionPage, CompareCharactersPage: d.CompareCharactersPage, CharmFinderPage: d.CharmFinderPage, BossRoom: d.BossRoom}, null, 2\\)\\)\")",
-      "Bash(node -e \"const d = require\\('/home/guih/www/tibiarise/apps/web/dictionaries/en.json'\\); console.log\\(JSON.stringify\\({BossCompanionPage: d.BossCompanionPage, CompareCharactersPage: d.CompareCharactersPage, CharmFinderPage: d.CharmFinderPage?.title}, null, 2\\)\\)\")"
+      "Bash(node -e \"const d = require\\('/home/guih/www/tibiarise/apps/web/dictionaries/en.json'\\); console.log\\(JSON.stringify\\({BossCompanionPage: d.BossCompanionPage, CompareCharactersPage: d.CompareCharactersPage, CharmFinderPage: d.CharmFinderPage?.title}, null, 2\\)\\)\")",
+      "Bash(./node_modules/.bin/tsc --noEmit -p apps/web/tsconfig.json)",
+      "Bash(node_modules/.bin/tsc --noEmit -p apps/web/tsconfig.json)",
+      "Bash(grep -E \"^next$|^tsc$\")",
+      "Bash(awk -F: '{print $1}')",
+      "Bash(tee /tmp/claude-1000/-home-guih-www-tibiarise/6b89c177-72da-439f-8ef2-c41280f5ab09/scratchpad/tsc.log)",
+      "Bash(tee /tmp/claude-1000/-home-guih-www-tibiarise/6b89c177-72da-439f-8ef2-c41280f5ab09/scratchpad/tsc2.log)",
+      "Bash(awk 'NR<=451 && /^  \"[A-Za-z]/ {ln=NR; key=$0} END{}' en.json)",
+      "Bash(awk -F: '$1<=448')"
     ]
   }
 }

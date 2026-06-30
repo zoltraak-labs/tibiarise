@@ -69,12 +69,12 @@ export function CreatePartyDialog() {
           {t("buttons.createParty")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
+      <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
         <DialogHeader className="mb-4 mt-4">
           <DialogTitle className="text-2xl font-sans font-medium">
             {t("form.create.title")}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogDescription className="text-ink-3">
             {t("form.create.description")}
           </DialogDescription>
         </DialogHeader>
@@ -86,7 +86,7 @@ export function CreatePartyDialog() {
               placeholder={t("form.create.namePlaceholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-background border-border rounded-lg"
+              className="bg-paper border-border rounded-lg"
               required
             />
           </div>
@@ -99,13 +99,13 @@ export function CreatePartyDialog() {
               placeholder={t("form.create.descriptionPlaceholder")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="bg-background border-border rounded-lg"
+              className="bg-paper border-border rounded-lg"
             />
           </div>
           <div className="space-y-2">
             <Label>{t("form.create.characterLabel")}</Label>
             <Select value={characterId} onValueChange={setCharacterId}>
-              <SelectTrigger className="bg-background border-border rounded-lg">
+              <SelectTrigger className="bg-paper border-border rounded-lg">
                 <SelectValue
                   placeholder={t("form.create.characterPlaceholder")}
                 />

@@ -30,9 +30,9 @@ function CharacterPageHeader() {
   };
 
   return (
-    <div className="px-8 pt-6 pb-6 border-b border-border/50">
+    <div className="px-8 pt-6 pb-6 border-b border-border">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5">
+      <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-1.5">
         <Link href="/" className="text-sage hover:underline transition-colors">
           Home
         </Link>
@@ -43,33 +43,33 @@ function CharacterPageHeader() {
       {/* Title row: name/vocation left, inline search right */}
       <div className="flex justify-between items-end gap-6 flex-wrap">
         <div className="min-w-0">
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-foreground leading-tight mb-1 truncate">
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1 truncate">
             {data?.character.name ?? t("breadcrumb")}
           </h1>
           {data?.character && (
-            <div className="font-mono text-[12px] text-muted-foreground">
+            <div className="font-mono text-[12px] text-ink-3">
               {data.character.vocation} · {data.character.world}
             </div>
           )}
         </div>
 
         <div className="shrink-0">
-          <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-muted-foreground mb-1.5">
+          <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 mb-1.5">
             {t("searchAnother.label")}
           </div>
           <form onSubmit={handleSearch}>
-            <div className="flex bg-muted/40 border border-border/70 rounded-[var(--radius-sm)] overflow-hidden focus-within:border-sage/50 focus-within:ring-2 focus-within:ring-sage/10 transition-all">
+            <div className="flex bg-paper-2 border border-border-strong rounded-sm overflow-hidden focus-within:border-sage transition-colors">
               <input
                 type="text"
                 placeholder={t("searchAnother.placeholder")}
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
-                className="border-none bg-transparent h-9 px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 outline-none w-[220px]"
+                className="border-none bg-transparent h-9 px-3 text-[13px] text-ink placeholder:text-ink-4 outline-none w-[220px]"
               />
               <button
                 type="submit"
                 aria-label="Search"
-                className="px-3 bg-foreground text-background hover:bg-foreground/90 transition-colors"
+                className="px-3 bg-ink text-paper hover:opacity-90 transition-opacity"
               >
                 <MagnifyingGlassIcon size={14} weight="bold" />
               </button>
@@ -89,7 +89,7 @@ export default function CharacterProfileView() {
     <HydrationBoundaryCustom>
       <Suspense
         fallback={
-          <div className="p-8 text-muted-foreground text-sm">
+          <div className="p-8 text-ink-3 text-sm">
             {t("General.loading")}
           </div>
         }
@@ -99,13 +99,13 @@ export default function CharacterProfileView() {
           <CharacterPageHeader />
 
           {!data?.character && !isLoading ? (
-            <div className="px-8 py-16 text-center text-muted-foreground text-sm">
+            <div className="px-8 py-16 text-center font-mono text-[12px] text-ink-3">
               {t("CharacterPage.notFound")}
             </div>
           ) : (
             <>
               {data?.experienceTable && data.experienceTable.length === 0 && (
-                <div className="mx-8 mt-[14px] bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-sm text-sm text-center">
+                <div className="mx-8 mt-[14px] bg-paper-2 border border-border text-ink-3 px-4 py-3 rounded-sm font-mono text-[12px] text-center">
                   {t("CharacterPage.notTracked")}
                 </div>
               )}

@@ -95,7 +95,7 @@ export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps
             <div className="grid grid-cols-2 gap-[10px]">
               <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
                 <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">Level</div>
-                <div className="font-mono text-[18px] font-medium text-ink tracking-[-0.02em] leading-none">
+                <div className="text-[24px] font-medium text-ink tracking-[-0.03em] leading-none">
                   {character.level}
                 </div>
               </div>

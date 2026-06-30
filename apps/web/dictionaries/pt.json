@@ -242,9 +242,13 @@
     }
   },
   "SupportPage": {
-    "title": "Apoie o TibiaRise",
-    "message1": "Apoie o desenvolvimento. Se você curte o TibiaRise, considere fazer uma doação no <kofi>Ko-fi</kofi>.",
-    "message2": "Eu também adoro ler cartas in-game. Todo apoio é muito bem-vindo e me ajuda a manter o projeto ativo e em evolução.",
+    "title": "Apoie o <brand>TibiaRise</brand>",
+    "message1": "O TibiaRise é uma ferramenta gratuita, desenvolvida e mantida por um único desenvolvedor. Considere fazer uma doação no <kofi>Ko-fi</kofi> para ajudar a mantê-lo no ar.",
+    "message2": "Cartas in-game são sempre bem-vindas — o feedback molda o que será desenvolvido a seguir.",
+    "kofiCardTitle": "Apoie no Ko-fi",
+    "kofiCardDescription": "Faça uma doação e ajude a manter o projeto ativo.",
+    "discordCardTitle": "Entre no Discord",
+    "discordCardDescription": "Compartilhe ideias, reporte bugs ou acompanhe o desenvolvimento.",
     "message3": "Sinta-se em casa para entrar no nosso <discord>Discord</discord> para compartilhar sugestões, reportar bugs, interagir com a comunidade ou trocar uma ideia.",
     "recognition": "Apoiadores reconhecidos são listados na página de créditos do projeto.",
     "successStories": "Jogadores usam o simulador do TibiaRise para planejar metas de level e acompanhar seu progresso."
@@ -444,11 +448,11 @@
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Encontre as melhores opções do Bestiary para pontuar e liberar seus charms."
-    },
-    "BossCompanionPage": {
-      "title": "Boss Companion",
-      "subtitle": "Salas em tempo real com alertas de voz para coordenar mecânicas de boss com seu grupo."
     }
+  },
+  "BossCompanionPage": {
+    "title": "Boss Companion",
+    "subtitle": "Salas em tempo real com alertas de voz para coordenar mecânicas de boss com seu grupo."
   },
   "Sidebar": {
     "title": "Painel do usuário",

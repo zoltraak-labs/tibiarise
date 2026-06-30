@@ -84,12 +84,12 @@ export function InviteDialog({
           </Button>
         </DialogTrigger>
       )}
-      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-xl border border-border">
+      <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
         <DialogHeader className="mb-4 mt-4">
           <DialogTitle className="text-2xl font-sans font-medium">
             {t("invite.title")}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogDescription className="text-ink-3">
             {t("invite.description", { name: partyName })}
           </DialogDescription>
         </DialogHeader>
@@ -104,7 +104,7 @@ export function InviteDialog({
               <Input
                 value={inviteLink}
                 readOnly
-                className="bg-background border-border rounded-lg text-sm"
+                className="bg-paper border-border rounded-lg text-sm"
               />
               <Button
                 onClick={handleCopy}
@@ -119,7 +119,7 @@ export function InviteDialog({
                 )}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink-3">
               {t("invite.instructions")}
             </p>
           </div>
