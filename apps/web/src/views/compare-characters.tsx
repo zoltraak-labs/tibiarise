@@ -30,6 +30,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { CharacterData } from "@/models/character-data.model";
+import { CrownIcon } from "@phosphor-icons/react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -47,7 +48,10 @@ function getMonthXP(c: CharacterData) {
 
 function getMonthLevels(c: CharacterData) {
   if (!c?.experienceTable || c.experienceTable.length === 0) return 0;
-  return c.experienceTable[0].level - c.experienceTable[c.experienceTable.length - 1].level;
+  return (
+    c.experienceTable[0].level -
+    c.experienceTable[c.experienceTable.length - 1].level
+  );
 }
 
 function initials(name: string) {
@@ -61,23 +65,37 @@ function initials(name: string) {
 
 // ── CharHeader ───────────────────────────────────────────────────────────────
 
-function CharHeader({ char, side }: { char: CharacterData; side: "left" | "right" }) {
+function CharHeader({
+  char,
+  side,
+}: {
+  char: CharacterData;
+  side: "left" | "right";
+}) {
   const info = char.character;
   const isLeft = side === "left";
 
   return (
-    <div className={`flex flex-col items-center gap-3 py-6 px-4 ${isLeft ? "border-r border-border" : ""}`}>
+    <div
+      className={`flex flex-col items-center gap-3 py-6 px-4 ${isLeft ? "border-r border-border" : ""}`}
+    >
       <div className="relative">
-        <div className={`w-14 h-14 rounded-pill flex items-center justify-center font-sans text-lg font-bold border
-          ${isLeft ? "bg-sage-light border-sage text-sage-dark" : "bg-paper-3 border-border text-ink-2"}`}>
+        <div
+          className={`w-14 h-14 rounded-pill flex items-center justify-center font-sans text-lg font-medium border
+          ${isLeft ? "bg-sage-light border-sage text-sage-dark" : "bg-paper-3 border-border text-ink-2"}`}
+        >
           {initials(info.name)}
         </div>
       </div>
       <div className="text-center space-y-1">
-        <div className="text-base font-bold text-ink">{info.name}</div>
-        <div className="text-xs text-ink-3 font-mono">{info.vocation} · {info.world}</div>
+        <div className="text-base font-medium text-ink">{info.name}</div>
+        <div className="text-xs text-ink-3 font-mono">
+          {info.vocation} · {info.world}
+        </div>
         {info.guild?.name && (
-          <div className={`text-[11px] font-semibold ${isLeft ? "text-sage" : "text-ink-2"}`}>
+          <div
+            className={`text-[11px] font-medium ${isLeft ? "text-sage" : "text-ink-2"}`}
+          >
             {info.guild.name}
           </div>
         )}
@@ -116,9 +134,15 @@ function StatRow({
     <div className="grid grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border last:border-0">
       {/* A side */}
       <div className="flex items-center gap-2 justify-end">
-        <span className={`font-mono text-sm transition-all ${aWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}>
+        <span
+          className={`flex items-center font-mono text-sm transition-all ${aWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}
+        >
           {fmt(a)}
-          {aWins && !tied && <span className="ml-1">👑</span>}
+          {aWins && !tied && (
+            <span className="ml-1">
+              <CrownIcon />
+            </span>
+          )}
         </span>
         <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
           <div
@@ -139,8 +163,14 @@ function StatRow({
             style={{ width: `${(b / maxVal) * 100}%` }}
           />
         </div>
-        <span className={`font-mono text-sm transition-all ${bWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}>
-          {bWins && !tied && <span className="mr-1">👑</span>}
+        <span
+          className={`flex items-center font-mono text-sm transition-all ${bWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}
+        >
+          {bWins && !tied && (
+            <span className="mr-1 block">
+              <CrownIcon />
+            </span>
+          )}
           {fmt(b)}
         </span>
       </div>
@@ -175,7 +205,10 @@ function CompareSkeleton() {
         ))}
       </div>
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="grid grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border">
+        <div
+          key={i}
+          className="grid grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border"
+        >
           <div className="h-3 bg-paper-3 rounded-sm w-20 ml-auto" />
           <div className="h-3 bg-paper-4 rounded-sm w-16 mx-auto" />
           <div className="h-3 bg-paper-3 rounded-sm w-20" />
@@ -191,7 +224,11 @@ export default function CompareCharactersView() {
   const [firstCharacter, setFirstCharacter] = useState("");
   const [secondCharacter, setSecondCharacter] = useState("");
 
-  const { data: characters, isLoading, isError } = useCompareCharacters({
+  const {
+    data: characters,
+    isLoading,
+    isError,
+  } = useCompareCharacters({
     firstCharacter,
     secondCharacter,
   });
@@ -224,7 +261,10 @@ export default function CompareCharactersView() {
       const s = second[second.length - count + i];
       const d = f?.date ?? s?.date;
       const label = d
-        ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        ? new Date(d).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+          })
         : `Day ${i + 1}`;
       return {
         name: label,
@@ -236,14 +276,14 @@ export default function CompareCharactersView() {
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-5xl">
+      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 py-6">
         {/* Breadcrumb */}
         <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
-          <Link href="/" className="text-ink-3 hover:text-ink hover:underline">
+          <Link href="/" className="text-sage hover:underline">
             Home
           </Link>
           <span>›</span>
-          <Link href="/tools" className="text-ink-3 hover:text-ink hover:underline">
+          <Link href="/tools" className="text-sage hover:underline">
             Arsenal TibiaRise
           </Link>
           <span>›</span>
@@ -255,9 +295,7 @@ export default function CompareCharactersView() {
           <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
             {t("title")}
           </h1>
-          <p className="font-mono text-[12px] text-ink-3">
-            {t("description")}
-          </p>
+          <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
         </div>
 
         {/* Search form */}
@@ -270,7 +308,7 @@ export default function CompareCharactersView() {
                   name="firstCharacter"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-ink-3">
                         {t("form.firstCharacter.label")}
                       </FormLabel>
                       <FormControl>
@@ -294,7 +332,7 @@ export default function CompareCharactersView() {
                   name="secondCharacter"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-ink-3">
                         {t("form.secondCharacter.label")}
                       </FormLabel>
                       <FormControl>
@@ -309,7 +347,10 @@ export default function CompareCharactersView() {
                   )}
                 />
               </div>
-              <Button type="submit" className="w-full rounded-md py-6 font-medium bg-sage hover:bg-sage-dark text-paper">
+              <Button
+                type="submit"
+                className="w-full rounded-md py-6 font-medium bg-sage hover:bg-sage-dark text-paper"
+              >
                 {t("form.submit.label")}
               </Button>
             </form>
@@ -325,10 +366,8 @@ export default function CompareCharactersView() {
           </div>
         ) : char1 && char2 ? (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-
             {/* ── Comparison card ── */}
             <div className="rounded-md border border-border bg-paper-2 overflow-hidden">
-
               {/* Character headers */}
               <div className="grid grid-cols-[1fr_60px_1fr]">
                 <CharHeader char={char1} side="left" />
@@ -390,19 +429,37 @@ export default function CompareCharactersView() {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 border-b border-border pb-3">
                   <TrendUp className="h-5 w-5 text-sage" />
-                  <h3 className="text-xl font-bold tracking-tight text-ink">{t("xpHistoryTitle")}</h3>
+                  <h3 className="text-xl font-medium tracking-tight text-ink">
+                    {t("xpHistoryTitle")}
+                  </h3>
                 </div>
                 <div className="p-6 rounded-md border border-border bg-paper-2 h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                      <XAxis dataKey="name" stroke="var(--color-ink-3)" tick={{ fontSize: 10 }} tickLine={false} />
+                    <AreaChart
+                      data={chartData}
+                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="var(--border)"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="name"
+                        stroke="var(--color-ink-3)"
+                        tick={{ fontSize: 10 }}
+                        tickLine={false}
+                      />
                       <YAxis
                         stroke="var(--color-ink-3)"
                         tick={{ fontSize: 10 }}
                         tickLine={false}
                         tickFormatter={(v) =>
-                          v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}k` : v
+                          v >= 1e6
+                            ? `${(v / 1e6).toFixed(1)}M`
+                            : v >= 1e3
+                              ? `${(v / 1e3).toFixed(0)}k`
+                              : v
                         }
                       />
                       <Tooltip
@@ -412,7 +469,11 @@ export default function CompareCharactersView() {
                           borderRadius: "var(--radius-md)",
                           fontSize: "12px",
                         }}
-                        labelStyle={{ fontWeight: "bold", color: "var(--color-ink)", marginBottom: "4px" }}
+                        labelStyle={{
+                          fontWeight: "bold",
+                          color: "var(--color-ink)",
+                          marginBottom: "4px",
+                        }}
                       />
                       <Area
                         type="monotone"

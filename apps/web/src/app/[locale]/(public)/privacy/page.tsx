@@ -7,10 +7,13 @@ export const metadata: Metadata = {
 
 export default async function PrivacyPolicyPage() {
   const t = await getTranslations("PrivacyPolicy");
-  const sections = t.raw("sections") as Array<{ title: string; content: string }>;
+  const sections = t.raw("sections") as Array<{
+    title: string;
+    content: string;
+  }>;
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-12 px-4 relative">
+    <div className="w-full mx-auto py-12 px-4 relative">
       <div className="border border-border/50 bg-card rounded-xl overflow-hidden p-8 md:p-12">
         <div className="space-y-6">
           <div className="border-b border-border/30 pb-6 space-y-2">

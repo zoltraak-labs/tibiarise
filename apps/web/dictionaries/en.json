@@ -242,9 +242,13 @@
     }
   },
   "SupportPage": {
-    "title": "Support TibiaRise",
-    "message1": "If you find TibiaRise useful, consider making a donation on <kofi>Ko-fi</kofi> to help keep it running.",
-    "message2": "I also appreciate in-game letters and feedback on the project.",
+    "title": "Support <brand>TibiaRise</brand>",
+    "message1": "TibiaRise is a free tool, built and maintained by a single developer. Consider making a donation on <kofi>Ko-fi</kofi> to help keep it running.",
+    "message2": "In-game letters are always welcome — your feedback shapes what gets built next.",
+    "kofiCardTitle": "Support on Ko-fi",
+    "kofiCardDescription": "Make a donation and help keep the project alive.",
+    "discordCardTitle": "Join the Discord",
+    "discordCardDescription": "Share ideas, report bugs, or follow development.",
     "message3": "Join our <discord>Discord</discord> server to share ideas, report bugs, or connect with the community.",
     "recognition": "Contributors and supporter badges coming soon.",
     "successStories": "Player stories and milestones tracked with TibiaRise."
@@ -444,11 +448,11 @@
     "charmFinder": {
       "title": "Charm finder",
       "description": "Find the best charms for your hunt based on creature density and weaknesses."
-    },
-    "BossCompanionPage": {
-      "title": "Boss Companion",
-      "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team."
     }
+  },
+  "BossCompanionPage": {
+    "title": "Boss Companion",
+    "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team."
   },
   "Sidebar": {
     "title": "User hub",

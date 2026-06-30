@@ -40,7 +40,13 @@ interface HomeDashboardProps {
   };
 }
 
-function DashCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function DashCard({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <Card radius="md" padding="md" className={className}>
       {children}
@@ -49,11 +55,19 @@ function DashCard({ children, className = "" }: { children: React.ReactNode; cla
 }
 
 function CardTitle({ children }: { children: React.ReactNode }) {
-  return <div className="text-[15px] font-medium tracking-[-0.015em] text-foreground mb-0.5">{children}</div>;
+  return (
+    <div className="text-[15px] font-medium tracking-[-0.015em] text-foreground mb-0.5">
+      {children}
+    </div>
+  );
 }
 
 function CardSub({ children }: { children: React.ReactNode }) {
-  return <div className="text-[12px] text-muted-foreground font-mono mb-4">{children}</div>;
+  return (
+    <div className="text-[12px] text-muted-foreground font-mono mb-4">
+      {children}
+    </div>
+  );
 }
 
 function IconBox({ icon: Icon }: { icon: PhosphorIcon }) {
@@ -65,7 +79,12 @@ function IconBox({ icon: Icon }: { icon: PhosphorIcon }) {
 }
 
 function Initials({ name }: { name: string }) {
-  const initials = name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
+  const initials = name
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
   return (
     <div className="w-[26px] h-[26px] rounded-full bg-sage-light border border-sage-mid/60 flex items-center justify-center font-mono text-[9px] font-medium text-sage flex-shrink-0">
       {initials}
@@ -77,14 +96,15 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
   const t = useTranslations("Homepage.Bento");
   const tFeatures = useTranslations("Homepage.Features");
   const locale = useLocale();
-  const tickerItems = stats.recentHunts.length > 0 ? [...stats.recentHunts, ...stats.recentHunts] : [];
+  const tickerItems =
+    stats.recentHunts.length > 0
+      ? [...stats.recentHunts, ...stats.recentHunts]
+      : [];
 
   return (
     <div className="px-8 py-7 flex flex-col gap-[14px]">
-
       {/* Row 1: XP Highlights (2/3) + Top Level (1/3) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
-
         {/* XP Highlights */}
         <DashCard className="md:col-span-2">
           <CardTitle>{t("risingStars.title")}</CardTitle>
@@ -93,14 +113,21 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
           <div>
             {stats.topGainers.length > 0 ? (
               stats.topGainers.map((char, i) => (
-                <div key={char.id} className="flex items-center gap-3 py-2.5 border-b border-border/50 last:border-b-0">
+                <div
+                  key={char.id}
+                  className="flex items-center gap-3 py-2.5 border-b border-border/50 last:border-b-0"
+                >
                   <div className="font-mono text-[11px] text-muted-foreground/50 w-4 text-center flex-shrink-0">
                     {i + 1}
                   </div>
                   <Initials name={char.characterName} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium text-foreground truncate">{char.characterName}</div>
-                    <div className="text-[11px] text-muted-foreground font-mono">Level {char.level}</div>
+                    <div className="text-[13px] font-medium text-foreground truncate">
+                      {char.characterName}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground font-mono">
+                      Level {char.level}
+                    </div>
                   </div>
                   <div className="font-mono text-[12px] font-medium text-sage bg-sage-light px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">
                     +{char.value.toLocaleString(locale)} xp
@@ -108,11 +135,16 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                 </div>
               ))
             ) : (
-              <div className="py-6 text-sm text-muted-foreground text-center">No data yet.</div>
+              <div className="py-6 text-sm text-muted-foreground text-center">
+                No data yet.
+              </div>
             )}
           </div>
 
-          <Link href="/world" className="inline-flex items-center gap-1 mt-3.5 text-[12px] font-mono text-sage hover:underline">
+          <Link
+            href="/world"
+            className="inline-flex items-center gap-1 mt-3.5 text-[12px] font-mono text-sage hover:underline"
+          >
             {t("risingStars.cta")} →
           </Link>
         </DashCard>
@@ -127,8 +159,12 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
               <div className="text-[40px] font-light tracking-[-0.04em] text-foreground leading-none mt-2 mb-1">
                 <strong className="font-medium">{stats.topLevel.level}</strong>
               </div>
-              <div className="text-[13px] font-medium text-foreground mt-1.5">{stats.topLevel.characterName}</div>
-              <div className="text-[11px] font-mono text-muted-foreground">{stats.topLevel.vocation}</div>
+              <div className="text-[13px] font-medium text-foreground mt-1.5">
+                {stats.topLevel.characterName}
+              </div>
+              <div className="text-[11px] font-mono text-muted-foreground">
+                {stats.topLevel.vocation}
+              </div>
             </>
           ) : (
             <div className="text-muted-foreground text-lg">--</div>
@@ -138,38 +174,52 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
 
       {/* Row 2: Community + Loot Splitter + Boss Companion */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
-
         {/* Community */}
-        <DashCard className="flex flex-col justify-between min-h-[120px]">
+        <DashCard className="flex flex-col justify-between min-h-[130px]">
           <div className="flex items-start justify-between">
             <CardTitle>{t("community.title")}</CardTitle>
-            <Users size={18} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+            <Users
+              size={18}
+              className="text-muted-foreground/40 flex-shrink-0 mt-0.5"
+            />
           </div>
           <div>
             <div className="text-[34px] font-light tracking-[-0.04em] text-foreground leading-none my-2.5">
-              <strong className="font-medium">{stats.totalCharacters.toLocaleString(locale)}</strong>
+              <strong className="font-medium">
+                {stats.totalCharacters.toLocaleString(locale)}
+              </strong>
             </div>
-            <div className="font-mono text-[11px] text-muted-foreground">{t("community.subtitle")}</div>
+            <div className="font-mono text-[11px] text-muted-foreground">
+              {t("community.subtitle")}
+            </div>
           </div>
         </DashCard>
 
         {/* Loot Splitter */}
         <Link href="/tools/loot-split" className="block group">
-          <DashCard className="flex flex-col justify-between min-h-[120px] cursor-pointer hover:border-border transition-colors">
+          <DashCard className="flex flex-col justify-between min-h-[130px] cursor-pointer hover:border-border transition-colors">
             <div className="flex items-start justify-between">
               <CardTitle>{t("lootSplitter.title")}</CardTitle>
-              <Calculator size={18} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+              <Calculator
+                size={18}
+                className="text-muted-foreground/40 flex-shrink-0 mt-0.5"
+              />
             </div>
-            <div className="text-[13px] text-muted-foreground mt-2 leading-snug">{tFeatures("lootSplitter.description")}</div>
+            <div className="text-[13px] text-muted-foreground mt-2 leading-snug">
+              {tFeatures("lootSplitter.description")}
+            </div>
           </DashCard>
         </Link>
 
         {/* Boss Companion */}
         <Link href="/tools/boss-companion" className="block group">
-          <DashCard className="flex flex-col justify-between min-h-[120px] cursor-pointer hover:border-border transition-colors">
+          <DashCard className="flex flex-col justify-between min-h-[130px] cursor-pointer hover:border-border transition-colors">
             <div className="flex items-start justify-between">
               <CardTitle>{tFeatures("bossCompanion.title")}</CardTitle>
-              <Clock size={18} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+              <Clock
+                size={18}
+                className="text-muted-foreground/40 flex-shrink-0 mt-0.5"
+              />
             </div>
             <div className="text-[13px] text-muted-foreground mt-2 leading-snug">
               {tFeatures("bossCompanion.description")}
@@ -184,11 +234,15 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
           <div className="flex items-start justify-between mb-4">
             <div>
               <CardTitle>{t("ProfitTicker.title")}</CardTitle>
-              <div className="text-[12px] font-mono text-muted-foreground">{t("ProfitTicker.subtitle")}</div>
+              <div className="text-[12px] font-mono text-muted-foreground">
+                {t("ProfitTicker.subtitle")}
+              </div>
             </div>
             <div className="font-mono text-[11px] text-muted-foreground flex-shrink-0 ml-4">
               {t("ProfitTicker.totalProfitLabel")}{" "}
-              <span className="text-sage font-medium">{formatTibiaCurrency(stats.totalProfit)}</span>
+              <span className="text-sage font-medium">
+                {formatTibiaCurrency(stats.totalProfit)}
+              </span>
             </div>
           </div>
 
@@ -206,14 +260,28 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                     key={`${hunt.id}-${index}`}
                     className="flex-shrink-0 bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3.5 py-2.5 min-w-[170px]"
                   >
-                    <div className="text-[12px] font-medium text-foreground truncate mb-0.5">{hunt.huntName}</div>
-                    <div className="text-[11px] text-muted-foreground font-mono truncate mb-1.5">{hunt.characterName}</div>
-                    <div className={`font-mono text-[12px] font-medium flex items-center gap-1 ${hunt.profit >= 0 ? "text-sage" : "text-destructive"}`}>
-                      {hunt.profit >= 0 ? <TrendUp size={12} weight="bold" /> : <TrendDown size={12} weight="bold" />}
-                      {hunt.profit > 0 ? "+" : ""}{formatTibiaCurrency(hunt.profit)}
+                    <div className="text-[12px] font-medium text-foreground truncate mb-0.5">
+                      {hunt.huntName}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground font-mono truncate mb-1.5">
+                      {hunt.characterName}
+                    </div>
+                    <div
+                      className={`font-mono text-[12px] font-medium flex items-center gap-1 ${hunt.profit >= 0 ? "text-sage" : "text-destructive"}`}
+                    >
+                      {hunt.profit >= 0 ? (
+                        <TrendUp size={12} weight="bold" />
+                      ) : (
+                        <TrendDown size={12} weight="bold" />
+                      )}
+                      {hunt.profit > 0 ? "+" : ""}
+                      {formatTibiaCurrency(hunt.profit)}
                     </div>
                     <div className="font-mono text-[10px] text-muted-foreground/50 mt-0.5">
-                      {new Date(hunt.timeAgo).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      {new Date(hunt.timeAgo).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </div>
                   </div>
                 ))}

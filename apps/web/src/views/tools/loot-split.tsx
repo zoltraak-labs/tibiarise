@@ -18,33 +18,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-const SAMPLE_LOG = `Session data: From 2024-01-15, 10:00:00 to 2024-01-15, 12:30:00
-Session: 2:30h
-Loot Type: Market
-Loot: 3,847,200
-Supplies: 1,245,600
-Balance: 2,601,600
-
-Kharsek (Leader)
-  Loot: 1,543,800
-  Supplies: 498,240
-  Balance: 1,045,560
-
-Dejairzin
-  Loot: 1,231,104
-  Supplies: 373,680
-  Balance: 857,424
-
-Blasted Bojack
-  Loot: 769,440
-  Supplies: 249,120
-  Balance: 520,320
-
-Norcy
-  Loot: 302,856
-  Supplies: 124,560
-  Balance: 178,296`;
-
 export default function LootSplitView() {
   const t = useTranslations("LootSplitPage");
   const locale = useLocale();
@@ -54,7 +27,8 @@ export default function LootSplitView() {
   const [isDragging, setIsDragging] = useState(false);
   const [pasteError, setPasteError] = useState(false);
   const [sessionData, setSessionData] = useState<SessionData>();
-  const [originalPlayersData, setOriginalPlayersData] = useState<PlayerData[]>();
+  const [originalPlayersData, setOriginalPlayersData] =
+    useState<PlayerData[]>();
   const [transfers, setTransfers] = useState<CalculatorTransfer>();
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [copiedFull, setCopiedFull] = useState(false);
@@ -157,7 +131,9 @@ export default function LootSplitView() {
         p.name === player.name && p.enabled
           ? {
               ...p,
-              balance: isNaN(value) ? (originalBalance ?? p.balance) : (originalBalance ?? p.balance) - value,
+              balance: isNaN(value)
+                ? (originalBalance ?? p.balance)
+                : (originalBalance ?? p.balance) - value,
             }
           : p,
       ),
@@ -189,7 +165,7 @@ export default function LootSplitView() {
   }
 
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh max-w-[1100px] mx-auto">
+    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
       {/* Breadcrumb */}
       <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">
@@ -204,7 +180,7 @@ export default function LootSplitView() {
       </div>
 
       {/* Header */}
-      <div className="pb-6 mb-6 border-b border-border/50">
+      <div className="pb-6 mb-6 border-b border-border">
         <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
           {t("title") || "Loot Split"}
         </h1>
@@ -216,7 +192,6 @@ export default function LootSplitView() {
 
       {/* Two-column layout */}
       <div className="grid grid-cols-[420px_1fr] gap-[14px]">
-
         {/* ── Left: Input ── */}
         <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
           <div>
@@ -282,11 +257,11 @@ export default function LootSplitView() {
                   <line x1="8" y1="17" x2="12" y2="17" />
                 </svg>
                 <div>
-                  <div className="font-mono text-[11px] font-medium text-foreground mb-1">
+                  <div className="font-mono text-[11px] font-medium text-ink mb-1">
                     {t("form.session.step1") ||
                       "1. Copy log from Tibia party analyzer"}
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground">
+                  <div className="font-mono text-[11px] text-ink-3">
                     {t("form.session.step2") ||
                       "2. Paste log here or click Paste button"}
                   </div>
@@ -298,7 +273,7 @@ export default function LootSplitView() {
               value={rawText}
               onChange={handleTextChange}
               onPaste={(e) => applyText(e.clipboardData.getData("text"))}
-              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-foreground resize-none leading-[1.65]"
+              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-ink resize-none leading-[1.65]"
             />
           </div>
 
@@ -309,31 +284,14 @@ export default function LootSplitView() {
                 "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
             </div>
           )}
-
-          {/* Footer actions */}
-          <div className="flex gap-2">
-            {rawText ? (
-              <Button
-                type="button"
-                onClick={handleClear}
-                className="flex-1 py-[9px] font-mono text-[11px] tracking-[0.04em] text-muted-foreground border border-border rounded-[var(--radius-sm)] bg-transparent cursor-pointer hover:border-border-strong hover:text-foreground transition-colors"
-              >
-                {t("form.clear") || "Clear"}
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                onClick={() => applyText(SAMPLE_LOG)}
-                className="flex-1 py-[9px] font-mono text-[11px] tracking-[0.04em] text-sage border border-border rounded-[var(--radius-sm)] bg-transparent cursor-pointer hover:border-sage transition-colors"
-              >
-                {t("form.loadSample") || "Load sample data"}
-              </Button>
-            )}
-          </div>
         </Card>
 
         {/* ── Right: Results ── */}
-        <Card radius="md" padding="none" className="flex flex-col overflow-hidden min-h-[420px]">
+        <Card
+          radius="md"
+          padding="none"
+          className="flex flex-col overflow-hidden min-h-[420px]"
+        >
           {!sessionData || !transfers ? (
             /* Empty state */
             <div className="flex-1 flex flex-col items-center justify-center gap-4 p-12 text-center">
@@ -351,10 +309,10 @@ export default function LootSplitView() {
                 </svg>
               </div>
               <div>
-                <div className="text-[16px] font-medium tracking-[-0.015em] text-foreground mb-1.5">
+                <div className="text-[16px] font-medium tracking-[-0.015em] text-ink mb-1.5">
                   {t("form.result.awaitingLogs") || "Awaiting Party Hunt Logs"}
                 </div>
-                <div className="font-mono text-[12px] text-muted-foreground leading-relaxed max-w-[280px] mx-auto">
+                <div className="font-mono text-[12px] text-ink-3 leading-relaxed max-w-[280px] mx-auto">
                   {t("form.result.description") ||
                     "Paste your hunt session data on the left and get an instant breakdown."}
                 </div>
@@ -363,14 +321,13 @@ export default function LootSplitView() {
           ) : (
             /* Results */
             <div className="flex-1 overflow-y-auto p-[22px] flex flex-col gap-[22px]">
-
               {/* Session header + player toggles */}
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-[15px] font-medium tracking-[-0.015em] text-foreground mb-1">
+                  <div className="text-[15px] font-medium tracking-[-0.015em] text-ink mb-1">
                     Session Breakdown
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground">
+                  <div className="font-mono text-[11px] text-ink-3">
                     {enabledPlayers.length} players active
                   </div>
                 </div>
@@ -384,7 +341,7 @@ export default function LootSplitView() {
                         "font-mono text-[10px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer",
                         player.enabled
                           ? "bg-sage-light border-sage-mid/40 text-sage"
-                          : "bg-paper-3 border-border text-muted-foreground opacity-50",
+                          : "bg-paper-3 border-border text-ink-3 opacity-50",
                       )}
                     >
                       {player.name}
@@ -402,7 +359,7 @@ export default function LootSplitView() {
                       (s, p) => s + (p.loot ?? 0),
                       0,
                     ),
-                    colorClass: "text-foreground",
+                    colorClass: "text-ink",
                   },
                   {
                     label: "Total Supplies",
@@ -410,7 +367,7 @@ export default function LootSplitView() {
                       (s, p) => s + (p.supplies ?? 0),
                       0,
                     ),
-                    colorClass: "text-muted-foreground",
+                    colorClass: "text-ink-2",
                   },
                   {
                     label: "Total Balance",
@@ -422,7 +379,7 @@ export default function LootSplitView() {
                     key={s.label}
                     className="bg-paper-3 border border-border rounded-[var(--radius-sm)] p-3.5"
                   >
-                    <div className="font-mono text-[9px] text-muted-foreground mb-1.5 uppercase tracking-[0.1em]">
+                    <div className="font-mono text-[9px] text-ink-4 mb-1.5 uppercase tracking-[0.1em]">
                       {s.label}
                     </div>
                     <div
@@ -461,7 +418,7 @@ export default function LootSplitView() {
 
               {/* Player breakdown table */}
               <div>
-                <div className="font-mono text-[9px] text-muted-foreground mb-2 uppercase tracking-[0.1em]">
+                <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
                   Player breakdown
                 </div>
                 <div className="bg-paper border border-border rounded-[var(--radius-sm)] overflow-hidden">
@@ -496,24 +453,24 @@ export default function LootSplitView() {
                         className={cn(
                           "grid grid-cols-[1fr_80px_80px_80px_100px] gap-2 px-[14px] py-[11px] items-center",
                           i < enabledPlayers.length - 1 &&
-                             "border-b border-border",
+                            "border-b border-border",
                         )}
                       >
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-medium text-sage flex-shrink-0">
                             {getInitials(p.name)}
                           </div>
-                          <div className="text-[12px] font-medium text-foreground">
+                          <div className="text-[12px] font-medium text-ink">
                             {p.name}
                           </div>
                         </div>
-                        <div className="font-mono text-[11px] text-muted-foreground text-right">
+                        <div className="font-mono text-[11px] text-ink-2 text-right">
                           {formatNumberToLocaleString(p.loot ?? 0, locale)}
                         </div>
-                        <div className="font-mono text-[11px] text-muted-foreground text-right">
+                        <div className="font-mono text-[11px] text-ink-2 text-right">
                           {formatNumberToLocaleString(p.supplies ?? 0, locale)}
                         </div>
-                        <div className="font-mono text-[11px] text-foreground text-right font-medium">
+                        <div className="font-mono text-[11px] text-ink text-right font-medium">
                           {formatNumberToLocaleString(p.balance, locale)}
                         </div>
                         <div className="text-right">
@@ -526,7 +483,7 @@ export default function LootSplitView() {
                                 "text-sage bg-sage-light border-sage-light/30",
                               !isPos &&
                                 !isNeg &&
-                                "text-muted-foreground bg-paper-3 border-border",
+                                "text-ink-3 bg-paper-3 border-border",
                             )}
                           >
                             {isPos
@@ -545,7 +502,7 @@ export default function LootSplitView() {
               {/* Additional expenses */}
               {enabledPlayers.length > 0 && (
                 <div>
-                  <div className="font-mono text-[9px] text-muted-foreground mb-2 uppercase tracking-[0.1em]">
+                  <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
                     {t("form.result.addExtraExpenses") ||
                       "Additional expenses (optional)"}
                   </div>
@@ -555,7 +512,7 @@ export default function LootSplitView() {
                         key={`${player.name}-${index}`}
                         className="flex items-center gap-2 bg-paper-3 border border-border rounded-[var(--radius-sm)] px-3 py-2"
                       >
-                        <div className="font-mono text-[10px] text-muted-foreground flex-1 truncate">
+                        <div className="font-mono text-[10px] text-ink-3 flex-1 truncate">
                           {player.name}
                         </div>
                         <div className="relative">
@@ -568,9 +525,9 @@ export default function LootSplitView() {
                               )
                             }
                             placeholder="0"
-                            className="w-[80px] bg-paper border border-border rounded-[var(--radius-sm)] px-2 py-1 pr-6 font-mono text-[11px] text-foreground outline-none focus:border-sage-mid/60 text-right"
+                            className="w-[80px] bg-paper border border-border rounded-[var(--radius-sm)] px-2 py-1 pr-6 font-mono text-[11px] text-ink outline-none focus:border-sage-mid/60 text-right"
                           />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-muted-foreground pointer-events-none">
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-ink-4 pointer-events-none">
                             gp
                           </span>
                         </div>
@@ -583,7 +540,7 @@ export default function LootSplitView() {
               {/* Required transfers */}
               {transfers.transfers.length > 0 ? (
                 <div>
-                  <div className="font-mono text-[9px] text-muted-foreground mb-2 uppercase tracking-[0.1em]">
+                  <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
                     {t("form.result.recommendedTransfers") ||
                       "Required transfers"}
                   </div>
@@ -608,10 +565,13 @@ export default function LootSplitView() {
                         <div className="text-[13px] font-medium text-terra">
                           {transfer.from}
                         </div>
-                        <div className="font-mono text-[10px] text-muted-foreground flex items-center gap-1">
+                        <div className="font-mono text-[10px] text-ink-3 flex items-center gap-1">
                           {t("form.result.transfersText") || "pays"}
-                          <span className="font-mono font-medium text-[11px] text-foreground bg-paper-3 border border-border px-2 py-0.5 rounded-full ml-0.5">
-                            {formatNumberToLocaleString(transfer.amount, locale)}
+                          <span className="font-mono font-medium text-[11px] text-ink bg-paper-3 border border-border px-2 py-0.5 rounded-full ml-0.5">
+                            {formatNumberToLocaleString(
+                              transfer.amount,
+                              locale,
+                            )}
                           </span>
                           {t("form.result.toText") || "to"}
                         </div>
@@ -619,7 +579,7 @@ export default function LootSplitView() {
                           {transfer.to}
                         </div>
                         <div className="ml-auto flex items-center gap-[7px]">
-                          <div className="font-mono text-[10px] text-muted-foreground bg-paper-3 border border-border px-[10px] py-1 rounded-full hidden sm:block">
+                          <div className="font-mono text-[10px] text-ink-3 bg-paper-3 border border-border px-[10px] py-1 rounded-full hidden sm:block">
                             {transferCmd(transfer)}
                           </div>
                           <Button
@@ -649,15 +609,14 @@ export default function LootSplitView() {
                       type="button"
                       onClick={copyAllMessages}
                       className={cn(
-                        "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-semibold border-none cursor-pointer transition-colors",
-                        copiedFull
-                          ? "bg-sage text-white"
-                          : "bg-ink text-paper",
+                        "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-medium border-none cursor-pointer transition-colors",
+                        copiedFull ? "bg-sage text-white" : "bg-ink text-paper",
                       )}
                     >
                       {copiedFull
                         ? t("form.result.copied") || "Copied!"
-                        : t("form.result.copyFull") || "Copy Full Clipboard Message"}
+                        : t("form.result.copyFull") ||
+                          "Copy Full Clipboard Message"}
                     </Button>
                     {[...new Set(transfers.transfers.map((tr) => tr.from))].map(
                       (payer) => (
@@ -675,7 +634,7 @@ export default function LootSplitView() {
                             "font-mono text-[11px] bg-transparent border-none p-0 cursor-pointer transition-colors",
                             copiedPayer === payer
                               ? "text-sage"
-                              : "text-muted-foreground hover:text-foreground",
+                              : "text-ink-3 hover:text-ink",
                           )}
                         >
                           {copiedPayer === payer
@@ -687,7 +646,7 @@ export default function LootSplitView() {
                   </div>
                 </div>
               ) : (
-                <div className="font-mono text-[12px] text-muted-foreground p-5 border border-dashed border-border rounded-[var(--radius-sm)] text-center">
+                <div className="font-mono text-[12px] text-ink-3 p-5 border border-dashed border-border rounded-[var(--radius-sm)] text-center">
                   {t("form.result.balanced") ||
                     "Split is perfectly balanced. No bank transfers needed!"}
                 </div>

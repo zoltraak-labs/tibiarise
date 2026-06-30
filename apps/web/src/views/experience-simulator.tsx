@@ -7,7 +7,14 @@ import { levelExperience } from "@/utils/level-formulae";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
-import { Calendar, Target, Award, Sparkles, TrendingUp, Compass, Zap } from "lucide-react";
+import {
+  Calendar,
+  Target,
+  Award,
+  TrendingUp,
+  Compass,
+  Zap,
+} from "lucide-react";
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
@@ -27,8 +34,8 @@ export default function ExperienceSimulatorView() {
   const [goalXP, setGoalXP] = useState(0);
 
   const XP_PRESETS = [
-    { label: "Casual",   xp: 10000000,  hours: 4  },
-    { label: "Regular",  xp: 50000000,  hours: 8  },
+    { label: "Casual", xp: 10000000, hours: 4 },
+    { label: "Regular", xp: 50000000, hours: 8 },
     { label: "Hardcore", xp: 150000000, hours: 14 },
     { label: "No-lifer", xp: 300000000, hours: 20 },
   ];
@@ -46,7 +53,8 @@ export default function ExperienceSimulatorView() {
     setRemainingDays(days);
   }, [currentLevel, goalLevel, dailyExperience]);
 
-  const xpPerHour = hoursPerDay > 0 ? Math.round(dailyExperience / hoursPerDay) : 0;
+  const xpPerHour =
+    hoursPerDay > 0 ? Math.round(dailyExperience / hoursPerDay) : 0;
 
   const commitCurrentLevel = () => {
     const parsed = parseInt(currentLevelInput, 10);
@@ -81,7 +89,7 @@ export default function ExperienceSimulatorView() {
     commitDailyXp();
   };
 
-  const applyPreset = (preset: typeof XP_PRESETS[0]) => {
+  const applyPreset = (preset: (typeof XP_PRESETS)[0]) => {
     setDailyExperience(preset.xp);
     setDailyXpInput(preset.xp.toLocaleString("en-US"));
     setHoursPerDay(preset.hours);
@@ -90,15 +98,15 @@ export default function ExperienceSimulatorView() {
   // Calculate milestones (25%, 50%, 75% of the XP gap)
   const getMilestones = () => {
     if (remainingXP <= 0) return [];
-    
+
     return [25, 50, 75].map((pct) => {
       const targetXP = currentXP + (remainingXP * pct) / 100;
-      
+
       // Binary search the level corresponding to targetXP
       let low = currentLevel;
       let high = goalLevel;
       let foundLevel = currentLevel;
-      
+
       while (low <= high) {
         const mid = Math.floor((low + high) / 2);
         const exp = levelExperience(mid);
@@ -111,7 +119,8 @@ export default function ExperienceSimulatorView() {
       }
 
       const xpGained = targetXP - currentXP;
-      const days = dailyExperience > 0 ? Math.ceil(xpGained / dailyExperience) : 0;
+      const days =
+        dailyExperience > 0 ? Math.ceil(xpGained / dailyExperience) : 0;
       const date = moment().add(days, "days").format("MMM DD, YYYY");
 
       return {
@@ -127,7 +136,7 @@ export default function ExperienceSimulatorView() {
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6 max-w-5xl">
+      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6">
         {/* Breadcrumb */}
         <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
           <Link href="/" className="text-sage hover:underline">
@@ -142,29 +151,26 @@ export default function ExperienceSimulatorView() {
         </div>
 
         {/* Header */}
-        <div className="pb-6 mb-6 border-b border-border/50">
+        <div className="pb-6 mb-6 border-b border-border">
           <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
             {t("title")}
           </h1>
-          <p className="font-mono text-[12px] text-ink-3">
-            {t("description")}
-          </p>
+          <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
         </div>
 
         {/* Main interactive panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
           {/* Sliders Console */}
           <div className="lg:col-span-7 space-y-6">
             <Card radius="md" padding="lg" className="space-y-8">
-              <h3 className="text-lg font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border/20 pb-3">
+              <h3 className="text-lg font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border pb-3">
                 <Target className="h-5 w-5 text-sage" /> Simulator Parameters
               </h3>
 
               {/* Current Level */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
                     {t("form.currentLevel.label")}
                   </Label>
                   <div className="flex items-center gap-2">
@@ -173,19 +179,23 @@ export default function ExperienceSimulatorView() {
                       value={currentLevelInput}
                       onChange={(e) => setCurrentLevelInput(e.target.value)}
                       onBlur={commitCurrentLevel}
-                      onKeyDown={(e) => e.key === "Enter" && commitCurrentLevel()}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && commitCurrentLevel()
+                      }
                       className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-ink focus:ring-1 focus:ring-sage focus:outline-none"
                     />
-                    <span className="text-xs font-bold text-ink-3">LVL</span>
+                    <span className="text-xs font-medium text-ink-3">LVL</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">≥ 1</p>
+                <p className="text-[10px] text-ink-3 font-mono text-right">
+                  ≥ 1
+                </p>
               </div>
 
               {/* Goal Level */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
                     {t("form.goalLevel.label")}
                   </Label>
                   <div className="flex items-center gap-2">
@@ -197,15 +207,17 @@ export default function ExperienceSimulatorView() {
                       onKeyDown={(e) => e.key === "Enter" && commitGoalLevel()}
                       className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-sage focus:outline-none"
                     />
-                    <span className="text-xs font-bold text-ink-3">LVL</span>
+                    <span className="text-xs font-medium text-ink-3">LVL</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">&gt; current level</p>
+                <p className="text-[10px] text-ink-3 font-mono text-right">
+                  &gt; current level
+                </p>
               </div>
 
               {/* Hunt Performance Presets */}
               <div className="space-y-3">
-                <Label className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
                   Hunt Performance
                 </Label>
                 <div className="grid grid-cols-4 gap-2">
@@ -214,7 +226,7 @@ export default function ExperienceSimulatorView() {
                       key={preset.label}
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className={`text-[11px] font-semibold py-2 px-1 rounded-md border transition-all ${
+                      className={`text-[11px] font-medium py-2 px-1 rounded-md border transition-all ${
                         dailyExperience === preset.xp
                           ? "border-sage bg-sage-light text-sage"
                           : "border-border bg-paper-3 text-ink-3 hover:border-border-strong hover:bg-paper-2"
@@ -229,7 +241,7 @@ export default function ExperienceSimulatorView() {
               {/* Daily XP */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
                     {t("form.dailyExperience.label")}
                   </Label>
                   <div className="flex items-center gap-2">
@@ -239,22 +251,26 @@ export default function ExperienceSimulatorView() {
                       value={dailyXpInput}
                       onChange={(e) => {
                         const raw = e.target.value.replace(/[^0-9]/g, "");
-                        setDailyXpInput(raw ? Number(raw).toLocaleString("en-US") : "");
+                        setDailyXpInput(
+                          raw ? Number(raw).toLocaleString("en-US") : "",
+                        );
                       }}
                       onBlur={commitDailyXp}
                       onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
                       className="w-32 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-sage focus:ring-1 focus:ring-sage focus:outline-none"
                     />
-                    <span className="text-xs font-bold text-ink-3">XP</span>
+                    <span className="text-xs font-medium text-ink-3">XP</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">XP per day</p>
+                <p className="text-[10px] text-ink-3 font-mono text-right">
+                  XP per day
+                </p>
               </div>
 
               {/* Hours per Day */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-ink-3">
+                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
                     Hours per Day
                   </Label>
                   <div className="flex items-center gap-2">
@@ -263,18 +279,26 @@ export default function ExperienceSimulatorView() {
                       min={1}
                       max={24}
                       value={hoursPerDay}
-                      onChange={(e) => setHoursPerDay(Math.max(1, Math.min(24, Number(e.target.value))))}
+                      onChange={(e) =>
+                        setHoursPerDay(
+                          Math.max(1, Math.min(24, Number(e.target.value))),
+                        )
+                      }
                       className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-ring focus:outline-none"
                     />
-                    <span className="text-xs font-bold text-ink-3">h/day</span>
+                    <span className="text-xs font-medium text-ink-3">
+                      h/day
+                    </span>
                   </div>
                 </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">hunting hours per day</p>
+                <p className="text-[10px] text-ink-3 font-mono text-right">
+                  hunting hours per day
+                </p>
               </div>
 
               <Button
                 onClick={handleCalculate}
-                className="w-full mt-2 flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-3 text-sm font-bold text-paper hover:opacity-90 active:scale-[0.98] transition-all border-none"
+                className="w-full mt-2 flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-3 text-sm font-medium text-paper hover:opacity-90 active:scale-[0.98] transition-all border-none"
               >
                 <Zap className="h-4 w-4" />
                 Calculate
@@ -284,20 +308,17 @@ export default function ExperienceSimulatorView() {
 
           {/* Results Bento Column */}
           <div className="lg:col-span-5 space-y-6">
-            
             {/* Main Result Card */}
             <div className="relative group overflow-hidden">
-              <Card 
+              <Card
                 radius="md"
                 padding="lg"
                 className="w-full text-center space-y-6 relative overflow-hidden"
               >
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                  <Sparkles className="h-16 w-16 text-ink-3/20" />
-                </div>
-
                 <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-3">Estimated Timeline</span>
+                  <span className="text-xs font-medium uppercase tracking-wider text-ink-3">
+                    Estimated Timeline
+                  </span>
                   <div className="text-5xl font-medium text-ink font-mono tabular-nums">
                     {remainingDays} {remainingDays === 1 ? "Day" : "Days"}
                   </div>
@@ -305,13 +326,22 @@ export default function ExperienceSimulatorView() {
 
                 <div className="flex items-center justify-center gap-3 bg-paper-3 border border-border py-3 px-4 rounded-md w-fit mx-auto">
                   <Calendar className="h-4 w-4 text-sage" />
-                  <span className="text-sm font-bold text-sage">
-                    {moment().add(remainingDays, "days").format("DD / MM / YYYY")}
+                  <span className="text-sm font-medium text-sage">
+                    {moment()
+                      .add(remainingDays, "days")
+                      .format("DD / MM / YYYY")}
                   </span>
                 </div>
 
-                <div className="border-t border-border/20 pt-4 text-xs text-ink-3 leading-relaxed text-left">
-                  By earning <span className="text-sage font-medium">{formatNumberToLocale(dailyExperience)}</span> XP daily, you will advance from Level <span className="text-ink font-medium">{currentLevel}</span> to Level <span className="text-ink-2 font-medium">{goalLevel}</span>.
+                <div className="border-t border-border pt-4 text-xs text-ink-3 leading-relaxed text-left">
+                  By earning{" "}
+                  <span className="text-sage font-medium">
+                    {formatNumberToLocale(dailyExperience)}
+                  </span>{" "}
+                  XP daily, you will advance from Level{" "}
+                  <span className="text-ink font-medium">{currentLevel}</span>{" "}
+                  to Level{" "}
+                  <span className="text-ink-2 font-medium">{goalLevel}</span>.
                 </div>
               </Card>
             </div>
@@ -319,73 +349,84 @@ export default function ExperienceSimulatorView() {
             {/* Experience Ledger Grid */}
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-bold text-ink-3 uppercase tracking-wider">Remaining XP</div>
+                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
+                  Remaining XP
+                </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
                   {formatNumberToLocale(remainingXP)}
                 </div>
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-bold text-ink-3 uppercase tracking-wider">Total Goal XP</div>
+                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
+                  Total Goal XP
+                </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
                   {formatNumberToLocale(goalXP)}
                 </div>
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider font-mono">XP per Hour</div>
+                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider font-mono">
+                  XP per Hour
+                </div>
                 <div className="text-base font-medium text-sage font-mono mt-1">
                   {formatNumberToLocale(xpPerHour)}
                 </div>
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-bold text-ink-3 uppercase tracking-wider">Weeks Required</div>
+                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
+                  Weeks Required
+                </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
                   {dailyExperience > 0 ? (remainingDays / 7).toFixed(1) : "∞"}
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 
         {/* Milestone Progression Timeline */}
         {milestones.length > 0 && (
           <div className="space-y-6 mt-4">
-            <h3 className="text-xl font-bold tracking-tight text-ink flex items-center gap-2 border-b border-border/20 pb-3">
-              <TrendingUp className="h-5 w-5 text-sage" /> Goal Progress Milestones
+            <h3 className="text-xl font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border pb-3">
+              <TrendingUp className="h-5 w-5 text-sage" /> Goal Progress
+              Milestones
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {milestones.map((milestone) => (
-                <div 
+                <div
                   key={milestone.percent}
                   className="p-5 rounded-md border border-border bg-paper-3 hover:border-border-strong hover:bg-paper-2 transition-all relative overflow-hidden"
                 >
-                  <div className="absolute top-0 right-0 p-3 text-5xl font-medium text-ink-4/10 font-mono pointer-events-none select-none">
-                    {milestone.percent}%
-                  </div>
-                  
                   <div className="space-y-4">
-                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-2 border border-border text-[10px] font-bold text-sage uppercase">
+                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-2 border border-border text-[10px] font-medium text-sage uppercase">
                       <Award className="h-3 w-3" /> Milestone
                     </div>
 
                     <div>
-                      <div className="text-[10px] font-bold text-ink-3 uppercase">Target Level</div>
+                      <div className="text-[10px] font-medium text-ink-3 uppercase">
+                        Target Level
+                      </div>
                       <div className="text-2xl font-medium text-ink font-mono mt-0.5">
                         Lvl {milestone.level}
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center border-t border-border/20 pt-3">
+                    <div className="flex justify-between items-center border-t border-border pt-3">
                       <div>
-                        <div className="text-[9px] font-bold text-ink-3 uppercase">Days Remaining</div>
+                        <div className="text-[9px] font-medium text-ink-3 uppercase">
+                          Days Remaining
+                        </div>
                         <div className="text-xs font-medium text-sage font-mono mt-0.5">
-                          {milestone.days} {milestone.days === 1 ? "day" : "days"}
+                          {milestone.days}{" "}
+                          {milestone.days === 1 ? "day" : "days"}
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[9px] font-bold text-ink-3 uppercase">Date</div>
-                        <div className="text-xs font-extrabold text-ink mt-0.5">
+                        <div className="text-[9px] font-medium text-ink-3 uppercase">
+                          Date
+                        </div>
+                        <div className="text-xs font-medium text-ink mt-0.5">
                           {milestone.date}
                         </div>
                       </div>
@@ -396,9 +437,7 @@ export default function ExperienceSimulatorView() {
             </div>
           </div>
         )}
-
       </div>
     </HydrationBoundaryCustom>
   );
 }
-

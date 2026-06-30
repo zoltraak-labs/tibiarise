@@ -28,11 +28,7 @@ export const ProfitManagerCard = ({
       : variant;
 
   return (
-    <div className={cn(
-      "bg-paper-2 border border-border rounded-md p-[18px_20px]",
-      finalVariant === "profit" && "border-l-2 border-l-sage",
-      finalVariant === "loss" && "border-l-2 border-l-terra",
-    )}>
+    <div className="bg-paper-2 border border-border rounded-md p-[18px_20px]">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className={cn(

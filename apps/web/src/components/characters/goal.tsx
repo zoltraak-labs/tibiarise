@@ -79,7 +79,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="bg-primary hover:bg-primary hover:brightness-110">
+        <Button variant="accent">
           {t("goal.cta.label")}
         </Button>
       </DialogTrigger>
@@ -112,10 +112,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
                     </FormItem>
                   )}
                 />
-                <Button
-                  className="bg-primary hover:bg-primary hover:brightness-110"
-                  type="submit"
-                >
+                <Button variant="accent" type="submit">
                   {t("goal.form.submit.label")}
                 </Button>
               </form>
