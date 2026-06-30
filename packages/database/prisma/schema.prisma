@@ -72,6 +72,7 @@ model DailyExperience {
     value       BigInt
     level       Int
     date        String
+    dateKey     String?
     characterId String
     xpGained    BigInt    @default(0)
     world       String    @default("")
@@ -79,6 +80,7 @@ model DailyExperience {
     updatedAt   DateTime  @updatedAt
     character   Character @relation(fields: [characterId], references: [id])
 
+    @@unique([characterId, dateKey])
     @@index([characterId])
     @@index([characterId, createdAt])
     @@index([characterId, date(sort: Desc)])
