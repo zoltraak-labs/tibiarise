@@ -66,23 +66,24 @@
 
 .dark {
   /* Dark Mode - Warm Medieval Theme (based on @tibiarise/ui variables) */
-  --background: #16120E;
+  --background: #24211A;
   --foreground: var(--ink);
 
   /* Override UI package paper/border tokens for dark mode */
-  --paper: #16120E;
-  --paper-2: #1E1A14;
-  --paper-3: #252018;
-  --paper-4: #2E2920;
-  --ink: #F6F4F0;
-  --ink-2: #C4BFB6;
-  --ink-3: #7A766E;
-  --ink-4: #48443E;
-  --border: rgba(246, 244, 240, 0.08);
-  --border-strong: rgba(246, 244, 240, 0.14);
-  --sage-light: rgba(122, 173, 110, 0.14);
+  --paper: #24211A;
+  --paper-2: #2D2A22;
+  --paper-3: #363228;
+  --paper-4: #403D35;
+  --ink: #F0EDE8;
+  --ink-2: #AAA59C;
+  --ink-3: #706A62;
+  --ink-4: #4A4640;
+  --border: rgba(240, 237, 232, 0.10);
+  --border-strong: rgba(240, 237, 232, 0.18);
+  --sage-light: rgba(74, 103, 65, 0.28);
   --sage-mid: #7AAD6E;
-  --terra-light: rgba(160, 80, 64, 0.15);
+  --terra-light: rgba(196, 107, 88, 0.20);
+  --terra: #C46B58;
 
   --card: var(--paper-2);
   --card-foreground: var(--ink-2);
@@ -91,14 +92,14 @@
   --popover-foreground: var(--ink-2);
 
   --primary: var(--sage-mid);
-  --primary-foreground: #16120E;
+  --primary-foreground: #24211A;
 
   --secondary: var(--paper-3);
   --secondary-foreground: var(--ink-2);
 
   /* Semantic Colors */
   --success: var(--sage-mid);
-  --success-foreground: #16120E;
+  --success-foreground: #24211A;
 
 
 
@@ -123,7 +124,7 @@
   --sidebar: var(--paper-2);
   --sidebar-foreground: var(--ink-2);
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: #16120E;
+  --sidebar-primary-foreground: #24211A;
   --sidebar-accent: var(--paper-3);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--border);
