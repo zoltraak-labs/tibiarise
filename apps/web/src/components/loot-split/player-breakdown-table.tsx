@@ -1,0 +1,176 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import { PlayerData } from "@/services/loot-split/parse-players-data";
+import { formatNumberToLocaleString } from "@/utils/format-number";
+import { Input } from "@tibiarise/ui";
+import { useLocale } from "next-intl";
+import { RemoveRestoreButton } from "./remove-restore-button";
+
+interface PlayerBreakdownTableProps {
+  activePlayers: PlayerData[];
+  removedPlayers: PlayerData[];
+  fairShare: number;
+  expenses: Record<string, number>;
+  onToggleRemove: (name: string) => void;
+  onExpenseChange: (name: string, value: number) => void;
+}
+
+export function PlayerBreakdownTable({
+  activePlayers,
+  removedPlayers,
+  fairShare,
+  expenses,
+  onToggleRemove,
+  onExpenseChange,
+}: PlayerBreakdownTableProps) {
+  const locale = useLocale();
+
+  function getInitials(name: string) {
+    return name
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  }
+
+  const renderRow = (p: PlayerData, isRemoved: boolean, index: number, isLast: boolean) => {
+    const diff = p.balance - fairShare;
+    const isPos = diff > 1;
+    const isNeg = diff < -1;
+
+    return (
+      <div
+        key={p.name}
+        className={cn(
+          "grid grid-cols-[1fr_80px_80px_80px_90px_100px_40px] gap-2 px-[14px] py-[11px] items-center transition-opacity duration-200",
+          isRemoved && "opacity-40",
+          !isLast && "border-b border-border"
+        )}
+      >
+        {/* Player Name */}
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-medium text-sage flex-shrink-0">
+            {getInitials(p.name)}
+          </div>
+          <div className={cn("text-[12px] font-medium text-ink truncate", isRemoved && "line-through")}>
+            {p.name}
+          </div>
+        </div>
+
+        {/* Loot */}
+        <div className="font-mono text-[11px] text-ink-2 text-right">
+          {formatNumberToLocaleString(p.loot ?? 0, locale)}
+        </div>
+
+        {/* Supplies */}
+        <div className="font-mono text-[11px] text-ink-2 text-right">
+          {formatNumberToLocaleString(p.supplies ?? 0, locale)}
+        </div>
+
+        {/* Balance */}
+        <div className="font-mono text-[11px] text-ink text-right font-medium">
+          {formatNumberToLocaleString(p.balance, locale)}
+        </div>
+
+        {/* Extra Expenses */}
+        <div className="relative justify-self-end w-[80px]">
+          <Input
+            type="number"
+            min="0"
+            value={expenses[p.name] !== undefined ? (expenses[p.name] === 0 ? "" : expenses[p.name]) : ""}
+            onChange={(e) => {
+              const val = parseInt(e.target.value, 10);
+              onExpenseChange(p.name, isNaN(val) ? 0 : Math.max(0, val));
+            }}
+            placeholder="0"
+            className="w-full bg-paper border border-border rounded-[var(--radius-sm)] px-2 py-1 pr-6 font-mono text-[11px] text-ink outline-none focus:border-sage-mid/60 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+          <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-ink-4 pointer-events-none">
+            gp
+          </span>
+        </div>
+
+        {/* Adjustment Badge */}
+        <div className="text-right">
+          {!isRemoved ? (
+            <span
+              className={cn(
+                "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border",
+                isPos && "text-terra bg-terra-light border-terra-light",
+                isNeg && "text-sage bg-sage-light border-sage-light/30",
+                !isPos && !isNeg && "text-ink-3 bg-paper-3 border-border"
+              )}
+            >
+              {isPos
+                ? `−${formatNumberToLocaleString(Math.abs(diff), locale)}`
+                : isNeg
+                  ? `+${formatNumberToLocaleString(Math.abs(diff), locale)}`
+                  : "Even"}
+            </span>
+          ) : (
+            <span className="font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border text-ink-3 bg-paper-3 border-border">
+              Excluded
+            </span>
+          )}
+        </div>
+
+        {/* Remove/Restore Button */}
+        <div className="flex justify-center">
+          <RemoveRestoreButton
+            removed={isRemoved}
+            onClick={() => onToggleRemove(p.name)}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const totalRowsCount = activePlayers.length + removedPlayers.length;
+
+  return (
+    <div className="bg-paper border border-border rounded-[var(--radius-sm)] overflow-hidden">
+      {/* Table Headers */}
+      <div className="grid grid-cols-[1fr_80px_80px_80px_90px_100px_40px] gap-2 px-[14px] py-[9px] bg-paper-3 border-b border-border">
+        {(
+          [
+            ["Player", "text-left"],
+            ["Loot", "text-right"],
+            ["Supplies", "text-right"],
+            ["Balance", "text-right"],
+            ["Extra Exp.", "text-right"],
+            ["Adjustment", "text-right"],
+            ["", "text-center"],
+          ] as [string, string][]
+        ).map(([h, align], i) => (
+          <div
+            key={i}
+            className={cn(
+              "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
+              align
+            )}
+          >
+            {h}
+          </div>
+        ))}
+      </div>
+
+      {/* Active Rows */}
+      {activePlayers.map((p, idx) =>
+        renderRow(p, false, idx, idx === totalRowsCount - 1)
+      )}
+
+      {/* Removed Rows */}
+      {removedPlayers.map((p, idx) =>
+        renderRow(p, true, idx, activePlayers.length + idx === totalRowsCount - 1)
+      )}
+
+      {totalRowsCount === 0 && (
+        <div className="text-center py-6 font-mono text-[11px] text-ink-4">
+          No players in session
+        </div>
+      )}
+    </div>
+  );
+}
