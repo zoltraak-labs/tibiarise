@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
@@ -41,6 +41,25 @@ export function MobileBottomDock() {
 
   const [toolsOpen, setToolsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY <= 10) {
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY.current) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+      }
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Active status triggers
   const isHomeActive = pathname === "/en" || pathname === "/pt" || pathname === "/" || pathname.endsWith("/(public)");
@@ -50,7 +69,12 @@ export function MobileBottomDock() {
   return (
     <div className="lg:hidden">
       {/* Permanent Floating Dock Capsule */}
-      <nav className="fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4">
+      <nav
+        className={cn(
+          "fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4 transition-all duration-300",
+          isVisible ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0 pointer-events-none"
+        )}
+      >
         {/* Home Option */}
         <Link
           href="/"
@@ -76,24 +100,24 @@ export function MobileBottomDock() {
         </Link>
 
         {/* Tools Trigger */}
-        <Button
+        <button
           type="button"
           onClick={() => setToolsOpen(true)}
           className={cn(
-            "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none",
+            "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
             isToolsActive || toolsOpen ? "text-sage" : "text-muted-foreground"
           )}
         >
           <Wrench size={20} />
           <span className="text-[9px] font-medium">{tMobileNav("tools")}</span>
-        </Button>
+        </button>
 
         {/* Menu / Profile Trigger */}
-        <Button
+        <button
           type="button"
           onClick={() => setMenuOpen(true)}
           className={cn(
-            "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none",
+            "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
             menuOpen ? "text-sage" : "text-muted-foreground"
           )}
         >
@@ -111,7 +135,7 @@ export function MobileBottomDock() {
             <List size={20} />
           )}
           <span className="text-[9px] font-medium">{tMobileNav("menu")}</span>
-        </Button>
+        </button>
       </nav>
 
       {/* ============================================

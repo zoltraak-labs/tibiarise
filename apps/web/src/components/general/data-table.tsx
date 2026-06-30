@@ -20,7 +20,7 @@ export const DataTable = ({ table }: DataTableProps) => {
   const dtTranslations = useTranslations("DataTable");
   return (
     <>
-      <div className="bg-paper-2 border border-border rounded-md overflow-hidden mt-8">
+      <div className="bg-paper-2 border border-border rounded-md overflow-x-auto mt-8">
         <Table className="mt-0">
           <TableHeader className="bg-paper-2 border-b border-border font-mono text-[10px] uppercase text-ink-3">
             {table.getHeaderGroups().map((headerGroup) => (

@@ -171,22 +171,24 @@ export const ExperienceByWorldTable = () => {
             {t("topGainers.title", { world: data.world })}
           </div>
 
-          <div className="grid grid-cols-3 gap-3 max-w-[520px] mx-auto items-end">
+          <div className="flex flex-col sm:flex-row gap-3 max-w-[520px] mx-auto items-stretch sm:items-end justify-center">
             {/* 2nd */}
             {second && (
-              <Card radius="md" padding="sm" className="text-center border border-border bg-paper-2">
-                <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">2</div>
-                <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
-                  {second.characterName[0]}
-                </div>
-                <div className="text-[12px] font-medium text-ink mb-0.5 truncate">{second.characterName}</div>
-                <div className="font-mono text-[10px] text-ink-3 mb-1.5">lv. {second.level}</div>
-                <div className="font-mono text-[11px] font-medium text-sage">{formatNumberToLocale(second.experienceGained)}</div>
-              </Card>
+              <div className="order-2 sm:order-1 flex-1 w-full">
+                <Card radius="md" padding="sm" className="text-center border border-border bg-paper-2 h-full">
+                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">2</div>
+                  <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
+                    {second.characterName[0]}
+                  </div>
+                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">{second.characterName}</div>
+                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">lv. {second.level}</div>
+                  <div className="font-mono text-[11px] font-medium text-sage">{formatNumberToLocale(second.experienceGained)}</div>
+                </Card>
+              </div>
             )}
             {/* 1st */}
             {first && (
-              <div className="bg-sage text-paper rounded-md p-5 text-center border border-sage-mid">
+              <div className="order-1 sm:order-2 flex-1 w-full bg-sage text-paper rounded-md p-5 text-center border border-sage-mid flex flex-col justify-center">
                 <div className="font-mono text-[20px] font-medium text-paper/60 mb-2">1</div>
                 <div className="w-8 h-8 rounded-full bg-paper/20 border border-paper/30 flex items-center justify-center font-mono text-[11px] font-medium text-paper mx-auto mb-2">
                   {first.characterName[0]}
@@ -198,31 +200,33 @@ export const ExperienceByWorldTable = () => {
             )}
             {/* 3rd */}
             {third && (
-              <Card radius="md" padding="sm" className="text-center border border-border bg-paper-2">
-                <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">3</div>
-                <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
-                  {third.characterName[0]}
-                </div>
-                <div className="text-[12px] font-medium text-ink mb-0.5 truncate">{third.characterName}</div>
-                <div className="font-mono text-[10px] text-ink-3 mb-1.5">lv. {third.level}</div>
-                <div className="font-mono text-[11px] font-medium text-sage">{formatNumberToLocale(third.experienceGained)}</div>
-              </Card>
+              <div className="order-3 sm:order-3 flex-1 w-full">
+                <Card radius="md" padding="sm" className="text-center border border-border bg-paper-2 h-full">
+                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">3</div>
+                  <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
+                    {third.characterName[0]}
+                  </div>
+                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">{third.characterName}</div>
+                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">lv. {third.level}</div>
+                  <div className="font-mono text-[11px] font-medium text-sage">{formatNumberToLocale(third.experienceGained)}</div>
+                </Card>
+              </div>
             )}
           </div>
         </Card>
       )}
 
       {/* Vocation filter */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 font-medium">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 font-medium flex-shrink-0">
             {t("filterVocation.label")}
           </span>
           <Select
             value={(table.getColumn("vocation")?.getFilterValue() as string) || "all"}
             onValueChange={(v) => table.getColumn("vocation")?.setFilterValue(v === "all" ? undefined : v)}
           >
-            <SelectTrigger className="h-8 text-[12px] bg-paper-2 border border-border-strong rounded-sm w-44 text-ink-2">
+            <SelectTrigger className="h-8 text-[12px] bg-paper-2 border border-border-strong rounded-sm w-full sm:w-44 text-ink-2">
               <SelectValue placeholder={t("filterVocation.placeholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -234,7 +238,7 @@ export const ExperienceByWorldTable = () => {
             </SelectContent>
           </Select>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3 sm:text-right">
           {t("showing", { n: table.getFilteredRowModel().rows.length })}
         </span>
       </div>
