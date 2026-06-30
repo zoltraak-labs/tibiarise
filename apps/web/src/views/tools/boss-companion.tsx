@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { Link } from "@/i18n/routing";
+import { useParams } from "next/navigation";
+import { Link, useRouter } from "@/i18n/routing";
 import { Button } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import { Label } from "@tibiarise/ui";
@@ -127,7 +127,7 @@ export default function BossCompanionView() {
       localStorage.setItem(`rise-host-${data.inviteCode}`, data.hostToken);
 
       toast.success("Sala criada com sucesso! Redirecionando...");
-      router.push(`/${locale}/tools/boss-companion/${data.inviteCode}`);
+      router.push(`/tools/boss-companion/${data.inviteCode}`);
     } catch (error) {
       console.error(error);
       toast.error("Ocorreu um erro ao criar a sala de boss.");
@@ -142,7 +142,7 @@ export default function BossCompanionView() {
       return;
     }
     const cleanCode = joinCode.trim().toUpperCase();
-    router.push(`/${locale}/tools/boss-companion/${cleanCode}`);
+    router.push(`/tools/boss-companion/${cleanCode}`);
   };
 
   return (

@@ -13,7 +13,8 @@ import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -31,9 +32,9 @@ export function HomeSearch({ locale }: { locale: string }) {
     if (searchParams.get("loginRequired") === "true") {
       toast.error(t("redirects.loginRequired") || "Authentication required. Please log in.");
       // Clean query params so toast doesn't trigger again on reload
-      router.replace(`/${locale}`);
+      router.replace("/");
     }
-  }, [searchParams, t, router, locale]);
+  }, [searchParams, t, router]);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -43,7 +44,7 @@ export function HomeSearch({ locale }: { locale: string }) {
 
   const onSubmit = (data: any) => {
     setIsSearching(true);
-    router.push(`/${locale}/character/${data.name}`);
+    router.push(`/character/${data.name}`);
   };
 
   return (

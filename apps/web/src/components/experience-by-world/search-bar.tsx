@@ -2,9 +2,9 @@
 import { ByWorldFilter } from "@/models/experience-by-world.model";
 import { useGetWorlds } from "@/queries/worlds.queries";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getCookie } from "cookies-next/client";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -31,7 +31,6 @@ const formSchema = z.object({
 });
 
 export const SearchBarExperienceByWorld = () => {
-  const locale = getCookie("NEXT_LOCALE") || "en";
   const t = useTranslations("ExperienceByWorldPage");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -44,7 +43,7 @@ export const SearchBarExperienceByWorld = () => {
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    router.push(`/${locale}/world?world=${data.name}&filter=${ByWorldFilter[data.filter]}`);
+    router.push(`/world?world=${data.name}&filter=${ByWorldFilter[data.filter]}`);
   };
 
   const { data, isLoading } = useGetWorlds();

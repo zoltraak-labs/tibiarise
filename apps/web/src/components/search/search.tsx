@@ -11,17 +11,15 @@ import {
 } from "@tibiarise/ui";
 import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getCookie } from "cookies-next/client";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const formSchema = searchBarSchema;
 
 export const Search = () => {
-  const locale = getCookie("NEXT_LOCALE") || "en";
   const t = useTranslations("CharacterPage");
   const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -30,7 +28,7 @@ export const Search = () => {
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    router.push(`/${locale}/character/${data.name}`);
+    router.push(`/character/${data.name}`);
   };
 
   return (

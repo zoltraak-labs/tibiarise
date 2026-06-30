@@ -14,7 +14,7 @@ import { useGetUserCharacters } from "@/queries/user-data.query";
 import { Loader2Icon, ShieldIcon, Users2Icon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { useState } from "react";
 import { toast } from "sonner";
 
