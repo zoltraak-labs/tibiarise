@@ -1,0 +1,369 @@
+import { Meta } from "@storybook/blocks";
+import cover from "../../assets/cover.png";
+
+<Meta title="Introduction" />
+
+<img
+  src={cover}
+  alt="TibiaRise brand cover"
+  style={{ width: "100%", borderRadius: 14, marginBottom: 40 }}
+/>
+
+# TibiaRise — Design System
+
+A complete visual identity and component system for **TibiaRise**, a tracking and analytics tool for serious [Tibia](https://www.tibia.com) players. The product logs daily exp progression, hunt efficiency and server rankings — and the brand exists to feel **precise, trusted, and unlike anything else in the ecosystem**.
+
+> "Track your character's daily exp progression, analyse hunt efficiency across sessions and see exactly where you stand on your server — with no noise, no filler."
+
+---
+
+## Voice & tone
+
+The voice is **Precise · Personal · Calm · Useful**. Copy reads like a competent teammate stating facts, not a marketer.
+
+- **Precise** — real numbers, never approximations. "You gained 1.48M exp" not "you did great today."
+- **Personal** — speaks to the player's _character_ and _their_ data ("your hunt", "your rank"), never a generic "user".
+- **Calm** — no hype, no exclamation marks. Confidence doesn't shout.
+- **Useful** — every sentence earns its place. No "welcome back!" pleasantries, no filler.
+
+### Mechanics
+
+<table>
+  <thead>
+    <tr>
+      <th>Rule</th>
+      <th>Detail</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Person</td>
+      <td>Second person ("your character", "you gained")</td>
+    </tr>
+    <tr>
+      <td>Casing</td>
+      <td>Sentence case everywhere — headings, buttons, labels</td>
+    </tr>
+    <tr>
+      <td>Punctuation</td>
+      <td>No terminal punctuation on UI labels; no exclamation marks</td>
+    </tr>
+    <tr>
+      <td>Numbers</td>
+      <td>Abbreviate big values (1.48M, +2.15B), tabular mono, with ↑/↓</td>
+    </tr>
+    <tr>
+      <td>Emoji</td>
+      <td>Never in UI copy</td>
+    </tr>
+  </tbody>
+</table>
+
+### Examples
+
+<table>
+  <thead>
+    <tr>
+      <th>Write like this</th>
+      <th>Not like this</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Your best hunt was Monday — 1.8M exp in 4 hours.</td>
+      <td>Discover a new level of immersion in Tibia!</td>
+    </tr>
+    <tr>
+      <td>3 levels from your weekly goal.</td>
+      <td>You're almost there! Keep going!</td>
+    </tr>
+    <tr>
+      <td>Character not found. Check the spelling and try again.</td>
+      <td>Oops! We couldn't find that. Please try again.</td>
+    </tr>
+    <tr>
+      <td>Track your character</td>
+      <td>Start Tracking Your Character Now!</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## Visual foundations
+
+**Overall vibe** — warm, editorial, instrument-like. Closer to a well-set financial dashboard or a print specimen than a gaming UI. Restraint is the whole point.
+
+### Color
+
+<div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+    gap: 12,
+    marginBlock: 24,
+  }}
+>
+  <div
+    style={{
+      padding: 16,
+      borderRadius: 10,
+      background: "#16120E",
+      color: "#F6F4F0",
+    }}
+  >
+    <strong>Ink</strong>
+    <br />
+    <span
+      style={{
+        fontFamily: "var(--font-mono, 'DM Mono', monospace)",
+        fontSize: 12,
+      }}
+    >
+      #16120E
+    </span>
+  </div>
+  <div
+    style={{
+      padding: 16,
+      borderRadius: 10,
+      background: "#F6F4F0",
+      border: "0.5px solid rgba(22,18,14,0.10)",
+    }}
+  >
+    <strong>Paper</strong>
+    <br />
+    <span
+      style={{
+        fontFamily: "var(--font-mono, 'DM Mono', monospace)",
+        fontSize: 12,
+      }}
+    >
+      #F6F4F0
+    </span>
+  </div>
+  <div
+    style={{
+      padding: 16,
+      borderRadius: 10,
+      background: "#EDEAE4",
+      border: "0.5px solid rgba(22,18,14,0.10)",
+    }}
+  >
+    <strong>Paper 2</strong>
+    <br />
+    <span
+      style={{
+        fontFamily: "var(--font-mono, 'DM Mono', monospace)",
+        fontSize: 12,
+      }}
+    >
+      #EDEAE4
+    </span>
+  </div>
+  <div
+    style={{
+      padding: 16,
+      borderRadius: 10,
+      background: "#4A6741",
+      color: "#F6F4F0",
+    }}
+  >
+    <strong>Sage</strong>
+    <br />
+    <span
+      style={{
+        fontFamily: "var(--font-mono, 'DM Mono', monospace)",
+        fontSize: 12,
+      }}
+    >
+      #4A6741
+    </span>
+  </div>
+  <div
+    style={{
+      padding: 16,
+      borderRadius: 10,
+      background: "#A05040",
+      color: "#F6F4F0",
+    }}
+  >
+    <strong>Terracotta</strong>
+    <br />
+    <span
+      style={{
+        fontFamily: "var(--font-mono, 'DM Mono', monospace)",
+        fontSize: 12,
+      }}
+    >
+      #A05040
+    </span>
+  </div>
+  <div
+    style={{
+      padding: 16,
+      borderRadius: 10,
+      background: "#EBF0E8",
+      border: "0.5px solid rgba(22,18,14,0.10)",
+    }}
+  >
+    <strong>Sage light</strong>
+    <br />
+    <span
+      style={{
+        fontFamily: "var(--font-mono, 'DM Mono', monospace)",
+        fontSize: 12,
+      }}
+    >
+      #EBF0E8
+    </span>
+  </div>
+</div>
+
+- Neutrals are **warm**, not grey: ink through paper. The page background is always Paper — never pure white, never dark navy.
+- A **single accent: Sage `#4A6741`.** Used once per view — the wordmark "rise", the mark's arrow, one primary CTA, and positive data.
+- **Terracotta `#A05040` is data-only** — negative deltas and errors. Never decorative.
+- No other hues. Never mix sage with blue, gold, or red as a secondary accent.
+
+### Typography
+
+- **DM Sans** for display & UI — weight 300 recedes (context), weight 500 leads (emphasis).
+- **DM Mono** for all data, numbers, labels, metadata, timestamps.
+- Tight display tracking (−0.03em); body at 14px / 1.7 line-height.
+
+<div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 24,
+    marginBlock: 24,
+  }}
+>
+  <div
+    style={{
+      padding: 20,
+      borderRadius: 10,
+      background: "#EDEAE4",
+      border: "0.5px solid rgba(22,18,14,0.10)",
+    }}
+  >
+    <p
+      style={{
+        fontFamily: "'DM Sans', sans-serif",
+        fontWeight: 300,
+        fontSize: 28,
+        letterSpacing: "-0.03em",
+        margin: 0,
+      }}
+    >
+      DM Sans Light 300
+    </p>
+    <p
+      style={{
+        fontFamily: "'DM Sans', sans-serif",
+        fontWeight: 500,
+        fontSize: 28,
+        letterSpacing: "-0.03em",
+        margin: "8px 0 0",
+      }}
+    >
+      DM Sans Medium 500
+    </p>
+  </div>
+  <div
+    style={{
+      padding: 20,
+      borderRadius: 10,
+      background: "#EDEAE4",
+      border: "0.5px solid rgba(22,18,14,0.10)",
+    }}
+  >
+    <p
+      style={{
+        fontFamily: "'DM Mono', monospace",
+        fontWeight: 400,
+        fontSize: 14,
+        margin: 0,
+      }}
+    >
+      DM Mono — data & numbers
+    </p>
+    <p
+      style={{
+        fontFamily: "'DM Mono', monospace",
+        fontWeight: 400,
+        fontSize: 11,
+        textTransform: "uppercase",
+        letterSpacing: "0.10em",
+        margin: "8px 0 0",
+        color: "#48443E",
+      }}
+    >
+      Labels · uppercase · 11px
+    </p>
+  </div>
+</div>
+
+### Borders & elevation
+
+- **0.5px hairlines throughout** — never 1px/2px on hairlines.
+- Elevation via border + a half-step darker surface, **never drop shadows or glows.**
+- Corner radii: 0 (tables), 6px (buttons/inputs), 10px (cards), 14px (panels), 20px (heroes/modals).
+
+### Animation
+
+- Quiet. Short 120ms ease transitions on color/border.
+- No bounces, no infinite loops. The brand never draws attention to motion.
+
+---
+
+## Iconography
+
+TibiaRise is **deliberately icon-light**.
+
+- **↑ / ↓** (Unicode arrows) are the core icon language — sage for gains, terracotta for losses.
+- No icon font, no sprite sheet, no emoji.
+- If a screen genuinely needs UI glyphs, use [Lucide](https://lucide.dev) at ~1.5px stroke, recolored to ink.
+
+---
+
+## Do / Don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Use Paper as the page background</td>
+      <td>Put the logo on dark navy</td>
+    </tr>
+    <tr>
+      <td>Keep Sage to one element per view</td>
+      <td>Use more than one accent per view</td>
+    </tr>
+    <tr>
+      <td>Set all data in DM Mono</td>
+      <td>Add gradients, glows, or shadows</td>
+    </tr>
+    <tr>
+      <td>Pair DM Sans 300 with 500</td>
+      <td>Use pixel art or game screenshots</td>
+    </tr>
+    <tr>
+      <td>Give tables generous rows</td>
+      <td>Set body below 14px or data below 12px</td>
+    </tr>
+    <tr>
+      <td>0.5px hairlines everywhere</td>
+      <td>Use terracotta for anything but negative data</td>
+    </tr>
+    <tr>
+      <td>Sentence case, no terminal punctuation on labels</td>
+      <td>Mix sage with another accent colour</td>
+    </tr>
+  </tbody>
+</table>

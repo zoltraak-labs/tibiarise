@@ -12,6 +12,7 @@
     "lint": "turbo run lint",
     "dev:web": "turbo run dev --filter=@tibiarise/web",
     "dev:cron": "turbo run dev --filter=@tibiarise/cron",
+    "ui:storybook": "turbo run storybook --filter=@tibiarise/ui",
     "db:generate": "turbo run db:generate --filter=@tibiarise/database",
     "db:migrate": "turbo run db:migrate --filter=@tibiarise/database",
     "db:push": "turbo run db:push --filter=@tibiarise/database",

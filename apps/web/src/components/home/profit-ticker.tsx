@@ -33,7 +33,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
             <Coins className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-bold font-heading text-foreground">
+            <h3 className="text-lg font-medium font-sans text-foreground">
               {t("title")}
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -42,7 +42,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
           </div>
         </div>
 
-        <div className="mt-4 md:mt-0 bg-card border border-border/50 rounded-xl px-4 py-2 flex items-center gap-3">
+        <div className="mt-4 md:mt-0 bg-paper-2 border border-border-default rounded-[var(--radius-sm)] px-4 py-2 flex items-center gap-3">
           <span className="text-sm text-muted-foreground font-medium">
             {t("totalProfitLabel")}
           </span>
@@ -53,7 +53,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
       </div>
 
       {/* Marquee Container */}
-      <div className="relative w-full overflow-hidden bg-card/30 border-y border-border/50 backdrop-blur-md py-6">
+      <div className="relative w-full overflow-hidden bg-muted/20 border-y border-border/50 py-6">
         {/* Gradient Masks */}
         <div className="absolute left-0 top-0 bottom-0 w-32 bg-background z-10 pointer-events-none [mask-image:linear-gradient(to_right,white,transparent)]" />
         <div className="absolute right-0 top-0 bottom-0 w-32 bg-background z-10 pointer-events-none [mask-image:linear-gradient(to_left,white,transparent)]" />
@@ -74,7 +74,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
             {tickerItems.map((hunt, index) => (
               <div
                 key={`${hunt.id}-${index}`}
-                className="flex items-center gap-4 bg-background/80 border border-border/50 rounded-2xl px-5 py-3 min-w-[280px] shrink-0 hover:border-primary/30 transition-colors duration-300"
+                className="flex items-center gap-4 bg-background/80 border border-border/50 rounded-xl px-5 py-3 min-w-[280px] shrink-0 hover:border-primary/30 transition-colors duration-300"
               >
                 <div
                   className={`p-2 rounded-xl ${hunt.profit >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}
@@ -97,7 +97,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
 
                 <div className="ml-auto flex flex-col items-end">
                   <span
-                    className={`font-mono font-bold text-sm tabular-nums ${hunt.profit >= 0 ? "text-success" : "text-destructive"}`}
+                    className={`font-mono font-medium text-sm tabular-nums ${hunt.profit >= 0 ? "text-success" : "text-destructive"}`}
                   >
                     {hunt.profit > 0 ? "+" : ""}
                     {formatTibiaCurrency(hunt.profit)}

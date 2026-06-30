@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { GlowCard } from "@/components/shared/glow-card";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
+import { Label, Card } from "@tibiarise/ui";
+import { Switch } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
@@ -17,17 +10,64 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Globe, Download, Trash2, ShieldAlert } from "lucide-react";
+} from "@tibiarise/ui";
+import { Globe, Download, Trash2, ShieldAlert, Bell } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { exportUserDataAction, deleteUserAccountAction } from "@/app/actions/user";
+import {
+  exportUserDataAction,
+  deleteUserAccountAction,
+} from "@/app/actions/user";
 import { signOut } from "next-auth/react";
 import { toast } from "sonner";
 
 interface SettingsViewProps {
   initialShowProfitOnHome: boolean;
   onToggle: (currentState: boolean) => Promise<boolean>;
+}
+
+function Section({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card radius="md" padding="none" className="overflow-hidden border border-border">
+      <div className="px-5 py-3 border-b border-border">
+        <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 font-medium">
+          {label}
+        </div>
+      </div>
+      <div className="divide-y divide-border">{children}</div>
+    </Card>
+  );
+}
+
+function SettingRow({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action: React.ReactNode;
+}) {
+  return (
+    <div className="px-5 py-4 flex items-center justify-between gap-6">
+      <div>
+        <div className="text-[13px] font-medium text-ink mb-0.5">
+          {title}
+        </div>
+        <div className="text-[12px] text-ink-3 leading-snug max-w-sm">
+          {description}
+        </div>
+      </div>
+      <div className="flex-shrink-0">{action}</div>
+    </div>
+  );
 }
 
 export function SettingsView({
@@ -72,8 +112,7 @@ export function SettingsView({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       toast.success(t("gdpr.export.success") || "Data exported successfully!");
-    } catch (error) {
-      console.error("Failed to export data:", error);
+    } catch {
       toast.error("Failed to export data. Please try again.");
     } finally {
       setExporting(false);
@@ -84,143 +123,146 @@ export function SettingsView({
     setDeleting(true);
     try {
       await deleteUserAccountAction();
-      toast.success(t("gdpr.delete.success") || "Your account has been deleted.");
+      toast.success(
+        t("gdpr.delete.success") || "Your account has been deleted.",
+      );
       setDeleteOpen(false);
       await signOut({ callbackUrl: "/" });
-    } catch (error) {
-      console.error("Failed to delete account:", error);
+    } catch {
       toast.error("Failed to delete account. Please try again.");
       setDeleting(false);
     }
   };
 
   return (
-    <div className="container mx-auto py-8 max-w-4xl space-y-6">
-      <h1 className="text-3xl font-bold font-heading text-foreground">
-        {t("title") || "Settings"}
-      </h1>
+    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">
+          Home
+        </Link>
+        <span>›</span>
+        <span>{t("title") || "Settings"}</span>
+      </div>
 
-      {/* 🌐 PUBLIC PRIVACY SETTINGS */}
-      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="w-5 h-5" />
-            {t("privacy.title") || "Privacy Settings"}
-          </CardTitle>
-          <CardDescription>
-            {t("privacy.description") ||
-               "Manage how your data is displayed publicly."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between space-x-2">
-            <div className="flex flex-col space-y-1">
-              <Label htmlFor="show-profit" className="font-medium text-base">
-                {t("profitVisibility.label") || "Show Profits on Homepage"}
-              </Label>
-              <span className="text-sm text-muted-foreground">
-                {t("profitVisibility.description") ||
-                   "Allow your recent hunt profits to appear in the live ticker on the homepage."}
-              </span>
-            </div>
-            <Switch
-              id="show-profit"
-              checked={showProfitOnHome}
-              onCheckedChange={handleToggle}
-              disabled={loading}
-            />
-          </div>
-        </CardContent>
-      </GlowCard>
+      {/* Header */}
+      <div className="pb-6 mb-6 border-b border-border">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
+          {t("title") || "Settings"}
+        </h1>
+        <p className="font-mono text-[12px] text-ink-3">
+          Manage your account preferences.
+        </p>
+      </div>
 
-      {/* 🛡️ GDPR / LGPD DATA CONTROLS */}
-      <GlowCard className="border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-red-500">
-            <ShieldAlert className="w-5 h-5" />
-            {t("gdpr.title") || "Personal Data & Privacy"}
-          </CardTitle>
-          <CardDescription>
-            {t("gdpr.description") ||
-               "Manage your personal data, export your history or permanently delete your account in accordance with LGPD & GDPR."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Data Portability Section */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/30 pb-6">
-            <div className="flex flex-col space-y-1">
-              <Label className="font-medium text-base">
-                {t("gdpr.export.label") || "Export My Data"}
-              </Label>
-              <span className="text-sm text-muted-foreground">
-                {t("gdpr.export.description") ||
-                  "Download all your personal data and history saved on the platform in JSON format."}
-              </span>
-            </div>
-            <Button
-              onClick={handleExportData}
-              disabled={exporting || loading}
-              variant="outline"
-              className="flex gap-2 items-center rounded-xl border-border/50 hover:bg-muted/30 w-full md:w-auto self-start md:self-auto text-xs"
-            >
-              <Download className="w-4 h-4" />
-              {exporting ? t("gdpr.export.loading") || "Processing..." : t("gdpr.export.button") || "Export to JSON"}
-            </Button>
-          </div>
+      <div className="flex flex-col gap-4">
+        {/* Privacy */}
+        <Section label={t("privacy.title") || "Privacy"}>
+          <SettingRow
+            title={t("profitVisibility.label") || "Show profits on homepage"}
+            description={
+              t("profitVisibility.description") ||
+              "Allow your recent hunt profits to appear in the live ticker on the homepage."
+            }
+            action={
+              <Switch
+                id="show-profit"
+                checked={showProfitOnHome}
+                onCheckedChange={handleToggle}
+                disabled={loading}
+              />
+            }
+          />
+        </Section>
 
-          {/* Account Deletion Section */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex flex-col space-y-1">
-              <Label className="font-medium text-base text-red-500">
-                {t("gdpr.delete.label") || "Delete My Account"}
-              </Label>
-              <span className="text-sm text-muted-foreground">
-                {t("gdpr.delete.description") ||
-                  "Permanently delete your account and all associated data. This action is irreversible."}
-              </span>
-            </div>
-            <Button
-              onClick={() => setDeleteOpen(true)}
-              disabled={deleting || loading}
-              variant="destructive"
-              className="flex gap-2 items-center rounded-xl w-full md:w-auto self-start md:self-auto text-xs bg-red-600 hover:bg-red-700 text-white font-semibold"
-            >
-              <Trash2 className="w-4 h-4" />
-              {t("gdpr.delete.button") || "Delete Account"}
-            </Button>
-          </div>
-        </CardContent>
-      </GlowCard>
+        {/* Notifications (placeholder) */}
+        <Section label="Notifications">
+          <SettingRow
+            title="Boss alerts"
+            description="Receive notifications when tracked bosses respawn."
+            action={<Switch disabled />}
+          />
+          <SettingRow
+            title="Weekly digest"
+            description="Receive a weekly summary of your character's progress."
+            action={<Switch disabled />}
+          />
+        </Section>
 
-      {/* ⚠️ DELETE ACCOUNT CONFIRMATION MODAL */}
+        {/* Personal data */}
+        <Section label={t("gdpr.title") || "Personal Data"}>
+          <SettingRow
+            title={t("gdpr.export.label") || "Export my data"}
+            description={
+              t("gdpr.export.description") ||
+              "Download all your data in JSON format."
+            }
+            action={
+              <Button
+                onClick={handleExportData}
+                disabled={exporting || loading}
+                variant="outline"
+                className="h-8 px-4 text-[12px] gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                {exporting
+                  ? t("gdpr.export.loading") || "…"
+                  : t("gdpr.export.button") || "Export JSON"}
+              </Button>
+            }
+          />
+          <SettingRow
+            title={t("gdpr.delete.label") || "Delete my account"}
+            description={
+              t("gdpr.delete.description") ||
+              "Permanently erase all your data. This cannot be undone."
+            }
+            action={
+              <Button
+                onClick={() => setDeleteOpen(true)}
+                disabled={deleting || loading}
+                variant="destructive"
+                className="h-8 px-4 text-[12px] gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {t("gdpr.delete.button") || "Delete account"}
+              </Button>
+            }
+          />
+        </Section>
+      </div>
+
+      {/* Delete confirmation dialog */}
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent className="sm:max-w-[480px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-3xl p-6">
+        <DialogContent className="sm:max-w-[480px] border border-border bg-paper-2 rounded-md p-6">
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl font-heading font-bold text-red-500 flex items-center gap-2">
-              <ShieldAlert className="w-6 h-6" />
-              {t("gdpr.delete.dialog.title") || "Account Deletion"}
+            <DialogTitle className="text-[18px] font-medium text-terra flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5" />
+              {t("gdpr.delete.dialog.title") || "Delete Account"}
             </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground leading-relaxed pt-2">
+            <DialogDescription className="text-[13px] text-ink-3 leading-relaxed">
               {t("gdpr.delete.dialog.description") ||
-                "Warning: This action is completely irreversible! All of your personal data, linked characters, profit histories, and party groups will be permanently erased from our database. Do you wish to proceed?"}
+                "This action is irreversible. All your data, linked characters, and hunt histories will be permanently deleted."}
             </DialogDescription>
           </DialogHeader>
-
-          <DialogFooter className="flex-col sm:flex-row gap-2 pt-4">
+          <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
             <Button
               variant="outline"
               disabled={deleting}
               onClick={() => setDeleteOpen(false)}
-              className="w-full sm:w-auto rounded-xl border-border/50 hover:bg-muted/30 text-xs"
+              className="h-9 px-5 text-[13px]"
             >
               {t("gdpr.delete.dialog.cancel") || "Cancel"}
             </Button>
             <Button
               disabled={deleting}
               onClick={handleDeleteAccount}
-              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-xs"
+              variant="destructive"
+              className="h-9 px-5 text-[13px]"
             >
-              {deleting ? "..." : (t("gdpr.delete.dialog.confirm") || "Permanently Delete")}
+              {deleting
+                ? "…"
+                : t("gdpr.delete.dialog.confirm") || "Permanently delete"}
             </Button>
           </DialogFooter>
         </DialogContent>

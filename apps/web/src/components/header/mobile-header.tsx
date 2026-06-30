@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { LanguageSelector } from "../language-selector/language-selector";
-import { Drawer, DrawerContent, DrawerTrigger } from "../ui/drawer";
+import { Drawer, DrawerContent, DrawerTrigger } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 
 export const MobileHeader = () => {
@@ -16,7 +16,7 @@ export const MobileHeader = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <Drawer direction="left" open={isOpen} onOpenChange={setIsOpen}>
-      <div className="flex items-center justify-between bg-background/95 backdrop-blur-md border-b border-border/40 p-4 sticky top-0 z-50">
+      <div className="flex items-center justify-between bg-background border-b border-border/40 p-4 sticky top-0 z-50">
         <DrawerTrigger
           onClick={() => setIsOpen(true)}
           aria-label="Open navigation menu"

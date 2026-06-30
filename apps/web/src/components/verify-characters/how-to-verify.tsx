@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@tibiarise/ui";
 
 export const HowToVerify = () => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");

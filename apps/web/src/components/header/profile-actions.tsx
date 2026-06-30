@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
-import { Button } from "../ui/button";
+import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 
 export const ProfileActions = () => {

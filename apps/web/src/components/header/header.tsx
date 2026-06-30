@@ -8,7 +8,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { Ribbon } from "../ribbon/ribbon";
-import { Button } from "../ui/button";
+import { Button } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 import { ProfileActions } from "./profile-actions";
 
@@ -19,7 +19,7 @@ export const Header = () => {
   return (
     <div
       suppressHydrationWarning
-      className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-supports-[backdrop-filter]:bg-background/60"
+      className="sticky top-0 z-50 w-full border-b border-border/40 bg-background"
     >
       <Ribbon>
         {tRibbon.rich("message", {

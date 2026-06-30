@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
@@ -7,8 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { ExperienceTableValue } from "@/models/character-data.model";
 import { formatNumberToLocale } from "@/utils/format-number";
@@ -27,7 +27,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
+  Separator,
+} from "@tibiarise/ui";
 
 interface GoalProps {
   experienceTable: ExperienceTableValue[];
@@ -78,7 +79,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="bg-primary hover:bg-primary hover:brightness-110">
+        <Button variant="accent">
           {t("goal.cta.label")}
         </Button>
       </DialogTrigger>
@@ -111,10 +112,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
                     </FormItem>
                   )}
                 />
-                <Button
-                  className="bg-primary hover:bg-primary hover:brightness-110"
-                  type="submit"
-                >
+                <Button variant="accent" type="submit">
                   {t("goal.form.submit.label")}
                 </Button>
               </form>
@@ -136,14 +134,14 @@ export const Goal = ({ experienceTable }: GoalProps) => {
                 })}
               </p>
 
-              <hr />
+              <Separator />
 
               <span>
                 {t("goal.result.estimatedDate")}:{" "}
                 {moment().add(days, "d").format("DD/MM/YYYY")}
               </span>
 
-              <hr />
+              <Separator />
 
               <span className="text-center text-sm">
                 {t.rich("goal.disclaimer.message", {

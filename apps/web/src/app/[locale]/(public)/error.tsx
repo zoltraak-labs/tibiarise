@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import Image from "next/image";
 

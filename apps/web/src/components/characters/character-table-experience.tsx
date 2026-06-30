@@ -1,22 +1,11 @@
 "use client";
 import moment from "moment";
 import { useState } from "react";
-
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Card, Skeleton, Button } from "@tibiarise/ui";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Skeleton } from "../ui/skeleton";
-import { Calendar, ClockCounterClockwise, CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { Button } from "../ui/button";
+import { ClockCounterClockwise, CaretLeft, CaretRight } from "@phosphor-icons/react";
 
 export const ExperienceTable = () => {
   const t = useTranslations("CharacterPage");
@@ -27,150 +16,93 @@ export const ExperienceTable = () => {
 
   if (isLoading) {
     return (
-      <Card className="mt-8 glass-premium rounded-3xl overflow-hidden">
-        <CardHeader className="pb-2">
-          <Skeleton className="h-6 w-48 rounded bg-white/10" />
-        </CardHeader>
-        <CardContent className="p-0 animate-pulse">
-          <Table>
-            <TableHeader className="bg-white/5 border-b border-white/5">
-              <TableRow className="border-b border-white/5 hover:bg-transparent">
-                <TableHead><Skeleton className="h-4 w-20 bg-white/10" /></TableHead>
-                <TableHead><Skeleton className="h-4 w-24 bg-white/10" /></TableHead>
-                <TableHead><Skeleton className="h-4 w-12 bg-white/10" /></TableHead>
-                <TableHead className="text-right"><Skeleton className="h-4 w-32 ml-auto bg-white/10" /></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <TableRow key={i} className="border-b border-white/5 last:border-0 hover:bg-transparent">
-                  <TableCell><Skeleton className="h-5 w-24 bg-white/10" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-28 bg-white/10" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-10 bg-white/10" /></TableCell>
-                  <TableCell className="text-right"><Skeleton className="h-5 w-36 ml-auto bg-white/10" /></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
+      <Card radius="md" padding="none" className="overflow-hidden">
+        <div className="p-5 border-b border-border">
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <div className="p-4 space-y-2">
+          {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+        </div>
       </Card>
     );
   }
 
   if (!characterTable || characterTable.length === 0) {
     return (
-      <div className="mt-12 text-center glass-premium border border-white/5 rounded-3xl p-8 max-w-md mx-auto">
-        <ClockCounterClockwise className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-        <span className="text-sm font-bold text-muted-foreground">{t("experienceTable.noExperience")}</span>
-      </div>
+      <Card radius="md" padding="lg" className="flex flex-col items-center gap-2 text-center">
+        <ClockCounterClockwise className="w-8 h-8 text-ink-4" />
+        <span className="text-[13px] text-ink-3">{t("experienceTable.noExperience")}</span>
+      </Card>
     );
   }
 
   return (
-    <Card className="mt-8 glass-premium rounded-3xl overflow-hidden relative group">
-      <div className="absolute inset-0 bg-primary/[0.02] opacity-30 pointer-events-none" />
-      
-      <CardHeader className="border-b border-border/60 relative z-10 py-5">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-primary/10 rounded-xl border border-primary/20 text-primary">
-            <ClockCounterClockwise className="w-5 h-5" />
-          </div>
-          <CardTitle className="font-heading font-black text-xl text-foreground">
-            {t("experienceTable.title", { defaultMessage: "Experience History" })}
-          </CardTitle>
+    <Card radius="md" padding="none" className="overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-border">
+        <div className="text-[15px] font-medium text-ink">
+          {t("experienceTable.title", { defaultMessage: "Experience History" })}
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent className="p-0 relative z-10">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader className="bg-white/[0.02]">
-              <TableRow className="hover:bg-transparent border-b border-white/5">
-                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4 pl-6">
-                  {t("experienceTable.headers.date")}
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent border-b border-border bg-paper-3">
+              {["date", "xpGain", "level", "totalExperience"].map((h) => (
+                <TableHead key={h} className="font-mono text-[9px] uppercase tracking-[0.07em] text-ink-3 font-medium py-3 px-4 first:pl-5 last:pr-5 last:text-right">
+                  {t(`experienceTable.headers.${h}`)}
                 </TableHead>
-                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4">
-                  {t("experienceTable.headers.xpGain")}
-                </TableHead>
-                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4">
-                  {t("experienceTable.headers.level")}
-                </TableHead>
-                <TableHead className="font-black uppercase tracking-wider text-xs text-muted-foreground/80 py-4 text-right pr-6">
-                  {t("experienceTable.headers.totalExperience")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {characterTable?.map((day, index) => {
-                const isPositive = Math.sign(day.experience) === 1;
-                const isNegative = Math.sign(day.experience) === -1;
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {characterTable.map((day, index) => {
+              const isPositive = day.experience > 0;
+              const isNegative = day.experience < 0;
+              const isAlt = index % 2 === 1;
+              return (
+                <TableRow
+                   key={day.date}
+                   className={`border-b border-border last:border-0 hover:bg-paper-4 transition-colors ${isAlt ? "bg-paper-3" : ""}`}
+                >
+                  <TableCell className="py-[11px] px-4 pl-5 font-mono text-[12px] text-ink-3">
+                    {moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}
+                  </TableCell>
+                  <TableCell className="py-[11px] px-4">
+                    <span className={`font-mono text-[12px] font-medium ${isPositive ? "text-sage" : isNegative ? "text-terra" : "text-ink-3"}`}>
+                      {isPositive ? `+${formatNumberToLocale(day.experience)}` : formatNumberToLocale(day.experience)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="py-[11px] px-4 font-mono text-[12px] text-ink-3">
+                    {t("experienceTable.lvPrefix", { n: day.level })}
+                  </TableCell>
+                  <TableCell className="py-[11px] px-4 pr-5 font-mono text-[12px] text-ink-3 text-right">
+                    {formatNumberToLocale(day.totalExperience)}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
 
-                return (
-                  <TableRow
-                    key={day.date}
-                    className="hover:bg-white/[0.02] border-b border-white/5 last:border-0 transition-all duration-300 group"
-                    style={{ animationDelay: `${index * 50}ms` }}
-                  >
-                    <TableCell className="py-4 pl-6 font-semibold text-muted-foreground group-hover:text-foreground transition-colors flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary/60 transition-colors" />
-                      <span>{moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className={`font-mono font-black text-sm ${
-                        isPositive
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : isNegative
-                            ? "text-rose-600 dark:text-rose-400"
-                            : "text-muted-foreground"
-                      }`}>
-                        {isPositive
-                          ? `+${formatNumberToLocale(day.experience)}`
-                          : formatNumberToLocale(day.experience)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="py-4">
-                      <span className="font-mono font-bold text-xs bg-muted/80 border border-border/80 px-2 py-0.5 rounded-lg text-foreground/85">
-                        {t("experienceTable.lvPrefix", { n: day.level })}
-                      </span>
-                    </TableCell>
-                    <TableCell className="py-4 font-mono text-right text-muted-foreground group-hover:text-foreground transition-colors pr-6 font-semibold">
-                      {formatNumberToLocale(day.totalExperience)}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-
-        {pagination && pagination.total > pagination.pageSize && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-white/5">
-            <span className="text-xs text-muted-foreground">
-              {t("experienceTable.pagination", { page, max: Math.ceil(pagination.total / pagination.pageSize) })}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-white/5 disabled:opacity-30"
-              >
-                <CaretLeft className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!pagination.hasMore}
-                onClick={() => setPage((p) => p + 1)}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-white/5 disabled:opacity-30"
-              >
-                <CaretRight className="w-4 h-4" />
-              </Button>
-            </div>
+      {pagination && pagination.total > pagination.pageSize && (
+        <div className="flex items-center justify-between px-5 py-3 border-t border-border">
+          <span className="font-mono text-[10px] text-ink-3">
+            {t("experienceTable.pagination", { page, max: Math.ceil(pagination.total / pagination.pageSize) })}
+          </span>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}
+              className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30">
+              <CaretLeft className="w-3.5 h-3.5" />
+            </Button>
+            <Button variant="ghost" size="sm" disabled={!pagination.hasMore} onClick={() => setPage((p) => p + 1)}
+              className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30">
+              <CaretRight className="w-3.5 h-3.5" />
+            </Button>
           </div>
-        )}
-      </CardContent>
+        </div>
+      )}
     </Card>
   );
 };

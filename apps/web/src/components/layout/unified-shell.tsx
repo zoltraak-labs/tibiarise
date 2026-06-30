@@ -10,22 +10,14 @@ interface UnifiedShellProps {
 export function UnifiedShell({ children }: UnifiedShellProps) {
   return (
     <div className="relative min-h-dvh bg-background overflow-x-hidden text-foreground">
-      <div className="fixed top-[-10%] left-[-15%] w-[45rem] h-[45rem] bg-primary/5 rounded-full blur-[150px] pointer-events-none -z-10" />
-      <div className="fixed bottom-[-10%] right-[-15%] w-[40rem] h-[40rem] bg-secondary/5 rounded-full blur-[130px] pointer-events-none -z-10" />
-
-      {/* 🖥️ DESKTOP NAVIGATION SIDEBAR */}
       <div className="hidden lg:block">
         <DesktopSidebar />
       </div>
 
-      {/* 📱 MOBILE NAVIGATION BOTTOM DOCK */}
       <MobileBottomDock />
 
-      {/* 📦 CONTENT HOST AREA */}
-      <div className="flex flex-col min-h-dvh lg:pl-64 transition-all duration-300">
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-6 pb-24 lg:pb-12 relative z-10">
-          {children}
-        </main>
+      <div className="flex flex-col min-h-dvh transition-all duration-300 lg:pl-[220px]">
+        <main className="flex-1 w-full">{children}</main>
       </div>
     </div>
   );

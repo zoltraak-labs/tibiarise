@@ -6,11 +6,80 @@ import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
 import { ProgressLog } from "@/components/progress/progress-log";
-import { Search } from "@/components/search/search";
+import { Link, useRouter } from "@/i18n/routing";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { useGetCharacterData } from "@/queries/character-data.queries";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { Suspense } from "react";
+import { getCookie } from "cookies-next/client";
+import { Suspense, useState } from "react";
+
+function CharacterPageHeader() {
+  const t = useTranslations("CharacterPage");
+  const { data } = useGetCharacterData();
+  const router = useRouter();
+  const locale = (getCookie("NEXT_LOCALE") as string) || "en";
+  const [searchValue, setSearchValue] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchValue.trim();
+    if (trimmed.length >= 2) {
+      router.push(`/${locale}/character/${trimmed}`);
+    }
+  };
+
+  return (
+    <div className="px-8 pt-6 pb-6 border-b border-border">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-1.5">
+        <Link href="/" className="text-sage hover:underline transition-colors">
+          Home
+        </Link>
+        <span>›</span>
+        <span>{t("breadcrumb")}</span>
+      </div>
+
+      {/* Title row: name/vocation left, inline search right */}
+      <div className="flex justify-between items-end gap-6 flex-wrap">
+        <div className="min-w-0">
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1 truncate">
+            {data?.character.name ?? t("breadcrumb")}
+          </h1>
+          {data?.character && (
+            <div className="font-mono text-[12px] text-ink-3">
+              {data.character.vocation} · {data.character.world}
+            </div>
+          )}
+        </div>
+
+        <div className="shrink-0">
+          <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 mb-1.5">
+            {t("searchAnother.label")}
+          </div>
+          <form onSubmit={handleSearch}>
+            <div className="flex bg-paper-2 border border-border-strong rounded-sm overflow-hidden focus-within:border-sage transition-colors">
+              <input
+                type="text"
+                placeholder={t("searchAnother.placeholder")}
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                className="border-none bg-transparent h-9 px-3 text-[13px] text-ink placeholder:text-ink-4 outline-none w-[220px]"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="px-3 bg-ink text-paper hover:opacity-90 transition-opacity"
+              >
+                <MagnifyingGlassIcon size={14} weight="bold" />
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function CharacterProfileView() {
   const t = useTranslations();
@@ -18,31 +87,57 @@ export default function CharacterProfileView() {
 
   return (
     <HydrationBoundaryCustom>
-      <Suspense fallback={<div>{t("General.loading")}</div>}>
-        <div className="px-4 md:px-0 container mx-auto">
-          <Search />
+      <Suspense
+        fallback={
+          <div className="p-8 text-ink-3 text-sm">
+            {t("General.loading")}
+          </div>
+        }
+      >
+        <div className="pb-12">
+          {/* Header: breadcrumb + title + inline search */}
+          <CharacterPageHeader />
+
           {!data?.character && !isLoading ? (
-            <div className="text-center">{t("CharacterPage.notFound")}</div>
+            <div className="px-8 py-16 text-center font-mono text-[12px] text-ink-3">
+              {t("CharacterPage.notFound")}
+            </div>
           ) : (
             <>
               {data?.experienceTable && data.experienceTable.length === 0 && (
-                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 p-4 mb-4 rounded-xl flex items-center justify-center font-medium text-sm text-center">
+                <div className="mx-8 mt-[14px] bg-paper-2 border border-border text-ink-3 px-4 py-3 rounded-sm font-mono text-[12px] text-center">
                   {t("CharacterPage.notTracked")}
                 </div>
               )}
+
+              {/* XP Hero */}
               <XpHeroStat />
-              <div className="grid md:grid-cols-2 gap-4 mt-8">
-                <CardBorderOrnate>
-                  <CharacterInformation />
-                </CardBorderOrnate>
-                {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
-                  <ProgressLog />
-                )}
+
+              {/* 2-col: Character card + Progress Log */}
+              <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
+                <CharacterInformation />
+                {(isLoading ||
+                  (data?.experienceTable &&
+                    data.experienceTable.length > 0)) && <ProgressLog />}
               </div>
-              <Badges />
-              <ProgressTimeline />
-              {(isLoading || (data?.experienceTable && data.experienceTable.length > 0)) && (
-                <ExperienceTable />
+
+              {/* Achievements */}
+              <div className="px-8 mb-[14px]">
+                <Badges />
+              </div>
+
+              {/* 30-day bar chart */}
+              <div className="px-8 mb-[14px]">
+                <ProgressTimeline />
+              </div>
+
+              {/* XP table */}
+              {(isLoading ||
+                (data?.experienceTable &&
+                  data.experienceTable.length > 0)) && (
+                <div className="px-8">
+                  <ExperienceTable />
+                </div>
               )}
             </>
           )}
@@ -50,9 +145,4 @@ export default function CharacterProfileView() {
       </Suspense>
     </HydrationBoundaryCustom>
   );
-}
-
-// Simple layout visual wrapper helper for clean card structure if needed
-function CardBorderOrnate({ children }: { children: React.ReactNode }) {
-  return <div className="h-full">{children}</div>;
 }

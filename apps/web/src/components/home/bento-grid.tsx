@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/routing";
 import { ArrowRight, Calculator, Crown, Users } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
-import { GlowCard } from "@/components/shared/glow-card";
+import { Card } from "@tibiarise/ui";
 
 interface BentoGridProps {
   stats: {
@@ -27,157 +27,163 @@ export function BentoGrid({ stats }: BentoGridProps) {
   const locale = useLocale();
 
   return (
-    <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 md:gap-6 h-full min-h-[500px]">
+    <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-[14px]">
       {/* Main Large Card - Rising Stars */}
-      <GlowCard 
-        className="col-span-1 sm:col-span-2 md:col-span-4 md:row-span-2 relative overflow-hidden rounded-[2.5rem] border border-white/5 glass-premium min-h-[320px] md:min-h-0 md:aspect-auto"
+      <Card
+        radius="md"
+        padding="md"
+        className="col-span-1 sm:col-span-2 md:col-span-4 md:row-span-2 flex flex-col justify-between min-h-[280px]"
       >
-        <div className="absolute inset-0 bg-[url(/four-voc.webp)] bg-cover bg-center opacity-20 transition-transform duration-1000 ease-out" />
-        <div className="absolute inset-0 bg-background/80 opacity-95" />
-
-        <div className="relative z-20 p-8 h-full flex flex-col justify-between">
-          <div>
-            <h3 className="text-3xl md:text-4xl font-heading font-bold mb-2 text-foreground">
-              {t("risingStars.title")}
-            </h3>
-            <p className="text-base text-muted-foreground font-medium max-w-sm">
-              {t("risingStars.subtitle")}
-            </p>
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-sage font-medium mb-2">
+            {t("risingStars.title")}
           </div>
+          <p className="text-[13px] text-muted-foreground">
+            {t("risingStars.subtitle")}
+          </p>
+        </div>
 
-          <div className="space-y-4 mt-6">
-            {stats.topGainers.length > 0 ? (
-              stats.topGainers.map((char, i) => (
-                <div
-                  key={char.id}
-                  className="flex items-center justify-between bg-white/5 dark:bg-black/30 backdrop-blur-md p-3 md:p-4 rounded-2xl border border-white/5 hover:bg-white/10 dark:hover:bg-black/50 transition-all duration-300 hover:scale-[1.01]"
-                >
-                  <div className="flex items-center gap-4">
-                    <span
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                        i === 0
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {i + 1}
+        <div className="flex flex-col gap-2 mt-5">
+          {stats.topGainers.length > 0 ? (
+            stats.topGainers.map((char, i) => (
+              <div
+                key={char.id}
+                className="flex items-center justify-between bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3 py-2.5"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center font-mono text-[10px] font-medium ${
+                      i === 0
+                        ? "bg-sage text-white"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <div>
+                    <span className="block text-[13px] font-medium text-foreground">
+                      {char.characterName}
                     </span>
-                    <div>
-                      <span className="block text-base font-bold text-foreground">
-                        {char.characterName}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        Level {char.level}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-sm font-mono text-success font-bold whitespace-nowrap bg-success/10 px-3 py-1 rounded-full tabular-nums">
-                    +{char.value.toLocaleString(locale)} XP
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      lv. {char.level}
+                    </span>
                   </div>
                 </div>
-              ))
-            ) : (
-              <div className="p-4 text-sm text-muted-foreground bg-background/40 rounded-xl border border-dashed border-border">
-                No data available yet. Be the first!
+                <div className="font-mono text-[12px] font-medium text-sage tabular-nums">
+                  +{char.value.toLocaleString(locale)}
+                </div>
               </div>
-            )}
-
-            <Link
-              href="/world"
-              className="inline-flex items-center text-sm font-bold text-primary hover:text-primary/80 mt-2 group/link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md"
-            >
-              {t("risingStars.cta")}{" "}
-              <ArrowRight className="w-4 h-4 ml-1 group-hover/link:translate-x-2 transition-transform duration-300" />
-            </Link>
-          </div>
-        </div>
-      </GlowCard>
-
-      {/* Secondary Vertical Card - Top Level */}
-      <GlowCard 
-        glowColor="rgba(167, 139, 250, 0.15)"
-        className="col-span-1 sm:col-span-1 md:col-span-2 md:row-span-2 relative overflow-hidden rounded-[2.5rem] border border-white/5 glass-premium flex flex-col justify-between p-6 md:p-8 min-h-[240px]"
-      >
-        <div className="absolute -right-20 -top-20 w-64 h-64 bg-secondary/10 rounded-full blur-[100px] transition-all duration-700" />
-
-        <div className="relative z-10 h-full flex flex-col justify-between">
-          <div>
-            <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground mb-6 transition-all duration-300">
-              <Crown className="w-7 h-7 text-primary-foreground" />
+            ))
+          ) : (
+            <div className="p-4 text-[12px] text-muted-foreground border border-dashed border-border/50 rounded-[var(--radius-sm)] text-center">
+              —
             </div>
+          )}
 
-            <h4 className="text-2xl font-heading font-bold text-foreground mb-2">
-              {t("topLevel.title")}
-            </h4>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {t("topLevel.subtitle")}
+          <Link
+            href="/world"
+            className="inline-flex items-center gap-1 text-[12px] font-medium text-sage hover:underline mt-1 group/link"
+          >
+            {t("risingStars.cta")}
+            <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
+      </Card>
+
+      {/* Top Level Card */}
+      <Card
+        radius="md"
+        padding="md"
+        className="col-span-1 sm:col-span-1 md:col-span-2 md:row-span-2 flex flex-col justify-between min-h-[240px]"
+      >
+        <div>
+          <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/40 flex items-center justify-center text-sage mb-4">
+            <Crown className="w-4.5 h-4.5" />
+          </div>
+          <div className="text-[13px] font-medium text-foreground mb-1">
+            {t("topLevel.title")}
+          </div>
+          <p className="text-[12px] text-muted-foreground leading-snug">
+            {t("topLevel.subtitle")}
+          </p>
+        </div>
+
+        <div className="pt-4 border-t border-border/50 mt-4">
+          {stats.topLevel ? (
+            <div>
+              <div className="font-mono text-[42px] font-light tracking-[-0.04em] text-sage leading-none">
+                {stats.topLevel.level}
+              </div>
+              <div className="mt-2">
+                <p className="text-[13px] font-medium text-foreground">
+                  {stats.topLevel.characterName}
+                </p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-sage mt-0.5">
+                  {stats.topLevel.vocation}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="font-mono text-[24px] text-muted-foreground/30">
+              —
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* Community Card */}
+      <Card
+        radius="md"
+        padding="md"
+        className="col-span-1 sm:col-span-1 md:col-span-3 flex flex-col justify-between min-h-[9rem]"
+      >
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-[13px] font-medium text-foreground mb-1">
+              {t("community.title")}
+            </div>
+            <div className="font-mono text-[36px] font-light tracking-[-0.04em] text-foreground leading-none">
+              {stats.totalCharacters.toLocaleString(locale)}
+            </div>
+            <p className="text-[12px] text-muted-foreground mt-1.5 leading-snug">
+              {t("community.subtitle")}
             </p>
           </div>
-
-          <div className="mt-8 pt-8 border-t border-secondary/15">
-            {stats.topLevel ? (
-              <div className="transform transition-all duration-500">
-                <div className="text-5xl font-black text-secondary tracking-tight font-heading">
-                  {stats.topLevel.level}
-                </div>
-                <div className="mt-3">
-                  <p className="font-bold text-lg text-foreground">
-                    {stats.topLevel.characterName}
-                  </p>
-                  <p className="text-xs font-semibold text-secondary uppercase tracking-wider">
-                    {stats.topLevel.vocation}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="text-lg font-medium text-muted-foreground">
-                --
-              </div>
-            )}
+          <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-muted/40 flex items-center justify-center text-muted-foreground flex-shrink-0">
+            <Users className="w-4.5 h-4.5" />
           </div>
         </div>
-      </GlowCard>
+      </Card>
 
-      {/* Small Feature Card 1 - Community */}
-      <GlowCard 
-        className="col-span-1 sm:col-span-1 md:col-span-3 min-h-[9rem] md:min-h-[11rem] h-auto relative overflow-hidden rounded-[2rem] border border-white/5 glass-premium p-6 md:p-8 flex flex-col justify-between"
+      {/* Loot Splitter Card */}
+      <Link
+        href="/tools/loot-split"
+        className="col-span-1 sm:col-span-1 md:col-span-3 block group min-h-[9rem]"
       >
-        <div className="relative z-10 pr-14 md:pr-24">
-          <h4 className="text-lg md:text-xl font-heading font-bold text-foreground">
-            {t("community.title")}
-          </h4>
-          <p className="text-3xl md:text-4xl font-black text-primary mt-1 md:mt-2">
-            {stats.totalCharacters.toLocaleString(locale)}
-          </p>
-          <p className="text-xs md:text-sm text-muted-foreground mt-1 md:mt-1.5 font-medium leading-relaxed">
-            {t("community.subtitle")}
-          </p>
-        </div>
-        <div className="absolute right-6 top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary transition-all duration-500">
-          <Users className="w-5 h-5 md:w-7 md:h-7" />
-        </div>
-      </GlowCard>
-
-      {/* Small Feature Card 2 - Loot Splitter */}
-      <div className="col-span-1 sm:col-span-1 md:col-span-3 min-h-[9rem] md:min-h-[11rem] h-auto">
-        <Link href="/tools/loot-split" className="group block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2rem]">
-          <GlowCard 
-            className="h-full relative overflow-hidden rounded-[2rem] border border-white/5 glass-premium p-6 md:p-8 flex flex-col justify-between cursor-pointer"
-          >
-            <div className="relative z-10 pr-14 md:pr-24">
-              <h4 className="text-lg md:text-xl font-heading font-bold text-foreground group-hover:text-primary transition-colors">
+        <Card
+          radius="md"
+          padding="md"
+          className="h-full flex flex-col justify-between hover:brightness-95 transition-[filter] cursor-pointer"
+        >
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="text-[13px] font-medium text-foreground mb-1 group-hover:text-sage transition-colors">
                 {t("lootSplitter.title")}
-              </h4>
-              <p className="text-xs md:text-sm text-muted-foreground mt-2 md:mt-3 font-medium leading-relaxed">
+              </div>
+              <p className="text-[12px] text-muted-foreground leading-snug">
                 {t("lootSplitter.subtitle")}
               </p>
             </div>
-            <div className="absolute right-6 top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary transition-all duration-500">
-              <Calculator className="w-5 h-5 md:w-7 md:h-7" />
+            <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/40 flex items-center justify-center text-sage flex-shrink-0">
+              <Calculator className="w-4.5 h-4.5" />
             </div>
-          </GlowCard>
-        </Link>
-      </div>
+          </div>
+          <div className="flex items-center gap-1 text-[12px] font-medium text-sage mt-4 group-hover:underline">
+            {t("risingStars.cta")}{" "}
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </Card>
+      </Link>
     </div>
   );
 }

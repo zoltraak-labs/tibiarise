@@ -6,7 +6,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-} from "@/components/ui/select";
+} from "@tibiarise/ui";
 import { getCookie, setCookie } from "cookies-next/client";
 import { US, BR, ES } from "country-flag-icons/react/3x2";
 import { GlobeIcon } from "lucide-react";
@@ -23,8 +23,8 @@ export const LanguageSelector = () => {
   };
   return (
     <Select onValueChange={onClick} defaultValue={locale}>
-      <SelectTrigger>
-        <GlobeIcon />
+      <SelectTrigger className="w-7 h-7 p-0 border-0 shadow-none bg-transparent text-foreground/40 hover:text-foreground/70 [&>svg:last-child]:hidden">
+        <GlobeIcon size={13} />
       </SelectTrigger>
       <SelectContent className="min-w-0">
         <SelectGroup>

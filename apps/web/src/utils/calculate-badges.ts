@@ -1,17 +1,14 @@
 import { CharacterData } from "@/models/character-data.model";
 
 export type BadgeId =
-  | "unstoppable"
-  | "dedicated"
-  | "speed_leveler"
-  | "top_hunter"
-  | "peak_hunter"
-  | "legendary_hero"
-  | "xp_millionaire"
-  | "power_gamer";
+  | "sem_intervalo"
+  | "presenca"
+  | "ascensao"
+  | "a_grande_conta"
+  | "predador";
 
 export type BadgeRarity = "common" | "rare" | "epic" | "legendary";
-export type BadgeTier = "none" | "bronze" | "silver" | "gold" | "platinum" | "diamond";
+export type BadgeTier = "none" | "novato" | "cacador" | "veterano" | "mestre" | "lendario";
 
 export type Badge = {
   id: BadgeId;
@@ -25,139 +22,93 @@ export type Badge = {
 
 export function calculateBadges(data: CharacterData): Badge[] {
   const table = data.experienceTable || [];
-  const level = Number(data.character.level || 0);
 
-  // 1. Unstoppable (Streak) - Epic
-  const streakValue = data.character.streak || 0;
-  const streakTiers = { bronze: 7, silver: 30, gold: 90, platinum: 180, diamond: 365 };
-  const streakInfo = getTierInfo(streakValue, streakTiers, "epic", "unstoppable");
+  // Sem Intervalo (Streak) - Epic
+  const streakTiers = { novato: 7, cacador: 30, veterano: 90, mestre: 180, lendario: 365 };
+  const streakInfo = getTierInfo(data.character.streak || 0, streakTiers, "epic", "sem_intervalo");
 
-  // 2. Dedicated (Tracked Days) - Common
+  // Presença (Total Days) - Common
   const daysValue = data.pagination?.total ?? table.length;
-  const daysTiers = { bronze: 15, silver: 45, gold: 120, platinum: 300, diamond: 730 };
-  const daysInfo = getTierInfo(daysValue, daysTiers, "common", "dedicated");
+  const daysTiers = { novato: 15, cacador: 60, veterano: 150, mestre: 365, lendario: 730 };
+  const daysInfo = getTierInfo(daysValue, daysTiers, "common", "presenca");
 
-  // 3. Speed Leveler (Weekly Levels) - Rare
+  // Ascensão (Levels last 7 days) - Rare
   const last7 = table.slice(0, 7);
   const weeklyLevels =
-    last7.length > 1
-      ? (last7[0].level ?? 0) - (last7[last7.length - 1].level ?? 0)
-      : 0;
+    last7.length > 1 ? (last7[0].level ?? 0) - (last7[last7.length - 1].level ?? 0) : 0;
+  const ascensaoTiers = { novato: 1, cacador: 2, veterano: 3, mestre: 5, lendario: 10 };
+  const ascensaoInfo = getTierInfo(weeklyLevels, ascensaoTiers, "rare", "ascensao");
 
-  // Dynamic levels threshold depending on character's current level
-  let levelGainTiers = { bronze: 5, silver: 10, gold: 20, platinum: 35, diamond: 50 };
-  if (level >= 1000) {
-    levelGainTiers = { bronze: 1, silver: 2, gold: 3, platinum: 4, diamond: 5 };
-  } else if (level >= 600) {
-    levelGainTiers = { bronze: 1, silver: 2, gold: 4, platinum: 6, diamond: 10 };
-  } else if (level >= 300) {
-    levelGainTiers = { bronze: 2, silver: 4, gold: 8, platinum: 12, diamond: 18 };
-  } else if (level >= 100) {
-    levelGainTiers = { bronze: 3, silver: 6, gold: 12, platinum: 20, diamond: 30 };
-  }
+  // A Grande Conta (Total accumulated XP) - Legendary
+  const totalXP = table.length > 0 ? (table[0].totalExperience ?? 0) : 0;
+  const grandAccountTiers = {
+    novato: 100_000_000,
+    cacador: 1_000_000_000,
+    veterano: 10_000_000_000,
+    mestre: 50_000_000_000,
+    lendario: 100_000_000_000,
+  };
+  const grandAccountInfo = getTierInfo(totalXP, grandAccountTiers, "legendary", "a_grande_conta");
 
-  const levelGainInfo = getTierInfo(weeklyLevels, levelGainTiers, "rare", "speed_leveler");
-
-  // 4. Top Hunter (Standout Day vs Month Avg) - Epic
+  // Predador (Best day vs month avg ratio) - Epic
   const last30 = table.slice(0, 30);
   const maxXPDay = last30.length > 0 ? Math.max(...last30.map((e) => e.experience)) : 0;
-  const totalMonthXP = last30.reduce((sum, e) => sum + e.experience, 0);
-  const avgDailyXP = totalMonthXP / (last30.length || 1);
+  const avgDailyXP = last30.reduce((sum, e) => sum + e.experience, 0) / (last30.length || 1);
   const hunterRatio = avgDailyXP > 0 ? maxXPDay / avgDailyXP : 0;
-  const hunterTiers = { bronze: 2, silver: 4, gold: 8, platinum: 15, diamond: 30 };
-  const hunterInfo = getTierInfo(hunterRatio, hunterTiers, "epic", "top_hunter");
+  const hunterTiers = { novato: 2, cacador: 4, veterano: 8, mestre: 15, lendario: 30 };
+  const hunterInfo = getTierInfo(hunterRatio, hunterTiers, "epic", "predador");
 
-  // 5. Peak Hunter (Max Daily XP Absolute) - Rare
-  const peakXPValue = data.bestDayEver?.xp ?? 0;
-  const peakXPTiers = { bronze: 5000000, silver: 20000000, gold: 50000000, platinum: 100000000, diamond: 250000000 };
-  const peakXPInfo = getTierInfo(peakXPValue, peakXPTiers, "rare", "peak_hunter");
-
-  // 6. Legendary Hero (Character Level Absolute) - Legendary
-  const heroTiers = { bronze: 100, silver: 300, gold: 600, platinum: 1000, diamond: 2000 };
-  const heroInfo = getTierInfo(level, heroTiers, "legendary", "legendary_hero");
-
-  // 7. XP Millionaire (30d XP Acumulada) - Rare
-  const millionaireTiers = { bronze: 25000000, silver: 100000000, gold: 250000000, platinum: 500000000, diamond: 1500000000 };
-  const millionaireInfo = getTierInfo(totalMonthXP, millionaireTiers, "rare", "xp_millionaire");
-
-  // 8. Power Gamer (7d XP Acumulada) - Epic
-  const totalWeeklyXP = last7.reduce((sum, e) => sum + e.experience, 0);
-  const pgTiers = { bronze: 10000000, silver: 40000000, gold: 100000000, platinum: 200000000, diamond: 600000000 };
-  const pgInfo = getTierInfo(totalWeeklyXP, pgTiers, "epic", "power_gamer");
-
-  return [
-    streakInfo,
-    daysInfo,
-    levelGainInfo,
-    hunterInfo,
-    peakXPInfo,
-    heroInfo,
-    millionaireInfo,
-    pgInfo,
-  ];
+  return [streakInfo, daysInfo, ascensaoInfo, grandAccountInfo, hunterInfo];
 }
 
 function getTierInfo(
   current: number,
-  tiers: { bronze: number; silver: number; gold: number; platinum: number; diamond: number },
+  tiers: { novato: number; cacador: number; veterano: number; mestre: number; lendario: number },
   rarity: BadgeRarity,
   id: BadgeId
 ): Badge {
   let tier: BadgeTier = "none";
-  let threshold = tiers.bronze;
+  let threshold = tiers.novato;
   let progress = 0;
   let unlocked = false;
 
-  if (current >= tiers.diamond) {
-    tier = "diamond";
-    threshold = tiers.diamond;
+  if (current >= tiers.lendario) {
+    tier = "lendario";
+    threshold = tiers.lendario;
     progress = 1.0;
     unlocked = true;
-  } else if (current >= tiers.platinum) {
-    tier = "platinum";
-    threshold = tiers.diamond;
-    const base = tiers.platinum;
-    const range = tiers.diamond - tiers.platinum;
-    progress = range > 0 ? (current - base) / range : 1.0;
+  } else if (current >= tiers.mestre) {
+    tier = "mestre";
+    threshold = tiers.lendario;
+    progress = (current - tiers.mestre) / Math.max(tiers.lendario - tiers.mestre, 1);
     unlocked = true;
-  } else if (current >= tiers.gold) {
-    tier = "gold";
-    threshold = tiers.platinum;
-    const base = tiers.gold;
-    const range = tiers.platinum - tiers.gold;
-    progress = range > 0 ? (current - base) / range : 1.0;
+  } else if (current >= tiers.veterano) {
+    tier = "veterano";
+    threshold = tiers.mestre;
+    progress = (current - tiers.veterano) / Math.max(tiers.mestre - tiers.veterano, 1);
     unlocked = true;
-  } else if (current >= tiers.silver) {
-    tier = "silver";
-    threshold = tiers.gold;
-    const base = tiers.silver;
-    const range = tiers.gold - tiers.silver;
-    progress = range > 0 ? (current - base) / range : 1.0;
+  } else if (current >= tiers.cacador) {
+    tier = "cacador";
+    threshold = tiers.veterano;
+    progress = (current - tiers.cacador) / Math.max(tiers.veterano - tiers.cacador, 1);
     unlocked = true;
-  } else if (current >= tiers.bronze) {
-    tier = "bronze";
-    threshold = tiers.silver;
-    const base = tiers.bronze;
-    const range = tiers.silver - tiers.bronze;
-    progress = range > 0 ? (current - base) / range : 1.0;
+  } else if (current >= tiers.novato) {
+    tier = "novato";
+    threshold = tiers.cacador;
+    progress = (current - tiers.novato) / Math.max(tiers.cacador - tiers.novato, 1);
     unlocked = true;
   } else {
-    tier = "none";
-    threshold = tiers.bronze;
-    progress = tiers.bronze > 0 ? current / tiers.bronze : 0;
-    unlocked = false;
+    threshold = tiers.novato;
+    progress = tiers.novato > 0 ? current / tiers.novato : 0;
   }
-
-  // Cap progress between 0 and 1
-  progress = Math.max(0, Math.min(1, progress));
 
   return {
     id,
     rarity,
     tier,
-    current: Math.round(current * 100) / 100, // Round ratios to 2 decimals
+    current: Math.round(current * 100) / 100,
     threshold,
-    progress,
+    progress: Math.max(0, Math.min(1, progress)),
     unlocked,
   };
 }

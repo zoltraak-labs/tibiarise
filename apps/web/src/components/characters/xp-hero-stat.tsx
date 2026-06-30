@@ -3,17 +3,6 @@
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { useTranslations } from "next-intl";
 
-function AnimatedBar({ value }: { value: number }) {
-  return (
-    <div className="w-full h-3 rounded-full bg-muted overflow-hidden mt-3">
-      <div
-        className="h-full rounded-full bg-gold transition-[width] duration-1000 ease-out"
-        style={{ width: `${value}%` }}
-      />
-    </div>
-  );
-}
-
 export function XpHeroStat() {
   const { data, isLoading } = useGetCharacterData();
   const t = useTranslations("CharacterPage.hero");
@@ -24,42 +13,38 @@ export function XpHeroStat() {
   const last30 = table.slice(0, 30);
 
   const totalMonthXP = last30.reduce((sum: number, e: { experience: number }) => sum + e.experience, 0);
-
-  const streakIndex = table.findIndex((e: { experience: number }) => e.experience === 0);
-  const streak = streakIndex === -1 ? table.length : streakIndex;
-
+  const avgPerDay = Math.round(totalMonthXP / (last30.length || 1));
   const bestDayXP = Math.max(...last30.map((e: { experience: number }) => e.experience));
+  const activeDays = last30.filter((e: { experience: number }) => e.experience > 0).length;
 
-  const barPercent =
-    bestDayXP > 0 ? Math.min((totalMonthXP / (bestDayXP * 30)) * 100, 100) : 0;
-
-  const formatNumber = (n: number) =>
-    new Intl.NumberFormat().format(n);
+  const fmt = (n: number) => new Intl.NumberFormat().format(n);
 
   return (
-    <div className="text-center py-8 px-4">
-      <p className="text-sm text-muted-foreground uppercase tracking-widest mb-2">
+    <div className="text-center px-8 py-9 border-b border-border mb-[14px]">
+      <div className="font-mono text-[11px] tracking-[0.12em] uppercase text-ink-3 mb-2.5">
         {t("xpThisMonth")}
-      </p>
-      <p className="text-5xl md:text-6xl font-bold text-gold tabular-nums">
-        {formatNumber(totalMonthXP)}
-      </p>
-      <p className="text-sm text-muted-foreground mt-1">
+      </div>
+      <div className="text-[clamp(40px,6vw,64px)] font-light tracking-[-0.04em] text-sage leading-none mb-1">
+        <strong className="font-medium">{fmt(totalMonthXP)}</strong>
+      </div>
+      <div className="font-mono text-[12px] text-ink-3 mb-5">
         {data.character.vocation} · {data.character.world}
-      </p>
-      <div className="flex justify-center gap-8 mt-6 text-sm">
-        <div className="text-center">
-          <p className="font-bold">{streak}</p>
-          <p className="text-muted-foreground">{t("dayStreak")}</p>
-        </div>
-        <div className="text-center">
-          <p className="font-bold">{formatNumber(Math.round(totalMonthXP / (last30.length || 1)))}</p>
-          <p className="text-muted-foreground">{t("avgDay")}</p>
-        </div>
-        <div className="text-center">
-          <p className="font-bold">{formatNumber(bestDayXP)}</p>
-          <p className="text-muted-foreground">{t("bestDay")}</p>
-        </div>
+      </div>
+      <div className="flex gap-8 justify-center">
+        {[
+          { l: t("dayStreak"), v: String(activeDays) },
+          { l: t("avgDay"), v: fmt(avgPerDay) },
+          { l: t("bestDay"), v: fmt(bestDayXP) },
+        ].map((s) => (
+          <div key={s.l} className="text-center">
+            <div className="text-[20px] font-light tracking-[-0.02em] text-ink">
+              <strong className="font-medium">{s.v}</strong>
+            </div>
+            <div className="font-mono text-[10px] tracking-[0.06em] uppercase text-ink-3 mt-0.5">
+              {s.l}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

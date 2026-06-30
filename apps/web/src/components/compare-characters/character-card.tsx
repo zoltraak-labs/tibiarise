@@ -1,8 +1,7 @@
 import { CharacterData } from "@/models/character-data.model";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { CardContent, CardHeader, CardTitle } from "../ui/card";
-import { GlowCard } from "@/components/shared/glow-card";
+import { Card, CardContent, CardHeader, CardTitle, Separator } from "@tibiarise/ui";
 
 interface CharacterCardProps {
   character: CharacterData;
@@ -39,7 +38,7 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
     experienceTable[experienceTable.length - 1].level;
 
   return (
-    <GlowCard className="w-full border border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
+    <Card radius="md" padding="none" className="w-full overflow-hidden bg-card border border-border">
       <CardHeader>
         <CardTitle>{characterInfo.name}</CardTitle>
         <div className="grid">
@@ -54,7 +53,7 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
         </div>
       </CardHeader>
       <CardContent>
-        <hr className="my-4" />
+        <Separator className="my-4 border-border/60" />
 
         <div className="flex flex-col gap-2">
           <h3 className="font-bold">{t("card.lastMonthLabel")}</h3>
@@ -88,15 +87,8 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
               {formatNumberToLocale(totalExperienceMonth / 7)}
             </div>
           </div>
-
-          {/* <div className="gap-2 flex justify-between">
-            <div className="text-sm font-medium">{t("card.deaths")}</div>
-            <div className="text-sm text-muted-foreground">
-              {formatNumberToLocale(characterInfo.deaths.length)}
-            </div>
-          </div> */}
         </div>
       </CardContent>
-    </GlowCard>
+    </Card>
   );
 };
