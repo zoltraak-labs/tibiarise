@@ -7,6 +7,7 @@ import { CopyIcon, WalletIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SessionHistoryRow } from "./session-history-row";
 
 interface BalanceTabProps {
   partyId: string;
@@ -268,39 +269,37 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               </div>
               {sessionsWithTransfers
                 .sort((a, b) => new Date(b.huntDate).getTime() - new Date(a.huntDate).getTime())
-                .flatMap((sh, si) =>
-                  sh.transfersData.transfers.length === 0
-                    ? [(
-                        <div
-                          key={`${si}-empty`}
-                          className="grid items-center px-5 py-3 border-b border-border last:border-0"
-                          style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
-                        >
-                          <div className="text-[12px] font-medium text-ink">{sh.huntName}</div>
-                          <div className="font-mono text-[11px] text-ink-3">{new Date(sh.huntDate).toLocaleDateString()}</div>
-                          <div className="font-mono text-[11px] text-ink-4 col-span-4 italic">{t("balance.noTransfersNeeded")}</div>
-                        </div>
-                      )]
-                    : sh.transfersData.transfers.map((tf: any, ti: number) => (
-                        <div
-                          key={`${si}-${ti}`}
-                          className="grid items-center px-5 py-3 border-b border-border last:border-0 hover:bg-paper-3 transition-colors"
-                          style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
-                        >
-                          <div className="text-[12px] font-medium text-ink">{ti === 0 ? sh.huntName : ""}</div>
-                          <div className="font-mono text-[11px] text-ink-3">{ti === 0 ? new Date(sh.huntDate).toLocaleDateString() : ""}</div>
-                          <div className="text-[12px] text-ink-2">{tf.from}</div>
-                          <div className="flex items-center justify-center">
-                            <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" className="text-ink-4">
-                              <line x1="5" y1="12" x2="19" y2="12" />
-                              <polyline points="13 6 19 12 13 18" />
-                            </svg>
-                          </div>
-                          <div className="text-[12px] text-ink-2">{tf.to}</div>
-                          <div className="font-mono text-[12px] font-medium text-ink text-right">{tf.amount.toLocaleString(locale)}</div>
-                        </div>
-                      ))
-                )}
+                .map((sh, si) => {
+                  const parsed = parseSessionData(sh.rawSessionData || "");
+                  if (typeof parsed === "string") return null;
+
+                  const mappedPlayers = parsed.players.reduce((acc, player) => {
+                    const mappings = sh.playerMappings as Record<string, string> | undefined;
+                    const mappedName = mappings?.[player.name] || player.name;
+                    const existing = acc.find((p) => p.name === mappedName);
+                    if (existing) {
+                      existing.loot += player.loot;
+                      existing.supplies += player.supplies;
+                      existing.balance += player.balance;
+                      existing.damage += player.damage;
+                      existing.healing += player.healing;
+                    } else {
+                      acc.push({ ...player, name: mappedName });
+                    }
+                    return acc;
+                  }, [] as PlayerData[]);
+
+                  return (
+                    <SessionHistoryRow
+                      key={sh.id || si}
+                      session={{
+                        huntName: sh.huntName,
+                        huntDate: sh.huntDate,
+                        players: mappedPlayers,
+                      }}
+                    />
+                  );
+                })}
             </div>
           )}
         </div>
