@@ -1,8 +1,8 @@
 "use client";
 import { ExperienceByWorldTable } from "@/components/experience-by-world/experience-by-world-table";
 import { SearchBarExperienceByWorld } from "@/components/experience-by-world/search-bar";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
+import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
@@ -12,11 +12,26 @@ export default function ExperienceByWorld() {
   return (
     <HydrationBoundaryCustom>
       <Suspense>
-        <div className="container mx-auto flex flex-col gap-12 py-12 px-4 md:px-6 min-h-dvh">
+        <div className="min-h-dvh px-8 py-6 pb-12">
           {/* Breadcrumb */}
-          <SharedBreadcrumb items={[{ label: t("title") }]} />
+          <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
+            <Link href="/" className="text-sage hover:underline">Home</Link>
+            <span>›</span>
+            <span>{t("title")}</span>
+          </div>
 
-          <SearchBarExperienceByWorld />
+          {/* Header + inline filters */}
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 mb-6 border-b border-border">
+            <div>
+              <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
+                {t("title")}
+              </h1>
+              <p className="font-mono text-[12px] text-ink-3">{t("subtitle")}</p>
+            </div>
+            <SearchBarExperienceByWorld />
+          </div>
+
+          {/* Table with server banner, podium, vocation filter */}
           <ExperienceByWorldTable />
         </div>
       </Suspense>

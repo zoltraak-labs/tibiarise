@@ -1,9 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skull, TrendingUp, Users } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
+import { Skeleton } from "@tibiarise/ui";
 
 export interface Character {
   id: string;
@@ -11,10 +9,10 @@ export interface Character {
   world: string;
   vocation?: string | null;
   level: number;
-  experience: string;
-  streak: number;
-  createdAt: string;
-  updatedAt: string;
+  experience?: string;
+  streak?: number;
+  createdAt?: string;
+  updatedAt?: string;
   userId?: string | null;
   verified?: boolean | null;
   verifiedAt?: string | null;
@@ -22,89 +20,119 @@ export interface Character {
 
 interface CharacterGridProps {
   characters: Character[];
+  loading?: boolean;
+  onAdd?: () => void;
 }
 
-const getVocationIcon = (vocation?: string | null) => {
-  if (!vocation) return "/assets/vocations/vocations_knight.png";
-  const lower = vocation.toLowerCase();
-  if (lower.includes("knight")) return "/assets/vocations/vocations_knight.png";
-  if (lower.includes("paladin")) return "/assets/vocations/vocations_paladin.png";
-  if (lower.includes("sorcerer")) return "/assets/vocations/vocations_sorcerer.png";
-  if (lower.includes("druid")) return "/assets/vocations/vocations_druid.png";
-  return "/assets/vocations/vocations_knight.png";
-};
+function getVocationShort(vocation?: string | null) {
+  if (!vocation) return "?";
+  const v = vocation.toLowerCase();
+  if (v.includes("knight")) return "EK";
+  if (v.includes("paladin")) return "RP";
+  if (v.includes("sorcerer")) return "MS";
+  if (v.includes("druid")) return "ED";
+  return vocation.charAt(0).toUpperCase();
+}
 
-export function CharacterGrid({ characters }: CharacterGridProps) {
-  if (characters.length === 0) {
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps) {
+  if (loading) {
     return (
-      <Card className="flex flex-col items-center justify-center p-8 text-center bg-muted/50 border-dashed">
-        <Users className="h-12 w-12 text-muted-foreground mb-4 opacity-50" />
-        <h3 className="text-xl font-semibold">No Characters Found</h3>
-        <p className="text-muted-foreground mb-4">
-          You haven&apos;t added any characters yet.
-        </p>
-        <Link
-          href="/dashboard/characters/new"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md transition-colors"
-        >
-          Add Your First Character
-        </Link>
-      </Card>
+      <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="bg-paper-2 border border-border rounded-md p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <Skeleton className="w-10 h-10 rounded-full" />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-3.5 w-1/2" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-[10px]">
+              <Skeleton className="h-14 rounded-sm" />
+              <Skeleton className="h-14 rounded-sm" />
+            </div>
+            <Skeleton className="h-4 w-1/3 mt-1" />
+          </div>
+        ))}
+      </div>
     );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {characters.map((character) => (
         <Link
           key={character.id}
           href={`/dashboard/characters/${character.name}`}
           className="block group"
         >
-          <Card className="h-full hover:border-primary/50 hover:transition-all duration-300 relative overflow-hidden">
-            {/* Subtle ornate background asset */}
-            <div 
-              className="absolute top-0 right-0 w-16 h-16 opacity-5 dark:opacity-10 pointer-events-none bg-contain bg-no-repeat bg-right-top"
-              style={{ backgroundImage: `url('/assets/borders/Panel_ornate.png')` }}
-            />
-            
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <div className="flex items-center gap-3 truncate">
-                <div className="w-10 h-10 shrink-0 rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 flex items-center justify-center p-1">
-                  <img
-                    src={getVocationIcon(character.vocation)}
-                    alt={character.vocation || "Vocation"}
-                    className="w-full h-full object-contain filter"
-                  />
-                </div>
-                <CardTitle className="text-lg font-bold truncate group-hover:text-primary transition-colors">
+          <div className="bg-paper-2 border border-border rounded-md p-5 hover:border-border-strong transition-colors h-full">
+            {/* Header: avatar + name + world */}
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-sage-light border-2 border-sage-mid flex items-center justify-center font-mono text-[13px] font-medium text-sage flex-shrink-0">
+                {getInitials(character.name)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[14px] font-medium text-ink truncate group-hover:text-sage transition-colors">
                   {character.name}
-                </CardTitle>
+                </div>
+                <div className="font-mono text-[11px] text-ink-3 truncate">
+                  {character.vocation || "Unknown"} · {character.world}
+                </div>
               </div>
-              <Badge variant="outline" className="font-mono text-xs shrink-0 ml-2">
-                {character.world}
-              </Badge>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <div className="text-sm text-muted-foreground mb-4 pl-13">
-                {character.vocation || "Unknown Vocation"} • Level{" "}
-                {character.level}
-              </div>
+            </div>
 
-              <div className="flex items-center justify-between text-xs text-muted-foreground border-t pt-4">
-                <div className="flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3" />
-                  <span>Streak: {character.streak} days</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Skull className="h-3 w-3" />
-                  <span>View Stats</span>
+            {/* Metrics row */}
+            <div className="grid grid-cols-2 gap-[10px]">
+              <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
+                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">Level</div>
+                <div className="text-[24px] font-medium text-ink tracking-[-0.03em] leading-none">
+                  {character.level}
                 </div>
               </div>
-            </CardContent>
-          </Card>
+              <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
+                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">Streak</div>
+                <div className="font-mono text-[18px] font-medium text-sage tracking-[-0.02em] leading-none">
+                  {character.streak ?? 0}d
+                </div>
+              </div>
+            </div>
+
+            {/* Vocation badge */}
+            <div className="mt-3 pt-3 border-t border-border flex items-center gap-2">
+              <span className="font-mono text-[10px] font-medium bg-paper-3 border border-border text-ink-2 px-2 py-1 rounded-full">
+                {getVocationShort(character.vocation)}
+              </span>
+              <span className="font-mono text-[10px] text-ink-3">View profile →</span>
+            </div>
+          </div>
         </Link>
       ))}
+
+      {onAdd && (
+        <div
+          onClick={onAdd}
+          className="bg-transparent border border-dashed border-border rounded-md p-5 flex flex-col items-center justify-center gap-2.5 cursor-pointer min-h-[160px] hover:border-border-strong hover:bg-paper-2 transition-colors"
+        >
+          <div className="w-9 h-9 rounded-full bg-paper-2 border border-border flex items-center justify-center">
+            <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <span className="font-sans text-[13px] text-ink-3 text-center leading-snug">
+            Adicionar<br/>personagem
+          </span>
+        </div>
+      )}
     </div>
   );
 }

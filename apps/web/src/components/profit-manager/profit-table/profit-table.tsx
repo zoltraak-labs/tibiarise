@@ -1,6 +1,6 @@
 import { DataTable } from "@/components/general/data-table";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
 import {
   ProfitEntry,
@@ -25,14 +25,14 @@ import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { DateRange } from "react-day-picker";
-import { Button } from "../../ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../../ui/dialog";
+} from "@tibiarise/ui";
 
 export const ProfitTable = ({ character }: { character: string }) => {
   const t = useTranslations("Dashboard.ProfitManagerPage");
@@ -253,7 +253,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
       cell: ({ row }) => (
         <span
           className={cn(
-            "font-bold font-mono",
+            "font-medium font-mono",
             Number(row.original.netProfit) < 0
               ? "text-destructive"
               : "text-success",
@@ -307,114 +307,72 @@ export const ProfitTable = ({ character }: { character: string }) => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-card/40 border border-border/50 backdrop-blur-sm p-4 md:p-6 rounded-2xl flex flex-col gap-6">
-        <div className="flex flex-col md:flex-row justify-between gap-4 items-end">
-          <div className="flex flex-col gap-4 w-full md:w-auto">
-            {/* Quick filter buttons */}
-            <Label className="text-muted-foreground ml-1">
-              {t("labels.quickFilters")}
-            </Label>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const range = getLastWeek();
-                  setDateRange(range);
-                }}
-                className="rounded-xl border-border/50 hover:bg-primary/10 hover:text-primary transition-colors"
+    <div className="space-y-4">
+      {/* Filters row */}
+      <div className="flex flex-col md:flex-row items-end justify-between gap-4 flex-wrap">
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+            {t("labels.quickFilters")}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {[
+              { label: t("buttons.lastWeek"), fn: getLastWeek },
+              { label: t("buttons.lastMonth"), fn: getLastMonth },
+              { label: t("buttons.lastYear"), fn: getLastYear },
+            ].map(({ label, fn }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setDateRange(fn())}
+                className="font-sans text-[12px] px-3.5 py-[6px] border border-border rounded-[var(--radius-sm)] text-muted-foreground bg-transparent hover:bg-muted/30 hover:text-foreground transition-colors cursor-pointer"
               >
-                {t("buttons.lastWeek")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const range = getLastMonth();
-                  setDateRange(range);
-                }}
-                className="rounded-xl border-border/50 hover:bg-primary/10 hover:text-primary transition-colors"
-              >
-                {t("buttons.lastMonth")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const range = getLastYear();
-                  setDateRange(range);
-                }}
-                className="rounded-xl border-border/50 hover:bg-primary/10 hover:text-primary transition-colors"
-              >
-                {t("buttons.lastYear")}
-              </Button>
-            </div>
+                {label}
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Date range inputs */}
-          <div className="flex flex-col md:flex-row items-end gap-3 w-full md:w-auto">
-            <div className="w-full md:w-auto">
-              <Label className="text-muted-foreground ml-1 mb-1.5 block">
-                {t("labels.startDateFilter")}
-              </Label>
+        <div className="flex flex-wrap items-end gap-3">
+          {[
+            {
+              label: t("labels.startDateFilter"),
+              value: dateRange?.from ? moment(dateRange.from).format("YYYY-MM-DD") : "",
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                setDateRange({ from: new Date(e.target.value), to: dateRange?.to }),
+            },
+            {
+              label: t("labels.endDateFilter"),
+              value: dateRange?.to ? moment(dateRange.to).format("YYYY-MM-DD") : "",
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                setDateRange({ from: dateRange?.from, to: new Date(e.target.value) }),
+            },
+          ].map(({ label, value, onChange }) => (
+            <div key={label} className="flex flex-col gap-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.07em] text-muted-foreground">
+                {label}
+              </span>
               <Input
-                className="w-full md:w-[160px] rounded-xl bg-background/50 border-border/50"
                 type="date"
-                value={
-                  dateRange?.from
-                    ? moment(dateRange.from).format("YYYY-MM-DD")
-                    : ""
-                }
-                onChange={(e) => {
-                  const date = new Date(e.target.value);
-                  setDateRange({
-                    from: date,
-                    to: dateRange?.to,
-                  });
-                }}
+                value={value}
+                onChange={onChange}
                 max={moment().format("YYYY-MM-DD")}
+                className="h-9 text-[12px] font-mono bg-card border-border/70 rounded-[var(--radius-sm)] w-[150px]"
               />
             </div>
-
-            <div className="w-full md:w-auto">
-              <Label className="text-muted-foreground ml-1 mb-1.5 block">
-                {t("labels.endDateFilter")}
-              </Label>
-              <Input
-                className="w-full md:w-[160px] rounded-xl bg-background/50 border-border/50"
-                type="date"
-                value={
-                  dateRange?.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
-                }
-                onChange={(e) => {
-                  const date = new Date(e.target.value);
-                  setDateRange({
-                    from: dateRange?.from,
-                    to: date,
-                  });
-                }}
-                max={moment().format("YYYY-MM-DD")}
-              />
-            </div>
-
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setDateRange(baseDate);
-              }}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl"
-            >
-              {t("buttons.resetFilter")}
-            </Button>
-          </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setDateRange(baseDate)}
+            className="font-sans text-[12px] h-9 px-3.5 border border-border rounded-[var(--radius-sm)] text-muted-foreground bg-transparent hover:text-foreground transition-colors cursor-pointer"
+          >
+            {t("buttons.resetFilter")}
+          </button>
         </div>
       </div>
 
-      <div className="rounded-[2rem] border border-border/50 bg-card/60 backdrop-blur-md overflow-hidden">
-        <div className="p-1">
-          <DataTable table={table} />
-        </div>
+      {/* Table */}
+      <div className="border border-border/60 rounded-[var(--radius-md)] overflow-hidden bg-card">
+        <DataTable table={table} />
       </div>
       <DeleteDialog />
     </div>

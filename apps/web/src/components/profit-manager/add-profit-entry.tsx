@@ -7,10 +7,10 @@ import { extractSessionData } from "@/utils/profit-manager/hunt-analyser";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import { Textarea } from "../ui/textarea";
+import { Button } from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
+import { Textarea } from "@tibiarise/ui";
 
 interface HuntEntry {
   huntName: string;

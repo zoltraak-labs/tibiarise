@@ -1,15 +1,15 @@
 "use client";
 
 import { searchBarSchema } from "@/app/schemas/search-bar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
@@ -60,9 +60,9 @@ export function HomeSearch({ locale }: { locale: string }) {
               <div className="flex gap-3 relative">
                 <FormControl>
                   <Input
-                    className="h-16 px-8 rounded-full border border-border/60 bg-card/60 dark:bg-card/40 backdrop-blur-md focus:bg-background/90 focus:border-primary/50 focus:ring-primary/20 text-xl transition-all duration-300 placeholder:text-muted-foreground/40"
+                    className="h-12 px-4 rounded-[var(--radius-sm)] border border-border/80 bg-card focus:border-primary/60 focus:ring-primary/15 text-[14px] transition-colors placeholder:text-muted-foreground/40"
                     placeholder={
-                      t("form.name.placeholder") || "Character Name"
+                      t("form.name.placeholder") || "Ex: Kharsek"
                     }
                     {...field}
                   />
@@ -72,12 +72,12 @@ export function HomeSearch({ locale }: { locale: string }) {
                   size="icon"
                   disabled={isSearching}
                   aria-label="Search character"
-                  className="h-16 w-16 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-all duration-200 active:scale-95 absolute right-0 top-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="h-12 w-12 rounded-[var(--radius-sm)] bg-foreground text-background hover:bg-foreground/90 transition-colors absolute right-0 top-0"
                 >
                   {isSearching ? (
-                    <CircleNotch className="w-7 h-7 animate-spin" />
+                    <CircleNotch className="w-4 h-4 animate-spin" />
                   ) : (
-                    <MagnifyingGlass className="w-7 h-7" weight="bold" />
+                    <MagnifyingGlass className="w-4 h-4" weight="bold" />
                   )}
                 </Button>
               </div>

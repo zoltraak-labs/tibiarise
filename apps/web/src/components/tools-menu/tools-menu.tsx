@@ -1,21 +1,18 @@
 "use client";
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuItem,
-} from "@radix-ui/react-dropdown-menu";
-import { useState } from "react";
+  DropdownMenuTrigger,
+} from "@tibiarise/ui";
 
 interface ToolsMenuProps {
   opened: boolean;
 }
 
-export const ToolsMenu = ({ opened }: ToolsMenuProps) => {
-  const [open, setOpen] = useState(opened);
-
+export const ToolsMenu = ({ opened: _opened }: ToolsMenuProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>Open</DropdownMenuTrigger>

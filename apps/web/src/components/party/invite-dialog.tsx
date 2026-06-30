@@ -1,7 +1,7 @@
 "use client";
 
 import { getInviteLink } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Dialog,
   DialogContent,
@@ -9,22 +9,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { CheckIcon, CopyIcon, LinkIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 interface InviteDialogProps {
   partyId: string;
   partyName: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
+export function InviteDialog({
+  partyId,
+  partyName,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+}: InviteDialogProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = controlledOnOpenChange !== undefined ? controlledOnOpenChange : setInternalOpen;
+  
   const [inviteLink, setInviteLink] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -45,6 +55,12 @@ export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
     }
   };
 
+  useEffect(() => {
+    if (controlledOpen && !inviteLink) {
+      handleOpen(true);
+    }
+  }, [controlledOpen]);
+
   const handleCopy = async () => {
     await navigator.clipboard.writeText(inviteLink);
     setCopied(true);
@@ -52,24 +68,28 @@ export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const showTrigger = controlledOpen === undefined;
+
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-lg border-primary/20 hover:bg-primary/5 hover:text-primary"
-        >
-          <LinkIcon size={14} className="mr-2" />
-          {t("buttons.invite")}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+      {showTrigger && (
+        <DialogTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-lg border-primary/20 hover:bg-primary/5 hover:text-primary"
+          >
+            <LinkIcon size={14} className="mr-2" />
+            {t("buttons.invite")}
+          </Button>
+        </DialogTrigger>
+      )}
+      <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
         <DialogHeader className="mb-4 mt-4">
-          <DialogTitle className="text-2xl font-heading font-bold">
+          <DialogTitle className="text-2xl font-sans font-medium">
             {t("invite.title")}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogDescription className="text-ink-3">
             {t("invite.description", { name: partyName })}
           </DialogDescription>
         </DialogHeader>
@@ -84,7 +104,7 @@ export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
               <Input
                 value={inviteLink}
                 readOnly
-                className="bg-background/50 border-border/50 rounded-lg text-sm"
+                className="bg-paper border-border rounded-lg text-sm"
               />
               <Button
                 onClick={handleCopy}
@@ -99,7 +119,7 @@ export function InviteDialog({ partyId, partyName }: InviteDialogProps) {
                 )}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-ink-3">
               {t("invite.instructions")}
             </p>
           </div>

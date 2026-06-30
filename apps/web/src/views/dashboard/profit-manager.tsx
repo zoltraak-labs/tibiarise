@@ -1,10 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button"; // Assuming default import path
-import { Label } from "@/components/ui/label"; // Assuming default import path
+import { Button } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import React, { useState, useEffect } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-// Assuming default import path
+import { Skeleton } from "@tibiarise/ui";
 import { AddProfitEntry } from "@/components/profit-manager/add-profit-entry";
 import { ProfitManagerCards } from "@/components/profit-manager/profit-manager-cards";
 import { ProfitTable } from "@/components/profit-manager/profit-table/profit-table";
@@ -15,18 +14,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@tibiarise/ui";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"; // New import for Select
+} from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { useProfitHistory } from "@/queries/profit-manager.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
-import { Coins } from "lucide-react";
+import { Coins, Plus } from "@phosphor-icons/react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 
@@ -45,184 +44,108 @@ export const ProfitManagerView: React.FC = () => {
     }
   }, [characters, selectedCharacter]);
 
-  const handleCharacterSelect = (value: string) => {
-    setSelectedCharacter(value);
-  };
-
   const { data: history, isLoading: isLoadingHistory } = useProfitHistory(selectedCharacter || "");
-
   const isPageLoading = isLoadingCharacters || (selectedCharacter && isLoadingHistory);
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-dvh">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
-        <div className="space-y-1 text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground text-balance">
-            {t("title")}
-          </h2>
-          <p className="text-muted-foreground">
-            {t("subtitle", {
-              defaultMessage: "Track your hunts and analyze your profit",
-            })}
-          </p>
+    <div className="px-8 py-6 pb-12 min-h-dvh">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">Home</Link>
+        <span>›</span>
+        <span>{t("title")}</span>
+      </div>
+
+      {/* Header */}
+      <div className="flex items-end justify-between gap-4 pb-6 mb-6 border-b border-border">
+        <div>
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">{t("title")}</h1>
+          <p className="font-mono text-[12px] text-ink-3">{t("subtitle")}</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4 bg-card/40 p-2 pr-4 rounded-[1.5rem] border border-border/50 backdrop-blur-sm">
-          <div className="flex items-center gap-3 px-4 py-2">
-            <Label
-              htmlFor="characterSelect"
-              className="text-sm font-medium text-muted-foreground whitespace-nowrap"
-            >
-              {t("form.characterSelect.label")}:
+        <div className="flex items-center gap-3">
+          {/* Character selector */}
+          <div className="flex items-center gap-2">
+            <Label htmlFor="characterSelect" className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 whitespace-nowrap">
+              {t("form.characterSelect.label")}
             </Label>
             <Select
-              onValueChange={handleCharacterSelect}
+              onValueChange={setSelectedCharacter}
               value={selectedCharacter || ""}
               defaultValue={characters?.[0]?.id || ""}
             >
-              <SelectTrigger
-                id="characterSelect"
-                className="w-[180px] h-9 bg-background/50 border-border/50 rounded-lg focus:ring-primary/20"
-              >
-                <SelectValue
-                  placeholder={t("form.characterSelect.placeholder")}
-                />
+              <SelectTrigger id="characterSelect" className="h-9 text-[13px] bg-paper-2 border border-border-strong rounded-sm w-44 focus:ring-sage/20 text-ink">
+                <SelectValue placeholder={t("form.characterSelect.placeholder")} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-paper-2 border border-border text-ink">
                 {characters?.map((char) => (
-                  <SelectItem
-                    key={char.id}
-                    value={char.id}
-                    className="cursor-pointer"
-                  >
-                    {char.name}
-                  </SelectItem>
+                  <SelectItem key={char.id} value={char.id} className="focus:bg-paper-3 focus:text-ink">{char.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
+          {/* New entry dialog */}
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="rounded-xl px-6 py-5 transition-all duration-300">
+              <Button className="h-9 px-4 rounded-sm bg-ink text-paper hover:bg-ink/90 text-[13px] font-medium gap-2">
+                <Plus size={14} weight="bold" />
                 {t("buttons.newProfit")}
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground p-6 sm:rounded-[2rem] border-border/50 backdrop-blur-xl">
+            <DialogContent className="sm:max-w-[425px] bg-paper-2 text-ink p-6 rounded-md border border-border">
               <DialogHeader className="mb-4 mt-4">
-                <DialogTitle className="text-2xl font-heading font-bold">
-                  {t("form.add.title")}
-                </DialogTitle>
-                <DialogDescription className="text-muted-foreground">
-                  {t("form.add.description")}
-                </DialogDescription>
+                <DialogTitle className="text-[20px] font-medium tracking-[-0.02em] text-ink">{t("form.add.title")}</DialogTitle>
+                <DialogDescription className="text-[13px] text-ink-3">{t("form.add.description")}</DialogDescription>
               </DialogHeader>
-              <AddProfitEntry
-                character={String(selectedCharacter)}
-                setIsDialogOpen={setIsDialogOpen}
-              />
+              <AddProfitEntry character={String(selectedCharacter)} setIsDialogOpen={setIsDialogOpen} />
             </DialogContent>
           </Dialog>
         </div>
       </div>
 
+      {/* Body */}
       {isPageLoading ? (
-        <div className="space-y-8 animate-in fade-in duration-500">
-          {/* Shimmering metric cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 2 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="relative overflow-hidden rounded-[2rem] border border-border/50 bg-card p-6 space-y-4 border-l-4 border-l-primary/30"
-              >
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-8 w-8 rounded-lg" />
-                  <Skeleton className="h-4 w-28 rounded" />
-                </div>
-                <Skeleton className="h-8 w-32 rounded" />
-                <Skeleton className="h-3 w-40 rounded" />
-              </div>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <Skeleton key={i} className="h-[100px] rounded-[var(--radius-md)]" />
             ))}
           </div>
-
-          {/* Shimmering filter box */}
-          <div className="bg-card/40 border border-border/50 backdrop-blur-sm p-4 md:p-6 rounded-2xl flex flex-col gap-6">
-            <div className="flex flex-col md:flex-row justify-between gap-4 items-end">
-              <div className="flex flex-col gap-4 w-full md:w-auto">
-                <Skeleton className="h-3 w-20 rounded" />
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-8 w-24 rounded-xl" />
-                  <Skeleton className="h-8 w-24 rounded-xl" />
-                  <Skeleton className="h-8 w-24 rounded-xl" />
-                </div>
-              </div>
-              <div className="flex flex-col md:flex-row items-end gap-3 w-full md:w-auto">
-                <div className="w-full md:w-auto space-y-1.5">
-                  <Skeleton className="h-3 w-24 rounded" />
-                  <Skeleton className="h-9 w-40 rounded-xl" />
-                </div>
-                <div className="w-full md:w-auto space-y-1.5">
-                  <Skeleton className="h-3 w-24 rounded" />
-                  <Skeleton className="h-9 w-40 rounded-xl" />
-                </div>
-                <Skeleton className="h-9 w-20 rounded-xl" />
-              </div>
-            </div>
-          </div>
-
-          {/* Shimmering data table */}
-          <div className="rounded-[2rem] border border-border/50 bg-card/60 backdrop-blur-md overflow-hidden p-1">
-            <div className="p-4 space-y-3">
-              {Array.from({ length: 5 }).map((_, idx) => (
-                <div key={idx} className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
-                  <Skeleton className="h-4 w-1/4 rounded" />
-                  <Skeleton className="h-4 w-1/12 rounded" />
-                  <Skeleton className="h-4 w-1/12 rounded" />
-                  <Skeleton className="h-4 w-1/12 rounded" />
-                  <Skeleton className="h-4 w-1/12 rounded" />
-                  <Skeleton className="h-4 w-1/12 rounded" />
-                </div>
-              ))}
-            </div>
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-11 w-full rounded-[var(--radius-sm)]" />
+            ))}
           </div>
         </div>
       ) : !history || history?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 md:p-24 border border-dashed border-border/50 rounded-[2rem] bg-card/30 backdrop-blur-sm animate-in fade-in zoom-in-95 duration-500">
-          <div className="h-24 w-24 rounded-full bg-primary/5 flex items-center justify-center mb-6">
-            <Coins className="h-10 w-10 text-primary/40" />
+        <div className="flex flex-col items-center justify-center py-16 gap-3 border border-dashed border-border rounded-md bg-paper-2">
+          <div className="w-12 h-12 rounded-full bg-paper-3 border border-border flex items-center justify-center">
+            <Coins className="h-5 w-5 text-ink-3" />
           </div>
-          <h3 className="text-xl font-bold mb-2">{t("noEntriesTitle")}</h3>
-          <p className="text-muted-foreground text-center max-w-md mb-8">
-            {t("noProfitEntries")}
-          </p>
-          <Button
-            onClick={() => setIsDialogOpen(true)}
-            variant="outline"
-            className="rounded-xl px-8 py-6 border-primary/20 hover:bg-primary/5 hover:text-primary transition-colors"
-          >
+          <p className="text-[14px] font-medium text-ink">{t("noEntriesTitle")}</p>
+          <p className="text-[13px] text-ink-3 text-center max-w-sm">{t("noProfitEntries")}</p>
+          <Button onClick={() => setIsDialogOpen(true)}
+            className="mt-2 h-9 px-5 rounded-sm bg-ink text-paper hover:bg-ink/90 text-[13px]">
             {t("buttons.addFirstHunt")}
           </Button>
         </div>
       ) : (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+        <div className="space-y-6">
           <ProfitManagerCards />
 
-          <div className="space-y-4">
-            <div className="flex justify-end px-2">
-              <div className="text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-border/50">
+          <div className="space-y-3">
+            <div className="flex justify-end">
+              <span className="font-mono text-[10px] text-ink-3 bg-paper-3 px-3 py-1.5 rounded-full border border-border">
                 {t.rich("tibiaTradeNote", {
                   tibiaTrade: (chunks) => (
-                    <Link
-                      href="https://tibiatrade.gg/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:text-primary/80 hover:underline transition-colors font-medium ml-1"
-                    >
+                    <Link href="https://tibiatrade.gg/" target="_blank" rel="noopener noreferrer"
+                      className="text-sage hover:underline ml-1">
                       {chunks}
                     </Link>
                   ),
                 })}
-              </div>
+              </span>
             </div>
             <ProfitTable character={String(selectedCharacter)} />
           </div>

@@ -1,16 +1,17 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@tibiarise/ui";
+import { ScrollArea } from "@tibiarise/ui";
+import { Logo } from "@tibiarise/ui";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@tibiarise/ui";
+import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { Avatar } from "@radix-ui/react-avatar";
 import {
   BadgeDollarSign,
   ChevronLeftIcon,
@@ -25,7 +26,6 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AvatarFallback, AvatarImage } from "../ui/avatar";
 import { SwitchTheme } from "../utils/switch-theme";
 import { motion } from "framer-motion";
 
@@ -55,18 +55,10 @@ export function Sidebar({ className }: SidebarProps) {
             {!collapsed && (
               <Link href="/" className="flex items-center gap-2 group">
                 <Image
-                  src="/logo-dark.svg"
-                  alt="Tibia Rise Logo"
-                  width={160}
-                  height={100}
-                  className="block dark:hidden transition-transform group-hover:scale-105"
-                />
-                <Image
                   src="/logo.svg"
                   alt="Tibia Rise Logo"
-                  width={160}
-                  height={100}
-                  className="hidden dark:block transition-transform group-hover:scale-105"
+                  width={32}
+                  height={32}
                 />
               </Link>
             )}
@@ -256,7 +248,10 @@ function NavItem({ icon: Icon, title, href, active, collapsed }: NavItemProps) {
 
       <Icon
         size={18}
-        className={cn("shrink-0 transition-colors z-10", active && "text-primary")}
+        className={cn(
+          "shrink-0 transition-colors z-10",
+          active && "text-primary",
+        )}
       />
       {!collapsed && <span className="z-10">{title}</span>}
     </Link>

@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Link } from "@/i18n/routing";
+import { Button } from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
 import { toast } from "sonner";
-import { Sparkles, Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
+import { Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
 import { PREDEFINED_BOSSES } from "@/data/boss-templates";
 import { useTranslations } from "next-intl";
 
@@ -19,20 +19,29 @@ export default function BossCompanionView() {
   const t = useTranslations();
   const tRoom = useTranslations("BossRoom");
   const [loading, setLoading] = useState(false);
-  
+
   // Custom Boss States
   const [bossName, setBossName] = useState("");
   const [customMechanics, setCustomMechanics] = useState<
-    Array<{ name: string; intervalSeconds: number; voiceAlert: string; preAlertSeconds?: number }>
+    Array<{
+      name: string;
+      intervalSeconds: number;
+      voiceAlert: string;
+      preAlertSeconds?: number;
+    }>
   >([
-    { name: "Mecânica 1", intervalSeconds: 60, voiceAlert: "Mecânica um em cinco segundos!" },
+    {
+      name: "Mecânica 1",
+      intervalSeconds: 60,
+      voiceAlert: "Mecânica um em cinco segundos!",
+    },
   ]);
   const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
 
   // Join State
   const [joinCode, setJoinCode] = useState("");
 
-  const handleSelectBossTemplate = (boss: typeof PREDEFINED_BOSSES[0]) => {
+  const handleSelectBossTemplate = (boss: (typeof PREDEFINED_BOSSES)[0]) => {
     setSelectedBossId(boss.id);
     setBossName(boss.name);
     setCustomMechanics(
@@ -41,7 +50,7 @@ export default function BossCompanionView() {
         intervalSeconds: m.intervalSeconds,
         voiceAlert: m.voiceAlert,
         preAlertSeconds: m.preAlertSeconds,
-      }))
+      })),
     );
     const translatedName = t(boss.name);
     toast.success(tRoom("templateLoaded", { bossName: translatedName }));
@@ -113,10 +122,10 @@ export default function BossCompanionView() {
       }
 
       const data = await response.json();
-      
+
       // Save Host Token locally so this browser is recognized as the Host
       localStorage.setItem(`rise-host-${data.inviteCode}`, data.hostToken);
-      
+
       toast.success("Sala criada com sucesso! Redirecionando...");
       router.push(`/${locale}/tools/boss-companion/${data.inviteCode}`);
     } catch (error) {
@@ -137,28 +146,27 @@ export default function BossCompanionView() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 relative">
-      {/* Decorative radial glows - extremely clean, neon highlights */}
-      <div className="absolute top-10 left-10 w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[300px] h-[300px] bg-secondary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
+    <div className="w-full mx-auto px-4 py-8 relative">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
+        <Link href="/" className="text-sage hover:underline">
+          Home
+        </Link>
+        <span>›</span>
+        <Link href="/tools" className="text-sage hover:underline">
+          Arsenal TibiaRise
+        </Link>
+        <span>›</span>
+        <span>{t("BossCompanionPage.title")}</span>
+      </div>
 
-      <SharedBreadcrumb
-        items={[
-          { label: "Home", href: `/${locale}` },
-          { label: "Tools", href: `/${locale}/tools` },
-          { label: "Boss Companion" },
-        ]}
-      />
-
-      <div className="mt-8 mb-12 text-center max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-semibold uppercase tracking-wider mb-4 animate-pulse">
-          <Sparkles className="w-3.5 h-3.5" /> Sincronizado Em Tempo Real
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Boss Companion
+      {/* Header */}
+      <div className="pb-6 mb-6 border-b border-border">
+        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
+          {t("BossCompanionPage.title")}
         </h1>
-        <p className="mt-4 text-base text-gray-400">
-          Monte uma sala de boss, convide seu time e ouça os alertas de mecânica perfeitamente coordenados e por voz nativa no navegador de todos!
+        <p className="font-mono text-[12px] text-ink-3">
+          {t("BossCompanionPage.subtitle")}
         </p>
       </div>
 
@@ -166,22 +174,24 @@ export default function BossCompanionView() {
         {/* LEFT COLUMN: Custom Boss Creator (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Standalone Custom Boss Creator */}
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
-            <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-secondary" /> Criar Boss Personalizado
+          <div className="p-6 rounded-md border border-border bg-paper-2">
+            <h2 className="text-xl font-medium text-ink mb-2 flex items-center gap-2">
+              <Plus className="w-5 h-5 text-sage" /> Criar Boss Personalizado
             </h2>
-            <p className="text-sm text-gray-400 mb-6">
-              Configure mecânicas únicas com tempos sob medida para qualquer boss de quest ou evento especial.
+            <p className="text-sm text-ink-3 mb-6">
+              Configure mecânicas únicas com tempos sob medida para qualquer
+              boss de quest ou evento especial.
             </p>
 
             <div className="space-y-4">
-              {/* Predefined Boss Selector Grid */}
+              {/* Predefined Boss Selector Grid — hidden for now */}
+              {/*
               <div className="space-y-3 pb-2">
                 <div className="flex flex-col gap-1">
-                  <Label className="text-gray-300 font-semibold text-sm">
+                  <Label className="text-ink-2 font-medium text-sm">
                     {tRoom("templatesLabel")}
                   </Label>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-ink-3">
                     {tRoom("templatesSubtitle")}
                   </span>
                 </div>
@@ -194,23 +204,23 @@ export default function BossCompanionView() {
                         key={boss.id}
                         type="button"
                         onClick={() => handleSelectBossTemplate(boss)}
-                        className={`relative flex flex-col text-left p-3.5 rounded-xl border transition-all duration-200 group ${
+                        className={`relative flex flex-col text-left p-3.5 rounded-md border transition-all duration-200 group ${
                           isSelected
-                            ? "border-primary bg-primary/10"
-                            : "border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]"
+                            ? "border-sage bg-sage-light"
+                            : "border-border bg-paper-3 hover:border-ink-4 hover:bg-paper-4"
                         }`}
                       >
                         {isSelected && (
-                          <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                          <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-pill bg-sage" />
                         )}
 
-                        <span className="font-extrabold text-sm text-white group-hover:text-primary transition-colors">
+                        <span className="font-medium text-sm text-ink group-hover:text-sage transition-colors">
                           {t(boss.name)}
                         </span>
-                        <span className="text-[10px] text-gray-400 mt-1 line-clamp-2 leading-tight">
+                        <span className="text-[10px] text-ink-3 mt-1 line-clamp-2 leading-tight">
                           {t(boss.description)}
                         </span>
-                        <span className="text-[9px] font-semibold text-primary/80 mt-3 uppercase tracking-wider">
+                        <span className="text-[9px] font-medium text-sage mt-3 uppercase tracking-wider">
                           {boss.mechanics.length}{" "}
                           {locale === "pt"
                             ? "mecânicas"
@@ -223,30 +233,39 @@ export default function BossCompanionView() {
                   })}
                 </div>
               </div>
+              */}
 
               <div>
-                <Label htmlFor="bossName" className="text-gray-300 font-medium">Nome do Boss</Label>
+                <Label htmlFor="bossName" className="text-ink-2 font-medium">
+                  Nome do Boss
+                </Label>
                 <Input
                   id="bossName"
                   placeholder="Ex: King Zelos Personalizado, Ferumbras..."
-                  value={bossName?.startsWith("bosses.") ? t(bossName) : (bossName || "")}
+                  value={
+                    bossName?.startsWith("bosses.")
+                      ? t(bossName)
+                      : bossName || ""
+                  }
                   onChange={(e) => {
                     setSelectedBossId(null);
                     setBossName(e.target.value);
                   }}
-                  className="mt-1.5 bg-black/25 border-white/5 focus:border-primary/50 text-white"
+                  className="mt-1.5 bg-paper border-border focus:border-sage text-ink"
                 />
               </div>
 
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-gray-300 font-medium">Mecânicas & Alertas de Voz</Label>
+                  <Label className="text-ink-2 font-medium">
+                    Mecânicas & Alertas de Voz
+                  </Label>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleAddMechanic}
-                    className="border-white/10 hover:bg-white/5 text-gray-300 text-xs h-7 gap-1"
+                    className="border-border hover:bg-paper-3 text-ink text-xs h-7 gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Adicionar
                   </Button>
@@ -255,36 +274,62 @@ export default function BossCompanionView() {
                 {customMechanics.map((mec, index) => (
                   <div
                     key={index}
-                    className="p-4 rounded-xl border border-white/5 bg-white/[0.01] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                    className="p-4 rounded-md border border-border bg-paper-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
                   >
                     <div className="md:col-span-4">
-                      <span className="text-[10px] text-gray-500 block mb-1">MECÂNICA</span>
+                      <span className="text-[10px] text-ink-3 block mb-1">
+                        MECÂNICA
+                      </span>
                       <Input
                         placeholder="Ex: Pisar no piso"
-                        value={mec.name?.startsWith("bosses.") ? t(mec.name) : (mec.name || "")}
-                        onChange={(e) => handleMechanicChange(index, "name", e.target.value)}
-                        className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                        value={
+                          mec.name?.startsWith("bosses.")
+                            ? t(mec.name)
+                            : mec.name || ""
+                        }
+                        onChange={(e) =>
+                          handleMechanicChange(index, "name", e.target.value)
+                        }
+                        className="bg-paper border-border text-xs h-8 text-ink"
                       />
                     </div>
                     <div className="md:col-span-3">
-                      <span className="text-[10px] text-gray-500 block mb-1">INTERVALO (SEGUNDOS)</span>
+                      <span className="text-[10px] text-ink-3 block mb-1">
+                        INTERVALO (SEGUNDOS)
+                      </span>
                       <Input
                         type="number"
                         placeholder="60"
                         value={mec.intervalSeconds}
                         onChange={(e) =>
-                          handleMechanicChange(index, "intervalSeconds", parseInt(e.target.value) || 0)
+                          handleMechanicChange(
+                            index,
+                            "intervalSeconds",
+                            parseInt(e.target.value) || 0,
+                          )
                         }
-                        className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                        className="bg-paper border-border text-xs h-8 text-ink"
                       />
                     </div>
                     <div className="md:col-span-4">
-                      <span className="text-[10px] text-gray-500 block mb-1">TEXTO FALADO (VOZ)</span>
+                      <span className="text-[10px] text-ink-3 block mb-1">
+                        TEXTO FALADO (VOZ)
+                      </span>
                       <Input
                         placeholder="Ex: Pisos em cinco segundos"
-                        value={mec.voiceAlert?.startsWith("bosses.") ? t(mec.voiceAlert) : (mec.voiceAlert || "")}
-                        onChange={(e) => handleMechanicChange(index, "voiceAlert", e.target.value)}
-                        className="bg-black/25 border-white/5 text-xs h-8 text-white"
+                        value={
+                          mec.voiceAlert?.startsWith("bosses.")
+                            ? t(mec.voiceAlert)
+                            : mec.voiceAlert || ""
+                        }
+                        onChange={(e) =>
+                          handleMechanicChange(
+                            index,
+                            "voiceAlert",
+                            e.target.value,
+                          )
+                        }
+                        className="bg-paper border-border text-xs h-8 text-ink"
                       />
                     </div>
                     <div className="md:col-span-1 flex justify-center pb-0.5">
@@ -293,7 +338,7 @@ export default function BossCompanionView() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleRemoveMechanic(index)}
-                        className="h-8 w-8 text-gray-400 hover:text-red-400 hover:bg-white/5"
+                        className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -306,7 +351,7 @@ export default function BossCompanionView() {
                 <Button
                   onClick={handleCreateRoom}
                   disabled={loading}
-                  className="bg-secondary hover:bg-secondary/95 text-secondary-foreground gap-2"
+                  className="bg-sage hover:bg-sage-dark text-paper font-medium gap-2"
                 >
                   Criar Sala Personalizada <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -317,54 +362,104 @@ export default function BossCompanionView() {
 
         {/* RIGHT COLUMN: Join Existing Room (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl">
-            <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary" /> Entrar em uma Sala Ativa
+          <div className="p-6 rounded-md border border-border bg-paper-2">
+            <h2 className="text-xl font-medium text-ink mb-2 flex items-center gap-2">
+              <Users className="w-5 h-5 text-sage" /> Entrar em uma Sala Ativa
             </h2>
-            <p className="text-sm text-gray-400 mb-6">
-              Seu líder de time já abriu uma sala? Digite o código gerado abaixo para sincronizar seus timers e áudios instantaneamente.
+            <p className="text-sm text-ink-3 mb-6">
+              Seu líder de time já abriu uma sala? Digite o código gerado abaixo
+              para sincronizar seus timers e áudios instantaneamente.
             </p>
 
             <div className="space-y-4">
               <div>
-                <Label htmlFor="joinCode" className="text-gray-300 font-medium">Código da Sala</Label>
+                <Label htmlFor="joinCode" className="text-ink-2 font-medium">
+                  Código da Sala
+                </Label>
                 <Input
                   id="joinCode"
                   placeholder="Ex: RISE-BOSSFIGHT"
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value)}
-                  className="mt-1.5 bg-black/25 border-white/5 focus:border-primary/50 text-white text-center font-bold tracking-widest text-lg uppercase h-12"
+                  className="mt-1.5 bg-paper border-border focus:border-sage text-ink text-center font-medium tracking-widest text-lg uppercase h-12"
                 />
               </div>
 
               <Button
                 onClick={handleJoinRoom}
-                className="w-full bg-primary hover:bg-primary/95 text-primary-foreground font-bold h-11"
+                className="w-full bg-sage hover:bg-sage-dark text-paper font-medium h-11"
               >
                 Conectar e Entrar na Sala
               </Button>
             </div>
           </div>
 
-          <div className="glass-premium p-6 rounded-2xl border border-white/5 bg-card/45 backdrop-blur-xl text-center space-y-4">
-            <h3 className="font-bold text-white text-sm">💡 Como funciona?</h3>
+          <div className="p-6 rounded-md border border-border bg-paper-2 text-center space-y-4">
+            <h3 className="font-medium text-ink text-sm">💡 Como funciona?</h3>
             <div className="grid grid-cols-3 gap-3 text-left">
-              <div className="p-3 rounded-lg bg-white/[0.01] border border-white/5">
-                <span className="text-primary font-bold text-lg block mb-1">1</span>
-                <span className="text-[10px] text-gray-400 leading-normal block">O líder cria a sala e compartilha o código/link com a party.</span>
+              <div className="p-3 rounded-md bg-paper-3 border border-border">
+                <span className="text-sage font-medium text-lg block mb-1">
+                  1
+                </span>
+                <span className="text-[10px] text-ink-3 leading-normal block">
+                  O líder cria a sala e compartilha o código/link com a party.
+                </span>
               </div>
-              <div className="p-3 rounded-lg bg-white/[0.01] border border-white/5">
-                <span className="text-secondary font-bold text-lg block mb-1">2</span>
-                <span className="text-[10px] text-gray-400 leading-normal block">Os membros ativam o áudio na sala sincronizada.</span>
+              <div className="p-3 rounded-md bg-paper-3 border border-border">
+                <span className="text-sage font-medium text-lg block mb-1">
+                  2
+                </span>
+                <span className="text-[10px] text-ink-3 leading-normal block">
+                  Os membros ativam o áudio na sala sincronizada.
+                </span>
               </div>
-              <div className="p-3 rounded-lg bg-white/[0.01] border border-white/5">
-                <span className="text-emerald-400 font-bold text-lg block mb-1">3</span>
-                <span className="text-[10px] text-gray-400 leading-normal block">O líder dá start. A contagem e os alertas de voz rodam sincronizados!</span>
+              <div className="p-3 rounded-md bg-paper-3 border border-border">
+                <span className="text-sage font-medium text-lg block mb-1">
+                  3
+                </span>
+                <span className="text-[10px] text-ink-3 leading-normal block">
+                  O líder dá start. A contagem e os alertas de voz rodam
+                  sincronizados!
+                </span>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Supported Bosses Grid — hidden for now */}
+      {/*
+      <div className="mt-12">
+        <h2 className="text-xl font-medium text-ink mb-2">Bosses Suportados</h2>
+        <p className="text-sm text-ink-3 mb-6">
+          Selecione um template ao criar uma sala ou configure mecânicas
+          personalizadas para qualquer boss.
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {PREDEFINED_BOSSES.map((boss) => (
+            <button
+              key={boss.id}
+              type="button"
+              onClick={() => handleSelectBossTemplate(boss)}
+              className="group relative text-left p-4 rounded-md border border-border bg-paper-2 hover:border-sage hover:bg-sage-light transition-all duration-200"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="w-2 h-2 rounded-pill bg-sage mt-1 group-hover:scale-125 transition-transform" />
+                <span className="text-[9px] font-medium text-ink-3 uppercase tracking-wider border border-border bg-paper-3 px-2 py-0.5 rounded-pill">
+                  {boss.mechanics.length} mecânicas
+                </span>
+              </div>
+              <div className="font-medium text-sm text-ink group-hover:text-sage transition-colors mb-1">
+                {t(boss.name)}
+              </div>
+              <div className="text-[11px] text-ink-3 line-clamp-2 leading-tight">
+                {t(boss.description)}
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+      */}
     </div>
   );
 }

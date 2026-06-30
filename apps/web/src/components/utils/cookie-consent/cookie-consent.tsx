@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { getCookie, setCookie } from "cookies-next/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { CookiePreferencesDialog } from "./cookie-preferences-dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
 
 export function CookieConsent() {
@@ -79,10 +79,10 @@ export function CookieConsent() {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50"
           >
-            <div className="relative border border-border/50 bg-card/65 backdrop-blur-xl rounded-3xl p-6 overflow-hidden flex flex-col gap-4">
+            <div className="relative border border-border/50 bg-card rounded-xl p-6 overflow-hidden flex flex-col gap-4">
 
               <div className="space-y-1">
-                <h3 className="text-lg font-heading font-bold text-foreground flex items-center gap-2">
+                <h3 className="text-lg font-sans font-medium text-foreground flex items-center gap-2">
                   {t("title")}
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">

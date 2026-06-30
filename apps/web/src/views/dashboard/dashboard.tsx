@@ -4,8 +4,7 @@ import {
   Character,
   CharacterGrid,
 } from "@/components/dashboard/character-grid";
-import { DashboardHeader } from "@/components/dashboard/dashboard-header";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -18,19 +17,23 @@ export const DashboardView = ({ characters }: DashboardViewProps) => {
   const t = useTranslations("Dashboard");
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <DashboardHeader
-          heading="Dashboard"
-          text="Manage all your Tibia characters in one place."
-        />
-        <div className="flex items-center space-x-2">
-          <Link href="/dashboard/characters/new">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> Add Character
-            </Button>
-          </Link>
+    <div className="px-8 py-6 pb-12 min-h-dvh">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-7 pb-6 border-b border-border">
+        <div>
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
+            Dashboard
+          </h1>
+          <div className="font-mono text-[12px] text-ink-3">
+            Manage all your Tibia characters in one place.
+          </div>
         </div>
+        <Link href="/dashboard/characters/new">
+          <Button className="h-9 px-4 text-[13px] gap-2">
+            <Plus className="h-3.5 w-3.5" />
+            Add Character
+          </Button>
+        </Link>
       </div>
 
       <CharacterGrid characters={characters} />

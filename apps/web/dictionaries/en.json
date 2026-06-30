@@ -1,116 +1,116 @@
 {
   "General": {
     "loading": "Fetching your data...",
-    "error": "Whoops! Something went wrong. Please try again.",
+    "error": "Something went wrong. Please try again.",
     "noData": "No data found for this character."
   },
   "Ribbon": {
-    "message": "New features are live! Manage hunt profits and verify your character in the Dashboard. Log in now and check it out! 🚀"
+    "message": "New features are live. Manage hunt profits and verify your character in the dashboard. Log in to check it out."
   },
   "Header": {
     "nav": {
-      "search": "Search Character",
-      "experienceByWorld": "World XP Rankings",
-      "compareCharacters": "Character Comparator",
-      "contribute": "Support the Project",
-      "tools": "Useful Tools",
-      "experienceSimulator": "Experience Simulator"
+      "search": "Search character",
+      "experienceByWorld": "World XP rankings",
+      "compareCharacters": "Character comparator",
+      "contribute": "Support the project",
+      "tools": "Useful tools",
+      "experienceSimulator": "Experience simulator"
     },
-    "goToDashboard": "My Dashboard"
+    "goToDashboard": "My dashboard"
   },
   "Homepage": {
     "title": "Your Tibia Journey, Mapped.",
-    "subtitle": "Level up and dominate faster than anyone. 🔥",
-    "description": "Start tracking your character's daily XP progression!",
+    "subtitle": "See where you stand and track your gains over time.",
+    "description": "Track your character's daily XP progression.",
     "redirects": {
-      "loginRequired": "Authentication Required: Please log in with Google to access the Profit Manager and dashboard features."
+      "loginRequired": "Authentication required. Log in with Google to access the profit manager and dashboard features."
     },
     "form": {
       "name": {
-        "label": "Character Name",
-        "placeholder": "E.g. Kharsek"
+        "label": "Character name",
+        "placeholder": "e.g. Kharsek"
       },
       "submit": {
-        "label": "Track Progress"
+        "label": "Track progress"
       }
     },
-    "examples": "Discover top players in your world and their latest feats.",
-    "tips": "Learn how to effectively track your daily XP progress and plan for your next level.",
+    "examples": "View top players in your world and their recent gains.",
+    "tips": "Learn how to track your daily XP progress and plan for your next level.",
     "Bento": {
       "risingStars": {
-        "title": "Rising Stars",
-        "subtitle": "Top XP Gainers yesterday",
-        "cta": "View Rankings"
+        "title": "Rising stars",
+        "subtitle": "Top XP gainers yesterday",
+        "cta": "View rankings"
       },
       "topLevel": {
-        "title": "Top Level",
+        "title": "Top level",
         "subtitle": "Highest level tracked"
       },
       "community": {
         "title": "Community",
-        "subtitle": "Chars Tracked"
+        "subtitle": "Chars tracked"
       },
       "lootSplitter": {
-        "title": "Loot Splitter",
+        "title": "Loot splitter",
         "subtitle": "Easy loot splits"
       },
       "ProfitTicker": {
-        "title": "Live Market Activity",
+        "title": "Live market activity",
         "subtitle": "Recent hunts tracked by community",
-        "totalProfitLabel": "Total Profit Tracked:",
+        "totalProfitLabel": "Total profit tracked",
         "gold": "{amount} Gold"
       }
     },
     "Features": {
       "title": "Everything you need to <span class=\"text-primary\">Rise</span>",
-      "subtitle": "Tibia Rise provides a suite of tools designed to enhance your gameplay workflow, from tracking individual progress to managing team economy.",
+      "subtitle": "Track individual progress, analyse hunt efficiency, and manage team economy — all in one place.",
       "xpTracking": {
-        "title": "XP & Skill Tracking",
-        "description": "Monitor your character's daily progress with precision. Visualize gains over time and stay motivated."
+        "title": "XP & skill tracking",
+        "description": "Monitor your character's daily progress with precision. Visualize gains over time."
       },
       "profitAnalytics": {
-        "title": "Profit Analytics",
+        "title": "Profit analytics",
         "description": "Track your hunt profits, expenses, and supplies. Visualize your economy and optimize your hunts."
       },
       "charmFinder": {
-        "title": "Charm Finder",
+        "title": "Charm finder",
         "description": "Find the best charms for your hunt based on creature density and weaknesses."
       },
       "lootSplitter": {
-        "title": "Loot Splitter",
+        "title": "Loot splitter",
         "description": "Easily calculate and split loot among party members. Fair distribution made simple."
       },
       "characterSearch": {
-        "title": "Character Search",
+        "title": "Character search",
         "description": "Find any character and view their public stats, guild history, and death list."
       },
       "compareCharacters": {
-        "title": "Compare Characters",
+        "title": "Compare characters",
         "description": "Compare two characters side-by-side. See who has the best stats and consistency."
       },
       "experienceSimulator": {
-        "title": "Experience Simulator",
+        "title": "Experience simulator",
         "description": "Calculate how long it takes to reach your next level goal based on your current XP gain."
       },
       "partyTracker": {
-        "title": "Party Tracker",
+        "title": "Party tracker",
         "description": "Track your party's progress and share it with others."
       },
       "bossCompanion": {
-        "title": "Boss Companion",
+        "title": "Boss companion",
         "description": "Real-time synchronized rooms with voice alerts to coordinate boss mechanics with your team."
       }
     }
   },
   "CharacterPage": {
     "hero": {
-      "xpThisMonth": "XP This Month",
-      "dayStreak": "day streak 🔥",
+      "xpThisMonth": "XP this month",
+      "dayStreak": "day streak",
       "avgDay": "avg / day",
       "bestDay": "best day"
     },
-    "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep leveling up and check back later!",
-    "notTracked": "This character doesn't have any experience records yet. We are trying to track your daily progress, come back tomorrow and check again!",
+    "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later.",
+    "notTracked": "This character doesn't have any experience records yet. We are tracking your daily progress — come back tomorrow to check.",
     "description": "{vocation} from {world}",
     "verifiedAt": "Verified at {date} by a TibiaRise user.",
     "vocationRankLabel": "Top {rank} {vocation} on {world}",
@@ -120,15 +120,15 @@
       "placeholder": "Type another character name"
     },
     "streak": {
-      "label": "days streak 🔥",
+      "label": "days streak",
       "description": "This character has been making XP for {days} days in a row."
     },
     "goal": {
       "cta": {
         "description": "Find out how many days you need to reach your desired level.",
-        "label": "Simulate Level Goal"
+        "label": "Simulate level goal"
       },
-      "title": "Set a Level Goal",
+      "title": "Set a level goal",
       "description": "What level would you like to achieve?",
       "form": {
         "level": {
@@ -145,7 +145,7 @@
         "estimatedDate": "Estimated date to reach your goal"
       },
       "disclaimer": {
-        "message": "Want to run custom simulations? Use the <simulator>Experience Simulator</simulator> to set custom XP rates."
+        "message": "Want to run custom simulations? Use the <simulator>experience simulator</simulator> to set custom XP rates."
       },
       "additionalStats": "View vocation distribution, best hunts, and tips tailored to your character's level.",
       "customGoals": "Receive personalized suggestions for your goals based on your play history, like reaching level Y in Z days."
@@ -154,52 +154,53 @@
       "title": "Experience on last 30 days",
       "headers": {
         "date": "Date",
-        "xpGain": "XP Gained",
-        "level": "Level Achieved",
-        "totalExperience": "Total Experience",
-        "vocationRank": "Vocation Rank"
+        "xpGain": "XP gained",
+        "level": "Level achieved",
+        "totalExperience": "Total experience",
+        "vocationRank": "Vocation rank"
       },
-      "noExperience": "You have not gained any experience yet. Go back tomorrow!",
+      "noExperience": "No experience gained yet. Check back tomorrow.",
       "pagination": "Page {page} of {max}",
       "lvPrefix": "Lv. {n}"
     },
     "progressLog": {
-      "title": "Your Progress Log",
-      "lastMonthLabel": "Last Month's Progress",
-      "xpGained": "Total XP Gained",
-      "lastWeekXP": "Last Weekly XP Gained",
-      "averageXPByDay": "Average XP per Day",
-      "averageXPByWeek": "Average XP per Week",
-      "bestXPMonth": "Best XP on Month",
-      "levelsGained": "Levels Achieved",
-      "vocationRank": "Vocation Rank",
-      "bestXPTracked": "Best XP Tracked",
-      "activeDays": "Active Days",
+      "title": "Your progress log",
+      "lastMonthLabel": "Last month's progress",
+      "xpGained": "Total XP gained",
+      "lastWeekXP": "Last weekly XP gained",
+      "averageXPByDay": "Average XP per day",
+      "averageXPByWeek": "Average XP per week",
+      "bestXPMonth": "Best XP this month",
+      "levelsGained": "Levels achieved",
+      "vocationRank": "Vocation rank",
+      "bestXPTracked": "Best XP tracked",
+      "activeDays": "Active days",
       "totalDays": "/ {n} days"
     },
     "level": "Level",
     "experience": "Experience",
     "health": "Health",
     "mana": "Mana",
-    "lastTrack": "Last Track",
-    "streakMilestones": "Streak Milestones",
-    "daysTracked": "Days Tracked",
+    "lastTrack": "Last track",
+    "streakMilestones": "Streak milestones",
+    "daysTracked": "Days tracked",
     "achievements": "Achievements",
-    "last30Days": "Last 30 Days"
+    "last30Days": "Last 30 days",
+    "breadcrumb": "Search Character"
   },
   "ExperienceByWorldPage": {
-    "title": "World XP Rankings",
+    "title": "World XP rankings",
     "subtitle": "Track the top experience gainers across all worlds.",
     "form": {
       "world": {
-        "label": "Select World"
+        "label": "Select world"
       },
       "filter": {
-        "label": "Filter by Time Period",
+        "label": "Filter by time period",
         "options": {
           "yesterday": "Yesterday",
-          "week": "Last Week",
-          "month": "Last Month"
+          "week": "Last week",
+          "month": "Last month"
         }
       },
       "submit": {
@@ -208,118 +209,122 @@
     },
     "noResults": {
       "title": "No rankings found",
-      "description": "Select a world and time period above, then click Search to view the premium leaderboard arena."
+      "description": "Select a world and time period above, then click search to view rankings."
     },
-    "serverRankings": "Active Server rankings",
+    "serverRankings": "Active server rankings",
     "topGainers": {
-      "badge": "Top Gainers",
-      "title": "Top Gainers of {world}"
+      "badge": "Top gainers",
+      "title": "Top gainers of {world}"
     },
     "podium": {
-      "first": "First Place",
-      "second": "Second Place",
-      "third": "Third Place"
+      "first": "First place",
+      "second": "Second place",
+      "third": "Third place"
     },
     "filterVocation": {
-      "label": "Filter by Vocation",
+      "label": "Filter by vocation",
       "placeholder": "Select vocation",
-      "all": "All Vocations"
+      "all": "All vocations"
     },
     "showing": "Showing {n} characters",
     "table": {
       "headers": {
-        "name": "Player Name",
-        "vocation": "Player Vocation",
-        "levelAtBeggining": "Starting Level",
-        "xpGain": "XP Gained",
+        "name": "Player name",
+        "vocation": "Player vocation",
+        "levelAtBeggining": "Starting level",
+        "xpGain": "XP gained",
         "rank": "Rank",
         "level": "Level"
       },
       "lvPrefix": "Lv. {n}",
-      "trends": "Advanced Analytics: Compare XP growth trends among top players.",
-      "xpAverage": "Analyze world XP averages against global player statistics."
+      "trends": "Compare XP trends among top players on this world.",
+      "xpAverage": "Compare world XP averages against global statistics."
     }
   },
   "SupportPage": {
-    "title": "Support TibiaRise Development",
-    "message1": "Support TibiaRise! Consider making a donation on <kofi>Ko-fi</kofi> to help us continue improving.",
-    "message2": "I also love receiving in-game letters! I appreciate all the support and would love to hear your feedback on the project.",
-    "message3": "Feel free to join our <discord>Discord</discord> server to share your ideas and feedback with the community, report bugs, or anything else. 🚀",
-    "recognition": "Consider adding a list of contributors or supporter badges.",
-    "successStories": "Include testimonials from players who achieved their goals using TibiaRise."
+    "title": "Support <brand>TibiaRise</brand>",
+    "message1": "TibiaRise is a free tool, built and maintained by a single developer. Consider making a donation on <kofi>Ko-fi</kofi> to help keep it running.",
+    "message2": "In-game letters are always welcome — your feedback shapes what gets built next.",
+    "kofiCardTitle": "Support on Ko-fi",
+    "kofiCardDescription": "Make a donation and help keep the project alive.",
+    "discordCardTitle": "Join the Discord",
+    "discordCardDescription": "Share ideas, report bugs, or follow development.",
+    "message3": "Join our <discord>Discord</discord> server to share ideas, report bugs, or connect with the community.",
+    "recognition": "Contributors and supporter badges coming soon.",
+    "successStories": "Player stories and milestones tracked with TibiaRise."
   },
   "CompareCharactersPage": {
-    "title": "Character Comparison",
-    "description": "Fill in the details below to compare two characters and view their stats side by side. 🔥",
+    "title": "Character comparison",
+    "description": "Compare two characters and view their stats side by side.",
     "form": {
       "name": {
-        "label": "Character Name",
+        "label": "Character name",
         "placeholder": "Enter character name"
       },
       "firstCharacter": {
-        "label": "Character One"
+        "label": "Character one"
       },
       "secondCharacter": {
-        "label": "Character Two"
+        "label": "Character two"
       },
       "submit": {
-        "label": "Compare Now"
+        "label": "Compare now"
       }
     },
     "vs": "VS",
     "badge": "Compare characters",
     "statComparison": {
-      "title": "Stat Comparison"
+      "title": "Stat comparison"
     },
-    "xpHistoryTitle": "30-Day XP History Comparison",
+    "xpHistoryTitle": "30-day XP history comparison",
     "loading": "Comparing characters...",
     "error": "There was an error comparing characters. Please ensure the names are correct. If you've changed your name recently, try using your old name.",
     "card": {
       "level": "Level",
       "experience": "Total XP",
-      "vocationRank": "Current Vocation Rank",
-      "lastMonthLabel": "Last Month's Status",
-      "xpGained": "XP Gained",
-      "levelsGained": "Levels Achieved",
-      "medianXPByDay": "Average XP per Day",
-      "medianXPByWeek": "Average XP per Week",
-      "medianXPByHour": "Average XP per Hour",
-      "deaths": "Total Deaths"
+      "vocationRank": "Current vocation rank",
+      "lastMonthLabel": "Last month's status",
+      "xpGained": "XP gained",
+      "levelsGained": "Levels achieved",
+      "medianXPByDay": "Average XP per day",
+      "medianXPByWeek": "Average XP per week",
+      "medianXPByHour": "Average XP per hour",
+      "deaths": "Total deaths"
     },
-    "achievementHistory": "Highlight 'Best Moments' for each character, such as largest XP gains.",
-    "characterSuggestions": "Suggest additional characters for comparison based on vocation or level."
+    "achievementHistory": "Best moments for each character, such as largest XP gains.",
+    "characterSuggestions": "Characters with similar vocation or level for comparison."
   },
   "ExperienceSimulatorPage": {
-    "title": "Experience Level Simulator",
+    "title": "Experience level simulator",
     "description": "Simulate how many days you need to reach your goal level.",
     "form": {
       "currentLevel": {
-        "label": "Your Current Level",
+        "label": "Your current level",
         "placeholder": "Enter your current level"
       },
       "goalLevel": {
-        "label": "Desired Goal Level",
+        "label": "Desired goal level",
         "placeholder": "Enter your target level",
         "error": "The goal level must be higher than your current level."
       },
       "dailyExperience": {
-        "label": "Daily Experience Earned",
+        "label": "Daily experience earned",
         "placeholder": "Enter your average daily XP"
       },
       "submit": {
-        "label": "Simulate Progress"
+        "label": "Simulate progress"
       }
     },
     "result": {
       "message": "By earning <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> XP daily, you will reach level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> in <daysHighlight>{days}</daysHighlight> days.",
       "estimatedDate": "Estimated date for level achievement"
     },
-    "visualGraphs": "Incorporate visual graphs to illustrate your daily progress towards your goals.",
-    "xpTips": "Provide suggestions for hunting areas or events that can maximize your XP gains."
+    "visualGraphs": "Visual progress towards your level goal.",
+    "xpTips": "Hunting areas and strategies to maximise your XP gains."
   },
   "LootSplitPage": {
-    "title": "Loot Split",
-    "description": "It makes it easier to calculate the division of loot between team members. 🤑",
+    "title": "Loot split",
+    "description": "Calculate the division of loot between team members.",
     "form": {
       "session": {
         "label": "Paste your hunt session data",
@@ -330,25 +335,25 @@
         "step2": "2. Paste log here or click Paste button"
       },
       "result": {
-        "title": "Loot Analyser",
-        "description": "Paste your hunt session data here and get an instant breakdown! 😎",
-        "totalBalance": "Total Party Balance: <balance>{balance}</balance>",
-        "profitEach": "Total Profit for each player: <profit>{profit}</profit>",
-        "transfers": "Fair Split",
-        "removePlayers": "Remove Players",
+        "title": "Loot analyser",
+        "description": "Paste your hunt session data here and get an instant breakdown.",
+        "totalBalance": "Total party balance: <balance>{balance}</balance>",
+        "profitEach": "Total profit for each player: <profit>{profit}</profit>",
+        "transfers": "Fair split",
+        "removePlayers": "Remove players",
         "removePlayersDescription": "If you need to remove a player from split, you can do so by clicking on the checkbox next to their name.",
-        "addExtraExpenses": "Add Extra Expenses",
+        "addExtraExpenses": "Add extra expenses",
         "addExtraExpensesDescription": "You can add additional expenses for each player by entering the number of gold spent by them.",
         "needsToPay": "{player} owes {to} {amount}.",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copy",
-        "copied": "Copied to Clipboard! 📋",
-        "awaitingLogs": "Awaiting Party Hunt Logs",
-        "balanced": "Split is perfectly balanced. No bank transfers needed!",
-        "recommendedTransfers": "Recommended Bank Transfers",
-        "copyFull": "Copy Full Clipboard Message",
+        "copied": "Copied to clipboard.",
+        "awaitingLogs": "Awaiting party hunt logs",
+        "balanced": "Split is perfectly balanced. No bank transfers needed.",
+        "recommendedTransfers": "Recommended bank transfers",
+        "copyFull": "Copy full clipboard message",
         "copyPlayerTransfers": "Copy {player} transfers",
-        "pasteClipboard": "Paste from Clipboard",
+        "pasteClipboard": "Paste from clipboard",
         "clipboardBlocked": "Clipboard access blocked. Please use Ctrl+V (or Cmd+V) to paste directly.",
         "transfersText": "transfers",
         "toText": "to"
@@ -356,9 +361,10 @@
     }
   },
   "CharmFinderPage": {
-    "title": "Charm Finder",
-    "description": "Paste your Hunt Analyzer log to run a global search and find the most optimal charm setup for your hunt.",
-    "badge": "Charm Finder",
+    "title": "Charm finder",
+    "subtitle": "Paste your Hunt Analyzer log to find the optimal charm setup.",
+    "description": "Paste your Hunt Analyzer log to find the most optimal charm setup for your hunt.",
+    "badge": "Charm finder",
     "selectAll": "Select All",
     "clearAll": "Clear All",
     "characterHP": "Character HP",
@@ -368,20 +374,20 @@
       "mana": { "placeholder": "e.g. 15000" }
     },
     "step1": {
-      "title": "Unlocked Charms",
+      "title": "Unlocked charms",
       "description": "Select all the charms you currently own."
     },
     "step2": {
-      "title": "Paste Hunt Log",
+      "title": "Paste hunt log",
       "description": "Copy session data from your Tibia Hunt Analyzer and paste below.",
       "hint": "Press Ctrl+Enter to analyze"
     },
     "analyzeButton": {
       "loading": "Analyzing...",
-      "idle": "Find Optimal Setup"
+      "idle": "Find optimal setup"
     },
     "results": {
-      "optimalTitle": "Optimal Configuration",
+      "optimalTitle": "Optimal configuration",
       "optimalDescription": "Calculated global assignments for absolute peak DPS.",
       "efficiency": "100% Efficiency",
       "kills": "Kills: {count}",
@@ -390,18 +396,18 @@
       "dmgPerProc": "~{n} dmg/proc",
       "noCharm": "No charm available",
       "selectCharms": "Select charms first",
-      "alternativeTitle": "Alternative Configurations",
+      "alternativeTitle": "Alternative configurations",
       "option": "Option #{n}",
       "alternativeDescription": "This setup yields an overall score of {score}, which is roughly {pct}% less effective than the optimal configuration above."
     },
     "emptyState": {
-      "title": "Recommended Setup",
+      "title": "Recommended setup",
       "description": "Algorithm results will be displayed here.",
-      "noAnalysis": "No Analysis Yet",
-      "instruction": "Select unlocked charms, paste your Hunt Analyzer log from Tibia, and click \"Find Optimal Setup\" to run the optimal solver."
+      "noAnalysis": "No analysis yet",
+      "instruction": "Select unlocked charms, paste your Hunt Analyzer log from Tibia, and click \"Find optimal setup\" to run the optimal solver."
     },
     "tips": {
-      "title": "💡 Expert Tips",
+      "title": "Expert tips",
       "tip1": "Select all charms you own to allow better optimization",
       "tip2": "Use logs with substantial kills (100+) for better results",
       "tip3": "The optimizer runs real-time elemental checks automatically"
@@ -413,49 +419,53 @@
     }
   },
   "ToolsPage": {
-    "title": "TibiaRise Arsenal",
-    "description": "Dominate the game with our powerful toolkit. 🚀",
+    "title": "Tools",
+    "description": "A focused set of tools to analyse your gameplay — from hunt efficiency and profit to Bestiary planning.",
     "tools": {
       "lootSplit": {
-        "title": "Loot Split",
+        "title": "Loot split",
         "description": "Calculate your party's loot split quickly and fairly."
       },
       "compareCharacters": {
-        "title": "Compare Characters",
+        "title": "Compare characters",
         "description": "Analyze the evolution, XP, and overall performance of two characters side-by-side."
       },
       "experienceSimulator": {
-        "title": "Experience Simulator",
+        "title": "Experience simulator",
         "description": "Calculate how long it will take to reach your next level based on your daily XP gains."
       },
       "charmFinder": {
-        "title": "Charm Finder",
+        "title": "Charm finder",
         "description": "Find the best charms for your hunt based on creature density and weaknesses."
       },
       "bossCompanion": {
-        "title": "Boss Companion",
+        "title": "Boss companion",
         "description": "Real-time synchronized rooms with voice alerts to coordinate boss mechanics with your team."
       }
     },
-    "openTool": "Open Tool",
+    "openTool": "Open tool",
     "newBadge": "New",
     "charmFinder": {
-      "title": "Charm Finder",
+      "title": "Charm finder",
       "description": "Find the best charms for your hunt based on creature density and weaknesses."
     }
   },
+  "BossCompanionPage": {
+    "title": "Boss Companion",
+    "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team."
+  },
   "Sidebar": {
-    "title": "User Hub",
-    "backlink": "Exit Dashboard",
+    "title": "User hub",
+    "backlink": "Exit dashboard",
     "links": {
-      "characters": "My Characters",
-      "profitManager": "Profit Manager",
-      "partyTracker": "Party Tracker",
+      "characters": "My characters",
+      "profitManager": "Profit manager",
+      "partyTracker": "Party tracker",
       "settings": "Settings"
     },
-    "publicSectionTitle": "Tibia Rise",
+    "publicSectionTitle": "TibiaRise",
     "loginPrompt": "Connect your account to track your sessions and characters.",
-    "loginButton": "Login"
+    "loginButton": "Log in"
   },
   "MobileNav": {
     "home": "Home",
@@ -463,14 +473,14 @@
     "tools": "Tools",
     "menu": "Menu",
     "toolsDrawer": {
-      "title": "Tibia Rise Tools"
+      "title": "TibiaRise tools"
     },
     "toolCards": {
-      "lootSplit": "Loot Split",
+      "lootSplit": "Loot split",
       "lootSplitDesc": "Calculates party hunting profit splits.",
       "compare": "Compare",
       "compareDesc": "Compare two characters head-to-head.",
-      "charmFinder": "Charm Finder",
+      "charmFinder": "Charm finder",
       "charmFinderDesc": "Explore and query the bestiary.",
       "simulator": "Simulator",
       "simulatorDesc": "Interactive experience simulator."
@@ -478,67 +488,67 @@
     "contribute": "Contribute / Support",
     "contributeDesc": "Keep the project running",
     "drawer": {
-      "welcomeTitle": "Welcome to Tibia Rise",
+      "welcomeTitle": "TibiaRise",
       "welcomeDescription": "Sign in to customize settings and manage your private dashboard hunts.",
-      "signIn": "Sign In with Google",
+      "signIn": "Sign in with Google",
       "preferences": "Preferences",
-      "language": "Active Language",
-      "theme": "Aesthetic Theme",
-      "signOut": "Sign Out"
+      "language": "Active language",
+      "theme": "Aesthetic theme",
+      "signOut": "Sign out"
     }
   },
   "Dashboard": {
     "VerifyCharacterPage": {
       "list": {
-        "title": "Your Characters",
+        "title": "Your characters",
         "description": "Manage your characters below.",
-        "subtitle": "Verified Characters",
-        "buttonLabel": "Verify New Character",
+        "subtitle": "Verified characters",
+        "buttonLabel": "Verify new character",
         "noCharacters": "You haven't verified any characters yet",
         "noCharactersDescription": "Verify a character to see it here",
-        "verifyFirstCharacter": "Verify First Character",
+        "verifyFirstCharacter": "Verify first character",
         "manageCharacters": "Manage your verified characters",
-        "characterName": "Character Name",
-        "verifiedDate": "Verification Date"
+        "characterName": "Character name",
+        "verifiedDate": "Verification date"
       },
       "loading": "Loading characters...",
-      "title": "Verify Your Character",
-      "description": "Verify your character to help us keep data accurate and up-to-date. This will also help other players find your character and track their progress.",
+      "title": "Verify your character",
+      "description": "Verify your character to help keep data accurate and up-to-date.",
       "stepsLabels": {
-        "firstStep": "Enter Name",
-        "secondStep": "Get Code",
+        "firstStep": "Enter name",
+        "secondStep": "Get code",
         "thirdStep": "Verify"
       },
       "steps": {
         "firstStep": {
-          "title": "Enter Your Character's Name",
+          "title": "Enter your character's name",
           "description": "Enter your character's name in the field below.",
           "inputLabel": "Character Name",
           "inputPlaceholder": "Ex: Kharsek",
-          "buttonLabel": "Get Verification Code"
+          "buttonLabel": "Get verification code"
         },
         "secondStep": {
-          "title": "Verify Character Ownership",
+          "title": "Verify character ownership",
           "description": "Place the verification code in your character's comment on the Tibia website.",
           "verificationCodeLabel": "Your verification code",
-          "verificationCopiedMessage": "Verification code copied to clipboard! 📋",
+          "verificationCopiedMessage": "Verification code copied to clipboard.",
           "verificationCodeDetails": "Log in to your Tibia account on the Tibia website and place this code in your character's comment to verify ownership.",
           "inputLabel": "Verification Code",
           "inputPlaceholder": "Enter verification code here",
-          "buttonLabel": "Verify Character",
+          "buttonLabel": "Verify character",
           "backButton": "Back"
         },
         "thirdStep": {
-          "title": "Verification Complete",
+          "title": "Verification complete",
           "description": "Your character has been successfully verified. You can now track their progress and share it with others.",
-          "successMessage": "Your character has been successfully verified! 🎉",
+          "successMessage": "Your character has been successfully verified.",
           "errorMessage": "An error occurred while verifying your character. Please try again.",
-          "button1Label": "Go to Dashboard",
-          "button2Label": "Verify Another Character"
+          "button1Label": "Go to dashboard",
+          "button2Label": "Verify another character"
         }
       },
       "howToVerify": {
-        "title": "How to Verify Your Character",
+        "title": "How to verify your character",
         "description": "To verify your character, follow these steps:",
         "instructions": {
           "step1": "Enter your character's name and get a verification code.",
@@ -556,27 +566,27 @@
         "verifyingButtonLabel": "Verifying..."
       },
       "confirmCharacterDialog": {
-        "title": "Confirm Character",
+        "title": "Confirm character",
         "description": "Are you sure you want to verify this character?",
         "confirm": "Verify"
       }
     },
     "ProfitManagerPage": {
-      "title": "Profit Manager",
+      "title": "Profit manager",
       "subtitle": "Track your hunts and analyze your profit",
       "description": "Monitor your hunt profits and optimize your strategies.",
-      "noEntriesTitle": "No Profit Entries Found",
+      "noEntriesTitle": "No profit entries found",
       "form": {
         "characterSelect": {
           "label": "Character",
           "placeholder": "Select"
         },
         "add": {
-          "title": "Add New Profit Record",
+          "title": "Add new profit record",
           "description": "Add a new profit record for the selected character.",
-          "huntName": "Hunt Name",
+          "huntName": "Hunt name",
           "huntNamePlaceholder": "Ex: Ingol",
-          "huntSession": "Hunt Session",
+          "huntSession": "Hunt session",
           "huntSessionPlaceholder": "Paste your Session Analyzer or Party Hunt Analyzer here",
           "preyCards": "Number of Prey Wildcards used",
           "preyCardsPlaceholder": "Ex: 2",
@@ -587,43 +597,43 @@
       },
       "buttons": {
         "newProfit": "Add",
-        "addFirstHunt": "Add Your First Hunt",
+        "addFirstHunt": "Add your first hunt",
         "resetFilter": "Reset",
-        "lastWeek": "Last Week",
-        "lastMonth": "Last Month",
-        "lastYear": "Last Year"
+        "lastWeek": "Last week",
+        "lastMonth": "Last month",
+        "lastYear": "Last year"
       },
       "labels": {
         "startDateFilter": "From",
         "endDateFilter": "To",
-        "quickFilters": "Quick Filters"
+        "quickFilters": "Quick filters"
       },
-      "noProfitEntries": "No data found for the selected character. Add a new profit record 🆙",
+      "noProfitEntries": "No data found for the selected character. Add a new profit record.",
       "profitCards": {
         "totalProfit": {
-          "title": "Total Profit",
+          "title": "Total profit",
           "note": "in {totalHunts} hunts"
         },
         "bestProfit": {
-          "title": "Best Profit",
+          "title": "Best profit",
           "note": "on {hunt}"
         }
       },
       "tibiaTradeNote": "TC value provided by <tibiaTrade>TibiaTrade</tibiaTrade>.",
       "table": {
         "headers": {
-          "name": "Hunt Name",
+          "name": "Hunt name",
           "date": "Date (DD/MM/YYYY)",
-          "grossProfit": "Gross Profit",
-          "duration": "Hunt Duration",
-          "tibiaCoinValue": "Tibia Coin Value",
-          "preyCardValue": "Value Spent in Prey Wildcards",
-          "boostValue": "Value Spent in Boost",
-          "netProfit": "Net Profit",
+          "grossProfit": "Gross profit",
+          "duration": "Hunt duration",
+          "tibiaCoinValue": "Tibia Coin value",
+          "preyCardValue": "Value spent in Prey Wildcards",
+          "boostValue": "Value spent in boost",
+          "netProfit": "Net profit",
           "actions": "Actions"
         },
         "deleteModal": {
-          "title": "Delete Profit Record",
+          "title": "Delete profit record",
           "description": "Are you sure you want to delete this profit record? This action cannot be undone.",
           "confirm": "Delete",
           "cancel": "Cancel"
@@ -631,61 +641,61 @@
       }
     },
     "SettingsPage": {
-      "title": "Account Settings",
+      "title": "Account settings",
       "privacy": {
         "title": "Privacy",
         "description": "Manage how your data is displayed publicly."
       },
       "profitVisibility": {
-        "label": "Show Profits on Homepage",
+        "label": "Show profits on homepage",
         "description": "Allow your recent hunt profits to appear in the live ticker on the homepage."
       },
       "gdpr": {
-        "title": "Personal Data & Privacy",
+        "title": "Personal data & privacy",
         "description": "Manage your personal data, export your history or permanently delete your account in accordance with LGPD & GDPR.",
         "export": {
-          "label": "Export My Data",
+          "label": "Export my data",
           "description": "Download all your personal data and history saved on the platform in JSON format.",
           "button": "Export to JSON",
           "loading": "Processing...",
-          "success": "Data exported successfully!"
+          "success": "Data exported successfully."
         },
         "delete": {
-          "label": "Delete My Account",
+          "label": "Delete my account",
           "description": "Permanently delete your account and all associated data. This action is irreversible.",
           "button": "Delete Account",
           "dialog": {
-            "title": "Account Deletion Confirmation",
-            "description": "Warning: This action is completely irreversible! All of your personal data, linked characters, profit histories, and party groups will be permanently erased from our database. Do you wish to proceed?",
-            "confirm": "Permanently Delete",
+            "title": "Account deletion confirmation",
+            "description": "Warning: this action is completely irreversible. All of your personal data, linked characters, profit histories, and party groups will be permanently erased from our database. Do you wish to proceed?",
+            "confirm": "Permanently delete",
             "cancel": "Cancel"
           },
-          "success": "Your account has been permanently deleted. We will miss you!"
+          "success": "Your account has been permanently deleted."
         }
       }
     },
     "PartyTrackerPage": {
-      "title": "Party Tracker",
+      "title": "Party tracker",
       "subtitle": "Manage your team hunts and track shared progress",
-      "noPartiesTitle": "No Parties Yet",
+      "noPartiesTitle": "No parties yet",
       "noPartiesDescription": "Create your first party to start tracking team hunts, drops, and profits together.",
-      "createSuccess": "Party created successfully!",
+      "createSuccess": "Party created.",
       "createError": "Failed to create party. Try again.",
       "partyNotFound": "Party not found",
       "publicBadge": "Public",
       "memberCount": "{count, plural, one {# member} other {# members}}",
       "buttons": {
-        "createParty": "Create Party",
-        "viewParty": "View Dashboard",
-        "backToParties": "Back to Parties",
+        "createParty": "Create party",
+        "viewParty": "View dashboard",
+        "backToParties": "Back to parties",
         "invite": "Invite",
-        "viewPublicPage": "View Public Page"
+        "viewPublicPage": "View public page"
       },
       "form": {
         "create": {
-          "title": "Create a New Party",
+          "title": "Create a new party",
           "description": "Set up a party to track your team hunts and profits.",
-          "nameLabel": "Party Name",
+          "nameLabel": "Party name",
           "namePlaceholder": "e.g. Elite Hunters",
           "descriptionLabel": "Description (optional)",
           "descriptionPlaceholder": "e.g. Daily team hunts in Roshamuul",
@@ -716,14 +726,14 @@
       },
       "sessions": {
         "addButton": "Add Session",
-        "addTitle": "Add Hunt Session",
+        "addTitle": "Add hunt session",
         "addDescription": "Paste your session analyzer data or enter manually.",
         "huntNameLabel": "Hunt Name",
         "huntNamePlaceholder": "e.g. Roshamuul, Ingol, Cobra Bastion",
         "sessionDataLabel": "Session Analyzer Data",
         "sessionDataPlaceholder": "Paste your session analyzer output here...",
         "adding": "Adding...",
-        "addSuccess": "Hunt session added!",
+        "addSuccess": "Hunt session added.",
         "addError": "Failed to add session.",
         "deleteSuccess": "Session deleted.",
         "deleteError": "Failed to delete session.",
@@ -740,11 +750,11 @@
       "drops": {
         "sold": "Sold",
         "unsold": "Unsold",
-        "statusUpdated": "Status updated!",
+        "statusUpdated": "Status updated.",
         "statusUpdateError": "Failed to update status.",
         "addButton": "Add Drop",
-        "addTitle": "Log a Drop",
-        "editTitle": "Edit Drop",
+        "addTitle": "Log a drop",
+        "editTitle": "Edit drop",
         "addDescription": "Search for an item and log it as a party drop.",
         "editDescription": "Update the details of the drop.",
         "itemLabel": "Item Name",
@@ -757,8 +767,8 @@
         "adding": "Adding...",
         "updating": "Updating...",
         "updateButton": "Update Drop",
-        "addSuccess": "Drop logged!",
-        "updateSuccess": "Drop updated!",
+        "addSuccess": "Drop logged.",
+        "updateSuccess": "Drop updated.",
         "addError": "Failed to add drop.",
         "updateError": "Failed to update drop.",
         "deleteSuccess": "Drop removed.",
@@ -789,81 +799,66 @@
         "settlementTitle": "Settlement Transfers",
         "transferFrom": "Pay From",
         "transferTo": "Pay To",
-        "copied": "Transfer details copied to clipboard!"
+        "copied": "Transfer details copied to clipboard."
       },
       "visibility": {
         "public": "Public",
         "private": "Private",
-        "madePublic": "Party is now public!",
+        "madePublic": "Party is now public.",
         "madePrivate": "Party is now private.",
         "error": "Failed to update visibility."
       },
       "invite": {
-        "title": "Invite to Party",
+        "title": "Invite to party",
         "description": "Share this link with friends so they can join {name}.",
         "instructions": "Anyone with this link can join. The link does not expire.",
-        "inviteCopied": "Invite link copied!",
+        "inviteCopied": "Invite link copied.",
         "joinTitle": "Join {partyName}",
-        "selectCharacter": "Select Character",
+        "selectCharacter": "Select character",
         "selectCharacterPlaceholder": "Select a character to join with",
-        "joinButton": "Join Party",
+        "joinButton": "Join party",
         "alreadyMember": "You are already a member of this party.",
         "noCharacters": "No verified characters found. Please verify a character first.",
-        "success": "Welcome to the party!",
+        "success": "You have joined the party.",
         "error": "Could not join the party. Please try again."
       },
       "inviteError": "Failed to generate invite link.",
-      "inviteCopied": "Link copied to clipboard!"
+      "inviteCopied": "Link copied to clipboard."
     }
   },
   "Badges": {
-    "unstoppable": {
-      "name": "Focus Master",
-      "description": "Continuous XP days streak.",
-      "locked": "Keep your XP streak going to unlock Bronze ({current}/{threshold})"
+    "sem_intervalo": {
+      "name": "No Break",
+      "description": "Consecutive days with XP recorded.",
+      "locked": "Keep your streak going to unlock Novice ({current}/{threshold} days)"
     },
-    "dedicated": {
-      "name": "Time Guardian",
-      "description": "Total accumulated days tracked on TibiaRise.",
-      "locked": "Track more active days to unlock Bronze ({current}/{threshold})"
+    "presenca": {
+      "name": "Presence",
+      "description": "Total days with activity tracked on TibiaRise.",
+      "locked": "Track more active days to unlock Novice ({current}/{threshold} days)"
     },
-    "speed_leveler": {
-      "name": "Level Rocket",
-      "description": "Number of levels gained in the last 7 days.",
-      "locked": "Gain levels in a week to unlock Bronze ({current}/{threshold})"
+    "ascensao": {
+      "name": "Ascension",
+      "description": "Levels gained in the last 7 days.",
+      "locked": "Gain levels in a week to unlock Novice ({current}/{threshold})"
     },
-    "top_hunter": {
+    "a_grande_conta": {
+      "name": "The Grand Count",
+      "description": "Total accumulated XP in your records.",
+      "locked": "Accumulate total XP to unlock Novice ({current}/{threshold} XP)"
+    },
+    "predador": {
       "name": "Predator",
-      "description": "Best XP day compared to current month daily average.",
-      "locked": "Have a standout hunting day to unlock Bronze ({current}/{threshold}x)"
-    },
-    "peak_hunter": {
-      "name": "Peak Hunter",
-      "description": "Highest raw XP gained in a single day.",
-      "locked": "Hit a high absolute daily XP peak to unlock Bronze ({current}/{threshold} XP)"
-    },
-    "legendary_hero": {
-      "name": "Legendary Hero",
-      "description": "The absolute level of the character.",
-      "locked": "Level up your character to unlock Bronze ({current}/{threshold})"
-    },
-    "xp_millionaire": {
-      "name": "XP Millionaire",
-      "description": "Total net XP accumulated in the last 30 days.",
-      "locked": "Accumulate monthly XP to unlock Bronze ({current}/{threshold} XP)"
-    },
-    "power_gamer": {
-      "name": "Power Gamer",
-      "description": "Total raw XP gained in the last 7 days.",
-      "locked": "Accumulate weekly XP to unlock Bronze ({current}/{threshold} XP)"
+      "description": "Best XP day relative to the month's average.",
+      "locked": "Have a standout day to unlock Novice ({current}/{threshold}x)"
     },
     "tier": {
       "none": "Locked",
-      "bronze": "Bronze 🥉",
-      "silver": "Silver 🥈",
-      "gold": "Gold 🥇",
-      "platinum": "Platinum 💎",
-      "diamond": "Diamond 🌌"
+      "novato": "Novice",
+      "cacador": "Hunter",
+      "veterano": "Veteran",
+      "mestre": "Master",
+      "lendario": "Legendary"
     },
     "rarity": {
       "common": "Common",
@@ -873,7 +868,7 @@
     }
   },
   "Footer": {
-    "madeWith": "Made with 💙 by",
+    "madeWith": "Built by",
     "discord": "Join our Discord server",
     "tibia": "<tibia>Tibia</tibia> is a registered trademark of <cip>CipSoft GmbH</cip>. Tibia and all related content are copyrighted.",
     "thanks": "Special thanks to <data>TibiaData</data>, <wiki>TibiaWiki</wiki>, and <trade>TibiaTrade</trade> for their invaluable data and tools.",
@@ -946,7 +941,7 @@
   "LoginConsent": "By logging in, you agree to our <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
   "CookieConsent": {
     "banner": {
-      "title": "Your privacy is our priority 🔮",
+      "title": "Your privacy matters",
       "description": "We use cookies and similar technologies to optimize your browsing experience, analyze site traffic, and deliver integrated features securely under LGPD and GDPR.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
@@ -1038,14 +1033,14 @@
     "zap": "Your attack electrocutes the creature, dealing Energy Damage."
   },
   "BossRoom": {
-    "title": "Voice Alerts Muted",
+    "title": "Voice alerts muted",
     "interactWarning": "Browsers require you to interact with the page before playing spoken audio alerts.",
-    "button": "Enable Voice Alerts 🔊",
-    "successSpeech": "Voice successfully activated!",
-    "successToast": "Audio activated for this battle room!",
-    "templatesLabel": "Popular Boss Templates",
+    "button": "Enable voice alerts",
+    "successSpeech": "Voice successfully activated.",
+    "successToast": "Audio activated for this battle room.",
+    "templatesLabel": "Popular boss templates",
     "templatesSubtitle": "Select a boss template to automatically populate the mechanics.",
-    "templateLoaded": "{bossName} template loaded!"
+    "templateLoaded": "{bossName} template loaded."
   },
   "bosses": {
     "bakragore": {

@@ -21,7 +21,7 @@ export function DashboardHeader({
       )}
     >
       <div className="grid gap-1">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl text-foreground font-heading">
+        <h1 className="text-3xl font-medium tracking-tight md:text-4xl text-foreground font-sans">
           {heading}
         </h1>
         {text && <p className="text-lg text-muted-foreground">{text}</p>}

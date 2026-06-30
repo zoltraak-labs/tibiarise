@@ -1,19 +1,18 @@
 "use client";
 
 import { searchBarSchema } from "@/app/schemas/search-bar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@tibiarise/ui";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCookie } from "cookies-next/client";
-import { SearchIcon } from "lucide-react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -27,49 +26,50 @@ export const Search = () => {
   const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-    },
+    defaultValues: { name: "" },
   });
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
     router.push(`/${locale}/character/${data.name}`);
   };
+
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="flex items-end gap-3 pb-8 mt-8 max-w-2xl mx-auto"
-      >
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <div className="w-full">
-              <FormItem>
-                <FormLabel className="text-foreground/75 dark:text-primary/90 font-bold uppercase tracking-wider text-xs ml-1 transition-colors duration-300">
-                  {t("searchAnother.label")}
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t("searchAnother.placeholder")}
-                    className="h-12 rounded-full border-2 border-border dark:border-white/10 bg-card dark:bg-card/90 hover:border-primary/50 dark:hover:border-primary/50 focus:border-primary dark:focus:border-primary focus:bg-card dark:focus:bg-card text-foreground transition-all duration-300 focus:ring-4 focus:ring-primary/10 dark:focus:ring-primary/20 placeholder:text-muted-foreground/60 dark:placeholder:text-muted-foreground/50 pl-5"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage className="ml-2" />
-              </FormItem>
-            </div>
-          )}
-        />
-        <Button
-          type="submit"
-          aria-label="Search"
-          className="w-16 h-12 bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105-primary rounded-full transition-all duration-300"
+    <div className="bg-muted/30 border-b border-border/50 px-8 py-4 flex flex-col items-center gap-2.5">
+      <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-sage font-medium">
+        {t("searchAnother.label")}
+      </div>
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="w-full max-w-[480px]"
         >
-          <SearchIcon width={20} height={20} />
-        </Button>
-      </form>
-    </Form>
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <div className="flex bg-card border border-border/70 rounded-[var(--radius-sm)] overflow-hidden focus-within:border-sage/50 focus-within:ring-2 focus-within:ring-sage/10 transition-all">
+                    <Input
+                      placeholder={t("searchAnother.placeholder")}
+                      className="flex-1 border-none bg-transparent h-10 px-4 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-0 rounded-none"
+                      {...field}
+                    />
+                    <Button
+                      type="submit"
+                      aria-label="Search"
+                      className="rounded-none bg-foreground text-background hover:bg-foreground/90 transition-colors"
+                    >
+                      <MagnifyingGlassIcon size={16} weight="bold" />
+                    </Button>
+                  </div>
+                </FormControl>
+                <FormMessage className="mt-1 text-[11px] text-center" />
+              </FormItem>
+            )}
+          />
+        </form>
+      </Form>
+    </div>
   );
 };

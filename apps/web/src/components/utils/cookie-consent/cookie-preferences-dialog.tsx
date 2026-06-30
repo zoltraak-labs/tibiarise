@@ -9,10 +9,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+} from "@tibiarise/ui";
+import { Switch } from "@tibiarise/ui";
+import { Label } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 
 interface CookiePreferencesDialogProps {
   open: boolean;
@@ -37,9 +37,9 @@ export function CookiePreferencesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] border border-border/60 bg-card/90 backdrop-blur-xl rounded-3xl p-6">
+      <DialogContent className="sm:max-w-[500px] border border-border/60 bg-card rounded-xl p-6">
         <DialogHeader className="space-y-2">
-          <DialogTitle className="text-2xl font-heading font-bold text-foreground">
+          <DialogTitle className="text-2xl font-sans font-medium text-foreground">
             {t("title")}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground leading-relaxed">

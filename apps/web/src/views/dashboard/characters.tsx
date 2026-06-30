@@ -1,26 +1,16 @@
 "use client";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@tibiarise/ui";
+import { Button } from "@tibiarise/ui";
 import {
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { GlowCard } from "@/components/shared/glow-card";
-import { DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@tibiarise/ui";
+import { Dialog, DialogContent, DialogTitle } from "@tibiarise/ui";
+import { Input } from "@tibiarise/ui";
 import { HowToVerify } from "@/components/verify-characters/how-to-verify";
 import { StepIndicator } from "@/components/verify-characters/step-indicator";
 import { useGetCharacterDataByName } from "@/queries/character-data.queries";
@@ -30,20 +20,21 @@ import {
   useCreateVerificationCode,
   useUpdateVerificationCode,
 } from "@/queries/verify-character.queries";
-import { Dialog } from "@radix-ui/react-dialog";
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle,
   ClipboardIcon,
   Loader2,
-  PlusCircle,
+  Plus,
   UserCheck,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { Link } from "@/i18n/routing";
+import { CharacterGrid } from "@/components/dashboard/character-grid";
 
 // Types for the character verification process
 interface CharacterVerificationState {
@@ -262,50 +253,253 @@ export const CharactersView: React.FC = () => {
     setShowVerificationForm(true); // Show the form when resetting to add another
   };
 
-  const renderVerificationForm = () => (
-    <div className="flex flex-col items-center w-full max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col items-center mb-8 text-center space-y-2">
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
-          {t("title")}
-        </h1>
-        <p className="text-muted-foreground text-lg">{t("description")}</p>
+  return (
+    <div className="px-8 py-6">
+      {/* Breadcrumb */}
+      <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-1.5">
+        <Link href="/" className="text-sage hover:underline">Home</Link>
+        <span>›</span>
+        <span>Meus Personagens</span>
       </div>
 
-      <HowToVerify />
-      <div className="w-full my-8">
-        <StepIndicator verificationState={verificationState} />
+      {/* Header */}
+      <div className="flex justify-between items-end mb-7">
+        <div>
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
+            Meus Personagens
+          </h1>
+          <p className="font-mono text-[12px] text-ink-3">
+            {verifiedCharacters?.length ?? 0} personagens verificados.
+          </p>
+        </div>
+        <Button
+          onClick={() => setShowVerificationForm(true)}
+          className="font-sans text-[13px] font-medium bg-ink text-paper rounded-sm px-5 py-2.5 flex items-center gap-1.5 hover:bg-ink/90"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Adicionar Personagem
+        </Button>
       </div>
 
+      {/* Grid */}
+      <CharacterGrid
+        characters={verifiedCharacters ?? []}
+        loading={loadingCharacters}
+        onAdd={() => setShowVerificationForm(true)}
+      />
+
+      {/* Verification Dialog */}
+      <Dialog open={showVerificationForm} onOpenChange={setShowVerificationForm}>
+        <DialogContent className="max-w-xl">
+          <DialogTitle>Adicionar Personagem</DialogTitle>
+          
+          <div className="mt-4 space-y-6">
+            <HowToVerify />
+            <div className="w-full my-4">
+              <StepIndicator verificationState={verificationState} />
+            </div>
+
+            <div className="w-full border border-border bg-paper-2 rounded-md overflow-hidden mt-6">
+              <CardHeader className="bg-paper-3 border-b border-border">
+                <CardTitle className="text-xl text-ink">
+                  {verificationState.currentStep === 0 && t("steps.firstStep.title")}
+                  {verificationState.currentStep === 1 && t("steps.secondStep.title")}
+                  {verificationState.currentStep === 2 && t("steps.thirdStep.title")}
+                </CardTitle>
+                <CardDescription className="text-ink-3">
+                  {verificationState.currentStep === 0 &&
+                    t("steps.firstStep.description")}
+                  {verificationState.currentStep === 1 &&
+                    t("steps.secondStep.description")}
+                  {verificationState.currentStep === 2 &&
+                    t("steps.thirdStep.description")}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="p-6 md:p-8">
+                {verificationState.error && (
+                  <Alert variant="destructive" className="mb-6 rounded-sm bg-terra/10 border border-terra/30 text-terra">
+                    <AlertCircle className="h-4 w-4 text-terra" />
+                    <AlertDescription className="text-terra">{verificationState.error}</AlertDescription>
+                  </Alert>
+                )}
+
+                {verificationState.isVerified ? (
+                  <div className="flex flex-col items-center py-6">
+                    <div className="h-20 w-20 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center mb-6">
+                      <CheckCircle className="h-10 w-10 text-sage" />
+                    </div>
+                    <p className="text-center text-xl font-medium text-ink">
+                      {t("steps.thirdStep.successMessage")}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {verificationState.currentStep === 0 && (
+                      <div className="space-y-4">
+                        <div className="space-y-2 flex flex-col">
+                          <label
+                             htmlFor="characterName"
+                             className="text-sm font-medium ml-1 text-ink-2"
+                          >
+                            {t("steps.firstStep.inputLabel")}
+                          </label>
+                          <Input
+                            id="characterName"
+                            placeholder={t("steps.firstStep.inputPlaceholder")}
+                            value={verificationState.characterName}
+                            onChange={handleCharacterNameChange}
+                            disabled={verificationState.isCodeRequesting}
+                            className="h-12 rounded-sm bg-paper-3 border border-border text-ink"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {verificationState.currentStep === 1 && (
+                      <div className="space-y-4">
+                        <div className="bg-paper-3 border border-border rounded-sm p-6 space-y-4">
+                          <div className="space-y-2">
+                            <h4 className="font-medium text-ink">
+                              {t("steps.secondStep.verificationCodeLabel")}
+                            </h4>
+                            <p className="text-sm text-ink-3">
+                              {t("steps.secondStep.verificationCodeDetails")}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <div className="flex-1 bg-paper-2 border border-border rounded-sm p-4 text-center font-mono text-xl tracking-widest text-ink select-all">
+                              {verificationState.receivedCode}
+                            </div>
+                            <Button
+                              size="icon"
+                              className="h-14 w-14 rounded-sm shrink-0 bg-paper-3 border border-border text-ink hover:bg-paper-3/80"
+                              onClick={() => {
+                                navigator.clipboard.writeText(
+                                  verificationState.receivedCode || "",
+                                );
+                                toast.info(
+                                  t("steps.secondStep.verificationCopiedMessage"),
+                                );
+                              }}
+                            >
+                              <ClipboardIcon className="h-5 w-5" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </CardContent>
+
+              <CardFooter
+                className={`bg-paper-3 border-t border-border p-6 flex ${
+                  verificationState.currentStep === 1
+                    ? "justify-between"
+                    : "justify-end"
+                }`}
+              >
+                {verificationState.currentStep === 1 && (
+                  <Button
+                    variant="ghost"
+                    onClick={() =>
+                      setVerificationState({ ...verificationState, currentStep: 0 })
+                    }
+                    disabled={verificationState.isVerifying}
+                    className="text-ink-3 hover:text-ink hover:bg-paper-2"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    {t("steps.secondStep.backButton")}
+                  </Button>
+                )}
+
+                {verificationState.isVerified ? (
+                  <Button
+                    onClick={resetVerification}
+                    className="bg-ink text-paper hover:bg-ink/90 rounded-sm h-12 px-8"
+                  >
+                    <UserCheck className="mr-2 h-4 w-4" />
+                    Verify Another Character
+                  </Button>
+                ) : (
+                  <>
+                    {verificationState.currentStep === 0 && (
+                      <Button
+                        onClick={requestVerificationCode}
+                        disabled={
+                          verificationState.isCodeRequesting ||
+                          !verificationState.characterName
+                        }
+                        className="bg-ink text-paper hover:bg-ink/90 rounded-sm h-12 px-8 transition-all duration-300"
+                      >
+                        {verificationState.isCodeRequesting ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t("buttons.requestingCode")}
+                          </>
+                        ) : (
+                          t("steps.firstStep.buttonLabel")
+                        )}
+                      </Button>
+                    )}
+
+                    {verificationState.currentStep === 1 && (
+                      <Button
+                        onClick={verifyCharacter}
+                        disabled={verificationState.isVerifying}
+                        className="bg-ink text-paper hover:bg-ink/90 rounded-sm h-12 px-8 transition-all duration-300"
+                      >
+                        {verificationState.isVerifying ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t("buttons.verifyingButtonLabel")}
+                          </>
+                        ) : (
+                          t("steps.secondStep.buttonLabel")
+                        )}
+                      </Button>
+                    )}
+                  </>
+                )}
+              </CardFooter>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* characterExistsModal */}
       {characterExistsModal && (
         <Dialog
           open={characterExistsModal}
           onOpenChange={setCharacterExistsModal}
         >
-          <DialogContent className="sm:rounded-[2rem]">
-            <DialogTitle>{t("confirmCharacterDialog.title")}</DialogTitle>
+          <DialogContent className="sm:rounded-md bg-paper-2 border border-border">
+            <DialogTitle className="text-ink">{t("confirmCharacterDialog.title")}</DialogTitle>
             <div className="py-4">
-              <p className="text-muted-foreground mb-4">
+              <p className="text-ink-3 mb-4">
                 {t("confirmCharacterDialog.description")}
               </p>
               {characterData && (
-                <div className="bg-muted/50 p-4 rounded-xl border border-border/50 space-y-2">
+                <div className="bg-paper-3 p-4 rounded-sm border border-border space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Name:</span>
-                    <span className="font-medium">{characterData.name}</span>
+                    <span className="text-ink-3">Name:</span>
+                    <span className="font-medium text-ink">{characterData.name}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Vocation:</span>
-                    <span className="font-medium">
+                    <span className="text-ink-3">Vocation:</span>
+                    <span className="font-medium text-ink font-mono">
                       {characterData.vocation}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Level:</span>
-                    <span className="font-medium">{characterData.level}</span>
+                    <span className="text-ink-3">Level:</span>
+                    <span className="font-medium text-ink font-mono">{characterData.level}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">World:</span>
-                    <span className="font-medium">{characterData.world}</span>
+                    <span className="text-ink-3">World:</span>
+                    <span className="font-medium text-ink font-mono">{characterData.world}</span>
                   </div>
                 </div>
               )}
@@ -313,11 +507,11 @@ export const CharactersView: React.FC = () => {
             <Button
               onClick={confirmAndRequestCode}
               disabled={createVerificationCode.isPending}
-              className="w-full rounded-xl h-12"
+              className="w-full bg-ink text-paper hover:bg-ink/90 rounded-sm h-12"
             >
               {createVerificationCode.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-paper" />
                   {t("buttons.requestingCode")}
                 </>
               ) : (
@@ -327,287 +521,6 @@ export const CharactersView: React.FC = () => {
           </DialogContent>
         </Dialog>
       )}
-
-      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
-        <CardHeader className="bg-muted/20 border-b border-border/50">
-          <CardTitle className="text-xl">
-            {verificationState.currentStep === 0 && t("steps.firstStep.title")}
-            {verificationState.currentStep === 1 && t("steps.secondStep.title")}
-            {verificationState.currentStep === 2 && t("steps.thirdStep.title")}
-          </CardTitle>
-          <CardDescription>
-            {verificationState.currentStep === 0 &&
-              t("steps.firstStep.description")}
-            {verificationState.currentStep === 1 &&
-              t("steps.secondStep.description")}
-            {verificationState.currentStep === 2 &&
-              t("steps.thirdStep.description")}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="p-6 md:p-8">
-          {verificationState.error && (
-            <Alert variant="destructive" className="mb-6 rounded-xl">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{verificationState.error}</AlertDescription>
-            </Alert>
-          )}
-
-          {verificationState.isVerified ? (
-            <div className="flex flex-col items-center py-6">
-              <div className="h-20 w-20 rounded-full bg-success/10 flex items-center justify-center mb-6">
-                <CheckCircle className="h-10 w-10 text-success" />
-              </div>
-              <p className="text-center text-xl font-medium text-foreground">
-                {t("steps.thirdStep.successMessage")}
-              </p>
-            </div>
-          ) : (
-            <>
-              {verificationState.currentStep === 0 && (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="characterName"
-                      className="text-sm font-medium ml-1"
-                    >
-                      {t("steps.firstStep.inputLabel")}
-                    </label>
-                    <Input
-                      id="characterName"
-                      placeholder={t("steps.firstStep.inputPlaceholder")}
-                      value={verificationState.characterName}
-                      onChange={handleCharacterNameChange}
-                      disabled={verificationState.isCodeRequesting}
-                      className="h-12 rounded-xl bg-background/50 border-border/50"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {verificationState.currentStep === 1 && (
-                <div className="space-y-4">
-                  <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 space-y-4">
-                    <div className="space-y-2">
-                      <h4 className="font-medium text-foreground">
-                        {t("steps.secondStep.verificationCodeLabel")}
-                      </h4>
-                      <p className="text-sm text-muted-foreground">
-                        {t("steps.secondStep.verificationCodeDetails")}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="flex-1 bg-background border border-border rounded-xl p-4 text-center font-mono text-xl tracking-widest select-all">
-                        {verificationState.receivedCode}
-                      </div>
-                      <Button
-                        size="icon"
-                        className="h-14 w-14 rounded-xl shrink-0"
-                        onClick={() => {
-                          navigator.clipboard.writeText(
-                            verificationState.receivedCode || "",
-                          );
-                          toast.info(
-                            t("steps.secondStep.verificationCopiedMessage"),
-                          );
-                        }}
-                      >
-                        <ClipboardIcon className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-
-        <CardFooter
-          className={`bg-muted/20 border-t border-border/50 p-6 flex ${
-            verificationState.currentStep === 1
-              ? "justify-between"
-              : "justify-end"
-          }`}
-        >
-          {verificationState.currentStep === 1 && (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                setVerificationState({ ...verificationState, currentStep: 0 })
-              }
-              disabled={verificationState.isVerifying}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {t("steps.secondStep.backButton")}
-            </Button>
-          )}
-
-          {verificationState.isVerified ? (
-            <Button
-              onClick={resetVerification}
-              className="rounded-xl h-12 px-8"
-            >
-              <UserCheck className="mr-2 h-4 w-4" />
-              Verify Another Character
-            </Button>
-          ) : (
-            <>
-              {verificationState.currentStep === 0 && (
-                <Button
-                  onClick={requestVerificationCode}
-                  disabled={
-                    verificationState.isCodeRequesting ||
-                    !verificationState.characterName
-                  }
-                  className="rounded-xl h-12 px-8 transition-all duration-300"
-                >
-                  {verificationState.isCodeRequesting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {t("buttons.requestingCode")}
-                    </>
-                  ) : (
-                    t("steps.firstStep.buttonLabel")
-                  )}
-                </Button>
-              )}
-
-              {verificationState.currentStep === 1 && (
-                <Button
-                  onClick={verifyCharacter}
-                  disabled={verificationState.isVerifying}
-                  className="rounded-xl h-12 px-8 transition-all duration-300"
-                >
-                  {verificationState.isVerifying ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {t("buttons.verifyingButtonLabel")}
-                    </>
-                  ) : (
-                    t("steps.secondStep.buttonLabel")
-                  )}
-                </Button>
-              )}
-            </>
-          )}
-        </CardFooter>
-      </GlowCard>
-    </div>
-  );
-
-  const renderVerifiedCharactersTable = () => (
-    <div className="flex flex-col items-center w-full max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-balance">
-          {t("list.title")}
-        </h1>
-        <p className="text-muted-foreground text-lg">{t("list.description")}</p>
-      </div>
-
-      <GlowCard className="w-full border-border/50 bg-card/40 backdrop-blur-md rounded-[2rem] overflow-hidden">
-        <div className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/20 border-b border-border/50">
-          <div>
-            <h3 className="text-xl font-bold">{t("list.subtitle")}</h3>
-            <p className="text-sm text-muted-foreground">
-              {t("list.manageCharacters")}
-            </p>
-          </div>
-          <Button
-            onClick={resetVerification}
-            className="rounded-full transition-all duration-300"
-          >
-            <PlusCircle className="mr-2 h-4 w-4" />
-            {t("list.buttonLabel")}
-          </Button>
-        </div>
-
-        <div className="p-1">
-          {loadingCharacters ? (
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent border-b border-border/50">
-                  <TableHead className="pl-6 h-12">
-                    {t("list.characterName")}
-                  </TableHead>
-                  <TableHead className="h-12">
-                    {t("list.verifiedDate")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <TableRow key={i} className="border-b border-border/50">
-                    <TableCell className="pl-6 py-4">
-                      <Skeleton className="h-5 w-48 rounded-md" />
-                    </TableCell>
-                    <TableCell className="py-4">
-                      <Skeleton className="h-5 w-24 rounded-md" />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : verifiedCharacters && verifiedCharacters.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent border-b border-border/50">
-                  <TableHead className="pl-6 h-12">
-                    {t("list.characterName")}
-                  </TableHead>
-                  <TableHead className="h-12">
-                    {t("list.verifiedDate")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {verifiedCharacters.map((character) => (
-                  <TableRow
-                    key={character.name}
-                    className="hover:bg-primary/5 border-b border-border/50 transition-colors"
-                  >
-                    <TableCell className="pl-6 font-medium py-4 text-base">
-                      {character.name}
-                    </TableCell>
-                    <TableCell className="py-4 text-muted-foreground">
-                      {new Date().toISOString().slice(0, 10)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-              <div className="h-20 w-20 rounded-full bg-muted/30 flex items-center justify-center">
-                <UserCheck className="h-10 w-10 text-muted-foreground/50" />
-              </div>
-              <div>
-                <p className="text-lg font-medium">{t("list.noCharacters")}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("list.noCharactersDescription")}
-                </p>
-              </div>
-              <Button
-                onClick={resetVerification}
-                variant="outline"
-                className="mt-4 rounded-xl"
-              >
-                {t("list.verifyFirstCharacter")}
-              </Button>
-            </div>
-          )}
-        </div>
-      </GlowCard>
-    </div>
-  );
-
-  return (
-    <div className="container mx-auto py-12 px-4 min-h-[70vh]">
-      {showVerificationForm ||
-      (verifiedCharacters && verifiedCharacters.length === 0)
-        ? renderVerificationForm()
-        : renderVerifiedCharactersTable()}
     </div>
   );
 };

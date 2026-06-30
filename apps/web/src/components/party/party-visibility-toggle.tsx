@@ -1,7 +1,6 @@
 "use client";
 
 import { togglePublicProfile } from "@/app/actions/party.actions";
-import { Button } from "@/components/ui/button";
 import { useInvalidatePartyData } from "@/queries/party.queries";
 import { GlobeIcon, LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -39,31 +38,26 @@ export function PartyVisibilityToggle({
   };
 
   return (
-    <div className="flex items-center gap-2">
-      {isPublic && slug && (
-        <span className="text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-full">
-          /party/{slug}
-        </span>
+    <button
+      onClick={handleToggle}
+      disabled={loading}
+      className={`inline-flex items-center gap-1.5 font-sans text-[12px] rounded-sm px-3 py-[7px] border transition-colors cursor-pointer disabled:opacity-50 ${
+        isPublic
+          ? "bg-sage-light border-sage-mid text-sage-dark hover:opacity-90"
+          : "bg-paper-2 border-border-strong text-ink-3 hover:text-ink"
+      }`}
+    >
+      {isPublic ? (
+        <>
+          <GlobeIcon size={11} />
+          {t("visibility.public")}
+        </>
+      ) : (
+        <>
+          <LockIcon size={11} />
+          {t("visibility.private")}
+        </>
       )}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handleToggle}
-        disabled={loading}
-        className="rounded-lg border-primary/20 hover:bg-primary/5 hover:text-primary"
-      >
-        {isPublic ? (
-          <>
-            <GlobeIcon size={14} className="mr-2" />
-            {t("visibility.public")}
-          </>
-        ) : (
-          <>
-            <LockIcon size={14} className="mr-2" />
-            {t("visibility.private")}
-          </>
-        )}
-      </Button>
-    </div>
+    </button>
   );
 }

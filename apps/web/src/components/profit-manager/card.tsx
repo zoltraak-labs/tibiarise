@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
-import { TrendingDown, TrendingUp } from "lucide-react";
-import { GlowCard } from "@/components/shared/glow-card";
+import { TrendUp, TrendDown } from "@phosphor-icons/react";
 
 interface ProfitManagerCardProps {
   title: string;
   icon?: React.ReactNode;
   highlight: string;
+  rawLabel?: string;
   note?: string;
   variant?: "profit" | "loss" | "neutral";
 }
@@ -14,6 +14,7 @@ export const ProfitManagerCard = ({
   title,
   icon,
   highlight,
+  rawLabel,
   note,
   variant = "neutral",
 }: ProfitManagerCardProps) => {
@@ -21,88 +22,46 @@ export const ProfitManagerCard = ({
   const isProfit = numericValue > 0;
   const isLoss = numericValue < 0;
 
-  // Auto-detect variant if not specified
   const finalVariant =
     variant === "neutral"
-      ? isProfit
-        ? "profit"
-        : isLoss
-          ? "loss"
-          : "neutral"
+      ? isProfit ? "profit" : isLoss ? "loss" : "neutral"
       : variant;
 
-  let glowColor = "color-mix(in oklch, var(--primary) 12%, transparent)";
-  if (finalVariant === "profit") {
-    glowColor = "color-mix(in oklch, var(--success) 12%, transparent)";
-  } else if (finalVariant === "loss") {
-    glowColor = "color-mix(in oklch, var(--destructive) 12%, transparent)";
-  }
-
   return (
-    <GlowCard
-      glowColor={glowColor}
-      className={cn(
-        "relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/40 backdrop-blur-md p-6 transition-all duration-300",
-        "cursor-default group",
-        finalVariant === "profit" && "border-l-4 border-l-success",
-        finalVariant === "loss" && "border-l-4 border-l-destructive",
-        finalVariant === "neutral" && "border-l-4 border-l-primary",
-      )}
-    >
-      {/* Content */}
-      <div className="relative z-10">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                "p-2 rounded-lg",
-                finalVariant === "profit" && "bg-success/20 text-success",
-                finalVariant === "loss" && "bg-destructive/20 text-destructive",
-                finalVariant === "neutral" && "bg-primary/20 text-primary",
-              )}
-            >
-              {icon}
-            </span>
-            <h3 className="text-sm font-medium text-foreground/80">{title}</h3>
+    <div className="bg-paper-2 border border-border rounded-md p-[18px_20px]">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className={cn(
+            "w-8 h-8 rounded-sm flex items-center justify-center",
+            finalVariant === "profit" && "bg-sage-light text-sage",
+            finalVariant === "loss" && "bg-terra/10 text-terra",
+            finalVariant === "neutral" && "bg-paper-3 border border-border text-ink-3",
+          )}>
+            {icon}
           </div>
-
-          {/* Trend indicator */}
-          {finalVariant !== "neutral" && (
-            <span
-              className={cn(
-                "flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full",
-                finalVariant === "profit" && "bg-success/20 text-success",
-                finalVariant === "loss" && "bg-destructive/20 text-destructive",
-              )}
-            >
-              {finalVariant === "profit" ? (
-                <TrendingUp size={12} />
-              ) : (
-                <TrendingDown size={12} />
-              )}
-            </span>
-          )}
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">{title}</span>
         </div>
-
-        {/* Value */}
-        <div
-          className={cn(
-            "text-3xl font-bold font-mono tabular-nums",
-            finalVariant === "profit" && "text-success",
-            finalVariant === "loss" && "text-destructive",
-            finalVariant === "neutral" && "text-primary text-glow-primary",
-          )}
-        >
-          {numericValue < 0 ? "-" : ""}
-          {new Intl.NumberFormat().format(Math.abs(numericValue))}
-        </div>
-
-        {/* Note */}
-        {note && (
-          <p className="text-xs text-muted-foreground mt-2 truncate">{note}</p>
+        {finalVariant !== "neutral" && (
+          <span className={cn(
+            "font-mono text-[10px] flex items-center gap-1",
+            finalVariant === "profit" && "text-sage",
+            finalVariant === "loss" && "text-terra",
+          )}>
+            {finalVariant === "profit" ? <TrendUp size={12} weight="bold" /> : <TrendDown size={12} weight="bold" />}
+          </span>
         )}
       </div>
-    </GlowCard>
+      <div className={cn(
+        "font-sans text-[28px] font-light tracking-[-0.04em] leading-none",
+        finalVariant === "profit" && "text-sage",
+        finalVariant === "loss" && "text-terra",
+        finalVariant === "neutral" && "text-ink",
+      )}>
+        {rawLabel ?? (numericValue < 0 ? "-" : "") + new Intl.NumberFormat().format(Math.abs(numericValue))}
+      </div>
+      {note && (
+        <p className="font-mono text-[11px] text-ink-3 mt-2 truncate">{note}</p>
+      )}
+    </div>
   );
 };

@@ -7,7 +7,7 @@ import {
 import { PostHogProvider } from "../posthog";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "./theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@tibiarise/ui";
 
 function makeQueryClient() {
   return new QueryClient({
