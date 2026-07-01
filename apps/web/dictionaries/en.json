@@ -369,9 +369,17 @@
     "clearAll": "Clear All",
     "characterHP": "Character HP",
     "characterMana": "Character Mana",
+    "characterLevel": "Character Level",
+    "slotBudget": "Active Slot Budget",
     "form": {
       "hp": { "placeholder": "e.g. 5000" },
-      "mana": { "placeholder": "e.g. 15000" }
+      "mana": { "placeholder": "e.g. 15000" },
+      "level": { "placeholder": "e.g. 300" }
+    },
+    "budgetOptions": {
+      "free": "2 (Free)",
+      "premium": "6 (Premium)",
+      "unlimited": "Unlimited (Expansion)"
     },
     "step1": {
       "title": "Unlocked charms",
@@ -389,7 +397,7 @@
     "results": {
       "optimalTitle": "Optimal configuration",
       "optimalDescription": "Calculated global assignments for absolute peak DPS.",
-      "efficiency": "100% Efficiency",
+      "efficiency": "{pct}% Efficiency",
       "kills": "Kills: {count}",
       "weak": "Weak:",
       "immune": "Immune:",
@@ -398,7 +406,38 @@
       "selectCharms": "Select charms first",
       "alternativeTitle": "Alternative configurations",
       "option": "Option #{n}",
-      "alternativeDescription": "This setup yields an overall score of {score}, which is roughly {pct}% less effective than the optimal configuration above."
+      "alternativeDescription": "This setup yields an overall score of {score}, which is roughly {pct}% less effective than the optimal configuration above.",
+      "analyzing": "Analyzing hunt...",
+      "creatures": "Creatures",
+      "slotsUsed": "Slots used",
+      "clear": "Clear",
+      "selectedCount": "{n} selected",
+      "footerNote": "The progress bar estimates relative efficiency based on session kills. Results may vary depending on historical kills.",
+      "weaknessLabel": "Weakness",
+      "dmgProcLabel": "Dmg/Proc",
+      "procChanceLabel": "Proc Chance",
+      "critInfoNote": "Low Blow and Savage Blow are critical-hit charms whose value depends on your weapon's crit damage. They are informational only and never placed in the elemental ranking.",
+      "rationales": {
+        "weakness-exploit": "Exploits elemental weakness for maximum multiplier.",
+        "highest-damage": "Highest expected average damage.",
+        "high-proc-aoe": "High proc chance and AoE damage on-kill.",
+        "self-health": "Capped by creature max HP, scales with character health.",
+        "self-mana": "Capped by creature max HP, scales with character mana."
+      }
+    },
+    "strategies": {
+      "max-damage": {
+        "title": "Max Damage",
+        "description": "Absolute peak damage ignoring slot budget."
+      },
+      "slot-budget": {
+        "title": "Slot-budget Optimal",
+        "description": "Optimal allocation respecting your active slot budget."
+      },
+      "weakness-exploit": {
+        "title": "Weakness Exploit",
+        "description": "Only assigns charms to monsters with elemental weaknesses (>100% mod)."
+      }
     },
     "emptyState": {
       "title": "Recommended setup",
@@ -415,7 +454,8 @@
     "errors": {
       "pasteLog": "Please paste the Hunt Analyzer log.",
       "selectCharm": "Please select at least one charm.",
-      "analyzeError": "An error occurred while analyzing. Please check your input and try again."
+      "analyzeError": "An error occurred while analyzing. Please check your input and try again.",
+      "levelRequired": "Character level is required to apply the damage cap."
     }
   },
   "ToolsPage": {

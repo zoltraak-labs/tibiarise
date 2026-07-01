@@ -345,7 +345,7 @@
         "copy": "Copiar comando",
         "copied": "Copiado al portapapeles.",
         "awaitingLogs": "A la espera de logs del Party Hunt Analyzer",
-        "balanced": "El split está perfectamente equilibrado. No se necesitan transferencias.",
+"balanced": "El split está perfectamente equilibrado. No se necesitan transferencias.",
         "recommendedTransfers": "Transferencias recomendadas",
         "copyFull": "Copiar mensaje completo del portapapeles",
         "copyPlayerTransfers": "Copiar transferencias de {player}",
@@ -357,61 +357,101 @@
     }
   },
   "CharmFinderPage": {
-    "title": "Charm Finder",
-    "subtitle": "Pega tu log del Hunt Analyzer para encontrar la configuración óptima de charms.",
-    "description": "Pega el log de tu Hunt Analyzer para encontrar la configuración óptima de charms para tu hunt.",
-    "badge": "Charm Finder",
+    "title": "Buscador de charms",
+    "subtitle": "Pega el registro de Hunt Analyzer para encontrar la configuración óptima de charms.",
+    "description": "Pega el registro de tu Hunt Analyzer para encontrar la configuración óptima de charms para tu hunt.",
+    "badge": "Buscador de charms",
     "selectAll": "Seleccionar todo",
     "clearAll": "Limpiar selección",
-    "characterHP": "HP del personaje",
+    "characterHP": "Vida del personaje",
     "characterMana": "Maná del personaje",
+    "characterLevel": "Nivel del personaje",
+    "slotBudget": "Límite de slots activos",
     "form": {
-      "hp": { "placeholder": "Ej. 5000" },
-      "mana": { "placeholder": "Ej. 15000" }
+      "hp": { "placeholder": "Ej: 5000" },
+      "mana": { "placeholder": "Ej: 15000" },
+      "level": { "placeholder": "Ej: 300" }
+    },
+    "budgetOptions": {
+      "free": "2 (Gratis)",
+      "premium": "6 (Premium)",
+      "unlimited": "Ilimitado (Expansión)"
     },
     "step1": {
       "title": "Charms desbloqueados",
       "description": "Selecciona todos los charms que posees actualmente."
     },
     "step2": {
-      "title": "Pegar log de hunt",
-      "description": "Copia los datos de tu Hunt Analyzer de Tibia y pégalos abajo.",
+      "title": "Pegar registro de hunt",
+      "description": "Copia los datos de tu sesión de Hunt Analyzer en Tibia y pégalos abajo.",
       "hint": "Presiona Ctrl+Enter para analizar"
     },
     "analyzeButton": {
       "loading": "Analizando...",
-      "idle": "Encontrar configuración óptima"
+      "idle": "Buscar configuración óptima"
     },
     "results": {
       "optimalTitle": "Configuración óptima",
       "optimalDescription": "Asignaciones globales calculadas para el máximo DPS.",
-      "efficiency": "100% eficiencia",
-      "kills": "Kills: {count}",
+      "efficiency": "{pct}% de Eficiencia",
+      "kills": "Bajas: {count}",
       "weak": "Débil:",
       "immune": "Inmune:",
       "dmgPerProc": "~{n} daño/proc",
-      "noCharm": "Sin charm disponible",
+      "noCharm": "Ningún charm disponible",
       "selectCharms": "Selecciona charms primero",
       "alternativeTitle": "Configuraciones alternativas",
       "option": "Opción #{n}",
-      "alternativeDescription": "Esta configuración obtiene una puntuación de {score}, siendo un {pct}% menos efectiva que la configuración óptima anterior."
+      "alternativeDescription": "Esta configuración obtiene una puntuación de {score}, siendo aproximadamente {pct}% menos eficiente que la configuración óptima anterior.",
+      "analyzing": "Analizando hunt...",
+      "creatures": "Criaturas",
+      "slotsUsed": "Slots usados",
+      "clear": "Limpar",
+      "selectedCount": "{n} seleccionado(s)",
+      "footerNote": "La barra de progreso estima la eficiencia relativa según las bajas de la sesión. Los resultados pueden variar según las bajas anteriores.",
+      "weaknessLabel": "Debilidad",
+      "dmgProcLabel": "Daño/Proc",
+      "procChanceLabel": "Probabilidad de Proc",
+      "critInfoNote": "Low Blow y Savage Blow son charms de golpe crítico cuyo valor depende del daño crítico de tu arma. Son solo informativos y nunca se incluyen en el ranking elemental.",
+      "rationales": {
+        "weakness-exploit": "Explota la debilidad elemental para obtener el multiplicador máximo.",
+        "highest-damage": "Mayor daño promedio esperado.",
+        "high-proc-aoe": "Alta probabilidad de proc y daño en área al eliminar.",
+        "self-health": "Limitado por la vida máxima de la criatura, escala con la vida del personaje.",
+        "self-mana": "Limitado por la vida máxima de la criatura, escala con el maná del personaje."
+      }
+    },
+    "strategies": {
+      "max-damage": {
+        "title": "Daño Máximo",
+        "description": "Configuración para el pico de daño absoluto ignorando el límite de slots."
+      },
+      "slot-budget": {
+        "title": "Óptimo por Slots",
+        "description": "Asignación óptima respetando tu límite de slots activos."
+      },
+      "weakness-exploit": {
+        "title": "Explotar Debilidades",
+        "description": "Solo asigna charms a monstruos con debilidades elementales (modificador > 100%)."
+      }
     },
     "emptyState": {
       "title": "Configuración recomendada",
       "description": "Los resultados del algoritmo se mostrarán aquí.",
-      "noAnalysis": "Sin análisis aún",
-      "instruction": "Selecciona tus charms desbloqueados, pega el log del Hunt Analyzer de Tibia y haz clic en \"Encontrar Configuración Óptima\" para ejecutar el solver."
+      "noAnalysis": "Ningún análisis aún",
+      "instruction": "Selecciona tus charms desbloqueados, pega tu registro de Hunt Analyzer de Tibia y haz clic en \"Buscar configuración óptima\" para ejecutar el solucionador."
     },
     "tips": {
-      "title": "Consejos de experto",
+      "title": "Consejos de expertos",
       "tip1": "Selecciona todos los charms que posees para permitir una mejor optimización",
-      "tip2": "Usa logs con muchos kills (100+) para mejores resultados",
-      "tip3": "El optimizador realiza verificaciones elementales en tiempo real automáticamente"
+      "tip2": "Utiliza registros con bastantes bajas (100+) para obtener mejores resultados",
+      "tip3": "El optimizador realiza comprobaciones elementales en tiempo real de forma automática"
     },
     "errors": {
-      "pasteLog": "Pega el log del Hunt Analyzer.",
-      "selectCharm": "Selecciona al menos un charm.",
-      "analyzeError": "Ocurrió un error durante el análisis. Verifica tu entrada e inténtalo de nuevo."
+      "pasteLog": "Por favor, pega el registro de Hunt Analyzer.",
+      "selectCharm": "Por favor, selecciona al menos un charm.",
+      "analyzeError": "Ocurrió un error al analizar. Comprueba tu entrada e inténtalo de nuevo.",
+      "levelRequired": "El nivel del personaje es obligatorio para aplicar el límite de daño."
     }
   },
   "ToolsPage": {
