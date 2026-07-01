@@ -55,6 +55,21 @@ test("elementMod handles missing and valid mods correctly", () => {
   assert.strictEqual(elementMod(incompleteCreature, "fire"), 1.0);
 });
 
+test("elementMod defaults to 1.0 when mod is NaN", () => {
+  const NaNMonster = dummyCreature({
+    mods: {
+      physical: 1.0,
+      fire: NaN,
+      earth: 1.0,
+      ice: 1.0,
+      energy: 1.0,
+      death: 1.0,
+      holy: 1.0,
+    }
+  });
+  assert.strictEqual(elementMod(NaNMonster, "fire"), 1.0);
+});
+
 test("elemental charms apply HP-based formula and level cap correctly", () => {
   const freezeCharm = CHARM_MECHANICS.freeze;
   const stats = dummyStats({ level: 300 }); // Cap = 2 * 300 = 600
@@ -83,6 +98,13 @@ test("elemental charms apply weakness, resistance, and immunity correctly", () =
   // Case 3: Immune 0.0x (returns 0)
   const immuneCreature = dummyCreature({ maxHp: 10000, mods: { ...dummyCreature().mods, ice: 0 } });
   assert.strictEqual(perProcDamage(freezeCharm, immuneCreature, stats), 0);
+});
+
+test("elemental charms with 0% mod return exactly 0", () => {
+  const fireCharm = CHARM_MECHANICS.enflame;
+  const stats = dummyStats({ level: 300 });
+  const immuneCreature = dummyCreature({ mods: { ...dummyCreature().mods, fire: 0.0 } });
+  assert.strictEqual(perProcDamage(fireCharm, immuneCreature, stats), 0);
 });
 
 test("Carnage applies 15% HP formula and 6x level cap correctly", () => {
@@ -117,6 +139,14 @@ test("Overpower and Overflux apply self HP/Mana formulas without level cap", () 
   assert.strictEqual(perProcDamage(overflux, dummyCreature({ maxHp: 10000 }), dummyStats({ mana: 10000 })), 250);
   // Case 2: charMana = 40000 (2.5% = 1000), targetHp = 10000 (8% = 800) -> 800
   assert.strictEqual(perProcDamage(overflux, dummyCreature({ maxHp: 10000 }), dummyStats({ mana: 40000 })), 800);
+});
+
+test("Overpower and Overflux with 0 HP/Mana return exactly 0", () => {
+  const overpower = CHARM_MECHANICS.overpower;
+  const overflux = CHARM_MECHANICS.overflux;
+
+  assert.strictEqual(perProcDamage(overpower, dummyCreature({ maxHp: 10000 }), dummyStats({ hp: 0 })), 0);
+  assert.strictEqual(perProcDamage(overflux, dummyCreature({ maxHp: 10000 }), dummyStats({ mana: 0 })), 0);
 });
 
 test("non-offensive charms yield 0 damage", () => {
