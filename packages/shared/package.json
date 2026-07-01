@@ -7,13 +7,17 @@
   "exports": {
     ".": "./src/index.ts",
     "./models": "./src/models/index.ts",
-    "./utils": "./src/utils/index.ts"
+    "./utils": "./src/utils/index.ts",
+    "./charms": "./src/charms/index.ts"
   },
   "scripts": {
     "build": "tsc",
-    "lint": "eslint src/"
+    "lint": "eslint src/",
+    "test": "node --import tsx --test src/**/*.test.ts"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
     "typescript": "^5"
   }
 }
