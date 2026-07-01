@@ -8,7 +8,13 @@ export type BadgeId =
   | "predador";
 
 export type BadgeRarity = "common" | "rare" | "epic" | "legendary";
-export type BadgeTier = "none" | "novato" | "cacador" | "veterano" | "mestre" | "lendario";
+export type BadgeTier =
+  | "none"
+  | "novato"
+  | "cacador"
+  | "veterano"
+  | "mestre"
+  | "lendario";
 
 export type Badge = {
   id: BadgeId;
@@ -24,20 +30,50 @@ export function calculateBadges(data: CharacterData): Badge[] {
   const table = data.experienceTable || [];
 
   // Sem Intervalo (Streak) - Epic
-  const streakTiers = { novato: 7, cacador: 30, veterano: 90, mestre: 180, lendario: 365 };
-  const streakInfo = getTierInfo(data.character.streak || 0, streakTiers, "epic", "sem_intervalo");
+  const streakTiers = {
+    novato: 7,
+    cacador: 30,
+    veterano: 90,
+    mestre: 180,
+    lendario: 365,
+  };
+  const streakInfo = getTierInfo(
+    data.character.streak || 0,
+    streakTiers,
+    "epic",
+    "sem_intervalo",
+  );
 
   // Presença (Total Days) - Common
   const daysValue = data.pagination?.total ?? table.length;
-  const daysTiers = { novato: 15, cacador: 60, veterano: 150, mestre: 365, lendario: 730 };
+  const daysTiers = {
+    novato: 15,
+    cacador: 60,
+    veterano: 150,
+    mestre: 365,
+    lendario: 730,
+  };
   const daysInfo = getTierInfo(daysValue, daysTiers, "common", "presenca");
 
   // Ascensão (Levels last 7 days) - Rare
   const last7 = table.slice(0, 7);
   const weeklyLevels =
-    last7.length > 1 ? (last7[0].level ?? 0) - (last7[last7.length - 1].level ?? 0) : 0;
-  const ascensaoTiers = { novato: 1, cacador: 2, veterano: 3, mestre: 5, lendario: 10 };
-  const ascensaoInfo = getTierInfo(weeklyLevels, ascensaoTiers, "rare", "ascensao");
+    last7.length > 1
+      ? (last7[0].level ?? 0) - (last7[last7.length - 1].level ?? 0)
+      : 0;
+  const ascensaoTiers = {
+    novato: 1,
+    cacador: 2,
+    veterano: 3,
+    mestre: 5,
+    lendario: 10,
+  };
+  const ascensaoInfo = getTierInfo(
+    weeklyLevels,
+    ascensaoTiers,
+    "rare",
+    "ascensao",
+  );
 
   // A Grande Conta (Total accumulated XP) - Legendary
   const totalXP = table.length > 0 ? (table[0].totalExperience ?? 0) : 0;
@@ -48,14 +84,27 @@ export function calculateBadges(data: CharacterData): Badge[] {
     mestre: 50_000_000_000,
     lendario: 100_000_000_000,
   };
-  const grandAccountInfo = getTierInfo(totalXP, grandAccountTiers, "legendary", "a_grande_conta");
+  const grandAccountInfo = getTierInfo(
+    totalXP,
+    grandAccountTiers,
+    "legendary",
+    "a_grande_conta",
+  );
 
   // Predador (Best day vs month avg ratio) - Epic
   const last30 = table.slice(0, 30);
-  const maxXPDay = last30.length > 0 ? Math.max(...last30.map((e) => e.experience)) : 0;
-  const avgDailyXP = last30.reduce((sum, e) => sum + e.experience, 0) / (last30.length || 1);
+  const maxXPDay =
+    last30.length > 0 ? Math.max(...last30.map((e) => e.experience)) : 0;
+  const avgDailyXP =
+    last30.reduce((sum, e) => sum + e.experience, 0) / (last30.length || 1);
   const hunterRatio = avgDailyXP > 0 ? maxXPDay / avgDailyXP : 0;
-  const hunterTiers = { novato: 2, cacador: 4, veterano: 8, mestre: 15, lendario: 30 };
+  const hunterTiers = {
+    novato: 2,
+    cacador: 4,
+    veterano: 8,
+    mestre: 15,
+    lendario: 30,
+  };
   const hunterInfo = getTierInfo(hunterRatio, hunterTiers, "epic", "predador");
 
   return [streakInfo, daysInfo, ascensaoInfo, grandAccountInfo, hunterInfo];
@@ -63,9 +112,15 @@ export function calculateBadges(data: CharacterData): Badge[] {
 
 function getTierInfo(
   current: number,
-  tiers: { novato: number; cacador: number; veterano: number; mestre: number; lendario: number },
+  tiers: {
+    novato: number;
+    cacador: number;
+    veterano: number;
+    mestre: number;
+    lendario: number;
+  },
   rarity: BadgeRarity,
-  id: BadgeId
+  id: BadgeId,
 ): Badge {
   let tier: BadgeTier = "none";
   let threshold = tiers.novato;
@@ -80,22 +135,26 @@ function getTierInfo(
   } else if (current >= tiers.mestre) {
     tier = "mestre";
     threshold = tiers.lendario;
-    progress = (current - tiers.mestre) / Math.max(tiers.lendario - tiers.mestre, 1);
+    progress =
+      (current - tiers.mestre) / Math.max(tiers.lendario - tiers.mestre, 1);
     unlocked = true;
   } else if (current >= tiers.veterano) {
     tier = "veterano";
     threshold = tiers.mestre;
-    progress = (current - tiers.veterano) / Math.max(tiers.mestre - tiers.veterano, 1);
+    progress =
+      (current - tiers.veterano) / Math.max(tiers.mestre - tiers.veterano, 1);
     unlocked = true;
   } else if (current >= tiers.cacador) {
     tier = "cacador";
     threshold = tiers.veterano;
-    progress = (current - tiers.cacador) / Math.max(tiers.veterano - tiers.cacador, 1);
+    progress =
+      (current - tiers.cacador) / Math.max(tiers.veterano - tiers.cacador, 1);
     unlocked = true;
   } else if (current >= tiers.novato) {
     tier = "novato";
     threshold = tiers.cacador;
-    progress = (current - tiers.novato) / Math.max(tiers.cacador - tiers.novato, 1);
+    progress =
+      (current - tiers.novato) / Math.max(tiers.cacador - tiers.novato, 1);
     unlocked = true;
   } else {
     threshold = tiers.novato;

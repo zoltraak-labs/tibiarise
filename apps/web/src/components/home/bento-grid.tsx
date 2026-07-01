@@ -38,9 +38,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
           <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-sage font-medium mb-2">
             {t("risingStars.title")}
           </div>
-          <p className="text-[13px] text-muted-foreground">
-            {t("risingStars.subtitle")}
-          </p>
+          <p className="text-[13px] text-ink">{t("risingStars.subtitle")}</p>
         </div>
 
         <div className="flex flex-col gap-2 mt-5">
@@ -53,9 +51,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
                 <div className="flex items-center gap-3">
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center font-mono text-[10px] font-medium ${
-                      i === 0
-                        ? "bg-sage text-white"
-                        : "bg-muted text-muted-foreground"
+                      i === 0 ? "bg-sage text-white" : "bg-muted text-ink"
                     }`}
                   >
                     {i + 1}
@@ -64,7 +60,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
                     <span className="block text-[13px] font-medium text-foreground">
                       {char.characterName}
                     </span>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-[10px] text-ink">
                       lv. {char.level}
                     </span>
                   </div>
@@ -75,7 +71,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
               </div>
             ))
           ) : (
-            <div className="p-4 text-[12px] text-muted-foreground border border-dashed border-border/50 rounded-[var(--radius-sm)] text-center">
+            <div className="p-4 text-[12px] text-ink border border-dashed border-border/50 rounded-[var(--radius-sm)] text-center">
               —
             </div>
           )}
@@ -103,7 +99,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
           <div className="text-[13px] font-medium text-foreground mb-1">
             {t("topLevel.title")}
           </div>
-          <p className="text-[12px] text-muted-foreground leading-snug">
+          <p className="text-[12px] text-ink leading-snug">
             {t("topLevel.subtitle")}
           </p>
         </div>
@@ -124,9 +120,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
               </div>
             </div>
           ) : (
-            <div className="font-mono text-[24px] text-muted-foreground/30">
-              —
-            </div>
+            <div className="font-mono text-[24px] text-ink/30">—</div>
           )}
         </div>
       </Card>
@@ -145,11 +139,11 @@ export function BentoGrid({ stats }: BentoGridProps) {
             <div className="font-mono text-[36px] font-light tracking-[-0.04em] text-foreground leading-none">
               {stats.totalCharacters.toLocaleString(locale)}
             </div>
-            <p className="text-[12px] text-muted-foreground mt-1.5 leading-snug">
+            <p className="text-[12px] text-ink mt-1.5 leading-snug">
               {t("community.subtitle")}
             </p>
           </div>
-          <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-muted/40 flex items-center justify-center text-muted-foreground flex-shrink-0">
+          <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-muted/40 flex items-center justify-center text-ink flex-shrink-0">
             <Users className="w-4.5 h-4.5" />
           </div>
         </div>
@@ -170,7 +164,7 @@ export function BentoGrid({ stats }: BentoGridProps) {
               <div className="text-[13px] font-medium text-foreground mb-1 group-hover:text-sage transition-colors">
                 {t("lootSplitter.title")}
               </div>
-              <p className="text-[12px] text-muted-foreground leading-snug">
+              <p className="text-[12px] text-ink leading-snug">
                 {t("lootSplitter.subtitle")}
               </p>
             </div>

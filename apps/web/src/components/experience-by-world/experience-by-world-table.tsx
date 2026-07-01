@@ -218,7 +218,7 @@ export const ExperienceByWorldTable = () => {
 
       {/* Vocation filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-col gap-1.5 w-full sm:flex-row sm:items-center sm:gap-3 sm:w-auto">
           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 font-medium flex-shrink-0">
             {t("filterVocation.label")}
           </span>

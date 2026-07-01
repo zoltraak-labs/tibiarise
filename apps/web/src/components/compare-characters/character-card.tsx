@@ -1,7 +1,13 @@
 import { CharacterData } from "@/models/character-data.model";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle, Separator } from "@tibiarise/ui";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Separator,
+} from "@tibiarise/ui";
 
 interface CharacterCardProps {
   character: CharacterData;
@@ -38,7 +44,11 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
     experienceTable[experienceTable.length - 1].level;
 
   return (
-    <Card radius="md" padding="none" className="w-full overflow-hidden bg-card border border-border">
+    <Card
+      radius="md"
+      padding="none"
+      className="w-full overflow-hidden bg-card border border-border"
+    >
       <CardHeader>
         <CardTitle>{characterInfo.name}</CardTitle>
         <div className="grid">
@@ -60,21 +70,21 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
 
           <div className="gap-2 flex justify-between">
             <div className="text-sm font-medium">{t("card.xpGained")}</div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-ink">
               {formatNumberToLocale(totalExperienceMonth)}
             </div>
           </div>
 
           <div className="gap-2 flex justify-between">
             <div className="text-sm font-medium">{t("card.levelsGained")}</div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-ink">
               {formatNumberToLocale(totalLevels)}
             </div>
           </div>
 
           <div className="gap-2 flex justify-between">
             <div className="text-sm font-medium">{t("card.medianXPByDay")}</div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-ink">
               {formatNumberToLocale(totalExperienceMonth / 30)}
             </div>
           </div>
@@ -83,7 +93,7 @@ export const CharacterCard = ({ character }: CharacterCardProps) => {
             <div className="text-sm font-medium">
               {t("card.medianXPByWeek")}
             </div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-ink">
               {formatNumberToLocale(totalExperienceMonth / 7)}
             </div>
           </div>

@@ -90,7 +90,7 @@ export function Sidebar({ className }: SidebarProps) {
             <div className="mt-3">
               <Link
                 href="/"
-                className="inline-flex items-center text-sm hover:text-primary text-muted-foreground transition-colors group"
+                className="inline-flex items-center text-sm hover:text-primary text-ink transition-colors group"
               >
                 <ChevronLeftIcon
                   size={14}
@@ -169,7 +169,7 @@ export function Sidebar({ className }: SidebarProps) {
                   <p className="text-sm font-medium truncate">
                     {user.data?.user?.name}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-xs text-ink truncate">
                     {user.data?.user?.email}
                   </p>
                 </div>
@@ -205,9 +205,7 @@ export function Sidebar({ className }: SidebarProps) {
               </TooltipTrigger>
               <TooltipContent side="right">
                 <p className="font-medium">{user.data?.user?.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {user.data?.user?.email}
-                </p>
+                <p className="text-xs text-ink">{user.data?.user?.email}</p>
               </TooltipContent>
             </Tooltip>
           )}
@@ -234,7 +232,7 @@ function NavItem({ icon: Icon, title, href, active, collapsed }: NavItemProps) {
         "relative overflow-hidden",
         active
           ? "text-primary font-semibold"
-          : "text-muted-foreground hover:bg-accent/30 hover:text-foreground",
+          : "text-ink hover:bg-accent/30 hover:text-foreground",
         collapsed ? "justify-center px-2" : "",
       )}
     >

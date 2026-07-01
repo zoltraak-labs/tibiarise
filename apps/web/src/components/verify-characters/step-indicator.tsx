@@ -20,13 +20,14 @@ export const StepIndicator = ({
         >
           1
         </Badge>
-        <span className="text-xs text-muted-foreground">
-          {t("stepsLabels.firstStep")}
-        </span>
+        <span className="text-xs text-ink">{t("stepsLabels.firstStep")}</span>
       </div>
       <div className="grow mx-2 flex items-center">
         <Separator
-          className={cn("h-0.5", verificationState.currentStep >= 1 ? "bg-primary" : "bg-border")}
+          className={cn(
+            "h-0.5",
+            verificationState.currentStep >= 1 ? "bg-primary" : "bg-border",
+          )}
         />
       </div>
       <div className="flex flex-col items-center">
@@ -36,13 +37,14 @@ export const StepIndicator = ({
         >
           2
         </Badge>
-        <span className="text-xs text-muted-foreground">
-          {t("stepsLabels.secondStep")}
-        </span>
+        <span className="text-xs text-ink">{t("stepsLabels.secondStep")}</span>
       </div>
       <div className="grow mx-2 flex items-center">
         <Separator
-          className={cn("h-0.5", verificationState.currentStep >= 2 ? "bg-primary" : "bg-border")}
+          className={cn(
+            "h-0.5",
+            verificationState.currentStep >= 2 ? "bg-primary" : "bg-border",
+          )}
         />
       </div>
       <div className="flex flex-col items-center">
@@ -52,9 +54,7 @@ export const StepIndicator = ({
         >
           3
         </Badge>
-        <span className="text-xs text-muted-foreground">
-          {t("stepsLabels.thirdStep")}
-        </span>
+        <span className="text-xs text-ink">{t("stepsLabels.thirdStep")}</span>
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ export const Footer = () => {
         </Link>
       </span>
 
-      <div className="flex gap-4 text-xs font-medium text-muted-foreground my-2">
+      <div className="flex gap-4 text-xs font-medium text-ink my-2">
         <Link href="/privacy" className="hover:text-primary transition-colors">
           {t("privacy")}
         </Link>
@@ -47,9 +47,11 @@ export const Footer = () => {
         <Button
           type="button"
           onClick={() => {
-            window.dispatchEvent(new CustomEvent("tibiarise-open-cookie-preferences"));
+            window.dispatchEvent(
+              new CustomEvent("tibiarise-open-cookie-preferences"),
+            );
           }}
-          className="hover:text-primary transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium text-muted-foreground"
+          className="hover:text-primary transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium text-ink"
         >
           {t("cookies")}
         </Button>

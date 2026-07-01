@@ -36,14 +36,12 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
             <h3 className="text-lg font-medium font-sans text-foreground">
               {t("title")}
             </h3>
-            <p className="text-xs text-muted-foreground">
-              {t("subtitle")}
-            </p>
+            <p className="text-xs text-ink">{t("subtitle")}</p>
           </div>
         </div>
 
         <div className="mt-4 md:mt-0 bg-paper-2 border border-border-default rounded-[var(--radius-sm)] px-4 py-2 flex items-center gap-3">
-          <span className="text-sm text-muted-foreground font-medium">
+          <span className="text-sm text-ink font-medium">
             {t("totalProfitLabel")}
           </span>
           <span className="text-lg font-black text-success font-mono tabular-nums">
@@ -90,7 +88,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
                   <span className="font-bold text-sm text-foreground truncate max-w-[140px]">
                     {hunt.characterName}
                   </span>
-                  <span className="text-xs text-muted-foreground truncate max-w-[140px] font-medium">
+                  <span className="text-xs text-ink truncate max-w-[140px] font-medium">
                     {hunt.huntName}
                   </span>
                 </div>
@@ -102,7 +100,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
                     {hunt.profit > 0 ? "+" : ""}
                     {formatTibiaCurrency(hunt.profit)}
                   </span>
-                  <span className="text-[10px] text-muted-foreground font-medium">
+                  <span className="text-[10px] text-ink font-medium">
                     {new Date(hunt.timeAgo).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",

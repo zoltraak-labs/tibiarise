@@ -23,7 +23,7 @@ interface SharedBreadcrumbProps {
 export function SharedBreadcrumb({ items, className }: SharedBreadcrumbProps) {
   return (
     <Breadcrumb className={className}>
-      <BreadcrumbList className="flex items-center gap-2 text-sm text-muted-foreground">
+      <BreadcrumbList className="flex items-center gap-2 text-sm text-ink">
         <BreadcrumbItem>
           <BreadcrumbLink
             asChild

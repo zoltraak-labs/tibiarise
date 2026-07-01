@@ -4,25 +4,38 @@ interface RemoveRestoreButtonProps {
   removed: boolean;
   onClick: () => void;
   className?: string;
+  /** Player name, used to build a specific accessible name (e.g. "Remove Gandalf from split"). */
+  playerName?: string;
 }
 
 export function RemoveRestoreButton({
   removed,
   onClick,
   className,
+  playerName,
 }: RemoveRestoreButtonProps) {
+  const label = removed
+    ? playerName
+      ? `Restore ${playerName} to split`
+      : "Restore player"
+    : playerName
+      ? `Remove ${playerName} from split`
+      : "Remove player";
+
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
+      title={label}
       className={cn(
         "w-6 h-6 rounded-full flex items-center justify-center border transition-colors cursor-pointer",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-mid focus-visible:ring-offset-1",
         removed
           ? "bg-sage-light border-sage-mid/40 text-sage hover:bg-sage-mid/20"
           : "bg-paper-3 border-border text-ink-4 hover:text-terra hover:bg-terra-light hover:border-terra-light",
         className
       )}
-      title={removed ? "Restore player" : "Remove player"}
     >
       {removed ? (
         // Restore icon (↺)
@@ -33,6 +46,7 @@ export function RemoveRestoreButton({
           stroke="currentColor"
           strokeWidth="2.5"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -49,6 +63,7 @@ export function RemoveRestoreButton({
           stroke="currentColor"
           strokeWidth="2.5"
           viewBox="0 0 12 12"
+          aria-hidden="true"
         >
           <path strokeLinecap="round" d="M1.5 1.5l9 9m-9 0l9-9" />
         </svg>

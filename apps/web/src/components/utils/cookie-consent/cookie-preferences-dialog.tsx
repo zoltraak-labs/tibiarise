@@ -42,7 +42,7 @@ export function CookiePreferencesDialog({
           <DialogTitle className="text-2xl font-sans font-medium text-foreground">
             {t("title")}
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+          <DialogDescription className="text-sm text-ink leading-relaxed">
             {t("description")}
           </DialogDescription>
         </DialogHeader>
@@ -54,7 +54,7 @@ export function CookiePreferencesDialog({
               <Label className="text-base font-semibold text-foreground">
                 {t("essential.title")}
               </Label>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-xs text-ink leading-relaxed">
                 {t("essential.description")}
               </p>
             </div>
@@ -67,7 +67,7 @@ export function CookiePreferencesDialog({
               <Label className="text-base font-semibold text-foreground">
                 {t("analytics.title")}
               </Label>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-xs text-ink leading-relaxed">
                 {t("analytics.description")}
               </p>
             </div>
@@ -85,7 +85,9 @@ export function CookiePreferencesDialog({
             onClick={() => onOpenChange(false)}
             className="w-full sm:w-auto rounded-xl border-border/50 hover:bg-muted/30"
           >
-            {t("essential.title") === "Necessary Cookies" ? "Cancel" : "Cancelar"}
+            {t("essential.title") === "Necessary Cookies"
+              ? "Cancel"
+              : "Cancelar"}
           </Button>
           <Button
             onClick={handleSave}

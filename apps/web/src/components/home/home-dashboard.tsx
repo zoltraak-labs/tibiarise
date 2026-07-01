@@ -63,17 +63,13 @@ function CardTitle({ children }: { children: React.ReactNode }) {
 }
 
 function CardSub({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-[12px] text-muted-foreground font-mono mb-4">
-      {children}
-    </div>
-  );
+  return <div className="text-[12px] text-ink font-mono mb-4">{children}</div>;
 }
 
 function IconBox({ icon: Icon }: { icon: PhosphorIcon }) {
   return (
     <div className="w-[34px] h-[34px] rounded-[var(--radius-sm)] bg-muted/50 flex items-center justify-center mb-3">
-      <Icon size={16} className="text-muted-foreground/60" />
+      <Icon size={16} className="text-ink/60" />
     </div>
   );
 }
@@ -117,7 +113,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                   key={char.id}
                   className="flex items-center gap-3 py-2.5 border-b border-border/50 last:border-b-0"
                 >
-                  <div className="font-mono text-[11px] text-muted-foreground/50 w-4 text-center flex-shrink-0">
+                  <div className="font-mono text-[11px] text-ink/50 w-4 text-center flex-shrink-0">
                     {i + 1}
                   </div>
                   <Initials name={char.characterName} />
@@ -125,7 +121,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                     <div className="text-[13px] font-medium text-foreground truncate">
                       {char.characterName}
                     </div>
-                    <div className="text-[11px] text-muted-foreground font-mono">
+                    <div className="text-[11px] text-ink font-mono">
                       Level {char.level}
                     </div>
                   </div>
@@ -135,7 +131,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                 </div>
               ))
             ) : (
-              <div className="py-6 text-sm text-muted-foreground text-center">
+              <div className="py-6 text-sm text-ink text-center">
                 No data yet.
               </div>
             )}
@@ -162,12 +158,12 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
               <div className="text-[13px] font-medium text-foreground mt-1.5">
                 {stats.topLevel.characterName}
               </div>
-              <div className="text-[11px] font-mono text-muted-foreground">
+              <div className="text-[11px] font-mono text-ink">
                 {stats.topLevel.vocation}
               </div>
             </>
           ) : (
-            <div className="text-muted-foreground text-lg">--</div>
+            <div className="text-ink text-lg">--</div>
           )}
         </DashCard>
       </div>
@@ -178,10 +174,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
         <DashCard className="flex flex-col justify-between min-h-[130px]">
           <div className="flex items-start justify-between">
             <CardTitle>{t("community.title")}</CardTitle>
-            <Users
-              size={18}
-              className="text-muted-foreground/40 flex-shrink-0 mt-0.5"
-            />
+            <Users size={18} className="text-ink/40 flex-shrink-0 mt-0.5" />
           </div>
           <div>
             <div className="text-[34px] font-light tracking-[-0.04em] text-foreground leading-none my-2.5">
@@ -189,7 +182,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                 {stats.totalCharacters.toLocaleString(locale)}
               </strong>
             </div>
-            <div className="font-mono text-[11px] text-muted-foreground">
+            <div className="font-mono text-[11px] text-ink">
               {t("community.subtitle")}
             </div>
           </div>
@@ -202,10 +195,10 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
               <CardTitle>{t("lootSplitter.title")}</CardTitle>
               <Calculator
                 size={18}
-                className="text-muted-foreground/40 flex-shrink-0 mt-0.5"
+                className="text-ink/40 flex-shrink-0 mt-0.5"
               />
             </div>
-            <div className="text-[13px] text-muted-foreground mt-2 leading-snug">
+            <div className="text-[13px] text-ink mt-2 leading-snug">
               {tFeatures("lootSplitter.description")}
             </div>
           </DashCard>
@@ -216,12 +209,9 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
           <DashCard className="flex flex-col justify-between min-h-[130px] cursor-pointer hover:border-border transition-colors">
             <div className="flex items-start justify-between">
               <CardTitle>{tFeatures("bossCompanion.title")}</CardTitle>
-              <Clock
-                size={18}
-                className="text-muted-foreground/40 flex-shrink-0 mt-0.5"
-              />
+              <Clock size={18} className="text-ink/40 flex-shrink-0 mt-0.5" />
             </div>
-            <div className="text-[13px] text-muted-foreground mt-2 leading-snug">
+            <div className="text-[13px] text-ink mt-2 leading-snug">
               {tFeatures("bossCompanion.description")}
             </div>
           </DashCard>
@@ -234,11 +224,11 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
           <div className="flex items-start justify-between mb-4">
             <div>
               <CardTitle>{t("ProfitTicker.title")}</CardTitle>
-              <div className="text-[12px] font-mono text-muted-foreground">
+              <div className="text-[12px] font-mono text-ink">
                 {t("ProfitTicker.subtitle")}
               </div>
             </div>
-            <div className="font-mono text-[11px] text-muted-foreground flex-shrink-0 ml-4">
+            <div className="font-mono text-[11px] text-ink flex-shrink-0 ml-4">
               {t("ProfitTicker.totalProfitLabel")}{" "}
               <span className="text-sage font-medium">
                 {formatTibiaCurrency(stats.totalProfit)}
@@ -263,7 +253,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                     <div className="text-[12px] font-medium text-foreground truncate mb-0.5">
                       {hunt.huntName}
                     </div>
-                    <div className="text-[11px] text-muted-foreground font-mono truncate mb-1.5">
+                    <div className="text-[11px] text-ink font-mono truncate mb-1.5">
                       {hunt.characterName}
                     </div>
                     <div
@@ -277,7 +267,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                       {hunt.profit > 0 ? "+" : ""}
                       {formatTibiaCurrency(hunt.profit)}
                     </div>
-                    <div className="font-mono text-[10px] text-muted-foreground/50 mt-0.5">
+                    <div className="font-mono text-[10px] text-ink/50 mt-0.5">
                       {new Date(hunt.timeAgo).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
