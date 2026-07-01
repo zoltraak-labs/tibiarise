@@ -8,7 +8,7 @@ test("constants are correctly defined", () => {
   assert.strictEqual(OVER_TARGET_FRACTION, 0.08);
 });
 
-test("every catalog charm has a mechanics entry and correct attributes", () => {
+test("every catalog charm has a mechanics entry", () => {
   const expectedCharms = [
     "carnage", "curse", "divineWrath", "dodge", "enflame", "freeze",
     "lowBlow", "overpower", "overflux", "parry", "poison", "savageBlow",
@@ -19,8 +19,18 @@ test("every catalog charm has a mechanics entry and correct attributes", () => {
     const charm = CHARM_MECHANICS[id];
     assert.ok(charm, `Missing mechanics for ${id}`);
     assert.strictEqual(charm.id, id);
+  }
+});
 
-    // Verify offensive/defensive classification
+test("every charm has correct offensive/defensive classification", () => {
+  const expectedCharms = [
+    "carnage", "curse", "divineWrath", "dodge", "enflame", "freeze",
+    "lowBlow", "overpower", "overflux", "parry", "poison", "savageBlow",
+    "wound", "zap"
+  ];
+
+  for (const id of expectedCharms) {
+    const charm = CHARM_MECHANICS[id];
     if (["dodge", "parry", "lowBlow", "savageBlow"].includes(id)) {
       assert.strictEqual(charm.offensive, false);
       if (["dodge", "parry"].includes(id)) {
