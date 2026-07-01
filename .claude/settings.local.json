@@ -56,7 +56,23 @@
       "Bash(pkill -f \"node shot.js\")",
       "Bash(pkill -f \"next dev\")",
       "Bash(pkill -f \"npm run dev:web\")",
-      "Bash(rm -f /tmp/claude-1000/shot-*.png)"
+      "Bash(rm -f /tmp/claude-1000/shot-*.png)",
+      "WebFetch(domain:www.tibiawiki.com.br)",
+      "WebFetch(domain:tibia.fandom.com)",
+      "WebSearch",
+      "WebFetch(domain:tibiamaps.io)",
+      "WebFetch(domain:www.tibiabuddy.com)",
+      "Bash(node -e \"const d=require\\('./apps/web/dictionaries/en.json'\\); console.log\\('CharmFinderPage:'\\); console.log\\(JSON.stringify\\(d.CharmFinderPage,null,1\\)\\); console.log\\('Charms:'\\); console.log\\(JSON.stringify\\(d.Charms,null,1\\)\\);\")",
+      "WebFetch(domain:www.exevopan.com)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
+      "Bash(npx playwright *)",
+      "Bash(node *)",
+      "Bash(find / -name \"libnspr4.so*\")",
+      "Bash(dpkg -l)",
+      "Bash(curl -sL http://localhost:3000)",
+      "Bash(curl -sL \"http://localhost:3000/_next/static/chunks/%5Broot-of-the-server%5D__f55b2392._.css\")",
+      "Bash(curl -sL \"http://localhost:3000/en\")",
+      "Bash(grep -o \"\\\\.bg-paper[,{ ][^}]*}\" /tmp/claude-1000/-home-guih-www-tibiarise/e79876eb-775b-4f15-b7f8-9e2c2e0c0d28/scratchpad/page.css)"
     ]
   }
 }
