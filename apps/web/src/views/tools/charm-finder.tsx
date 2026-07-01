@@ -247,7 +247,7 @@ export default function CharmFinderView() {
                   onChange={(e) =>
                     setCharacterLevel(parseInt(e.target.value) || 0)
                   }
-                  className="h-9 text-[13px]"
+                  className="h-9 text-[13px] px-3 bg-paper border-border"
                   min="0"
                 />
               </div>
@@ -263,7 +263,7 @@ export default function CharmFinderView() {
                       val === "unlimited" ? "unlimited" : (parseInt(val) as 2 | 6)
                     );
                   }}
-                  className="w-full h-9 px-3 text-[13px] bg-paper border border-border rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-sage/30 outline-none text-ink cursor-pointer"
+                  className="w-full h-9 px-3 text-[13px] bg-paper border border-border rounded-[var(--radius-sm)] outline-none focus:border-sage focus:ring-3 focus:ring-sage-light transition-all duration-200 text-ink cursor-pointer"
                 >
                   <option value={2}>{t("CharmFinderPage.budgetOptions.free")}</option>
                   <option value={6}>{t("CharmFinderPage.budgetOptions.premium")}</option>
@@ -388,7 +388,7 @@ export default function CharmFinderView() {
                       onChange={(e) =>
                         setCharacterHealth(parseInt(e.target.value) || 0)
                       }
-                      className="h-9 text-[13px]"
+                      className="h-9 text-[13px] px-3 bg-paper border-border"
                       min="0"
                     />
                   </div>
@@ -405,7 +405,7 @@ export default function CharmFinderView() {
                       onChange={(e) =>
                         setCharacterMana(parseInt(e.target.value) || 0)
                       }
-                      className="h-9 text-[13px]"
+                      className="h-9 text-[13px] px-3 bg-paper border-border"
                       min="0"
                     />
                   </div>
