@@ -369,9 +369,17 @@
     "clearAll": "Limpar seleção",
     "characterHP": "HP do personagem",
     "characterMana": "Mana do personagem",
+    "characterLevel": "Nível do personagem",
+    "slotBudget": "Limite de slots ativos",
     "form": {
       "hp": { "placeholder": "Ex: 5000" },
-      "mana": { "placeholder": "Ex: 15000" }
+      "mana": { "placeholder": "Ex: 15000" },
+      "level": { "placeholder": "Ex: 300" }
+    },
+    "budgetOptions": {
+      "free": "2 (Grátis)",
+      "premium": "6 (Premium)",
+      "unlimited": "Ilimitado (Expansão)"
     },
     "step1": {
       "title": "Charms desbloqueados",
@@ -389,7 +397,7 @@
     "results": {
       "optimalTitle": "Configuração ótima",
       "optimalDescription": "Atribuições globais calculadas para máximo DPS.",
-      "efficiency": "100% de Eficiência",
+      "efficiency": "{pct}% de Eficiência",
       "kills": "Abates: {count}",
       "weak": "Fraco:",
       "immune": "Imune:",
@@ -398,7 +406,38 @@
       "selectCharms": "Selecione charms primeiro",
       "alternativeTitle": "Configurações alternativas",
       "option": "Opção #{n}",
-      "alternativeDescription": "Esta configuração obtém pontuação de {score}, sendo {pct}% menos eficiente que a configuração ótima acima."
+      "alternativeDescription": "Esta configuração obtém pontuação de {score}, sendo {pct}% menos eficiente que a configuração ótima acima.",
+      "analyzing": "Analisando hunt...",
+      "creatures": "Criaturas",
+      "slotsUsed": "Slots usados",
+      "clear": "Limpar",
+      "selectedCount": "{n} selecionado(s)",
+      "footerNote": "A barra de progresso estima a eficiência relativa com base nos abates da sessão. Os resultados podem variar dependendo dos abates anteriores.",
+      "weaknessLabel": "Fraqueza",
+      "dmgProcLabel": "Dano/Proc",
+      "procChanceLabel": "Chance de Proc",
+      "critInfoNote": "Low Blow e Savage Blow são charms de acerto crítico cujo valor depende do dano crítico da sua arma. Eles são apenas informativos e nunca inseridos no ranking elemental.",
+      "rationales": {
+        "weakness-exploit": "Explora fraqueza elemental para obter o multiplicador máximo.",
+        "highest-damage": "Maior dano médio esperado.",
+        "high-proc-aoe": "Alta chance de proc e dano em área ao abater.",
+        "self-health": "Limitado pelo HP máximo da criatura, escala com a vida do personagem.",
+        "self-mana": "Limitado pelo HP máximo da criatura, escala com a mana do personagem."
+      }
+    },
+    "strategies": {
+      "max-damage": {
+        "title": "Dano Máximo",
+        "description": "Configuração para pico absoluto de dano ignorando o limite de slots."
+      },
+      "slot-budget": {
+        "title": "Melhor por Slots",
+        "description": "Alocação ideal respeitando o seu limite de slots ativos."
+      },
+      "weakness-exploit": {
+        "title": "Explorar Fraquezas",
+        "description": "Apenas atribui charms a monstros com fraquezas elementais (modificador > 100%)."
+      }
     },
     "emptyState": {
       "title": "Configuração recomendada",
@@ -415,7 +454,8 @@
     "errors": {
       "pasteLog": "Cole o log do Hunt Analyzer.",
       "selectCharm": "Selecione pelo menos um charm.",
-      "analyzeError": "Ocorreu um erro durante a análise. Verifique sua entrada e tente novamente."
+      "analyzeError": "Ocorreu um erro durante a análise. Verifique sua entrada e tente novamente.",
+      "levelRequired": "O nível do personagem é obrigatório para aplicar o limite de dano."
     }
   },
   "ToolsPage": {
