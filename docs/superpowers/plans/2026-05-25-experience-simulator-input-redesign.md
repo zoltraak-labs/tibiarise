@@ -19,6 +19,7 @@
 ### Task 1: Add string display states and remove goalLevel sync useEffect
 
 **Files:**
+
 - Modify: `apps/web/src/views/experience-simulator.tsx:15-30`
 
 - [ ] **Step 1: Replace state declarations and remove useEffect**
@@ -58,6 +59,7 @@ git commit -m "refactor: add blur-commit string states, remove goalLevel sync ef
 ### Task 2: Add blur-commit handler functions
 
 **Files:**
+
 - Modify: `apps/web/src/views/experience-simulator.tsx` — add handlers after the existing `useEffect` blocks, before `getMilestones`
 
 - [ ] **Step 1: Add the three commit handlers**
@@ -67,7 +69,9 @@ Insert this block after the calculations `useEffect` (after line 43) and before 
 ```tsx
 const commitCurrentLevel = () => {
   const parsed = parseInt(currentLevelInput, 10);
-  const val = isNaN(parsed) ? currentLevel : Math.max(1, Math.min(2000, parsed));
+  const val = isNaN(parsed)
+    ? currentLevel
+    : Math.max(1, Math.min(2000, parsed));
   setCurrentLevel(val);
   setCurrentLevelInput(String(val));
   if (goalLevel <= val) {
@@ -79,7 +83,9 @@ const commitCurrentLevel = () => {
 
 const commitGoalLevel = () => {
   const parsed = parseInt(goalLevelInput, 10);
-  const val = isNaN(parsed) ? goalLevel : Math.max(currentLevel + 1, Math.min(2000, parsed));
+  const val = isNaN(parsed)
+    ? goalLevel
+    : Math.max(currentLevel + 1, Math.min(2000, parsed));
   setGoalLevel(val);
   setGoalLevelInput(String(val));
 };
@@ -113,6 +119,7 @@ git commit -m "refactor: add blur-commit handlers for level and xp inputs"
 ### Task 3: Replace Current Level slider section with input-only
 
 **Files:**
+
 - Modify: `apps/web/src/views/experience-simulator.tsx:116-147`
 
 - [ ] **Step 1: Replace the Current Level slider block**
@@ -120,10 +127,12 @@ git commit -m "refactor: add blur-commit handlers for level and xp inputs"
 Find the `{/* Slider 1: Current Level */}` section (lines 116–147) and replace entirely with:
 
 ```tsx
-{/* Current Level */}
+{
+  /* Current Level */
+}
 <div className="space-y-2">
   <div className="flex justify-between items-center">
-    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+    <label className="text-xs font-bold uppercase tracking-wider text-ink">
       {t("form.currentLevel.label")}
     </label>
     <div className="flex items-center gap-2">
@@ -135,11 +144,11 @@ Find the `{/* Slider 1: Current Level */}` section (lines 116–147) and replace
         onKeyDown={(e) => e.key === "Enter" && commitCurrentLevel()}
         className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-primary focus:ring-1 focus:ring-primary focus:outline-none"
       />
-      <span className="text-xs font-bold text-muted-foreground">LVL</span>
+      <span className="text-xs font-bold text-ink">LVL</span>
     </div>
   </div>
-  <p className="text-[10px] text-muted-foreground font-mono text-right">1 – 2,000</p>
-</div>
+  <p className="text-[10px] text-ink font-mono text-right">1 – 2,000</p>
+</div>;
 ```
 
 - [ ] **Step 2: Verify TypeScript compiles**
@@ -162,6 +171,7 @@ git commit -m "feat: replace current level slider with input-only"
 ### Task 4: Replace Goal Level slider section with input-only
 
 **Files:**
+
 - Modify: `apps/web/src/views/experience-simulator.tsx` — Goal Level section
 
 - [ ] **Step 1: Replace the Goal Level slider block**
@@ -169,10 +179,12 @@ git commit -m "feat: replace current level slider with input-only"
 Find the `{/* Slider 2: Goal Level */}` section and replace entirely with:
 
 ```tsx
-{/* Goal Level */}
+{
+  /* Goal Level */
+}
 <div className="space-y-2">
   <div className="flex justify-between items-center">
-    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+    <label className="text-xs font-bold uppercase tracking-wider text-ink">
       {t("form.goalLevel.label")}
     </label>
     <div className="flex items-center gap-2">
@@ -184,11 +196,13 @@ Find the `{/* Slider 2: Goal Level */}` section and replace entirely with:
         onKeyDown={(e) => e.key === "Enter" && commitGoalLevel()}
         className="w-20 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-secondary focus:ring-1 focus:ring-secondary focus:outline-none"
       />
-      <span className="text-xs font-bold text-muted-foreground">LVL</span>
+      <span className="text-xs font-bold text-ink">LVL</span>
     </div>
   </div>
-  <p className="text-[10px] text-muted-foreground font-mono text-right">&gt; current level</p>
-</div>
+  <p className="text-[10px] text-ink font-mono text-right">
+    &gt; current level
+  </p>
+</div>;
 ```
 
 - [ ] **Step 2: Verify TypeScript compiles**
@@ -211,6 +225,7 @@ git commit -m "feat: replace goal level slider with input-only, fix mid-typing r
 ### Task 5: Replace Daily XP slider section with input-only
 
 **Files:**
+
 - Modify: `apps/web/src/views/experience-simulator.tsx` — Daily XP section
 
 - [ ] **Step 1: Replace the Daily XP slider block**
@@ -218,10 +233,12 @@ git commit -m "feat: replace goal level slider with input-only, fix mid-typing r
 Find the `{/* Slider 3: Daily XP */}` section and replace entirely with:
 
 ```tsx
-{/* Daily XP */}
+{
+  /* Daily XP */
+}
 <div className="space-y-2">
   <div className="flex justify-between items-center">
-    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+    <label className="text-xs font-bold uppercase tracking-wider text-ink">
       {t("form.dailyExperience.label")}
     </label>
     <div className="flex items-center gap-2">
@@ -234,11 +251,11 @@ Find the `{/* Slider 3: Daily XP */}` section and replace entirely with:
         onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
         className="w-32 bg-black/40 border border-white/10 text-right font-black font-mono text-sm rounded-lg px-2 py-1 text-[#34D399] focus:ring-1 focus:ring-[#34D399] focus:outline-none"
       />
-      <span className="text-xs font-bold text-muted-foreground">XP</span>
+      <span className="text-xs font-bold text-ink">XP</span>
     </div>
   </div>
-  <p className="text-[10px] text-muted-foreground font-mono text-right">XP per day</p>
-</div>
+  <p className="text-[10px] text-ink font-mono text-right">XP per day</p>
+</div>;
 ```
 
 - [ ] **Step 2: Verify TypeScript compiles**
@@ -280,14 +297,14 @@ Navigate to `http://localhost:3000/tools/experience-simulator` (or locale equiva
 
 - [ ] **Step 4: Test edge cases**
 
-| Action | Expected result |
-|---|---|
-| Clear goalLevel input, blur | Reverts to previous valid value |
-| Type `abc` in goalLevel, blur | Reverts to previous valid value |
-| Set currentLevel to 500, goalLevel to 300, blur currentLevel | goalLevel auto-bumps to 501 |
-| Type `0` in dailyXP, blur | Commits 0, days show 0 |
-| Press Enter in any input | Same as blur — commits value |
-| No sliders visible | Confirmed — only inputs remain |
+| Action                                                       | Expected result                 |
+| ------------------------------------------------------------ | ------------------------------- |
+| Clear goalLevel input, blur                                  | Reverts to previous valid value |
+| Type `abc` in goalLevel, blur                                | Reverts to previous valid value |
+| Set currentLevel to 500, goalLevel to 300, blur currentLevel | goalLevel auto-bumps to 501     |
+| Type `0` in dailyXP, blur                                    | Commits 0, days show 0          |
+| Press Enter in any input                                     | Same as blur — commits value    |
+| No sliders visible                                           | Confirmed — only inputs remain  |
 
 - [ ] **Step 5: Commit if any fixes needed, else done**
 

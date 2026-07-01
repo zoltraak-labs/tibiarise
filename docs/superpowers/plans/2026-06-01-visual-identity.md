@@ -14,22 +14,23 @@
 
 ## File Map
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `src/app/globals.css` | Modify | Add new color tokens, update dark/light backgrounds |
-| `src/app/[locale]/(public)/layout.tsx` | Modify | Load Cinzel font, apply to headings |
-| `src/components/header/header.tsx` | Modify | Parchment texture class on header container |
-| `src/components/header/mobile-header.tsx` | Modify | Consistent parchment texture |
-| `src/views/tools/tools.tsx` | Verify/Modify | All tool cards use Tibia sprites |
-| `src/views/tools/loot-split.tsx` | Modify | Add chest sprite beside textarea label |
-| `src/app/[locale]/not-found.tsx` | Modify | Replace placeholder icon with Tibia asset |
-| `public/assets/` | Add files | Download fankit sprites needed |
+| File                                      | Action        | Responsibility                                      |
+| ----------------------------------------- | ------------- | --------------------------------------------------- |
+| `src/app/globals.css`                     | Modify        | Add new color tokens, update dark/light backgrounds |
+| `src/app/[locale]/(public)/layout.tsx`    | Modify        | Load Cinzel font, apply to headings                 |
+| `src/components/header/header.tsx`        | Modify        | Parchment texture class on header container         |
+| `src/components/header/mobile-header.tsx` | Modify        | Consistent parchment texture                        |
+| `src/views/tools/tools.tsx`               | Verify/Modify | All tool cards use Tibia sprites                    |
+| `src/views/tools/loot-split.tsx`          | Modify        | Add chest sprite beside textarea label              |
+| `src/app/[locale]/not-found.tsx`          | Modify        | Replace placeholder icon with Tibia asset           |
+| `public/assets/`                          | Add files     | Download fankit sprites needed                      |
 
 ---
 
 ## Task 1: Download fankit assets
 
 **Files:**
+
 - Add: `public/assets/Dragon_Lord.gif` (or similar iconic creature)
 - Add: `public/assets/Gravestone.gif`
 - Add: `public/assets/Flame.gif` (fire/flame for streak)
@@ -48,7 +49,7 @@ curl -L "https://tibia.fandom.com/wiki/Special:FilePath/Dragon_Lord.gif" -o publ
 # Gravestone (404 page)
 curl -L "https://tibia.fandom.com/wiki/Special:FilePath/Gravestone.gif" -o public/assets/Gravestone.gif
 
-# Flame (streak indicator)  
+# Flame (streak indicator)
 curl -L "https://tibia.fandom.com/wiki/Special:FilePath/Fire_Field.gif" -o public/assets/Flame.gif
 
 # Treasure Chest (loot split)
@@ -77,6 +78,7 @@ git commit -m "chore: add Tibia fankit sprite assets"
 ## Task 2: Add new color tokens to globals.css
 
 **Files:**
+
 - Modify: `src/app/globals.css`
 
 - [ ] **Step 1: Add new color tokens inside `@theme` block**
@@ -84,9 +86,9 @@ git commit -m "chore: add Tibia fankit sprite assets"
 In `src/app/globals.css`, inside the `@theme { ... }` block (after the existing `--color-tprimary` line), add:
 
 ```css
---color-gold: #C9A84C;
---color-forest: #4A7C4E;
---color-magic: #3B5BA5;
+--color-gold: #c9a84c;
+--color-forest: #4a7c4e;
+--color-magic: #3b5ba5;
 ```
 
 - [ ] **Step 2: Update `:root` light-mode background to parchment**
@@ -102,7 +104,7 @@ In the `:root` block inside `@layer base`, change:
 to:
 
 ```css
---background: 40 55% 95%;   /* #F5EDD6 parchment */
+--background: 40 55% 95%; /* #F5EDD6 parchment */
 --card: 40 55% 97%;
 --popover: 40 55% 97%;
 ```
@@ -120,7 +122,7 @@ In the `.dark` block, change:
 to:
 
 ```css
---background: 30 50% 7%;    /* #1A1208 dark parchment */
+--background: 30 50% 7%; /* #1A1208 dark parchment */
 --card: 30 50% 9%;
 --popover: 30 50% 9%;
 ```
@@ -141,6 +143,7 @@ git commit -m "feat: update color palette to Tibia medieval theme"
 ## Task 3: Load Cinzel font and apply to headings
 
 **Files:**
+
 - Modify: `src/app/[locale]/(public)/layout.tsx`
 
 - [ ] **Step 1: Import Cinzel alongside Inter**
@@ -188,7 +191,9 @@ At the bottom of `globals.css`, add:
 
 ```css
 @layer base {
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display), serif;
   }
 }
@@ -210,6 +215,7 @@ git commit -m "feat: add Cinzel font for medieval display headings"
 ## Task 4: Add parchment texture to header
 
 **Files:**
+
 - Modify: `src/components/header/header.tsx`
 - Modify: `src/components/header/mobile-header.tsx`
 
@@ -259,6 +265,7 @@ git commit -m "feat: add parchment border styling to headers"
 ## Task 5: Add Dragon Lord to homepage hero
 
 **Files:**
+
 - Modify: `src/app/[locale]/(public)/page.tsx` or the homepage view component
 
 - [ ] **Step 1: Find the homepage view**
@@ -284,9 +291,7 @@ In the homepage hero section, wrap the existing content and add the Dragon Lord 
 ```tsx
 <div className="relative flex flex-col md:flex-row items-center justify-between container mx-auto">
   {/* existing hero content — title, subtitle, form */}
-  <div className="flex-1">
-    {/* ... existing content unchanged ... */}
-  </div>
+  <div className="flex-1">{/* ... existing content unchanged ... */}</div>
   {/* decorative Dragon Lord — hidden on mobile */}
   <div className="hidden md:block flex-shrink-0">
     <Image
@@ -316,6 +321,7 @@ git commit -m "feat: add Dragon Lord sprite to homepage hero"
 ## Task 6: Add chest sprite to loot split
 
 **Files:**
+
 - Modify: `src/views/tools/loot-split.tsx`
 
 - [ ] **Step 1: Find the textarea form field in loot-split.tsx**
@@ -340,7 +346,7 @@ Inside the FormItem that wraps the session textarea, add before `<FormLabel>`:
   />
   <div>
     <p className="text-sm font-medium">{t("form.session.label")}</p>
-    <p className="text-xs text-muted-foreground">{t("form.session.instruction")}</p>
+    <p className="text-xs text-ink">{t("form.session.instruction")}</p>
   </div>
 </div>
 ```
@@ -375,6 +381,7 @@ git commit -m "feat: add treasure chest asset and instruction to loot split text
 ## Task 7: Update 404 page with Gravestone sprite
 
 **Files:**
+
 - Modify: `src/app/[locale]/not-found.tsx`
 
 - [ ] **Step 1: Replace placeholder icon with Gravestone**
@@ -396,8 +403,9 @@ export default function NotFound() {
         alt="Gravestone"
       />
       <h1 className="text-4xl font-bold">404 — You Died</h1>
-      <p className="text-muted-foreground max-w-md">
-        This page has respawned somewhere else. Even the bravest adventurers get lost in the dungeon.
+      <p className="text-ink max-w-md">
+        This page has respawned somewhere else. Even the bravest adventurers get
+        lost in the dungeon.
       </p>
       <Button asChild>
         <Link href="/">Respawn at Home</Link>
@@ -424,15 +432,15 @@ git commit -m "feat: update 404 page with gravestone sprite and Tibia copy"
 
 - [ ] **Step 1: Check all success criteria**
 
-| Criterion | How to test |
-|-----------|-------------|
-| Parchment light mode | Toggle to light — warm parchment background, not pure white |
-| Dark mode cohesion | Toggle to dark — warm dark brown, not blue-grey |
-| Cinzel on headings | Visit homepage, tools page — h1/h2 titles in serif Cinzel font |
-| Dragon Lord on homepage | Desktop — creature visible right of hero |
-| Chest on loot split | `/tools/loot-split` — chest gif visible above textarea |
-| 404 Tibia themed | `/en/xyz` — gravestone and Tibia copy |
-| No generic icons replacing sprites | Tools cards all use `.gif`/`.webp` Tibia sprites |
+| Criterion                          | How to test                                                    |
+| ---------------------------------- | -------------------------------------------------------------- |
+| Parchment light mode               | Toggle to light — warm parchment background, not pure white    |
+| Dark mode cohesion                 | Toggle to dark — warm dark brown, not blue-grey                |
+| Cinzel on headings                 | Visit homepage, tools page — h1/h2 titles in serif Cinzel font |
+| Dragon Lord on homepage            | Desktop — creature visible right of hero                       |
+| Chest on loot split                | `/tools/loot-split` — chest gif visible above textarea         |
+| 404 Tibia themed                   | `/en/xyz` — gravestone and Tibia copy                          |
+| No generic icons replacing sprites | Tools cards all use `.gif`/`.webp` Tibia sprites               |
 
 - [ ] **Step 2: Check both light and dark mode for each page**
 

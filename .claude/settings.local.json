@@ -37,7 +37,26 @@
       "Bash(tee /tmp/claude-1000/-home-guih-www-tibiarise/6b89c177-72da-439f-8ef2-c41280f5ab09/scratchpad/tsc.log)",
       "Bash(tee /tmp/claude-1000/-home-guih-www-tibiarise/6b89c177-72da-439f-8ef2-c41280f5ab09/scratchpad/tsc2.log)",
       "Bash(awk 'NR<=451 && /^  \"[A-Za-z]/ {ln=NR; key=$0} END{}' en.json)",
-      "Bash(awk -F: '$1<=448')"
+      "Bash(awk -F: '$1<=448')",
+      "Skill(run)",
+      "Bash(timeout 60 bash -c 'until curl -sf http://localhost:3000 >/dev/null 2>&1; do sleep 2; done')",
+      "Bash(npx --no-install playwright --version)",
+      "Bash(find / -maxdepth 4 -iname \"*chromium-cli*\")",
+      "Bash(npm ls *)",
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Read(//home/guih/.cache/**)",
+      "Read(//home/guih/.cache/puppeteer/**)",
+      "Bash(node shot.js)",
+      "Bash(sudo -n true)",
+      "Bash(ldconfig -p)",
+      "Bash(find / -maxdepth 6 -iname \"*chromium-cli*\")",
+      "Bash(find / -xdev -iname \"libnspr4.so*\")",
+      "Bash(apt list *)",
+      "Bash(pkill -f \"node shot.js\")",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(pkill -f \"npm run dev:web\")",
+      "Bash(rm -f /tmp/claude-1000/shot-*.png)"
     ]
   }
 }

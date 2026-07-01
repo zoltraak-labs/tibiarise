@@ -20,9 +20,7 @@ export default async function PrivacyPolicyPage() {
             <h1 className="text-4xl md:text-5xl font-sans font-light text-foreground text-balance">
               {t("title")}
             </h1>
-            <p className="text-xs text-muted-foreground font-medium">
-              {t("updatedAt")}
-            </p>
+            <p className="text-xs text-ink font-medium">{t("updatedAt")}</p>
           </div>
 
           <p className="text-sm text-foreground/80 leading-relaxed font-sans">

@@ -13,24 +13,26 @@
 ## File Structure
 
 The following files will be created or modified:
-*   `apps/web/src/app/globals.css` — Redefine dark variant and adjust dark theme background/card variables.
-*   `apps/web/src/middleware.ts` — Append login required parameter to unauthenticated redirects.
-*   `apps/web/src/components/home/home-search.tsx` — Add check for redirect query parameter and trigger a Sonner toast.
-*   `apps/web/src/components/home/features-section.tsx` — Replace generic Lucide icons with local Tibia item graphics.
-*   `apps/web/src/views/tools/loot-split.tsx` — Redesign the log input textarea, empty-state placeholder instructions, and active glows.
-*   `apps/web/src/data/charms.ts` — Migrate charm descriptions to translation keys.
-*   `apps/web/src/data/boss-templates.ts` — Migrate boss mechanics alerts to translation keys.
-*   `apps/web/src/views/tools/boss-room.tsx` — Localize interact audio warning text.
-*   `apps/web/dictionaries/en.json`, `pt.json`, `es.json` — Add translation entries for all charms, boss mechanics, redirect warning toasts, and Loot Split helper labels.
+
+- `apps/web/src/app/globals.css` — Redefine dark variant and adjust dark theme background/card variables.
+- `apps/web/src/middleware.ts` — Append login required parameter to unauthenticated redirects.
+- `apps/web/src/components/home/home-search.tsx` — Add check for redirect query parameter and trigger a Sonner toast.
+- `apps/web/src/components/home/features-section.tsx` — Replace generic Lucide icons with local Tibia item graphics.
+- `apps/web/src/views/tools/loot-split.tsx` — Redesign the log input textarea, empty-state placeholder instructions, and active glows.
+- `apps/web/src/data/charms.ts` — Migrate charm descriptions to translation keys.
+- `apps/web/src/data/boss-templates.ts` — Migrate boss mechanics alerts to translation keys.
+- `apps/web/src/views/tools/boss-room.tsx` — Localize interact audio warning text.
+- `apps/web/dictionaries/en.json`, `pt.json`, `es.json` — Add translation entries for all charms, boss mechanics, redirect warning toasts, and Loot Split helper labels.
 
 ---
 
 ### Task 1: Theme Selector Fix
 
 **Files:**
-*   Modify: `apps/web/src/app/globals.css:1-20`
 
-- [ ] **Step 1: Define selector-based dark variant in globals.css**
+- Modify: `apps/web/src/app/globals.css:1-20`
+
+* [ ] **Step 1: Define selector-based dark variant in globals.css**
 
 Redefine the `@custom-variant dark` in `apps/web/src/app/globals.css` immediately after the `@import "tailwindcss"` statement to support next-themes:
 
@@ -46,10 +48,10 @@ Redefine the `@custom-variant dark` in `apps/web/src/app/globals.css` immediatel
 Modify the variables in `apps/web/src/app/globals.css` (lines 73-77) to soften the dark background and enhance element contrast:
 
 ```css
-  --background: oklch(0.15 0.01 250); /* Soft elevated slate-charcoal */
-  --foreground: oklch(0.97 0.005 250);
+--background: oklch(0.15 0.01 250); /* Soft elevated slate-charcoal */
+--foreground: oklch(0.97 0.005 250);
 
-  --card: oklch(0.21 0.015 250); /* Brighter card for clean definition */
+--card: oklch(0.21 0.015 250); /* Brighter card for clean definition */
 ```
 
 - [ ] **Step 3: Verify theme toggle behavior**
@@ -71,19 +73,21 @@ git commit -m "fix: resolve tailwind v4 class-selector dark mode and adjust cont
 ### Task 2: Language Selector & Translations Extraction
 
 **Files:**
-*   Modify: `apps/web/dictionaries/en.json`
-*   Modify: `apps/web/dictionaries/pt.json`
-*   Modify: `apps/web/dictionaries/es.json`
-*   Modify: `apps/web/src/data/charms.ts`
-*   Modify: `apps/web/src/data/boss-templates.ts`
-*   Modify: `apps/web/src/views/tools/boss-room.tsx`
-*   Modify: `apps/web/src/components/characters/badges.tsx`
 
-- [ ] **Step 1: Add translations to dictionaries**
+- Modify: `apps/web/dictionaries/en.json`
+- Modify: `apps/web/dictionaries/pt.json`
+- Modify: `apps/web/dictionaries/es.json`
+- Modify: `apps/web/src/data/charms.ts`
+- Modify: `apps/web/src/data/boss-templates.ts`
+- Modify: `apps/web/src/views/tools/boss-room.tsx`
+- Modify: `apps/web/src/components/characters/badges.tsx`
+
+* [ ] **Step 1: Add translations to dictionaries**
 
 Add the translations under namespaces in `apps/web/dictionaries/en.json`, `pt.json`, and `es.json`:
 
-*For `en.json`:*
+_For `en.json`:_
+
 ```json
   "Charms": {
     "carnage": "Killing a creature has a chance to deal area Physical Damage.",
@@ -106,7 +110,8 @@ Add the translations under namespaces in `apps/web/dictionaries/en.json`, `pt.js
   }
 ```
 
-*For `pt.json`:*
+_For `pt.json`:_
+
 ```json
   "Charms": {
     "carnage": "Matando uma criatura tem chance de causar Physical Dano em área.",
@@ -129,7 +134,8 @@ Add the translations under namespaces in `apps/web/dictionaries/en.json`, `pt.js
   }
 ```
 
-*For `es.json`:*
+_For `es.json`:_
+
 ```json
   "Charms": {
     "carnage": "Matar a una criatura tiene la probabilidad de infligir Daño Físico en área.",
@@ -179,19 +185,21 @@ export const CHARMS: Charm[] = [
 - [ ] **Step 3: Update badges.tsx / Charm Finder component**
 
 Update `apps/web/src/components/characters/badges.tsx` or similar components where `charm.description` is output to render localized description:
+
 ```typescript
 const t = useTranslations();
 // when rendering description:
-t(charm.description)
+t(charm.description);
 ```
 
 - [ ] **Step 4: Update boss templates voice alerts and descriptions**
 
 Ensure mechanics voice alerts and custom room warnings in `apps/web/src/views/tools/boss-room.tsx` (line 313) use the translation hook:
+
 ```typescript
 const t = useTranslations("BossRoom");
 // Replace text with:
-t("interactWarning")
+t("interactWarning");
 ```
 
 - [ ] **Step 5: Verify localization updates**
@@ -212,32 +220,37 @@ git commit -m "feat: localize charms data, boss room alerts, and warnings"
 ### Task 3: Auth Redirect UX and Toast Notifications
 
 **Files:**
-*   Modify: `apps/web/src/middleware.ts`
-*   Modify: `apps/web/src/components/home/home-search.tsx`
-*   Modify: `apps/web/dictionaries/en.json`, `pt.json`, `es.json`
 
-- [ ] **Step 1: Update redirect URL in middleware.ts**
+- Modify: `apps/web/src/middleware.ts`
+- Modify: `apps/web/src/components/home/home-search.tsx`
+- Modify: `apps/web/dictionaries/en.json`, `pt.json`, `es.json`
+
+* [ ] **Step 1: Update redirect URL in middleware.ts**
 
 Modify `apps/web/src/middleware.ts` around line 15:
+
 ```typescript
-    if (!session) {
-      return NextResponse.redirect(new URL("/?loginRequired=true", request.url));
-    }
+if (!session) {
+  return NextResponse.redirect(new URL("/?loginRequired=true", request.url));
+}
 ```
 
 - [ ] **Step 2: Add redirect warnings to translation files**
 
 Under `Homepage` namespace, add a `redirects` key:
+
 ```json
   "redirects": {
     "loginRequired": "Authentication Required: Please log in with Google to access the Profit Manager and dashboard features."
   }
 ```
-*(Translate accordingly in `pt.json` and `es.json`)*
+
+_(Translate accordingly in `pt.json` and `es.json`)_
 
 - [ ] **Step 3: Trigger toast check on homepage load**
 
 Update `apps/web/src/components/home/home-search.tsx`:
+
 ```typescript
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -250,12 +263,15 @@ export function HomeSearch({ locale }: { locale: string }) {
 
   useEffect(() => {
     if (searchParams.get("loginRequired") === "true") {
-      toast.error(t("redirects.loginRequired") || "Authentication required. Please log in.");
+      toast.error(
+        t("redirects.loginRequired") ||
+          "Authentication required. Please log in.",
+      );
       // Clean query params to prevent toast repeating on refresh
       router.replace("/");
     }
   }, [searchParams, t, router]);
-  
+
   // Existing render details...
 }
 ```
@@ -278,12 +294,14 @@ git commit -m "feat: add auth redirect query param and localized login warning t
 ### Task 4: Loot Split Console Redesign
 
 **Files:**
-*   Modify: `apps/web/src/views/tools/loot-split.tsx`
-*   Modify: `apps/web/dictionaries/en.json`, `pt.json`, `es.json`
 
-- [ ] **Step 1: Add helper text translations**
+- Modify: `apps/web/src/views/tools/loot-split.tsx`
+- Modify: `apps/web/dictionaries/en.json`, `pt.json`, `es.json`
+
+* [ ] **Step 1: Add helper text translations**
 
 Under `LootSplitPage` in dictionaries, add labels for the helper guidelines:
+
 ```json
   "form": {
     "session": {
@@ -309,7 +327,7 @@ Modify `apps/web/src/views/tools/loot-split.tsx` around line 180 to design the e
       {...field}
       onPaste={(e) => handlePasteSessionData(e.clipboardData.getData("text"))}
     />
-    
+
     {!sessionLogValue && (
       <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4 space-y-3 text-center">
         <Image
@@ -321,7 +339,7 @@ Modify `apps/web/src/views/tools/loot-split.tsx` around line 180 to design the e
         />
         <div className="space-y-1">
           <p className="text-xs font-bold text-foreground/80">{t("form.session.step1")}</p>
-          <p className="text-[11px] text-muted-foreground">{t("form.session.step2")}</p>
+          <p className="text-[11px] text-ink">{t("form.session.step2")}</p>
         </div>
       </div>
     )}
@@ -347,10 +365,11 @@ git commit -m "feat: redesign loot split paste console with game assets and guid
 ### Task 5: Homepage Features & RPG Personalization
 
 **Files:**
-*   Modify: `apps/web/src/components/home/features-section.tsx`
-*   Modify: `apps/web/src/components/characters/character-information.tsx`
 
-- [ ] **Step 1: Replace feature card Lucide icons on homepage**
+- Modify: `apps/web/src/components/home/features-section.tsx`
+- Modify: `apps/web/src/components/characters/character-information.tsx`
+
+* [ ] **Step 1: Replace feature card Lucide icons on homepage**
 
 Modify `apps/web/src/components/home/features-section.tsx` to display local Tibia GIFs and images instead of Lucide SVGs:
 
@@ -394,6 +413,7 @@ const features = [
 ```
 
 Update the render block:
+
 ```typescript
   <div className="relative z-10 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 shadow-sm overflow-hidden p-2">
     {feature.image ? (
@@ -413,11 +433,12 @@ Update the render block:
 - [ ] **Step 2: Add HP/Mana HUD bars & Ornate frame details to Character Profile**
 
 Modify the status displays in `apps/web/src/components/characters/character-information.tsx`:
-*   Add a solid glossy **Red bar** for Health.
-*   Add a solid glossy **Blue bar** for Mana.
-*   Apply the `backgroundImage: url('/assets/borders/Panel_ornate.png')` or `Panel_dragon.png` styling as a subtle backdrop overlay decoration.
 
-- [ ] **Step 3: Verify personalization features**
+- Add a solid glossy **Red bar** for Health.
+- Add a solid glossy **Blue bar** for Mana.
+- Apply the `backgroundImage: url('/assets/borders/Panel_ornate.png')` or `Panel_dragon.png` styling as a subtle backdrop overlay decoration.
+
+* [ ] **Step 3: Verify personalization features**
 
 1. Go to homepage. Expected: Icons for XP Tracking, Profit, Charm Finder, Loot Split, and Boss Companion are shown as genuine animated/pixel-art Tibia graphics.
 2. Perform a character search. Expected: Character profile card features Tibia HUD status indicators (Red Health/Blue Mana progress bars) and ornate graphic borders.

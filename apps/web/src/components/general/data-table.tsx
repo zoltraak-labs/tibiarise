@@ -21,7 +21,7 @@ export const DataTable = ({ table }: DataTableProps) => {
   return (
     <>
       <div className="bg-paper-2 border border-border rounded-md overflow-x-auto mt-8">
-        <Table className="mt-0">
+        <Table className="mt-0 min-w-[640px]">
           <TableHeader className="bg-paper-2 border-b border-border font-mono text-[10px] uppercase text-ink-3">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="border-b border-border hover:bg-transparent">

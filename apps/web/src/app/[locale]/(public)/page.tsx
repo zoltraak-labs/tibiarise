@@ -17,7 +17,7 @@ export default async function Home() {
         <h1 className="text-[clamp(40px,5vw,72px)] font-light tracking-[-0.035em] leading-[1.05] text-foreground mb-4">
           {t("title") || "Your Tibia Journey, Mapped."}
         </h1>
-        <p className="text-[15px] text-muted-foreground leading-relaxed max-w-[440px] mx-auto mb-8">
+        <p className="text-[15px] text-ink leading-relaxed max-w-[440px] mx-auto mb-8">
           {t("description") ||
             "Comece agora a monitorar o progresso diário de XP do seu personagem."}
         </p>

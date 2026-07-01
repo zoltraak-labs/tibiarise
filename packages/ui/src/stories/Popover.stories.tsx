@@ -22,7 +22,7 @@ export const Default: Story = {
         <div className="grid gap-4">
           <div className="space-y-2">
             <h4 className="font-medium leading-none">Dimensions</h4>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-ink">
               Set the width and height of the analyzer viewport.
             </p>
           </div>

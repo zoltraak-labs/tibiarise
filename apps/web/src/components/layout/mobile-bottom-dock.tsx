@@ -45,16 +45,32 @@ export function MobileBottomDock() {
   const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+    let ticking = false;
+    const SCROLL_THRESHOLD = 8; // ignore sub-pixel/rubber-band jitter (iOS overscroll)
+
+    const evaluateScroll = () => {
+      ticking = false;
+      // Clamp negative values from iOS/Android overscroll bounce.
+      const currentScrollY = Math.max(0, window.scrollY);
+      const delta = currentScrollY - lastScrollY.current;
+
       if (currentScrollY <= 10) {
         setIsVisible(true);
-      } else if (currentScrollY > lastScrollY.current) {
+      } else if (delta > SCROLL_THRESHOLD) {
+        // Scrolling down past the threshold — hide the dock.
         setIsVisible(false);
-      } else {
+      } else if (delta < -SCROLL_THRESHOLD) {
+        // Scrolling up past the threshold — reveal the dock.
         setIsVisible(true);
       }
       lastScrollY.current = currentScrollY;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(evaluateScroll);
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -62,7 +78,11 @@ export function MobileBottomDock() {
   }, []);
 
   // Active status triggers
-  const isHomeActive = pathname === "/en" || pathname === "/pt" || pathname === "/" || pathname.endsWith("/(public)");
+  const isHomeActive =
+    pathname === "/en" ||
+    pathname === "/pt" ||
+    pathname === "/" ||
+    pathname.endsWith("/(public)");
   const isWorldActive = pathname.includes("/world");
   const isToolsActive = pathname.includes("/tools");
 
@@ -72,7 +92,9 @@ export function MobileBottomDock() {
       <nav
         className={cn(
           "fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4 transition-all duration-300",
-          isVisible ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0 pointer-events-none"
+          isVisible
+            ? "translate-y-0 opacity-100"
+            : "translate-y-24 opacity-0 pointer-events-none",
         )}
       >
         {/* Home Option */}
@@ -80,7 +102,7 @@ export function MobileBottomDock() {
           href="/"
           className={cn(
             "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300",
-            isHomeActive ? "text-sage" : "text-muted-foreground"
+            isHomeActive ? "text-sage" : "text-ink",
           )}
         >
           <House size={20} />
@@ -92,7 +114,7 @@ export function MobileBottomDock() {
           href="/world"
           className={cn(
             "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300",
-            isWorldActive ? "text-sage" : "text-muted-foreground"
+            isWorldActive ? "text-sage" : "text-ink",
           )}
         >
           <Compass size={20} />
@@ -104,8 +126,8 @@ export function MobileBottomDock() {
           type="button"
           onClick={() => setToolsOpen(true)}
           className={cn(
-            "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
-            isToolsActive || toolsOpen ? "text-sage" : "text-muted-foreground"
+            "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
+            isToolsActive || toolsOpen ? "text-sage" : "text-ink",
           )}
         >
           <Wrench size={20} />
@@ -117,14 +139,17 @@ export function MobileBottomDock() {
           type="button"
           onClick={() => setMenuOpen(true)}
           className={cn(
-            "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
-            menuOpen ? "text-sage" : "text-muted-foreground"
+            "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
+            menuOpen ? "text-sage" : "text-ink",
           )}
         >
           {session ? (
             <div className="relative">
               <Avatar className="w-5 h-5 border border-border/50">
-                <AvatarImage src={session.user?.image || ""} alt={session.user?.name || ""} />
+                <AvatarImage
+                  src={session.user?.image || ""}
+                  alt={session.user?.name || ""}
+                />
                 <AvatarFallback className="bg-sage-light text-sage font-mono text-[8px] font-medium">
                   {session?.user?.name?.charAt(0)}
                 </AvatarFallback>
@@ -147,7 +172,7 @@ export function MobileBottomDock() {
           <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-border/50 rounded-t-xl flex flex-col z-50 focus:outline-none outline-none">
             {/* Grab Handle */}
             <div className="mx-auto w-12 h-1.5 bg-border rounded-full my-4" />
-            
+
             <div className="flex justify-between items-center px-6 pb-2 border-b border-border/50">
               <Drawer.Title className="text-lg font-medium font-sans text-foreground">
                 {tMobileNav("toolsDrawer.title")}
@@ -155,7 +180,7 @@ export function MobileBottomDock() {
               <Button
                 type="button"
                 onClick={() => setToolsOpen(false)}
-                className="w-8 h-8 rounded-full bg-paper-3 flex items-center justify-center text-muted-foreground"
+                className="w-8 h-8 rounded-full bg-paper-3 flex items-center justify-center text-ink"
               >
                 <X size={16} />
               </Button>
@@ -203,7 +228,9 @@ export function MobileBottomDock() {
                   <HandHeart className="text-sage" size={20} />
                   <div>
                     <p className="font-bold">{tMobileNav("contribute")}</p>
-                    <p className="text-xs text-muted-foreground">{tMobileNav("contributeDesc")}</p>
+                    <p className="text-xs text-ink">
+                      {tMobileNav("contributeDesc")}
+                    </p>
                   </div>
                 </Link>
               </div>
@@ -228,7 +255,10 @@ export function MobileBottomDock() {
                 <div className="flex items-center gap-4">
                   <div className="relative">
                     <Avatar className="w-12 h-12 border border-border/50">
-                      <AvatarImage src={session.user?.image || ""} alt={session.user?.name || ""} />
+                      <AvatarImage
+                        src={session.user?.image || ""}
+                        alt={session.user?.name || ""}
+                      />
                       <AvatarFallback className="bg-sage-light text-sage font-mono text-sm font-medium">
                         {session.user?.name?.charAt(0)}
                       </AvatarFallback>
@@ -236,14 +266,18 @@ export function MobileBottomDock() {
                     <span className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full ring-2 ring-popover" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-foreground">{session.user?.name}</h3>
-                    <p className="text-xs text-muted-foreground">{session.user?.email}</p>
+                    <h3 className="font-bold text-foreground">
+                      {session.user?.name}
+                    </h3>
+                    <p className="text-xs text-ink">{session.user?.email}</p>
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 py-2 text-center">
-                  <h3 className="font-bold text-lg text-foreground">{tMobileNav("drawer.welcomeTitle")}</h3>
-                  <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                  <h3 className="font-bold text-lg text-foreground">
+                    {tMobileNav("drawer.welcomeTitle")}
+                  </h3>
+                  <p className="text-xs text-ink max-w-xs mx-auto">
                     {tMobileNav("drawer.welcomeDescription")}
                   </p>
                   <Button
@@ -257,7 +291,7 @@ export function MobileBottomDock() {
                     <SignIn size={16} />
                     {tMobileNav("drawer.signIn")}
                   </Button>
-                  <p className="text-[10px] text-muted-foreground/60 leading-normal pt-1 max-w-xs mx-auto">
+                  <p className="text-[10px] text-ink/60 leading-normal pt-1 max-w-xs mx-auto">
                     {tGeneral.rich("LoginConsent", {
                       terms: (chunks) => (
                         <Link
@@ -288,7 +322,7 @@ export function MobileBottomDock() {
               {/* Private Dashboard Section */}
               {session && (
                 <div className="space-y-2">
-                  <h4 className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground/50 font-medium mb-3">
+                  <h4 className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink/50 font-medium mb-3">
                     {tSidebar("title") || "Dashboard Links"}
                   </h4>
                   <div className="grid grid-cols-2 gap-3">
@@ -301,7 +335,9 @@ export function MobileBottomDock() {
                     />
                     <MobileMenuLink
                       icon={Wallet}
-                      title={tSidebar("links.profitManager") || "Profit Manager"}
+                      title={
+                        tSidebar("links.profitManager") || "Profit Manager"
+                      }
                       href="/dashboard/profit-manager"
                       onClick={() => setMenuOpen(false)}
                       active={pathname.includes("/profit-manager")}
@@ -311,7 +347,10 @@ export function MobileBottomDock() {
                       title={tSidebar("links.partyTracker") || "Party Tracker"}
                       href="/dashboard/party"
                       onClick={() => setMenuOpen(false)}
-                      active={pathname.includes("/party") && pathname.includes("/dashboard")}
+                      active={
+                        pathname.includes("/party") &&
+                        pathname.includes("/dashboard")
+                      }
                     />
                     <MobileMenuLink
                       icon={GearSix}
@@ -326,18 +365,22 @@ export function MobileBottomDock() {
 
               {/* Preferences: Language and Theme */}
               <div className="space-y-3 border-t border-border/50 pt-4">
-                <h4 className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground/50 font-medium">
+                <h4 className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink/50 font-medium">
                   {tMobileNav("drawer.preferences")}
                 </h4>
                 <div className="flex items-center justify-between p-3 rounded-xl bg-paper-3 border border-border/50">
-                  <span className="text-sm font-medium text-foreground">{tMobileNav("drawer.language")}</span>
+                  <span className="text-sm font-medium text-foreground">
+                    {tMobileNav("drawer.language")}
+                  </span>
                   <div className="scale-95 origin-right">
                     <LanguageSelector />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between p-3 rounded-xl bg-paper-3 border border-border/50">
-                  <span className="text-sm font-medium text-foreground">{tMobileNav("drawer.theme")}</span>
+                  <span className="text-sm font-medium text-foreground">
+                    {tMobileNav("drawer.theme")}
+                  </span>
                   <SwitchTheme />
                 </div>
               </div>
@@ -374,7 +417,13 @@ interface MobileToolLinkProps {
   onClick: () => void;
 }
 
-function MobileToolLink({ icon: Icon, title, desc, href, onClick }: MobileToolLinkProps) {
+function MobileToolLink({
+  icon: Icon,
+  title,
+  desc,
+  href,
+  onClick,
+}: MobileToolLinkProps) {
   return (
     <Link
       href={href}
@@ -386,7 +435,7 @@ function MobileToolLink({ icon: Icon, title, desc, href, onClick }: MobileToolLi
       </div>
       <div>
         <p className="text-sm font-medium text-foreground">{title}</p>
-        <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">{desc}</p>
+        <p className="text-[10px] text-ink mt-0.5 line-clamp-2">{desc}</p>
       </div>
     </Link>
   );
@@ -400,7 +449,13 @@ interface MobileMenuLinkProps {
   active: boolean;
 }
 
-function MobileMenuLink({ icon: Icon, title, href, onClick, active }: MobileMenuLinkProps) {
+function MobileMenuLink({
+  icon: Icon,
+  title,
+  href,
+  onClick,
+  active,
+}: MobileMenuLinkProps) {
   return (
     <Link
       href={href}
@@ -409,10 +464,10 @@ function MobileMenuLink({ icon: Icon, title, href, onClick, active }: MobileMenu
         "flex items-center gap-3 p-4 rounded-xl border text-sm font-medium transition-all duration-300",
         active
           ? "bg-sage-light border-sage text-sage font-medium"
-          : "bg-paper-3 border-border/50 text-muted-foreground hover:text-foreground hover:bg-paper-4"
+          : "bg-paper-3 border-border/50 text-ink hover:text-foreground hover:bg-paper-4",
       )}
     >
-      <Icon size={18} className={active ? "text-sage" : "text-muted-foreground"} />
+      <Icon size={18} className={active ? "text-sage" : "text-ink"} />
       <span className="truncate">{title}</span>
     </Link>
   );

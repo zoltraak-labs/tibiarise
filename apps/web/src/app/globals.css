@@ -4,6 +4,29 @@
 @variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Sync native form-control (button/input/scrollbar) rendering with the
+     active theme instead of the OS preference — prevents iOS/Android from
+     applying dark-mode chrome to raw <button> elements when the site is
+     rendering in light mode (and vice-versa). */
+  color-scheme: light;
+
+  /* Badge tier accent colors (Novato/Caçador/Veterano/Mestre + "rare"
+     rarity). Light-mode values are pale tinted backgrounds with dark text;
+     dark-mode overrides below swap to translucent tints with brightened
+     foreground text so they stay legible on dark surfaces. */
+  --badge-bronze-bg: #f5ede4;
+  --badge-bronze-color: #9b6b38;
+  --badge-bronze-border: rgba(160, 112, 58, 0.25);
+  --badge-silver-bg: #efeeec;
+  --badge-silver-color: #5b6270;
+  --badge-silver-border: rgba(107, 114, 128, 0.25);
+  --badge-gold-bg: #f5edd8;
+  --badge-gold-color: #907830;
+  --badge-gold-border: rgba(160, 136, 64, 0.25);
+  --badge-sapphire-bg: #e4edf5;
+  --badge-sapphire-color: #3868a0;
+  --badge-sapphire-border: rgba(72, 120, 168, 0.25);
+
   /* Light Mode - Warm Medieval Theme (based on @tibiarise/ui variables) */
   --background: var(--paper);
   --foreground: var(--ink);
@@ -23,8 +46,6 @@
   --success: var(--sage);
   --success-foreground: var(--sage-light);
 
-
-
   --destructive: var(--terra);
   --destructive-foreground: var(--terra-light);
 
@@ -34,7 +55,7 @@
   --accent: var(--paper-2);
   --accent-foreground: var(--ink);
 
-  --border: rgba(22, 18, 14, 0.10);
+  --border: rgba(22, 18, 14, 0.1);
   --border-strong: rgba(22, 18, 14, 0.18);
   --input: var(--border-strong);
   --ring: var(--sage-mid);
@@ -60,30 +81,52 @@
 
   --sidebar-gradient-start: var(--paper-2);
   --sidebar-gradient-end: var(--paper-3);
-
-
 }
 
 .dark {
+  color-scheme: dark;
+
+  /* Badge tier accents — translucent tints + brightened text instead of the
+     light-mode pale/opaque backgrounds, so they read against dark cards. */
+  --badge-bronze-bg: rgba(160, 112, 58, 0.22);
+  --badge-bronze-color: #d9a066;
+  --badge-bronze-border: rgba(217, 160, 102, 0.35);
+  --badge-silver-bg: rgba(107, 114, 128, 0.22);
+  --badge-silver-color: #a8aeb8;
+  --badge-silver-border: rgba(168, 174, 184, 0.32);
+  --badge-gold-bg: rgba(160, 136, 64, 0.22);
+  --badge-gold-color: #d6bb6e;
+  --badge-gold-border: rgba(214, 187, 110, 0.32);
+  --badge-sapphire-bg: rgba(72, 120, 168, 0.22);
+  --badge-sapphire-color: #7fa8d6;
+  --badge-sapphire-border: rgba(127, 168, 214, 0.32);
+
   /* Dark Mode - Warm Medieval Theme (based on @tibiarise/ui variables) */
-  --background: #24211A;
+  --background: #24211a;
   --foreground: var(--ink);
 
   /* Override UI package paper/border tokens for dark mode */
-  --paper: #24211A;
-  --paper-2: #2D2A22;
+  --paper: #24211a;
+  --paper-2: #2d2a22;
   --paper-3: #363228;
-  --paper-4: #403D35;
-  --ink: #F0EDE8;
-  --ink-2: #AAA59C;
-  --ink-3: #706A62;
-  --ink-4: #4A4640;
-  --border: rgba(240, 237, 232, 0.10);
+  --paper-4: #403d35;
+  --ink: #f0ede8;
+  --ink-2: #aaa59c;
+  --ink-3: #bebebe;
+  --ink-4: #8f8e8d;
+  --border: rgba(240, 237, 232, 0.1);
   --border-strong: rgba(240, 237, 232, 0.18);
+  --sage: #7aad6e;
   --sage-light: rgba(74, 103, 65, 0.28);
-  --sage-mid: #7AAD6E;
-  --terra-light: rgba(196, 107, 88, 0.20);
-  --terra: #C46B58;
+  --sage-mid: #7aad6e;
+  /* Was #324728 (near-black green) in light mode — invisible as text on the
+     translucent --sage-light dark-mode background. Brightened so the
+     widely-used "bg-sage-light text-sage-dark" success/sage badge pattern
+     (Badge, Alert, Feedback, Calendar in @tibiarise/ui, plus several app
+     views) stays legible in dark mode. */
+  --sage-dark: #a8d69c;
+  --terra-light: rgba(196, 107, 88, 0.2);
+  --terra: #c46b58;
 
   --card: var(--paper-2);
   --card-foreground: var(--ink-2);
@@ -92,16 +135,14 @@
   --popover-foreground: var(--ink-2);
 
   --primary: var(--sage-mid);
-  --primary-foreground: #24211A;
+  --primary-foreground: #24211a;
 
   --secondary: var(--paper-3);
   --secondary-foreground: var(--ink-2);
 
   /* Semantic Colors */
   --success: var(--sage-mid);
-  --success-foreground: #24211A;
-
-
+  --success-foreground: #24211a;
 
   --destructive: var(--terra);
   --destructive-foreground: var(--terra-light);
@@ -124,7 +165,7 @@
   --sidebar: var(--paper-2);
   --sidebar-foreground: var(--ink-2);
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: #24211A;
+  --sidebar-primary-foreground: #24211a;
   --sidebar-accent: var(--paper-3);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--border);
@@ -136,8 +177,6 @@
 
   --sidebar-gradient-start: var(--paper-2);
   --sidebar-gradient-end: var(--paper-3);
-
-
 }
 
 @theme inline {
@@ -203,8 +242,6 @@
 
   --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-dm-mono);
-
-
 }
 
 @layer base {
@@ -228,8 +265,6 @@
    ============================================ */
 
 @layer utilities {
-
-
   /* Hide scrollbar for Chrome, Safari and Opera */
   .scrollbar-none::-webkit-scrollbar {
     display: none;

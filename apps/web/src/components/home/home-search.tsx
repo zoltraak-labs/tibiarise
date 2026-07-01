@@ -30,7 +30,10 @@ export function HomeSearch({ locale }: { locale: string }) {
 
   useEffect(() => {
     if (searchParams.get("loginRequired") === "true") {
-      toast.error(t("redirects.loginRequired") || "Authentication required. Please log in.");
+      toast.error(
+        t("redirects.loginRequired") ||
+          "Authentication required. Please log in.",
+      );
       // Clean query params so toast doesn't trigger again on reload
       router.replace("/");
     }
@@ -61,10 +64,8 @@ export function HomeSearch({ locale }: { locale: string }) {
               <div className="flex gap-3 relative">
                 <FormControl>
                   <Input
-                    className="h-12 px-4 rounded-[var(--radius-sm)] border border-border/80 bg-card focus:border-primary/60 focus:ring-primary/15 text-[14px] transition-colors placeholder:text-muted-foreground/40"
-                    placeholder={
-                      t("form.name.placeholder") || "Ex: Kharsek"
-                    }
+                    className="h-12 px-4 rounded-[var(--radius-sm)] border border-border/80 bg-card focus:border-primary/60 focus:ring-primary/15 text-[14px] transition-colors placeholder:text-ink/40"
+                    placeholder={t("form.name.placeholder") || "Ex: Kharsek"}
                     {...field}
                   />
                 </FormControl>

@@ -31,7 +31,7 @@ function CharacterPageHeader() {
   return (
     <div className="px-8 pt-6 pb-6 border-b border-border">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-1.5">
+      <div className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5">
         <Link href="/" className="text-sage hover:underline transition-colors">
           Home
         </Link>
@@ -88,9 +88,7 @@ export default function CharacterProfileView() {
     <HydrationBoundaryCustom>
       <Suspense
         fallback={
-          <div className="p-8 text-ink-3 text-sm">
-            {t("General.loading")}
-          </div>
+          <div className="p-8 text-ink-3 text-sm">{t("General.loading")}</div>
         }
       >
         <div className="pb-12">
@@ -132,8 +130,7 @@ export default function CharacterProfileView() {
 
               {/* XP table */}
               {(isLoading ||
-                (data?.experienceTable &&
-                  data.experienceTable.length > 0)) && (
+                (data?.experienceTable && data.experienceTable.length > 0)) && (
                 <div className="px-8">
                   <ExperienceTable />
                 </div>

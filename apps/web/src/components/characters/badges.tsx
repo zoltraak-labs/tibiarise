@@ -38,24 +38,24 @@ const TIER_STYLE: Record<
     border: "var(--border)",
   },
   novato: {
-    bg: "#F5EDE4",
-    color: "#9B6B38",
-    border: "rgba(160,112,58,0.25)",
+    bg: "var(--badge-bronze-bg)",
+    color: "var(--badge-bronze-color)",
+    border: "var(--badge-bronze-border)",
   },
   cacador: {
-    bg: "#EFEEEC",
-    color: "#5B6270",
-    border: "rgba(107,114,128,0.25)",
+    bg: "var(--badge-silver-bg)",
+    color: "var(--badge-silver-color)",
+    border: "var(--badge-silver-border)",
   },
   veterano: {
-    bg: "#F5EDD8",
-    color: "#907830",
-    border: "rgba(160,136,64,0.25)",
+    bg: "var(--badge-gold-bg)",
+    color: "var(--badge-gold-color)",
+    border: "var(--badge-gold-border)",
   },
   mestre: {
-    bg: "#E4EDF5",
-    color: "#3868A0",
-    border: "rgba(72,120,168,0.25)",
+    bg: "var(--badge-sapphire-bg)",
+    color: "var(--badge-sapphire-color)",
+    border: "var(--badge-sapphire-border)",
   },
   lendario: {
     bg: "var(--sage-light)",
@@ -66,7 +66,7 @@ const TIER_STYLE: Record<
 
 const RARITY_BADGE_STYLE: Record<BadgeRarity, { bg: string; color: string }> = {
   common: { bg: "var(--paper-3)", color: "var(--ink-3)" },
-  rare: { bg: "#E4EDF5", color: "#3868A0" },
+  rare: { bg: "var(--badge-sapphire-bg)", color: "var(--badge-sapphire-color)" },
   epic: { bg: "var(--sage-light)", color: "var(--sage-dark)" },
   legendary: { bg: "var(--ink)", color: "var(--paper)" },
 };
@@ -198,8 +198,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
         id: "cacador_de_ouro",
         rarity: "rare",
         iconSymbol: "◆",
-        iconBg: "#F5EDD8",
-        iconColor: "#A08840",
+        iconBg: "var(--badge-gold-bg)",
+        iconColor: "var(--badge-gold-color)",
         tiers: [
           { label: "Novato", value: "1M gp" },
           { label: "Caçador", value: "10M gp" },
@@ -217,8 +217,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
         id: "forca_do_grupo",
         rarity: "common",
         iconSymbol: "◉",
-        iconBg: "#E4EDF5",
-        iconColor: "#4878A8",
+        iconBg: "var(--badge-sapphire-bg)",
+        iconColor: "var(--badge-sapphire-color)",
         tiers: [
           { label: "Novato", value: "5" },
           { label: "Caçador", value: "25" },
@@ -232,19 +232,74 @@ const GUIDE_SECTIONS: GuideSection[] = [
 ];
 
 const TIER_PILL_STYLE = [
-  { label: "Novato", bg: "#F5EDE4", dot: "#A0703A", text: "#9B6B38", border: "rgba(160,112,58,0.2)" },
-  { label: "Caçador", bg: "#EFEEEC", dot: "#6B7280", text: "#5B6270", border: "rgba(107,114,128,0.2)" },
-  { label: "Veterano", bg: "#F5EDD8", dot: "#A08840", text: "#907830", border: "rgba(160,136,64,0.2)" },
-  { label: "Mestre", bg: "#E4EDF5", dot: "#4878A8", text: "#3868A0", border: "rgba(72,120,168,0.2)" },
-  { label: "Lendário", bg: "var(--sage-light)", dot: "var(--sage)", text: "var(--sage-dark)", border: "rgba(74,103,65,0.22)" },
+  {
+    label: "Novato",
+    bg: "var(--badge-bronze-bg)",
+    dot: "var(--badge-bronze-color)",
+    text: "var(--badge-bronze-color)",
+    border: "var(--badge-bronze-border)",
+  },
+  {
+    label: "Caçador",
+    bg: "var(--badge-silver-bg)",
+    dot: "var(--badge-silver-color)",
+    text: "var(--badge-silver-color)",
+    border: "var(--badge-silver-border)",
+  },
+  {
+    label: "Veterano",
+    bg: "var(--badge-gold-bg)",
+    dot: "var(--badge-gold-color)",
+    text: "var(--badge-gold-color)",
+    border: "var(--badge-gold-border)",
+  },
+  {
+    label: "Mestre",
+    bg: "var(--badge-sapphire-bg)",
+    dot: "var(--badge-sapphire-color)",
+    text: "var(--badge-sapphire-color)",
+    border: "var(--badge-sapphire-border)",
+  },
+  {
+    label: "Lendário",
+    bg: "var(--sage-light)",
+    dot: "var(--sage)",
+    text: "var(--sage-dark)",
+    border: "rgba(74,103,65,0.22)",
+  },
 ];
 
 const TIER_CARD_STYLE = [
-  { bg: "#F5EDE4", label: "#A0703A", value: "#9B6B38", border: "rgba(160,112,58,0.2)" },
-  { bg: "#EFEEEC", label: "#6B7280", value: "#5B6270", border: "rgba(107,114,128,0.2)" },
-  { bg: "#F5EDD8", label: "#A08840", value: "#907830", border: "rgba(160,136,64,0.2)" },
-  { bg: "#E4EDF5", label: "#4878A8", value: "#3868A0", border: "rgba(72,120,168,0.2)" },
-  { bg: "var(--sage-light)", label: "var(--sage)", value: "var(--sage-dark)", border: "rgba(74,103,65,0.22)" },
+  {
+    bg: "var(--badge-bronze-bg)",
+    label: "var(--badge-bronze-color)",
+    value: "var(--badge-bronze-color)",
+    border: "var(--badge-bronze-border)",
+  },
+  {
+    bg: "var(--badge-silver-bg)",
+    label: "var(--badge-silver-color)",
+    value: "var(--badge-silver-color)",
+    border: "var(--badge-silver-border)",
+  },
+  {
+    bg: "var(--badge-gold-bg)",
+    label: "var(--badge-gold-color)",
+    value: "var(--badge-gold-color)",
+    border: "var(--badge-gold-border)",
+  },
+  {
+    bg: "var(--badge-sapphire-bg)",
+    label: "var(--badge-sapphire-color)",
+    value: "var(--badge-sapphire-color)",
+    border: "var(--badge-sapphire-border)",
+  },
+  {
+    bg: "var(--sage-light)",
+    label: "var(--sage)",
+    value: "var(--sage-dark)",
+    border: "rgba(74,103,65,0.22)",
+  },
 ];
 
 const GUIDE_NAMES: Record<string, string> = {
@@ -307,7 +362,10 @@ function AchievementsGuide() {
           Tiers
         </span>
         {TIER_PILL_STYLE.map((tier, i) => (
-          <div key={tier.label} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+          <div
+            key={tier.label}
+            style={{ display: "flex", alignItems: "center", gap: 3 }}
+          >
             <div
               style={{
                 display: "flex",
@@ -342,16 +400,34 @@ function AchievementsGuide() {
               </span>
             </div>
             {i < TIER_PILL_STYLE.length - 1 && (
-              <span style={{ color: "var(--ink-4)", fontSize: 10, padding: "0 1px" }}>→</span>
+              <span
+                style={{
+                  color: "var(--ink-4)",
+                  fontSize: 10,
+                  padding: "0 1px",
+                }}
+              >
+                →
+              </span>
             )}
           </div>
         ))}
       </div>
 
       {/* Achievement sections */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 24, paddingTop: 20 }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 24,
+          paddingTop: 20,
+        }}
+      >
         {GUIDE_SECTIONS.map((section) => (
-          <div key={section.label} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div
+            key={section.label}
+            style={{ display: "flex", flexDirection: "column", gap: 8 }}
+          >
             {/* Section header */}
             <div
               style={{
@@ -384,7 +460,9 @@ function AchievementsGuide() {
                   }}
                 >
                   {/* Header row */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 12 }}
+                  >
                     <div
                       style={{
                         width: 34,
@@ -559,7 +637,9 @@ function BadgeItem({ badge }: { badge: Badge }) {
           </div>
 
           {badge.unlocked && (
-            <div className="text-[10px] text-ink-3 font-semibold">{tierText}</div>
+            <div className="text-[10px] text-muted-foreground font-semibold">
+              {tierText}
+            </div>
           )}
 
           <p className="text-xs mt-1 text-ink leading-normal">{description}</p>
@@ -574,7 +654,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
                 <div
                   className={cn(
                     "h-full rounded-pill transition-all duration-500",
-                    badge.tier === "none" ? "bg-ink-3" : "bg-sage"
+                    badge.tier === "none" ? "bg-ink-3" : "bg-sage",
                   )}
                   style={{ width: `${badge.progress * 100}%` }}
                 />
@@ -604,12 +684,16 @@ export function Badges() {
     none: 0,
   };
 
-  const sorted = [...badges].sort((a, b) => tierWeights[b.tier] - tierWeights[a.tier]);
+  const sorted = [...badges].sort(
+    (a, b) => tierWeights[b.tier] - tierWeights[a.tier],
+  );
 
   return (
     <Card radius="md" padding="md">
       <div className="flex justify-between items-center mb-4">
-        <div className="text-[15px] font-medium text-ink">{t("achievements")}</div>
+        <div className="text-[15px] font-medium text-ink">
+          {t("achievements")}
+        </div>
 
         <Dialog>
           <DialogTrigger asChild>
@@ -624,7 +708,8 @@ export function Badges() {
                 Guia de Conquistas
               </DialogTitle>
               <p className="text-[13px] text-ink-3 mt-1 leading-relaxed">
-                Alcance cada tier para desbloquear molduras de perfil exclusivas.
+                Alcance cada tier para desbloquear molduras de perfil
+                exclusivas.
               </p>
             </DialogHeader>
             <AchievementsGuide />

@@ -50,7 +50,7 @@ export const Search = () => {
                   <div className="flex bg-card border border-border/70 rounded-[var(--radius-sm)] overflow-hidden focus-within:border-sage/50 focus-within:ring-2 focus-within:ring-sage/10 transition-all">
                     <Input
                       placeholder={t("searchAnother.placeholder")}
-                      className="flex-1 border-none bg-transparent h-10 px-4 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-0 rounded-none"
+                      className="flex-1 border-none bg-transparent h-10 px-4 text-[13px] text-foreground placeholder:text-ink/60 focus-visible:ring-0 rounded-none"
                       {...field}
                     />
                     <Button

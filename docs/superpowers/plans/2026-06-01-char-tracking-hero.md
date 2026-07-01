@@ -47,22 +47,23 @@ type CharacterInfo = {
 
 ## File Map
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `src/utils/calculate-badges.ts` | Create | Pure badge calculation, no side effects |
-| `src/components/characters/xp-hero-stat.tsx` | Create | XP hero number + animated bar + context line |
-| `src/components/characters/stats-cards.tsx` | Create | 4 stat cards grid |
-| `src/components/characters/progress-timeline.tsx` | Create | Bar chart replacing flat table |
-| `src/components/characters/badges.tsx` | Create | Badge grid with locked/unlocked states |
-| `src/views/character-profile.tsx` | Modify | Compose new components, remove old layout |
-| `dictionaries/en.json` | Modify | Badge names, criteria text, new labels |
-| `dictionaries/pt.json` | Modify | Portuguese translations for above |
+| File                                              | Action | Responsibility                               |
+| ------------------------------------------------- | ------ | -------------------------------------------- |
+| `src/utils/calculate-badges.ts`                   | Create | Pure badge calculation, no side effects      |
+| `src/components/characters/xp-hero-stat.tsx`      | Create | XP hero number + animated bar + context line |
+| `src/components/characters/stats-cards.tsx`       | Create | 4 stat cards grid                            |
+| `src/components/characters/progress-timeline.tsx` | Create | Bar chart replacing flat table               |
+| `src/components/characters/badges.tsx`            | Create | Badge grid with locked/unlocked states       |
+| `src/views/character-profile.tsx`                 | Modify | Compose new components, remove old layout    |
+| `dictionaries/en.json`                            | Modify | Badge names, criteria text, new labels       |
+| `dictionaries/pt.json`                            | Modify | Portuguese translations for above            |
 
 ---
 
 ## Task 1: Install Recharts
 
 **Files:**
+
 - Modify: `package.json` (via npm)
 
 - [ ] **Step 1: Install**
@@ -85,6 +86,7 @@ git commit -m "chore: install recharts for progress timeline"
 ## Task 2: Create badge calculation utility
 
 **Files:**
+
 - Create: `src/utils/calculate-badges.ts`
 
 - [ ] **Step 1: Write the utility**
@@ -105,9 +107,9 @@ export type BadgeId =
 export type Badge = {
   id: BadgeId;
   unlocked: boolean;
-  progress: number;  // 0–1 float, for progress display on locked badges
+  progress: number; // 0–1 float, for progress display on locked badges
   threshold: number; // numeric value required to unlock
-  current: number;   // current numeric value
+  current: number; // current numeric value
 };
 
 export function calculateBadges(data: CharacterData): Badge[] {
@@ -183,6 +185,7 @@ export function calculateBadges(data: CharacterData): Badge[] {
 - [ ] **Step 2: Manually verify logic with a quick console test**
 
 You can verify the logic is correct by tracing through an example manually:
+
 - `table` with 35 entries all having `experience > 0` → `streak = 35`, `unstoppable.unlocked = true`, `consistent.unlocked = true`
 - `table` with 5 entries → `streak = 5`, both false
 - `last7[0].level = 105`, `last7[6].level = 101` → `levelsIn7Days = 4`, `speed_leveler.unlocked = true`
@@ -199,6 +202,7 @@ git commit -m "feat: add badge calculation utility"
 ## Task 3: Add badge i18n keys
 
 **Files:**
+
 - Modify: `dictionaries/en.json`
 - Modify: `dictionaries/pt.json`
 
@@ -292,6 +296,7 @@ git commit -m "feat: add badge i18n keys for EN and PT"
 ## Task 4: Create Badges component
 
 **Files:**
+
 - Create: `src/components/characters/badges.tsx`
 
 - [ ] **Step 1: Create the component**
@@ -340,7 +345,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
               "flex flex-col items-center gap-1 p-3 rounded-lg border cursor-default select-none w-20",
               badge.unlocked
                 ? "border-gold/50 bg-gold/10"
-                : "border-muted grayscale opacity-40"
+                : "border-muted grayscale opacity-40",
             )}
           >
             <span className="text-2xl">{BADGE_ICONS[badge.id]}</span>
@@ -408,6 +413,7 @@ git commit -m "feat: add Badges component with locked/unlocked states"
 ## Task 5: Create XP Hero Stat component
 
 **Files:**
+
 - Create: `src/components/characters/xp-hero-stat.tsx`
 
 - [ ] **Step 1: Create the component**
@@ -463,28 +469,30 @@ export function XpHeroStat() {
 
   return (
     <div className="text-center py-8 px-4">
-      <p className="text-sm text-muted-foreground uppercase tracking-widest mb-2">
+      <p className="text-sm text-ink uppercase tracking-widest mb-2">
         XP This Month
       </p>
       <p className="text-5xl md:text-6xl font-bold text-gold tabular-nums">
         {formatNumberToLocale(totalMonthXP)}
       </p>
-      <p className="text-sm text-muted-foreground mt-1">
+      <p className="text-sm text-ink mt-1">
         {data.character.vocation} · {data.character.world}
       </p>
       <AnimatedBar value={barPercent} />
       <div className="flex justify-center gap-8 mt-6 text-sm">
         <div className="text-center">
           <p className="font-bold">{streak}</p>
-          <p className="text-muted-foreground">day streak 🔥</p>
+          <p className="text-ink">day streak 🔥</p>
         </div>
         <div className="text-center">
-          <p className="font-bold">{formatNumberToLocale(Math.round(totalMonthXP / 30))}</p>
-          <p className="text-muted-foreground">avg / day</p>
+          <p className="font-bold">
+            {formatNumberToLocale(Math.round(totalMonthXP / 30))}
+          </p>
+          <p className="text-ink">avg / day</p>
         </div>
         <div className="text-center">
           <p className="font-bold">{formatNumberToLocale(bestDayXP)}</p>
-          <p className="text-muted-foreground">best day</p>
+          <p className="text-ink">best day</p>
         </div>
       </div>
     </div>
@@ -534,6 +542,7 @@ git commit -m "feat: add XP hero stat component with animated progress bar"
 ## Task 6: Create Progress Timeline component
 
 **Files:**
+
 - Create: `src/components/characters/progress-timeline.tsx`
 
 - [ ] **Step 1: Create the component**
@@ -611,8 +620,8 @@ export function ProgressTimeline() {
                   entry.isZero
                     ? "hsl(var(--muted))"
                     : entry.isBest
-                    ? "#C9A84C"
-                    : "hsl(var(--tprimary, 240 5.9% 50%))"
+                      ? "#C9A84C"
+                      : "hsl(var(--tprimary, 240 5.9% 50%))"
                 }
                 opacity={entry.isZero ? 0.3 : 1}
               />
@@ -653,6 +662,7 @@ git commit -m "feat: add ProgressTimeline component with Recharts bar chart"
 ## Task 7: Compose new layout in CharacterProfileView
 
 **Files:**
+
 - Modify: `src/views/character-profile.tsx`
 
 - [ ] **Step 1: Replace the existing layout**
@@ -697,6 +707,7 @@ import { ExperienceTable } from "@/components/characters/character-table-experie
 - [ ] **Step 2: Verify character page in browser**
 
 Navigate to a character page (e.g. `localhost:3000/en/character/Kharsek`). Should show:
+
 - XP hero stat with animated bar at top
 - 2-column grid with CharacterInformation and ProgressLog
 - Bar chart timeline below
@@ -715,16 +726,16 @@ git commit -m "feat: compose char tracking hero layout in CharacterProfileView"
 
 - [ ] **Step 1: Check all success criteria**
 
-| Criterion | How to test |
-|-----------|-------------|
-| XP bar animates on load | Load character page — bar fills from left to right over ~1 second |
-| Bar doesn't re-animate on every render | Switch language — bar should not re-animate |
-| Best day bar is gold | Bar chart — tallest bar or best day is `#C9A84C` |
-| Zero-XP days show faint bar | If character has zero-XP days, they appear as short faint bars |
-| Badges: unlocked full color | If streak >= 7, "Consistent" badge appears full color |
-| Badges: locked greyed | Locked badges appear at 40% opacity, greyscale |
-| Badge tooltip shows locked message | Hover locked badge — shows criteria text |
-| Language switch | Switch to PT — "XP Este Mês", "Últimos 30 Dias", "Conquistas" visible |
+| Criterion                              | How to test                                                           |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| XP bar animates on load                | Load character page — bar fills from left to right over ~1 second     |
+| Bar doesn't re-animate on every render | Switch language — bar should not re-animate                           |
+| Best day bar is gold                   | Bar chart — tallest bar or best day is `#C9A84C`                      |
+| Zero-XP days show faint bar            | If character has zero-XP days, they appear as short faint bars        |
+| Badges: unlocked full color            | If streak >= 7, "Consistent" badge appears full color                 |
+| Badges: locked greyed                  | Locked badges appear at 40% opacity, greyscale                        |
+| Badge tooltip shows locked message     | Hover locked badge — shows criteria text                              |
+| Language switch                        | Switch to PT — "XP Este Mês", "Últimos 30 Dias", "Conquistas" visible |
 
 - [ ] **Step 2: Test on mobile viewport**
 

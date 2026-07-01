@@ -69,7 +69,7 @@ export function DesktopSidebar() {
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto scrollbar-none">
         {/* Public section */}
-        <div className="px-[18px] pt-4 pb-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-muted-foreground/50 font-medium">
+        <div className="px-[18px] pt-4 pb-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-ink/50 font-medium">
           {tSidebar("publicSectionTitle")}
         </div>
         <nav className="px-0">
@@ -100,7 +100,7 @@ export function DesktopSidebar() {
         </nav>
 
         {/* User dashboard section */}
-        <div className="px-[18px] pt-4 pb-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-muted-foreground/50 font-medium">
+        <div className="px-[18px] pt-4 pb-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-ink/50 font-medium">
           {tSidebar("title") || "User Hub"}
         </div>
         {session ? (
@@ -132,7 +132,7 @@ export function DesktopSidebar() {
           </nav>
         ) : (
           <div className="mx-3 my-2 p-3 rounded-lg bg-muted/30 border border-border/50 text-center space-y-2.5">
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-xs text-ink leading-relaxed">
               {tSidebar("loginPrompt")}
             </p>
             <Button
@@ -144,7 +144,7 @@ export function DesktopSidebar() {
               <SignIn size={13} />
               {tSidebar("loginButton")}
             </Button>
-            <p className="text-[10px] text-muted-foreground/60 leading-normal">
+            <p className="text-[10px] text-ink/60 leading-normal">
               {tGeneral.rich("LoginConsent", {
                 terms: (chunks) => (
                   <Link
@@ -188,7 +188,7 @@ export function DesktopSidebar() {
               <span className="text-xs font-medium text-foreground truncate">
                 {session.user?.name}
               </span>
-              <span className="text-[10px] text-muted-foreground truncate font-mono">
+              <span className="text-[10px] text-ink truncate font-mono">
                 {session.user?.email}
               </span>
             </div>
@@ -198,7 +198,7 @@ export function DesktopSidebar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-7 h-7 rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground/50 transition-colors"
+                className="w-7 h-7 rounded-md hover:bg-destructive/10 hover:text-destructive text-ink/50 transition-colors"
                 onClick={() => signOut()}
                 aria-label="Logout"
               >
@@ -238,7 +238,7 @@ function SidebarNavItem({
         "flex items-center gap-2.5 px-[18px] py-2.5 text-[13px] transition-colors duration-100 border-l-2",
         active
           ? "text-sage border-l-sage bg-sage-light font-medium"
-          : "text-muted-foreground border-l-transparent hover:text-foreground hover:bg-muted/30",
+          : "text-ink border-l-transparent hover:text-foreground hover:bg-muted/30",
       )}
     >
       <Icon

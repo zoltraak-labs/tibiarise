@@ -44,27 +44,29 @@ export function CookieConsent() {
       setPreferencesOpen(true);
     };
 
-    window.addEventListener("tibiarise-open-cookie-preferences", handleOpenConsent);
+    window.addEventListener(
+      "tibiarise-open-cookie-preferences",
+      handleOpenConsent,
+    );
     return () => {
-      window.removeEventListener("tibiarise-open-cookie-preferences", handleOpenConsent);
+      window.removeEventListener(
+        "tibiarise-open-cookie-preferences",
+        handleOpenConsent,
+      );
     };
   }, []);
 
   const saveConsent = (analytics: boolean) => {
-    setCookie(
-      "tibiarise-consent",
-      JSON.stringify({ analytics, version: 1 }),
-      {
-        maxAge: 365 * 24 * 60 * 60,
-        path: "/",
-      }
-    );
+    setCookie("tibiarise-consent", JSON.stringify({ analytics, version: 1 }), {
+      maxAge: 365 * 24 * 60 * 60,
+      path: "/",
+    });
     setAnalyticsConsent(analytics);
     setVisible(false);
 
     // Dispatch event to notify providers instantly
     window.dispatchEvent(
-      new CustomEvent("tibiarise-consent-updated", { detail: { analytics } })
+      new CustomEvent("tibiarise-consent-updated", { detail: { analytics } }),
     );
   };
 
@@ -80,18 +82,19 @@ export function CookieConsent() {
             className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50"
           >
             <div className="relative border border-border/50 bg-card rounded-xl p-6 overflow-hidden flex flex-col gap-4">
-
               <div className="space-y-1">
                 <h3 className="text-lg font-sans font-medium text-foreground flex items-center gap-2">
                   {t("title")}
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-ink leading-relaxed">
                   {t("description")}{" "}
                   <Link
                     href="/privacy"
                     className="underline text-foreground/80 hover:text-primary transition-colors font-medium"
                   >
-                    {t("customize") === "Personalizar" ? "Política de Privacidade" : "Privacy Policy"}
+                    {t("customize") === "Personalizar"
+                      ? "Política de Privacidade"
+                      : "Privacy Policy"}
                   </Link>
                   .
                 </p>

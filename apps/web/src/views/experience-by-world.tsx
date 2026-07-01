@@ -12,7 +12,7 @@ export default function ExperienceByWorld() {
   return (
     <HydrationBoundaryCustom>
       <Suspense>
-        <div className="min-h-dvh px-8 py-6 pb-12">
+        <div className="min-h-dvh px-4 sm:px-8 py-6 pb-12">
           {/* Breadcrumb */}
           <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
             <Link href="/" className="text-sage hover:underline">Home</Link>

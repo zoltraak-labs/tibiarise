@@ -311,7 +311,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
       {/* Filters row */}
       <div className="flex flex-col md:flex-row items-end justify-between gap-4 flex-wrap">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink">
             {t("labels.quickFilters")}
           </span>
           <div className="flex items-center gap-1.5">
@@ -324,7 +324,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
                 key={label}
                 type="button"
                 onClick={() => setDateRange(fn())}
-                className="font-sans text-[12px] px-3.5 py-[6px] border border-border rounded-[var(--radius-sm)] text-muted-foreground bg-transparent hover:bg-muted/30 hover:text-foreground transition-colors cursor-pointer"
+                className="font-sans text-[12px] px-3.5 py-[6px] border border-border rounded-[var(--radius-sm)] text-ink bg-transparent hover:bg-muted/30 hover:text-foreground transition-colors cursor-pointer"
               >
                 {label}
               </button>
@@ -336,19 +336,29 @@ export const ProfitTable = ({ character }: { character: string }) => {
           {[
             {
               label: t("labels.startDateFilter"),
-              value: dateRange?.from ? moment(dateRange.from).format("YYYY-MM-DD") : "",
+              value: dateRange?.from
+                ? moment(dateRange.from).format("YYYY-MM-DD")
+                : "",
               onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-                setDateRange({ from: new Date(e.target.value), to: dateRange?.to }),
+                setDateRange({
+                  from: new Date(e.target.value),
+                  to: dateRange?.to,
+                }),
             },
             {
               label: t("labels.endDateFilter"),
-              value: dateRange?.to ? moment(dateRange.to).format("YYYY-MM-DD") : "",
+              value: dateRange?.to
+                ? moment(dateRange.to).format("YYYY-MM-DD")
+                : "",
               onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-                setDateRange({ from: dateRange?.from, to: new Date(e.target.value) }),
+                setDateRange({
+                  from: dateRange?.from,
+                  to: new Date(e.target.value),
+                }),
             },
           ].map(({ label, value, onChange }) => (
             <div key={label} className="flex flex-col gap-1">
-              <span className="font-mono text-[10px] uppercase tracking-[0.07em] text-muted-foreground">
+              <span className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink">
                 {label}
               </span>
               <Input
@@ -363,7 +373,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
           <button
             type="button"
             onClick={() => setDateRange(baseDate)}
-            className="font-sans text-[12px] h-9 px-3.5 border border-border rounded-[var(--radius-sm)] text-muted-foreground bg-transparent hover:text-foreground transition-colors cursor-pointer"
+            className="font-sans text-[12px] h-9 px-3.5 border border-border rounded-[var(--radius-sm)] text-ink bg-transparent hover:text-foreground transition-colors cursor-pointer"
           >
             {t("buttons.resetFilter")}
           </button>

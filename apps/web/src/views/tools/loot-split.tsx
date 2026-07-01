@@ -204,10 +204,13 @@ export default function LootSplitView() {
         {/* ── Left: Input ── */}
         <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
           <div>
-            <div className="text-[15px] font-medium tracking-[-0.015em] text-ink mb-1">
+            <label
+              htmlFor="hunt-session-textarea"
+              className="block text-[15px] font-medium tracking-[-0.015em] text-ink mb-1"
+            >
               {t("form.session.label") || "Paste your hunt session data"}
-            </div>
-            <div className="font-mono text-[11px] text-ink-3">
+            </label>
+            <div id="hunt-session-description" className="font-mono text-[11px] text-ink-3">
               {t("form.session.description") ||
                 "Paste your Tibia party hunt analyzer log directly below."}
             </div>
@@ -278,11 +281,14 @@ export default function LootSplitView() {
               </div>
             )}
             <Textarea
+              id="hunt-session-textarea"
               ref={textareaRef}
               value={rawText}
               onChange={handleTextChange}
               onPaste={(e) => applyText(e.clipboardData.getData("text"))}
-              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-ink resize-none leading-[1.65]"
+              aria-describedby="hunt-session-description"
+              aria-invalid={pasteError || undefined}
+              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-ink resize-none leading-[1.65] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-mid"
             />
           </div>
 
@@ -524,7 +530,8 @@ export default function LootSplitView() {
                             copyText(text, setCopiedPayer, payer);
                           }}
                           className={cn(
-                            "font-mono text-[11px] bg-transparent border-none p-0 cursor-pointer transition-colors",
+                            "font-mono text-[11px] bg-transparent border-none px-1 py-2 -mx-1 -my-2 cursor-pointer transition-colors",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:rounded-sm",
                             copiedPayer === payer
                               ? "text-sage"
                               : "text-ink-3 hover:text-ink",
