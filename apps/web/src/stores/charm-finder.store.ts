@@ -9,6 +9,10 @@ interface CharmFinderState {
   setCharacterHealth: (health: number) => void;
   characterMana: number;
   setCharacterMana: (mana: number) => void;
+  characterLevel: number;
+  setCharacterLevel: (level: number) => void;
+  slotBudget: 2 | 6 | "unlimited";
+  setSlotBudget: (budget: 2 | 6 | "unlimited") => void;
 }
 
 export const useCharmFinderStore = create<CharmFinderState>()(
@@ -17,8 +21,12 @@ export const useCharmFinderStore = create<CharmFinderState>()(
       selectedCharms: [],
       characterHealth: 0,
       characterMana: 0,
+      characterLevel: 0,
+      slotBudget: 6,
       setCharacterHealth: (health) => set({ characterHealth: health }),
       setCharacterMana: (mana) => set({ characterMana: mana }),
+      setCharacterLevel: (level) => set({ characterLevel: level }),
+      setSlotBudget: (budget) => set({ slotBudget: budget }),
       toggleCharm: (charmName) =>
         set((state) => {
           const exists = state.selectedCharms.includes(charmName);
