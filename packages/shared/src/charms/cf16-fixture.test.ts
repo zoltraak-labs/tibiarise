@@ -69,8 +69,8 @@ test("CF-16 regression fixture: darklight hunt at level 300 matches reference ch
   // Check darklight striker assignments
   const strikerAssign = maxDmgSetup.assignments.find((a) => a.creatureName === "darklight striker")!;
   assert.ok(strikerAssign);
-  assert.strictEqual(strikerAssign.charmId, "carnage");
-  assert.strictEqual(strikerAssign.perProcDamage, 1620); // min(0.15 * 29700, 1800) * 0.90 = 1620
+  assert.strictEqual(strikerAssign.charmId, "enflame"); // Capped elemental fire damage (750 per proc) is better than Carnage on high HP
+  assert.strictEqual(strikerAssign.perProcDamage, 750); // min(0.05 * 29700, 600) * 1.25 = 750
 
   // Check darklight emissary assignments
   const emissaryAssign = maxDmgSetup.assignments.find((a) => a.creatureName === "darklight emissary")!;

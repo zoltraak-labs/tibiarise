@@ -1,9 +1,14 @@
 import { CharmMechanics, NormalizedCreature, CharacterStats, ScoredAssignment, CharmSetup, SetupStrategy } from "./types";
 import { perProcDamage, elementMod } from "./damage";
 
+export const AVG_ATTACK_DAMAGE = 400; // Estimated average player attack damage per turn
+export const CARNAGE_AOE_DENSITY = 2.5; // Average number of monsters hit by Carnage AoE
+
 /**
  * Calculates the score for a specific charm assigned to a creature.
- * Score = kills * maxHp * procChance * perProcDamage.
+ * - Elemental / self charms trigger on attack: expected total damage is proportional to kills * maxHp * procChance * perProcDamage.
+ * - Carnage triggers on kill (once per monster): expected total damage is proportional to kills * procChance * perProcDamage * density.
+ *   To scale it to the same unit as elemental charms, we multiply Carnage by average attack damage.
  */
 export function pairScore(
   charm: CharmMechanics,
@@ -13,6 +18,9 @@ export function pairScore(
   const dmg = perProcDamage(charm, creature, char);
   if (dmg <= 0) {
     return 0;
+  }
+  if (charm.kind === "aoe-onkill") {
+    return creature.kills * charm.procChance * dmg * CARNAGE_AOE_DENSITY * AVG_ATTACK_DAMAGE;
   }
   return creature.kills * creature.maxHp * charm.procChance * dmg;
 }
