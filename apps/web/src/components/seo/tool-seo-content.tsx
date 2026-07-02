@@ -39,12 +39,12 @@ export function ToolSeoContent({
 }: ToolSeoContentProps) {
   return (
     <div className="px-8 pt-8 pb-12 border-t border-border mt-2">
-      <p className="text-[13px] text-ink-2 leading-relaxed max-w-[720px] mb-8">
+      <p className="text-[13px] text-ink-2 leading-relaxed w-full mb-8">
         {intro}
       </p>
 
       {faq.length > 0 && (
-        <div className="max-w-[720px]">
+        <div className="w-full">
           <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
             {faqTitle}
           </div>
