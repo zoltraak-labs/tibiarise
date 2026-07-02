@@ -3,6 +3,8 @@ import PageTransition from "@/components/utils/page-transition";
 import Providers from "@/components/utils/providers/providers";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { routing } from "@/i18n/routing";
+import { buildAlternates, SITE_URL } from "@/lib/seo";
+import { WebsiteJsonLd } from "@/components/seo/website-json-ld";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
 import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/conditional-google-analytics";
 import { Metadata } from "next";
@@ -24,21 +26,33 @@ const dmMono = DM_Mono({
   variable: "--font-dm-mono",
 });
 
-export const metadata: Metadata = {
-  title: "Tibia Rise",
-  description: "Discover a new level of immersion in Tibia with TibiaRise.",
-  openGraph: {
-    type: "website",
-    url: "https://tibiarise.app/",
-    title: "Tibia Rise",
-    description: "Discover a new level of immersion in Tibia with TibiaRise.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tibia Rise",
-    description: "Discover a new level of immersion in Tibia with TibiaRise.",
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const title = "Tibia Rise";
+  const description = "Discover a new level of immersion in Tibia with TibiaRise.";
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    alternates: buildAlternates(locale, "/"),
+    openGraph: {
+      type: "website",
+      url: `${SITE_URL}/${locale}`,
+      title,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
 
 export default async function RootLayout(
   props: Readonly<{
@@ -61,6 +75,7 @@ export default async function RootLayout(
     <html lang={locale} suppressHydrationWarning>
       <head>
         <link rel="shortcut icon" href="/mark.svg" type="image/x-icon" />
+        <WebsiteJsonLd />
       </head>
       <body
         className={`${dmSans.variable} ${dmMono.variable} font-sans antialiased text-foreground bg-background`}
