@@ -2,7 +2,8 @@
   "General": {
     "loading": "Fetching your data...",
     "error": "Something went wrong. Please try again.",
-    "noData": "No data found for this character."
+    "noData": "No data found for this character.",
+    "exploreAllTools": "Explore all TibiaRise tools →"
   },
   "Ribbon": {
     "message": "New features are live. Manage hunt profits and verify your character in the dashboard. Log in to check it out."
@@ -186,7 +187,14 @@
     "daysTracked": "Days tracked",
     "achievements": "Achievements",
     "last30Days": "Last 30 days",
-    "breadcrumb": "Search Character"
+    "breadcrumb": "Search Character",
+    "meta": {
+      "title": "{name} — Level {level} {vocation} @ {world} | TibiaRise",
+      "titleFallback": "{name} — Tibia Character | TibiaRise",
+      "description": "{name} is a level {level} {vocation} on {world}. Track daily experience, level progress and hunting stats on TibiaRise.",
+      "descriptionFallback": "Look up Tibia character stats, daily experience and level progress on TibiaRise.",
+      "notFoundTitle": "Character Not Found | TibiaRise"
+    }
   },
   "ExperienceByWorldPage": {
     "title": "World XP rankings",
@@ -239,6 +247,10 @@
       "lvPrefix": "Lv. {n}",
       "trends": "Compare XP trends among top players on this world.",
       "xpAverage": "Compare world XP averages against global statistics."
+    },
+    "meta": {
+      "title": "Tibia Experience Rankings by World | TibiaRise",
+      "description": "Daily experience rankings and top XP gainers for every Tibia world."
     }
   },
   "SupportPage": {
@@ -251,7 +263,11 @@
     "discordCardDescription": "Share ideas, report bugs, or follow development.",
     "message3": "Join our <discord>Discord</discord> server to share ideas, report bugs, or connect with the community.",
     "recognition": "Contributors and supporter badges coming soon.",
-    "successStories": "Player stories and milestones tracked with TibiaRise."
+    "successStories": "Player stories and milestones tracked with TibiaRise.",
+    "meta": {
+      "title": "Support TibiaRise | TibiaRise",
+      "description": "Support TibiaRise's development and join the community on Discord."
+    }
   },
   "CompareCharactersPage": {
     "title": "Character comparison",
@@ -292,7 +308,25 @@
       "deaths": "Total deaths"
     },
     "achievementHistory": "Best moments for each character, such as largest XP gains.",
-    "characterSuggestions": "Characters with similar vocation or level for comparison."
+    "characterSuggestions": "Characters with similar vocation or level for comparison.",
+    "meta": {
+      "title": "Compare Tibia Characters — Side-by-Side Stats | TibiaRise",
+      "description": "Compare two Tibia characters side by side: level, vocation, experience and more."
+    },
+    "seo": {
+      "intro": "Compare two Tibia characters side by side — level, vocation, experience history and more — to see who's progressing faster or scout a hunting partner before you commit.",
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        {
+          "question": "How can I compare two Tibia characters?",
+          "answer": "Type both character names above and TibiaRise pulls their current stats and recent experience history to show a side-by-side comparison."
+        },
+        {
+          "question": "What stats does the character comparison show?",
+          "answer": "Level, vocation, world, and experience gained over time, along with best days and achievement highlights for each character."
+        }
+      ]
+    }
   },
   "ExperienceSimulatorPage": {
     "title": "Experience level simulator",
@@ -320,7 +354,25 @@
       "estimatedDate": "Estimated date for level achievement"
     },
     "visualGraphs": "Visual progress towards your level goal.",
-    "xpTips": "Hunting areas and strategies to maximise your XP gains."
+    "xpTips": "Hunting areas and strategies to maximise your XP gains.",
+    "meta": {
+      "title": "Tibia Experience & Level Calculator | TibiaRise",
+      "description": "Simulate how many hunting days you need to reach your target Tibia level based on your daily experience."
+    },
+    "seo": {
+      "intro": "Use this Tibia experience calculator to simulate how many hunting days you need to reach a target level, based on your recent daily experience gains.",
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        {
+          "question": "How do I calculate how many days I need to level up in Tibia?",
+          "answer": "Enter your character's current level, target level, and average daily experience — the simulator projects an estimated completion date based on your recent pace."
+        },
+        {
+          "question": "Can this Tibia calculator use my character's real experience history?",
+          "answer": "Yes, if your character is tracked on TibiaRise its daily experience history is used to suggest a realistic average automatically."
+        }
+      ]
+    }
   },
   "LootSplitPage": {
     "title": "Loot split",
@@ -358,6 +410,36 @@
         "transfersText": "transfers",
         "toText": "to"
       }
+    },
+    "meta": {
+      "title": "Tibia Loot Split Calculator — Split Party Loot Fairly | TibiaRise",
+      "description": "Free Tibia loot split calculator. Paste your party hunt session to instantly split loot, supplies and profit fairly between members."
+    },
+    "seo": {
+      "intro": "TibiaRise's loot split calculator makes it easy to divide loot fairly after a party hunt in Tibia. Paste the log from the in-game party hunt analyzer and instantly get a fair share per player plus the exact bank transfers needed to settle up — no manual math, no spreadsheets.",
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        {
+          "question": "How do I split loot in Tibia?",
+          "answer": "Open your party hunt analyzer session, copy the full session log, and paste it into the box above. TibiaRise parses loot, supplies and balances automatically and calculates each player's fair share."
+        },
+        {
+          "question": "How does party loot sharing work?",
+          "answer": "In a shared-loot party, all loot and supply costs are pooled and divided equally among active members. TibiaRise computes each player's balance against the fair share and tells you exactly who needs to pay whom to settle the difference."
+        },
+        {
+          "question": "Can I exclude a player from the loot split?",
+          "answer": "Yes — toggle a player off in the breakdown table to remove them from the calculation without re-pasting the session data."
+        },
+        {
+          "question": "Does the loot splitter account for extra expenses?",
+          "answer": "Yes, you can add extra expenses per player (e.g. refills bought outside the session) and the calculator will adjust each player's balance before computing transfers."
+        },
+        {
+          "question": "Is the Tibia loot split calculator free?",
+          "answer": "Yes, it's completely free with no account required."
+        }
+      ]
     }
   },
   "CharmFinderPage": {
@@ -372,9 +454,15 @@
     "characterLevel": "Character Level",
     "slotBudget": "Active Slot Budget",
     "form": {
-      "hp": { "placeholder": "e.g. 5000" },
-      "mana": { "placeholder": "e.g. 15000" },
-      "level": { "placeholder": "e.g. 300" }
+      "hp": {
+        "placeholder": "e.g. 5000"
+      },
+      "mana": {
+        "placeholder": "e.g. 15000"
+      },
+      "level": {
+        "placeholder": "e.g. 300"
+      }
     },
     "budgetOptions": {
       "free": "2 (Free)",
@@ -456,6 +544,24 @@
       "selectCharm": "Please select at least one charm.",
       "analyzeError": "An error occurred while analyzing. Please check your input and try again.",
       "levelRequired": "Character level is required to apply the damage cap."
+    },
+    "seo": {
+      "intro": "The TibiaRise charm optimizer calculates the best charm placement for your hunt based on your character's level, active slot budget, and the creatures you're fighting — so every charm slot deals the most damage possible.",
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        {
+          "question": "What is the best charm optimizer for Tibia?",
+          "answer": "TibiaRise's charm finder ranks elemental charms per creature using the post-2024 Winter Update damage formula, so the suggested placement reflects current game mechanics rather than outdated math."
+        },
+        {
+          "question": "How does the charm calculator choose which charm to assign?",
+          "answer": "It scores each offensive charm against a creature's elemental weaknesses and your character's level/HP-based damage cap, then greedily assigns the highest-scoring charm to each available slot."
+        },
+        {
+          "question": "How many charm slots do I have?",
+          "answer": "Free accounts get 2 active slots, Premium accounts get 6, and the Charm Expansion removes the limit. Set your budget in the tool to get placement suggestions that match your setup."
+        }
+      ]
     }
   },
   "ToolsPage": {
@@ -488,6 +594,10 @@
     "charmFinder": {
       "title": "Charm finder",
       "description": "Find the best charms for your hunt based on creature density and weaknesses."
+    },
+    "meta": {
+      "title": "Free Tibia Tools — Loot Split, Charm Finder & More | TibiaRise",
+      "description": "Free Tibia tools: loot split calculator, charm finder, character comparison and experience simulator."
     }
   },
   "BossCompanionPage": {
