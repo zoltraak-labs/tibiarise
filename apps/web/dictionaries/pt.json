@@ -2,7 +2,8 @@
   "General": {
     "loading": "Carregando seus dados...",
     "error": "Algo deu errado. Tente novamente.",
-    "noData": "Nenhum dado encontrado para este personagem."
+    "noData": "Nenhum dado encontrado para este personagem.",
+    "exploreAllTools": "Explore todas as ferramentas do TibiaRise →"
   },
   "Ribbon": {
     "message": "Novidades no ar. Agora você pode gerenciar seus lucros de hunt e verificar seu personagem no dashboard. Faça login e confira."
@@ -186,7 +187,14 @@
     "daysTracked": "Dias rastreados",
     "achievements": "Conquistas",
     "last30Days": "Últimos 30 dias",
-    "breadcrumb": "Buscar Personagem"
+    "breadcrumb": "Buscar Personagem",
+    "meta": {
+      "title": "{name} — Level {level} {vocation} @ {world} | TibiaRise",
+      "titleFallback": "{name} — Personagem de Tibia | TibiaRise",
+      "description": "{name} é um {vocation} level {level} no mundo {world}. Acompanhe experiência diária, progresso de level e estatísticas de hunt no TibiaRise.",
+      "descriptionFallback": "Consulte estatísticas, experiência diária e progresso de level de personagens de Tibia no TibiaRise.",
+      "notFoundTitle": "Personagem Não Encontrado | TibiaRise"
+    }
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",
@@ -239,6 +247,10 @@
       "lvPrefix": "Lv. {n}",
       "trends": "Análise avançada: compare as tendências de ganho de XP dos principais jogadores de cada mundo.",
       "xpAverage": "Compare as médias de XP do servidor com as estatísticas globais de Tibia."
+    },
+    "meta": {
+      "title": "Ranking de Experiência do Tibia por Mundo | TibiaRise",
+      "description": "Ranking diário de experiência e os personagens que mais ganharam XP em cada mundo do Tibia."
     }
   },
   "SupportPage": {
@@ -251,7 +263,11 @@
     "discordCardDescription": "Compartilhe ideias, reporte bugs ou acompanhe o desenvolvimento.",
     "message3": "Sinta-se em casa para entrar no nosso <discord>Discord</discord> para compartilhar sugestões, reportar bugs, interagir com a comunidade ou trocar uma ideia.",
     "recognition": "Apoiadores reconhecidos são listados na página de créditos do projeto.",
-    "successStories": "Jogadores usam o simulador do TibiaRise para planejar metas de level e acompanhar seu progresso."
+    "successStories": "Jogadores usam o simulador do TibiaRise para planejar metas de level e acompanhar seu progresso.",
+    "meta": {
+      "title": "Apoie o TibiaRise | TibiaRise",
+      "description": "Apoie o desenvolvimento do TibiaRise e participe da comunidade no Discord."
+    }
   },
   "CompareCharactersPage": {
     "title": "Comparação de personagens",
@@ -292,7 +308,25 @@
       "deaths": "Total de mortes"
     },
     "achievementHistory": "Destaques e 'Melhores Momentos' de cada personagem, como os maiores picos de XP em 24h.",
-    "characterSuggestions": "Sugestões automáticas de personagens com leveis ou vocações similares para comparar."
+    "characterSuggestions": "Sugestões automáticas de personagens com leveis ou vocações similares para comparar.",
+    "meta": {
+      "title": "Comparar Personagens de Tibia — Estatísticas Lado a Lado | TibiaRise",
+      "description": "Compare dois personagens de Tibia lado a lado: level, vocação, experiência e mais."
+    },
+    "seo": {
+      "intro": "Compare dois personagens de Tibia lado a lado — level, vocação, histórico de experiência e mais — para ver quem está evoluindo mais rápido ou avaliar um parceiro de hunt antes de decidir.",
+      "faqTitle": "Perguntas frequentes",
+      "faq": [
+        {
+          "question": "Como comparar dois personagens de Tibia?",
+          "answer": "Digite os dois nomes acima e o TibiaRise busca as estatísticas atuais e o histórico recente de experiência para exibir uma comparação lado a lado."
+        },
+        {
+          "question": "Quais estatísticas a comparação mostra?",
+          "answer": "Level, vocação, mundo e experiência ganha ao longo do tempo, além dos melhores dias e destaques de cada personagem."
+        }
+      ]
+    }
   },
   "ExperienceSimulatorPage": {
     "title": "Simulador de level",
@@ -320,7 +354,25 @@
       "estimatedDate": "Previsão para alcançar o level"
     },
     "visualGraphs": "Gráficos visuais e progressivos demonstrando sua curva de avanço até a meta final.",
-    "xpTips": "Forneça sugestões de hunt-places ou eventos para maximizar seus ganhos de XP."
+    "xpTips": "Forneça sugestões de hunt-places ou eventos para maximizar seus ganhos de XP.",
+    "meta": {
+      "title": "Calculadora de Experiência e Level do Tibia | TibiaRise",
+      "description": "Simule quantos dias de hunt você precisa para alcançar o level desejado no Tibia com base na sua experiência diária."
+    },
+    "seo": {
+      "intro": "Use esta calculadora de experiência do Tibia para simular quantos dias de hunt você precisa para alcançar um level alvo, com base no seu ganho diário recente de experiência.",
+      "faqTitle": "Perguntas frequentes",
+      "faq": [
+        {
+          "question": "Como calcular quantos dias faltam para subir de level no Tibia?",
+          "answer": "Informe o level atual do personagem, o level desejado e a experiência média diária — o simulador projeta uma data estimada de conclusão com base no seu ritmo recente."
+        },
+        {
+          "question": "Essa calculadora usa o histórico real do meu personagem?",
+          "answer": "Sim, se o seu personagem for monitorado pelo TibiaRise, o histórico diário de experiência é usado automaticamente para sugerir uma média realista."
+        }
+      ]
+    }
   },
   "LootSplitPage": {
     "title": "Loot Split",
@@ -358,6 +410,36 @@
         "transfersText": "transfere",
         "toText": "para"
       }
+    },
+    "meta": {
+      "title": "Calculadora de Divisão de Loot no Tibia | TibiaRise",
+      "description": "Calculadora gratuita para dividir loot no Tibia. Cole os dados da sua hunt em party e divida loot, supplies e lucro de forma justa."
+    },
+    "seo": {
+      "intro": "A calculadora de divisão de loot do TibiaRise facilita repartir o loot de forma justa após uma hunt em party no Tibia. Cole o log do party hunt analyzer e receba instantaneamente a parte justa de cada jogador e as transferências exatas necessárias para acertar as contas — sem cálculo manual, sem planilha.",
+      "faqTitle": "Perguntas frequentes",
+      "faq": [
+        {
+          "question": "Como faço para dividir o loot no Tibia?",
+          "answer": "Abra a sessão do party hunt analyzer, copie o log completo e cole na caixa acima. O TibiaRise identifica loot, supplies e saldos automaticamente e calcula a parte justa de cada jogador."
+        },
+        {
+          "question": "Como funciona a divisão de loot em party?",
+          "answer": "Em uma party com loot compartilhado, todo o loot e os gastos com supplies são somados e divididos igualmente entre os membros ativos. O TibiaRise calcula o saldo de cada jogador em relação à parte justa e mostra exatamente quem precisa pagar quem."
+        },
+        {
+          "question": "Posso excluir um jogador da divisão de loot?",
+          "answer": "Sim — desative o jogador na tabela de resultados para removê-lo do cálculo sem precisar colar os dados novamente."
+        },
+        {
+          "question": "A calculadora considera gastos extras?",
+          "answer": "Sim, você pode adicionar gastos extras por jogador (como supplies comprados fora da sessão) e a calculadora ajusta o saldo de cada um antes de calcular as transferências."
+        },
+        {
+          "question": "A calculadora de loot split do Tibia é gratuita?",
+          "answer": "Sim, é totalmente gratuita e não exige conta."
+        }
+      ]
     }
   },
   "CharmFinderPage": {
@@ -372,9 +454,15 @@
     "characterLevel": "Nível do personagem",
     "slotBudget": "Limite de slots ativos",
     "form": {
-      "hp": { "placeholder": "Ex: 5000" },
-      "mana": { "placeholder": "Ex: 15000" },
-      "level": { "placeholder": "Ex: 300" }
+      "hp": {
+        "placeholder": "Ex: 5000"
+      },
+      "mana": {
+        "placeholder": "Ex: 15000"
+      },
+      "level": {
+        "placeholder": "Ex: 300"
+      }
     },
     "budgetOptions": {
       "free": "2 (Grátis)",
@@ -456,6 +544,24 @@
       "selectCharm": "Selecione pelo menos um charm.",
       "analyzeError": "Ocorreu um erro durante a análise. Verifique sua entrada e tente novamente.",
       "levelRequired": "O nível do personagem é obrigatório para aplicar o limite de dano."
+    },
+    "seo": {
+      "intro": "O charm optimizer do TibiaRise calcula a melhor distribuição de charms para sua hunt com base no level do personagem, no número de slots ativos disponíveis e nas criaturas enfrentadas — para que cada slot cause o máximo de dano possível.",
+      "faqTitle": "Perguntas frequentes",
+      "faq": [
+        {
+          "question": "Qual o melhor charm optimizer para Tibia?",
+          "answer": "O charm finder do TibiaRise ranqueia os charms elementais por criatura usando a fórmula de dano pós-Winter Update 2024, refletindo as mecânicas atuais do jogo."
+        },
+        {
+          "question": "Como a calculadora de charms escolhe qual atribuir?",
+          "answer": "Ela pontua cada charm ofensivo com base nas fraquezas elementais da criatura e no teto de dano ligado ao level/HP do seu personagem, atribuindo o charm de maior pontuação a cada slot disponível."
+        },
+        {
+          "question": "Quantos slots de charm eu tenho?",
+          "answer": "Contas free têm 2 slots ativos, Premium tem 6, e a Charm Expansion remove o limite. Defina seu orçamento na ferramenta para sugestões compatíveis com sua configuração."
+        }
+      ]
     }
   },
   "ToolsPage": {
@@ -488,6 +594,10 @@
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Encontre as melhores opções do Bestiary para pontuar e liberar seus charms."
+    },
+    "meta": {
+      "title": "Ferramentas Gratuitas para Tibia — Loot Split, Charm Finder e Mais | TibiaRise",
+      "description": "Ferramentas gratuitas para Tibia: calculadora de loot split, charm finder, comparador de personagens e simulador de experiência."
     }
   },
   "BossCompanionPage": {
