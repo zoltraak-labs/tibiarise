@@ -6,7 +6,7 @@ export function GET() {
   return NextResponse.json({
     status: "ok",
     service: "web",
-    release: process.env.SENTRY_RELEASE ?? process.env.VERCEL_GIT_COMMIT_SHA,
+    release: process.env.NEXT_PUBLIC_SENTRY_RELEASE,
     timestamp: new Date().toISOString(),
   });
 }
