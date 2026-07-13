@@ -221,7 +221,7 @@ export function HuntSessionsTab({
               {t("sessions.addButton")}
             </button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-lg bg-paper text-ink p-6 sm:rounded-xl border border-border">
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("sessions.addTitle")}
@@ -243,7 +243,6 @@ export function HuntSessionsTab({
                   onFocus={() => setShowSuggestions(true)}
                   // onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                   placeholder={t("sessions.huntNamePlaceholder")}
-                  className="bg-paper border-border rounded-lg"
                 />
                 {showSuggestions &&
                   searchResults &&
@@ -301,7 +300,7 @@ export function HuntSessionsTab({
                     }
                   }}
                   placeholder={t("sessions.sessionDataPlaceholder")}
-                  className="w-full h-40 bg-paper border border-border rounded-md p-3 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="h-40 font-mono text-sm"
                 />
               </div>
 
@@ -328,7 +327,7 @@ export function HuntSessionsTab({
                             })
                           }
                         >
-                          <SelectTrigger className="bg-paper border border-border rounded-md px-2 py-1 text-sm">
+                          <SelectTrigger className="px-2 py-1 text-sm">
                             <SelectValue placeholder="Guest (Unassigned)" />
                           </SelectTrigger>
                           <SelectContent>

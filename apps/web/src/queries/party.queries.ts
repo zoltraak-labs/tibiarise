@@ -81,6 +81,28 @@ export interface PartyBalance {
   dropCount: number;
 }
 
+export type CreatePartyDropInput = {
+  itemName: string;
+  itemId?: number;
+  quantity: number;
+  value: string;
+  sold?: boolean;
+  source?: string;
+  currency: "GOLD" | "TIBIA_COIN";
+  droppedAt?: string;
+  characterName?: string;
+};
+
+export class PartyDropCreateError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+  ) {
+    super(`Party drop creation failed (${status}: ${code})`);
+    this.name = "PartyDropCreateError";
+  }
+}
+
 // ─── Fetchers ───────────────────────────────────────────────────────────────
 
 const fetchUserParties = async (): Promise<Party[]> => {
@@ -123,6 +145,25 @@ const fetchPartyBalance = async (
   const res = await fetch(`/api/party-manager/${id}/balance${params}`);
   if (!res.ok) throw new Error("Failed to fetch balance");
   return res.json();
+};
+
+export const createPartyDrop = async (
+  id: string,
+  input: CreatePartyDropInput,
+): Promise<PartyDrop> => {
+  const response = await fetch(`/api/party-manager/${id}/drops`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const code = body?.error?.code ?? "INTERNAL_ERROR";
+    throw new PartyDropCreateError(response.status, code);
+  }
+
+  return response.json();
 };
 
 export interface TibiaItem {

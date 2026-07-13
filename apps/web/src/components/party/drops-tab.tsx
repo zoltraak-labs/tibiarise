@@ -42,18 +42,21 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
-  addDrop,
   deleteDrop,
   toggleDropSold,
   updateDrop,
 } from "@/app/actions/party.actions";
 import { cn } from "@/lib/utils";
 import {
+  createPartyDrop,
+  PartyDropCreateError,
   type PartyMember,
   useInvalidatePartyData,
   usePartyDrops,
   useSearchItems,
 } from "@/queries/party.queries";
+
+type AddDropError = "validation" | "unauthorized" | "forbidden" | "internal";
 
 interface DropsTabProps {
   partyId: string;
@@ -78,6 +81,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   const [characterName, setCharacterName] = useState<string>("");
   const [currency, setCurrency] = useState<"GOLD" | "TIBIA_COIN">("GOLD");
   const [loading, setLoading] = useState(false);
+  const [addError, setAddError] = useState<AddDropError | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -108,11 +112,12 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
     if (!selectedItem && !itemSearch) return;
 
     setLoading(true);
+    setAddError(null);
     try {
-      await addDrop(partyId, {
+      await createPartyDrop(partyId, {
         itemName: selectedItem?.name || itemSearch,
         quantity: parseInt(quantity, 10) || 1,
-        value: parseInt(value.replace(/,/g, ""), 10) || 0,
+        value: value.replace(/,/g, "") || "0",
         sold,
         source,
         currency,
@@ -131,8 +136,21 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       setCharacterName("");
       setCurrency("GOLD");
       setDate(new Date());
-    } catch {
-      toast.error(t("drops.addError"));
+      setAddError(null);
+    } catch (error) {
+      console.error("Failed to create party drop", error);
+      if (error instanceof PartyDropCreateError) {
+        if (error.code === "VALIDATION_ERROR") setAddError("validation");
+        else if (
+          error.code === "UNAUTHORIZED" ||
+          error.code === "USER_NOT_FOUND"
+        )
+          setAddError("unauthorized");
+        else if (error.code === "FORBIDDEN") setAddError("forbidden");
+        else setAddError("internal");
+      } else {
+        setAddError("internal");
+      }
     } finally {
       setLoading(false);
     }
@@ -215,14 +233,20 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog
+          open={dialogOpen}
+          onOpenChange={(open) => {
+            setDialogOpen(open);
+            if (!open) setAddError(null);
+          }}
+        >
           <DialogTrigger asChild>
             <button className="inline-flex items-center gap-1.5 bg-ink text-paper font-sans text-[13px] font-medium rounded-sm px-4 py-2 cursor-pointer transition-opacity hover:opacity-90">
               <PlusIcon size={14} />
               {t("drops.addButton")}
             </button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
+          <DialogContent className="sm:max-w-[425px]">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.addTitle")}
@@ -243,7 +267,6 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={t("drops.itemPlaceholder")}
-                  className="bg-paper border-border rounded-lg"
                   required
                 />
                 {showSuggestions &&
@@ -271,7 +294,6 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="bg-paper border-border rounded-lg"
                   />
                 </div>
                 <div className="space-y-2">
@@ -280,7 +302,6 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
-                    className="bg-paper border-border rounded-lg"
                   />
                 </div>
               </div>
@@ -290,7 +311,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   value={currency}
                   onValueChange={(v) => setCurrency(v as "GOLD" | "TIBIA_COIN")}
                 >
-                  <SelectTrigger className="bg-paper border-border rounded-lg">
+                  <SelectTrigger>
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
@@ -312,7 +333,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       setCharacterName(v === "__none__" ? "" : v)
                     }
                   >
-                    <SelectTrigger className="bg-paper border-border rounded-lg">
+                    <SelectTrigger>
                       <SelectValue placeholder="Select character (optional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -337,7 +358,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
                     placeholder={t("drops.sourcePlaceholder")}
-                    className="pl-10 bg-paper border-border rounded-lg"
+                    className="pl-10"
                   />
                 </div>
               </div>
@@ -358,7 +379,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "w-full justify-start text-left font-normal bg-paper border-border",
+                        "w-full justify-start text-left font-normal",
                         !date && "text-ink-3",
                       )}
                     >
@@ -379,6 +400,14 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   </PopoverContent>
                 </Popover>
               </div>
+              {addError && (
+                <div
+                  role="alert"
+                  className="rounded-sm border border-terra/30 bg-terra-light px-3 py-2 text-[12px] text-terra"
+                >
+                  {t(`drops.addErrors.${addError}`)}
+                </div>
+              )}
               <Button
                 type="submit"
                 disabled={loading || (!selectedItem && !itemSearch)}
@@ -391,7 +420,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
         </Dialog>
 
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
+          <DialogContent className="sm:max-w-[425px]">
             <DialogHeader className="mb-4 mt-4">
               <DialogTitle className="text-2xl font-sans font-medium">
                 {t("drops.editTitle")}
@@ -407,7 +436,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   <Input
                     value={editingDrop.itemName}
                     disabled
-                    className="bg-paper-3 border-border rounded-lg opacity-70"
+                    className="opacity-70"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -423,7 +452,6 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           quantity: parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="bg-paper border-border rounded-lg"
                     />
                   </div>
                   <div className="space-y-2">
@@ -436,7 +464,6 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                           value: e.target.value,
                         })
                       }
-                      className="bg-paper border-border rounded-lg"
                     />
                   </div>
                 </div>
@@ -451,7 +478,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       })
                     }
                   >
-                    <SelectTrigger className="bg-paper border-border rounded-lg">
+                    <SelectTrigger>
                       <SelectValue placeholder="Select currency" />
                     </SelectTrigger>
                     <SelectContent>
@@ -477,7 +504,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                         })
                       }
                       placeholder={t("drops.sourcePlaceholder")}
-                      className="pl-10 bg-paper border-border rounded-lg"
+                      className="pl-10"
                     />
                   </div>
                 </div>
@@ -503,7 +530,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal bg-paper border-border",
+                          "w-full justify-start text-left font-normal",
                           !editDate && "text-ink-3",
                         )}
                       >

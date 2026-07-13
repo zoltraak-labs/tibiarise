@@ -408,7 +408,10 @@
         "pasteClipboard": "Colar do teclado",
         "clipboardBlocked": "Acesso ao clipboard bloqueado. Use Ctrl+V (ou Cmd+V) para colar diretamente.",
         "transfersText": "transfere",
-        "toText": "para"
+        "toText": "para",
+        "breakdown": {
+          "finalProfit": "Profit final"
+        }
       }
     },
     "meta": {
@@ -920,6 +923,12 @@
         "addSuccess": "Drop registrado com sucesso.",
         "updateSuccess": "Informações do drop salvas.",
         "addError": "Falha ao salvar o drop.",
+        "addErrors": {
+          "validation": "Revise os dados do drop e tente novamente.",
+          "unauthorized": "Sua sessão expirou. Entre novamente para registrar este drop.",
+          "forbidden": "Você não tem permissão para registrar drops nesta party.",
+          "internal": "Não foi possível salvar o drop agora. Os dados preenchidos foram mantidos; tente novamente."
+        },
         "updateError": "Erro ao atualizar informações.",
         "deleteSuccess": "Drop removido do log.",
         "noDrops": "Nenhum drop raro registrado.",

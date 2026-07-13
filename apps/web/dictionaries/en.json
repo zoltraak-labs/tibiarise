@@ -408,7 +408,10 @@
         "pasteClipboard": "Paste from clipboard",
         "clipboardBlocked": "Clipboard access blocked. Please use Ctrl+V (or Cmd+V) to paste directly.",
         "transfersText": "transfers",
-        "toText": "to"
+        "toText": "to",
+        "breakdown": {
+          "finalProfit": "Final profit"
+        }
       }
     },
     "meta": {
@@ -920,6 +923,12 @@
         "addSuccess": "Drop logged.",
         "updateSuccess": "Drop updated.",
         "addError": "Failed to add drop.",
+        "addErrors": {
+          "validation": "Check the drop details and try again.",
+          "unauthorized": "Your session has expired. Sign in again to log this drop.",
+          "forbidden": "You are not allowed to log drops for this party.",
+          "internal": "The drop could not be saved right now. Your entries were kept; please try again."
+        },
         "updateError": "Failed to update drop.",
         "deleteSuccess": "Drop removed.",
         "noDrops": "No drops recorded yet.",

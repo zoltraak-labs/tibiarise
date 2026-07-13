@@ -236,7 +236,7 @@ export function SettingsView({
 
       {/* Delete confirmation dialog */}
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent className="sm:max-w-[480px] border border-border bg-paper-2 rounded-md p-6">
+        <DialogContent className="sm:max-w-[480px]">
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-[18px] font-medium text-terra flex items-center gap-2">
               <ShieldAlert className="w-5 h-5" />

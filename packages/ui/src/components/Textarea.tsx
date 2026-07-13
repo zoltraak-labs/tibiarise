@@ -13,7 +13,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         id={id}
         className={cn(
-          "flex w-full bg-white border rounded-sm px-[14px] py-[10px] text-[13px] text-ink font-sans transition-all duration-200 outline-none placeholder:text-ink-4 min-h-[80px] resize-y",
+          "flex w-full bg-background border rounded-sm px-[14px] py-[10px] text-[13px] text-foreground font-sans transition-all duration-200 outline-none placeholder:text-muted-foreground min-h-[80px] resize-y",
           error
             ? "border-terra focus:border-terra focus:ring-3 focus:ring-terra-light/50"
             : "border-border-strong focus:border-sage focus:ring-3 focus:ring-sage-light",

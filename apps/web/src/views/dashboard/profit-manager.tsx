@@ -114,7 +114,7 @@ export const ProfitManagerView: React.FC = () => {
                 {t("buttons.newProfit")}
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-paper-2 text-ink p-6 rounded-md border border-border">
+            <DialogContent className="sm:max-w-[425px]">
               <DialogHeader className="mb-4 mt-4">
                 <DialogTitle className="text-[20px] font-medium tracking-[-0.02em] text-ink">
                   {t("form.add.title")}

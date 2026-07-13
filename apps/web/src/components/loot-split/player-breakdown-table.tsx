@@ -1,7 +1,7 @@
 "use client";
 
 import { Input } from "@tibiarise/ui";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
 import { formatNumberToLocaleString } from "@/utils/format-number";
@@ -25,6 +25,7 @@ export function PlayerBreakdownTable({
   onExpenseChange,
 }: PlayerBreakdownTableProps) {
   const locale = useLocale();
+  const t = useTranslations("LootSplitPage.form.result.breakdown");
 
   function getInitials(name: string) {
     return name
@@ -50,7 +51,7 @@ export function PlayerBreakdownTable({
         key={p.name}
         role="row"
         className={cn(
-          "grid grid-cols-[1fr_80px_80px_80px_90px_100px_40px] gap-2 px-[14px] py-[11px] items-center transition-opacity duration-200",
+          "grid grid-cols-[minmax(140px,1fr)_80px_80px_80px_90px_90px_100px_40px] items-center gap-2 px-[14px] py-[11px] transition-opacity duration-200",
           isRemoved && "opacity-40",
           !isLast && "border-b border-border",
         )}
@@ -95,9 +96,17 @@ export function PlayerBreakdownTable({
         {/* Balance */}
         <div
           role="cell"
-          className="font-mono text-[11px] text-ink text-right font-medium"
+          className="text-right font-mono text-[11px] font-medium text-ink tabular-nums"
         >
           {formatNumberToLocaleString(p.balance, locale)}
+        </div>
+
+        {/* Final Profit */}
+        <div
+          role="cell"
+          className="text-right font-mono text-[11px] font-medium text-sage tabular-nums"
+        >
+          {isRemoved ? "—" : formatNumberToLocaleString(fairShare, locale)}
         </div>
 
         {/* Extra Expenses */}
@@ -167,70 +176,69 @@ export function PlayerBreakdownTable({
   const totalRowsCount = activePlayers.length + removedPlayers.length;
 
   return (
-    <div
-      role="table"
-      aria-label="Player breakdown"
-      className="bg-paper border border-border rounded-[var(--radius-sm)] overflow-hidden"
-    >
-      {/* Table Headers */}
-      <div role="rowgroup">
-        <div
-          role="row"
-          className="grid grid-cols-[1fr_80px_80px_80px_90px_100px_40px] gap-2 px-[14px] py-[9px] bg-paper-3 border-b border-border"
-        >
-          {(
-            [
-              ["Player", "text-left"],
-              ["Loot", "text-right"],
-              ["Supplies", "text-right"],
-              ["Balance", "text-right"],
-              ["Extra Exp.", "text-right"],
-              ["Adjustment", "text-right"],
-              ["Actions", "text-center"],
-            ] as [string, string][]
-          ).map(([h, align], i) => (
-            <div
-              key={i}
-              role="columnheader"
-              className={cn(
-                "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
-                align,
-                h === "Actions" && "sr-only",
-              )}
-            >
-              {h}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Rows */}
-      <div role="rowgroup">
-        {/* Active Rows */}
-        {activePlayers.map((p, idx) =>
-          renderRow(p, false, idx, idx === totalRowsCount - 1),
-        )}
-
-        {/* Removed Rows */}
-        {removedPlayers.map((p, idx) =>
-          renderRow(
-            p,
-            true,
-            idx,
-            activePlayers.length + idx === totalRowsCount - 1,
-          ),
-        )}
-
-        {totalRowsCount === 0 && (
-          <div role="row">
-            <div
-              role="cell"
-              className="text-center py-6 font-mono text-[11px] text-ink-4"
-            >
-              No players in session
-            </div>
+    <div className="overflow-x-auto rounded-[var(--radius-sm)] border border-border bg-paper">
+      <div role="table" aria-label="Player breakdown" className="min-w-[820px]">
+        {/* Table Headers */}
+        <div role="rowgroup">
+          <div
+            role="row"
+            className="grid grid-cols-[minmax(140px,1fr)_80px_80px_80px_90px_90px_100px_40px] gap-2 border-b border-border bg-paper-3 px-[14px] py-[9px]"
+          >
+            {(
+              [
+                ["Player", "text-left"],
+                ["Loot", "text-right"],
+                ["Supplies", "text-right"],
+                ["Balance", "text-right"],
+                [t("finalProfit"), "text-right"],
+                ["Extra Exp.", "text-right"],
+                ["Adjustment", "text-right"],
+                ["Actions", "text-center"],
+              ] as [string, string][]
+            ).map(([h, align], i) => (
+              <div
+                key={i}
+                role="columnheader"
+                className={cn(
+                  "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
+                  align,
+                  h === "Actions" && "sr-only",
+                )}
+              >
+                {h}
+              </div>
+            ))}
           </div>
-        )}
+        </div>
+
+        {/* Rows */}
+        <div role="rowgroup">
+          {/* Active Rows */}
+          {activePlayers.map((p, idx) =>
+            renderRow(p, false, idx, idx === totalRowsCount - 1),
+          )}
+
+          {/* Removed Rows */}
+          {removedPlayers.map((p, idx) =>
+            renderRow(
+              p,
+              true,
+              idx,
+              activePlayers.length + idx === totalRowsCount - 1,
+            ),
+          )}
+
+          {totalRowsCount === 0 && (
+            <div role="row">
+              <div
+                role="cell"
+                className="text-center py-6 font-mono text-[11px] text-ink-4"
+              >
+                No players in session
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -90,7 +90,7 @@ export function InviteDialog({
           </Button>
         </DialogTrigger>
       )}
-      <DialogContent className="sm:max-w-[425px] bg-paper text-ink p-6 sm:rounded-xl border border-border">
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader className="mb-4 mt-4">
           <DialogTitle className="text-2xl font-sans font-medium">
             {t("invite.title")}
@@ -110,7 +110,7 @@ export function InviteDialog({
               <Input
                 value={inviteLink}
                 readOnly
-                className="bg-paper border-border rounded-lg text-sm"
+                className="text-sm"
               />
               <Button
                 onClick={handleCopy}
