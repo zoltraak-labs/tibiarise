@@ -1,14 +1,15 @@
+import { tibiaDataEndpoint } from "@tibiarise/shared";
+import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
+import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { levelExperience } from "@/utils/level-formulae";
-import { NextRequest, NextResponse } from "next/server";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 
 // GET - Find verification by code or character name
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -52,7 +53,7 @@ export async function GET(
 
 // PUT - Validate verification code (check character comment)
 export async function PUT(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -73,9 +74,10 @@ export async function PUT(
 
     // Fetch character data from TibiaData API
     const response = await fetch(
-      `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(
+      tibiaDataEndpoint.character(
         verification.characterName,
-      )}`,
+        TIBIA_DATA_API_URL,
+      ),
     );
 
     if (!response.ok) {
@@ -84,7 +86,7 @@ export async function PUT(
 
     const data: TibiaDataCharacterEndpoint = await response.json();
 
-    if (!data.character || !data.character.character) {
+    if (!data.character?.character) {
       return NextResponse.json(
         { error: "Character not found on TibiaData" },
         { status: 404 },
@@ -185,7 +187,7 @@ export async function PUT(
 
 // DELETE - Remove verification
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;

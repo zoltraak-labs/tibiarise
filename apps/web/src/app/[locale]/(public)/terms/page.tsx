@@ -1,5 +1,5 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Use | TibiaRise",

@@ -1,14 +1,14 @@
 import { Toaster } from "@tibiarise/ui";
-import Providers from "@/components/utils/providers/providers";
-import { UnifiedShell } from "@/components/layout/unified-shell";
-import { routing } from "@/i18n/routing";
-import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
-import { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
-import { DM_Sans, DM_Mono } from "next/font/google";
+import type { Metadata } from "next";
+import { DM_Mono, DM_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { UnifiedShell } from "@/components/layout/unified-shell";
+import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
+import Providers from "@/components/utils/providers/providers";
+import { routing } from "@/i18n/routing";
 import "../../globals.css";
 
 const dmSans = DM_Sans({
@@ -41,8 +41,7 @@ export default async function RootLayout(
   }
 
   const messages = await getMessages();
-  const cookiesStore = await cookies();
-
+  const _cookiesStore = await cookies();
 
   return (
     <html lang={locale} suppressHydrationWarning>

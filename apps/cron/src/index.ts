@@ -11,21 +11,23 @@ async function main() {
 
   try {
     switch (job) {
-      case "seed":
+      case "seed": {
         const seedResult = await seedPlayersExperience();
         console.log("=".repeat(50));
         console.log("Seed job result:", seedResult);
         process.exit(seedResult.success ? 0 : 1);
         break;
+      }
 
-      case "cleanup":
+      case "cleanup": {
         const cleanupResult = await deleteOldExperience();
         console.log("=".repeat(50));
         console.log("Cleanup job result:", cleanupResult);
         process.exit(cleanupResult.success ? 0 : 1);
         break;
+      }
 
-      case "all":
+      case "all": {
         // Run both jobs
         console.log("Running seed job...");
         const seed = await seedPlayersExperience();
@@ -38,6 +40,7 @@ async function main() {
         const success = seed.success && cleanup.success;
         process.exit(success ? 0 : 1);
         break;
+      }
 
       default:
         console.error(`Unknown job: ${job}`);

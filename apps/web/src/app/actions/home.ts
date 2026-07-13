@@ -1,7 +1,7 @@
 "use server";
 
-import { prisma } from "@/lib/db";
 import { unstable_cache } from "next/cache";
+import { prisma } from "@/lib/db";
 
 async function _getHomeStats() {
   try {
@@ -33,7 +33,7 @@ async function _getHomeStats() {
       const latestDay = distinctDays[0].day;
 
       const getNextDay = (dayStr: string) => {
-        const date = new Date(dayStr + "T00:00:00Z");
+        const date = new Date(`${dayStr}T00:00:00Z`);
         date.setUTCDate(date.getUTCDate() + 1);
         return date.toISOString().substring(0, 10);
       };

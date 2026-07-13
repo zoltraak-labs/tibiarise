@@ -1,6 +1,6 @@
-import { test } from "node:test";
 import assert from "node:assert";
-import { parseHp, parseModPercent, parseHuntLog } from "./parse.js";
+import { test } from "node:test";
+import { parseHp, parseHuntLog, parseModPercent } from "./parse.js";
 
 test("parseHp parses numeric strings and handles invalid formats", () => {
   assert.strictEqual(parseHp("12,500"), 12500);
@@ -33,18 +33,18 @@ Session data:
   `;
 
   const parsed = parseHuntLog(logText);
-  
+
   assert.strictEqual(parsed.length, 2);
-  
-  const striker = parsed.find(p => p.name === "darklight striker");
+
+  const striker = parsed.find((p) => p.name === "darklight striker");
   assert.ok(striker);
   assert.strictEqual(striker.count, 20); // Summed duplicates: 10 + 10
 
-  const emissary = parsed.find(p => p.name === "darklight emissary");
+  const emissary = parsed.find((p) => p.name === "darklight emissary");
   assert.ok(emissary);
   assert.strictEqual(emissary.count, 5);
 
-  const sessionBoss = parsed.find(p => p.name.includes("session"));
+  const sessionBoss = parsed.find((p) => p.name.includes("session"));
   assert.strictEqual(sessionBoss, undefined); // Excluded
 });
 

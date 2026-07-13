@@ -1,7 +1,7 @@
-import ExperienceSimulatorView from "@/views/experience-simulator";
+import { getTranslations } from "next-intl/server";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { buildAlternates, SITE_URL } from "@/lib/seo";
-import { getTranslations } from "next-intl/server";
+import ExperienceSimulatorView from "@/views/experience-simulator";
 
 export async function generateMetadata({
   params,
@@ -52,7 +52,10 @@ export default async function ExperienceSimulator({
         breadcrumb={[
           { name: "Home", url: `${SITE_URL}/${locale}` },
           { name: "Tools", url: `${SITE_URL}/${locale}/tools` },
-          { name: t("title"), url: `${SITE_URL}/${locale}/tools/experience-simulator` },
+          {
+            name: t("title"),
+            url: `${SITE_URL}/${locale}/tools/experience-simulator`,
+          },
         ]}
         exploreToolsLabel={general("exploreAllTools")}
       />

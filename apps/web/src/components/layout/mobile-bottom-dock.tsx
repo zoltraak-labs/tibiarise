@@ -1,40 +1,38 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { Drawer } from "vaul";
 import {
-  House,
+  Calculator,
   Compass,
-  Wrench,
+  GearSix,
+  HandHeart,
+  House,
   List,
+  type Icon as PhosphorIcon,
+  Scales,
+  Shield,
   SignIn,
   SignOut,
   Sword,
   Wallet,
-  Shield,
-  GearSix,
+  Wrench,
   X,
-  HandHeart,
-  Calculator,
-  Scales,
-  type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
-import { SwitchTheme } from "../utils/switch-theme";
-import { LanguageSelector } from "../language-selector/language-selector";
-import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
+import { Avatar, AvatarFallback, AvatarImage, Button } from "@tibiarise/ui";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { Drawer } from "vaul";
 import { signInGoogleAction } from "@/app/actions/auth.action";
-import { signOut } from "next-auth/react";
+import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+import { LanguageSelector } from "../language-selector/language-selector";
+import { SwitchTheme } from "../utils/switch-theme";
 
 export function MobileBottomDock() {
   const { data: session } = useSession();
   const pathname = usePathname();
-  const t = useTranslations("Header");
+  const _t = useTranslations("Header");
   const tSidebar = useTranslations("Sidebar");
   const tGeneral = useTranslations();
   const tMobileNav = useTranslations("MobileNav");

@@ -1,7 +1,6 @@
 "use client";
 
-import * as React from "react";
-import { Toaster as Sonner, ToasterProps } from "sonner";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 export const Toaster = ({ ...props }: ToasterProps) => {
   return (

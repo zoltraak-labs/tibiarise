@@ -1,9 +1,10 @@
+import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { getHomeStats } from "@/app/actions/home";
+import { FeaturesSection } from "@/components/home/features-section";
 import { HomeDashboard } from "@/components/home/home-dashboard";
 import { HomeSearch } from "@/components/home/home-search";
-import { FeaturesSection } from "@/components/home/features-section";
-import { getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 export default async function Home() {
   const locale = (await cookies()).get("NEXT_LOCALE")?.value || "en";
@@ -28,6 +29,8 @@ export default async function Home() {
 
       {/* Dashboard cards */}
       <HomeDashboard stats={stats} />
+
+      <PartnershipCard placement="home-feed" className="px-8 pb-7" />
 
       {/* Features */}
       <FeaturesSection />

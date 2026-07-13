@@ -1,0 +1,61 @@
+import { NextResponse } from "next/server";
+import { currentPartyUser } from "@/domains/party-tracking/authenticated-party";
+import { prisma } from "@/lib/db";
+import { serializeBigInt } from "@/lib/serialize";
+
+// GET - List current user's parties
+type PartyListDependencies = {
+  db: Pick<typeof prisma, "party">;
+  access: typeof currentPartyUser;
+};
+
+export function createPartyManagerGet({
+  db,
+  access: getAccess,
+}: PartyListDependencies) {
+  return async function GET() {
+    try {
+      const access = await getAccess();
+      if (!access.allowed) {
+        return NextResponse.json(
+          { error: access.error },
+          { status: access.status },
+        );
+      }
+
+      const parties = await db.party.findMany({
+        where: {
+          isActive: true,
+          members: {
+            some: { userId: access.userId },
+          },
+        },
+        include: {
+          members: {
+            include: {
+              character: true,
+              user: true,
+            },
+          },
+          creator: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+      return NextResponse.json(serializeBigInt(parties));
+    } catch (error) {
+      console.error("Error fetching parties:", error);
+      return NextResponse.json(
+        { error: "Failed to fetch parties" },
+        { status: 500 },
+      );
+    }
+  };
+}
+
+export const GET = createPartyManagerGet({
+  db: prisma,
+  access: currentPartyUser,
+});

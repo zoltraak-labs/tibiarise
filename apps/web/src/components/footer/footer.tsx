@@ -1,6 +1,6 @@
-import { Link } from "@/i18n/routing";
 import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 export const Footer = () => {
   const t = useTranslations("Footer");

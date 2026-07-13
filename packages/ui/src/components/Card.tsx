@@ -1,5 +1,5 @@
-import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 const cardVariants = cva(
@@ -29,7 +29,7 @@ const cardVariants = cva(
       radius: "lg",
       padding: "lg",
     },
-  }
+  },
 );
 
 export interface CardProps
@@ -45,7 +45,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Card.displayName = "Card";
 
@@ -69,7 +69,7 @@ export const CardTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "text-[15px] font-medium text-ink tracking-[-0.01em] font-sans",
-      className
+      className,
     )}
     {...props}
   />

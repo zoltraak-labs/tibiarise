@@ -1,45 +1,47 @@
 "use client";
 
+import {
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+} from "@tibiarise/ui";
+import { ChevronDownIcon, ChevronLeftIcon, ExternalLink } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { BalanceTab } from "@/components/party/balance-tab";
 import { DropsTab } from "@/components/party/drops-tab";
 import { HuntSessionsTab } from "@/components/party/hunt-sessions-tab";
 import { InviteDialog } from "@/components/party/invite-dialog";
 import { PartyOverviewTab } from "@/components/party/party-overview-tab";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
-import { Button } from "@tibiarise/ui";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
-import { usePartyBalance, usePartyDetails, usePartyHuntSessions } from "@/queries/party.queries";
-import {
-  ChevronLeftIcon,
-  ChevronDownIcon,
-  ExternalLink,
-} from "lucide-react";
-import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { Skeleton } from "@tibiarise/ui";
 import { cn } from "@/lib/utils";
+import {
+  usePartyBalance,
+  usePartyDetails,
+  usePartyHuntSessions,
+} from "@/queries/party.queries";
 
 type Tab = "dashboard" | "overview" | "sessions" | "drops" | "balance";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function fmt(n: number) {
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2).replace(/\.?0+$/, "")}B`;
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}kk`;
+  if (n >= 1_000_000_000)
+    return `${(n / 1_000_000_000).toFixed(2).replace(/\.?0+$/, "")}B`;
+  if (n >= 1_000_000)
+    return `${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}kk`;
   if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
   return n.toLocaleString();
 }
 
-function fmtFull(n: number) {
+function _fmtFull(n: number) {
   return n.toLocaleString("en-US");
 }
 
@@ -56,20 +58,23 @@ function PartyDashboardTab({
   members: import("@/queries/party.queries").PartyMember[];
   onNavigate: (tab: Tab) => void;
 }) {
-  const netBalance = balance ? parseInt(balance.netBalance) : 0;
-  const totalLoot = balance ? parseInt(balance.totalLoot) : 0;
-  const totalSupplies = balance ? parseInt(balance.totalSupplies) : 0;
+  const netBalance = balance ? parseInt(balance.netBalance, 10) : 0;
+  const totalLoot = balance ? parseInt(balance.totalLoot, 10) : 0;
+  const totalSupplies = balance ? parseInt(balance.totalSupplies, 10) : 0;
   const sessionCount = balance?.sessionCount ?? 0;
 
   const topSessions = [...sessions]
-    .sort((a, b) => parseInt(b.balance) - parseInt(a.balance))
+    .sort((a, b) => parseInt(b.balance, 10) - parseInt(a.balance, 10))
     .slice(0, 5);
 
   // Monthly balance chart
   const byMonth = sessions.reduce<Record<string, number>>((acc, s) => {
     const d = new Date(s.huntDate);
-    const key = d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-    acc[key] = (acc[key] ?? 0) + parseInt(s.balance);
+    const key = d.toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    });
+    acc[key] = (acc[key] ?? 0) + parseInt(s.balance, 10);
     return acc;
   }, {});
 
@@ -98,13 +103,13 @@ function PartyDashboardTab({
               "rounded-md border p-5",
               s.accent
                 ? "bg-sage-light border-sage-mid"
-                : "bg-paper-2 border-border"
+                : "bg-paper-2 border-border",
             )}
           >
             <div
               className={cn(
                 "font-mono text-[9px] uppercase tracking-[0.1em] mb-2",
-                s.accent ? "text-sage" : "text-ink-4"
+                s.accent ? "text-sage" : "text-ink-4",
               )}
             >
               {s.label}
@@ -112,7 +117,7 @@ function PartyDashboardTab({
             <div
               className={cn(
                 "font-sans text-[26px] font-medium tracking-[-0.03em] leading-none",
-                s.accent ? "text-sage" : "text-ink"
+                s.accent ? "text-sage" : "text-ink",
               )}
             >
               {s.value}
@@ -124,22 +129,35 @@ function PartyDashboardTab({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3">
         {/* Monthly Balance chart */}
         <div className="bg-paper-2 border border-border rounded-md p-5">
-          <div className="text-[13px] font-medium text-ink mb-1">Monthly Balance</div>
-          <div className="font-mono text-[11px] text-ink-3 mb-5">Net gold per month</div>
+          <div className="text-[13px] font-medium text-ink mb-1">
+            Monthly Balance
+          </div>
+          <div className="font-mono text-[11px] text-ink-3 mb-5">
+            Net gold per month
+          </div>
           {monthEntries.length === 0 ? (
-            <div className="text-[13px] text-ink-3 text-center py-8">No sessions yet</div>
+            <div className="text-[13px] text-ink-3 text-center py-8">
+              No sessions yet
+            </div>
           ) : (
             <div className="flex gap-6 items-end h-24">
               {monthEntries.map(([label, val]) => {
                 const pct = Math.round((Math.abs(val) / maxBar) * 80);
                 return (
-                  <div key={label} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                    <div className="font-mono text-[10px] text-sage font-medium">{fmt(val)}</div>
+                  <div
+                    key={label}
+                    className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                  >
+                    <div className="font-mono text-[10px] text-sage font-medium">
+                      {fmt(val)}
+                    </div>
                     <div
                       className="w-full max-w-14 bg-sage rounded-t-[3px]"
                       style={{ height: `${pct}px` }}
                     />
-                    <div className="font-mono text-[9px] text-ink-4">{label.split(" ")[0]}</div>
+                    <div className="font-mono text-[9px] text-ink-4">
+                      {label.split(" ")[0]}
+                    </div>
                   </div>
                 );
               })}
@@ -150,7 +168,9 @@ function PartyDashboardTab({
         {/* Top Sessions */}
         <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
           <div className="px-4 py-3.5 border-b border-border flex items-center justify-between">
-            <span className="text-[13px] font-medium text-ink">Top Sessions</span>
+            <span className="text-[13px] font-medium text-ink">
+              Top Sessions
+            </span>
             <button
               onClick={() => onNavigate("sessions")}
               className="font-mono text-[11px] text-sage hover:underline"
@@ -159,22 +179,32 @@ function PartyDashboardTab({
             </button>
           </div>
           {topSessions.length === 0 ? (
-            <div className="px-4 py-8 text-center font-mono text-[12px] text-ink-3">No sessions yet</div>
+            <div className="px-4 py-8 text-center font-mono text-[12px] text-ink-3">
+              No sessions yet
+            </div>
           ) : (
             topSessions.map((s, i) => (
               <div
                 key={s.id}
                 className="flex items-center gap-2.5 px-4 py-2.5 border-b border-border last:border-0"
               >
-                <div className="font-mono text-[10px] text-ink-4 w-3.5">{i + 1}</div>
+                <div className="font-mono text-[10px] text-ink-4 w-3.5">
+                  {i + 1}
+                </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[12px] font-medium text-ink truncate">{s.huntName}</div>
+                  <div className="text-[12px] font-medium text-ink truncate">
+                    {s.huntName}
+                  </div>
                   <div className="font-mono text-[10px] text-ink-4 mt-0.5">
                     {new Date(s.huntDate).toLocaleDateString()}
-                    {s.duration ? ` · ${Math.floor(s.duration / 60)}h ${s.duration % 60}m` : ""}
+                    {s.duration
+                      ? ` · ${Math.floor(s.duration / 60)}h ${s.duration % 60}m`
+                      : ""}
                   </div>
                 </div>
-                <div className="font-mono text-[12px] font-medium text-sage">{fmt(parseInt(s.balance))}</div>
+                <div className="font-mono text-[12px] font-medium text-sage">
+                  {fmt(parseInt(s.balance, 10))}
+                </div>
               </div>
             ))
           )}
@@ -205,7 +235,10 @@ export const PartyDashboardView = () => {
     while (currentDate <= end) {
       months.push({
         value: `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}`,
-        label: currentDate.toLocaleString("default", { month: "long", year: "numeric" }),
+        label: currentDate.toLocaleString("default", {
+          month: "long",
+          year: "numeric",
+        }),
       });
       currentDate.setMonth(currentDate.getMonth() + 1);
     }
@@ -238,7 +271,9 @@ export const PartyDashboardView = () => {
   if (!party) {
     return (
       <div className="py-12 px-7 min-h-dvh flex flex-col items-center justify-center gap-4">
-        <h2 className="text-[22px] font-medium text-ink">{t("partyNotFound")}</h2>
+        <h2 className="text-[22px] font-medium text-ink">
+          {t("partyNotFound")}
+        </h2>
         <Link href="/dashboard/party">
           <Button variant="outline" size="sm">
             <ChevronLeftIcon size={14} className="mr-1" />
@@ -291,7 +326,14 @@ export const PartyDashboardView = () => {
           <div className="flex items-center gap-2">
             <Link href="/tools/loot-split">
               <button className="inline-flex items-center gap-1.5 font-sans text-[12px] text-ink-2 bg-transparent border border-border-strong rounded-sm px-3 py-[7px] hover:text-ink transition-colors cursor-pointer">
-                <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                <svg
+                  width="11"
+                  height="11"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  viewBox="0 0 24 24"
+                >
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <path d="M3 9h18M9 21V9" />
                 </svg>
@@ -307,7 +349,9 @@ export const PartyDashboardView = () => {
               </Link>
             )}
             {party.slug && (
-              <span className="font-mono text-[11px] text-ink-3 px-1">/party/{party.slug}</span>
+              <span className="font-mono text-[11px] text-ink-3 px-1">
+                /party/{party.slug}
+              </span>
             )}
             {isOwner && (
               <>
@@ -322,7 +366,9 @@ export const PartyDashboardView = () => {
           </div>
         </div>
         {party.description && (
-          <p className="font-mono text-[12px] text-ink-3 mt-2">{party.description}</p>
+          <p className="font-mono text-[12px] text-ink-3 mt-2">
+            {party.description}
+          </p>
         )}
       </div>
 
@@ -338,7 +384,7 @@ export const PartyDashboardView = () => {
                 "rounded-full border px-4 py-2 text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer",
                 activeTab === tab.key
                   ? "border-ink bg-ink text-paper"
-                  : "border-border-strong bg-transparent text-ink-2 hover:text-ink"
+                  : "border-border-strong bg-transparent text-ink-2 hover:text-ink",
               )}
             >
               {tab.label}
@@ -357,14 +403,14 @@ export const PartyDashboardView = () => {
                   "font-mono text-[11px] rounded-full border px-[13px] py-[6px] transition-all whitespace-nowrap cursor-pointer",
                   period === opt.key
                     ? "border-ink bg-ink text-paper"
-                    : "border-border-strong bg-transparent text-ink-2 hover:text-ink"
+                    : "border-border-strong bg-transparent text-ink-2 hover:text-ink",
                 )}
               >
                 {opt.label}
               </button>
             ))}
             <Select
-              value={period && period.includes("-") ? period : "__none__"}
+              value={period?.includes("-") ? period : "__none__"}
               onValueChange={(value) =>
                 setPeriod(value === "__none__" ? undefined : value)
               }
@@ -404,7 +450,11 @@ export const PartyDashboardView = () => {
           />
         )}
         {activeTab === "sessions" && (
-          <HuntSessionsTab partyId={partyId} period={period} members={party.members} />
+          <HuntSessionsTab
+            partyId={partyId}
+            period={period}
+            members={party.members}
+          />
         )}
         {activeTab === "drops" && (
           <DropsTab partyId={partyId} period={period} members={party.members} />

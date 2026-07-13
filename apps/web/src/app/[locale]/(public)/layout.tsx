@@ -1,18 +1,18 @@
 import { Toaster } from "@tibiarise/ui";
-import PageTransition from "@/components/utils/page-transition";
-import Providers from "@/components/utils/providers/providers";
-import { UnifiedShell } from "@/components/layout/unified-shell";
-import { routing } from "@/i18n/routing";
-import { buildAlternates, SITE_URL } from "@/lib/seo";
-import { WebsiteJsonLd } from "@/components/seo/website-json-ld";
-import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
-import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/conditional-google-analytics";
-import { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
-import { DM_Sans, DM_Mono } from "next/font/google";
+import type { Metadata } from "next";
+import { DM_Mono, DM_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { UnifiedShell } from "@/components/layout/unified-shell";
+import { WebsiteJsonLd } from "@/components/seo/website-json-ld";
+import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/conditional-google-analytics";
+import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
+import PageTransition from "@/components/utils/page-transition";
+import Providers from "@/components/utils/providers/providers";
+import { routing } from "@/i18n/routing";
+import { buildAlternates, SITE_URL } from "@/lib/seo";
 import "../../globals.css";
 
 const dmSans = DM_Sans({
@@ -33,7 +33,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const title = "Tibia Rise";
-  const description = "Discover a new level of immersion in Tibia with TibiaRise.";
+  const description =
+    "Discover a new level of immersion in Tibia with TibiaRise.";
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -69,7 +70,7 @@ export default async function RootLayout(
   }
 
   const messages = await getMessages();
-  const cookiesStore = await cookies();
+  const _cookiesStore = await cookies();
 
   return (
     <html lang={locale} suppressHydrationWarning>

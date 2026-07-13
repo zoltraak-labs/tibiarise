@@ -10,7 +10,7 @@ export const TableContainer: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
     <div
       className={cn(
         "border border-border-default rounded-md overflow-hidden bg-white w-full",
-        className
+        className,
       )}
       {...props}
     >
@@ -25,7 +25,10 @@ export const Table = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <table
     ref={ref}
-    className={cn("w-full caption-bottom text-sm border-collapse font-sans", className)}
+    className={cn(
+      "w-full caption-bottom text-sm border-collapse font-sans",
+      className,
+    )}
     {...props}
   />
 ));
@@ -55,7 +58,8 @@ export const TableBody = React.forwardRef<
 ));
 TableBody.displayName = "TableBody";
 
-export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+export interface TableRowProps
+  extends React.HTMLAttributes<HTMLTableRowElement> {
   highlighted?: boolean;
 }
 
@@ -66,11 +70,11 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
       className={cn(
         "border-b border-border-default transition-colors hover:bg-paper/50 data-[state=selected]:bg-paper-2",
         highlighted && "bg-sage-light/20 hover:bg-sage-light/30 text-sage",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 TableRow.displayName = "TableRow";
 
@@ -82,7 +86,7 @@ export const TableHead = React.forwardRef<
     ref={ref}
     className={cn(
       "h-[40px] px-4 text-left align-middle font-mono text-[10px] font-medium text-ink-3 uppercase tracking-[0.08em]",
-      className
+      className,
     )}
     {...props}
   />

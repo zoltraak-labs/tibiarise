@@ -1,7 +1,7 @@
-import LootSplitView from "@/views/tools/loot-split";
+import { getTranslations } from "next-intl/server";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { buildAlternates, SITE_URL } from "@/lib/seo";
-import { getTranslations } from "next-intl/server";
+import LootSplitView from "@/views/tools/loot-split";
 
 export async function generateMetadata({
   params,
@@ -25,7 +25,10 @@ export default async function LootSplitPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "LootSplitPage" });
-  const meta = await getTranslations({ locale, namespace: "LootSplitPage.meta" });
+  const meta = await getTranslations({
+    locale,
+    namespace: "LootSplitPage.meta",
+  });
   const general = await getTranslations({ locale, namespace: "General" });
 
   return (

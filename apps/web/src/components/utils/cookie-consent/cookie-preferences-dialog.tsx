@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Label,
+  Switch,
 } from "@tibiarise/ui";
-import { Switch } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 interface CookiePreferencesDialogProps {
   open: boolean;

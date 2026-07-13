@@ -6,9 +6,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@tibiarise/ui";
-import { Link } from "@/i18n/routing";
 import { Home } from "lucide-react";
 import React from "react";
+import { Link } from "@/i18n/routing";
 
 export interface BreadcrumbItemProps {
   label: string;

@@ -35,8 +35,8 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
         intervalSeconds: 180,
         voiceAlert: "bosses.bakragore.pools",
         preAlertSeconds: 5,
-      }
-    ]
+      },
+    ],
   },
   {
     id: "goshinar",
@@ -60,8 +60,8 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
         intervalSeconds: 300,
         voiceAlert: "bosses.goshinar.enrage_reset",
         preAlertSeconds: 10,
-      }
-    ]
+      },
+    ],
   },
   {
     id: "king-zelos",
@@ -79,8 +79,8 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
         intervalSeconds: 120,
         voiceAlert: "bosses.king_zelos.reflect_alert",
         preAlertSeconds: 5,
-      }
-    ]
+      },
+    ],
   },
   {
     id: "alptramum",
@@ -98,7 +98,7 @@ export const PREDEFINED_BOSSES: PredefinedBoss[] = [
         intervalSeconds: 150,
         voiceAlert: "bosses.alptramum.fear_gaze",
         preAlertSeconds: 5,
-      }
-    ]
-  }
+      },
+    ],
+  },
 ];

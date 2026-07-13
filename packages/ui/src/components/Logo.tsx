@@ -1,5 +1,5 @@
-import React from "react";
 import { clsx } from "clsx";
+import type React from "react";
 
 interface LogoProps {
   variant?: "light" | "dark" | "icon";
@@ -68,7 +68,7 @@ export const Logo: React.FC<LogoProps> = ({
       className={clsx(
         "flex items-center gap-3 font-sans tracking-tight select-none",
         isLight ? "text-ink" : "text-paper",
-        className
+        className,
       )}
     >
       <LogoIcon variant={actualVariant} size={size} />

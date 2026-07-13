@@ -1,14 +1,16 @@
 import createNextIntlPlugin from "next-intl/plugin";
+
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig = {
   // output: "standalone",
-  transpilePackages: ["@tibiarise/database", "@tibiarise/shared", "@tibiarise/ui"],
+  transpilePackages: [
+    "@tibiarise/database",
+    "@tibiarise/shared",
+    "@tibiarise/ui",
+  ],
   typescript: {
     ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
   },
   images: {
     remotePatterns: [

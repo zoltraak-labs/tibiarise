@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
-import { Character } from "@/components/dashboard/character-grid";
+import type { Character } from "@/components/dashboard/character-grid";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
 

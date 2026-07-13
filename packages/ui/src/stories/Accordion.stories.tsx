@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
 import {
   Accordion,
+  AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  AccordionContent,
 } from "../components/Accordion";
 
 const meta: Meta<typeof Accordion> = {
@@ -23,7 +22,8 @@ export const Default: Story = {
         <AccordionItem value="item-1">
           <AccordionTrigger>How does loot splitting work?</AccordionTrigger>
           <AccordionContent>
-            Loot splitting calculates the exact waste and profit of each party member based on their hunt analyzer logs and redistributes the gold.
+            Loot splitting calculates the exact waste and profit of each party
+            member based on their hunt analyzer logs and redistributes the gold.
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="item-2">

@@ -1,9 +1,9 @@
 "use client";
 
-import { formatTibiaCurrency } from "@/lib/utils";
+import { Coins, TrendDown, TrendUp } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { Coins, TrendDown, TrendUp } from "@phosphor-icons/react";
+import { formatTibiaCurrency } from "@/lib/utils";
 
 interface ProfitTickerProps {
   recentHunts: {

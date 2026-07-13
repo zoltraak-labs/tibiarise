@@ -10,11 +10,12 @@
     "seed": "tsx src/seed-experience.ts",
     "deduplicate": "tsx src/deduplicate-characters.ts",
     "cleanup": "tsx src/delete-old-experience.ts",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "test": "node ../../scripts/run-node-tests.js .test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
     "@tibiarise/database": "*",
+    "@tibiarise/shared": "*",
     "dotenv": "^17.2.3",
     "pg": "^8.17.2"
   },

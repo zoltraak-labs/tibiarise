@@ -1,4 +1,4 @@
-import { CharacterData } from "@/models/character-data.model";
+import type { CharacterData } from "@/models/character-data.model";
 
 export type BadgeId =
   | "sem_intervalo"

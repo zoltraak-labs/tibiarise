@@ -1,5 +1,5 @@
-import React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import type React from "react";
 import { cn } from "../utils/cn";
 
 const feedbackBannerVariants = cva(
@@ -14,7 +14,7 @@ const feedbackBannerVariants = cva(
     defaultVariants: {
       variant: "success",
     },
-  }
+  },
 );
 
 export interface FeedbackBannerProps
@@ -33,7 +33,10 @@ export const FeedbackBanner: React.FC<FeedbackBannerProps> = ({
   const defaultIcon = variant === "error" ? "↓" : "↑";
 
   return (
-    <div className={cn(feedbackBannerVariants({ variant, className }))} {...props}>
+    <div
+      className={cn(feedbackBannerVariants({ variant, className }))}
+      {...props}
+    >
       <span className="font-mono text-[14px] leading-none select-none">
         {icon !== undefined ? icon : defaultIcon}
       </span>
@@ -56,7 +59,7 @@ export const Toast: React.FC<ToastProps> = ({
     <div
       className={cn(
         "inline-flex items-center gap-3 bg-ink text-paper px-4 py-3 rounded-md text-[13px] font-normal shadow-sm font-sans",
-        className
+        className,
       )}
       {...props}
     >

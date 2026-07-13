@@ -1,4 +1,4 @@
-import { PlayerData } from "./parse-players-data";
+import type { PlayerData } from "./parse-players-data";
 
 export type Transfer = {
   from: string;
@@ -16,7 +16,7 @@ export function calculateTransfers(players: PlayerData[]): CalculatorTransfer {
 
   const totalProfit = playersToProcess.reduce(
     (sum, player) => sum + player.balance,
-    0
+    0,
   );
 
   const profitEach = Math.ceil(totalProfit / playersToProcess.length);

@@ -1,6 +1,6 @@
-import SupportView from "@/views/support";
-import { buildAlternates } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
+import { buildAlternates } from "@/lib/seo";
+import SupportView from "@/views/support";
 
 export async function generateMetadata({
   params,

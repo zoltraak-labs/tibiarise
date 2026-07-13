@@ -1,8 +1,8 @@
 "use client";
 
-import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 export const Select = SelectPrimitive.Root;
@@ -23,7 +23,7 @@ export const SelectTrigger = React.forwardRef<
     className={cn(
       "flex w-full items-center justify-between bg-paper border border-border-strong rounded-sm text-[13px] text-ink placeholder:text-ink-4 focus:outline-none focus:border-sage focus:ring-3 focus:ring-sage-light disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all duration-200",
       size === "sm" ? "px-3 py-[6px] text-xs h-8" : "px-[14px] py-[10px] h-10",
-      className
+      className,
     )}
     {...props}
   >
@@ -43,7 +43,7 @@ export const SelectScrollUpButton = React.forwardRef<
     ref={ref}
     className={cn(
       "flex cursor-default items-center justify-center py-1",
-      className
+      className,
     )}
     {...props}
   >
@@ -60,7 +60,7 @@ export const SelectScrollDownButton = React.forwardRef<
     ref={ref}
     className={cn(
       "flex cursor-default items-center justify-center py-1",
-      className
+      className,
     )}
     {...props}
   >
@@ -81,7 +81,7 @@ export const SelectContent = React.forwardRef<
         "relative z-50 max-h-96 min-w-[8rem] overflow-hidden bg-paper border border-border-default rounded-sm shadow-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-        className
+        className,
       )}
       position={position}
       {...props}
@@ -91,7 +91,7 @@ export const SelectContent = React.forwardRef<
         className={cn(
           "p-1",
           position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
         )}
       >
         {children}
@@ -110,7 +110,7 @@ export const SelectLabel = React.forwardRef<
     ref={ref}
     className={cn(
       "px-3 py-[10px] font-mono text-[10px] text-ink-3 uppercase tracking-[0.08em]",
-      className
+      className,
     )}
     {...props}
   />
@@ -125,7 +125,7 @@ export const SelectItem = React.forwardRef<
     ref={ref}
     className={cn(
       "relative flex w-full cursor-default select-none items-center rounded-sm px-3 py-[10px] pl-8 text-[13px] text-ink-2 outline-none focus:bg-paper-2 focus:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors duration-150",
-      className
+      className,
     )}
     {...props}
   >

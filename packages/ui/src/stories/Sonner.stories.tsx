@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
-import { Toaster } from "../components/Sonner";
 import { toast } from "sonner";
 import { Button } from "../components/Button";
+import { Toaster } from "../components/Sonner";
 
 const meta: Meta<typeof Toaster> = {
   title: "Components/Toaster (Sonner)",

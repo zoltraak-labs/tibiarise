@@ -1,4 +1,4 @@
-import { Information } from "./api-common.model";
+import type { Information } from "./api-common.model";
 
 export interface HighscoreModel {
   highscores: Highscores;

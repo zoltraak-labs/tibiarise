@@ -1,9 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { Badge, Separator } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
-import { Badge } from "@tibiarise/ui";
-import { Separator } from "@tibiarise/ui";
+import { cn } from "@/lib/utils";
 
 export const StepIndicator = ({
   verificationState,

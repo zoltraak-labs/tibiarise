@@ -1,7 +1,11 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import {
+  requirePartyMembership,
+  requirePartyOwner,
+} from "@/domains/party-tracking/authenticated-party";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 
 const updatePartySchema = z.object({
   name: z.string().min(1).optional(),
@@ -12,12 +16,20 @@ const updatePartySchema = z.object({
 
 // GET - Get a single party
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
 
   try {
+    const access = await requirePartyMembership(id);
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: access.error },
+        { status: access.status },
+      );
+    }
+
     const party = await prisma.party.findUnique({
       where: { id },
       include: {
@@ -53,6 +65,14 @@ export async function PATCH(
   const { id } = await params;
 
   try {
+    const access = await requirePartyOwner(id);
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: access.error },
+        { status: access.status },
+      );
+    }
+
     const body = await request.json();
     const updateData = updatePartySchema.parse(body);
 
@@ -83,12 +103,20 @@ export async function PATCH(
 
 // DELETE - Remove a party
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
 
   try {
+    const access = await requirePartyOwner(id);
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: access.error },
+        { status: access.status },
+      );
+    }
+
     await prisma.party.delete({
       where: { id },
     });

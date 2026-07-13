@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { cn } from "../utils/cn";
 
 export interface MetricBoxProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -23,7 +23,7 @@ export const MetricBox: React.FC<MetricBoxProps> = ({
     <div
       className={cn(
         "bg-paper-2 border border-border-default rounded-md p-4 font-sans select-none",
-        className
+        className,
       )}
       {...props}
     >
@@ -44,7 +44,7 @@ export const MetricBox: React.FC<MetricBoxProps> = ({
             "font-mono text-[11px] mt-1.5 flex items-center gap-1",
             isUp && "text-sage",
             isDown && "text-terra",
-            deltaType === "neutral" && "text-ink-3"
+            deltaType === "neutral" && "text-ink-3",
           )}
         >
           <span>{isUp ? "↑" : isDown ? "↓" : "•"}</span>

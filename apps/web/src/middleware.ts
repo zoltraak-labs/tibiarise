@@ -1,6 +1,6 @@
-import { auth } from "@/auth";
+import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { routing } from "./i18n/routing";
 
 const PROTECTED_ROUTES = ["/dashboard", "/settings"];
@@ -13,7 +13,9 @@ export default async function middleware(request: NextRequest) {
   if (isProtected) {
     const session = await auth();
     if (!session) {
-      return NextResponse.redirect(new URL("/?loginRequired=true", request.url));
+      return NextResponse.redirect(
+        new URL("/?loginRequired=true", request.url),
+      );
     }
   }
 

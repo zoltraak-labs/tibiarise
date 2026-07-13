@@ -1,6 +1,6 @@
+import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
-import type { MetadataRoute } from "next";
 
 const STATIC_PATHS = [
   "/",
@@ -12,6 +12,7 @@ const STATIC_PATHS = [
   "/tools/boss-companion",
   "/world",
   "/support",
+  "/partners",
 ];
 
 function languageAlternates(path: string) {
@@ -20,7 +21,8 @@ function languageAlternates(path: string) {
   for (const locale of routing.locales) {
     languages[locale] = `${SITE_URL}/${locale}${normalizedPath}`;
   }
-  languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${normalizedPath}`;
+  languages["x-default"] =
+    `${SITE_URL}/${routing.defaultLocale}${normalizedPath}`;
   return languages;
 }
 

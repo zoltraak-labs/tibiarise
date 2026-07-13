@@ -1,7 +1,7 @@
 "use client";
 
-import { useGetCharacterData } from "@/queries/character-data.queries";
 import { useTranslations } from "next-intl";
+import { useGetCharacterData } from "@/queries/character-data.queries";
 
 export function XpHeroStat() {
   const { data, isLoading } = useGetCharacterData();
@@ -12,10 +12,17 @@ export function XpHeroStat() {
   const table = data.experienceTable;
   const last30 = table.slice(0, 30);
 
-  const totalMonthXP = last30.reduce((sum: number, e: { experience: number }) => sum + e.experience, 0);
+  const totalMonthXP = last30.reduce(
+    (sum: number, e: { experience: number }) => sum + e.experience,
+    0,
+  );
   const avgPerDay = Math.round(totalMonthXP / (last30.length || 1));
-  const bestDayXP = Math.max(...last30.map((e: { experience: number }) => e.experience));
-  const activeDays = last30.filter((e: { experience: number }) => e.experience > 0).length;
+  const bestDayXP = Math.max(
+    ...last30.map((e: { experience: number }) => e.experience),
+  );
+  const activeDays = last30.filter(
+    (e: { experience: number }) => e.experience > 0,
+  ).length;
 
   const fmt = (n: number) => new Intl.NumberFormat().format(n);
 

@@ -1,38 +1,37 @@
-import { DataTable } from "@/components/general/data-table";
-import { Input } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
-import { cn } from "@/lib/utils";
 import {
-  ProfitEntry,
-  useDeleteProfitEntry,
-  useProfitHistory,
-} from "@/queries/profit-manager.queries";
-import { profitHistoryStore } from "@/stores/profit-history.store";
-import { convertMinutesToHoursAndMinutes } from "@/utils/format-number";
-import {
-  ColumnDef,
+  type ColumnDef,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Input,
+} from "@tibiarise/ui";
 import { useCookiesNext } from "cookies-next/client";
 import { useAtom } from "jotai";
 import { ArrowUpDown, TrashIcon } from "lucide-react";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { DateRange } from "react-day-picker";
-import { Button } from "@tibiarise/ui";
+import type { DateRange } from "react-day-picker";
+import { DataTable } from "@/components/general/data-table";
+import { cn } from "@/lib/utils";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@tibiarise/ui";
+  type ProfitEntry,
+  useDeleteProfitEntry,
+  useProfitHistory,
+} from "@/queries/profit-manager.queries";
+import { profitHistoryStore } from "@/stores/profit-history.store";
+import { convertMinutesToHoursAndMinutes } from "@/utils/format-number";
 
 export const ProfitTable = ({ character }: { character: string }) => {
   const t = useTranslations("Dashboard.ProfitManagerPage");
@@ -75,7 +74,7 @@ export const ProfitTable = ({ character }: { character: string }) => {
 
   useEffect(() => {
     setFilteredTable({
-      history: history!.filter(
+      history: history?.filter(
         (item) =>
           moment(item.huntDate).isSameOrAfter(dateRange?.from) &&
           moment(item.huntDate).isSameOrBefore(dateRange?.to),
@@ -300,10 +299,12 @@ export const ProfitTable = ({ character }: { character: string }) => {
     },
   });
 
-  const resetDateFields = () => {
+  const _resetDateFields = () => {
     const fields =
       document.querySelectorAll<HTMLInputElement>('input[type="date"]');
-    fields.forEach((field) => (field.value = ""));
+    fields.forEach((field) => {
+      field.value = "";
+    });
   };
 
   return (

@@ -1,7 +1,7 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import BossRoomView from "@/views/tools/boss-room";
-import { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 interface PageProps {
   params: Promise<{
@@ -10,11 +10,14 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { inviteCode } = await params;
   return {
     title: `TibiaRise - Boss Room ${inviteCode}`,
-    description: "Sala de batalha sincronizada em tempo real com alertas por voz para mecânicas de bosses.",
+    description:
+      "Sala de batalha sincronizada em tempo real com alertas por voz para mecânicas de bosses.",
   };
 }
 

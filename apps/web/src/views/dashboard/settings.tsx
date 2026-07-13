@@ -1,26 +1,26 @@
 "use client";
 
-import { Label, Card } from "@tibiarise/ui";
-import { Switch } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
 import {
+  Button,
+  Card,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Switch,
 } from "@tibiarise/ui";
-import { Globe, Download, Trash2, ShieldAlert, Bell } from "lucide-react";
-import { Link } from "@/i18n/routing";
+import { Download, ShieldAlert, Trash2 } from "lucide-react";
+import { signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-  exportUserDataAction,
-  deleteUserAccountAction,
-} from "@/app/actions/user";
-import { signOut } from "next-auth/react";
 import { toast } from "sonner";
+import {
+  deleteUserAccountAction,
+  exportUserDataAction,
+} from "@/app/actions/user";
+import { Link } from "@/i18n/routing";
 
 interface SettingsViewProps {
   initialShowProfitOnHome: boolean;
@@ -35,7 +35,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <Card radius="md" padding="none" className="overflow-hidden border border-border">
+    <Card
+      radius="md"
+      padding="none"
+      className="overflow-hidden border border-border"
+    >
       <div className="px-5 py-3 border-b border-border">
         <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 font-medium">
           {label}
@@ -58,9 +62,7 @@ function SettingRow({
   return (
     <div className="px-5 py-4 flex items-center justify-between gap-6">
       <div>
-        <div className="text-[13px] font-medium text-ink mb-0.5">
-          {title}
-        </div>
+        <div className="text-[13px] font-medium text-ink mb-0.5">{title}</div>
         <div className="text-[12px] text-ink-3 leading-snug max-w-sm">
           {description}
         </div>

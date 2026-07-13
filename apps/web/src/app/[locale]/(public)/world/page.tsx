@@ -1,6 +1,6 @@
-import ExperienceByWorld from "@/views/experience-by-world";
-import { buildAlternates } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
+import { buildAlternates } from "@/lib/seo";
+import ExperienceByWorld from "@/views/experience-by-world";
 
 export async function generateMetadata({
   params,

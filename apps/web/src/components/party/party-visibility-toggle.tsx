@@ -1,11 +1,11 @@
 "use client";
 
-import { togglePublicProfile } from "@/app/actions/party.actions";
-import { useInvalidatePartyData } from "@/queries/party.queries";
 import { GlobeIcon, LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { togglePublicProfile } from "@/app/actions/party.actions";
+import { useInvalidatePartyData } from "@/queries/party.queries";
 
 interface PartyVisibilityToggleProps {
   partyId: string;

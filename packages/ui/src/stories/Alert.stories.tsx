@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
-import { Alert, AlertTitle, AlertDescription } from "../components/Alert";
-import { Shield, AlertCircle, CheckCircle } from "lucide-react";
+import { AlertCircle, CheckCircle, Shield } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "../components/Alert";
 
 const meta: Meta<typeof Alert> = {
   title: "Components/Alert",

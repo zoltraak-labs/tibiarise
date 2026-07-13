@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
+import { Button } from "../components/Button";
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -10,10 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
-  DropdownMenuSubTrigger,
   DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from "../components/DropdownMenu";
-import { Button } from "../components/Button";
 
 const meta: Meta<typeof DropdownMenu> = {
   title: "Components/DropdownMenu",
