@@ -1,3 +1,5 @@
+import { hasSourceMapCredentials as hasBuildCredentials } from "../../sentry-build-config.mjs";
+
 type Environment = Record<string, string | undefined>;
 
 export type SentryRuntimeConfig = {
@@ -67,10 +69,5 @@ export function sanitizeSentryEvent<T extends SentryEvent>(event: T): T {
 export function hasSourceMapCredentials(
   environment: Environment = process.env,
 ): boolean {
-  return Boolean(
-    environment.SENTRY_ORG &&
-      environment.SENTRY_PROJECT &&
-      environment.SENTRY_AUTH_TOKEN &&
-      environment.NEXT_PUBLIC_SENTRY_RELEASE,
-  );
+  return hasBuildCredentials(environment);
 }
