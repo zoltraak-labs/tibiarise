@@ -33,7 +33,7 @@
     "turbo": "^2.9.16"
   },
   "engines": {
-    "node": "20.x"
+    "node": "24.x"
   },
   "dependencies": {
     "jose": "^6.1.3",

@@ -1,6 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
-import { hasSourceMapCredentials } from "./src/lib/sentry-config.ts";
+import { hasSourceMapCredentials } from "./sentry-build-config.mjs";
 
 const withNextIntl = createNextIntlPlugin();
 
