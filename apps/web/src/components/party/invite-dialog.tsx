@@ -107,11 +107,7 @@ export function InviteDialog({
         ) : (
           <div className="space-y-4">
             <div className="flex gap-2">
-              <Input
-                value={inviteLink}
-                readOnly
-                className="text-sm"
-              />
+              <Input value={inviteLink} readOnly className="text-sm" />
               <Button
                 onClick={handleCopy}
                 variant="outline"
