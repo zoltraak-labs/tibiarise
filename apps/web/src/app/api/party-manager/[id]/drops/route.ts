@@ -3,6 +3,7 @@ import { requirePartyMembership } from "@/domains/party-tracking/authenticated-p
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
 import { getDateFilterRange } from "@/utils/date-filter";
+import { postPartyDrop } from "./handler";
 
 // GET - List drops for a party
 export async function GET(
@@ -39,4 +40,13 @@ export async function GET(
       { status: 500 },
     );
   }
+}
+
+// POST - Create a drop for a party
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  return postPartyDrop(request, id);
 }

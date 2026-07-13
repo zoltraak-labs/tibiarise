@@ -702,7 +702,7 @@ export function Badges() {
               <span>Como Obter?</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-paper-2 border border-border rounded-md">
+          <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-[17px] font-medium tracking-[-0.02em] text-ink">
                 Guia de Conquistas

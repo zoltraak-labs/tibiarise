@@ -41,7 +41,7 @@ export function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "bg-white border border-border-default rounded-md p-3 group/calendar font-sans [--cell-size:32px]",
+        "bg-popover text-popover-foreground border border-border-default rounded-md p-3 group/calendar font-sans [--cell-size:32px]",
         className,
       )}
       captionLayout={captionLayout}
@@ -82,7 +82,7 @@ export function Calendar({
           defaultClassNames.dropdown_root,
         ),
         dropdown: cn(
-          "absolute bg-white inset-0 opacity-0",
+          "absolute bg-popover inset-0 opacity-0",
           defaultClassNames.dropdown,
         ),
         caption_label: cn(

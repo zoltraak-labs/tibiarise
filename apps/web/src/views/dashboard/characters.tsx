@@ -367,7 +367,7 @@ export const CharactersView: React.FC = () => {
                             value={verificationState.characterName}
                             onChange={handleCharacterNameChange}
                             disabled={verificationState.isCodeRequesting}
-                            className="h-12 rounded-sm bg-paper-3 border border-border text-ink"
+                            className="h-12"
                           />
                         </div>
                       </div>
@@ -497,7 +497,7 @@ export const CharactersView: React.FC = () => {
           open={characterExistsModal}
           onOpenChange={setCharacterExistsModal}
         >
-          <DialogContent className="sm:rounded-md bg-paper-2 border border-border">
+          <DialogContent>
             <DialogTitle className="text-ink">
               {t("confirmCharacterDialog.title")}
             </DialogTitle>
