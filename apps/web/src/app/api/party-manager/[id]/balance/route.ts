@@ -1,9 +1,9 @@
-import { prisma } from "@/lib/db";
-import { serializeBigInt } from "@/lib/serialize";
-import { NextRequest, NextResponse } from "next/server";
-import { getDateFilterRange } from "@/utils/date-filter";
+import { type NextRequest, NextResponse } from "next/server";
 import { calculatePartyBalance } from "@/domains/party-tracking";
 import { requirePartyMembership } from "@/domains/party-tracking/authenticated-party";
+import { prisma } from "@/lib/db";
+import { serializeBigInt } from "@/lib/serialize";
+import { getDateFilterRange } from "@/utils/date-filter";
 
 // GET - Computed party balance
 export async function GET(
@@ -15,7 +15,10 @@ export async function GET(
   try {
     const access = await requirePartyMembership(id);
     if (!access.allowed) {
-      return NextResponse.json({ error: access.error }, { status: access.status });
+      return NextResponse.json(
+        { error: access.error },
+        { status: access.status },
+      );
     }
 
     const period = request.nextUrl.searchParams.get("period");

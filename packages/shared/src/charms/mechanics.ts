@@ -1,4 +1,4 @@
-import { CharmMechanics } from "./types";
+import type { CharmMechanics } from "./types";
 
 export const CAP_MULT = 2;
 export const CARNAGE_CAP_MULT = 6;

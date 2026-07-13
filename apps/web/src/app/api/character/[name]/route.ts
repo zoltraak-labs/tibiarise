@@ -1,21 +1,23 @@
-import { prisma } from "@/lib/db";
-import { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
-import { ExperienceTableValue } from "@/models/character-data.model";
-import { Character, DailyExperience } from "@prisma/client";
-import { unstable_cache } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
+import type { Character, DailyExperience } from "@prisma/client";
 import {
   progressionDays,
   progressionStreak,
   tibiaDataEndpoint,
 } from "@tibiarise/shared";
+import { unstable_cache } from "next/cache";
+import { type NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import type { ExperienceTableValue } from "@/models/character-data.model";
+import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 
 const PAGE_SIZE = 30;
 
-function mapExperienceTable(experienceTable: DailyExperience[]): ExperienceTableValue[] {
+function mapExperienceTable(
+  experienceTable: DailyExperience[],
+): ExperienceTableValue[] {
   return progressionDays(experienceTable);
 }
 
@@ -68,39 +70,43 @@ async function fetchCharacterData(name: string, page: number) {
 
   const skip = (page - 1) * PAGE_SIZE;
 
-  const [rawRows, total, bestDayRow, tibiaResponse, streakRows] = await Promise.all([
-    prisma.dailyExperience.findMany({
-      where: { characterId: character.id },
-      orderBy: { date: "desc" },
-      skip,
-      take: PAGE_SIZE + 1,
-    }),
-    prisma.dailyExperience.count({ where: { characterId: character.id } }),
-    prisma.dailyExperience.findFirst({
-      where: { characterId: character.id, xpGained: { gt: 0 } },
-      orderBy: { xpGained: "desc" },
-      select: { xpGained: true, date: true },
-    }),
-    fetch(
-      tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL),
-      { next: { revalidate: 300 } },
-    ),
-    prisma.dailyExperience.findMany({
-      where: { characterId: character.id },
-      orderBy: { date: "desc" },
-      select: { value: true, date: true },
-      take: 365,
-    }),
-  ]);
+  const [rawRows, total, bestDayRow, tibiaResponse, streakRows] =
+    await Promise.all([
+      prisma.dailyExperience.findMany({
+        where: { characterId: character.id },
+        orderBy: { date: "desc" },
+        skip,
+        take: PAGE_SIZE + 1,
+      }),
+      prisma.dailyExperience.count({ where: { characterId: character.id } }),
+      prisma.dailyExperience.findFirst({
+        where: { characterId: character.id, xpGained: { gt: 0 } },
+        orderBy: { xpGained: "desc" },
+        select: { xpGained: true, date: true },
+      }),
+      fetch(tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL), {
+        next: { revalidate: 300 },
+      }),
+      prisma.dailyExperience.findMany({
+        where: { characterId: character.id },
+        orderBy: { date: "desc" },
+        select: { value: true, date: true },
+        take: 365,
+      }),
+    ]);
 
   // Need ≥ 2 rows on next page (baseline + 1 data) to produce any diffs
   const hasMore = rawRows.length > PAGE_SIZE && total > skip + PAGE_SIZE + 1;
-  const experienceTable = mapExperienceTable(rawRows.slice(0, PAGE_SIZE + 1).reverse());
+  const experienceTable = mapExperienceTable(
+    rawRows.slice(0, PAGE_SIZE + 1).reverse(),
+  );
   let characterDataResponse: TibiaDataCharacterEndpoint | null = null;
   if (tibiaResponse.ok) {
     characterDataResponse = await tibiaResponse.json();
   } else {
-    console.error(`TibiaData API error: ${tibiaResponse.status} for ${character.name}`);
+    console.error(
+      `TibiaData API error: ${tibiaResponse.status} for ${character.name}`,
+    );
   }
   const bestDayEver = bestDayRow
     ? { xp: Number(bestDayRow.xpGained.toString()), date: bestDayRow.date }
@@ -110,7 +116,14 @@ async function fetchCharacterData(name: string, page: number) {
   character.streak = progressionStreak(streakRows);
 
   const { experience: _exp, ...safeCharacter } = character;
-  return { character: safeCharacter, experienceTable, characterDataResponse, total, hasMore, bestDayEver };
+  return {
+    character: safeCharacter,
+    experienceTable,
+    characterDataResponse,
+    total,
+    hasMore,
+    bestDayEver,
+  };
 }
 
 const getCachedCharacterData = unstable_cache(
@@ -124,16 +137,29 @@ export async function GET(
   { params }: { params: Promise<{ name: string }> },
 ) {
   const { name } = await params;
-  const page = Math.max(1, parseInt(request.nextUrl.searchParams.get("page") ?? "1"));
+  const page = Math.max(
+    1,
+    parseInt(request.nextUrl.searchParams.get("page") ?? "1", 10),
+  );
 
   try {
     const result = await getCachedCharacterData(name, page);
 
     if (!result) {
-      return NextResponse.json({ message: "Character not found" }, { status: 404 });
+      return NextResponse.json(
+        { message: "Character not found" },
+        { status: 404 },
+      );
     }
 
-    const { character, experienceTable, characterDataResponse, total, hasMore, bestDayEver } = result;
+    const {
+      character,
+      experienceTable,
+      characterDataResponse,
+      total,
+      hasMore,
+      bestDayEver,
+    } = result;
 
     return NextResponse.json(
       mapCharacterOutput(

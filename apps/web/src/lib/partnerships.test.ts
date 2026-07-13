@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  type PartnershipCampaign,
   resolvePartnership,
   withPartnershipAttribution,
-  type PartnershipCampaign,
 } from "./partnerships";
 
 const campaign: PartnershipCampaign = {
@@ -15,19 +15,35 @@ const campaign: PartnershipCampaign = {
   endsAt: "2026-07-31T23:59:59.999Z",
   placements: ["home-feed"],
   locales: {
-    en: { headline: "Trade safely", description: "A marketplace.", cta: "Visit" },
+    en: {
+      headline: "Trade safely",
+      description: "A marketplace.",
+      cta: "Visit",
+    },
   },
   enabled: true,
 };
 
 test("resolves only active, localized campaigns assigned to the placement", () => {
   assert.equal(
-    resolvePartnership("home-feed", "en", new Date("2026-07-12"), [campaign])?.id,
+    resolvePartnership("home-feed", "en", new Date("2026-07-12"), [campaign])
+      ?.id,
     campaign.id,
   );
-  assert.equal(resolvePartnership("world-ranking", "en", new Date("2026-07-12"), [campaign]), null);
-  assert.equal(resolvePartnership("home-feed", "pt", new Date("2026-07-12"), [campaign]), null);
-  assert.equal(resolvePartnership("home-feed", "en", new Date("2026-08-01"), [campaign]), null);
+  assert.equal(
+    resolvePartnership("world-ranking", "en", new Date("2026-07-12"), [
+      campaign,
+    ]),
+    null,
+  );
+  assert.equal(
+    resolvePartnership("home-feed", "pt", new Date("2026-07-12"), [campaign]),
+    null,
+  );
+  assert.equal(
+    resolvePartnership("home-feed", "en", new Date("2026-08-01"), [campaign]),
+    null,
+  );
 });
 
 test("rejects disabled and non-HTTPS campaigns", () => {
@@ -47,7 +63,11 @@ test("rejects disabled and non-HTTPS campaigns", () => {
 
 test("adds stable campaign attribution without discarding partner parameters", () => {
   const url = new URL(
-    withPartnershipAttribution("https://example.com/?ref=rise", "launch", "home-feed"),
+    withPartnershipAttribution(
+      "https://example.com/?ref=rise",
+      "launch",
+      "home-feed",
+    ),
   );
   assert.equal(url.searchParams.get("ref"), "rise");
   assert.equal(url.searchParams.get("utm_source"), "tibiarise");

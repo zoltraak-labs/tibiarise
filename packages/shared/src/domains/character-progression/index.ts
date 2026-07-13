@@ -70,7 +70,9 @@ export function progressionDays(
   return snapshotsOldestFirst
     .slice(1)
     .map((snapshot, index) => ({
-      experience: Number(xpGain(snapshot.value, snapshotsOldestFirst[index].value)),
+      experience: Number(
+        xpGain(snapshot.value, snapshotsOldestFirst[index].value),
+      ),
       totalExperience: Number(snapshot.value),
       date: snapshot.date,
       level: snapshot.level,

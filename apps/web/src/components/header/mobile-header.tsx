@@ -1,17 +1,17 @@
 "use client";
-import { Link } from "@/i18n/routing";
 import { DiscordLogo } from "@phosphor-icons/react";
+import { Drawer, DrawerContent, DrawerTrigger } from "@tibiarise/ui";
 import { getCookie } from "cookies-next/client";
 import { MenuIcon, XCircleIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Link } from "@/i18n/routing";
 import { LanguageSelector } from "../language-selector/language-selector";
-import { Drawer, DrawerContent, DrawerTrigger } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 
 export const MobileHeader = () => {
-  const locale = getCookie("NEXT_LOCALE") || "en";
+  const _locale = getCookie("NEXT_LOCALE") || "en";
   const t = useTranslations("Header");
   const [isOpen, setIsOpen] = useState(false);
   return (

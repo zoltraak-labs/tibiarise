@@ -24,7 +24,9 @@ export function transitionBossRoom(
       status: "PAUSED",
       startedAt: null,
       pausedAt: now,
-      elapsedMs: clock.elapsedMs + Math.max(0, now.getTime() - clock.startedAt.getTime()),
+      elapsedMs:
+        clock.elapsedMs +
+        Math.max(0, now.getTime() - clock.startedAt.getTime()),
     };
   }
 
@@ -49,7 +51,9 @@ export function projectBossRoom(room: {
   };
 }
 
-export function generateBossRoomInviteCode(random: () => number = Math.random): string {
+export function generateBossRoomInviteCode(
+  random: () => number = Math.random,
+): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   let suffix = "";
   for (let index = 0; index < 6; index++) {

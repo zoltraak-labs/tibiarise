@@ -1,12 +1,11 @@
 "use client";
 
-import { Button } from "@tibiarise/ui";
-import { Link } from "@/i18n/routing";
-import type { Party } from "@/queries/party.queries";
+import { Button, Skeleton } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
-import { Skeleton } from "@tibiarise/ui";
 import { useState } from "react";
 import { InviteDialog } from "@/components/party/invite-dialog";
+import { Link } from "@/i18n/routing";
+import type { Party } from "@/queries/party.queries";
 
 export function PartyCardSkeleton() {
   return (
@@ -18,7 +17,10 @@ export function PartyCardSkeleton() {
       <Skeleton className="h-[11px] w-2/3 rounded-sm" />
       <div className="flex -space-x-2 py-1">
         {Array.from({ length: 4 }).map((_, idx) => (
-          <Skeleton key={idx} className="w-7 h-7 rounded-full ring-2 ring-paper-3" />
+          <Skeleton
+            key={idx}
+            className="w-7 h-7 rounded-full ring-2 ring-paper-3"
+          />
         ))}
       </div>
       <div className="flex gap-2">
@@ -53,7 +55,10 @@ export function PartyCard({ party }: PartyCardProps) {
 
       {/* Metadata */}
       <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-3">
-        <span>{party.members.length} {party.members.length === 1 ? "member" : "members"}</span>
+        <span>
+          {party.members.length}{" "}
+          {party.members.length === 1 ? "member" : "members"}
+        </span>
       </div>
 
       {/* Avatar stack */}
@@ -63,7 +68,10 @@ export function PartyCard({ party }: PartyCardProps) {
             key={member.id}
             title={member.character.name}
             className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[10px] font-medium text-sage relative"
-            style={{ marginLeft: i === 0 ? 0 : -8, zIndex: party.members.length - i }}
+            style={{
+              marginLeft: i === 0 ? 0 : -8,
+              zIndex: party.members.length - i,
+            }}
           >
             {member.character.name.charAt(0).toUpperCase()}
           </div>
@@ -86,18 +94,33 @@ export function PartyCard({ party }: PartyCardProps) {
           </Button>
         </Link>
         <button
-          onClick={(e) => { e.preventDefault(); setShowInvite(true); }}
+          onClick={(e) => {
+            e.preventDefault();
+            setShowInvite(true);
+          }}
           className="border border-border-strong rounded-sm px-3.5 flex items-center gap-1.5 font-sans text-[12px] text-ink-2 hover:bg-paper-3 transition-colors"
         >
-          <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          <svg
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            viewBox="0 0 24 24"
+          >
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
           </svg>
           {t("buttons.invite")}
         </button>
       </div>
       {showInvite && (
-        <InviteDialog partyId={party.id} partyName={party.name} open={showInvite} onOpenChange={setShowInvite} />
+        <InviteDialog
+          partyId={party.id}
+          partyName={party.name}
+          open={showInvite}
+          onOpenChange={setShowInvite}
+        />
       )}
     </div>
   );

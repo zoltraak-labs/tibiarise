@@ -5,7 +5,7 @@ import { tibiaDataEndpoint } from "@tibiarise/shared";
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 const FETCH_TIMEOUT = 30000;
-const API_RATE_LIMIT = 5;
+const _API_RATE_LIMIT = 5;
 
 interface TibiaDataCharacterResponse {
   character: {
@@ -91,7 +91,7 @@ async function fetchWithRetry<T>(
       }
 
       // Use longer delay for 429/502 errors
-      let delay = Math.min(initialDelay * Math.pow(2, attempt), maxDelay);
+      let delay = Math.min(initialDelay * 2 ** attempt, maxDelay);
 
       if (is429) delay = Math.max(delay, 5000);
       if (is502) delay = Math.max(delay, RETRY_ON_502_DELAY);

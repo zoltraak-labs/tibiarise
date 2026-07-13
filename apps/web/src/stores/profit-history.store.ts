@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import { ProfitEntry } from "@/queries/profit-manager.queries";
+import type { ProfitEntry } from "@/queries/profit-manager.queries";
 
 export const profitHistoryStore = atom<{
   history: ProfitEntry[];

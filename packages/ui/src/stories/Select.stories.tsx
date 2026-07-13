@@ -1,14 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectGroup,
-  SelectLabel,
   SelectItem,
+  SelectLabel,
   SelectSeparator,
+  SelectTrigger,
+  SelectValue,
 } from "../components/Select";
 
 const meta: Meta<typeof Select> = {

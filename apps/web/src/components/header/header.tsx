@@ -1,14 +1,13 @@
 "use client";
 
+import { Button } from "@tibiarise/ui";
+import Image from "next/image";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
-import { useSession } from "next-auth/react";
-import Image from "next/image";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { Ribbon } from "../ribbon/ribbon";
-import { Button } from "@tibiarise/ui";
 import { SwitchTheme } from "../utils/switch-theme";
 import { ProfileActions } from "./profile-actions";
 

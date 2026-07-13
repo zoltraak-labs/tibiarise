@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowSquareOut, Handshake } from "@phosphor-icons/react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/routing";
 import {
+  type PartnershipPlacement,
   resolvePartnership,
   withPartnershipAttribution,
-  type PartnershipPlacement,
 } from "@/lib/partnerships";
-import { useEffect, useRef } from "react";
 
 declare global {
   interface Window {
@@ -85,10 +85,16 @@ export function PartnershipCard({
     <aside className={className} aria-label={t("regionLabel")}>
       {campaign ? (
         <a
-          href={withPartnershipAttribution(campaign.destinationUrl, campaign.id, placement)}
+          href={withPartnershipAttribution(
+            campaign.destinationUrl,
+            campaign.id,
+            placement,
+          )}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => trackPartnershipEvent("partnership_click", campaign.id, placement)}
+          onClick={() =>
+            trackPartnershipEvent("partnership_click", campaign.id, placement)
+          }
           aria-label={`${campaign.cta}: ${campaign.partnerName}`}
         >
           {content}

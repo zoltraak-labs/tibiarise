@@ -1,6 +1,6 @@
 "use client";
-import { Worlds } from "@/models/worlds.model";
 import { useQuery } from "@tanstack/react-query";
+import type { Worlds } from "@/models/worlds.model";
 
 const getWorlds = async () => {
   const data = await fetch(`/api/worlds`);

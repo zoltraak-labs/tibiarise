@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "@tibiarise/ui";
-import { Link } from "@/i18n/routing";
 import Image from "next/image";
+import { Link } from "@/i18n/routing";
 
-export default function Error() {
+export default function PublicError() {
   return (
     <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
       <Image src="/error.jpg" alt="Error" width={400} height={400} />

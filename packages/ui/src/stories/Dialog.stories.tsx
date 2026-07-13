@@ -1,16 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
+import { Button } from "../components/Button";
 import {
   Dialog,
-  DialogTrigger,
+  DialogClose,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogClose,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "../components/Dialog";
-import { Button } from "../components/Button";
 
 const meta: Meta<typeof Dialog> = {
   title: "Components/Dialog",
@@ -31,7 +30,8 @@ export const Default: Story = {
         <DialogHeader>
           <DialogTitle>Verify Character</DialogTitle>
           <DialogDescription>
-            Enter the code generated below into your Tibia comment field to verify your ownership of this character.
+            Enter the code generated below into your Tibia comment field to
+            verify your ownership of this character.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 font-mono bg-paper-2 p-3 text-center rounded-sm text-ink select-all">

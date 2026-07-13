@@ -1,8 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
 import { Button } from "@tibiarise/ui";
-import { ReactNode, useState } from "react";
+import { X } from "lucide-react";
+import { type ReactNode, useState } from "react";
 
 type RibbonProps = {
   children: ReactNode;

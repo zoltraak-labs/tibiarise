@@ -1,37 +1,35 @@
 "use client";
-import { Link } from "@/i18n/routing";
-import { Skeleton } from "@tibiarise/ui";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CrownIcon, Sword, TrendUp } from "@phosphor-icons/react";
 import {
+  Button,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  Input,
 } from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
-import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { useCompareCharacters } from "@/queries/compare-characters.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Sword, TrendUp } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
 } from "recharts";
-import type { CharacterData } from "@/models/character-data.model";
-import { CrownIcon } from "@phosphor-icons/react";
+import { z } from "zod";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
+import { Link } from "@/i18n/routing";
+import type { CharacterData } from "@/models/character-data.model";
+import { useCompareCharacters } from "@/queries/compare-characters.queries";
+import { formatNumberToLocale } from "@/utils/format-number";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

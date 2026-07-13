@@ -13,7 +13,7 @@ export interface Character {
   other_characters: OtherCharacter[];
 }
 
-import {
+import type {
   AccountBadge,
   AccountInformation,
   Achievement,
@@ -46,4 +46,4 @@ export interface Character2 {
   world: string;
 }
 
-import { Information } from "./api-common.model";
+import type { Information } from "./api-common.model";

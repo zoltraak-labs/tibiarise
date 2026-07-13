@@ -9,10 +9,16 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "node scripts/copy-public.js && turbo run build",
-    "lint": "turbo run lint",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
     "test:ci": "npm run test && npm run test:integration",
+    "docker:up": "docker compose up --build web",
+    "docker:down": "docker compose down",
+    "docker:reset": "docker compose down --volumes",
+    "docker:test:integration": "docker compose run --build --rm integration-tests",
     "dev:web": "turbo run dev --filter=@tibiarise/web",
     "dev:cron": "turbo run dev --filter=@tibiarise/cron",
     "ui:storybook": "turbo run storybook --filter=@tibiarise/ui",
@@ -22,6 +28,7 @@
     "deploy:web": "node scripts/copy-public.js && if [ -f .env ]; then dotenv -e .env -- sh -c 'npm run db:generate && npm run db:migrate && turbo run build --filter=@tibiarise/web'; else npm run db:generate && npm run db:migrate && turbo run build --filter=@tibiarise/web; fi"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.3",
     "dotenv-cli": "^11.0.0",
     "turbo": "^2.9.16"
   },

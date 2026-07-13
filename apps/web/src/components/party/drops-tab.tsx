@@ -1,30 +1,20 @@
 "use client";
 
 import {
-  addDrop,
-  deleteDrop,
-  toggleDropSold,
-  updateDrop,
-} from "@/app/actions/party.actions";
-import { Button } from "@tibiarise/ui";
-import { Calendar } from "@tibiarise/ui";
-import { Checkbox } from "@tibiarise/ui";
-import {
+  Button,
+  Calendar,
+  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
-import {
+  Input,
+  Label,
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tibiarise/ui";
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -38,13 +28,6 @@ import {
   TableHeader,
   TableRow,
 } from "@tibiarise/ui";
-import { cn } from "@/lib/utils";
-import {
-  PartyMember,
-  useInvalidatePartyData,
-  usePartyDrops,
-  useSearchItems,
-} from "@/queries/party.queries";
 import { format } from "date-fns";
 import {
   CalendarIcon,
@@ -58,6 +41,19 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  addDrop,
+  deleteDrop,
+  toggleDropSold,
+  updateDrop,
+} from "@/app/actions/party.actions";
+import { cn } from "@/lib/utils";
+import {
+  type PartyMember,
+  useInvalidatePartyData,
+  usePartyDrops,
+  useSearchItems,
+} from "@/queries/party.queries";
 
 interface DropsTabProps {
   partyId: string;
@@ -115,8 +111,8 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
     try {
       await addDrop(partyId, {
         itemName: selectedItem?.name || itemSearch,
-        quantity: parseInt(quantity) || 1,
-        value: parseInt(value.replace(/,/g, "")) || 0,
+        quantity: parseInt(quantity, 10) || 1,
+        value: parseInt(value.replace(/,/g, ""), 10) || 0,
         sold,
         source,
         currency,
@@ -160,7 +156,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
     try {
       await updateDrop(editingDrop.id, {
         quantity: editingDrop.quantity,
-        value: parseInt(editingDrop.value.replace(/,/g, "")) || 0,
+        value: parseInt(editingDrop.value.replace(/,/g, ""), 10) || 0,
         sold: editingDrop.sold,
         source: editingDrop.source,
         currency: editingDrop.currency,
@@ -203,8 +199,8 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   };
 
   const formatGold = (value: string) => {
-    const num = parseInt(value);
-    if (isNaN(num)) return "0";
+    const num = parseInt(value, 10);
+    if (Number.isNaN(num)) return "0";
     return num.toLocaleString(locale);
   };
 
@@ -290,7 +286,10 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
               </div>
               <div className="space-y-2">
                 <Label>{t("drops.currencyLabel")}</Label>
-                <Select value={currency} onValueChange={(v) => setCurrency(v as "GOLD" | "TIBIA_COIN")}>
+                <Select
+                  value={currency}
+                  onValueChange={(v) => setCurrency(v as "GOLD" | "TIBIA_COIN")}
+                >
                   <SelectTrigger className="bg-paper border-border rounded-lg">
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
@@ -309,7 +308,9 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   </Label>
                   <Select
                     value={characterName || "__none__"}
-                    onValueChange={(v) => setCharacterName(v === "__none__" ? "" : v)}
+                    onValueChange={(v) =>
+                      setCharacterName(v === "__none__" ? "" : v)
+                    }
                   >
                     <SelectTrigger className="bg-paper border-border rounded-lg">
                       <SelectValue placeholder="Select character (optional)" />
@@ -419,7 +420,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       onChange={(e) =>
                         setEditingDrop({
                           ...editingDrop,
-                          quantity: parseInt(e.target.value) || 0,
+                          quantity: parseInt(e.target.value, 10) || 0,
                         })
                       }
                       className="bg-paper border-border rounded-lg"
@@ -543,7 +544,9 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       {!drops || drops.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-md bg-paper-2">
           <GemIcon className="h-8 w-8 text-ink-4 mb-3" />
-          <p className="font-mono text-[12px] text-ink-3">{t("drops.noDrops")}</p>
+          <p className="font-mono text-[12px] text-ink-3">
+            {t("drops.noDrops")}
+          </p>
         </div>
       ) : (
         <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
@@ -582,7 +585,9 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     className={`border-b border-border hover:bg-paper-3 transition-colors ${d.sold ? "opacity-60" : ""}`}
                   >
                     <TableCell className="px-4 py-3">
-                      <div className={`text-[13px] font-medium text-ink ${d.sold ? "line-through" : ""}`}>
+                      <div
+                        className={`text-[13px] font-medium text-ink ${d.sold ? "line-through" : ""}`}
+                      >
                         {d.itemName}
                       </div>
                       {d.source && (
@@ -600,7 +605,9 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
                     </TableCell>
                     <TableCell className="px-4 py-3 text-right font-mono text-[12px] font-medium text-ink">
-                      {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString(locale)}
+                      {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString(
+                        locale,
+                      )}
                       {d.currency === "TIBIA_COIN" ? " TC" : ""}
                     </TableCell>
                     <TableCell className="px-4 py-3 font-mono text-[12px] text-ink-4">

@@ -1,16 +1,16 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
 import {
-  MagnifyingGlass,
-  Divide,
-  UsersThree,
   ChartLineUp,
+  Divide,
+  MagnifyingGlass,
   SpeakerHigh,
+  UsersThree,
 } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
 import { Card } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { Link } from "@/i18n/routing";
 
 export default function ToolsView() {
   const t = useTranslations("ToolsPage");
@@ -69,9 +69,7 @@ export default function ToolsView() {
         <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
           TibiaRise Arsenal
         </h1>
-        <p className="font-mono text-[12px] text-ink-3">
-          {t("description")}
-        </p>
+        <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
       </div>
 
       {/* Tool grid — 3 columns */}

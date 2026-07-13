@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 
 const SECRET_KEY =
   process.env.NEXTAUTH_SECRET || "fallback-secret-do-not-use-in-prod";

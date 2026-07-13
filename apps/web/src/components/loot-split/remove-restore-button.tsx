@@ -34,7 +34,7 @@ export function RemoveRestoreButton({
         removed
           ? "bg-sage-light border-sage-mid/40 text-sage hover:bg-sage-mid/20"
           : "bg-paper-3 border-border text-ink-4 hover:text-terra hover:bg-terra-light hover:border-terra-light",
-        className
+        className,
       )}
     >
       {removed ? (

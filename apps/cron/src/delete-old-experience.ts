@@ -3,7 +3,7 @@ import "dotenv/config";
 
 // Configuration
 const DAYS_TO_KEEP = 365; // Keep 1 year of data
-const BATCH_SIZE = 1000; // Delete in batches to avoid long-running transactions
+const _BATCH_SIZE = 1000; // Delete in batches to avoid long-running transactions
 
 export async function deleteOldExperience(): Promise<{
   success: boolean;

@@ -30,5 +30,8 @@ test("transitionBossRoom makes repeated starts idempotent", () => {
 });
 
 test("generateBossRoomInviteCode owns the public code format", () => {
-  assert.equal(generateBossRoomInviteCode(() => 0), "RISE-AAAAAA");
+  assert.equal(
+    generateBossRoomInviteCode(() => 0),
+    "RISE-AAAAAA",
+  );
 });

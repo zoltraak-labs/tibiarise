@@ -1,41 +1,39 @@
 "use client";
-import { Button } from "@tibiarise/ui";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Link } from "@/i18n/routing";
-import { ExperienceTableValue } from "@/models/character-data.model";
-import { formatNumberToLocale } from "@/utils/format-number";
-import { levelExperience } from "@/utils/level-formulae";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { getCookie } from "cookies-next/client";
-import moment from "moment";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  Input,
   Separator,
 } from "@tibiarise/ui";
+import { getCookie } from "cookies-next/client";
+import moment from "moment";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Link } from "@/i18n/routing";
+import type { ExperienceTableValue } from "@/models/character-data.model";
+import { formatNumberToLocale } from "@/utils/format-number";
+import { levelExperience } from "@/utils/level-formulae";
 
 interface GoalProps {
   experienceTable: ExperienceTableValue[];
 }
 
 export const Goal = ({ experienceTable }: GoalProps) => {
-  const locale = getCookie("NEXT_LOCALE") || "en";
+  const _locale = getCookie("NEXT_LOCALE") || "en";
   const t = useTranslations("CharacterPage");
   const [showMessage, setShowMessage] = useState(false);
   const [goalLevel, setGoalLevel] = useState(0);
@@ -66,11 +64,11 @@ export const Goal = ({ experienceTable }: GoalProps) => {
   const dailyExperience = monthlyExperience / experienceTable.length;
 
   const onSubmit = (data: any) => {
-    const goalLevelExperience = levelExperience(parseInt(data.level));
+    const goalLevelExperience = levelExperience(parseInt(data.level, 10));
     const remainingExperience = goalLevelExperience - totalExperience;
     const remainingDays = Math.ceil(remainingExperience / dailyExperience);
 
-    setGoalLevel(parseInt(data.level));
+    setGoalLevel(parseInt(data.level, 10));
     setDays(remainingDays);
     setRemainingExperience(remainingExperience);
     setShowMessage(true);
@@ -79,9 +77,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="accent">
-          {t("goal.cta.label")}
-        </Button>
+        <Button variant="accent">{t("goal.cta.label")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>

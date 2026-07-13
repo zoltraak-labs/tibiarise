@@ -18,7 +18,11 @@ export function extractSessionData(sessionData: string): {
       const [hours, minutes] = durationString.split(":").map(Number);
       const huntDuration = hours * 60 + minutes;
 
-      if (isNaN(date.getTime()) || isNaN(grossProfit) || isNaN(huntDuration)) {
+      if (
+        Number.isNaN(date.getTime()) ||
+        Number.isNaN(grossProfit) ||
+        Number.isNaN(huntDuration)
+      ) {
         console.error(
           "Falha ao analisar a data, o grossProfit ou a duração da hunt.",
         );

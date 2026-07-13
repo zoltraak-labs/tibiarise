@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 // Proxy to TibiaWiki API for hunting places search
 // Hunting places are cached in-memory for 24 hours

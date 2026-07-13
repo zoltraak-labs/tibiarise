@@ -1,10 +1,15 @@
-import { test } from "node:test";
 import assert from "node:assert";
-import { pairScore, assign, buildSetups } from "./scoring.js";
+import { test } from "node:test";
 import { CHARM_MECHANICS } from "./mechanics.js";
-import { NormalizedCreature, CharacterStats } from "./types.js";
+import { assign, buildSetups, pairScore } from "./scoring.js";
+import type { CharacterStats, NormalizedCreature } from "./types.js";
 
-const dummyCreature = (name: string, hp: number, kills: number, elementMods?: Partial<Record<any, number>>): NormalizedCreature => ({
+const dummyCreature = (
+  name: string,
+  hp: number,
+  kills: number,
+  elementMods?: Partial<Record<any, number>>,
+): NormalizedCreature => ({
   name,
   kills,
   maxHp: hp,
@@ -16,14 +21,14 @@ const dummyCreature = (name: string, hp: number, kills: number, elementMods?: Pa
     energy: 1.0,
     death: 1.0,
     holy: 1.0,
-    ...elementMods
-  }
+    ...elementMods,
+  },
 });
 
 const dummyStats = (): CharacterStats => ({
   level: 300,
   hp: 4000,
-  mana: 2000
+  mana: 2000,
 });
 
 test("pairScore computes score correctly and handles 0 damage", () => {
@@ -42,7 +47,7 @@ test("pairScore computes score correctly and handles 0 damage", () => {
 
 test("Carnage's higher proc beats equal perProc elemental charm", () => {
   const stats = dummyStats();
-  const creature = dummyCreature("Monster", 10000, 100);
+  const _creature = dummyCreature("Monster", 10000, 100);
 
   // Wound (elemental physical): proc = 0.11, perProcDamage = 500 (5% of 10000 capped at 600)
   // Carnage (aoe physical): proc = 0.22, perProcDamage = 500 (if we set HP such that carnage dmg matches, say maxHp = 3333 so 15% is 500)
@@ -76,11 +81,11 @@ test("assign respects uniqueness and budget limits", () => {
   const resBudget2 = assign(charms, creatures, stats, { budget: 2 });
   assert.strictEqual(resBudget2.length, 2);
   // Monster A has enflame
-  const aAssign = resBudget2.find(r => r.creatureName === "Monster A");
+  const aAssign = resBudget2.find((r) => r.creatureName === "Monster A");
   assert.ok(aAssign);
   assert.strictEqual(aAssign.charmId, "enflame");
   // Monster B has freeze
-  const bAssign = resBudget2.find(r => r.creatureName === "Monster B");
+  const bAssign = resBudget2.find((r) => r.creatureName === "Monster B");
   assert.ok(bAssign);
   assert.strictEqual(bAssign.charmId, "freeze");
 });
@@ -97,7 +102,9 @@ test("deterministic tie-breaker resolves ties consistently", () => {
   // In alphabetical creatureName, Monster A comes before Monster B.
   // In alphabetical charmId, enflame comes before freeze.
   // Best pair is (Monster A, enflame)
-  const assignments = assign(charms, [monsterB, monsterA], stats, { budget: 2 });
+  const assignments = assign(charms, [monsterB, monsterA], stats, {
+    budget: 2,
+  });
   assert.strictEqual(assignments[0].creatureName, "Monster A");
   assert.strictEqual(assignments[0].charmId, "enflame");
   assert.strictEqual(assignments[1].creatureName, "Monster B");
@@ -117,10 +124,10 @@ test("buildSetups generates three distinct setups with correct efficiency", () =
   const setups = buildSetups(charms, creatures, stats, 1);
 
   assert.strictEqual(setups.length, 3);
-  
-  const maxDmg = setups.find(s => s.strategy === "max-damage");
-  const budget = setups.find(s => s.strategy === "slot-budget");
-  const weakness = setups.find(s => s.strategy === "weakness-exploit");
+
+  const maxDmg = setups.find((s) => s.strategy === "max-damage");
+  const budget = setups.find((s) => s.strategy === "slot-budget");
+  const weakness = setups.find((s) => s.strategy === "weakness-exploit");
 
   assert.ok(maxDmg);
   assert.ok(budget);

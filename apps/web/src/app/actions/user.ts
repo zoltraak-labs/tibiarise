@@ -1,13 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { revalidatePath } from "next/cache";
 
 export async function toggleShowProfitOnHome(currentState: boolean) {
   const session = await auth();
 
-  if (!session || !session.user || !session.user.email) {
+  if (!session?.user?.email) {
     throw new Error("Unauthorized");
   }
 
@@ -29,7 +29,7 @@ export async function toggleShowProfitOnHome(currentState: boolean) {
 export async function getUserSettings() {
   const session = await auth();
 
-  if (!session || !session.user || !session.user.email) {
+  if (!session?.user?.email) {
     return null;
   }
 
@@ -48,7 +48,7 @@ export async function getUserSettings() {
 export async function exportUserDataAction() {
   const session = await auth();
 
-  if (!session || !session.user || !session.user.email) {
+  if (!session?.user?.email) {
     throw new Error("Unauthorized");
   }
 
@@ -62,20 +62,20 @@ export async function exportUserDataAction() {
         include: {
           profitHistory: true,
           dailyExperience: true,
-        }
+        },
       },
       partyMembership: {
         include: {
-          party: true
-        }
+          party: true,
+        },
       },
       createdParties: {
         include: {
           drops: true,
-          huntSessions: true
-        }
-      }
-    }
+          huntSessions: true,
+        },
+      },
+    },
   });
 
   if (!user) {
@@ -84,7 +84,7 @@ export async function exportUserDataAction() {
 
   // 2. Fetch verification attempts
   const verifications = await prisma.verifyCharacter.findMany({
-    where: { userId: email }
+    where: { userId: email },
   });
 
   return {
@@ -93,7 +93,7 @@ export async function exportUserDataAction() {
       email: user.email,
       showProfitOnHome: user.showProfitOnHome,
     },
-    characters: user.characters.map(c => ({
+    characters: user.characters.map((c) => ({
       name: c.name,
       world: c.world,
       level: c.level,
@@ -102,7 +102,7 @@ export async function exportUserDataAction() {
       verified: c.verified,
       verifiedAt: c.verifiedAt,
       vocation: c.vocation,
-      profitHistory: c.profitHistory.map(p => ({
+      profitHistory: c.profitHistory.map((p) => ({
         huntName: p.huntName,
         huntDate: p.huntDate,
         profit: p.profit.toString(),
@@ -111,59 +111,59 @@ export async function exportUserDataAction() {
         tibiaCoinValue: p.tibiaCoinValue.toString(),
         netProfit: p.netProfit.toString(),
         huntDuration: p.huntDuration,
-        createdAt: p.createdAt
+        createdAt: p.createdAt,
       })),
-      dailyExperience: c.dailyExperience.map(d => ({
+      dailyExperience: c.dailyExperience.map((d) => ({
         value: d.value.toString(),
         level: d.level,
         date: d.date,
         xpGained: d.xpGained.toString(),
         world: d.world,
-        createdAt: d.createdAt
-      }))
+        createdAt: d.createdAt,
+      })),
     })),
-    partyMemberships: user.partyMembership.map(m => ({
+    partyMemberships: user.partyMembership.map((m) => ({
       partyName: m.party.name,
       joinedAt: m.joinedAt,
-      isLeader: m.isLeader
+      isLeader: m.isLeader,
     })),
-    createdParties: user.createdParties.map(p => ({
+    createdParties: user.createdParties.map((p) => ({
       name: p.name,
       description: p.description,
       inviteCode: p.inviteCode,
       isActive: p.isActive,
       maxMembers: p.maxMembers,
       createdAt: p.createdAt,
-      drops: p.drops.map(d => ({
+      drops: p.drops.map((d) => ({
         itemName: d.itemName,
         quantity: d.quantity,
         value: d.value.toString(),
         source: d.source,
         sold: d.sold,
-        droppedAt: d.droppedAt
+        droppedAt: d.droppedAt,
       })),
-      huntSessions: p.huntSessions.map(h => ({
+      huntSessions: p.huntSessions.map((h) => ({
         huntName: h.huntName,
         huntDate: h.huntDate,
         duration: h.duration,
         loot: h.loot.toString(),
         supplies: h.supplies.toString(),
         balance: h.balance.toString(),
-        createdAt: h.createdAt
-      }))
+        createdAt: h.createdAt,
+      })),
     })),
-    verifications: verifications.map(v => ({
+    verifications: verifications.map((v) => ({
       characterName: v.characterName,
       createdAt: v.createdAt,
-      expiresAt: v.expiresAt
-    }))
+      expiresAt: v.expiresAt,
+    })),
   };
 }
 
 export async function deleteUserAccountAction() {
   const session = await auth();
 
-  if (!session || !session.user || !session.user.email) {
+  if (!session?.user?.email) {
     throw new Error("Unauthorized");
   }
 
@@ -172,7 +172,7 @@ export async function deleteUserAccountAction() {
   // 1. Fetch user from DB first to get their ID
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true }
+    select: { id: true },
   });
 
   if (!user) {
@@ -186,16 +186,16 @@ export async function deleteUserAccountAction() {
     // A. Find all parties created by this user
     const userParties = await tx.party.findMany({
       where: { createdBy: userId },
-      select: { id: true }
+      select: { id: true },
     });
-    const partyIds = userParties.map(p => p.id);
+    const partyIds = userParties.map((p) => p.id);
 
     if (partyIds.length > 0) {
       // B. Delete all drops, sessions and members linked to those parties
       await tx.partyDrop.deleteMany({ where: { partyId: { in: partyIds } } });
       await tx.huntSession.deleteMany({ where: { partyId: { in: partyIds } } });
       await tx.partyMember.deleteMany({ where: { partyId: { in: partyIds } } });
-      
+
       // C. Delete the parties themselves
       await tx.party.deleteMany({ where: { id: { in: partyIds } } });
     }
@@ -206,14 +206,18 @@ export async function deleteUserAccountAction() {
     // E. Find characters owned by this user
     const userCharacters = await tx.character.findMany({
       where: { userId },
-      select: { id: true }
+      select: { id: true },
     });
-    const charIds = userCharacters.map(c => c.id);
+    const charIds = userCharacters.map((c) => c.id);
 
     if (charIds.length > 0) {
       // F. Delete all profit entries and daily experience records for these characters
-      await tx.profitEntry.deleteMany({ where: { characterId: { in: charIds } } });
-      await tx.dailyExperience.deleteMany({ where: { characterId: { in: charIds } } });
+      await tx.profitEntry.deleteMany({
+        where: { characterId: { in: charIds } },
+      });
+      await tx.dailyExperience.deleteMany({
+        where: { characterId: { in: charIds } },
+      });
     }
 
     // G. Delete character verification logs for this email

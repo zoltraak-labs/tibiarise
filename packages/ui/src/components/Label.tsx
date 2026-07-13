@@ -1,10 +1,10 @@
-import * as React from "react";
 import * as LabelPrimitive from "@radix-ui/react-label";
 import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 const labelVariants = cva(
-  "font-sans text-[12px] font-medium text-ink-2 select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+  "font-sans text-[12px] font-medium text-ink-2 select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
 );
 
 export const Label = React.forwardRef<

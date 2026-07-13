@@ -1,30 +1,33 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
-import Image from "next/image";
 import {
-  House,
   Compass,
-  Wrench,
-  HandHeart,
-  Sword,
-  Wallet,
-  Shield,
   GearSix,
+  HandHeart,
+  House,
+  type Icon as PhosphorIcon,
+  Shield,
   SignIn,
   SignOut,
-  type Icon as PhosphorIcon,
+  Sword,
+  Wallet,
+  Wrench,
 } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
-import { SwitchTheme } from "../utils/switch-theme";
-import { LanguageSelector } from "../language-selector/language-selector";
-import { Avatar, AvatarFallback, AvatarImage, Logo } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  Logo,
+} from "@tibiarise/ui";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { signInGoogleAction } from "@/app/actions/auth.action";
-import { signOut } from "next-auth/react";
+import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+import { LanguageSelector } from "../language-selector/language-selector";
+import { SwitchTheme } from "../utils/switch-theme";
 
 export function DesktopSidebar() {
   const { data: session } = useSession();

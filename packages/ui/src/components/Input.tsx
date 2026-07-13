@@ -19,7 +19,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ? "border-terra focus:border-terra focus:ring-3 focus:ring-terra-light/50"
             : "border-border-strong focus:border-sage focus:ring-3 focus:ring-sage-light",
           "disabled:opacity-50 disabled:bg-paper-2 disabled:cursor-not-allowed",
-          className
+          className,
         )}
         ref={ref}
         {...props}
@@ -46,7 +46,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     }
 
     return inputEl;
-  }
+  },
 );
 
 Input.displayName = "Input";

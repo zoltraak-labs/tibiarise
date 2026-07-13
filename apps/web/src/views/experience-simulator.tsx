@@ -1,21 +1,14 @@
 "use client";
-import { Link } from "@/i18n/routing";
 import { Button, Card, Input, Label } from "@tibiarise/ui";
-import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { formatNumberToLocale } from "@/utils/format-number";
-import { levelExperience } from "@/utils/level-formulae";
+import { Award, Calendar, Target, TrendingUp, Zap } from "lucide-react";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import { useState, useEffect } from "react";
-import {
-  Calendar,
-  Target,
-  Award,
-  TrendingUp,
-  Compass,
-  Zap,
-} from "lucide-react";
+import { useEffect, useState } from "react";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
+import { Link } from "@/i18n/routing";
+import { formatNumberToLocale } from "@/utils/format-number";
+import { levelExperience } from "@/utils/level-formulae";
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
@@ -59,7 +52,7 @@ export default function ExperienceSimulatorView() {
 
   const commitCurrentLevel = () => {
     const parsed = parseInt(currentLevelInput, 10);
-    const val = isNaN(parsed) ? currentLevel : Math.max(1, parsed);
+    const val = Number.isNaN(parsed) ? currentLevel : Math.max(1, parsed);
     setCurrentLevel(val);
     setCurrentLevelInput(String(val));
     if (goalLevel <= val) {
@@ -71,7 +64,9 @@ export default function ExperienceSimulatorView() {
 
   const commitGoalLevel = () => {
     const parsed = parseInt(goalLevelInput, 10);
-    const val = isNaN(parsed) ? goalLevel : Math.max(currentLevel + 1, parsed);
+    const val = Number.isNaN(parsed)
+      ? goalLevel
+      : Math.max(currentLevel + 1, parsed);
     setGoalLevel(val);
     setGoalLevelInput(String(val));
   };
@@ -79,7 +74,7 @@ export default function ExperienceSimulatorView() {
   const commitDailyXp = () => {
     const raw = dailyXpInput.replace(/[^0-9]/g, "");
     const parsed = parseInt(raw, 10);
-    const val = isNaN(parsed) ? dailyExperience : Math.max(0, parsed);
+    const val = Number.isNaN(parsed) ? dailyExperience : Math.max(0, parsed);
     setDailyExperience(val);
     setDailyXpInput(val.toLocaleString("en-US"));
   };

@@ -16,7 +16,7 @@ export function parseExperienceByWorld(input: string): PlayerData[] {
     const line = lines[i].trim();
 
     const match = line.match(
-      /^(\d{1,3})(.+?)\s+(\d+)([-+][\d,]+)\s*(\d{1,2}:\d{2})??\s*([A-Z]{2})\s*(\w+)$/
+      /^(\d{1,3})(.+?)\s+(\d+)([-+][\d,]+)\s*(\d{1,2}:\d{2})??\s*([A-Z]{2})\s*(\w+)$/,
     );
 
     if (match) {
@@ -24,9 +24,9 @@ export function parseExperienceByWorld(input: string): PlayerData[] {
         match;
 
       players.push({
-        rank: parseInt(rank),
+        rank: parseInt(rank, 10),
         name: name.trim(),
-        level: parseInt(level),
+        level: parseInt(level, 10),
         experience: experience.trim(),
         timeOnline: timeOnline || "N/A",
         vocation: vocation,

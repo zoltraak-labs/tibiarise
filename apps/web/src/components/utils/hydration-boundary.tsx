@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  HydrationBoundary,
   dehydrate,
+  HydrationBoundary,
   useQueryClient,
 } from "@tanstack/react-query";
 

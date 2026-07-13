@@ -1,19 +1,19 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
 import {
   Calculator,
-  Crown,
-  Users,
   Clock,
-  TrendUp,
-  TrendDown,
+  Crown,
   type Icon as PhosphorIcon,
+  TrendDown,
+  TrendUp,
+  Users,
 } from "@phosphor-icons/react";
-import { useLocale, useTranslations } from "next-intl";
-import { formatTibiaCurrency } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { Card } from "@tibiarise/ui";
+import { motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { formatTibiaCurrency } from "@/lib/utils";
 
 interface HomeDashboardProps {
   stats: {
