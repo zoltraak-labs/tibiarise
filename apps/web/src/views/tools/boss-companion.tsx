@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Button, Input, Label } from "@tibiarise/ui";
+import { ArrowRight, Plus, Trash2, Users } from "lucide-react";
 import { useParams } from "next/navigation";
-import { Link, useRouter } from "@/i18n/routing";
-import { Button } from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
-import { toast } from "sonner";
-import { Volume2, Users, Plus, Trash2, ArrowRight } from "lucide-react";
-import { PREDEFINED_BOSSES } from "@/data/boss-templates";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
+import type { PREDEFINED_BOSSES } from "@/data/boss-templates";
+import { Link, useRouter } from "@/i18n/routing";
 
 export default function BossCompanionView() {
   const router = useRouter();
@@ -36,12 +34,12 @@ export default function BossCompanionView() {
       voiceAlert: "Mecânica um em cinco segundos!",
     },
   ]);
-  const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
+  const [_selectedBossId, setSelectedBossId] = useState<string | null>(null);
 
   // Join State
   const [joinCode, setJoinCode] = useState("");
 
-  const handleSelectBossTemplate = (boss: (typeof PREDEFINED_BOSSES)[0]) => {
+  const _handleSelectBossTemplate = (boss: (typeof PREDEFINED_BOSSES)[0]) => {
     setSelectedBossId(boss.id);
     setBossName(boss.name);
     setCustomMechanics(
@@ -305,7 +303,7 @@ export default function BossCompanionView() {
                           handleMechanicChange(
                             index,
                             "intervalSeconds",
-                            parseInt(e.target.value) || 0,
+                            parseInt(e.target.value, 10) || 0,
                           )
                         }
                         className="bg-paper border-border text-xs h-8 text-ink"

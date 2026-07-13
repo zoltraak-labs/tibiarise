@@ -1,7 +1,7 @@
-import { auth } from "@/auth";
+import { type NextRequest, NextResponse } from "next/server";
+import { requirePartyMembership } from "@/domains/party-tracking/authenticated-party";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
-import { NextRequest, NextResponse } from "next/server";
 import { getDateFilterRange } from "@/utils/date-filter";
 
 // GET - List drops for a party
@@ -12,23 +12,12 @@ export async function GET(
   const { id } = await params;
 
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-    });
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    const membership = await prisma.partyMember.findFirst({
-      where: { partyId: id, userId: user.id },
-    });
-    if (!membership) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const access = await requirePartyMembership(id);
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: access.error },
+        { status: access.status },
+      );
     }
 
     const period = request.nextUrl.searchParams.get("period");

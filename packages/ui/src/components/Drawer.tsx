@@ -25,10 +25,7 @@ export const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn(
-      "fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm",
-      className
-    )}
+    className={cn("fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm", className)}
     {...props}
   />
 ));
@@ -44,7 +41,7 @@ export const DrawerContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[14px] border-t border-border-default bg-white p-4 shadow-sm",
-        className
+        className,
       )}
       {...props}
     >
@@ -85,7 +82,7 @@ export const DrawerTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "font-sans text-[15px] font-medium text-ink tracking-[-0.01em]",
-      className
+      className,
     )}
     {...props}
   />

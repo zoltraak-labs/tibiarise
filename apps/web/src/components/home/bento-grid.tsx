@@ -1,9 +1,9 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
 import { ArrowRight, Calculator, Crown, Users } from "@phosphor-icons/react";
-import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@tibiarise/ui";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 interface BentoGridProps {
   stats: {

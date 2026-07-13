@@ -1,20 +1,20 @@
 "use client";
 
-import { Card } from "@tibiarise/ui";
-import { Link } from "@/i18n/routing";
 import {
-  Scales,
+  ChartLine,
+  Coins,
+  Eye,
+  Lightning,
   MagnifyingGlass,
+  type Icon as PhosphorIcon,
+  Scales,
+  Skull,
   Timer,
   Users,
-  Lightning,
-  ChartLine,
-  Eye,
-  Coins,
-  Skull,
-  type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
+import { Card } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 export function FeaturesSection() {
   const t = useTranslations("Homepage.Features");
@@ -80,6 +80,7 @@ export function FeaturesSection() {
     <section className="px-8 py-[52px] border-t border-border/50">
       <h2
         className="text-[36px] font-light tracking-[-0.03em] text-center text-foreground mb-2 [&_span]:text-sage [&_span]:font-medium"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: The translated heading intentionally contains trusted emphasis markup.
         dangerouslySetInnerHTML={{ __html: t.raw("title") }}
       />
       <p className="text-center text-[14px] text-ink leading-relaxed max-w-[480px] mx-auto mb-10">

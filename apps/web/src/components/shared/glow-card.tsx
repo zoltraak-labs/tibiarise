@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform, HTMLMotionProps } from "framer-motion";
+import {
+  type HTMLMotionProps,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface GlowCardProps extends Omit<HTMLMotionProps<"div">, "children"> {
@@ -26,8 +33,8 @@ export function GlowCard({
     const checkDevice = () => {
       setIsMobile(
         window.matchMedia("(max-width: 768px)").matches ||
-        ("ontouchstart" in window) ||
-        (navigator.maxTouchPoints > 0)
+          "ontouchstart" in window ||
+          navigator.maxTouchPoints > 0,
       );
     };
     checkDevice();
@@ -77,7 +84,8 @@ export function GlowCard({
 
   const borderBg = useTransform(
     [mouseX, mouseY],
-    ([x, y]) => `radial-gradient(150px circle at ${x}px ${y}px, color-mix(in oklch, var(--primary) 40%, transparent) 0%, color-mix(in oklch, var(--primary) 20%, transparent) 50%, transparent 100%)`
+    ([x, y]) =>
+      `radial-gradient(150px circle at ${x}px ${y}px, color-mix(in oklch, var(--primary) 40%, transparent) 0%, color-mix(in oklch, var(--primary) 20%, transparent) 50%, transparent 100%)`,
   );
 
   return (
@@ -96,7 +104,7 @@ export function GlowCard({
         "transition-all duration-300",
         "hover:hover:border-primary/30",
         "overflow-hidden",
-        className
+        className,
       )}
       {...props}
     >
@@ -106,7 +114,8 @@ export function GlowCard({
           className="absolute inset-0 pointer-events-none rounded-xl z-20 border border-transparent"
           style={{
             background: borderBg,
-            WebkitMask: "linear-gradient(#fff, #fff) content-box, linear-gradient(#fff, #fff)",
+            WebkitMask:
+              "linear-gradient(#fff, #fff) content-box, linear-gradient(#fff, #fff)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
           }}
@@ -114,7 +123,7 @@ export function GlowCard({
       )}
 
       {/* Content wrapper with a sutil transform translate for 3D depth */}
-      <div 
+      <div
         style={{ transform: isMobile ? "none" : "translateZ(10px)" }}
         className="relative z-10 h-full w-full"
       >

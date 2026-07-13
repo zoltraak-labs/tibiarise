@@ -1,18 +1,15 @@
 "use client";
 
-import { addHuntSession, deleteHuntSession } from "@/app/actions/party.actions";
-import { Button } from "@tibiarise/ui";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
-import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -26,15 +23,16 @@ import {
   TableRow,
   Textarea,
 } from "@tibiarise/ui";
+import { MapPinIcon, PlusIcon, SwordsIcon, Trash2Icon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
+import { addHuntSession, deleteHuntSession } from "@/app/actions/party.actions";
 import {
   useInvalidatePartyData,
   usePartyHuntSessions,
   useSearchHuntingPlaces,
 } from "@/queries/party.queries";
-import { MapPinIcon, PlusIcon, SwordsIcon, Trash2Icon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { toast } from "sonner";
 import { parseSessionData } from "@/services/loot-split/parse-players-data";
 
 interface HuntSessionsTabProps {
@@ -61,8 +59,8 @@ function parseSessionAnalyzer(raw: string) {
     const durationMatch = line.match(/Session:\s*(\d+):(\d+)(?::(\d+))?/i);
     if (sessionMatch) huntName = sessionMatch[1].trim();
     if (durationMatch) {
-      const hours = parseInt(durationMatch[1]);
-      const minutes = parseInt(durationMatch[2]);
+      const hours = parseInt(durationMatch[1], 10);
+      const minutes = parseInt(durationMatch[2], 10);
       duration = hours * 60 + minutes;
     }
   }
@@ -81,24 +79,27 @@ function parseSessionAnalyzer(raw: string) {
       !line.startsWith("Balance:")
     ) {
       const nameMatch = line.match(/^(.*?)(?: \(Leader\))?$/);
-      if (nameMatch && nameMatch[1]) {
+      if (nameMatch?.[1]) {
         // Skip current line (name) and move to values
         try {
           const pLoot = parseInt(
             (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+            10,
           );
           loot += pLoot;
           const pSupplies = parseInt(
             (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+            10,
           );
           supplies += pSupplies;
           const pBalance = parseInt(
             (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+            10,
           );
           totalBalance += pBalance;
           // Skip damage and healing
           i += 2;
-        } catch (e) {
+        } catch (_e) {
           // If parsing fails for one player, we might be at the end of the list
         }
       }
@@ -108,7 +109,11 @@ function parseSessionAnalyzer(raw: string) {
   return { loot, supplies, balance: totalBalance, huntName, duration };
 }
 
-export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsTabProps) {
+export function HuntSessionsTab({
+  partyId,
+  period,
+  members = [],
+}: HuntSessionsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale();
   const { data: sessions, isLoading } = usePartyHuntSessions(partyId, period);
@@ -119,7 +124,9 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
   const [loading, setLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedHunt, setSelectedHunt] = useState(false);
-  const [playerMappings, setPlayerMappings] = useState<Record<string, string>>({});
+  const [playerMappings, setPlayerMappings] = useState<Record<string, string>>(
+    {},
+  );
   const [unrecognizedPlayers, setUnrecognizedPlayers] = useState<string[]>([]);
 
   // Search logic
@@ -136,7 +143,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
     setLoading(true);
 
     try {
-      let data;
+      let data: Parameters<typeof addHuntSession>[1];
       if (rawData) {
         const parsed = parseSessionAnalyzer(rawData);
         data = {
@@ -146,12 +153,15 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
           balance: parsed.balance,
           duration: parsed.duration,
           rawSessionData: rawData,
-          playerMappings: Object.keys(playerMappings).reduce((acc, key) => {
-            if (playerMappings[key]) {
-              acc[key] = playerMappings[key];
-            }
-            return acc;
-          }, {} as Record<string, string>),
+          playerMappings: Object.keys(playerMappings).reduce(
+            (acc, key) => {
+              if (playerMappings[key]) {
+                acc[key] = playerMappings[key];
+              }
+              return acc;
+            },
+            {} as Record<string, string>,
+          ),
         };
       } else {
         data = {
@@ -188,8 +198,8 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
   };
 
   const formatGold = (value: string) => {
-    const num = parseInt(value);
-    if (isNaN(num)) return "0";
+    const num = parseInt(value, 10);
+    if (Number.isNaN(num)) return "0";
     return num.toLocaleString(locale);
   };
 
@@ -239,7 +249,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                   searchResults &&
                   searchResults.length > 0 &&
                   !selectedHunt && (
-                     <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-paper-2 border border-border rounded-md max-h-48 overflow-y-auto">
+                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-paper-2 border border-border rounded-md max-h-48 overflow-y-auto">
                       {searchResults.map((place) => (
                         <Button
                           key={place.name}
@@ -247,10 +257,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                           onClick={() => handleSelectHunt(place.name)}
                           className="w-full text-left px-3 py-2 hover:bg-accent/50 text-sm transition-colors flex items-center gap-2"
                         >
-                          <MapPinIcon
-                            size={14}
-                            className="text-ink-3"
-                          />
+                          <MapPinIcon size={14} className="text-ink-3" />
                           {place.name}
                         </Button>
                       ))}
@@ -269,11 +276,19 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                       setHuntName(parsed.huntName);
                     }
                     const parsedData = parseSessionData(val);
-                    if (typeof parsedData !== "string" && parsedData.players && members) {
-                      const memberNames = members.map((m) => m.character.name.toLowerCase());
+                    if (
+                      typeof parsedData !== "string" &&
+                      parsedData.players &&
+                      members
+                    ) {
+                      const memberNames = members.map((m) =>
+                        m.character.name.toLowerCase(),
+                      );
                       const unrecognized = parsedData.players
                         .map((p) => p.name)
-                        .filter((name) => !memberNames.includes(name.toLowerCase()));
+                        .filter(
+                          (name) => !memberNames.includes(name.toLowerCase()),
+                        );
                       setUnrecognizedPlayers(unrecognized);
                       const initialMappings: Record<string, string> = {};
                       unrecognized.forEach((name) => {
@@ -291,14 +306,19 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
               </div>
 
               {unrecognizedPlayers.length > 0 && (
-                 <div className="p-4 rounded-md bg-accent/50 border border-border space-y-3">
+                <div className="p-4 rounded-md bg-accent/50 border border-border space-y-3">
                   <h4 className="text-sm font-medium text-ink">
                     Assign Unrecognized Characters:
                   </h4>
                   <div className="space-y-2">
                     {unrecognizedPlayers.map((name) => (
-                      <div key={name} className="flex items-center justify-between gap-4 text-sm">
-                        <span className="font-mono text-ink-3 truncate max-w-[150px]">{name}</span>
+                      <div
+                        key={name}
+                        className="flex items-center justify-between gap-4 text-sm"
+                      >
+                        <span className="font-mono text-ink-3 truncate max-w-[150px]">
+                          {name}
+                        </span>
                         <Select
                           value={playerMappings[name] || "__unassigned__"}
                           onValueChange={(value) =>
@@ -312,7 +332,9 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                             <SelectValue placeholder="Guest (Unassigned)" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="__unassigned__">Guest (Unassigned)</SelectItem>
+                            <SelectItem value="__unassigned__">
+                              Guest (Unassigned)
+                            </SelectItem>
                             {members?.map((m) => (
                               <SelectItem key={m.id} value={m.character.name}>
                                 {m.character.name}
@@ -340,7 +362,9 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
       {!sessions || sessions.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-md bg-paper-2">
           <SwordsIcon className="h-8 w-8 text-ink-4 mb-3" />
-          <p className="font-mono text-[12px] text-ink-3">{t("sessions.noSessions")}</p>
+          <p className="font-mono text-[12px] text-ink-3">
+            {t("sessions.noSessions")}
+          </p>
         </div>
       ) : (
         <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
@@ -375,7 +399,9 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                     key={s.id}
                     className="border-b border-border hover:bg-paper-3 transition-colors"
                   >
-                    <TableCell className="px-4 py-3 text-[13px] font-medium text-ink">{s.huntName}</TableCell>
+                    <TableCell className="px-4 py-3 text-[13px] font-medium text-ink">
+                      {s.huntName}
+                    </TableCell>
                     <TableCell className="px-4 py-3 font-mono text-[12px] text-ink-3">
                       {new Date(s.huntDate).toLocaleDateString()}
                     </TableCell>
@@ -386,7 +412,7 @@ export function HuntSessionsTab({ partyId, period, members = [] }: HuntSessionsT
                       {formatGold(s.supplies)}
                     </TableCell>
                     <TableCell
-                      className={`px-4 py-3 text-right font-mono text-[12px] ${parseInt(s.balance) >= 0 ? "text-ink" : "text-terra"}`}
+                      className={`px-4 py-3 text-right font-mono text-[12px] ${parseInt(s.balance, 10) >= 0 ? "text-ink" : "text-terra"}`}
                     >
                       {formatGold(s.balance)}
                     </TableCell>

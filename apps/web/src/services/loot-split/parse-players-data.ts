@@ -38,22 +38,27 @@ export function parseSessionData(input: string): SessionData | string {
   const players: PlayerData[] = [];
   for (let i = 6; i < lines.length; i++) {
     const nameMatch = lines[i].match(/^(.*?)(?: \(Leader\))?$/);
-    if (nameMatch && nameMatch[1]) {
+    if (nameMatch?.[1]) {
       const name = nameMatch[1];
       const loot = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, "")
+        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+        10,
       );
       const supplies = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, "")
+        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+        10,
       );
       const balance = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, "")
+        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+        10,
       );
       const damage = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, "")
+        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+        10,
       );
       const healing = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, "")
+        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
+        10,
       );
       players.push({
         name,
@@ -72,12 +77,12 @@ export function parseSessionData(input: string): SessionData | string {
     dateTo: dateMatch ? dateMatch[2] : "",
     duration: durationMatch ? durationMatch[1] : "",
     lootType: lootTypeMatch ? lootTypeMatch[1] : "",
-    totalLoot: lootMatch ? parseInt(lootMatch[1].replace(/,/g, "")) : 0,
+    totalLoot: lootMatch ? parseInt(lootMatch[1].replace(/,/g, ""), 10) : 0,
     totalSupplies: suppliesMatch
-      ? parseInt(suppliesMatch[1].replace(/,/g, ""))
+      ? parseInt(suppliesMatch[1].replace(/,/g, ""), 10)
       : 0,
     totalBalance: balanceMatch
-      ? parseInt(balanceMatch[1].replace(/,/g, ""))
+      ? parseInt(balanceMatch[1].replace(/,/g, ""), 10)
       : 0,
     players,
   };

@@ -45,9 +45,9 @@ const addNewProfitEntry = async (profitEntry: AddProfitEntryParams) => {
     },
     body: JSON.stringify({
       ...profitEntry,
-      profit: parseInt(profitEntry.profit) || 0,
-      preyCardsUsed: parseInt(profitEntry.preyCardsUsed) || 0,
-      boostsValue: parseInt(profitEntry.boostsValue) || 0,
+      profit: parseInt(profitEntry.profit, 10) || 0,
+      preyCardsUsed: parseInt(profitEntry.preyCardsUsed, 10) || 0,
+      boostsValue: parseInt(profitEntry.boostsValue, 10) || 0,
     }),
   });
 

@@ -5,9 +5,12 @@ import {
   AccordionTrigger,
 } from "@tibiarise/ui";
 import { Link } from "@/i18n/routing";
-import { FaqJsonLd, FaqItem } from "./faq-json-ld";
+import {
+  BreadcrumbJsonLd,
+  type BreadcrumbJsonLdItem,
+} from "./breadcrumb-json-ld";
+import { type FaqItem, FaqJsonLd } from "./faq-json-ld";
 import { WebApplicationJsonLd } from "./web-application-json-ld";
-import { BreadcrumbJsonLd, BreadcrumbJsonLdItem } from "./breadcrumb-json-ld";
 
 interface ToolSeoContentProps {
   intro: string;

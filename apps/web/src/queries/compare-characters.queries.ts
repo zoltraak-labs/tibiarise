@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import type { CompareCharacters } from "@/models/compare-characters.model";
 import { getCharacterData } from "./character-data.queries";
-import { CompareCharacters } from "@/models/compare-characters.model";
 
 interface UseCompareCharactersProps {
   firstCharacter: string;
@@ -9,7 +9,7 @@ interface UseCompareCharactersProps {
 
 const getCompareCharactersData = async (
   firstCharacter: string,
-  secondCharacter: string
+  secondCharacter: string,
 ) => {
   const firstCharacterData = await getCharacterData(firstCharacter);
   const secondCharacterData = await getCharacterData(secondCharacter);
@@ -33,7 +33,7 @@ export const useCompareCharacters = ({
     queryFn: () =>
       getCompareCharactersData(
         String(firstCharacter).toLowerCase(),
-        String(secondCharacter).toLowerCase()
+        String(secondCharacter).toLowerCase(),
       ),
     staleTime: 60 * 1000, // 1 minute
     enabled: !!firstCharacter && !!secondCharacter,

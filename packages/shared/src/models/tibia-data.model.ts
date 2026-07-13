@@ -1,6 +1,6 @@
 // Removed ExperienceTableValue and Character to avoid duplicates
 
-import {
+import type {
   AccountBadge,
   AccountInformation,
   Achievement,

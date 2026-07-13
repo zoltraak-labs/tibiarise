@@ -1,7 +1,6 @@
-import { useTranslations } from "next-intl";
-import { Button } from "@tibiarise/ui";
-import { flexRender, Table as ReactTable } from "@tanstack/react-table";
+import { flexRender, type Table as ReactTable } from "@tanstack/react-table";
 import {
+  Button,
   Table,
   TableBody,
   TableCell,
@@ -9,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -24,15 +24,21 @@ export const DataTable = ({ table }: DataTableProps) => {
         <Table className="mt-0 min-w-[640px]">
           <TableHeader className="bg-paper-2 border-b border-border font-mono text-[10px] uppercase text-ink-3">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="border-b border-border hover:bg-transparent">
+              <TableRow
+                key={headerGroup.id}
+                className="border-b border-border hover:bg-transparent"
+              >
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} className="p-4 text-left font-mono text-[10px] uppercase text-ink-3 h-auto">
+                    <TableHead
+                      key={header.id}
+                      className="p-4 text-left font-mono text-[10px] uppercase text-ink-3 h-auto"
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
-                            header.getContext()
+                            header.getContext(),
                           )}
                     </TableHead>
                   );
@@ -46,11 +52,17 @@ export const DataTable = ({ table }: DataTableProps) => {
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
-                  className={cn(idx % 2 === 0 ? "bg-paper-2" : "bg-paper-3", "border-b border-border hover:bg-paper-3/40")}
+                  className={cn(
+                    idx % 2 === 0 ? "bg-paper-2" : "bg-paper-3",
+                    "border-b border-border hover:bg-paper-3/40",
+                  )}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className="p-4 text-ink">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>

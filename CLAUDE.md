@@ -20,7 +20,8 @@ npm run dev            # all apps
 npm run build          # full build (runs copy-public.js + turbo build)
 
 # Lint
-npm run lint           # all packages via turbo
+npm run lint           # check lint and formatting across the repository
+npm run lint:fix       # apply safe fixes, import sorting, and formatting
 
 # UI component library (Storybook)
 npm run ui:storybook

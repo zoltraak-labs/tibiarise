@@ -1,7 +1,7 @@
 "use client";
-import { ExperienceByWorld } from "@/models/experience-by-world.model";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
+import type { ExperienceByWorld } from "@/models/experience-by-world.model";
 
 const getExperienceByWorld = async (world: string, filter: string) => {
   const data = await fetch(`/api/experience-by-world/${world}/${filter}`);
@@ -19,10 +19,7 @@ export const useGetExperienceByWorld = () => {
   return useQuery<ExperienceByWorld>({
     queryKey: ["world", world, filter?.toLowerCase()],
     queryFn: () =>
-      getExperienceByWorld(
-        String(world),
-        String(filter).toLowerCase(),
-      ),
+      getExperienceByWorld(String(world), String(filter).toLowerCase()),
     enabled: !!world && !!filter,
     retry: false,
     staleTime: 1000 * 60 * 5,

@@ -1,6 +1,6 @@
-import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { MoreHorizontal } from "lucide-react";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 export const Breadcrumb = React.forwardRef<
@@ -19,7 +19,7 @@ export const BreadcrumbList = React.forwardRef<
     ref={ref}
     className={cn(
       "flex flex-wrap items-center gap-1.5 break-words font-sans text-[13px] text-ink-3",
-      className
+      className,
     )}
     {...props}
   />
@@ -94,7 +94,10 @@ export const BreadcrumbEllipsis = ({
   <span
     role="presentation"
     aria-hidden="true"
-    className={cn("flex h-9 w-9 items-center justify-center text-ink-4", className)}
+    className={cn(
+      "flex h-9 w-9 items-center justify-center text-ink-4",
+      className,
+    )}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />

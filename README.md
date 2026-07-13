@@ -41,6 +41,15 @@ npm run dev:cron
 | --------------------- | ------------------------------ |
 | `npm run dev`         | Roda todos os apps em modo dev |
 | `npm run build`       | Build de todos os apps         |
+| `npm test`            | Roda todos os testes rápidos   |
+| `npm run test:integration` | Roda integrações com PostgreSQL |
+| `npm run test:ci`     | Roda o gate completo de testes |
+| `npm run lint`        | Valida lint e formatação com Biome |
+| `npm run lint:fix`    | Corrige lint, imports e formatação |
+| `npm run docker:up`   | Sobe web e PostgreSQL localmente |
+| `npm run docker:test:integration` | Roda integrações dentro do Docker |
+| `npm run docker:down` | Para o ambiente Docker local |
+| `npm run docker:reset` | Para e apaga o banco Docker local |
 | `npm run dev:web`     | Dev apenas do app web          |
 | `npm run dev:cron`    | Dev apenas do cron             |
 | `npm run db:generate` | Gera Prisma Client             |
@@ -83,3 +92,7 @@ Types e utils compartilhados:
 ## Deploy
 
 Veja [DEPLOY.md](./DEPLOY.md) para instruções detalhadas de deploy.
+
+## Testes
+
+Veja [TESTING.md](./docs/TESTING.md) para arquitetura, comandos, integração com PostgreSQL e orientações para adicionar novos testes.

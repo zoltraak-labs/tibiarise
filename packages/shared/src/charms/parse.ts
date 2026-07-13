@@ -8,7 +8,7 @@ export function parseHp(s?: string): number {
   }
   const clean = s.replace(/,/g, "").trim();
   const parsed = parseInt(clean, 10);
-  return isNaN(parsed) ? 0 : parsed;
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 /**
@@ -21,7 +21,7 @@ export function parseModPercent(s?: string): number {
   }
   const clean = s.replace(/%/g, "").trim();
   const parsed = parseFloat(clean);
-  return isNaN(parsed) ? 1.0 : parsed / 100;
+  return Number.isNaN(parsed) ? 1.0 : parsed / 100;
 }
 
 /**
@@ -30,7 +30,9 @@ export function parseModPercent(s?: string): number {
  * Excludes entries with "session" in their names.
  */
 export function parseHuntLog(text: string): { name: string; count: number }[] {
-  const sectionMatch = text.match(/Killed Monsters:([\s\S]*?)(?:Looted Items:|$)/i);
+  const sectionMatch = text.match(
+    /Killed Monsters:([\s\S]*?)(?:Looted Items:|$)/i,
+  );
   if (!sectionMatch) {
     return [];
   }
@@ -43,7 +45,8 @@ export function parseHuntLog(text: string): { name: string; count: number }[] {
     const name = match[2].trim();
     if (!name.toLowerCase().includes("session")) {
       const count = parseInt(match[1], 10);
-      creatures[name] = (creatures[name] || 0) + (isNaN(count) ? 0 : count);
+      creatures[name] =
+        (creatures[name] || 0) + (Number.isNaN(count) ? 0 : count);
     }
   }
 

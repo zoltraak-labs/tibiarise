@@ -2,30 +2,27 @@
 
 import {
   Button,
+  Card,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@tibiarise/ui";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@tibiarise/ui";
+import { Info } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import {
-  Badge,
-  BadgeId,
-  BadgeRarity,
-  BadgeTier,
+  type Badge,
+  type BadgeRarity,
+  type BadgeTier,
   calculateBadges,
 } from "@/utils/calculate-badges";
-import { Info } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { Card } from "@tibiarise/ui";
 
 // ── Tier visual tokens ────────────────────────────────────────────────────────
 const TIER_STYLE: Record<
@@ -66,7 +63,10 @@ const TIER_STYLE: Record<
 
 const RARITY_BADGE_STYLE: Record<BadgeRarity, { bg: string; color: string }> = {
   common: { bg: "var(--paper-3)", color: "var(--ink-3)" },
-  rare: { bg: "var(--badge-sapphire-bg)", color: "var(--badge-sapphire-color)" },
+  rare: {
+    bg: "var(--badge-sapphire-bg)",
+    color: "var(--badge-sapphire-color)",
+  },
   epic: { bg: "var(--sage-light)", color: "var(--sage-dark)" },
   legendary: { bg: "var(--ink)", color: "var(--paper)" },
 };

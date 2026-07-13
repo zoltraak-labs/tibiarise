@@ -1,18 +1,18 @@
 "use client";
 
-import { CharacterInformation } from "@/components/characters/character-information";
-import { Badges } from "@/components/characters/badges";
-import { ProgressTimeline } from "@/components/characters/progress-timeline";
-import { XpHeroStat } from "@/components/characters/xp-hero-stat";
-import { ExperienceTable } from "@/components/characters/character-table-experience";
-import { ProgressLog } from "@/components/progress/progress-log";
-import { Link, useRouter } from "@/i18n/routing";
-import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { useGetCharacterData } from "@/queries/character-data.queries";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { getCookie } from "cookies-next/client";
 import { Suspense, useState } from "react";
+import { Badges } from "@/components/characters/badges";
+import { CharacterInformation } from "@/components/characters/character-information";
+import { ExperienceTable } from "@/components/characters/character-table-experience";
+import { ProgressTimeline } from "@/components/characters/progress-timeline";
+import { XpHeroStat } from "@/components/characters/xp-hero-stat";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { ProgressLog } from "@/components/progress/progress-log";
+import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
+import { Link, useRouter } from "@/i18n/routing";
+import { useGetCharacterData } from "@/queries/character-data.queries";
 
 function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
@@ -122,6 +122,11 @@ export default function CharacterProfileView() {
               <div className="px-8 mb-[14px]">
                 <Badges />
               </div>
+
+              <PartnershipCard
+                placement="character-progress"
+                className="px-8 mb-[14px]"
+              />
 
               {/* 30-day bar chart */}
               <div className="px-8 mb-[14px]">

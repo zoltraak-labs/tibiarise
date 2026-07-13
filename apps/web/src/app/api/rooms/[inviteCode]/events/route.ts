@@ -1,10 +1,11 @@
+import type { NextRequest } from "next/server";
+import { projectBossRoom } from "@/domains/boss-room";
 import { prisma } from "@/lib/db";
 import { sseClients } from "@/lib/sse-registry";
-import { NextRequest } from "next/server";
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ inviteCode: string }> }
+  _request: NextRequest,
+  { params }: { params: Promise<{ inviteCode: string }> },
 ) {
   const { inviteCode } = await params;
 
@@ -32,17 +33,12 @@ export async function GET(
       sseClients[inviteCode].add(controller);
 
       // Send initial SYNC event to establish baseline clocks
-      const initialPayload = JSON.stringify({
-        status: room.status,
-        startedAt: room.startedAt,
-        pausedAt: room.pausedAt,
-        elapsedMs: room.elapsedMs,
-        mechanics: room.mechanics,
-        bossName: room.bossName,
-      });
+      const initialPayload = JSON.stringify(projectBossRoom(room));
 
       controller.enqueue(
-        new TextEncoder().encode(`event: room-sync\ndata: ${initialPayload}\n\n`)
+        new TextEncoder().encode(
+          `event: room-sync\ndata: ${initialPayload}\n\n`,
+        ),
       );
 
       // Send an initial ping to ensure stream starts
@@ -64,7 +60,7 @@ export async function GET(
     if (controllerRef && sseClients[inviteCode]?.has(controllerRef)) {
       try {
         controllerRef.enqueue(encoder.encode(`: ping\n\n`));
-      } catch (err) {
+      } catch (_err) {
         // Stream closed already, clear interval
         clearInterval(keepAliveInterval);
       }
@@ -77,7 +73,7 @@ export async function GET(
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
       "Content-Encoding": "none",
     },
   });

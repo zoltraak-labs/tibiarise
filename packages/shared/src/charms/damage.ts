@@ -1,16 +1,24 @@
-import { CharmMechanics, NormalizedCreature, CharacterStats, CharmElement } from "./types";
 import { CAP_MULT, CARNAGE_CAP_MULT, OVER_TARGET_FRACTION } from "./mechanics";
+import type {
+  CharacterStats,
+  CharmElement,
+  CharmMechanics,
+  NormalizedCreature,
+} from "./types";
 
 /**
  * Returns the elemental modifier fraction for a creature.
  * If the element mod is missing, undefined, or invalid, defaults to 1.0 (normal).
  */
-export function elementMod(creature: NormalizedCreature, element?: CharmElement): number {
+export function elementMod(
+  creature: NormalizedCreature,
+  element?: CharmElement,
+): number {
   if (!element) {
     return 1.0;
   }
   const mod = creature.mods[element];
-  return (mod === undefined || isNaN(mod)) ? 1.0 : mod;
+  return mod === undefined || Number.isNaN(mod) ? 1.0 : mod;
 }
 
 /**
@@ -19,7 +27,7 @@ export function elementMod(creature: NormalizedCreature, element?: CharmElement)
 export function perProcDamage(
   charm: CharmMechanics,
   creature: NormalizedCreature,
-  char: CharacterStats
+  char: CharacterStats,
 ): number {
   if (!charm.offensive) {
     return 0;

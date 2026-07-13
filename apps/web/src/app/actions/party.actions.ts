@@ -1,10 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { signInviteToken, verifyInviteToken } from "@/lib/jwt";
 import { serializeBigInt } from "@/lib/serialize";
-import { revalidatePath } from "next/cache";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -122,7 +122,7 @@ export async function acceptInvite(inviteCode: string, characterId: string) {
     include: { members: true },
   });
 
-  if (!party || !party.isActive) throw new Error("Party not found or inactive");
+  if (!party?.isActive) throw new Error("Party not found or inactive");
 
   // Check character belongs to user
   const character = await prisma.character.findUnique({
@@ -194,7 +194,9 @@ export async function addHuntSession(
       supplies: BigInt(data.supplies),
       balance: BigInt(data.balance),
       rawSessionData: data.rawSessionData,
-      playerMappings: data.playerMappings ? JSON.parse(JSON.stringify(data.playerMappings)) : undefined,
+      playerMappings: data.playerMappings
+        ? JSON.parse(JSON.stringify(data.playerMappings))
+        : undefined,
     },
   });
 

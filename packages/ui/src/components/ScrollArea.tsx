@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 export const ScrollArea = React.forwardRef<
@@ -33,7 +33,7 @@ export const ScrollBar = React.forwardRef<
       "flex touch-none select-none transition-colors rounded-full bg-transparent hover:bg-paper-3",
       orientation === "vertical" && "h-full w-2.5 p-px",
       orientation === "horizontal" && "h-2.5 flex-col p-px",
-      className
+      className,
     )}
     {...props}
   >

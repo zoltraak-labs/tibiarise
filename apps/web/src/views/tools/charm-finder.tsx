@@ -1,39 +1,43 @@
 "use client";
 
-import { getCreatureDetails } from "@/app/actions/charm-finder";
-import { Link } from "@/i18n/routing";
-import { Button, Card, Input, Label, Textarea } from "@tibiarise/ui";
 import {
+  CircleNotch,
+  Diamond,
+  Flame,
+  Star,
+  Warning,
+} from "@phosphor-icons/react";
+import {
+  buildSetups,
+  CHARM_MECHANICS,
+  type CharacterStats,
+  type CharmSetup,
+  parseHuntLog,
+  type SetupStrategy,
+} from "@tibiarise/shared/charms";
+import {
+  Button,
+  Card,
+  Input,
+  Label,
+  Textarea,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@tibiarise/ui";
-import { CHARMS, Charm } from "@/data/charms";
-import { useTranslations } from "next-intl";
-import { TibiaWikiCreature } from "@/models/tibia-data.model";
-import { useCharmFinderStore } from "@/stores/charm-finder.store";
-import {
-  Warning,
-  CircleNotch,
-  Star,
-  TrendUp,
-  Diamond,
-  Flame,
-} from "@phosphor-icons/react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  CHARM_MECHANICS,
-  buildSetups,
-  CharmSetup,
-  CharacterStats,
-  SetupStrategy,
-  parseHuntLog,
-} from "@tibiarise/shared/charms";
+import { getCreatureDetails } from "@/app/actions/charm-finder";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { CHARMS } from "@/data/charms";
+import { Link } from "@/i18n/routing";
 import { normalizeCreature } from "@/lib/charm-finder/normalize";
+import { cn } from "@/lib/utils";
+import type { TibiaWikiCreature } from "@/models/tibia-data.model";
+import { useCharmFinderStore } from "@/stores/charm-finder.store";
 
 interface AnalyzedCreature {
   name: string;
@@ -167,7 +171,7 @@ export default function CharmFinderView() {
       const candidateCharms = selectedCharms
         .map((name) => CHARMS.find((c) => c.name === name))
         .filter(Boolean)
-        .map((c) => CHARM_MECHANICS[c!.id])
+        .map((c) => CHARM_MECHANICS[c?.id])
         .filter(Boolean);
 
       const normalizedCreatures = loadedCreatures
@@ -246,7 +250,7 @@ export default function CharmFinderView() {
                   placeholder={t("CharmFinderPage.form.level.placeholder")}
                   value={characterLevel || ""}
                   onChange={(e) =>
-                    setCharacterLevel(parseInt(e.target.value) || 0)
+                    setCharacterLevel(parseInt(e.target.value, 10) || 0)
                   }
                   className="h-9 text-[13px] px-3 bg-paper border-border"
                   min="0"
@@ -263,7 +267,7 @@ export default function CharmFinderView() {
                     setSlotBudget(
                       val === "unlimited"
                         ? "unlimited"
-                        : (parseInt(val) as 2 | 6),
+                        : (parseInt(val, 10) as 2 | 6),
                     );
                   }}
                   className="w-full h-9 px-3 text-[13px] bg-paper border border-border rounded-[var(--radius-sm)] outline-none focus:border-sage focus:ring-3 focus:ring-sage-light transition-all duration-200 text-ink cursor-pointer"
@@ -398,7 +402,7 @@ export default function CharmFinderView() {
                       placeholder={t("CharmFinderPage.form.hp.placeholder")}
                       value={characterHealth || ""}
                       onChange={(e) =>
-                        setCharacterHealth(parseInt(e.target.value) || 0)
+                        setCharacterHealth(parseInt(e.target.value, 10) || 0)
                       }
                       className="h-9 text-[13px] px-3 bg-paper border-border"
                       min="0"
@@ -415,7 +419,7 @@ export default function CharmFinderView() {
                       placeholder={t("CharmFinderPage.form.mana.placeholder")}
                       value={characterMana || ""}
                       onChange={(e) =>
-                        setCharacterMana(parseInt(e.target.value) || 0)
+                        setCharacterMana(parseInt(e.target.value, 10) || 0)
                       }
                       className="h-9 text-[13px] px-3 bg-paper border-border"
                       min="0"
@@ -828,6 +832,7 @@ export default function CharmFinderView() {
             )}
           </Card>
         </div>
+        <PartnershipCard placement="charm-finder-results" className="mt-6" />
       </div>
     </div>
   );

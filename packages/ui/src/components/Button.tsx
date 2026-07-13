@@ -1,6 +1,6 @@
-import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 const buttonVariants = cva(
@@ -8,13 +8,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-ink text-paper font-medium tracking-[-0.01em] hover:bg-ink-2",
+        default:
+          "bg-ink text-paper font-medium tracking-[-0.01em] hover:bg-ink-2",
         destructive: "bg-terra text-white font-medium hover:bg-terra/90",
-        outline: "bg-transparent text-ink-2 font-normal border border-border-strong hover:bg-paper-2 hover:text-ink hover:border-ink-3",
-        secondary: "bg-paper-2 text-ink-2 font-normal hover:bg-paper-3 hover:text-ink",
+        outline:
+          "bg-transparent text-ink-2 font-normal border border-border-strong hover:bg-paper-2 hover:text-ink hover:border-ink-3",
+        secondary:
+          "bg-paper-2 text-ink-2 font-normal hover:bg-paper-3 hover:text-ink",
         ghost: "hover:bg-paper-2 hover:text-ink",
         link: "text-sage font-medium hover:text-sage-dark underline underline-offset-3 decoration-sage-mid focus:ring-0",
-        accent: "bg-sage text-white font-medium tracking-[-0.01em] hover:bg-sage-dark",
+        accent:
+          "bg-sage text-white font-medium tracking-[-0.01em] hover:bg-sage-dark",
       },
       size: {
         default: "px-5 py-[10px]",
@@ -27,7 +31,7 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 export interface ButtonProps
@@ -46,7 +50,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       />
     );
-  }
+  },
 );
 
 Button.displayName = "Button";

@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/db";
 import { unstable_cache } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
 
 export interface ExperienceGain {
   characterId: string;
@@ -50,9 +50,17 @@ function getTimePeriods(): {
   monthAgoSave.setUTCMonth(monthAgoSave.getUTCMonth() - 1);
 
   return {
-    yesterday: { startDate: previousSave, endDate: currentSave, label: "daily" },
+    yesterday: {
+      startDate: previousSave,
+      endDate: currentSave,
+      label: "daily",
+    },
     lastWeek: { startDate: weekAgoSave, endDate: currentSave, label: "weekly" },
-    lastMonth: { startDate: monthAgoSave, endDate: currentSave, label: "monthly" },
+    lastMonth: {
+      startDate: monthAgoSave,
+      endDate: currentSave,
+      label: "monthly",
+    },
   };
 }
 
@@ -115,13 +123,17 @@ async function calculateExperienceGains(
 
 const getCachedExperienceGains = unstable_cache(
   async (world: string, startDateISO: string, endDateISO: string) =>
-    calculateExperienceGains(world, new Date(startDateISO), new Date(endDateISO)),
+    calculateExperienceGains(
+      world,
+      new Date(startDateISO),
+      new Date(endDateISO),
+    ),
   ["leaderboard"],
   { revalidate: 600 },
 );
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ params: string[] }> },
 ) {
   const { params: routeParams } = await params;

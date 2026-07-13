@@ -1,9 +1,9 @@
-import CharacterProfileView from "@/views/character-profile";
-import { ProfilePageJsonLd } from "@/components/seo/profile-page-json-ld";
-import { getCharacterMeta } from "@/services/character/get-character-meta";
-import { buildAlternates, SITE_URL } from "@/lib/seo";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Metadata } from "next";
+import { ProfilePageJsonLd } from "@/components/seo/profile-page-json-ld";
+import { buildAlternates, SITE_URL } from "@/lib/seo";
+import { getCharacterMeta } from "@/services/character/get-character-meta";
+import CharacterProfileView from "@/views/character-profile";
 
 interface CharacterPageProps {
   params: Promise<{ locale: string; name: string }>;

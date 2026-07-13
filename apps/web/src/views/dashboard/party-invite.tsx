@@ -1,8 +1,7 @@
 "use client";
 
-import { acceptInvite } from "@/app/actions/party.actions";
-import { Button } from "@tibiarise/ui";
 import {
+  Button,
   Label,
   Select,
   SelectContent,
@@ -10,13 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import { useGetUserCharacters } from "@/queries/user-data.query";
 import { Loader2Icon, ShieldIcon, Users2Icon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
 import { useState } from "react";
 import { toast } from "sonner";
+import { acceptInvite } from "@/app/actions/party.actions";
+import { useRouter } from "@/i18n/routing";
+import { useGetUserCharacters } from "@/queries/user-data.query";
 
 interface PartyInviteViewProps {
   inviteCode: string;
@@ -103,7 +103,11 @@ export const PartyInviteView = ({
                   </div>
                 ) : (
                   characters?.map((char) => (
-                    <SelectItem key={char.id} value={char.id} className="focus:bg-paper-3 focus:text-ink">
+                    <SelectItem
+                      key={char.id}
+                      value={char.id}
+                      className="focus:bg-paper-3 focus:text-ink"
+                    >
                       {char.name} ({char.level} {char.vocation})
                     </SelectItem>
                   ))

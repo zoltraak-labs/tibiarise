@@ -1,0 +1,19 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json turbo.json ./
+COPY apps ./apps
+COPY packages ./packages
+COPY scripts ./scripts
+
+RUN npm ci
+ENV DATABASE_URL=postgresql://postgres:postgres@postgres:5432/tibiarise_test
+RUN npm run db:generate
+
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev:web"]

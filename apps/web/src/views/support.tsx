@@ -1,8 +1,8 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
 import { ArrowRight, Heart, MessageSquare } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 const KOFI_URL = "https://ko-fi.com/gitlherme";
 const DISCORD_URL = "https://discord.gg/BAZDE29Eyf";
@@ -16,7 +16,9 @@ export default function SupportView() {
         {/* Heading */}
         <h1 className="text-[34px] font-light tracking-[-0.03em] text-ink mb-5">
           {t.rich("title", {
-            brand: (chunks) => <strong className="font-medium">{chunks}</strong>,
+            brand: (chunks) => (
+              <strong className="font-medium">{chunks}</strong>
+            ),
           })}
         </h1>
 
@@ -46,7 +48,10 @@ export default function SupportView() {
             className="group flex items-center gap-3.5 text-left bg-paper-2 border border-border rounded-md px-6 py-5 hover:border-border-strong transition-colors"
           >
             <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-sm bg-sage-light">
-              <Heart className="w-[18px] h-[18px] text-sage" strokeWidth={1.5} />
+              <Heart
+                className="w-[18px] h-[18px] text-sage"
+                strokeWidth={1.5}
+              />
             </div>
             <div>
               <div className="text-[14px] font-medium text-ink mb-[3px]">

@@ -1,4 +1,4 @@
-import { ExperienceTableValue } from "./tibia-common.model";
+import type { ExperienceTableValue } from "./tibia-common.model";
 
 export type CharacterData = {
   character: CharacterInfo;

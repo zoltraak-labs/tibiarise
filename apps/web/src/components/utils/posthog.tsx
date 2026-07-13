@@ -1,16 +1,14 @@
 // app/providers.tsx
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, Suspense } from "react";
-// @ts-ignore
-import { usePostHog } from "posthog-js/react";
-
 import { getCookie } from "cookies-next/client";
-// @ts-ignore
+import { usePathname, useSearchParams } from "next/navigation";
+// @ts-expect-error
 import posthog from "posthog-js";
-// @ts-ignore
-import { PostHogProvider as PHProvider } from "posthog-js/react";
+// @ts-expect-error
+// @ts-expect-error
+import { PostHogProvider as PHProvider, usePostHog } from "posthog-js/react";
+import { Suspense, useEffect } from "react";
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -19,7 +17,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     if (consent) {
       try {
         hasConsent = !!JSON.parse(consent as string).analytics;
-      } catch (e) {}
+      } catch (_e) {}
     }
 
     posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
@@ -49,7 +47,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
 
     window.addEventListener("tibiarise-consent-updated", handleConsentUpdate);
     return () => {
-      window.removeEventListener("tibiarise-consent-updated", handleConsentUpdate);
+      window.removeEventListener(
+        "tibiarise-consent-updated",
+        handleConsentUpdate,
+      );
     };
   }, []);
 
@@ -75,13 +76,13 @@ function PostHogPageView() {
       if (consent) {
         try {
           hasConsent = !!JSON.parse(consent as string).analytics;
-        } catch (e) {}
+        } catch (_e) {}
       }
 
       if (hasConsent) {
         let url = window.origin + pathname;
         if (searchParams.toString()) {
-          url = url + "?" + searchParams.toString();
+          url = `${url}?${searchParams.toString()}`;
         }
 
         posthog.capture("$pageview", { $current_url: url });

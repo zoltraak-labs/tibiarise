@@ -7,11 +7,11 @@ import {
   SelectLabel,
   SelectTrigger,
 } from "@tibiarise/ui";
-import { getCookie, setCookie } from "cookies-next/client";
-import { US, BR, ES } from "country-flag-icons/react/3x2";
+import { setCookie } from "cookies-next/client";
+import { BR, ES, US } from "country-flag-icons/react/3x2";
 import { GlobeIcon } from "lucide-react";
-import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/routing";
 
 export const LanguageSelector = () => {
   const locale = useLocale();

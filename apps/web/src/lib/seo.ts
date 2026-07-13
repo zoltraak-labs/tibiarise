@@ -15,7 +15,8 @@ export function buildAlternates(locale: string, path: string) {
   for (const l of routing.locales) {
     languages[l] = `${SITE_URL}/${l}${normalizedPath}`;
   }
-  languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${normalizedPath}`;
+  languages["x-default"] =
+    `${SITE_URL}/${routing.defaultLocale}${normalizedPath}`;
 
   return {
     canonical: `${SITE_URL}/${locale}${normalizedPath}`,

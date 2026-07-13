@@ -1,5 +1,5 @@
-import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 import { cn } from "../utils/cn";
 
 const alertVariants = cva(
@@ -15,7 +15,7 @@ const alertVariants = cva(
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 );
 
 export const Alert = React.forwardRef<
@@ -39,7 +39,7 @@ export const AlertTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "col-start-2 line-clamp-1 min-h-4 font-sans font-medium tracking-tight text-[14px]",
-      className
+      className,
     )}
     {...props}
   />
@@ -54,7 +54,7 @@ export const AlertDescription = React.forwardRef<
     ref={ref}
     className={cn(
       "col-start-2 text-[13px] font-sans leading-relaxed text-current opacity-90",
-      className
+      className,
     )}
     {...props}
   />

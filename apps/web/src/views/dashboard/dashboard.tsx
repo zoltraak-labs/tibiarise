@@ -1,12 +1,12 @@
 "use client";
 
-import {
-  Character,
-  CharacterGrid,
-} from "@/components/dashboard/character-grid";
 import { Button } from "@tibiarise/ui";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import {
+  type Character,
+  CharacterGrid,
+} from "@/components/dashboard/character-grid";
 import { Link } from "@/i18n/routing";
 
 interface DashboardViewProps {
@@ -14,7 +14,7 @@ interface DashboardViewProps {
 }
 
 export const DashboardView = ({ characters }: DashboardViewProps) => {
-  const t = useTranslations("Dashboard");
+  const _t = useTranslations("Dashboard");
 
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh">

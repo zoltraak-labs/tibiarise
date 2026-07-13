@@ -1229,5 +1229,33 @@
       "mech_fear_gaze": "Olhar (Fear Gaze)",
       "fear_gaze": "Olhar do medo. Corram para as bordas."
     }
+  },
+  "Partnerships": {
+    "card": {
+      "regionLabel": "Parceria",
+      "sponsoredLabel": "Parceria patrocinada",
+      "availableLabel": "Espaço para parceria",
+      "houseHeadline": "Cresça com a comunidade TibiaRise",
+      "houseDescription": "Serviços relevantes para Tibia podem alcançar jogadores aqui, sem anúncios invasivos ou redes de rastreamento.",
+      "houseCta": "Seja nosso parceiro"
+    },
+    "page": {
+      "metaTitle": "Seja parceiro do TibiaRise",
+      "metaDescription": "Crie uma parceria relevante e respeitosa com a comunidade de jogadores do TibiaRise.",
+      "eyebrow": "Parcerias TibiaRise",
+      "title": "Parcerias úteis, nunca anúncios barulhentos.",
+      "description": "Abrimos espaço para serviços que realmente ajudam jogadores de Tibia. Cada parceria é revisada, identificada com clareza e desenhada pelo TibiaRise para preservar a experiência.",
+      "principlesTitle": "Como funcionam as parcerias",
+      "principles": [
+        "Uma inserção discreta por página pública elegível.",
+        "Identificação clara e apresentação controlada pelo TibiaRise.",
+        "Apenas serviços relevantes e confiáveis para Tibia.",
+        "Sem pop-ups, autoplay, controles enganosos ou rastreamento de redes de anúncios."
+      ],
+      "formatLabel": "Formato nativo",
+      "formatTitle": "Um card que pertence ao produto",
+      "formatDescription": "Parceiros fornecem uma logo aprovada, uma mensagem curta e objetiva e um destino seguro. O TibiaRise cuida do layout responsivo e da localização em inglês, português e espanhol.",
+      "contactCta": "Conversar sobre parceria"
+    }
   }
 }

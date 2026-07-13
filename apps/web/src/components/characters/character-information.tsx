@@ -1,11 +1,18 @@
 "use client";
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Card, Skeleton } from "@tibiarise/ui";
+import { Seal, Shield } from "@phosphor-icons/react";
+import {
+  Card,
+  Skeleton,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { Seal, Shield } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
 import { Goal } from "./goal";
 
 export const CharacterInformation = () => {
@@ -53,16 +60,22 @@ export const CharacterInformation = () => {
   const hpAndMana = (() => {
     const steps = currentLvl - 8;
     const lower = (data?.character.vocation || "").toLowerCase();
-    if (lower.includes("knight")) return { hp: 185 + steps * 15, mana: 90 + steps * 5 };
-    if (lower.includes("paladin")) return { hp: 185 + steps * 10, mana: 90 + steps * 15 };
-    if (lower.includes("sorcerer") || lower.includes("druid")) return { hp: 185 + steps * 5, mana: 90 + steps * 30 };
+    if (lower.includes("knight"))
+      return { hp: 185 + steps * 15, mana: 90 + steps * 5 };
+    if (lower.includes("paladin"))
+      return { hp: 185 + steps * 10, mana: 90 + steps * 15 };
+    if (lower.includes("sorcerer") || lower.includes("druid"))
+      return { hp: 185 + steps * 5, mana: 90 + steps * 30 };
     return { hp: 185 + steps * 5, mana: 90 + steps * 5 };
   })();
 
-  const share = { lower: Math.ceil(currentLvl / 1.5), upper: Math.floor(currentLvl * 1.5) };
+  const share = {
+    lower: Math.ceil(currentLvl / 1.5),
+    upper: Math.floor(currentLvl * 1.5),
+  };
 
   const todayXp = data?.experienceTable?.[0]?.experience ?? 0;
-  const bestXpEver = data?.bestDayEver?.xp ?? 0;
+  const _bestXpEver = data?.bestDayEver?.xp ?? 0;
   const totalDays = data?.pagination?.total ?? 0;
 
   const compactXP = (n: number) => {
@@ -82,7 +95,9 @@ export const CharacterInformation = () => {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[16px] font-medium text-ink truncate">{data?.character.name}</span>
+            <span className="text-[16px] font-medium text-ink truncate">
+              {data?.character.name}
+            </span>
             {data?.character.isVerified && (
               <TooltipProvider>
                 <Tooltip>
@@ -90,7 +105,11 @@ export const CharacterInformation = () => {
                     <Seal className="text-sage w-4 h-4 flex-shrink-0" />
                   </TooltipTrigger>
                   <TooltipContent>
-                    {t("verifiedAt", { date: new Date(data.character.verifiedAt!).toLocaleDateString() })}
+                    {t("verifiedAt", {
+                      date: new Date(
+                        data.character.verifiedAt!,
+                      ).toLocaleDateString(),
+                    })}
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -130,29 +149,42 @@ export const CharacterInformation = () => {
       {/* Level + XP */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">{t("level")}</div>
+          <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">
+            {t("level")}
+          </div>
           <div className="text-[34px] font-light tracking-[-0.04em] text-ink leading-none">
             <strong className="font-medium">{data?.character.level}</strong>
           </div>
         </div>
         <div>
-          <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">{t("experience")}</div>
-          <div className="font-mono text-[14px] font-medium text-sage">{formatNumberToLocale(totalExperience)}</div>
+          <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">
+            {t("experience")}
+          </div>
+          <div className="font-mono text-[14px] font-medium text-sage">
+            {formatNumberToLocale(totalExperience)}
+          </div>
         </div>
       </div>
 
       {/* HP / Mana bars */}
       {[
         { label: t("health"), value: hpAndMana.hp, color: "#B85050" },
-        { label: t("mana"),   value: hpAndMana.mana, color: "#4A7AAD" },
+        { label: t("mana"), value: hpAndMana.mana, color: "#4A7AAD" },
       ].map((bar) => (
         <div key={bar.label}>
           <div className="flex justify-between mb-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">{bar.label}</span>
-            <span className="font-mono text-[10px] text-ink-3">{formatNumberToLocale(bar.value)}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">
+              {bar.label}
+            </span>
+            <span className="font-mono text-[10px] text-ink-3">
+              {formatNumberToLocale(bar.value)}
+            </span>
           </div>
           <div className="h-1.5 bg-paper-3 rounded-[3px] overflow-hidden">
-            <div className="h-full w-full rounded-[3px]" style={{ background: bar.color }} />
+            <div
+              className="h-full w-full rounded-[3px]"
+              style={{ background: bar.color }}
+            />
           </div>
         </div>
       ))}
@@ -164,9 +196,16 @@ export const CharacterInformation = () => {
           { v: String(streak), l: t("streakMilestones") },
           { v: String(totalDays), l: t("daysTracked") },
         ].map((s) => (
-          <div key={s.l} className="flex-1 bg-paper-3 border border-border rounded-sm p-2.5 text-center">
-            <div className="text-[16px] font-medium tracking-[-0.02em] text-ink leading-none mb-1">{s.v}</div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.04em] text-ink-3 leading-tight">{s.l}</div>
+          <div
+            key={s.l}
+            className="flex-1 bg-paper-3 border border-border rounded-sm p-2.5 text-center"
+          >
+            <div className="text-[16px] font-medium tracking-[-0.02em] text-ink leading-none mb-1">
+              {s.v}
+            </div>
+            <div className="font-mono text-[9px] uppercase tracking-[0.04em] text-ink-3 leading-tight">
+              {s.l}
+            </div>
           </div>
         ))}
       </div>
@@ -174,8 +213,12 @@ export const CharacterInformation = () => {
       {/* Share range */}
       <p className="text-[12px] text-ink-3 leading-relaxed">
         {t.rich("shareInfo", {
-          lower: (chunks) => <strong className="text-ink font-medium">{chunks}</strong>,
-          upper: (chunks) => <strong className="text-ink font-medium">{chunks}</strong>,
+          lower: (chunks) => (
+            <strong className="text-ink font-medium">{chunks}</strong>
+          ),
+          upper: (chunks) => (
+            <strong className="text-ink font-medium">{chunks}</strong>
+          ),
           min: share.lower,
           max: share.upper,
         })}
@@ -184,7 +227,9 @@ export const CharacterInformation = () => {
       {/* Goal CTA */}
       {data?.experienceTable && data.experienceTable.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border pt-[14px] mt-auto">
-          <span className="text-[12px] text-ink-3">{t("goal.cta.description")}</span>
+          <span className="text-[12px] text-ink-3">
+            {t("goal.cta.description")}
+          </span>
           <Goal experienceTable={data.experienceTable} />
         </div>
       )}

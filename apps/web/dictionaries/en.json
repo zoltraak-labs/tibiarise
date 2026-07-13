@@ -1229,5 +1229,33 @@
       "mech_fear_gaze": "Fear Gaze (Olhar)",
       "fear_gaze": "Fear gaze! Run to the edges."
     }
+  },
+  "Partnerships": {
+    "card": {
+      "regionLabel": "Partnership",
+      "sponsoredLabel": "Sponsored partnership",
+      "availableLabel": "Partnership space",
+      "houseHeadline": "Grow with the TibiaRise community",
+      "houseDescription": "Relevant Tibia services can reach players here without intrusive ads or tracking-heavy networks.",
+      "houseCta": "Partner with us"
+    },
+    "page": {
+      "metaTitle": "Partner with TibiaRise",
+      "metaDescription": "Build a relevant, respectful partnership with the TibiaRise player community.",
+      "eyebrow": "TibiaRise partnerships",
+      "title": "Useful partnerships, never noisy ads.",
+      "description": "We make room for services that genuinely help Tibia players. Every placement is reviewed, clearly identified, and designed by TibiaRise to preserve the experience.",
+      "principlesTitle": "How partnerships work",
+      "principles": [
+        "One restrained placement per eligible public page.",
+        "Clear disclosure and TibiaRise-controlled presentation.",
+        "Relevant, reputable Tibia services only.",
+        "No pop-ups, autoplay, deceptive controls, or ad-network profiling."
+      ],
+      "formatLabel": "Native format",
+      "formatTitle": "A card that belongs in the product",
+      "formatDescription": "Partners provide an approved logo, a short factual message, and a secure destination. TibiaRise handles the responsive layout and localization across English, Portuguese, and Spanish.",
+      "contactCta": "Discuss a partnership"
+    }
   }
 }

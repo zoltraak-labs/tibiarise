@@ -1,3 +1,4 @@
+import { tibiaDataEndpoint } from "@tibiarise/shared";
 import { NextResponse } from "next/server";
 
 interface WorldsApiResponse {
@@ -27,7 +28,7 @@ const TIBIA_DATA_API_URL =
 
 export async function GET() {
   try {
-    const response = await fetch(`${TIBIA_DATA_API_URL}/worlds`, {
+    const response = await fetch(tibiaDataEndpoint.worlds(TIBIA_DATA_API_URL), {
       next: { revalidate: 3600 },
     });
     const data: WorldsApiResponse = await response.json();
