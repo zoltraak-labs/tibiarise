@@ -1,8 +1,8 @@
-import { test } from "node:test";
 import assert from "node:assert";
-import { buildSetups } from "./scoring.js";
+import { test } from "node:test";
 import { CHARM_MECHANICS } from "./mechanics.js";
-import { NormalizedCreature, CharacterStats } from "./types.js";
+import { buildSetups } from "./scoring.js";
+import type { CharacterStats, NormalizedCreature } from "./types.js";
 
 test("CF-16 regression fixture: darklight hunt at level 300 matches reference charm allocations", () => {
   const stats: CharacterStats = {
@@ -17,10 +17,10 @@ test("CF-16 regression fixture: darklight hunt at level 300 matches reference ch
     kills: 251,
     maxHp: 29700,
     mods: {
-      physical: 0.90,
+      physical: 0.9,
       fire: 1.25,
       earth: 1.15,
-      ice: 0.70,
+      ice: 0.7,
       energy: 1.0,
       death: 1.0,
       holy: 1.0,
@@ -32,12 +32,12 @@ test("CF-16 regression fixture: darklight hunt at level 300 matches reference ch
     kills: 120,
     maxHp: 28000,
     mods: {
-      physical: 0.90,
-      fire: 1.10,
+      physical: 0.9,
+      fire: 1.1,
       earth: 1.0,
       ice: 1.0,
       energy: 1.0,
-      death: 1.20,
+      death: 1.2,
       holy: 1.0,
     },
   };
@@ -49,11 +49,11 @@ test("CF-16 regression fixture: darklight hunt at level 300 matches reference ch
     mods: {
       physical: 1.15,
       fire: 0.45,
-      earth: 0.90,
+      earth: 0.9,
       ice: 1.05,
       energy: 1.05,
-      death: 1.20,
-      holy: 0.60,
+      death: 1.2,
+      holy: 0.6,
     },
   };
 
@@ -67,19 +67,25 @@ test("CF-16 regression fixture: darklight hunt at level 300 matches reference ch
   assert.ok(maxDmgSetup);
 
   // Check darklight striker assignments
-  const strikerAssign = maxDmgSetup.assignments.find((a) => a.creatureName === "darklight striker")!;
+  const strikerAssign = maxDmgSetup.assignments.find(
+    (a) => a.creatureName === "darklight striker",
+  )!;
   assert.ok(strikerAssign);
   assert.strictEqual(strikerAssign.charmId, "enflame"); // Capped elemental fire damage (750 per proc) is better than Carnage on high HP
   assert.strictEqual(strikerAssign.perProcDamage, 750); // min(0.05 * 29700, 600) * 1.25 = 750
 
   // Check darklight emissary assignments
-  const emissaryAssign = maxDmgSetup.assignments.find((a) => a.creatureName === "darklight emissary")!;
+  const emissaryAssign = maxDmgSetup.assignments.find(
+    (a) => a.creatureName === "darklight emissary",
+  )!;
   assert.ok(emissaryAssign);
   assert.strictEqual(emissaryAssign.charmId, "curse"); // Emissary has higher score for Curse than Construct
   assert.strictEqual(emissaryAssign.perProcDamage, 720); // min(0.05 * 28000, 600) * 1.20 = 720
 
   // Check darklight construct assignments
-  const constructAssign = maxDmgSetup.assignments.find((a) => a.creatureName === "darklight construct")!;
+  const constructAssign = maxDmgSetup.assignments.find(
+    (a) => a.creatureName === "darklight construct",
+  )!;
   assert.ok(constructAssign);
   assert.strictEqual(constructAssign.charmId, "wound"); // Gets second best because Curse is taken
   assert.strictEqual(constructAssign.perProcDamage, 690); // min(0.05 * 32200, 600) * 1.15 = 690

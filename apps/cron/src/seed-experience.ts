@@ -1,13 +1,12 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
-import {
-  getDayKey,
-  computeXpGained,
-  classifyWorldFetch,
-  buildSnapshotRows,
-  HighscoreSnapshotInput,
-} from "./lib/experience-ingest";
 import { nextProgressionStreak, tibiaDataEndpoint } from "@tibiarise/shared";
+import {
+  buildSnapshotRows,
+  classifyWorldFetch,
+  getDayKey,
+  type HighscoreSnapshotInput,
+} from "./lib/experience-ingest";
 import {
   HttpResponseError,
   isRetryableRequestError,
@@ -23,15 +22,33 @@ function positiveInteger(name: string, fallback: number): number {
   return Number.isFinite(configured) && configured > 0 ? configured : fallback;
 }
 
-const DATABASE_INSERT_BATCH_SIZE = positiveInteger("DATABASE_INSERT_BATCH_SIZE", 500);
+const DATABASE_INSERT_BATCH_SIZE = positiveInteger(
+  "DATABASE_INSERT_BATCH_SIZE",
+  500,
+);
 const HIGHSCORE_PAGE_COUNT = positiveInteger("HIGHSCORE_PAGE_COUNT", 20);
-const WORLD_PROCESSING_CONCURRENCY = positiveInteger("WORLD_PROCESSING_CONCURRENCY", 2);
+const WORLD_PROCESSING_CONCURRENCY = positiveInteger(
+  "WORLD_PROCESSING_CONCURRENCY",
+  2,
+);
 const API_REQUEST_CONCURRENCY = positiveInteger("API_REQUEST_CONCURRENCY", 2);
-const API_MIN_REQUEST_INTERVAL_MS = positiveInteger("API_MIN_REQUEST_INTERVAL_MS", 300);
-const API_REQUEST_TIMEOUT_MS = positiveInteger("API_REQUEST_TIMEOUT_MS", 15_000);
+const API_MIN_REQUEST_INTERVAL_MS = positiveInteger(
+  "API_MIN_REQUEST_INTERVAL_MS",
+  300,
+);
+const API_REQUEST_TIMEOUT_MS = positiveInteger(
+  "API_REQUEST_TIMEOUT_MS",
+  15_000,
+);
 const API_MAX_RETRIES = positiveInteger("API_MAX_RETRIES", 3);
-const API_RETRY_BASE_DELAY_MS = positiveInteger("API_RETRY_BASE_DELAY_MS", 1_000);
-const API_RETRY_MAX_DELAY_MS = positiveInteger("API_RETRY_MAX_DELAY_MS", 15_000);
+const API_RETRY_BASE_DELAY_MS = positiveInteger(
+  "API_RETRY_BASE_DELAY_MS",
+  1_000,
+);
+const API_RETRY_MAX_DELAY_MS = positiveInteger(
+  "API_RETRY_MAX_DELAY_MS",
+  15_000,
+);
 
 interface HighscoreList {
   level: number;
@@ -88,7 +105,7 @@ function chunk<T>(array: T[], size: number): T[][] {
   return chunks;
 }
 
-function getDateOnly(date: Date): string {
+function _getDateOnly(date: Date): string {
   return date.toISOString().split("T")[0];
 }
 
@@ -125,7 +142,8 @@ async function fetchWithRetry<T>(
         attempt,
         baseDelayMs: initialDelay,
         maxDelayMs: maxDelay,
-        retryAfter: error instanceof HttpResponseError ? error.retryAfter : undefined,
+        retryAfter:
+          error instanceof HttpResponseError ? error.retryAfter : undefined,
       });
 
       console.warn(
@@ -148,10 +166,11 @@ async function fetchHighscorePage(
 ): Promise<HighscoreList[] | null> {
   const result = await fetchWithRetry(
     async () => {
-      const response = await apiScheduler.run(() => fetch(
-        tibiaDataEndpoint.highscores(world, page, TIBIA_DATA_API_URL),
-        { signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS) },
-      ));
+      const response = await apiScheduler.run(() =>
+        fetch(tibiaDataEndpoint.highscores(world, page, TIBIA_DATA_API_URL), {
+          signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
+        }),
+      );
 
       if (!response.ok) {
         throw new HttpResponseError({
@@ -175,10 +194,11 @@ async function fetchCharacterDetails(
 ): Promise<TibiaDataCharacterResponse | null> {
   return fetchWithRetry(
     async () => {
-      const response = await apiScheduler.run(() => fetch(
-        tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL),
-        { signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS) },
-      ));
+      const response = await apiScheduler.run(() =>
+        fetch(tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL), {
+          signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
+        }),
+      );
 
       if (!response.ok) {
         throw new HttpResponseError({
@@ -238,16 +258,17 @@ async function processWorld(
       batchStart < HIGHSCORE_PAGE_COUNT;
       batchStart += PAGES_PER_BATCH
     ) {
-      const batchEnd = Math.min(batchStart + PAGES_PER_BATCH, HIGHSCORE_PAGE_COUNT);
+      const batchEnd = Math.min(
+        batchStart + PAGES_PER_BATCH,
+        HIGHSCORE_PAGE_COUNT,
+      );
       const batchPromises = Array.from(
         { length: batchEnd - batchStart },
-        (_, i) =>
-          fetchHighscorePage(batchStart + i + 1, world),
+        (_, i) => fetchHighscorePage(batchStart + i + 1, world),
       );
 
       const batchResults = await Promise.allSettled(batchPromises);
       results.push(...batchResults);
-
     }
 
     const allHighscores: HighscoreList[] = [];
@@ -326,7 +347,7 @@ async function processWorld(
       select: { characterId: true },
     });
     const todayDateKeys = new Set<string>(
-      todayDailyExperiences.map((de) => de.characterId)
+      todayDailyExperiences.map((de) => de.characterId),
     );
 
     // Fetch the most recent daily experiences in the last 3 days to calculate xpGained and streak
@@ -579,7 +600,9 @@ async function processWorld(
 
     // Add newly created characters
     for (const cc of createdCharacters) {
-      const matchingHighscore = uniqueHighscores.find((h) => h.name === cc.name);
+      const matchingHighscore = uniqueHighscores.find(
+        (h) => h.name === cc.name,
+      );
       if (matchingHighscore) {
         highscoreInputs.push({
           characterId: cc.id,
@@ -610,7 +633,10 @@ async function processWorld(
       console.log(
         `[${world}] Creating ${newDailyExperiences.length} daily experience records`,
       );
-      const dailyChunks = chunk(newDailyExperiences, DATABASE_INSERT_BATCH_SIZE);
+      const dailyChunks = chunk(
+        newDailyExperiences,
+        DATABASE_INSERT_BATCH_SIZE,
+      );
 
       for (const batch of dailyChunks) {
         await prisma.dailyExperience.createMany({

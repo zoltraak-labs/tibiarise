@@ -1,25 +1,24 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
-import { PartnershipCard } from "@/components/partnerships/partnership-card";
-import {
-  calculateTransfers,
-  CalculatorTransfer,
-  Transfer,
-} from "@/services/loot-split/calculate-transfer";
-import {
-  parseSessionData,
-  PlayerData,
-  SessionData,
-} from "@/services/loot-split/parse-players-data";
-import { formatNumberToLocaleString } from "@/utils/format-number";
-import { cn } from "@/lib/utils";
-import { Button, Card, Input, Textarea } from "@tibiarise/ui";
+import { Button, Card, Textarea } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { PlayerBreakdownTable } from "@/components/loot-split/player-breakdown-table";
-
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+import {
+  type CalculatorTransfer,
+  calculateTransfers,
+  type Transfer,
+} from "@/services/loot-split/calculate-transfer";
+import {
+  type PlayerData,
+  parseSessionData,
+  type SessionData,
+} from "@/services/loot-split/parse-players-data";
+import { formatNumberToLocaleString } from "@/utils/format-number";
 
 export default function LootSplitView() {
   const t = useTranslations("LootSplitPage");
@@ -34,7 +33,7 @@ export default function LootSplitView() {
     useState<PlayerData[]>();
   const [transfers, setTransfers] = useState<CalculatorTransfer>();
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [copiedFull, setCopiedFull] = useState(false);
+  const [copiedFull, _setCopiedFull] = useState(false);
   const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
 
@@ -55,9 +54,12 @@ export default function LootSplitView() {
     return `transfer ${t.amount} to ${t.to}`;
   }
 
-  const getAdjustedPlayers = (players: PlayerData[], currentExpenses: Record<string, number>) => {
+  const getAdjustedPlayers = (
+    players: PlayerData[],
+    currentExpenses: Record<string, number>,
+  ) => {
     return players.map((p) => {
-      const exp = p.enabled ? (currentExpenses[p.name] || 0) : 0;
+      const exp = p.enabled ? currentExpenses[p.name] || 0 : 0;
       const original = originalPlayersData?.find((op) => op.name === p.name);
       return {
         ...p,
@@ -112,7 +114,7 @@ export default function LootSplitView() {
     setTransfers(result);
   }
 
-  function handleClear() {
+  function _handleClear() {
     setRawText("");
     setSessionData(undefined);
     setTransfers(undefined);
@@ -130,7 +132,7 @@ export default function LootSplitView() {
   function handleTogglePlayer(name: string) {
     if (!sessionData) return;
     const updatedPlayers = sessionData.players.map((p) =>
-      p.name === name ? { ...p, enabled: !p.enabled } : p
+      p.name === name ? { ...p, enabled: !p.enabled } : p,
     );
     const updated = {
       ...sessionData,
@@ -148,7 +150,10 @@ export default function LootSplitView() {
     const newExpenses = { ...expenses, [name]: value };
     setExpenses(newExpenses);
 
-    const adjustedPlayers = getAdjustedPlayers(sessionData.players, newExpenses);
+    const adjustedPlayers = getAdjustedPlayers(
+      sessionData.players,
+      newExpenses,
+    );
     const result = calculateTransfers(adjustedPlayers);
     setTransfers(result);
   }
@@ -165,7 +170,7 @@ export default function LootSplitView() {
     toast(t("form.result.copied"));
   }
 
-  function getInitials(name: string) {
+  function _getInitials(name: string) {
     return name
       .split(" ")
       .map((w) => w[0])
@@ -211,7 +216,10 @@ export default function LootSplitView() {
             >
               {t("form.session.label") || "Paste your hunt session data"}
             </label>
-            <div id="hunt-session-description" className="font-mono text-[11px] text-ink-3">
+            <div
+              id="hunt-session-description"
+              className="font-mono text-[11px] text-ink-3"
+            >
               {t("form.session.description") ||
                 "Paste your Tibia party hunt analyzer log directly below."}
             </div>
@@ -423,7 +431,9 @@ export default function LootSplitView() {
                 <PlayerBreakdownTable
                   activePlayers={enabledPlayers.map((p) => {
                     const exp = expenses[p.name] || 0;
-                    const original = originalPlayersData?.find((op) => op.name === p.name);
+                    const original = originalPlayersData?.find(
+                      (op) => op.name === p.name,
+                    );
                     return {
                       ...p,
                       balance: (original?.balance ?? p.balance) - exp,

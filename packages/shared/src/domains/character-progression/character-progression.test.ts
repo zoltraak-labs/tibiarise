@@ -37,8 +37,24 @@ test("progressionStreak tolerates only the newest unchanged snapshot", () => {
 
 test("nextProgressionStreak resets on zero or negative gain", () => {
   const previous = { date: "2026-07-11", value: 100n };
-  assert.equal(nextProgressionStreak({ currentStreak: 4, currentValue: 100n, previous, observedAt: "2026-07-12" }), 0);
-  assert.equal(nextProgressionStreak({ currentStreak: 4, currentValue: 90n, previous, observedAt: "2026-07-12" }), 0);
+  assert.equal(
+    nextProgressionStreak({
+      currentStreak: 4,
+      currentValue: 100n,
+      previous,
+      observedAt: "2026-07-12",
+    }),
+    0,
+  );
+  assert.equal(
+    nextProgressionStreak({
+      currentStreak: 4,
+      currentValue: 90n,
+      previous,
+      observedAt: "2026-07-12",
+    }),
+    0,
+  );
 });
 
 test("progressionDays creates newest-first signed projections", () => {

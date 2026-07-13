@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 // Proxy to TibiaWiki API for item search
 // Items are cached in-memory for 24 hours since game updates are rare (~every 6 months)

@@ -46,7 +46,7 @@ export function retryDelayMilliseconds(input: {
   if (retryAfter !== undefined) return Math.min(retryAfter, input.maxDelayMs);
 
   const ceiling = Math.min(
-    input.baseDelayMs * Math.pow(2, input.attempt),
+    input.baseDelayMs * 2 ** input.attempt,
     input.maxDelayMs,
   );
   return Math.floor((input.random ?? Math.random)() * ceiling);
@@ -61,7 +61,8 @@ export class RequestScheduler {
     private readonly concurrency: number,
     private readonly minimumIntervalMs: number,
   ) {
-    if (concurrency < 1) throw new Error("Request concurrency must be at least 1");
+    if (concurrency < 1)
+      throw new Error("Request concurrency must be at least 1");
   }
 
   private async acquire(): Promise<void> {

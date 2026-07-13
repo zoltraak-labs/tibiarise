@@ -1,17 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React from "react";
 import { useForm } from "react-hook-form";
+import { Button } from "../components/Button";
 import {
   Form,
+  FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
-  FormControl,
-  FormDescription,
   FormMessage,
 } from "../components/Form";
 import { Input } from "../components/Input";
-import { Button } from "../components/Button";
 
 const meta: Meta<typeof Form> = {
   title: "Components/Form",
@@ -35,7 +34,10 @@ const FormExample = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="w-[300px] flex flex-col gap-4">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="w-[300px] flex flex-col gap-4"
+      >
         <FormField
           control={form.control}
           name="username"

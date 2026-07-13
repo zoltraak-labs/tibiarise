@@ -42,6 +42,44 @@ npm run test:ci
 
 `npm test` é o feedback rápido para desenvolvimento. `test:ci` pressupõe que o banco de teste existe, recebeu as migrations e que `TEST_DATABASE_URL` está definido.
 
+## Ambiente Docker local
+
+O `compose.yml` fornece um ambiente local completo com Node 20, PostgreSQL 16, migrations e o app web. Apenas Docker com Compose é necessário no host.
+
+```bash
+# Sobe PostgreSQL, aplica migrations e inicia o web em http://localhost:3000
+npm run docker:up
+
+# Em outro terminal, executa as integrações no mesmo banco
+npm run docker:test:integration
+
+# Para os containers sem apagar dados
+npm run docker:down
+
+# Para containers e apaga completamente o banco local
+npm run docker:reset
+```
+
+O PostgreSQL fica disponível no host em `localhost:5433`, evitando conflito com uma instalação local na porta padrão. Use `POSTGRES_PORT` ou `WEB_PORT` para trocar as portas:
+
+```bash
+POSTGRES_PORT=5544 WEB_PORT=3100 npm run docker:up
+```
+
+O serviço `migrate` sempre termina antes do web ou dos testes iniciarem. O volume `postgres-data` preserva os dados entre execuções. Após alterar o schema ou adicionar uma migration, reinicie o ambiente; para validar todas as migrations desde um banco vazio, execute `npm run docker:reset` antes de subir novamente.
+
+As pastas do web, shared e database são montadas no container para desenvolvimento. Alterações nesses diretórios são observadas pelo servidor Next.js. Mudanças em dependências exigem reconstruir a imagem com `npm run docker:up`.
+
+Serviços opcionais podem ser iniciados diretamente:
+
+```bash
+# Executa também o cron em modo de desenvolvimento
+docker compose --profile cron up --build
+
+# Inspeciona o banco pelo psql dentro do container
+docker compose exec postgres psql -U postgres -d tibiarise_test
+```
+
 ## Organização dos testes
 
 ### Regras de domínio

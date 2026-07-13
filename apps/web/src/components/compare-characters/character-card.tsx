@@ -1,6 +1,3 @@
-import { CharacterData } from "@/models/character-data.model";
-import { formatNumberToLocale } from "@/utils/format-number";
-import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -8,6 +5,9 @@ import {
   CardTitle,
   Separator,
 } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
+import type { CharacterData } from "@/models/character-data.model";
+import { formatNumberToLocale } from "@/utils/format-number";
 
 interface CharacterCardProps {
   character: CharacterData;

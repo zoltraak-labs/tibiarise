@@ -1,0 +1,14 @@
+.git
+.github
+**/.next
+**/.turbo
+**/node_modules
+**/dist
+**/coverage
+**/storybook-static
+public
+*.log
+.env
+.env.*
+!.env.example
+docs

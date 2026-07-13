@@ -1,15 +1,14 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-
-import { Button } from "@tibiarise/ui";
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@tibiarise/ui";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export function SwitchTheme() {
   const { setTheme } = useTheme();

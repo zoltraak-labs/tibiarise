@@ -1,6 +1,6 @@
 "use server";
 
-import { TibiaWikiCreature } from "@/models/tibia-data.model";
+import type { TibiaWikiCreature } from "@/models/tibia-data.model";
 
 export async function getCreatureDetails(
   name: string,

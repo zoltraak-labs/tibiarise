@@ -1,7 +1,7 @@
-import { profitHistoryStore } from "@/stores/profit-history.store";
 import { useAtomValue } from "jotai";
-import { Coins, Trophy, ChartBar, Clock } from "lucide-react";
+import { ChartBar, Clock, Coins, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { profitHistoryStore } from "@/stores/profit-history.store";
 import { ProfitManagerCard } from "./card";
 
 function fmtMinutes(totalMins: number) {
@@ -34,7 +34,10 @@ export const ProfitManagerCards = () => {
   const avgPerHunt = totalHunts > 0 ? Math.round(totalProfit / totalHunts) : 0;
 
   const totalMinutes =
-    history?.reduce((acc, entry) => acc + (Number(entry.huntDuration) || 0), 0) || 0;
+    history?.reduce(
+      (acc, entry) => acc + (Number(entry.huntDuration) || 0),
+      0,
+    ) || 0;
 
   return (
     <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
@@ -48,7 +51,9 @@ export const ProfitManagerCards = () => {
         title={t("profitCards.bestProfit.title")}
         icon={<Trophy size={18} />}
         highlight={String(bestProfit)}
-        note={t("profitCards.bestProfit.note", { hunt: bestProfitHunt?.huntName || "N/A" })}
+        note={t("profitCards.bestProfit.note", {
+          hunt: bestProfitHunt?.huntName || "N/A",
+        })}
         variant="profit"
       />
       <ProfitManagerCard

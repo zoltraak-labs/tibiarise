@@ -1,14 +1,13 @@
-import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { Button } from "../components/Button";
 import {
   Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
 } from "../components/Card";
-import { Button } from "../components/Button";
 
 const meta: Meta<typeof Card> = {
   title: "Components/Card",

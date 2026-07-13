@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getCookie } from "cookies-next/client";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { getCookie } from "cookies-next/client";
+import { useEffect, useState } from "react";
 
 interface ConditionalGoogleAnalyticsProps {
   gaId: string;
 }
 
-export function ConditionalGoogleAnalytics({ gaId }: ConditionalGoogleAnalyticsProps) {
+export function ConditionalGoogleAnalytics({
+  gaId,
+}: ConditionalGoogleAnalyticsProps) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export function ConditionalGoogleAnalytics({ gaId }: ConditionalGoogleAnalyticsP
       try {
         const parsed = JSON.parse(consent as string);
         setEnabled(!!parsed.analytics);
-      } catch (e) {}
+      } catch (_e) {}
     }
 
     // Listen to updates
@@ -29,7 +31,10 @@ export function ConditionalGoogleAnalytics({ gaId }: ConditionalGoogleAnalyticsP
 
     window.addEventListener("tibiarise-consent-updated", handleConsentUpdate);
     return () => {
-      window.removeEventListener("tibiarise-consent-updated", handleConsentUpdate);
+      window.removeEventListener(
+        "tibiarise-consent-updated",
+        handleConsentUpdate,
+      );
     };
   }, []);
 

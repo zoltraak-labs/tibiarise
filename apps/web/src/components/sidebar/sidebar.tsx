@@ -1,17 +1,17 @@
 "use client";
 
-import { Button } from "@tibiarise/ui";
-import { ScrollArea } from "@tibiarise/ui";
-import { Logo } from "@tibiarise/ui";
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  ScrollArea,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@tibiarise/ui";
-import { Avatar, AvatarFallback, AvatarImage } from "@tibiarise/ui";
-import { Link } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 import {
   BadgeDollarSign,
   ChevronLeftIcon,
@@ -21,13 +21,14 @@ import {
   SwordIcon,
   Users2Icon,
 } from "lucide-react";
-import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { SwitchTheme } from "../utils/switch-theme";
-import { motion } from "framer-motion";
 
 interface SidebarProps {
   className?: string;

@@ -13,7 +13,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "build": "tsc",
-    "test:integration": "node --import tsx --test src/**/*.integration.test.ts"
+    "test:integration": "node --import tsx --test src/*.integration.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",

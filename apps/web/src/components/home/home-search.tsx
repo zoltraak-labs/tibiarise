@@ -1,24 +1,24 @@
 "use client";
 
-import { searchBarSchema } from "@/app/schemas/search-bar";
-import { Button } from "@tibiarise/ui";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
 import {
+  Button,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormMessage,
+  Input,
 } from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/routing";
-import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { toast } from "sonner";
+import type { z } from "zod";
+import { searchBarSchema } from "@/app/schemas/search-bar";
+import { useRouter } from "@/i18n/routing";
 
 const formSchema = searchBarSchema;
 

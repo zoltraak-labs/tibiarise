@@ -1,13 +1,12 @@
-import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
-  TableContainer,
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "../components/Table";
 
 const meta: Meta = {
@@ -30,7 +29,9 @@ export const Default: StoryObj = {
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell className="font-mono text-[11px] text-ink-4">1</TableCell>
+            <TableCell className="font-mono text-[11px] text-ink-4">
+              1
+            </TableCell>
             <TableCell className="font-medium text-ink">Janes Bond</TableCell>
             <TableCell className="text-[12px] text-ink-3">Antica</TableCell>
             <TableCell className="font-mono text-[12px] text-ink-2 font-medium text-right">
@@ -38,7 +39,9 @@ export const Default: StoryObj = {
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="font-mono text-[11px] text-ink-4">2</TableCell>
+            <TableCell className="font-mono text-[11px] text-ink-4">
+              2
+            </TableCell>
             <TableCell className="font-medium text-ink">Brzerkr</TableCell>
             <TableCell className="text-[12px] text-ink-3">Secura</TableCell>
             <TableCell className="font-mono text-[12px] text-ink-2 font-medium text-right">

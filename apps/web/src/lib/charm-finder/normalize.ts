@@ -1,5 +1,9 @@
-import { TibiaWikiCreature } from "@/models/tibia-data.model";
-import { NormalizedCreature, parseHp, parseModPercent } from "@tibiarise/shared/charms";
+import {
+  type NormalizedCreature,
+  parseHp,
+  parseModPercent,
+} from "@tibiarise/shared/charms";
+import type { TibiaWikiCreature } from "@/models/tibia-data.model";
 
 /**
  * Normalizes creature data from TibiaWiki API format to the engine format.
@@ -8,7 +12,7 @@ import { NormalizedCreature, parseHp, parseModPercent } from "@tibiarise/shared/
 export function normalizeCreature(
   c: TibiaWikiCreature,
   name: string,
-  kills: number
+  kills: number,
 ): NormalizedCreature {
   return {
     name: name || c.name || c.actualname || "",

@@ -4,10 +4,10 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { PostHogProvider } from "../posthog";
-import { SessionProvider } from "next-auth/react";
-import { ThemeProvider } from "./theme-provider";
 import { TooltipProvider } from "@tibiarise/ui";
+import { SessionProvider } from "next-auth/react";
+import { PostHogProvider } from "../posthog";
+import { ThemeProvider } from "./theme-provider";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -19,7 +19,7 @@ function makeQueryClient() {
   });
 }
 
-let browserQueryClient: QueryClient | undefined = undefined;
+let browserQueryClient: QueryClient | undefined;
 
 export function getQueryClient() {
   if (isServer) {

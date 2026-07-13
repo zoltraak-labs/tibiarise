@@ -1,20 +1,20 @@
 "use client";
 
-import { getInviteLink } from "@/app/actions/party.actions";
-import { Button } from "@tibiarise/ui";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Input,
 } from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
 import { CheckIcon, CopyIcon, LinkIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getInviteLink } from "@/app/actions/party.actions";
 
 interface InviteDialogProps {
   partyId: string;
@@ -33,33 +33,39 @@ export function InviteDialog({
   const locale = useLocale();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
-  const setOpen = controlledOnOpenChange !== undefined ? controlledOnOpenChange : setInternalOpen;
-  
+  const setOpen =
+    controlledOnOpenChange !== undefined
+      ? controlledOnOpenChange
+      : setInternalOpen;
+
   const [inviteLink, setInviteLink] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const handleOpen = async (isOpen: boolean) => {
-    setOpen(isOpen);
-    if (isOpen && !inviteLink) {
-      setLoading(true);
-      try {
-        const result = await getInviteLink(partyId);
-        const link = `${window.location.origin}/${locale}/dashboard/party/invite/${result.inviteCode}`;
-        setInviteLink(link);
-      } catch {
-        toast.error(t("inviteError"));
-      } finally {
-        setLoading(false);
+  const handleOpen = useCallback(
+    async (isOpen: boolean) => {
+      setOpen(isOpen);
+      if (isOpen && !inviteLink) {
+        setLoading(true);
+        try {
+          const result = await getInviteLink(partyId);
+          const link = `${window.location.origin}/${locale}/dashboard/party/invite/${result.inviteCode}`;
+          setInviteLink(link);
+        } catch {
+          toast.error(t("inviteError"));
+        } finally {
+          setLoading(false);
+        }
       }
-    }
-  };
+    },
+    [inviteLink, locale, partyId, setOpen, t],
+  );
 
   useEffect(() => {
     if (controlledOpen && !inviteLink) {
       handleOpen(true);
     }
-  }, [controlledOpen]);
+  }, [controlledOpen, handleOpen, inviteLink]);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(inviteLink);
@@ -119,9 +125,7 @@ export function InviteDialog({
                 )}
               </Button>
             </div>
-            <p className="text-xs text-ink-3">
-              {t("invite.instructions")}
-            </p>
+            <p className="text-xs text-ink-3">{t("invite.instructions")}</p>
           </div>
         )}
       </DialogContent>

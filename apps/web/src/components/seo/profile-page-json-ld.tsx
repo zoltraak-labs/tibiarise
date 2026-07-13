@@ -29,7 +29,13 @@ export function ProfilePageJsonLd({
           additionalProperty: [
             { "@type": "PropertyValue", name: "level", value: level },
             ...(vocation
-              ? [{ "@type": "PropertyValue", name: "vocation", value: vocation }]
+              ? [
+                  {
+                    "@type": "PropertyValue",
+                    name: "vocation",
+                    value: vocation,
+                  },
+                ]
               : []),
           ],
         },

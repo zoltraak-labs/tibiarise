@@ -1,4 +1,8 @@
-import { ArrowRight, CheckCircle, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowRight,
+  CheckCircle,
+  ShieldCheck,
+} from "@phosphor-icons/react/dist/ssr";
 import { getTranslations } from "next-intl/server";
 import { buildAlternates } from "@/lib/seo";
 
@@ -37,12 +41,25 @@ export default async function PartnersPage() {
 
       <div className="grid gap-[14px] md:grid-cols-2">
         <section className="rounded-md border border-border bg-paper-2 p-6">
-          <ShieldCheck size={24} className="mb-4 text-sage" aria-hidden="true" />
-          <h2 className="text-[18px] font-medium text-ink">{t("principlesTitle")}</h2>
+          <ShieldCheck
+            size={24}
+            className="mb-4 text-sage"
+            aria-hidden="true"
+          />
+          <h2 className="text-[18px] font-medium text-ink">
+            {t("principlesTitle")}
+          </h2>
           <ul className="mt-4 space-y-3">
             {principles.map((principle) => (
-              <li key={principle} className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2">
-                <CheckCircle size={16} className="mt-0.5 shrink-0 text-sage" aria-hidden="true" />
+              <li
+                key={principle}
+                className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2"
+              >
+                <CheckCircle
+                  size={16}
+                  className="mt-0.5 shrink-0 text-sage"
+                  aria-hidden="true"
+                />
                 {principle}
               </li>
             ))}
@@ -53,8 +70,12 @@ export default async function PartnersPage() {
           <div className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-3">
             {t("formatLabel")}
           </div>
-          <h2 className="mt-2 text-[18px] font-medium text-ink">{t("formatTitle")}</h2>
-          <p className="mt-3 flex-1 text-[13px] leading-relaxed text-ink-2">{t("formatDescription")}</p>
+          <h2 className="mt-2 text-[18px] font-medium text-ink">
+            {t("formatTitle")}
+          </h2>
+          <p className="mt-3 flex-1 text-[13px] leading-relaxed text-ink-2">
+            {t("formatDescription")}
+          </p>
           <a
             href="mailto:contact@tibiarise.app?subject=TibiaRise%20partnership"
             className="mt-6 inline-flex w-fit items-center gap-2 rounded-sm bg-ink px-4 py-2.5 text-[13px] font-medium text-paper transition-opacity hover:opacity-90"

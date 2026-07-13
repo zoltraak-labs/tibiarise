@@ -1,7 +1,7 @@
 export enum ByWorldFilter {
-  "DAY" = "daily",
-  "WEEK" = "weekly",
-  "MONTH" = "monthly",
+  DAY = "daily",
+  WEEK = "weekly",
+  MONTH = "monthly",
 }
 
 export type PlayerExperienceByWorld = {

@@ -1,11 +1,11 @@
-import { test } from "node:test";
 import assert from "node:assert";
+import { test } from "node:test";
 import {
-  getDayKey,
-  computeXpGained,
-  classifyWorldFetch,
   buildSnapshotRows,
-  HighscoreSnapshotInput,
+  classifyWorldFetch,
+  computeXpGained,
+  getDayKey,
+  type HighscoreSnapshotInput,
 } from "./experience-ingest.js";
 
 test("getDayKey formats date to YYYY-MM-DD UTC", () => {
@@ -120,19 +120,19 @@ test("buildSnapshotRows computes signed xpGained (positive, negative/death, and 
   });
 
   assert.strictEqual(rows.length, 3);
-  
+
   // Gainer (positive)
-  const gainerRow = rows.find(r => r.characterId === "char-1");
+  const gainerRow = rows.find((r) => r.characterId === "char-1");
   assert.ok(gainerRow);
   assert.strictEqual(gainerRow.xpGained, 500n);
 
   // Dier (negative)
-  const dierRow = rows.find(r => r.characterId === "char-2");
+  const dierRow = rows.find((r) => r.characterId === "char-2");
   assert.ok(dierRow);
   assert.strictEqual(dierRow.xpGained, -500n);
 
   // Newbie (no-prior)
-  const newbieRow = rows.find(r => r.characterId === "char-3");
+  const newbieRow = rows.find((r) => r.characterId === "char-3");
   assert.ok(newbieRow);
   assert.strictEqual(newbieRow.xpGained, 0n);
 });

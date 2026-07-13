@@ -1,29 +1,27 @@
 "use client";
-import { ByWorldFilter } from "@/models/experience-by-world.model";
-import { useGetWorlds } from "@/queries/worlds.queries";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/routing";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import {
+  Button,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tibiarise/ui";
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import { Button } from "@tibiarise/ui";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { useRouter } from "@/i18n/routing";
+import { ByWorldFilter } from "@/models/experience-by-world.model";
+import { useGetWorlds } from "@/queries/worlds.queries";
 
 const formSchema = z.object({
   name: z.string().min(2),
@@ -43,14 +41,19 @@ export const SearchBarExperienceByWorld = () => {
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    router.push(`/world?world=${data.name}&filter=${ByWorldFilter[data.filter]}`);
+    router.push(
+      `/world?world=${data.name}&filter=${ByWorldFilter[data.filter]}`,
+    );
   };
 
   const { data, isLoading } = useGetWorlds();
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-wrap items-end gap-3">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-wrap items-end gap-3"
+      >
         {/* World select */}
         <FormField
           control={form.control}
@@ -68,10 +71,14 @@ export const SearchBarExperienceByWorld = () => {
                 </FormControl>
                 <SelectContent className="max-h-[300px]">
                   {isLoading ? (
-                    <SelectItem value="loading" disabled>Loading…</SelectItem>
+                    <SelectItem value="loading" disabled>
+                      Loading…
+                    </SelectItem>
                   ) : (
                     data?.worlds.map((w) => (
-                      <SelectItem key={w} value={w}>{w}</SelectItem>
+                      <SelectItem key={w} value={w}>
+                        {w}
+                      </SelectItem>
                     ))
                   )}
                 </SelectContent>
@@ -97,9 +104,15 @@ export const SearchBarExperienceByWorld = () => {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="DAY">{t("form.filter.options.yesterday")}</SelectItem>
-                  <SelectItem value="WEEK">{t("form.filter.options.week")}</SelectItem>
-                  <SelectItem value="MONTH">{t("form.filter.options.month")}</SelectItem>
+                  <SelectItem value="DAY">
+                    {t("form.filter.options.yesterday")}
+                  </SelectItem>
+                  <SelectItem value="WEEK">
+                    {t("form.filter.options.week")}
+                  </SelectItem>
+                  <SelectItem value="MONTH">
+                    {t("form.filter.options.month")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />

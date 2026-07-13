@@ -1,25 +1,33 @@
 "use client";
-import { Link } from "@/i18n/routing";
-import { PlayerExperienceByWorld } from "@/models/experience-by-world.model";
-import { useGetExperienceByWorld } from "@/queries/experience-by-world.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { ArrowsDownUp, MagnifyingGlass } from "@phosphor-icons/react";
 import {
-  ColumnDef,
-  ColumnFiltersState,
+  type ColumnDef,
+  type ColumnFiltersState,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { ArrowsDownUp, MagnifyingGlass, Trophy, Sparkle, Medal } from "@phosphor-icons/react";
+import {
+  Button,
+  Card,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+} from "@tibiarise/ui";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Link } from "@/i18n/routing";
+import type { PlayerExperienceByWorld } from "@/models/experience-by-world.model";
+import { useGetExperienceByWorld } from "@/queries/experience-by-world.queries";
+import { formatNumberToLocale } from "@/utils/format-number";
 import { DataTable } from "../general/data-table";
-import { Button, Label, Skeleton, Card } from "@tibiarise/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@tibiarise/ui";
-import { useSearchParams } from "next/navigation";
 
 const getVocationLabel = (vocation: string) => {
   const v = vocation.toLowerCase();
@@ -35,7 +43,7 @@ export const ExperienceByWorldTable = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const { data, isLoading } = useGetExperienceByWorld();
-  const searchParams = useSearchParams();
+  const _searchParams = useSearchParams();
 
   const columns: ColumnDef<PlayerExperienceByWorld>[] = [
     {
@@ -46,7 +54,9 @@ export const ExperienceByWorldTable = () => {
         </span>
       ),
       cell: ({ row }) => (
-        <span className={`font-mono text-[12px] pl-2 ${row.index < 3 ? "text-sage font-medium" : "text-ink-4"}`}>
+        <span
+          className={`font-mono text-[12px] pl-2 ${row.index < 3 ? "text-sage font-medium" : "text-ink-4"}`}
+        >
           {row.index + 1}
         </span>
       ),
@@ -54,14 +64,20 @@ export const ExperienceByWorldTable = () => {
     {
       accessorKey: "characterName",
       header: ({ column }) => (
-        <Button variant="ghost" size="sm" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent"
+        >
           {t("table.headers.name")} <ArrowsDownUp className="ml-1.5 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => (
-        <Link href={`/character/${row.original.characterName}`}
-          className="text-[13px] font-medium text-ink hover:text-sage hover:underline underline-offset-2 transition-colors">
+        <Link
+          href={`/character/${row.original.characterName}`}
+          className="text-[13px] font-medium text-ink hover:text-sage hover:underline underline-offset-2 transition-colors"
+        >
           {row.original.characterName}
         </Link>
       ),
@@ -82,9 +98,14 @@ export const ExperienceByWorldTable = () => {
     {
       accessorKey: "vocation",
       header: ({ column }) => (
-        <Button variant="ghost" size="sm" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent">
-          {t("table.headers.vocation")} <ArrowsDownUp className="ml-1.5 h-3 w-3" />
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent"
+        >
+          {t("table.headers.vocation")}{" "}
+          <ArrowsDownUp className="ml-1.5 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => (
@@ -96,16 +117,22 @@ export const ExperienceByWorldTable = () => {
     {
       accessorKey: "experienceGained",
       header: ({ column }) => (
-        <Button variant="ghost" size="sm" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent ml-auto flex">
-          {t("table.headers.xpGain")} <ArrowsDownUp className="ml-1.5 h-3 w-3" />
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent ml-auto flex"
+        >
+          {t("table.headers.xpGain")}{" "}
+          <ArrowsDownUp className="ml-1.5 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
         const gain = row.original.experienceGained;
         return (
           <span className="font-mono text-[12px] font-medium text-sage text-right block tabular-nums">
-            {gain > 0 ? "+" : ""}{formatNumberToLocale(gain)}
+            {gain > 0 ? "+" : ""}
+            {formatNumberToLocale(gain)}
           </span>
         );
       },
@@ -140,7 +167,9 @@ export const ExperienceByWorldTable = () => {
       <div className="flex flex-col items-center justify-center py-16 gap-3 text-center border border-border rounded-md bg-paper-2">
         <MagnifyingGlass className="w-10 h-10 text-ink-4" />
         <p className="text-sm font-medium text-ink">{t("noResults.title")}</p>
-        <p className="text-sm text-ink-3 max-w-sm">{t("noResults.description")}</p>
+        <p className="text-sm text-ink-3 max-w-sm">
+          {t("noResults.description")}
+        </p>
       </div>
     );
   }
@@ -152,7 +181,11 @@ export const ExperienceByWorldTable = () => {
   return (
     <div className="space-y-6">
       {/* Active server banner */}
-      <Card radius="md" padding="sm" className="border border-border bg-paper-2">
+      <Card
+        radius="md"
+        padding="sm"
+        className="border border-border bg-paper-2"
+      >
         <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 mb-1">
           {t("serverRankings")}
         </div>
@@ -163,7 +196,11 @@ export const ExperienceByWorldTable = () => {
 
       {/* Podium */}
       {top3.length > 0 && (
-        <Card radius="md" padding="md" className="border border-border bg-paper-2">
+        <Card
+          radius="md"
+          padding="md"
+          className="border border-border bg-paper-2"
+        >
           <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-sage font-medium mb-1 flex items-center gap-1.5">
             ↑ {t("topGainers.badge")}
           </div>
@@ -175,40 +212,72 @@ export const ExperienceByWorldTable = () => {
             {/* 2nd */}
             {second && (
               <div className="order-2 sm:order-1 flex-1 w-full">
-                <Card radius="md" padding="sm" className="text-center border border-border bg-paper-2 h-full">
-                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">2</div>
+                <Card
+                  radius="md"
+                  padding="sm"
+                  className="text-center border border-border bg-paper-2 h-full"
+                >
+                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">
+                    2
+                  </div>
                   <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
                     {second.characterName[0]}
                   </div>
-                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">{second.characterName}</div>
-                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">lv. {second.level}</div>
-                  <div className="font-mono text-[11px] font-medium text-sage">{formatNumberToLocale(second.experienceGained)}</div>
+                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">
+                    {second.characterName}
+                  </div>
+                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">
+                    lv. {second.level}
+                  </div>
+                  <div className="font-mono text-[11px] font-medium text-sage">
+                    {formatNumberToLocale(second.experienceGained)}
+                  </div>
                 </Card>
               </div>
             )}
             {/* 1st */}
             {first && (
               <div className="order-1 sm:order-2 flex-1 w-full bg-sage text-paper rounded-md p-5 text-center border border-sage-mid flex flex-col justify-center">
-                <div className="font-mono text-[20px] font-medium text-paper/60 mb-2">1</div>
+                <div className="font-mono text-[20px] font-medium text-paper/60 mb-2">
+                  1
+                </div>
                 <div className="w-8 h-8 rounded-full bg-paper/20 border border-paper/30 flex items-center justify-center font-mono text-[11px] font-medium text-paper mx-auto mb-2">
                   {first.characterName[0]}
                 </div>
-                <div className="text-[13px] font-medium text-paper mb-0.5 truncate">{first.characterName}</div>
-                <div className="font-mono text-[10px] text-paper/70 mb-1.5">lv. {first.level}</div>
-                <div className="font-mono text-[11px] font-medium text-paper">{formatNumberToLocale(first.experienceGained)}</div>
+                <div className="text-[13px] font-medium text-paper mb-0.5 truncate">
+                  {first.characterName}
+                </div>
+                <div className="font-mono text-[10px] text-paper/70 mb-1.5">
+                  lv. {first.level}
+                </div>
+                <div className="font-mono text-[11px] font-medium text-paper">
+                  {formatNumberToLocale(first.experienceGained)}
+                </div>
               </div>
             )}
             {/* 3rd */}
             {third && (
               <div className="order-3 sm:order-3 flex-1 w-full">
-                <Card radius="md" padding="sm" className="text-center border border-border bg-paper-2 h-full">
-                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">3</div>
+                <Card
+                  radius="md"
+                  padding="sm"
+                  className="text-center border border-border bg-paper-2 h-full"
+                >
+                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">
+                    3
+                  </div>
                   <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
                     {third.characterName[0]}
                   </div>
-                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">{third.characterName}</div>
-                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">lv. {third.level}</div>
-                  <div className="font-mono text-[11px] font-medium text-sage">{formatNumberToLocale(third.experienceGained)}</div>
+                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">
+                    {third.characterName}
+                  </div>
+                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">
+                    lv. {third.level}
+                  </div>
+                  <div className="font-mono text-[11px] font-medium text-sage">
+                    {formatNumberToLocale(third.experienceGained)}
+                  </div>
                 </Card>
               </div>
             )}
@@ -223,8 +292,14 @@ export const ExperienceByWorldTable = () => {
             {t("filterVocation.label")}
           </span>
           <Select
-            value={(table.getColumn("vocation")?.getFilterValue() as string) || "all"}
-            onValueChange={(v) => table.getColumn("vocation")?.setFilterValue(v === "all" ? undefined : v)}
+            value={
+              (table.getColumn("vocation")?.getFilterValue() as string) || "all"
+            }
+            onValueChange={(v) =>
+              table
+                .getColumn("vocation")
+                ?.setFilterValue(v === "all" ? undefined : v)
+            }
           >
             <SelectTrigger className="h-8 text-[12px] bg-paper-2 border border-border-strong rounded-sm w-full sm:w-44 text-ink-2">
               <SelectValue placeholder={t("filterVocation.placeholder")} />

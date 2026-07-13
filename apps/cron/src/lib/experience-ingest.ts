@@ -44,7 +44,10 @@ export function getDayKey(date: Date): string {
  * Computes the signed xpGained delta.
  * If prior is undefined, returns 0n.
  */
-export function computeXpGained(today: bigint, prior: bigint | undefined): bigint {
+export function computeXpGained(
+  today: bigint,
+  prior: bigint | undefined,
+): bigint {
   if (prior === undefined) {
     return 0n;
   }
@@ -54,7 +57,9 @@ export function computeXpGained(today: bigint, prior: bigint | undefined): bigin
 /**
  * Classifies the world fetch outcome based on individual page outcomes.
  */
-export function classifyWorldFetch(pageOutcomes: PageOutcome[]): WorldFetchClassification {
+export function classifyWorldFetch(
+  pageOutcomes: PageOutcome[],
+): WorldFetchClassification {
   const totalPages = pageOutcomes.length;
   if (totalPages === 0) {
     return { status: "failed", failedPages: 0, totalPages: 0 };
@@ -74,7 +79,9 @@ export function classifyWorldFetch(pageOutcomes: PageOutcome[]): WorldFetchClass
  * Builds snapshot rows to be inserted, filtering out character IDs
  * that already have today's dateKey.
  */
-export function buildSnapshotRows(input: BuildSnapshotRowsInput): SnapshotRow[] {
+export function buildSnapshotRows(
+  input: BuildSnapshotRowsInput,
+): SnapshotRow[] {
   const { highscores, lastExpMap, todayDateKeys, world, runDate } = input;
   const dateKey = getDayKey(runDate);
   const date = runDate.toISOString();

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { Button } from "@tibiarise/ui";
 import { getCookie, setCookie } from "cookies-next/client";
 import { AnimatePresence, motion } from "framer-motion";
-import { CookiePreferencesDialog } from "./cookie-preferences-dialog";
-import { Button } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/routing";
+import { CookiePreferencesDialog } from "./cookie-preferences-dialog";
 
 export function CookieConsent() {
   const t = useTranslations("CookieConsent.banner");
@@ -25,7 +25,7 @@ export function CookieConsent() {
       try {
         const parsed = JSON.parse(consent as string);
         setAnalyticsConsent(!!parsed.analytics);
-      } catch (e) {
+      } catch (_e) {
         setVisible(true);
       }
     }
@@ -39,7 +39,7 @@ export function CookieConsent() {
         try {
           const parsed = JSON.parse(consent as string);
           setAnalyticsConsent(!!parsed.analytics);
-        } catch (e) {}
+        } catch (_e) {}
       }
       setPreferencesOpen(true);
     };

@@ -1,35 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { Button } from "@tibiarise/ui";
-import { Input } from "@tibiarise/ui";
-import { Label } from "@tibiarise/ui";
 import {
+  Button,
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import { toast } from "sonner";
 import {
-  Play,
+  Award,
+  Clock,
+  Copy,
   Pause,
+  Play,
+  Plus,
   RotateCcw,
+  Settings,
+  Sparkles,
+  Trash2,
+  Users,
   Volume2,
   VolumeX,
-  Users,
-  Settings,
-  Plus,
-  Trash2,
-  Copy,
-  Clock,
-  Sparkles,
-  Award,
 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Link } from "@/i18n/routing";
 
 interface Mechanic {
   id: string;
@@ -53,11 +53,11 @@ interface BossRoomViewProps {
 }
 
 export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
-  const router = useRouter();
+  const _router = useRouter();
   const params = useParams();
   const t = useTranslations("BossRoom");
   const tBosses = useTranslations("bosses");
-  const locale = params?.locale || "pt";
+  const _locale = params?.locale || "pt";
   const inviteCode = initialRoom.inviteCode;
 
   const translateText = useCallback(
@@ -67,7 +67,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
           const parts = text.split(".");
           const key = parts.slice(1).join(".");
           return tBosses(key);
-        } catch (err) {
+        } catch (_err) {
           return text;
         }
       }
@@ -692,7 +692,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
             </div>
 
             <div className="space-y-4">
-              {editMechanics.map((mec, index) => (
+              {editMechanics.map((mec, _index) => (
                 <div
                   key={mec.id}
                   className="p-4 rounded-md border border-border bg-paper-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
@@ -722,7 +722,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                         handleEditMechanicChange(
                           mec.id,
                           "intervalSeconds",
-                          parseInt(e.target.value) || 0,
+                          parseInt(e.target.value, 10) || 0,
                         )
                       }
                       className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
@@ -757,7 +757,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                         handleEditMechanicChange(
                           mec.id,
                           "preAlertSeconds",
-                          parseInt(e.target.value) || 0,
+                          parseInt(e.target.value, 10) || 0,
                         )
                       }
                       className="bg-paper border-border text-xs h-8 text-ink rounded-sm"

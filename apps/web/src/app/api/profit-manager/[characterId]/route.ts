@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/db";
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/db";
 
 const updateProfitSchema = z.object({
   huntName: z.string().optional(),
@@ -31,7 +31,7 @@ function serializeProfitEntry(entry: {
 
 // GET - List all profits for a character
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ characterId: string }> },
 ) {
   const { characterId } = await params;
@@ -95,7 +95,7 @@ export async function PATCH(
 
 // DELETE - Remove a profit entry
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ characterId: string }> },
 ) {
   const { characterId: id } = await params;

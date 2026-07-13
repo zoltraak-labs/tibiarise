@@ -1,5 +1,11 @@
-import { CharmMechanics, NormalizedCreature, CharacterStats, ScoredAssignment, CharmSetup, SetupStrategy } from "./types";
-import { perProcDamage, elementMod } from "./damage";
+import { elementMod, perProcDamage } from "./damage";
+import type {
+  CharacterStats,
+  CharmMechanics,
+  CharmSetup,
+  NormalizedCreature,
+  ScoredAssignment,
+} from "./types";
 
 export const AVG_ATTACK_DAMAGE = 400; // Estimated average player attack damage per turn
 export const CARNAGE_AOE_DENSITY = 2.5; // Average number of monsters hit by Carnage AoE
@@ -13,14 +19,20 @@ export const CARNAGE_AOE_DENSITY = 2.5; // Average number of monsters hit by Car
 export function pairScore(
   charm: CharmMechanics,
   creature: NormalizedCreature,
-  char: CharacterStats
+  char: CharacterStats,
 ): number {
   const dmg = perProcDamage(charm, creature, char);
   if (dmg <= 0) {
     return 0;
   }
   if (charm.kind === "aoe-onkill") {
-    return creature.kills * charm.procChance * dmg * CARNAGE_AOE_DENSITY * AVG_ATTACK_DAMAGE;
+    return (
+      creature.kills *
+      charm.procChance *
+      dmg *
+      CARNAGE_AOE_DENSITY *
+      AVG_ATTACK_DAMAGE
+    );
   }
   return creature.kills * creature.maxHp * charm.procChance * dmg;
 }
@@ -63,7 +75,7 @@ export function assign(
   charms: CharmMechanics[],
   creatures: NormalizedCreature[],
   char: CharacterStats,
-  opts: { budget: number | "unlimited"; weaknessOnly?: boolean }
+  opts: { budget: number | "unlimited"; weaknessOnly?: boolean },
 ): ScoredAssignment[] {
   const budget = opts.budget === "unlimited" ? Infinity : opts.budget;
   const weaknessOnly = !!opts.weaknessOnly;
@@ -119,7 +131,10 @@ export function assign(
     if (assignments.length >= budget) {
       break;
     }
-    if (assignedCreatures.has(pair.creature.name) || assignedCharms.has(pair.charm.id)) {
+    if (
+      assignedCreatures.has(pair.creature.name) ||
+      assignedCharms.has(pair.charm.id)
+    ) {
       continue;
     }
 
@@ -148,11 +163,16 @@ export function buildSetups(
   charms: CharmMechanics[],
   creatures: NormalizedCreature[],
   char: CharacterStats,
-  budget: number | "unlimited"
+  budget: number | "unlimited",
 ): CharmSetup[] {
   // 1. Max Damage (ignores budget constraint, i.e., budget = unlimited)
-  const maxDamageAssignments = assign(charms, creatures, char, { budget: "unlimited" });
-  const maxDamageScore = maxDamageAssignments.reduce((sum, a) => sum + a.score, 0);
+  const maxDamageAssignments = assign(charms, creatures, char, {
+    budget: "unlimited",
+  });
+  const maxDamageScore = maxDamageAssignments.reduce(
+    (sum, a) => sum + a.score,
+    0,
+  );
 
   const setups: CharmSetup[] = [];
 
@@ -175,8 +195,14 @@ export function buildSetups(
   });
 
   // Strategy 3: weakness-exploit (mod > 1.0, honors budget)
-  const weaknessAssignments = assign(charms, creatures, char, { budget, weaknessOnly: true });
-  const weaknessScore = weaknessAssignments.reduce((sum, a) => sum + a.score, 0);
+  const weaknessAssignments = assign(charms, creatures, char, {
+    budget,
+    weaknessOnly: true,
+  });
+  const weaknessScore = weaknessAssignments.reduce(
+    (sum, a) => sum + a.score,
+    0,
+  );
   setups.push({
     strategy: "weakness-exploit",
     assignments: weaknessAssignments,

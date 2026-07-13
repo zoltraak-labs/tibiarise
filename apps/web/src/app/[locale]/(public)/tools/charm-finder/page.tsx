@@ -1,7 +1,7 @@
-import CharmFinderView from "@/views/tools/charm-finder";
+import { getTranslations } from "next-intl/server";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { buildAlternates, SITE_URL } from "@/lib/seo";
-import { getTranslations } from "next-intl/server";
+import CharmFinderView from "@/views/tools/charm-finder";
 
 export async function generateMetadata({
   params,

@@ -4,8 +4,14 @@ import { createPartyManagerGet } from "./handler";
 
 test("party manager propagates unauthenticated access without querying parties", async () => {
   const get = createPartyManagerGet({
-    db: { party: { findMany: async () => assert.fail("database called") } } as never,
-    access: async () => ({ allowed: false, status: 401, error: "Unauthorized" }),
+    db: {
+      party: { findMany: async () => assert.fail("database called") },
+    } as never,
+    access: async () => ({
+      allowed: false,
+      status: 401,
+      error: "Unauthorized",
+    }),
   });
   const response = await get();
   assert.equal(response.status, 401);
@@ -15,7 +21,14 @@ test("party manager propagates unauthenticated access without querying parties",
 test("party manager scopes active parties to the current member", async () => {
   let query: any;
   const get = createPartyManagerGet({
-    db: { party: { findMany: async (input: any) => { query = input; return [{ id: "party-1", total: BigInt(10) }]; } } } as never,
+    db: {
+      party: {
+        findMany: async (input: any) => {
+          query = input;
+          return [{ id: "party-1", total: BigInt(10) }];
+        },
+      },
+    } as never,
     access: async () => ({ allowed: true, userId: "user-1" }),
   });
   const response = await get();

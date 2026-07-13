@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/db";
-import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/db";
 
 const createVerifyCharacterSchema = z.object({
   characterName: z.string().min(1),
@@ -14,39 +14,47 @@ type VerifyRouteDependencies = {
   now: () => number;
 };
 
-export function createVerifyCharacterPost({ db, uuid, now }: VerifyRouteDependencies) {
- return async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { characterName, userId } = createVerifyCharacterSchema.parse(body);
+export function createVerifyCharacterPost({
+  db,
+  uuid,
+  now,
+}: VerifyRouteDependencies) {
+  return async function POST(request: NextRequest) {
+    try {
+      const body = await request.json();
+      const { characterName, userId } = createVerifyCharacterSchema.parse(body);
 
-    const verification = await db.verifyCharacter.create({
-      data: {
-        characterName,
-        userId,
-        verificationCode: uuid(),
-        expiresAt: new Date(now() + 1000 * 60 * 60 * 24 * 7), // 7 days
-      },
-    });
+      const verification = await db.verifyCharacter.create({
+        data: {
+          characterName,
+          userId,
+          verificationCode: uuid(),
+          expiresAt: new Date(now() + 1000 * 60 * 60 * 24 * 7), // 7 days
+        },
+      });
 
-    return NextResponse.json(
-      { code: verification.verificationCode },
-      { status: 201 },
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Invalid request body", details: error.errors },
-        { status: 400 },
+        { code: verification.verificationCode },
+        { status: 201 },
+      );
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return NextResponse.json(
+          { error: "Invalid request body", details: error.errors },
+          { status: 400 },
+        );
+      }
+      console.error("Error creating verification:", error);
+      return NextResponse.json(
+        { error: "Failed to create verification" },
+        { status: 500 },
       );
     }
-    console.error("Error creating verification:", error);
-    return NextResponse.json(
-      { error: "Failed to create verification" },
-      { status: 500 },
-    );
-  }
- };
+  };
 }
 
-export const POST = createVerifyCharacterPost({ db: prisma, uuid: randomUUID, now: Date.now });
+export const POST = createVerifyCharacterPost({
+  db: prisma,
+  uuid: randomUUID,
+  now: Date.now,
+});

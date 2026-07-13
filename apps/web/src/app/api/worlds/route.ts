@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { tibiaDataEndpoint } from "@tibiarise/shared";
+import { NextResponse } from "next/server";
 
 interface WorldsApiResponse {
   worlds: {

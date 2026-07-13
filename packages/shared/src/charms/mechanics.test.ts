@@ -1,6 +1,11 @@
-import { test } from "node:test";
 import assert from "node:assert";
-import { CHARM_MECHANICS, CAP_MULT, CARNAGE_CAP_MULT, OVER_TARGET_FRACTION } from "./mechanics.js";
+import { test } from "node:test";
+import {
+  CAP_MULT,
+  CARNAGE_CAP_MULT,
+  CHARM_MECHANICS,
+  OVER_TARGET_FRACTION,
+} from "./mechanics.js";
 
 test("constants are correctly defined", () => {
   assert.strictEqual(CAP_MULT, 2);
@@ -10,9 +15,20 @@ test("constants are correctly defined", () => {
 
 test("every catalog charm has a mechanics entry", () => {
   const expectedCharms = [
-    "carnage", "curse", "divineWrath", "dodge", "enflame", "freeze",
-    "lowBlow", "overpower", "overflux", "parry", "poison", "savageBlow",
-    "wound", "zap"
+    "carnage",
+    "curse",
+    "divineWrath",
+    "dodge",
+    "enflame",
+    "freeze",
+    "lowBlow",
+    "overpower",
+    "overflux",
+    "parry",
+    "poison",
+    "savageBlow",
+    "wound",
+    "zap",
   ];
 
   for (const id of expectedCharms) {
@@ -24,9 +40,20 @@ test("every catalog charm has a mechanics entry", () => {
 
 test("every charm has correct offensive/defensive classification", () => {
   const expectedCharms = [
-    "carnage", "curse", "divineWrath", "dodge", "enflame", "freeze",
-    "lowBlow", "overpower", "overflux", "parry", "poison", "savageBlow",
-    "wound", "zap"
+    "carnage",
+    "curse",
+    "divineWrath",
+    "dodge",
+    "enflame",
+    "freeze",
+    "lowBlow",
+    "overpower",
+    "overflux",
+    "parry",
+    "poison",
+    "savageBlow",
+    "wound",
+    "zap",
   ];
 
   for (const id of expectedCharms) {

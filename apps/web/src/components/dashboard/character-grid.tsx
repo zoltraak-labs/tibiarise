@@ -1,7 +1,7 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
 import { Skeleton } from "@tibiarise/ui";
+import { Link } from "@/i18n/routing";
 
 export interface Character {
   id: string;
@@ -43,12 +43,19 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps) {
+export function CharacterGrid({
+  characters,
+  loading,
+  onAdd,
+}: CharacterGridProps) {
   if (loading) {
     return (
       <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-paper-2 border border-border rounded-md p-5 space-y-3">
+          <div
+            key={i}
+            className="bg-paper-2 border border-border rounded-md p-5 space-y-3"
+          >
             <div className="flex items-center gap-3">
               <Skeleton className="w-10 h-10 rounded-full" />
               <div className="space-y-1.5 flex-1">
@@ -94,13 +101,17 @@ export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps
             {/* Metrics row */}
             <div className="grid grid-cols-2 gap-[10px]">
               <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
-                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">Level</div>
+                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">
+                  Level
+                </div>
                 <div className="text-[24px] font-medium text-ink tracking-[-0.03em] leading-none">
                   {character.level}
                 </div>
               </div>
               <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
-                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">Streak</div>
+                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">
+                  Streak
+                </div>
                 <div className="font-mono text-[18px] font-medium text-sage tracking-[-0.02em] leading-none">
                   {character.streak ?? 0}d
                 </div>
@@ -112,7 +123,9 @@ export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps
               <span className="font-mono text-[10px] font-medium bg-paper-3 border border-border text-ink-2 px-2 py-1 rounded-full">
                 {getVocationShort(character.vocation)}
               </span>
-              <span className="font-mono text-[10px] text-ink-3">View profile →</span>
+              <span className="font-mono text-[10px] text-ink-3">
+                View profile →
+              </span>
             </div>
           </div>
         </Link>
@@ -124,12 +137,22 @@ export function CharacterGrid({ characters, loading, onAdd }: CharacterGridProps
           className="bg-transparent border border-dashed border-border rounded-md p-5 flex flex-col items-center justify-center gap-2.5 cursor-pointer min-h-[160px] hover:border-border-strong hover:bg-paper-2 transition-colors"
         >
           <div className="w-9 h-9 rounded-full bg-paper-2 border border-border flex items-center justify-center">
-            <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            <svg
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              viewBox="0 0 24 24"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </div>
           <span className="font-sans text-[13px] text-ink-3 text-center leading-snug">
-            Adicionar<br/>personagem
+            Adicionar
+            <br />
+            personagem
           </span>
         </div>
       )}
