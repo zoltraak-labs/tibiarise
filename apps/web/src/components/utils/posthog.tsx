@@ -3,10 +3,7 @@
 
 import { getCookie } from "cookies-next/client";
 import { usePathname, useSearchParams } from "next/navigation";
-// @ts-expect-error
 import posthog from "posthog-js";
-// @ts-expect-error
-// @ts-expect-error
 import { PostHogProvider as PHProvider, usePostHog } from "posthog-js/react";
 import { Suspense, useEffect } from "react";
 
