@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "test": "node --import tsx --test 'src/**/*.test.ts'",
+    "test": "node ../../scripts/run-node-tests.js .test.ts",
     "ui:add": "npx shadcn@latest add",
     "deploy:web": "cd ../.. && npm run deploy:web"
   },
