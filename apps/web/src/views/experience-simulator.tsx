@@ -15,6 +15,7 @@ import {
   Compass,
   Zap,
 } from "lucide-react";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
@@ -437,6 +438,10 @@ export default function ExperienceSimulatorView() {
             </div>
           </div>
         )}
+        <PartnershipCard
+          placement="experience-simulator-results"
+          className="mt-8"
+        />
       </div>
     </HydrationBoundaryCustom>
   );

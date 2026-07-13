@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import {
   calculateTransfers,
   CalculatorTransfer,
@@ -555,6 +556,7 @@ export default function LootSplitView() {
           )}
         </Card>
       </div>
+      <PartnershipCard placement="loot-split-results" className="mt-6" />
     </div>
   );
 }

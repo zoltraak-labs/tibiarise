@@ -23,6 +23,7 @@ import {
 } from "@phosphor-icons/react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -828,6 +829,7 @@ export default function CharmFinderView() {
             )}
           </Card>
         </div>
+        <PartnershipCard placement="charm-finder-results" className="mt-6" />
       </div>
     </div>
   );

@@ -7,19 +7,31 @@ import {
   buildSnapshotRows,
   HighscoreSnapshotInput,
 } from "./lib/experience-ingest";
+import { nextProgressionStreak, tibiaDataEndpoint } from "@tibiarise/shared";
+import {
+  HttpResponseError,
+  isRetryableRequestError,
+  RequestScheduler,
+  retryDelayMilliseconds,
+} from "./lib/request-policy";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 
-// Optimized constants
-const BATCH_SIZE = 500;
-const TOTAL_PAGES = 20;
-const CONCURRENT_WORLDS = 2; // Reduced to avoid rate limiting
-const API_RATE_LIMIT = 3; // Max concurrent API requests (reduced to avoid 429)
-const REQUEST_DELAY_MS = 200; // Delay between requests in ms
-const FETCH_TIMEOUT = 30000; // 30 seconds
-const MAX_RETRIES = 3;
-const RETRY_ON_429_DELAY = 5000; // 5 seconds delay on 429 error
+function positiveInteger(name: string, fallback: number): number {
+  const configured = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isFinite(configured) && configured > 0 ? configured : fallback;
+}
+
+const DATABASE_INSERT_BATCH_SIZE = positiveInteger("DATABASE_INSERT_BATCH_SIZE", 500);
+const HIGHSCORE_PAGE_COUNT = positiveInteger("HIGHSCORE_PAGE_COUNT", 20);
+const WORLD_PROCESSING_CONCURRENCY = positiveInteger("WORLD_PROCESSING_CONCURRENCY", 2);
+const API_REQUEST_CONCURRENCY = positiveInteger("API_REQUEST_CONCURRENCY", 2);
+const API_MIN_REQUEST_INTERVAL_MS = positiveInteger("API_MIN_REQUEST_INTERVAL_MS", 300);
+const API_REQUEST_TIMEOUT_MS = positiveInteger("API_REQUEST_TIMEOUT_MS", 15_000);
+const API_MAX_RETRIES = positiveInteger("API_MAX_RETRIES", 3);
+const API_RETRY_BASE_DELAY_MS = positiveInteger("API_RETRY_BASE_DELAY_MS", 1_000);
+const API_RETRY_MAX_DELAY_MS = positiveInteger("API_RETRY_MAX_DELAY_MS", 15_000);
 
 interface HighscoreList {
   level: number;
@@ -91,9 +103,9 @@ async function fetchWithRetry<T>(
   } = {},
 ): Promise<T | null> {
   const {
-    maxRetries = MAX_RETRIES,
-    initialDelay = 1000,
-    maxDelay = 10000,
+    maxRetries = API_MAX_RETRIES,
+    initialDelay = API_RETRY_BASE_DELAY_MS,
+    maxDelay = API_RETRY_MAX_DELAY_MS,
     context = "Request",
   } = options;
 
@@ -101,10 +113,7 @@ async function fetchWithRetry<T>(
     try {
       return await fn();
     } catch (error) {
-      // Check if it's a 429 error
-      const is429 = error instanceof Error && error.message.includes("429");
-
-      if (attempt === maxRetries) {
+      if (attempt === maxRetries || !isRetryableRequestError(error)) {
         console.error(
           `${context} failed after ${maxRetries} retries:`,
           error instanceof Error ? error.message : error,
@@ -112,13 +121,15 @@ async function fetchWithRetry<T>(
         return null;
       }
 
-      // Use longer delay for 429 errors
-      const delay = is429
-        ? RETRY_ON_429_DELAY
-        : Math.min(initialDelay * Math.pow(2, attempt), maxDelay);
+      const delay = retryDelayMilliseconds({
+        attempt,
+        baseDelayMs: initialDelay,
+        maxDelayMs: maxDelay,
+        retryAfter: error instanceof HttpResponseError ? error.retryAfter : undefined,
+      });
 
       console.warn(
-        `${context} - ${is429 ? "Rate limited (429)" : "Failed"} - Retry ${attempt + 1}/${maxRetries} after ${delay}ms`,
+        `${context} failed - retry ${attempt + 1}/${maxRetries} after ${delay}ms`,
       );
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
@@ -126,44 +137,10 @@ async function fetchWithRetry<T>(
   return null;
 }
 
-// Rate limiter implementation (simple semaphore)
-class RateLimiter {
-  private running = 0;
-  private queue: Array<() => void> = [];
-
-  constructor(private limit: number) {}
-
-  async acquire(): Promise<void> {
-    if (this.running < this.limit) {
-      this.running++;
-      return;
-    }
-
-    return new Promise<void>((resolve) => {
-      this.queue.push(resolve);
-    });
-  }
-
-  release(): void {
-    this.running--;
-    const next = this.queue.shift();
-    if (next) {
-      this.running++;
-      next();
-    }
-  }
-
-  async run<T>(fn: () => Promise<T>): Promise<T> {
-    await this.acquire();
-    try {
-      return await fn();
-    } finally {
-      this.release();
-    }
-  }
-}
-
-const apiLimiter = new RateLimiter(API_RATE_LIMIT);
+const apiScheduler = new RequestScheduler(
+  API_REQUEST_CONCURRENCY,
+  API_MIN_REQUEST_INTERVAL_MS,
+);
 
 async function fetchHighscorePage(
   page: number,
@@ -171,13 +148,17 @@ async function fetchHighscorePage(
 ): Promise<HighscoreList[] | null> {
   const result = await fetchWithRetry(
     async () => {
-      const response = await fetch(
-        `${TIBIA_DATA_API_URL}/highscores/${world}/experience/all/${page}`,
-        { signal: AbortSignal.timeout(FETCH_TIMEOUT) },
-      );
+      const response = await apiScheduler.run(() => fetch(
+        tibiaDataEndpoint.highscores(world, page, TIBIA_DATA_API_URL),
+        { signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS) },
+      ));
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        throw new HttpResponseError({
+          status: response.status,
+          statusText: response.statusText,
+          retryAfter: response.headers.get("retry-after"),
+        });
       }
 
       const data = (await response.json()) as Highscores;
@@ -194,13 +175,17 @@ async function fetchCharacterDetails(
 ): Promise<TibiaDataCharacterResponse | null> {
   return fetchWithRetry(
     async () => {
-      const response = await fetch(
-        `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(name)}`,
-        { signal: AbortSignal.timeout(FETCH_TIMEOUT) },
-      );
+      const response = await apiScheduler.run(() => fetch(
+        tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL),
+        { signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS) },
+      ));
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        throw new HttpResponseError({
+          status: response.status,
+          statusText: response.statusText,
+          retryAfter: response.headers.get("retry-after"),
+        });
       }
 
       return (await response.json()) as TibiaDataCharacterResponse;
@@ -212,12 +197,18 @@ async function fetchCharacterDetails(
 async function getAllWorlds(): Promise<string[]> {
   const result = await fetchWithRetry(
     async () => {
-      const response = await fetch(`${TIBIA_DATA_API_URL}/worlds`, {
-        signal: AbortSignal.timeout(FETCH_TIMEOUT),
-      });
+      const response = await apiScheduler.run(() =>
+        fetch(tibiaDataEndpoint.worlds(TIBIA_DATA_API_URL), {
+          signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
+        }),
+      );
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        throw new HttpResponseError({
+          status: response.status,
+          statusText: response.statusText,
+          retryAfter: response.headers.get("retry-after"),
+        });
       }
 
       const data = (await response.json()) as WorldsApiResponse;
@@ -244,25 +235,19 @@ async function processWorld(
     const PAGES_PER_BATCH = 5;
     for (
       let batchStart = 0;
-      batchStart < TOTAL_PAGES;
+      batchStart < HIGHSCORE_PAGE_COUNT;
       batchStart += PAGES_PER_BATCH
     ) {
-      const batchEnd = Math.min(batchStart + PAGES_PER_BATCH, TOTAL_PAGES);
+      const batchEnd = Math.min(batchStart + PAGES_PER_BATCH, HIGHSCORE_PAGE_COUNT);
       const batchPromises = Array.from(
         { length: batchEnd - batchStart },
         (_, i) =>
-          apiLimiter.run(() => fetchHighscorePage(batchStart + i + 1, world)),
+          fetchHighscorePage(batchStart + i + 1, world),
       );
 
       const batchResults = await Promise.allSettled(batchPromises);
       results.push(...batchResults);
 
-      // Add delay between batches (except for last batch)
-      if (batchEnd < TOTAL_PAGES) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, REQUEST_DELAY_MS * 2),
-        );
-      }
     }
 
     const allHighscores: HighscoreList[] = [];
@@ -309,7 +294,7 @@ async function processWorld(
 
     const today = new Date();
     const names = uniqueHighscores.map((h) => h.name);
-    
+
     // Fetch existing characters in DB matching the names
     const existingCharacters = await prisma.character.findMany({
       where: { name: { in: names } },
@@ -398,9 +383,7 @@ async function processWorld(
       // Check for Name Change if not found
       if (!existingChar) {
         try {
-          const details = await apiLimiter.run(() =>
-            fetchCharacterDetails(data.name),
-          );
+          const details = await fetchCharacterDetails(data.name);
 
           if (details?.character.former_names) {
             // Check if any former name exists in our DB
@@ -452,31 +435,12 @@ async function processWorld(
         const lastExp = lastExpMap.get(characterId);
         const expChanged = BigInt(data.value) !== existingChar.experience;
 
-        // Calculate XP gained today
-        let xpGainedToday = BigInt(0);
-        if (lastExp !== undefined) {
-          xpGainedToday = BigInt(data.value) - lastExp.value;
-        } else {
-          xpGainedToday = BigInt(data.value);
-        }
-
-        // Streak logic
-        if (xpGainedToday === BigInt(0)) {
-          currentStreak = 0;
-        } else {
-          if (lastExp !== undefined) {
-            const diffTime = new Date(currentTimestamp).getTime() - new Date(lastExp.date).getTime();
-            const diffDays = diffTime / (1000 * 60 * 60 * 24);
-            
-            if (diffDays <= 2.2) {
-              currentStreak = (existingChar.streak || 0) + 1;
-            } else {
-              currentStreak = 1;
-            }
-          } else {
-            currentStreak = 1;
-          }
-        }
+        currentStreak = nextProgressionStreak({
+          currentStreak,
+          currentValue: BigInt(data.value),
+          previous: lastExp,
+          observedAt: currentTimestamp,
+        });
 
         const worldChanged = existingChar.world !== world;
         const nameChanged = existingChar.name !== data.name;
@@ -543,7 +507,7 @@ async function processWorld(
     let createdCharacters: { id: string; name: string }[] = [];
     if (newCharacters.length > 0) {
       console.log(`[${world}] Creating ${newCharacters.length} new characters`);
-      const characterChunks = chunk(newCharacters, BATCH_SIZE);
+      const characterChunks = chunk(newCharacters, DATABASE_INSERT_BATCH_SIZE);
 
       for (const batch of characterChunks) {
         await prisma.character.createMany({
@@ -646,7 +610,7 @@ async function processWorld(
       console.log(
         `[${world}] Creating ${newDailyExperiences.length} daily experience records`,
       );
-      const dailyChunks = chunk(newDailyExperiences, BATCH_SIZE);
+      const dailyChunks = chunk(newDailyExperiences, DATABASE_INSERT_BATCH_SIZE);
 
       for (const batch of dailyChunks) {
         await prisma.dailyExperience.createMany({
@@ -718,7 +682,7 @@ export async function seedPlayersExperience(): Promise<{
   stats.worldsTotal = worlds.length;
   console.log(`Processing ${worlds.length} worlds...`);
 
-  const worldChunks = chunk(worlds, CONCURRENT_WORLDS);
+  const worldChunks = chunk(worlds, WORLD_PROCESSING_CONCURRENCY);
 
   for (const worldBatch of worldChunks) {
     await Promise.all(worldBatch.map((world) => processWorld(world, stats)));

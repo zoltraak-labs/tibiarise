@@ -1,5 +1,6 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
+import { tibiaDataEndpoint } from "@tibiarise/shared";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -112,7 +113,7 @@ async function fetchCharacterDetails(
   return fetchWithRetry(
     async () => {
       const response = await fetch(
-        `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(name)}`,
+        tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL),
         { signal: AbortSignal.timeout(FETCH_TIMEOUT) },
       );
 

@@ -12,6 +12,7 @@ const STATIC_PATHS = [
   "/tools/boss-companion",
   "/world",
   "/support",
+  "/partners",
 ];
 
 function languageAlternates(path: string) {

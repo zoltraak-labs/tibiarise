@@ -8,7 +8,9 @@
     ".": "./src/index.ts",
     "./models": "./src/models/index.ts",
     "./utils": "./src/utils/index.ts",
-    "./charms": "./src/charms/index.ts"
+    "./charms": "./src/charms/index.ts",
+    "./character-progression": "./src/domains/character-progression/index.ts",
+    "./tibiadata": "./src/domains/tibiadata/index.ts"
   },
   "scripts": {
     "build": "tsc",

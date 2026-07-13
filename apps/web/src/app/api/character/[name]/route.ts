@@ -4,6 +4,11 @@ import { ExperienceTableValue } from "@/models/character-data.model";
 import { Character, DailyExperience } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  progressionDays,
+  progressionStreak,
+  tibiaDataEndpoint,
+} from "@tibiarise/shared";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -11,22 +16,7 @@ const TIBIA_DATA_API_URL =
 const PAGE_SIZE = 30;
 
 function mapExperienceTable(experienceTable: DailyExperience[]): ExperienceTableValue[] {
-  return experienceTable
-    .map((day, index) => {
-      if (index !== 0) {
-        return {
-          experience:
-            Number(day.value.toString()) -
-            Number(experienceTable[index - 1].value!.toString()),
-          totalExperience: Number(day.value.toString()),
-          date: day.date,
-          level: day.level,
-        };
-      }
-      return undefined;
-    })
-    .filter((day): day is ExperienceTableValue => day !== undefined)
-    .reverse();
+  return progressionDays(experienceTable);
 }
 
 function mapCharacterOutput(
@@ -65,41 +55,6 @@ function mapCharacterOutput(
   };
 }
 
-function calculateDynamicStreak(experiences: { value: bigint; date: string }[]): number {
-  if (experiences.length === 0) return 0;
-  
-  let streak = 0;
-  const sorted = [...experiences].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
-
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const todayRec = sorted[i];
-    const prevRec = sorted[i + 1];
-    
-    const todayVal = BigInt(todayRec.value.toString());
-    const prevVal = BigInt(prevRec.value.toString());
-    const xpGained = todayVal - prevVal;
-    
-    const diffTime = new Date(todayRec.date).getTime() - new Date(prevRec.date).getTime();
-    const diffDays = diffTime / (1000 * 60 * 60 * 24);
-    
-    if (xpGained > BigInt(0)) {
-      if (diffDays <= 2.2) {
-        streak++;
-      } else {
-        break;
-      }
-    } else {
-      if (i === 0) {
-        continue;
-      }
-      break;
-    }
-  }
-  return streak;
-}
-
 async function fetchCharacterData(name: string, page: number) {
   // Try exact match first (uses index), fall back to case-insensitive
   let character = await prisma.character.findFirst({ where: { name } });
@@ -127,7 +82,7 @@ async function fetchCharacterData(name: string, page: number) {
       select: { xpGained: true, date: true },
     }),
     fetch(
-      `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(character.name)}`,
+      tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL),
       { next: { revalidate: 300 } },
     ),
     prisma.dailyExperience.findMany({
@@ -151,10 +106,8 @@ async function fetchCharacterData(name: string, page: number) {
     ? { xp: Number(bestDayRow.xpGained.toString()), date: bestDayRow.date }
     : null;
 
-  // Calculate dynamic streak and use whichever is higher (dynamic vs db cached)
-  const dynamicStreak = calculateDynamicStreak(streakRows);
-  const finalStreak = Math.max(character.streak, dynamicStreak);
-  character.streak = finalStreak;
+  // The domain rule is authoritative; the cached value is only an ingest projection.
+  character.streak = progressionStreak(streakRows);
 
   const { experience: _exp, ...safeCharacter } = character;
   return { character: safeCharacter, experienceTable, characterDataResponse, total, hasMore, bestDayEver };

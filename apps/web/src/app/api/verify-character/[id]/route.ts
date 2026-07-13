@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { levelExperience } from "@/utils/level-formulae";
 import { NextRequest, NextResponse } from "next/server";
+import { tibiaDataEndpoint } from "@tibiarise/shared";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -73,9 +74,7 @@ export async function PUT(
 
     // Fetch character data from TibiaData API
     const response = await fetch(
-      `${TIBIA_DATA_API_URL}/character/${encodeURIComponent(
-        verification.characterName,
-      )}`,
+      tibiaDataEndpoint.character(verification.characterName, TIBIA_DATA_API_URL),
     );
 
     if (!response.ok) {
