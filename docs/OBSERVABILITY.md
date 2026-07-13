@@ -101,3 +101,34 @@ Sentry, and this repository remain synchronized.
 - Confirm alert recipients and test delivery for every route.
 - Search the committed diff for DSNs, tokens, cookies, passwords, and private keys.
 - Confirm Session Replay remains disabled and analytics consent is unchanged.
+
+## Controlled end-to-end validation
+
+The validation harness returns 404 unless both secret runtime variables are set:
+`OBSERVABILITY_VALIDATION_ENABLED=true` and a strong random
+`OBSERVABILITY_VALIDATION_TOKEN`. Keep it disabled by default and never give the
+token a `NEXT_PUBLIC_` prefix.
+
+During an approved staging or production window:
+
+1. Send `POST /api/observability-validation/session` with the token only in the
+   `Authorization: Bearer ...` header. The response stores a 15-minute signed
+   session in a `Secure`, `HttpOnly`, `SameSite=Strict`, `__Host-` cookie.
+2. Open `/{locale}/observability-validation/browser-error` and use its explicit
+   button to trigger a browser render failure.
+3. Send authenticated `POST` requests to
+   `/api/observability-validation/node-error` and
+   `/api/observability-validation/edge-error`.
+4. For every event, verify environment, release, mapped TypeScript stack, and the
+   absence of the token, cookie, request body, sensitive headers, PII, and Replay.
+5. Verify `/api/health` externally; verify `/api/ready` with a healthy database
+   and controlled rejection/timeout conditions.
+6. Run cron success and controlled failure paths. Correlate JSON, `jobRunId`, exit
+   code, and check-ins; then exercise a missed run and every documented alert.
+7. Attach timestamps, event/check-in links, sanitized logs, monitor screenshots,
+   alert deliveries, and any follow-ups to TIB-18.
+8. Set `OBSERVABILITY_VALIDATION_ENABLED=false`, remove the token from the
+   environment, redeploy, and confirm every harness URL returns 404.
+
+Never place the token in a query string, command output, screenshot, source map,
+browser storage, log, or Sentry event.
