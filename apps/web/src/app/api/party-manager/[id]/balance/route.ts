@@ -1,8 +1,9 @@
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
 import { NextRequest, NextResponse } from "next/server";
 import { getDateFilterRange } from "@/utils/date-filter";
+import { calculatePartyBalance } from "@/domains/party-tracking";
+import { requirePartyMembership } from "@/domains/party-tracking/authenticated-party";
 
 // GET - Computed party balance
 export async function GET(
@@ -12,23 +13,9 @@ export async function GET(
   const { id } = await params;
 
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-    });
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    const membership = await prisma.partyMember.findFirst({
-      where: { partyId: id, userId: user.id },
-    });
-    if (!membership) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const access = await requirePartyMembership(id);
+    if (!access.allowed) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const period = request.nextUrl.searchParams.get("period");
@@ -46,37 +33,8 @@ export async function GET(
       }),
     ]);
 
-    let totalLoot = BigInt(0);
-    let totalSupplies = BigInt(0);
-    let netBalance = BigInt(0);
-
-    for (const s of sessions) {
-      totalLoot += s.loot;
-      totalSupplies += s.supplies;
-      netBalance += s.balance;
-    }
-
-    let totalDropsValue = BigInt(0);
-    let totalDropsValueTc = BigInt(0);
-
-    for (const d of drops) {
-      if (d.currency === "TIBIA_COIN") {
-        totalDropsValueTc += d.value * BigInt(d.quantity);
-      } else {
-        totalDropsValue += d.value * BigInt(d.quantity);
-      }
-    }
-
     return NextResponse.json(
-      serializeBigInt({
-        totalLoot,
-        totalSupplies,
-        netBalance,
-        totalDropsValue,
-        totalDropsValueTc,
-        sessionCount: sessions.length,
-        dropCount: drops.length,
-      }),
+      serializeBigInt(calculatePartyBalance(sessions, drops)),
     );
   } catch (error) {
     console.error("Error computing balance:", error);

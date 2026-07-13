@@ -13,6 +13,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { getCookie } from "cookies-next/client";
 import { Suspense, useState } from "react";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
@@ -122,6 +123,11 @@ export default function CharacterProfileView() {
               <div className="px-8 mb-[14px]">
                 <Badges />
               </div>
+
+              <PartnershipCard
+                placement="character-progress"
+                className="px-8 mb-[14px]"
+              />
 
               {/* 30-day bar chart */}
               <div className="px-8 mb-[14px]">

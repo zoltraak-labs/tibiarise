@@ -1229,5 +1229,33 @@
       "mech_fear_gaze": "Mirada (Fear Gaze)",
       "fear_gaze": "Mirada del miedo. Corran a los bordes."
     }
+  },
+  "Partnerships": {
+    "card": {
+      "regionLabel": "Colaboración",
+      "sponsoredLabel": "Colaboración patrocinada",
+      "availableLabel": "Espacio para colaboración",
+      "houseHeadline": "Crece con la comunidad TibiaRise",
+      "houseDescription": "Los servicios relevantes de Tibia pueden llegar a jugadores aquí, sin anuncios invasivos ni redes de rastreo.",
+      "houseCta": "Colabora con nosotros"
+    },
+    "page": {
+      "metaTitle": "Colabora con TibiaRise",
+      "metaDescription": "Crea una colaboración relevante y respetuosa con la comunidad de jugadores de TibiaRise.",
+      "eyebrow": "Colaboraciones TibiaRise",
+      "title": "Colaboraciones útiles, nunca anuncios molestos.",
+      "description": "Damos espacio a servicios que realmente ayudan a jugadores de Tibia. Cada colaboración es revisada, identificada claramente y diseñada por TibiaRise para preservar la experiencia.",
+      "principlesTitle": "Cómo funcionan las colaboraciones",
+      "principles": [
+        "Una ubicación discreta por página pública elegible.",
+        "Identificación clara y presentación controlada por TibiaRise.",
+        "Solo servicios relevantes y confiables para Tibia.",
+        "Sin ventanas emergentes, autoplay, controles engañosos ni rastreo de redes publicitarias."
+      ],
+      "formatLabel": "Formato nativo",
+      "formatTitle": "Una tarjeta integrada en el producto",
+      "formatDescription": "Los colaboradores proporcionan un logo aprobado, un mensaje breve y objetivo y un destino seguro. TibiaRise gestiona el diseño adaptable y la localización en inglés, portugués y español.",
+      "contactCta": "Hablar sobre colaboración"
+    }
   }
 }

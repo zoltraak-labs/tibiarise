@@ -31,6 +31,7 @@ import {
 } from "recharts";
 import type { CharacterData } from "@/models/character-data.model";
 import { CrownIcon } from "@phosphor-icons/react";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -496,6 +497,10 @@ export default function CompareCharactersView() {
             )}
           </div>
         ) : null}
+        <PartnershipCard
+          placement="compare-characters-results"
+          className="mt-6"
+        />
       </div>
     </HydrationBoundaryCustom>
   );

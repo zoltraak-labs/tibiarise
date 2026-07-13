@@ -3,6 +3,7 @@
 import { CharacterData } from "@/models/character-data.model";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
+import { tibiaDataEndpoint } from "@tibiarise/shared";
 
 export const getCharacterData = async (name: string, page = 1) => {
   const data = await fetch(`/api/character/${name}?page=${page}`);
@@ -11,7 +12,7 @@ export const getCharacterData = async (name: string, page = 1) => {
 };
 
 export const getCharacterDataFromTibiaData = async (name: string) => {
-  const data = await fetch(`https://api.tibiadata.com/v4/character/${name}`);
+  const data = await fetch(tibiaDataEndpoint.character(name));
   const res = await data.json();
 
   if (!res || !res.character) {

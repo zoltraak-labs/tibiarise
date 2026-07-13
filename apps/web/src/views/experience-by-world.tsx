@@ -5,6 +5,7 @@ import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 export default function ExperienceByWorld() {
   const t = useTranslations("ExperienceByWorldPage");
@@ -33,6 +34,8 @@ export default function ExperienceByWorld() {
 
           {/* Table with server banner, podium, vocation filter */}
           <ExperienceByWorldTable />
+
+          <PartnershipCard placement="world-ranking" className="mt-6" />
         </div>
       </Suspense>
     </HydrationBoundaryCustom>

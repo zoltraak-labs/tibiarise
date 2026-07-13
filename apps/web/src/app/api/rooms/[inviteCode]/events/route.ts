@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { sseClients } from "@/lib/sse-registry";
 import { NextRequest } from "next/server";
+import { projectBossRoom } from "@/domains/boss-room";
 
 export async function GET(
   request: NextRequest,
@@ -32,14 +33,7 @@ export async function GET(
       sseClients[inviteCode].add(controller);
 
       // Send initial SYNC event to establish baseline clocks
-      const initialPayload = JSON.stringify({
-        status: room.status,
-        startedAt: room.startedAt,
-        pausedAt: room.pausedAt,
-        elapsedMs: room.elapsedMs,
-        mechanics: room.mechanics,
-        bossName: room.bossName,
-      });
+      const initialPayload = JSON.stringify(projectBossRoom(room));
 
       controller.enqueue(
         new TextEncoder().encode(`event: room-sync\ndata: ${initialPayload}\n\n`)

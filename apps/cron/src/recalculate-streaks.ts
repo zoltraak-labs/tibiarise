@@ -1,46 +1,9 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
+import { progressionStreak } from "@tibiarise/shared";
 
 const connectionString = process.env.DATABASE_URL!;
-
-function calculateDynamicStreak(
-  experiences: { value: bigint; date: string }[],
-): number {
-  if (experiences.length === 0) return 0;
-
-  let streak = 0;
-  const sorted = [...experiences].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
-
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const todayRec = sorted[i];
-    const prevRec = sorted[i + 1];
-
-    const todayVal = BigInt(todayRec.value.toString());
-    const prevVal = BigInt(prevRec.value.toString());
-    const xpGained = todayVal - prevVal;
-
-    const diffTime =
-      new Date(todayRec.date).getTime() - new Date(prevRec.date).getTime();
-    const diffDays = diffTime / (1000 * 60 * 60 * 24);
-
-    if (xpGained > BigInt(0)) {
-      if (diffDays <= 2.2) {
-        streak++;
-      } else {
-        break;
-      }
-    } else {
-      if (i === 0) {
-        continue;
-      }
-      break;
-    }
-  }
-  return streak;
-}
 
 function chunk<T>(array: T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -106,7 +69,7 @@ async function main() {
             take: 365,
           });
 
-          const newStreak = calculateDynamicStreak(experiences);
+          const newStreak = progressionStreak(experiences);
           if (newStreak !== char.streak) {
             console.log(
               `Updating ${char.name}: ${char.streak} -> ${newStreak}`,

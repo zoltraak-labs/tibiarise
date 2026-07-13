@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Card } from "@tibiarise/ui";
+import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 export default function ToolsView() {
   const t = useTranslations("ToolsPage");
@@ -104,6 +105,8 @@ export default function ToolsView() {
           </Link>
         ))}
       </div>
+
+      <PartnershipCard placement="tools-directory" className="mt-6" />
     </div>
   );
 }
