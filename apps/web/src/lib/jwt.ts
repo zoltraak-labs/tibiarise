@@ -16,8 +16,7 @@ export async function verifyInviteToken(token: string): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, key);
     return payload.partyId as string;
-  } catch (error) {
-    console.error("JWT Verification failed:", error); // DEBUG
+  } catch {
     return null;
   }
 }

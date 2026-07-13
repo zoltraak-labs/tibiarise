@@ -1,6 +1,6 @@
 {
   "buildCommand": "npm run deploy:web",
-  "installCommand": "rm -f package-lock.json && npm install",
+  "installCommand": "npm ci",
   "framework": "nextjs",
   "outputDirectory": "apps/web/.next"
 }

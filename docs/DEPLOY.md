@@ -66,7 +66,15 @@ Este guia detalha como fazer deploy dos apps do monorepo TibiaRise.
    NEXTAUTH_SECRET=sua-secret-key
    GOOGLE_CLIENT_ID=seu-google-client-id
    GOOGLE_CLIENT_SECRET=seu-google-client-secret
+   NEXT_PUBLIC_SENTRY_DSN=https://public-dsn.example
+   NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
+   NEXT_PUBLIC_SENTRY_RELEASE=<git-commit-sha>
+   SENTRY_DSN=https://server-dsn.example
    ```
+
+   Configure `SENTRY_ORG`, `SENTRY_PROJECT`, and the secret `SENTRY_AUTH_TOKEN`
+   only in the build environment. See `docs/OBSERVABILITY.md` for the complete
+   exposure model and source-map verification checklist.
 
 ### 1.2 Configuração do vercel.json (opcional)
 
@@ -138,6 +146,9 @@ vercel --prod
    DATABASE_URL=postgresql://user:password@host:5432/tibiarise
    TIBIA_DATA_API_URL=https://api.tibiadata.com/v4
    NODE_ENV=production
+   SENTRY_DSN=https://cron-dsn.example
+   SENTRY_ENVIRONMENT=production
+   SENTRY_RELEASE=<same-git-commit-sha-as-web>
    ```
 
 ### 2.3 Configurar como Cron Job
@@ -153,6 +164,7 @@ No Coolify, você pode configurar o container para rodar como cron:
    Name: Seed Experience
    Command: node dist/index.js seed
    Cron Expression: 0 */6 * * *  (a cada 6 horas)
+   Timezone: America/Sao_Paulo
    ```
 
 3. Adicione outra tarefa:
@@ -160,6 +172,7 @@ No Coolify, você pode configurar o container para rodar como cron:
    Name: Cleanup Old Data
    Command: node dist/index.js cleanup
    Cron Expression: 0 3 * * 0  (todo domingo às 3h)
+   Timezone: America/Sao_Paulo
    ```
 
 **Opção B: Crontab no Container**
@@ -299,6 +312,9 @@ Configure alertas para:
 - Falha no cron job
 - Erro de conexão com banco
 - Alto uso de memória/CPU
+
+Os thresholds, monitores, probes e destinatários que precisam de validação estão
+definidos no runbook canônico em `docs/OBSERVABILITY.md`.
 
 ---
 

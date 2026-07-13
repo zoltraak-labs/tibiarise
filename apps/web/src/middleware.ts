@@ -6,6 +6,7 @@ import { routing } from "./i18n/routing";
 const PROTECTED_ROUTES = ["/dashboard", "/settings"];
 
 export default async function middleware(request: NextRequest) {
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   const isProtected = PROTECTED_ROUTES.some((route) =>
     request.nextUrl.pathname.includes(route),
   );
@@ -23,6 +24,7 @@ export default async function middleware(request: NextRequest) {
   const handleI18nRouting = createMiddleware(routing);
   const response = handleI18nRouting(request);
   response.headers.set("x-your-custom-locale", defaultLocale);
+  response.headers.set("x-request-id", requestId);
 
   return response;
 }
