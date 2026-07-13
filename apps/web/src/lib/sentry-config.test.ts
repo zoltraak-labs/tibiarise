@@ -9,7 +9,10 @@ import {
 describe("Sentry web configuration", () => {
   it("only enables telemetry when the runtime has a DSN", () => {
     assert.equal(getSentryRuntimeConfig(undefined, {}).enabled, false);
-    assert.equal(getSentryRuntimeConfig("https://dsn.invalid/1", {}).enabled, true);
+    assert.equal(
+      getSentryRuntimeConfig("https://dsn.invalid/1", {}).enabled,
+      true,
+    );
   });
 
   it("uses one public release and environment in every web runtime", () => {

@@ -35,12 +35,12 @@ const configuredNext = withNextIntl(nextConfig);
 
 export default hasSourceMapCredentials()
   ? withSentryConfig(configuredNext, {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  widenClientFileUpload: true,
-  tunnelRoute: "/monitoring",
-  silent: !process.env.CI,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      widenClientFileUpload: true,
+      tunnelRoute: "/monitoring",
+      silent: !process.env.CI,
       webpack: {
         treeshake: { removeDebugLogging: true },
       },

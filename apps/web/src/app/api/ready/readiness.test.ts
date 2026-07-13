@@ -78,6 +78,9 @@ describe("operational probes", () => {
       database: "unavailable",
     });
     assert.ok(elapsedMs >= 8, `probe resolved too early after ${elapsedMs}ms`);
-    assert.ok(elapsedMs < 1_000, `probe resolved too late after ${elapsedMs}ms`);
+    assert.ok(
+      elapsedMs < 1_000,
+      `probe resolved too late after ${elapsedMs}ms`,
+    );
   });
 });
