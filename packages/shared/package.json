@@ -14,7 +14,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "test": "node ../../scripts/run-node-tests.js .test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
