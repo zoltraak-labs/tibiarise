@@ -14,6 +14,7 @@ import { WebApplicationJsonLd } from "./web-application-json-ld";
 
 interface ToolSeoContentProps {
   intro: string;
+  details: Array<{ title: string; description: string }>;
   faqTitle: string;
   faq: FaqItem[];
   application: {
@@ -34,6 +35,7 @@ interface ToolSeoContentProps {
  */
 export function ToolSeoContent({
   intro,
+  details,
   faqTitle,
   faq,
   application,
@@ -42,9 +44,38 @@ export function ToolSeoContent({
 }: ToolSeoContentProps) {
   return (
     <div className="px-8 pt-8 pb-12 border-t border-border mt-2">
+      <nav
+        aria-label="Breadcrumb"
+        className="font-mono text-[11px] text-ink-3 mb-6"
+      >
+        {breadcrumb.map((item, index) => (
+          <span key={item.url}>
+            {index > 0 && " › "}
+            <a href={item.url} className="hover:text-sage hover:underline">
+              {item.name}
+            </a>
+          </span>
+        ))}
+      </nav>
       <p className="text-[13px] text-ink-2 leading-relaxed w-full mb-8">
         {intro}
       </p>
+
+      <div className="grid gap-4 md:grid-cols-2 mb-8">
+        {details.map((detail) => (
+          <section
+            key={detail.title}
+            className="border border-border rounded-md bg-paper-2 p-4"
+          >
+            <h2 className="text-sm font-medium text-ink mb-1">
+              {detail.title}
+            </h2>
+            <p className="text-[13px] leading-relaxed text-ink-3">
+              {detail.description}
+            </p>
+          </section>
+        ))}
+      </div>
 
       {faq.length > 0 && (
         <div className="w-full">

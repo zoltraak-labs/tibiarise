@@ -3,8 +3,8 @@ import {
   CheckCircle,
   ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
-import { getTranslations } from "next-intl/server";
-import { buildAlternates } from "@/lib/seo";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { buildLocalizedMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -14,14 +14,21 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Partnerships.page" });
 
-  return {
+  return buildLocalizedMetadata({
+    locale,
+    path: "/partners",
     title: t("metaTitle"),
     description: t("metaDescription"),
-    alternates: buildAlternates(locale, "/partners"),
-  };
+  });
 }
 
-export default async function PartnersPage() {
+export default async function PartnersPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations("Partnerships.page");
   const principles = t.raw("principles") as string[];
 

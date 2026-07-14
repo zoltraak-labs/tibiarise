@@ -7,6 +7,7 @@ import {
   getDayKey,
   type HighscoreSnapshotInput,
 } from "./lib/experience-ingest";
+import { notifyCanonicalCharacters } from "./lib/indexnow";
 import {
   HttpResponseError,
   isRetryableRequestError,
@@ -328,6 +329,8 @@ async function processWorld(
         world: true,
         formerWorlds: true,
         formerNames: true,
+        verified: true,
+        dailyExperience: { select: { id: true }, take: 2 },
       },
     });
 
@@ -397,6 +400,7 @@ async function processWorld(
     }[] = [];
 
     const currentTimestamp = new Date().toISOString();
+    const previousEligibleNames: string[] = [];
 
     for (const data of uniqueHighscores) {
       let existingChar = characterByName.get(data.name);
@@ -419,6 +423,8 @@ async function processWorld(
                 world: true,
                 formerWorlds: true,
                 formerNames: true,
+                verified: true,
+                dailyExperience: { select: { id: true }, take: 2 },
               },
             });
 
@@ -509,6 +515,12 @@ async function processWorld(
           }
 
           if (nameChanged) {
+            if (
+              existingChar.verified &&
+              existingChar.dailyExperience.length > 1
+            ) {
+              previousEligibleNames.push(existingChar.name);
+            }
             updates.name = data.name;
             updates.formerNames = [
               ...(existingChar.formerNames || []),
@@ -646,6 +658,28 @@ async function processWorld(
       }
 
       stats.dailyExperiencesCreated += newDailyExperiences.length;
+    }
+
+    const changedCharacterIds = [
+      ...new Set(newDailyExperiences.map((row) => row.characterId)),
+    ];
+    if (changedCharacterIds.length > 0 || previousEligibleNames.length > 0) {
+      const eligibleCharacters = await prisma.character.findMany({
+        where: {
+          id: { in: changedCharacterIds },
+          verified: true,
+        },
+        select: {
+          name: true,
+          dailyExperience: { select: { id: true }, take: 2 },
+        },
+      });
+      await notifyCanonicalCharacters([
+        ...previousEligibleNames,
+        ...eligibleCharacters
+          .filter((character) => character.dailyExperience.length > 1)
+          .map((character) => character.name),
+      ]);
     }
 
     const executionTime = (Date.now() - startTime) / 1000;

@@ -24,6 +24,7 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "Tibia Rise",
+  robots: { index: false, follow: false },
 };
 
 export default async function RootLayout(

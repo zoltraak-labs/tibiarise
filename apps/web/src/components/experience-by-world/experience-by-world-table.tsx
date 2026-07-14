@@ -20,7 +20,6 @@ import {
   SelectValue,
   Skeleton,
 } from "@tibiarise/ui";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link } from "@/i18n/routing";
@@ -43,7 +42,6 @@ export const ExperienceByWorldTable = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const { data, isLoading } = useGetExperienceByWorld();
-  const _searchParams = useSearchParams();
 
   const columns: ColumnDef<PlayerExperienceByWorld>[] = [
     {
@@ -75,7 +73,7 @@ export const ExperienceByWorldTable = () => {
       ),
       cell: ({ row }) => (
         <Link
-          href={`/character/${row.original.characterName}`}
+          href={`/character/${encodeURIComponent(row.original.characterName)}`}
           className="text-[13px] font-medium text-ink hover:text-sage hover:underline underline-offset-2 transition-colors"
         >
           {row.original.characterName}
