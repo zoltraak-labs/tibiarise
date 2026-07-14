@@ -1,6 +1,7 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
 import { tibiaDataEndpoint } from "@tibiarise/shared";
+import { notifyCanonicalCharacters } from "./lib/indexnow";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -134,6 +135,7 @@ async function mergeCharacters(masterId: string, duplicateId: string) {
   const master = await prisma.character.findUnique({ where: { id: masterId } });
   const duplicate = await prisma.character.findUnique({
     where: { id: duplicateId },
+    include: { _count: { select: { dailyExperience: true } } },
   });
 
   if (!master || !duplicate) {
@@ -175,6 +177,19 @@ async function mergeCharacters(masterId: string, duplicateId: string) {
   await prisma.character.delete({
     where: { id: duplicateId },
   });
+
+  const indexNowNames: string[] = [];
+  if (duplicate.verified && duplicate._count.dailyExperience > 1) {
+    indexNowNames.push(duplicate.name);
+  }
+  const updatedMaster = await prisma.character.findUnique({
+    where: { id: masterId },
+    include: { _count: { select: { dailyExperience: true } } },
+  });
+  if (updatedMaster?.verified && updatedMaster._count.dailyExperience > 1) {
+    indexNowNames.push(updatedMaster.name);
+  }
+  await notifyCanonicalCharacters(indexNowNames);
 
   console.log(`Merge complete. New streak: ${newStreak}`);
 }

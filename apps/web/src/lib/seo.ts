@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 
 export const SITE_URL = "https://tibiarise.app";
@@ -22,4 +23,58 @@ export function buildAlternates(locale: string, path: string) {
     canonical: `${SITE_URL}/${locale}${normalizedPath}`,
     languages,
   };
+}
+
+export interface LocalizedMetadataContract {
+  locale: string;
+  path: string;
+  title: string;
+  description: string;
+  index?: boolean;
+  follow?: boolean;
+  openGraphType?: "website" | "profile";
+}
+
+/**
+ * Builds the complete metadata contract for a localized page. Callers must
+ * choose the route path and index policy explicitly so metadata cannot fall
+ * back to a canonical or robots policy inherited from another page.
+ */
+export function buildLocalizedMetadata({
+  locale,
+  path,
+  title,
+  description,
+  index = true,
+  follow = true,
+  openGraphType = "website",
+}: LocalizedMetadataContract): Metadata {
+  const alternates = buildAlternates(locale, path);
+
+  return {
+    title,
+    description,
+    alternates,
+    robots: { index, follow },
+    openGraph: {
+      type: openGraphType,
+      url: alternates.canonical,
+      title,
+      description,
+    },
+  };
+}
+
+/**
+ * Produces JSON that is safe to place inside an HTML script element. Escaping
+ * `<` prevents user-controlled values such as `</script>` from terminating
+ * the element while preserving the value after JSON.parse.
+ */
+export function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }

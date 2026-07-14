@@ -168,6 +168,42 @@ export default function BossCompanionView() {
         </p>
       </div>
 
+      <section
+        className="mb-8 space-y-4"
+        aria-labelledby="boss-companion-answer"
+      >
+        <h2 id="boss-companion-answer" className="text-xl font-medium text-ink">
+          {t("BossCompanionPage.answerTitle")}
+        </h2>
+        <p className="text-sm leading-relaxed text-ink-2">
+          {t("BossCompanionPage.answer")}
+        </p>
+        <div className="grid gap-4 md:grid-cols-2 text-sm">
+          {(
+            [
+              "how",
+              "alerts",
+              "bosses",
+              "example",
+              "limitations",
+              "source",
+            ] as const
+          ).map((key) => (
+            <div
+              key={key}
+              className="rounded-md border border-border bg-paper-2 p-4"
+            >
+              <h3 className="font-medium text-ink mb-1">
+                {t(`BossCompanionPage.content.${key}.title`)}
+              </h3>
+              <p className="text-ink-3 leading-relaxed">
+                {t(`BossCompanionPage.content.${key}.description`)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: Custom Boss Creator (7 cols) */}
         <div className="lg:col-span-7 space-y-6">

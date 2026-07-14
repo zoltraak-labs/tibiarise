@@ -10,9 +10,12 @@ import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { ProgressLog } from "@/components/progress/progress-log";
-import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link, useRouter } from "@/i18n/routing";
-import { useGetCharacterData } from "@/queries/character-data.queries";
+import type { CharacterData } from "@/models/character-data.model";
+import {
+  CharacterDataProvider,
+  useGetCharacterData,
+} from "@/queries/character-data.queries";
 
 function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
@@ -80,12 +83,17 @@ function CharacterPageHeader() {
   );
 }
 
-export default function CharacterProfileView() {
+export default function CharacterProfileView({
+  name,
+  initialData,
+}: {
+  name: string;
+  initialData: CharacterData;
+}) {
   const t = useTranslations();
-  const { data, isLoading } = useGetCharacterData();
 
   return (
-    <HydrationBoundaryCustom>
+    <CharacterDataProvider name={name} initialData={initialData}>
       <Suspense
         fallback={
           <div className="p-8 text-ink-3 text-sm">{t("General.loading")}</div>
@@ -95,55 +103,44 @@ export default function CharacterProfileView() {
           {/* Header: breadcrumb + title + inline search */}
           <CharacterPageHeader />
 
-          {!data?.character && !isLoading ? (
-            <div className="px-8 py-16 text-center font-mono text-[12px] text-ink-3">
-              {t("CharacterPage.notFound")}
+          {initialData.experienceTable.length === 0 && (
+            <div className="mx-8 mt-[14px] bg-paper-2 border border-border text-ink-3 px-4 py-3 rounded-sm font-mono text-[12px] text-center">
+              {t("CharacterPage.notTracked")}
             </div>
-          ) : (
-            <>
-              {data?.experienceTable && data.experienceTable.length === 0 && (
-                <div className="mx-8 mt-[14px] bg-paper-2 border border-border text-ink-3 px-4 py-3 rounded-sm font-mono text-[12px] text-center">
-                  {t("CharacterPage.notTracked")}
-                </div>
-              )}
+          )}
 
-              {/* XP Hero */}
-              <XpHeroStat />
+          {/* XP Hero */}
+          <XpHeroStat />
 
-              {/* 2-col: Character card + Progress Log */}
-              <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
-                <CharacterInformation />
-                {(isLoading ||
-                  (data?.experienceTable &&
-                    data.experienceTable.length > 0)) && <ProgressLog />}
-              </div>
+          {/* 2-col: Character card + Progress Log */}
+          <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
+            <CharacterInformation />
+            {initialData.experienceTable.length > 0 && <ProgressLog />}
+          </div>
 
-              {/* Achievements */}
-              <div className="px-8 mb-[14px]">
-                <Badges />
-              </div>
+          {/* Achievements */}
+          <div className="px-8 mb-[14px]">
+            <Badges />
+          </div>
 
-              <PartnershipCard
-                placement="character-progress"
-                className="px-8 mb-[14px]"
-              />
+          <PartnershipCard
+            placement="character-progress"
+            className="px-8 mb-[14px]"
+          />
 
-              {/* 30-day bar chart */}
-              <div className="px-8 mb-[14px]">
-                <ProgressTimeline />
-              </div>
+          {/* 30-day bar chart */}
+          <div className="px-8 mb-[14px]">
+            <ProgressTimeline />
+          </div>
 
-              {/* XP table */}
-              {(isLoading ||
-                (data?.experienceTable && data.experienceTable.length > 0)) && (
-                <div className="px-8">
-                  <ExperienceTable />
-                </div>
-              )}
-            </>
+          {/* XP table */}
+          {initialData.experienceTable.length > 0 && (
+            <div className="px-8">
+              <ExperienceTable />
+            </div>
           )}
         </div>
       </Suspense>
-    </HydrationBoundaryCustom>
+    </CharacterDataProvider>
   );
 }

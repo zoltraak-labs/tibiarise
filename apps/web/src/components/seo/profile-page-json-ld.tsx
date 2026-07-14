@@ -6,12 +6,16 @@ export function ProfilePageJsonLd({
   vocation,
   world,
   url,
+  progressionDays,
+  recentExperience,
 }: {
   name: string;
   level: number;
   vocation: string | null;
   world: string;
   url: string;
+  progressionDays: number;
+  recentExperience: number;
 }) {
   return (
     <JsonLd
@@ -20,19 +24,31 @@ export function ProfilePageJsonLd({
         "@type": "ProfilePage",
         url,
         mainEntity: {
-          "@type": "Person",
+          "@type": "Thing",
           name,
-          affiliation: {
-            "@type": "Organization",
-            name: `${world} (Tibia)`,
+          description: `${name} is a player character in Tibia, not a real person.`,
+          isPartOf: {
+            "@type": "VideoGame",
+            name: "Tibia",
           },
           additionalProperty: [
-            { "@type": "PropertyValue", name: "level", value: level },
+            { "@type": "PropertyValue", name: "Level", value: level },
+            { "@type": "PropertyValue", name: "World", value: world },
+            {
+              "@type": "PropertyValue",
+              name: "Tracked progression days",
+              value: progressionDays,
+            },
+            {
+              "@type": "PropertyValue",
+              name: "Recent experience gained",
+              value: recentExperience,
+            },
             ...(vocation
               ? [
                   {
                     "@type": "PropertyValue",
-                    name: "vocation",
+                    name: "Vocation",
                     value: vocation,
                   },
                 ]

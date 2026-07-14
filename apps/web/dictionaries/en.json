@@ -1,5 +1,7 @@
 {
   "General": {
+    "home": "Home",
+    "tools": "Tools",
     "loading": "Fetching your data...",
     "error": "Something went wrong. Please try again.",
     "noData": "No data found for this character.",
@@ -199,6 +201,23 @@
   "ExperienceByWorldPage": {
     "title": "World XP rankings",
     "subtitle": "Track the top experience gainers across all worlds.",
+    "periods": {
+      "daily": "the last server-save day",
+      "weekly": "the last 7 server-save days",
+      "monthly": "the last server-save month"
+    },
+    "answerTitle": "What does this ranking show?",
+    "answer": "{name} leads {world} for {period} with {xp} positive XP gained in tracked snapshots.",
+    "methodologyTitle": "Methodology",
+    "methodology": "TibiaRise sums positive daily XP changes between stored character snapshots and ranks up to 100 characters from highest to lowest gain.",
+    "cutoffTitle": "Period and cutoff",
+    "cutoff": "This ranking covers {start} through {end}. Windows close at the Tibia server-save boundary, 08:00 UTC.",
+    "freshnessTitle": "Data update",
+    "freshness": "Latest included snapshot updated {date}.",
+    "freshnessUnknown": "No included snapshot has an update timestamp.",
+    "limitationsTitle": "Limitations",
+    "limitations": "Only characters and positive gains captured by TibiaRise are included. Death losses, missing snapshots and newly tracked characters can affect comparisons.",
+    "invalidState": "Choose a valid world and daily, weekly or monthly period to view a ranking.",
     "form": {
       "world": {
         "label": "Select world"
@@ -250,7 +269,9 @@
     },
     "meta": {
       "title": "Tibia Experience Rankings by World | TibiaRise",
-      "description": "Daily experience rankings and top XP gainers for every Tibia world."
+      "description": "Daily experience rankings and top XP gainers for every Tibia world.",
+      "rankingTitle": "{world} XP Ranking — {period} | TibiaRise",
+      "rankingDescription": "See the {world} Tibia XP ranking for {period}, including top gainers, methodology, cutoff and data freshness."
     }
   },
   "SupportPage": {
@@ -315,6 +336,28 @@
     },
     "seo": {
       "intro": "Compare two Tibia characters side by side — level, vocation, experience history and more — to see who's progressing faster or scout a hunting partner before you commit.",
+      "details": [
+        {
+          "title": "Method and inputs",
+          "description": "Enter two character names. TibiaRise retrieves each tracked character's level, vocation, world and daily experience snapshots, then compares the same fields side by side."
+        },
+        {
+          "title": "Output",
+          "description": "You receive current character facts and a comparable view of recent progression, including experience and level changes."
+        },
+        {
+          "title": "Example",
+          "description": "Comparing a level 300 knight with a level 310 paladin shows their current vocations and which character gained more experience during the tracked period."
+        },
+        {
+          "title": "Limitations",
+          "description": "Historical comparisons only cover snapshots already stored by TibiaRise. A newly tracked or renamed character may have little or no history."
+        },
+        {
+          "title": "Source and review",
+          "description": "Current character facts come from TibiaData; historical snapshots come from TibiaRise tracking. Method last reviewed in July 2026."
+        }
+      ],
       "faqTitle": "Frequently asked questions",
       "faq": [
         {
@@ -361,6 +404,28 @@
     },
     "seo": {
       "intro": "Use this Tibia experience calculator to simulate how many hunting days you need to reach a target level, based on your recent daily experience gains.",
+      "details": [
+        {
+          "title": "Method and inputs",
+          "description": "Enter your current level, target level and average daily XP. The calculator uses Tibia's published level experience curve to find the missing XP and divides it by your daily pace."
+        },
+        {
+          "title": "Output",
+          "description": "You receive the estimated number of days and a projected calendar date for reaching the target level."
+        },
+        {
+          "title": "Example",
+          "description": "If 20,000,000 XP remain and you earn 2,000,000 XP per day, the estimate is 10 days."
+        },
+        {
+          "title": "Limitations",
+          "description": "The projection assumes a constant daily pace. Deaths, boosts, double-XP events and days without hunting can change the actual date."
+        },
+        {
+          "title": "Source and review",
+          "description": "Level requirements follow Tibia's published experience curve. Calculation method last reviewed in July 2026."
+        }
+      ],
       "faqTitle": "Frequently asked questions",
       "faq": [
         {
@@ -420,6 +485,28 @@
     },
     "seo": {
       "intro": "TibiaRise's loot split calculator makes it easy to divide loot fairly after a party hunt in Tibia. Paste the log from the in-game party hunt analyzer and instantly get a fair share per player plus the exact bank transfers needed to settle up — no manual math, no spreadsheets.",
+      "details": [
+        {
+          "title": "Method and inputs",
+          "description": "Paste the complete Party Hunt Analyzer log. TibiaRise reads each member's loot, supplies and balance, then includes selected extra expenses and divides the combined result equally among included players."
+        },
+        {
+          "title": "Output",
+          "description": "You receive the profit or loss per player and the minimum set of suggested bank transfers needed to settle the party."
+        },
+        {
+          "title": "Example",
+          "description": "If four included players finish with 4,000,000 gold in combined profit, the fair result is 1,000,000 gold per player before individual transfers."
+        },
+        {
+          "title": "Limitations",
+          "description": "Results depend on a complete analyzer log and correct extra expenses. The calculator suggests transfers but never moves gold in game."
+        },
+        {
+          "title": "Source and review",
+          "description": "Parsing follows the Tibia Party Hunt Analyzer fields and equal-split accounting. Method last reviewed in July 2026."
+        }
+      ],
       "faqTitle": "Frequently asked questions",
       "faq": [
         {
@@ -550,6 +637,28 @@
     },
     "seo": {
       "intro": "The TibiaRise charm optimizer calculates the best charm placement for your hunt based on your character's level, active slot budget, and the creatures you're fighting — so every charm slot deals the most damage possible.",
+      "details": [
+        {
+          "title": "Method and inputs",
+          "description": "Select unlocked charms, set character level, health, mana and active slots, then paste a Hunt Analyzer log. The optimizer scores creature kills, health, elemental modifiers and damage caps."
+        },
+        {
+          "title": "Output",
+          "description": "You receive a recommended creature-to-charm assignment plus relative efficiency and alternative configurations."
+        },
+        {
+          "title": "Example",
+          "description": "With two active slots against creatures weak to ice and energy, the solver can assign Freeze and Zap where their expected session damage is highest."
+        },
+        {
+          "title": "Limitations",
+          "description": "The recommendation reflects the pasted hunt route and current balance rules; different pulls, kill counts or game updates can change the best setup."
+        },
+        {
+          "title": "Source and review",
+          "description": "Creature data comes from Tibia's Bestiary and calculations follow current charm mechanics. Method last reviewed in July 2026."
+        }
+      ],
       "faqTitle": "Frequently asked questions",
       "faq": [
         {
@@ -605,7 +714,41 @@
   },
   "BossCompanionPage": {
     "title": "Boss Companion",
-    "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team."
+    "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team.",
+    "metaTitle": "Tibia Boss Companion with Voice Alerts | TibiaRise",
+    "metaDescription": "Create synchronized Tibia boss mechanic timers and browser voice alerts for your team in a temporary room.",
+    "answerTitle": "What is Boss Companion?",
+    "answer": "Boss Companion synchronizes configurable boss-mechanic timers for a team and announces upcoming mechanics with browser voice alerts.",
+    "content": {
+      "how": {
+        "title": "How it works",
+        "description": "Create a temporary room, define each mechanic and interval, then share the room code with your team."
+      },
+      "alerts": {
+        "title": "Alerts",
+        "description": "The host starts or pauses the synchronized timer; each participant enables browser audio to hear configured warnings."
+      },
+      "bosses": {
+        "title": "Supported bosses",
+        "description": "Any Tibia boss can be configured manually with named, repeating mechanics. The tool does not verify tactics automatically."
+      },
+      "example": {
+        "title": "Example",
+        "description": "For a mechanic every 30 seconds, set its interval to 30 and a five-second warning so the room announces it before each cycle."
+      },
+      "limitations": {
+        "title": "Limitations",
+        "description": "Timers depend on the host, browser connectivity and user-enabled audio. They do not read the game client or detect mechanics."
+      },
+      "source": {
+        "title": "Mechanics and freshness",
+        "description": "Custom timings come from the room host. Confirm them against current Tibia mechanics before battle; this explanation was reviewed July 2026."
+      }
+    },
+    "roomMeta": {
+      "title": "Temporary Boss Companion Room | TibiaRise",
+      "description": "A private-by-link temporary Boss Companion collaboration room with synchronized mechanic alerts."
+    }
   },
   "Sidebar": {
     "title": "User hub",
@@ -1052,6 +1195,9 @@
     }
   },
   "PublicParty": {
+    "meta": {
+      "title": "{name} — Public Tibia Party | TibiaRise"
+    },
     "notFound": {
       "title": "Party Not Found",
       "description": "This party does not exist or is not public.",
