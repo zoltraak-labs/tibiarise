@@ -17,6 +17,7 @@ import {
   PopoverTrigger,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectLabel,
   SelectTrigger,
@@ -315,9 +316,11 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectLabel>Currency</SelectLabel>
-                    <SelectItem value="GOLD">Gold</SelectItem>
-                    <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
+                    <SelectGroup>
+                      <SelectLabel>Currency</SelectLabel>
+                      <SelectItem value="GOLD">Gold</SelectItem>
+                      <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
@@ -482,9 +485,11 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       <SelectValue placeholder="Select currency" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectLabel>Currency</SelectLabel>
-                      <SelectItem value="GOLD">Gold</SelectItem>
-                      <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
+                      <SelectGroup>
+                        <SelectLabel>Currency</SelectLabel>
+                        <SelectItem value="GOLD">Gold</SelectItem>
+                        <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                 </div>
