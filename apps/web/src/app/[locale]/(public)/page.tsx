@@ -1,13 +1,20 @@
-import { cookies } from "next/headers";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { getHomeStats } from "@/app/actions/home";
 import { FeaturesSection } from "@/components/home/features-section";
 import { HomeDashboard } from "@/components/home/home-dashboard";
 import { HomeSearch } from "@/components/home/home-search";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
-export default async function Home() {
-  const locale = (await cookies()).get("NEXT_LOCALE")?.value || "en";
+export const revalidate = 600;
+
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations("Homepage");
   const stats = await getHomeStats();
 
@@ -23,7 +30,9 @@ export default async function Home() {
             "Comece agora a monitorar o progresso diário de XP do seu personagem."}
         </p>
         <div className="max-w-[480px] mx-auto">
-          <HomeSearch locale={locale} />
+          <Suspense fallback={<div className="h-12" aria-hidden="true" />}>
+            <HomeSearch locale={locale} />
+          </Suspense>
         </div>
       </section>
 

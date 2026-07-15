@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "node ../../scripts/run-node-tests.js .test.ts",
+    "test:rendering": "node ../../scripts/assert-next-rendering.js",
+    "test:seo": "node ../../scripts/run-seo-contract-tests.js",
     "test:integration": "node ../../scripts/run-node-tests.js .integration.test.ts",
     "ui:add": "npx shadcn@latest add",
     "deploy:web": "cd ../.. && npm run deploy:web"

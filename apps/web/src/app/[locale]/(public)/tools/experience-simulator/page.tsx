@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
-import { buildAlternates, SITE_URL } from "@/lib/seo";
+import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import ExperienceSimulatorView from "@/views/experience-simulator";
 
 export async function generateMetadata({
@@ -14,11 +14,12 @@ export async function generateMetadata({
     namespace: "ExperienceSimulatorPage.meta",
   });
 
-  return {
+  return buildLocalizedMetadata({
+    locale,
+    path: "/tools/experience-simulator",
     title: t("title"),
     description: t("description"),
-    alternates: buildAlternates(locale, "/tools/experience-simulator"),
-  };
+  });
 }
 
 export default async function ExperienceSimulator({
@@ -42,6 +43,7 @@ export default async function ExperienceSimulator({
       <ExperienceSimulatorView />
       <ToolSeoContent
         intro={t("seo.intro")}
+        details={t.raw("seo.details")}
         faqTitle={t("seo.faqTitle")}
         faq={t.raw("seo.faq")}
         application={{
@@ -50,8 +52,8 @@ export default async function ExperienceSimulator({
           url: `${SITE_URL}/${locale}/tools/experience-simulator`,
         }}
         breadcrumb={[
-          { name: "Home", url: `${SITE_URL}/${locale}` },
-          { name: "Tools", url: `${SITE_URL}/${locale}/tools` },
+          { name: general("home"), url: `${SITE_URL}/${locale}` },
+          { name: general("tools"), url: `${SITE_URL}/${locale}/tools` },
           {
             name: t("title"),
             url: `${SITE_URL}/${locale}/tools/experience-simulator`,

@@ -31,6 +31,12 @@ npm test --workspace=@tibiarise/web
 npm test --workspace=@tibiarise/shared
 npm test --workspace=@tibiarise/cron
 
+# Contrato HTTP de SEO/AEO (gera o build e sobe next start em porta isolada)
+npm run test:seo
+
+# Valida somente a matriz de renderização do build existente
+npm run test:rendering
+
 # Integração Prisma/PostgreSQL
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/tibiarise_test \
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/tibiarise_test \
@@ -41,6 +47,26 @@ npm run test:ci
 ```
 
 `npm test` é o feedback rápido para desenvolvimento. `test:ci` pressupõe que o banco de teste existe, recebeu as migrations e que `TEST_DATABASE_URL` está definido.
+
+`npm run test:seo` valida o HTML inicial e a metadata de rotas representativas
+contra o servidor Next.js de produção. A suíte usa fixtures reservadas, aponta
+dependências externas para endpoints locais indisponíveis e não requer dados de
+desenvolvimento nem acesso à rede durante as requisições do contrato.
+
+### Contrato de renderização pública
+
+O build deve pré-renderizar, em inglês, português e espanhol, a homepage, páginas
+institucionais, listagem de ferramentas, ferramentas estáveis e Boss Companion.
+A homepage usa ISR com revalidação a cada 10 minutos; as
+demais páginas estáveis são SSG sem expiração automática.
+
+Character Profile, ranking por mundo, Public Party, salas do Boss Companion e
+validação interna de observabilidade permanecem renderizadas por request. Seus
+dados têm políticas próprias: character usa cache de 5 minutos, ranking usa 10
+minutos e party usa 5 minutos; salas e observabilidade são sempre dinâmicas.
+`npm run test:rendering` lê o manifest real do Next.js e falha
+se uma rota estável deixar de ser pré-renderizada ou se uma família dinâmica for
+materializada indevidamente.
 
 ## Ambiente Docker local
 

@@ -1,7 +1,8 @@
 import { tibiaDataEndpoint } from "@tibiarise/shared";
-import { type NextRequest, NextResponse } from "next/server";
+import { after, type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
+import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
 
 const TIBIA_DATA_API_URL =
@@ -132,11 +133,12 @@ export async function PUT(
           mode: "insensitive",
         },
       },
+      include: { _count: { select: { dailyExperience: true } } },
     });
 
     if (characterExists) {
       // Update existing character as verified
-      await prisma.character.update({
+      const updatedCharacter = await prisma.character.update({
         where: {
           id: characterExists.id,
         },
@@ -150,6 +152,20 @@ export async function PUT(
           world: characterData.world,
         },
       });
+      const historyEligible = characterExists._count.dailyExperience > 1;
+      after(() =>
+        notifyCharacterIndexing({
+          previous: {
+            eligible: Boolean(characterExists.verified) && historyEligible,
+            name: characterExists.name,
+          },
+          current: {
+            eligible: historyEligible,
+            name: updatedCharacter.name,
+          },
+          relevantContentChanged: true,
+        }),
+      );
     } else {
       // Create character if it doesn't exist
       await prisma.character.create({

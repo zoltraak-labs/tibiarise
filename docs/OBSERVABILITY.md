@@ -3,6 +3,8 @@
 TibiaRise uses Sentry for application errors, tracing, correlated logs, releases,
 source maps, and cron check-ins. PostHog and Google Analytics remain separate
 product-analytics systems and are controlled by the user's analytics consent.
+Search crawling, IndexNow, webmaster tools, and AI-search referral operations are
+covered by [SEARCH_DISCOVERY.md](./SEARCH_DISCOVERY.md).
 
 Session Replay is deliberately disabled. Do not enable it until the LGPD/GDPR
 consent flow and a separate PII review explicitly cover replay data.

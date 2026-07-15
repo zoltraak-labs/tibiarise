@@ -1,5 +1,7 @@
 {
   "General": {
+    "home": "Inicio",
+    "tools": "Herramientas",
     "loading": "Cargando tus datos...",
     "error": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "noData": "No se encontraron datos para este personaje.",
@@ -199,6 +201,23 @@
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",
     "subtitle": "Monitorea a los mayores ganadores de XP en todos los servidores de Tibia.",
+    "periods": {
+      "daily": "el último día entre server saves",
+      "weekly": "los últimos 7 días entre server saves",
+      "monthly": "el último mes entre server saves"
+    },
+    "answerTitle": "¿Qué muestra este ranking?",
+    "answer": "{name} lidera {world} durante {period} con {xp} de XP positivo registrado en los snapshots monitoreados.",
+    "methodologyTitle": "Metodología",
+    "methodology": "TibiaRise suma los cambios diarios positivos de XP entre snapshots almacenados y ordena hasta 100 personajes de mayor a menor ganancia.",
+    "cutoffTitle": "Período y corte",
+    "cutoff": "Este ranking cubre desde {start} hasta {end}. Las ventanas cierran en el server save de Tibia, a las 08:00 UTC.",
+    "freshnessTitle": "Actualización de datos",
+    "freshness": "El snapshot incluido más reciente se actualizó el {date}.",
+    "freshnessUnknown": "Ningún snapshot incluido tiene hora de actualización.",
+    "limitationsTitle": "Limitaciones",
+    "limitations": "Solo se incluyen personajes y ganancias positivas capturados por TibiaRise. Las muertes, snapshots ausentes y personajes recién monitoreados pueden afectar la comparación.",
+    "invalidState": "Elige un mundo válido y un período diario, semanal o mensual para ver un ranking.",
     "form": {
       "world": {
         "label": "Seleccionar mundo"
@@ -250,7 +269,9 @@
     "showing": "Mostrando {n} personajes",
     "meta": {
       "title": "Ranking de Experiencia de Tibia por Mundo | TibiaRise",
-      "description": "Ranking diario de experiencia y los personajes que más XP ganaron en cada mundo de Tibia."
+      "description": "Ranking diario de experiencia y los personajes que más XP ganaron en cada mundo de Tibia.",
+      "rankingTitle": "Ranking de XP de {world} — {period} | TibiaRise",
+      "rankingDescription": "Consulta el ranking de XP del mundo {world} durante {period}, con mayores ganancias, metodología, corte y actualización de datos."
     }
   },
   "SupportPage": {
@@ -315,6 +336,28 @@
     },
     "seo": {
       "intro": "Compara dos personajes de Tibia lado a lado — nivel, vocación, historial de experiencia y más — para ver quién progresa más rápido o evaluar un compañero de hunt antes de decidir.",
+      "details": [
+        {
+          "title": "Método y entradas",
+          "description": "Introduce dos nombres de personaje. TibiaRise obtiene el nivel, vocación, mundo y snapshots diarios de experiencia de cada personaje monitoreado y compara los mismos campos lado a lado."
+        },
+        {
+          "title": "Salida",
+          "description": "Recibes los datos actuales de los personajes y una vista comparable de la progresión reciente, incluidos los cambios de experiencia y nivel."
+        },
+        {
+          "title": "Ejemplo",
+          "description": "Comparar un knight de nivel 300 con un paladin de nivel 310 muestra sus vocaciones actuales y qué personaje ganó más experiencia durante el período monitoreado."
+        },
+        {
+          "title": "Limitaciones",
+          "description": "La comparación histórica solo cubre snapshots ya guardados por TibiaRise. Un personaje recién monitoreado o renombrado puede tener poco o ningún historial."
+        },
+        {
+          "title": "Fuente y revisión",
+          "description": "Los datos actuales provienen de TibiaData; los snapshots históricos provienen del monitoreo de TibiaRise. Método revisado por última vez en julio de 2026."
+        }
+      ],
       "faqTitle": "Preguntas frecuentes",
       "faq": [
         {
@@ -361,6 +404,28 @@
     },
     "seo": {
       "intro": "Usa esta calculadora de experiencia de Tibia para simular cuántos días de hunt necesitas para alcanzar un nivel objetivo, según tu ganancia diaria reciente de experiencia.",
+      "details": [
+        {
+          "title": "Método y entradas",
+          "description": "Introduce el nivel actual, el nivel objetivo y el promedio diario de XP. La calculadora usa la curva publicada de experiencia de Tibia para hallar la XP restante y la divide por tu ritmo diario."
+        },
+        {
+          "title": "Salida",
+          "description": "Recibes la cantidad estimada de días y una fecha proyectada para alcanzar el nivel objetivo."
+        },
+        {
+          "title": "Ejemplo",
+          "description": "Si faltan 20.000.000 de XP y ganas 2.000.000 de XP al día, la estimación es de 10 días."
+        },
+        {
+          "title": "Limitaciones",
+          "description": "La proyección supone un ritmo diario constante. Muertes, boosts, eventos de XP doble y días sin hunt pueden cambiar la fecha real."
+        },
+        {
+          "title": "Fuente y revisión",
+          "description": "Los requisitos de nivel siguen la curva publicada de experiencia de Tibia. Método de cálculo revisado por última vez en julio de 2026."
+        }
+      ],
       "faqTitle": "Preguntas frecuentes",
       "faq": [
         {
@@ -420,6 +485,28 @@
     },
     "seo": {
       "intro": "La calculadora de división de loot de TibiaRise facilita repartir el loot de forma justa tras una hunt en party en Tibia. Pega el log del party hunt analyzer y obtén al instante la parte justa de cada jugador y las transferencias exactas necesarias para saldar cuentas — sin cálculos manuales ni hojas de cálculo.",
+      "details": [
+        {
+          "title": "Método y entradas",
+          "description": "Pega el log completo del Party Hunt Analyzer. TibiaRise lee el loot, los supplies y el saldo de cada miembro, incluye los gastos extra seleccionados y divide el resultado combinado por igual entre los jugadores incluidos."
+        },
+        {
+          "title": "Salida",
+          "description": "Recibes la ganancia o pérdida por jugador y el conjunto mínimo de transferencias bancarias sugeridas para saldar la party."
+        },
+        {
+          "title": "Ejemplo",
+          "description": "Si cuatro jugadores incluidos terminan con 4.000.000 de gold de ganancia combinada, el resultado justo es 1.000.000 de gold por jugador antes de las transferencias individuales."
+        },
+        {
+          "title": "Limitaciones",
+          "description": "El resultado depende de un log completo y de gastos extra correctos. La calculadora sugiere transferencias, pero nunca mueve gold dentro del juego."
+        },
+        {
+          "title": "Fuente y revisión",
+          "description": "La lectura sigue los campos del Party Hunt Analyzer de Tibia y la contabilidad de división igual. Método revisado por última vez en julio de 2026."
+        }
+      ],
       "faqTitle": "Preguntas frecuentes",
       "faq": [
         {
@@ -550,6 +637,28 @@
     },
     "seo": {
       "intro": "El charm optimizer de TibiaRise calcula la mejor distribución de charms para tu hunt según el nivel de tu personaje, el número de slots activos disponibles y las criaturas que enfrentas — para que cada slot cause el máximo daño posible.",
+      "details": [
+        {
+          "title": "Método y entradas",
+          "description": "Selecciona los charms desbloqueados, indica nivel, vida, maná y slots activos y pega un log del Hunt Analyzer. El optimizador puntúa bajas, vida de criaturas, modificadores elementales y topes de daño."
+        },
+        {
+          "title": "Salida",
+          "description": "Recibes una distribución recomendada de charms por criatura, la eficiencia relativa y configuraciones alternativas."
+        },
+        {
+          "title": "Ejemplo",
+          "description": "Con dos slots activos contra criaturas débiles a hielo y energía, el solver puede asignar Freeze y Zap donde el daño esperado de la sesión sea mayor."
+        },
+        {
+          "title": "Limitaciones",
+          "description": "La recomendación refleja la ruta pegada y las reglas actuales de balance; distintos pulls, cantidades de bajas o actualizaciones del juego pueden cambiar la mejor configuración."
+        },
+        {
+          "title": "Fuente y revisión",
+          "description": "Los datos de criaturas provienen del Bestiary de Tibia y los cálculos siguen las mecánicas actuales de charms. Método revisado por última vez en julio de 2026."
+        }
+      ],
       "faqTitle": "Preguntas frecuentes",
       "faq": [
         {
@@ -605,7 +714,41 @@
   },
   "BossCompanionPage": {
     "title": "Boss Companion",
-    "subtitle": "Salas en tiempo real con alertas de voz para coordinar mecánicas de jefe con tu equipo."
+    "subtitle": "Salas en tiempo real con alertas de voz para coordinar mecánicas de jefe con tu equipo.",
+    "metaTitle": "Companion de jefes de Tibia con alertas de voz | TibiaRise",
+    "metaDescription": "Crea temporizadores sincronizados de mecánicas de jefes de Tibia y alertas de voz del navegador para tu equipo.",
+    "answerTitle": "¿Qué es Boss Companion?",
+    "answer": "Boss Companion sincroniza temporizadores configurables de mecánicas de jefes para el equipo y anuncia próximas mecánicas con alertas de voz del navegador.",
+    "content": {
+      "how": {
+        "title": "Cómo funciona",
+        "description": "Crea una sala temporal, define cada mecánica e intervalo y comparte el código de la sala con tu equipo."
+      },
+      "alerts": {
+        "title": "Alertas",
+        "description": "El host inicia o pausa el temporizador sincronizado; cada participante habilita el audio del navegador para oír los avisos."
+      },
+      "bosses": {
+        "title": "Jefes compatibles",
+        "description": "Cualquier jefe de Tibia puede configurarse manualmente con mecánicas nombradas y repetitivas. La herramienta no verifica tácticas automáticamente."
+      },
+      "example": {
+        "title": "Ejemplo",
+        "description": "Para una mecánica cada 30 segundos, usa intervalo 30 y aviso de cinco segundos para anunciarla antes de cada ciclo."
+      },
+      "limitations": {
+        "title": "Limitaciones",
+        "description": "Los temporizadores dependen del host, la conexión del navegador y el audio habilitado. No leen el cliente del juego ni detectan mecánicas."
+      },
+      "source": {
+        "title": "Mecánicas y actualización",
+        "description": "Los tiempos personalizados provienen del host. Confírmalos con las mecánicas actuales de Tibia antes de luchar; esta explicación se revisó en julio de 2026."
+      }
+    },
+    "roomMeta": {
+      "title": "Sala temporal de Boss Companion | TibiaRise",
+      "description": "Sala temporal privada por enlace de Boss Companion con alertas sincronizadas de mecánicas."
+    }
   },
   "Sidebar": {
     "title": "Panel de usuario",
@@ -1052,6 +1195,9 @@
     }
   },
   "PublicParty": {
+    "meta": {
+      "title": "{name} — Party pública de Tibia | TibiaRise"
+    },
     "notFound": {
       "title": "Party no encontrada",
       "description": "Esta party no existe o está configurada como privada.",
