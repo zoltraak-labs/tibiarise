@@ -28,6 +28,12 @@ const formSchema = z.object({
   filter: z.enum(["DAY", "WEEK", "MONTH"]),
 });
 
+const periodFormValue = (period: string | null): "DAY" | "WEEK" | "MONTH" => {
+  if (period === "weekly") return "WEEK";
+  if (period === "monthly") return "MONTH";
+  return "DAY";
+};
+
 export const SearchBarExperienceByWorld = () => {
   const t = useTranslations("ExperienceByWorldPage");
   const router = useRouter();
@@ -36,13 +42,13 @@ export const SearchBarExperienceByWorld = () => {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: searchParams.get("world") || "",
-      filter: "DAY",
+      filter: periodFormValue(searchParams.get("filter")),
     },
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     router.push(
-      `/world?world=${data.name}&filter=${ByWorldFilter[data.filter]}`,
+      `/world?world=${encodeURIComponent(data.name)}&filter=${ByWorldFilter[data.filter]}`,
     );
   };
 

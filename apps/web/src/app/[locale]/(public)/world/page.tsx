@@ -1,25 +1,75 @@
-import { getTranslations } from "next-intl/server";
-import { buildAlternates } from "@/lib/seo";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { buildLocalizedMetadata } from "@/lib/seo";
+import {
+  getWorldRanking,
+  isRankingPeriod,
+} from "@/services/world/get-world-ranking";
 import ExperienceByWorld from "@/views/experience-by-world";
+
+interface WorldPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ world?: string; filter?: string }>;
+}
+
+async function rankingState(searchParams: WorldPageProps["searchParams"]) {
+  const query = await searchParams;
+  const world = query.world?.trim() ?? "";
+  const period = query.filter ?? "";
+  const valid = world.length >= 2 && isRankingPeriod(period);
+  const ranking = valid ? await getWorldRanking(world, period) : null;
+  return { world, period, valid, ranking };
+}
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+  searchParams,
+}: WorldPageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({
     locale,
-    namespace: "ExperienceByWorldPage.meta",
+    namespace: "ExperienceByWorldPage",
   });
+  const state = await rankingState(searchParams);
+  const indexable = Boolean(state.ranking?.topGainers.length);
+  const path = indexable
+    ? `/world?world=${encodeURIComponent(state.ranking?.world ?? state.world)}&filter=${state.period}`
+    : "/world";
 
-  return {
-    title: t("title"),
-    description: t("description"),
-    alternates: buildAlternates(locale, "/world"),
-  };
+  return buildLocalizedMetadata({
+    locale,
+    path,
+    title: indexable
+      ? t("meta.rankingTitle", {
+          world: state.ranking?.world ?? state.world,
+          period: t(`periods.${state.period}`),
+        })
+      : t("meta.title"),
+    description: indexable
+      ? t("meta.rankingDescription", {
+          world: state.ranking?.world ?? state.world,
+          period: t(`periods.${state.period}`),
+        })
+      : t("meta.description"),
+    index: indexable,
+  });
 }
 
-export default function World() {
-  return <ExperienceByWorld />;
+export default async function WorldPage({
+  params,
+  searchParams,
+}: WorldPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const state = await rankingState(searchParams);
+
+  return (
+    <ExperienceByWorld
+      locale={locale}
+      world={state.world}
+      period={state.period}
+      ranking={state.ranking}
+      invalid={Boolean(state.world || state.period) && !state.valid}
+    />
+  );
 }

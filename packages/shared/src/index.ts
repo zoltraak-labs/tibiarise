@@ -4,6 +4,7 @@
 export * from "./charms";
 // Domains
 export * from "./domains/character-progression";
+export * from "./domains/indexnow";
 export * from "./domains/tibiadata";
 export * from "./models";
 // Utils

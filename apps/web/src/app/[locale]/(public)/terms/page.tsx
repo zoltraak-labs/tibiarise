@@ -1,11 +1,30 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { buildLocalizedMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Use | TibiaRise",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "TermsOfUse" });
 
-export default async function TermsOfUsePage() {
+  return buildLocalizedMetadata({
+    locale,
+    path: "/terms",
+    title: `${t("title")} | TibiaRise`,
+    description: t("introduction"),
+  });
+}
+
+export default async function TermsOfUsePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations("TermsOfUse");
   const sections = t.raw("sections") as Array<{
     title: string;

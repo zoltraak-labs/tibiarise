@@ -19,8 +19,9 @@ export type ExperienceByWorld = {
   world: string;
   period: {
     type: ByWorldFilter;
-    startDate: Date;
-    endDate: Date;
+    startDate: string;
+    endDate: string;
   };
   topGainers: PlayerExperienceByWorld[];
+  updatedAt: string | null;
 };

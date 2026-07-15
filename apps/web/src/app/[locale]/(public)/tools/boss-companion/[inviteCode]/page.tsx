@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
+import { buildLocalizedMetadata } from "@/lib/seo";
+import { getSeoContractBossRoom } from "@/lib/seo-contract-fixtures";
 import BossRoomView from "@/views/tools/boss-room";
 
 interface PageProps {
@@ -10,27 +13,39 @@ interface PageProps {
   }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { inviteCode } = await params;
-  return {
-    title: `TibiaRise - Boss Room ${inviteCode}`,
-    description:
-      "Sala de batalha sincronizada em tempo real com alertas por voz para mecânicas de bosses.",
-  };
+  const { inviteCode, locale } = await params;
+  const t = await getTranslations({
+    locale,
+    namespace: "BossCompanionPage.roomMeta",
+  });
+  return buildLocalizedMetadata({
+    locale,
+    path: `/tools/boss-companion/${inviteCode}`,
+    title: t("title"),
+    description: t("description"),
+    index: false,
+  });
 }
 
 export default async function BossRoomPage({ params }: PageProps) {
   const { inviteCode } = await params;
 
   // Pre-load the boss room to avoid loading spinners on client
-  const room = await prisma.bossRoom.findUnique({
-    where: { inviteCode },
-    include: {
-      mechanics: true,
-    },
-  });
+  const fixtureRoom = getSeoContractBossRoom(inviteCode);
+  const room =
+    fixtureRoom === undefined
+      ? await prisma.bossRoom.findUnique({
+          where: { inviteCode },
+          include: {
+            mechanics: true,
+          },
+        })
+      : fixtureRoom;
 
   if (!room) {
     notFound();

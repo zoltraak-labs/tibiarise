@@ -1,10 +1,44 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { buildLocalizedMetadata } from "@/lib/seo";
+import { getPublicParty } from "@/services/party/get-public-party";
 import { PublicPartyView } from "@/views/public-party";
 
-export const metadata: Metadata = {
-  title: "Party Profile | Tibia Rise",
-};
+interface PublicPartyPageProps {
+  params: Promise<{ locale: string; slug: string }>;
+}
 
-export default function PublicPartyPage() {
-  return <PublicPartyView />;
+export const revalidate = 300;
+
+export async function generateMetadata({
+  params,
+}: PublicPartyPageProps): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "PublicParty" });
+  const data = await getPublicParty(decodeURIComponent(slug));
+  const party = data?.party;
+
+  return buildLocalizedMetadata({
+    locale,
+    path: `/party/${party?.slug ?? slug}`,
+    title: party
+      ? t("meta.title", { name: party.name })
+      : `${t("notFound.title")} | TibiaRise`,
+    description:
+      party?.description ??
+      (party ? t("drops.aboutDescription") : t("notFound.description")),
+    index: data?.indexEligible ?? false,
+  });
+}
+
+export default async function PublicPartyPage({
+  params,
+}: PublicPartyPageProps) {
+  const { slug } = await params;
+  const requestedSlug = decodeURIComponent(slug);
+  const data = await getPublicParty(requestedSlug);
+  if (!data) notFound();
+
+  return <PublicPartyView slug={data.party.slug} initialData={data} />;
 }

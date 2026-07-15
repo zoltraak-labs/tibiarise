@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { buildAlternates } from "@/lib/seo";
+import { buildLocalizedMetadata } from "@/lib/seo";
 import ToolsView from "@/views/tools/tools";
 
 export async function generateMetadata({
@@ -10,11 +10,12 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "ToolsPage.meta" });
 
-  return {
+  return buildLocalizedMetadata({
+    locale,
+    path: "/tools",
     title: t("title"),
     description: t("description"),
-    alternates: buildAlternates(locale, "/tools"),
-  };
+  });
 }
 
 export default function ToolsPage() {

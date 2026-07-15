@@ -19,7 +19,7 @@ export type CharacterData = {
 
 type CharacterInfo = {
   name: string;
-  level: string;
+  level: number;
   world: string;
   vocation: string;
   sex: string;
@@ -30,4 +30,8 @@ type CharacterInfo = {
     name: string;
     rank: string;
   };
+};
+
+export type CharacterProfileData = CharacterData & {
+  indexEligible: boolean;
 };
