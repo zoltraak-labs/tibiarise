@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
+import { validatePartyPlayerMappings } from "@/domains/party-tracking/player-mapping";
 import { prisma } from "@/lib/db";
 import { signInviteToken, verifyInviteToken } from "@/lib/jwt";
 import { serializeBigInt } from "@/lib/serialize";
+import { parseSessionData } from "@/services/loot-split/parse-players-data";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -181,8 +183,26 @@ export async function addHuntSession(
   // Verify membership
   const membership = await prisma.partyMember.findFirst({
     where: { partyId, userId: user.id },
+    include: {
+      party: {
+        include: { members: { include: { character: true } } },
+      },
+    },
   });
   if (!membership) throw new Error("Not a member of this party");
+
+  let playerMappings: Record<string, string> | undefined;
+  if (data.playerMappings) {
+    const parsedSession = parseSessionData(data.rawSessionData ?? "");
+    if (typeof parsedSession === "string") {
+      throw new Error("Player mappings require valid session data");
+    }
+    playerMappings = validatePartyPlayerMappings(
+      parsedSession.players,
+      membership.party.members.map((member) => member.character.name),
+      data.playerMappings,
+    );
+  }
 
   const session = await prisma.huntSession.create({
     data: {
@@ -194,9 +214,7 @@ export async function addHuntSession(
       supplies: BigInt(data.supplies),
       balance: BigInt(data.balance),
       rawSessionData: data.rawSessionData,
-      playerMappings: data.playerMappings
-        ? JSON.parse(JSON.stringify(data.playerMappings))
-        : undefined,
+      playerMappings,
     },
   });
 
