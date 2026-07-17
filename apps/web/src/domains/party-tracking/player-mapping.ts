@@ -1,4 +1,13 @@
-import type { PlayerData } from "@/services/loot-split/parse-players-data";
+import {
+  type CalculatorTransfer,
+  calculateTransfers,
+} from "@/services/loot-split/calculate-transfer";
+import {
+  type PlayerData,
+  parseSessionData,
+} from "@/services/loot-split/parse-players-data";
+
+export const UNASSIGNED_PLAYER_MAPPING = "__unassigned__";
 
 const normalizeName = (name: string) => name.trim().toLocaleLowerCase();
 
@@ -11,6 +20,16 @@ export function findUnrecognizedPlayerNames(
   return players
     .map((player) => player.name)
     .filter((name) => !memberNames.has(normalizeName(name)));
+}
+
+export function getPlayerMappingOptions(
+  partyMemberNames: string[],
+  guestLabel: string,
+) {
+  return [
+    { value: UNASSIGNED_PLAYER_MAPPING, label: guestLabel },
+    ...partyMemberNames.map((name) => ({ value: name, label: name })),
+  ];
 }
 
 export function validatePartyPlayerMappings(
@@ -81,4 +100,80 @@ export function applyPartyPlayerMappings(
   }
 
   return [...playersByName.values()];
+}
+
+type HuntSessionWithRawData = {
+  rawSessionData: string | null;
+  playerMappings: Record<string, string> | null;
+};
+
+export function prepareMappedHuntSessions<T extends HuntSessionWithRawData>(
+  sessions: T[],
+) {
+  const preparedSessions = sessions.flatMap((session) => {
+    if (!session.rawSessionData) return [];
+    const parsed = parseSessionData(session.rawSessionData);
+    if (typeof parsed === "string") return [];
+
+    const players = applyPartyPlayerMappings(
+      parsed.players,
+      session.playerMappings,
+    );
+
+    return [
+      {
+        ...session,
+        players,
+        transfersData: calculateTransfers(players),
+      },
+    ];
+  });
+
+  return {
+    sessions: preparedSessions,
+    aggregatePlayers: applyPartyPlayerMappings(
+      preparedSessions.flatMap((session) => session.players),
+      undefined,
+    ),
+  };
+}
+
+export function calculateSessionSplitState(
+  players: PlayerData[],
+  removedNames: string[],
+  expenses: Record<string, number>,
+) {
+  const activePlayers = players
+    .filter((player) => !removedNames.includes(player.name))
+    .map((player) => ({
+      ...player,
+      enabled: true,
+      balance: player.balance - (expenses[player.name] || 0),
+    }));
+  const removedPlayers = players
+    .filter((player) => removedNames.includes(player.name))
+    .map((player) => ({ ...player, enabled: false }));
+
+  let transfersData: CalculatorTransfer = { transfers: [], profitEach: 0 };
+  if (activePlayers.length > 0) {
+    transfersData = calculateTransfers(
+      players.map((player) => {
+        const isRemoved = removedNames.includes(player.name);
+        return {
+          ...player,
+          enabled: !isRemoved,
+          balance:
+            player.balance - (isRemoved ? 0 : expenses[player.name] || 0),
+        };
+      }),
+    );
+  }
+
+  return {
+    activePlayers,
+    removedPlayers,
+    transfersData,
+    fairShare:
+      activePlayers.length > 0 ? Math.round(transfersData.profitEach) : 0,
+  };
 }

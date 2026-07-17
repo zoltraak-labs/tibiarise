@@ -28,7 +28,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { addHuntSession, deleteHuntSession } from "@/app/actions/party.actions";
-import { findUnrecognizedPlayerNames } from "@/domains/party-tracking/player-mapping";
+import {
+  findUnrecognizedPlayerNames,
+  getPlayerMappingOptions,
+  UNASSIGNED_PLAYER_MAPPING,
+} from "@/domains/party-tracking/player-mapping";
 import {
   useInvalidatePartyData,
   usePartyHuntSessions,
@@ -333,11 +337,16 @@ export function HuntSessionsTab({
                           {name}
                         </span>
                         <Select
-                          value={playerMappings[name] || "__unassigned__"}
+                          value={
+                            playerMappings[name] || UNASSIGNED_PLAYER_MAPPING
+                          }
                           onValueChange={(value) =>
                             setPlayerMappings({
                               ...playerMappings,
-                              [name]: value === "__unassigned__" ? "" : value,
+                              [name]:
+                                value === UNASSIGNED_PLAYER_MAPPING
+                                  ? ""
+                                  : value,
                             })
                           }
                         >
@@ -355,12 +364,15 @@ export function HuntSessionsTab({
                             />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="__unassigned__">
-                              {t("sessions.playerMappings.guestOption")}
-                            </SelectItem>
-                            {members?.map((m) => (
-                              <SelectItem key={m.id} value={m.character.name}>
-                                {m.character.name}
+                            {getPlayerMappingOptions(
+                              members.map((member) => member.character.name),
+                              t("sessions.playerMappings.guestOption"),
+                            ).map((option) => (
+                              <SelectItem
+                                key={option.value}
+                                value={option.value}
+                              >
+                                {option.label}
                               </SelectItem>
                             ))}
                           </SelectContent>
