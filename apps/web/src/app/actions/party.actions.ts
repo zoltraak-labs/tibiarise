@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
+import {
+  type AddHuntSessionInput,
+  persistHuntSession,
+} from "@/domains/party-tracking/persist-hunt-session";
 import { prisma } from "@/lib/db";
 import { signInviteToken, verifyInviteToken } from "@/lib/jwt";
 import { serializeBigInt } from "@/lib/serialize";
@@ -165,40 +169,27 @@ export async function removeMember(partyId: string, memberId: string) {
 
 export async function addHuntSession(
   partyId: string,
-  data: {
-    huntName: string;
-    huntDate?: string;
-    duration?: number;
-    loot: number;
-    supplies: number;
-    balance: number;
-    rawSessionData?: string;
-    playerMappings?: Record<string, string>;
-  },
+  data: AddHuntSessionInput,
 ) {
   const user = await getAuthenticatedUser();
 
   // Verify membership
   const membership = await prisma.partyMember.findFirst({
     where: { partyId, userId: user.id },
+    include: {
+      party: {
+        include: { members: { include: { character: true } } },
+      },
+    },
   });
   if (!membership) throw new Error("Not a member of this party");
 
-  const session = await prisma.huntSession.create({
-    data: {
-      partyId,
-      huntName: data.huntName,
-      huntDate: data.huntDate ? new Date(data.huntDate) : new Date(),
-      duration: data.duration,
-      loot: BigInt(data.loot),
-      supplies: BigInt(data.supplies),
-      balance: BigInt(data.balance),
-      rawSessionData: data.rawSessionData,
-      playerMappings: data.playerMappings
-        ? JSON.parse(JSON.stringify(data.playerMappings))
-        : undefined,
-    },
-  });
+  const session = await persistHuntSession(
+    (args) => prisma.huntSession.create(args),
+    partyId,
+    membership.party.members.map((member) => member.character.name),
+    data,
+  );
 
   revalidatePath(`/dashboard/party/${partyId}`);
   return serializeBigInt(session);
