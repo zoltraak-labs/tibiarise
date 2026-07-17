@@ -2,6 +2,31 @@ import type { PlayerData } from "./parse-players-data";
 
 const normalizeName = (name: string) => name.trim().toLocaleLowerCase();
 
+export function getAvailableMappingDestinations(
+  players: PlayerData[],
+  mappings: Record<string, string>,
+  sourceName: string,
+) {
+  const mappingSources = new Set(Object.keys(mappings).map(normalizeName));
+  const normalizedSource = normalizeName(sourceName);
+
+  return players.filter(
+    (player) =>
+      normalizeName(player.name) !== normalizedSource &&
+      !mappingSources.has(normalizeName(player.name)),
+  );
+}
+
+export function isMappingDestination(
+  playerName: string,
+  mappings: Record<string, string>,
+) {
+  const normalizedPlayer = normalizeName(playerName);
+  return Object.values(mappings).some(
+    (destination) => normalizeName(destination) === normalizedPlayer,
+  );
+}
+
 export function applyPlayerMappings(
   players: PlayerData[],
   mappings: Record<string, string> | null | undefined,
