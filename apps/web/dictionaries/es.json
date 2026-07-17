@@ -451,6 +451,15 @@
         "step1": "1. Copia el log del analizador de party de tu cliente Tibia",
         "step2": "2. Pega el log aquí o haz clic en el botón de pegar"
       },
+      "advanced": {
+        "title": "Configuración avanzada",
+        "aggregationLabel": "Agrupar personajes",
+        "description": "Combina personajes de la misma persona para que cuenten como una sola participación en el split.",
+        "mappingLabel": "Contabilizar {name} en",
+        "ownCharacter": "Propio (separado)",
+        "awaitingSession": "Pega un Party Hunt válido para configurar los personajes.",
+        "summary": "{count, plural, one {# agrupación aplicada} other {# agrupaciones aplicadas}}"
+      },
       "result": {
         "title": "Loot Split Analyzer",
         "description": "Pega los datos del Party Hunt Analyzer y la división exacta aparecerá aquí.",

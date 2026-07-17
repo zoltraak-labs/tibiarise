@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyPlayerMappings } from "./aggregate-players";
+import {
+  applyPlayerMappings,
+  getAvailableMappingDestinations,
+  isMappingDestination,
+} from "./aggregate-players";
 import { calculateTransfers } from "./calculate-transfer";
 import type { PlayerData } from "./parse-players-data";
 
@@ -65,4 +69,22 @@ test("turns six characters into four participant shares with two mappings", () =
   );
   assert.equal(aggregated.length, 4);
   assert.equal(calculateTransfers(aggregated).profitEach, 525);
+});
+
+test("keeps mapping destinations as roots and excludes chains and self-mapping", () => {
+  const players = [
+    player("Olifans", 100),
+    player("Cast", 200),
+    player("Caddett", 300),
+    player("Acidd", 400),
+  ];
+  const mappings = { Caddett: "Cast" };
+
+  assert.equal(isMappingDestination("cast", mappings), true);
+  assert.deepEqual(
+    getAvailableMappingDestinations(players, mappings, "Olifans").map(
+      (entry) => entry.name,
+    ),
+    ["Cast", "Acidd"],
+  );
 });

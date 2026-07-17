@@ -451,6 +451,15 @@
         "step1": "1. Copy log from Tibia party analyzer",
         "step2": "2. Paste log here or click Paste button"
       },
+      "advanced": {
+        "title": "Advanced configuration",
+        "aggregationLabel": "Group characters",
+        "description": "Combine characters played by the same person so they count as one participant in the split.",
+        "mappingLabel": "Count {name} under",
+        "ownCharacter": "Self (separate)",
+        "awaitingSession": "Paste a valid Party Hunt log to configure its characters.",
+        "summary": "{count, plural, one {# grouping applied} other {# groupings applied}}"
+      },
       "result": {
         "title": "Loot analyser",
         "description": "Paste your hunt session data here and get an instant breakdown.",
