@@ -233,8 +233,11 @@ export function HuntSessionsTab({
             </DialogHeader>
             <form onSubmit={handleAdd} className="space-y-4">
               <div className="space-y-2 relative">
-                <Label>{t("sessions.huntNameLabel")}</Label>
+                <Label htmlFor="hunt-session-name">
+                  {t("sessions.huntNameLabel")}
+                </Label>
                 <Input
+                  id="hunt-session-name"
                   value={huntName}
                   onChange={(e) => {
                     setHuntName(e.target.value);
@@ -265,8 +268,11 @@ export function HuntSessionsTab({
                   )}
               </div>
               <div className="space-y-2">
-                <Label>{t("sessions.sessionDataLabel")}</Label>
+                <Label htmlFor="hunt-session-data">
+                  {t("sessions.sessionDataLabel")}
+                </Label>
                 <Textarea
+                  id="hunt-session-data"
                   value={rawData}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -306,9 +312,17 @@ export function HuntSessionsTab({
 
               {unrecognizedPlayers.length > 0 && (
                 <div className="p-4 rounded-md bg-accent/50 border border-border space-y-3">
-                  <h4 className="text-sm font-medium text-ink">
-                    Assign Unrecognized Characters:
-                  </h4>
+                  <div>
+                    <h4 className="text-sm font-medium text-ink">
+                      {t("sessions.playerMappings.title")}
+                    </h4>
+                    <p
+                      id="guest-mapping-description"
+                      className="mt-1 text-xs text-ink-3"
+                    >
+                      {t("sessions.playerMappings.description")}
+                    </p>
+                  </div>
                   <div className="space-y-2">
                     {unrecognizedPlayers.map((name) => (
                       <div
@@ -327,12 +341,22 @@ export function HuntSessionsTab({
                             })
                           }
                         >
-                          <SelectTrigger className="px-2 py-1 text-sm">
-                            <SelectValue placeholder="Guest (Unassigned)" />
+                          <SelectTrigger
+                            aria-label={t("sessions.playerMappings.label", {
+                              name,
+                            })}
+                            aria-describedby="guest-mapping-description"
+                            className="px-2 py-1 text-sm"
+                          >
+                            <SelectValue
+                              placeholder={t(
+                                "sessions.playerMappings.guestOption",
+                              )}
+                            />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="__unassigned__">
-                              Guest (Unassigned)
+                              {t("sessions.playerMappings.guestOption")}
                             </SelectItem>
                             {members?.map((m) => (
                               <SelectItem key={m.id} value={m.character.name}>
