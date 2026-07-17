@@ -1034,6 +1034,12 @@
         "deleteSuccess": "Session deleted.",
         "deleteError": "Failed to delete session.",
         "noSessions": "No hunt sessions recorded yet.",
+        "playerMappings": {
+          "title": "Guests found",
+          "description": "Optionally assign each guest's profit and waste to a party member. Leave them as Guest to keep them in the split.",
+          "label": "Assign {name}'s profit and waste",
+          "guestOption": "Guest (no assignment)"
+        },
         "table": {
           "name": "Hunt",
           "date": "Date",

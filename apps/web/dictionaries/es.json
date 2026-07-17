@@ -1034,6 +1034,12 @@
         "deleteSuccess": "Sesión eliminada.",
         "deleteError": "Error al eliminar la sesión.",
         "noSessions": "Ninguna hunt guardada en esta party.",
+        "playerMappings": {
+          "title": "Guests encontrados",
+          "description": "Opcionalmente, asigna el profit y waste de cada Guest a un miembro de la party. Déjalo como Guest para incluirlo normalmente en el split.",
+          "label": "Asignar el profit y waste de {name}",
+          "guestOption": "Guest (sin asignación)"
+        },
         "table": {
           "name": "Local de hunt",
           "date": "Fecha",

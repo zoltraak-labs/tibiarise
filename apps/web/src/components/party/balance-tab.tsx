@@ -4,12 +4,9 @@ import { CopyIcon, WalletIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
 import { usePartyBalance, usePartyHuntSessions } from "@/queries/party.queries";
 import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
-import {
-  type PlayerData,
-  parseSessionData,
-} from "@/services/loot-split/parse-players-data";
 import { SessionHistoryRow } from "./session-history-row";
 
 interface BalanceTabProps {
@@ -68,48 +65,9 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
   }
 
   // Compute per-session transfers + aggregate player data
-  const aggregatePlayerData: Record<string, any> = {};
-  const sessionsWithTransfers = sessions
-    ?.map((session) => {
-      if (!session.rawSessionData) return null;
-      const parsed = parseSessionData(session.rawSessionData);
-      if (typeof parsed === "string") return null;
-
-      parsed.players = parsed.players.reduce((acc, player) => {
-        const mappings = session.playerMappings as
-          | Record<string, string>
-          | undefined;
-        const mappedName = mappings?.[player.name] || player.name;
-        const existing = acc.find((p) => p.name === mappedName);
-        if (existing) {
-          existing.loot += player.loot;
-          existing.supplies += player.supplies;
-          existing.balance += player.balance;
-          existing.damage += player.damage;
-          existing.healing += player.healing;
-        } else {
-          acc.push({ ...player, name: mappedName });
-        }
-        return acc;
-      }, [] as PlayerData[]);
-
-      parsed.players.forEach((player) => {
-        if (!aggregatePlayerData[player.name]) {
-          aggregatePlayerData[player.name] = {
-            name: player.name,
-            balance: 0,
-            enabled: true,
-          };
-        }
-        aggregatePlayerData[player.name].balance += player.balance;
-      });
-
-      const transfers = calculateTransfers(parsed.players);
-      return { ...session, transfersData: transfers };
-    })
-    .filter((s): s is NonNullable<typeof s> => s !== null);
-
-  const playersToProcess = Object.values(aggregatePlayerData);
+  const { sessions: sessionsWithTransfers, aggregatePlayers } =
+    prepareMappedHuntSessions(sessions ?? []);
+  const playersToProcess = aggregatePlayers;
   const totalTransfersData =
     playersToProcess.length > 0 ? calculateTransfers(playersToProcess) : null;
 
@@ -374,34 +332,13 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                     new Date(a.huntDate).getTime(),
                 )
                 .map((sh, si) => {
-                  const parsed = parseSessionData(sh.rawSessionData || "");
-                  if (typeof parsed === "string") return null;
-
-                  const mappedPlayers = parsed.players.reduce((acc, player) => {
-                    const mappings = sh.playerMappings as
-                      | Record<string, string>
-                      | undefined;
-                    const mappedName = mappings?.[player.name] || player.name;
-                    const existing = acc.find((p) => p.name === mappedName);
-                    if (existing) {
-                      existing.loot += player.loot;
-                      existing.supplies += player.supplies;
-                      existing.balance += player.balance;
-                      existing.damage += player.damage;
-                      existing.healing += player.healing;
-                    } else {
-                      acc.push({ ...player, name: mappedName });
-                    }
-                    return acc;
-                  }, [] as PlayerData[]);
-
                   return (
                     <SessionHistoryRow
                       key={sh.id || si}
                       session={{
                         huntName: sh.huntName,
                         huntDate: sh.huntDate,
-                        players: mappedPlayers,
+                        players: sh.players,
                       }}
                     />
                   );
