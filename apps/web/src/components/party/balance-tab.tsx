@@ -4,10 +4,9 @@ import { CopyIcon, WalletIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { applyPartyPlayerMappings } from "@/domains/party-tracking/player-mapping";
+import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
 import { usePartyBalance, usePartyHuntSessions } from "@/queries/party.queries";
 import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
-import { parseSessionData } from "@/services/loot-split/parse-players-data";
 import { SessionHistoryRow } from "./session-history-row";
 
 interface BalanceTabProps {
@@ -66,35 +65,9 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
   }
 
   // Compute per-session transfers + aggregate player data
-  const aggregatePlayerData: Record<string, any> = {};
-  const sessionsWithTransfers = sessions
-    ?.map((session) => {
-      if (!session.rawSessionData) return null;
-      const parsed = parseSessionData(session.rawSessionData);
-      if (typeof parsed === "string") return null;
-
-      parsed.players = applyPartyPlayerMappings(
-        parsed.players,
-        session.playerMappings,
-      );
-
-      parsed.players.forEach((player) => {
-        if (!aggregatePlayerData[player.name]) {
-          aggregatePlayerData[player.name] = {
-            name: player.name,
-            balance: 0,
-            enabled: true,
-          };
-        }
-        aggregatePlayerData[player.name].balance += player.balance;
-      });
-
-      const transfers = calculateTransfers(parsed.players);
-      return { ...session, players: parsed.players, transfersData: transfers };
-    })
-    .filter((s): s is NonNullable<typeof s> => s !== null);
-
-  const playersToProcess = Object.values(aggregatePlayerData);
+  const { sessions: sessionsWithTransfers, aggregatePlayers } =
+    prepareMappedHuntSessions(sessions ?? []);
+  const playersToProcess = aggregatePlayers;
   const totalTransfersData =
     playersToProcess.length > 0 ? calculateTransfers(playersToProcess) : null;
 

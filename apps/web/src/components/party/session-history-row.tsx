@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
+import { calculateSessionSplitState } from "@/domains/party-tracking/player-mapping";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
 import { PlayerBreakdownTable } from "../loot-split/player-breakdown-table";
 
@@ -22,45 +22,12 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
   const [removedNames, setRemovedNames] = useState<string[]>([]);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
 
-  // Partition players into active (enabled) and removed
-  const activePlayersData = session.players
-    .filter((p) => !removedNames.includes(p.name))
-    .map((p) => {
-      const exp = expenses[p.name] || 0;
-      return {
-        ...p,
-        enabled: true,
-        balance: p.balance - exp,
-      };
-    });
-
-  const removedPlayersData = session.players
-    .filter((p) => removedNames.includes(p.name))
-    .map((p) => ({
-      ...p,
-      enabled: false,
-    }));
-
-  // Recompute transfers
-  let transfersData = {
-    transfers: [] as { from: string; to: string; amount: number }[],
-    profitEach: 0,
-  };
-  if (activePlayersData.length > 0) {
-    const playersForCalc = session.players.map((p) => {
-      const isRemoved = removedNames.includes(p.name);
-      const exp = isRemoved ? 0 : expenses[p.name] || 0;
-      return {
-        ...p,
-        enabled: !isRemoved,
-        balance: p.balance - exp,
-      };
-    });
-    transfersData = calculateTransfers(playersForCalc);
-  }
-
-  const fairShare =
-    activePlayersData.length > 0 ? Math.round(transfersData.profitEach) : 0;
+  const {
+    activePlayers: activePlayersData,
+    removedPlayers: removedPlayersData,
+    transfersData,
+    fairShare,
+  } = calculateSessionSplitState(session.players, removedNames, expenses);
 
   const handleToggleRemove = (name: string) => {
     setRemovedNames((prev) =>

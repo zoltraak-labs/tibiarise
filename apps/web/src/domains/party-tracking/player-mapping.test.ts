@@ -4,7 +4,11 @@ import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
 import {
   applyPartyPlayerMappings,
+  calculateSessionSplitState,
   findUnrecognizedPlayerNames,
+  getPlayerMappingOptions,
+  prepareMappedHuntSessions,
+  UNASSIGNED_PLAYER_MAPPING,
   validatePartyPlayerMappings,
 } from "./player-mapping";
 
@@ -20,6 +24,25 @@ const player = (name: string, balance: number): PlayerData => ({
 
 const members = ["Gui", "Olifans", "Cast Quarentena", "Teus"];
 
+const rawSession = `Session data: From 2026-07-16, 10:00:00 to 2026-07-16, 11:00:00
+Session: 01:00h
+Loot Type: Leader
+Loot: 1,000
+Supplies: 300
+Balance: 700
+Gui
+Loot: 400
+Supplies: 100
+Balance: 300
+Damage: 600
+Healing: 100
+Boleight
+Loot: 600
+Supplies: 200
+Balance: 400
+Damage: 800
+Healing: 200`;
+
 test("finds only split characters that are not party members", () => {
   assert.deepEqual(
     findUnrecognizedPlayerNames(
@@ -28,6 +51,16 @@ test("finds only split characters that are not party members", () => {
     ),
     ["Boleight"],
   );
+});
+
+test("offers Guest and every current party member as mapping choices", () => {
+  assert.deepEqual(getPlayerMappingOptions(members, "Guest (no assignment)"), [
+    { value: UNASSIGNED_PLAYER_MAPPING, label: "Guest (no assignment)" },
+    { value: "Gui", label: "Gui" },
+    { value: "Olifans", label: "Olifans" },
+    { value: "Cast Quarentena", label: "Cast Quarentena" },
+    { value: "Teus", label: "Teus" },
+  ]);
 });
 
 test("merges every tracked value when a guest maps to a member already in the split", () => {
@@ -107,4 +140,53 @@ test("validates mapping sources and destinations against split and party", () =>
       validatePartyPlayerMappings(players, members, { Boleight: "Outsider" }),
     /Invalid player mapping destination/,
   );
+});
+
+test("accumulates multiple guests mapped to the same party member", () => {
+  const mapped = applyPartyPlayerMappings(
+    [player("Boleight", 200), player("Guest Two", 300)],
+    { Boleight: "Teus", "Guest Two": "Teus" },
+  );
+
+  assert.deepEqual(mapped, [
+    {
+      name: "Teus",
+      loot: 700,
+      supplies: 200,
+      balance: 500,
+      damage: 1000,
+      healing: 1500,
+      enabled: true,
+    },
+  ]);
+});
+
+test("uses the same persisted mapping for aggregate and session history", () => {
+  const prepared = prepareMappedHuntSessions([
+    {
+      id: "session-1",
+      rawSessionData: rawSession,
+      playerMappings: { Boleight: "Gui" },
+    },
+  ]);
+
+  assert.equal(prepared.sessions[0].players.length, 1);
+  assert.equal(prepared.sessions[0].players[0].name, "Gui");
+  assert.equal(prepared.sessions[0].players[0].balance, 700);
+  assert.deepEqual(prepared.aggregatePlayers, prepared.sessions[0].players);
+
+  const removed = calculateSessionSplitState(
+    prepared.sessions[0].players,
+    ["Gui"],
+    {},
+  );
+  const restored = calculateSessionSplitState(
+    prepared.sessions[0].players,
+    [],
+    {},
+  );
+  assert.equal(removed.activePlayers.length, 0);
+  assert.equal(removed.removedPlayers[0].name, "Gui");
+  assert.equal(restored.activePlayers[0].balance, 700);
+  assert.deepEqual(restored.removedPlayers, []);
 });
