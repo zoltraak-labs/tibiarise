@@ -1,6 +1,21 @@
 "use client";
 
-import { Button, Card, Textarea } from "@tibiarise/ui";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Button,
+  Card,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  Textarea,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -9,12 +24,15 @@ import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import {
-  type CalculatorTransfer,
+  applyPlayerMappings,
+  getAvailableMappingDestinations,
+  isMappingDestination,
+} from "@/services/loot-split/aggregate-players";
+import {
   calculateTransfers,
   type Transfer,
 } from "@/services/loot-split/calculate-transfer";
 import {
-  type PlayerData,
   parseSessionData,
   type SessionData,
 } from "@/services/loot-split/parse-players-data";
@@ -29,16 +47,40 @@ export default function LootSplitView() {
   const [isDragging, setIsDragging] = useState(false);
   const [pasteError, setPasteError] = useState(false);
   const [sessionData, setSessionData] = useState<SessionData>();
-  const [originalPlayersData, setOriginalPlayersData] =
-    useState<PlayerData[]>();
-  const [transfers, setTransfers] = useState<CalculatorTransfer>();
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [copiedFull, _setCopiedFull] = useState(false);
   const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
+  const [aggregationEnabled, setAggregationEnabled] = useState(false);
+  const [playerMappings, setPlayerMappings] = useState<Record<string, string>>(
+    {},
+  );
+  const [removedPlayerNames, setRemovedPlayerNames] = useState<string[]>([]);
 
-  const enabledPlayers = sessionData?.players.filter((p) => p.enabled) ?? [];
-  const disabledPlayers = sessionData?.players.filter((p) => !p.enabled) ?? [];
+  const mappedPlayers = sessionData
+    ? applyPlayerMappings(
+        sessionData.players,
+        aggregationEnabled ? playerMappings : undefined,
+      )
+    : [];
+  const players = mappedPlayers.map((player) => ({
+    ...player,
+    enabled: !removedPlayerNames.includes(player.name),
+  }));
+  const enabledPlayers = players.filter((player) => player.enabled);
+  const disabledPlayers = players.filter((player) => !player.enabled);
+  const adjustedPlayers = players.map((player) => ({
+    ...player,
+    balance: player.balance - (player.enabled ? expenses[player.name] || 0 : 0),
+  }));
+  const transfers = sessionData
+    ? enabledPlayers.length > 0
+      ? calculateTransfers(adjustedPlayers)
+      : { transfers: [], profitEach: 0 }
+    : undefined;
+  const appliedMappings = aggregationEnabled
+    ? Object.entries(playerMappings)
+    : [];
   const fairShare =
     transfers && enabledPlayers.length > 0
       ? Math.round(transfers.profitEach)
@@ -54,20 +96,6 @@ export default function LootSplitView() {
     return `transfer ${t.amount} to ${t.to}`;
   }
 
-  const getAdjustedPlayers = (
-    players: PlayerData[],
-    currentExpenses: Record<string, number>,
-  ) => {
-    return players.map((p) => {
-      const exp = p.enabled ? currentExpenses[p.name] || 0 : 0;
-      const original = originalPlayersData?.find((op) => op.name === p.name);
-      return {
-        ...p,
-        balance: (original?.balance ?? p.balance) - exp,
-      };
-    });
-  };
-
   function applyText(text: string) {
     setRawText(text);
     setPasteError(false);
@@ -77,10 +105,9 @@ export default function LootSplitView() {
       return;
     }
     setSessionData(parsed);
-    setOriginalPlayersData(parsed.players);
     setExpenses({});
-    const result = calculateTransfers(parsed.players);
-    setTransfers(result);
+    setPlayerMappings({});
+    setRemovedPlayerNames([]);
   }
 
   async function handleClipboardPaste() {
@@ -98,8 +125,9 @@ export default function LootSplitView() {
     setPasteError(false);
     if (!text.trim()) {
       setSessionData(undefined);
-      setTransfers(undefined);
       setExpenses({});
+      setPlayerMappings({});
+      setRemovedPlayerNames([]);
       return;
     }
     const parsed = parseSessionData(text);
@@ -108,18 +136,18 @@ export default function LootSplitView() {
       return;
     }
     setSessionData(parsed);
-    setOriginalPlayersData(parsed.players);
     setExpenses({});
-    const result = calculateTransfers(parsed.players);
-    setTransfers(result);
+    setPlayerMappings({});
+    setRemovedPlayerNames([]);
   }
 
   function _handleClear() {
     setRawText("");
     setSessionData(undefined);
-    setTransfers(undefined);
     setPasteError(false);
     setExpenses({});
+    setPlayerMappings({});
+    setRemovedPlayerNames([]);
   }
 
   function handleDrop(e: React.DragEvent) {
@@ -130,32 +158,27 @@ export default function LootSplitView() {
   }
 
   function handleTogglePlayer(name: string) {
-    if (!sessionData) return;
-    const updatedPlayers = sessionData.players.map((p) =>
-      p.name === name ? { ...p, enabled: !p.enabled } : p,
+    setRemovedPlayerNames((current) =>
+      current.includes(name)
+        ? current.filter((playerName) => playerName !== name)
+        : [...current, name],
     );
-    const updated = {
-      ...sessionData,
-      players: updatedPlayers,
-    };
-    setSessionData(updated);
-
-    const adjustedPlayers = getAdjustedPlayers(updatedPlayers, expenses);
-    const result = calculateTransfers(adjustedPlayers);
-    setTransfers(result);
   }
 
   function handleAddExtraExpense(name: string, value: number) {
-    if (!sessionData) return;
-    const newExpenses = { ...expenses, [name]: value };
-    setExpenses(newExpenses);
+    setExpenses((current) => ({ ...current, [name]: value }));
+  }
 
-    const adjustedPlayers = getAdjustedPlayers(
-      sessionData.players,
-      newExpenses,
-    );
-    const result = calculateTransfers(adjustedPlayers);
-    setTransfers(result);
+  function handlePlayerMapping(source: string, destination: string) {
+    setPlayerMappings((current) => {
+      const updated = { ...current };
+      if (destination === source) {
+        delete updated[source];
+      } else {
+        updated[source] = destination;
+      }
+      return updated;
+    });
   }
 
   function copyAllMessages() {
@@ -308,6 +331,109 @@ export default function LootSplitView() {
                 "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
             </div>
           )}
+
+          <Accordion type="single" collapsible>
+            <AccordionItem
+              value="advanced-configuration"
+              className="border-t border-b-0 border-border"
+            >
+              <AccordionTrigger className="py-3 text-[13px]">
+                {t("form.advanced.title")}
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4 rounded-[var(--radius-sm)] bg-paper-3 p-3.5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <Label
+                        htmlFor="character-aggregation"
+                        className="text-[13px] font-medium text-ink"
+                      >
+                        {t("form.advanced.aggregationLabel")}
+                      </Label>
+                      <p
+                        id="character-aggregation-description"
+                        className="text-pretty font-mono text-[10px] leading-relaxed text-ink-3"
+                      >
+                        {t("form.advanced.description")}
+                      </p>
+                    </div>
+                    <Switch
+                      id="character-aggregation"
+                      checked={aggregationEnabled}
+                      onCheckedChange={setAggregationEnabled}
+                      aria-describedby="character-aggregation-description"
+                    />
+                  </div>
+
+                  {aggregationEnabled && sessionData && (
+                    <ul className="space-y-2 border-t border-border pt-3">
+                      {sessionData.players.map((player) => {
+                        const isGroupDestination = isMappingDestination(
+                          player.name,
+                          playerMappings,
+                        );
+                        const mappingDescriptionId = `mapping-description-${player.name.replaceAll(" ", "-")}`;
+
+                        return (
+                          <li
+                            key={player.name}
+                            className="flex items-center justify-between gap-3"
+                          >
+                            <span
+                              id={mappingDescriptionId}
+                              className="min-w-0 truncate font-mono text-[11px] text-ink-2"
+                            >
+                              {player.name}
+                            </span>
+                            <Select
+                              value={playerMappings[player.name] || player.name}
+                              onValueChange={(destination) =>
+                                handlePlayerMapping(player.name, destination)
+                              }
+                              disabled={isGroupDestination}
+                            >
+                              <SelectTrigger
+                                aria-label={t("form.advanced.mappingLabel", {
+                                  name: player.name,
+                                })}
+                                aria-describedby={mappingDescriptionId}
+                                className="w-[180px] shrink-0 px-2 py-1 text-[11px]"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value={player.name}>
+                                  {t("form.advanced.ownCharacter")}
+                                </SelectItem>
+                                {getAvailableMappingDestinations(
+                                  sessionData.players,
+                                  playerMappings,
+                                  player.name,
+                                ).map((destination) => (
+                                  <SelectItem
+                                    key={destination.name}
+                                    value={destination.name}
+                                  >
+                                    {destination.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  {aggregationEnabled && !sessionData && (
+                    <p className="text-pretty font-mono text-[10px] text-ink-3">
+                      {t("form.advanced.awaitingSession")}
+                    </p>
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </Card>
 
         {/* ── Right: Results ── */}
@@ -356,6 +482,29 @@ export default function LootSplitView() {
                   </div>
                 </div>
               </div>
+
+              {appliedMappings.length > 0 && (
+                <div
+                  className="rounded-[var(--radius-sm)] border border-border bg-paper-3 px-3.5 py-3"
+                  aria-live="polite"
+                >
+                  <div className="mb-2 font-mono text-[9px] uppercase text-ink-4">
+                    {t("form.advanced.summary", {
+                      count: appliedMappings.length,
+                    })}
+                  </div>
+                  <ul className="flex flex-wrap gap-2">
+                    {appliedMappings.map(([source, destination]) => (
+                      <li
+                        key={source}
+                        className="rounded-full border border-sage-mid/40 bg-sage-light px-2.5 py-1 font-mono text-[10px] text-sage"
+                      >
+                        {source} → {destination}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {/* Session totals */}
               <div className="grid grid-cols-3 gap-[10px]">
@@ -429,16 +578,9 @@ export default function LootSplitView() {
                   Player breakdown
                 </div>
                 <PlayerBreakdownTable
-                  activePlayers={enabledPlayers.map((p) => {
-                    const exp = expenses[p.name] || 0;
-                    const original = originalPlayersData?.find(
-                      (op) => op.name === p.name,
-                    );
-                    return {
-                      ...p,
-                      balance: (original?.balance ?? p.balance) - exp,
-                    };
-                  })}
+                  activePlayers={adjustedPlayers.filter(
+                    (player) => player.enabled,
+                  )}
                   removedPlayers={disabledPlayers}
                   fairShare={fairShare}
                   expenses={expenses}
