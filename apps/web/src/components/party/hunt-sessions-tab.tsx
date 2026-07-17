@@ -28,6 +28,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { addHuntSession, deleteHuntSession } from "@/app/actions/party.actions";
+import { findUnrecognizedPlayerNames } from "@/domains/party-tracking/player-mapping";
 import {
   useInvalidatePartyData,
   usePartyHuntSessions,
@@ -280,14 +281,13 @@ export function HuntSessionsTab({
                       parsedData.players &&
                       members
                     ) {
-                      const memberNames = members.map((m) =>
-                        m.character.name.toLowerCase(),
+                      const memberNames = members.map(
+                        (member) => member.character.name,
                       );
-                      const unrecognized = parsedData.players
-                        .map((p) => p.name)
-                        .filter(
-                          (name) => !memberNames.includes(name.toLowerCase()),
-                        );
+                      const unrecognized = findUnrecognizedPlayerNames(
+                        parsedData.players,
+                        memberNames,
+                      );
                       setUnrecognizedPlayers(unrecognized);
                       const initialMappings: Record<string, string> = {};
                       unrecognized.forEach((name) => {

@@ -1,0 +1,2 @@
+ALTER TABLE "HuntSession"
+ADD COLUMN IF NOT EXISTS "playerMappings" JSONB;
