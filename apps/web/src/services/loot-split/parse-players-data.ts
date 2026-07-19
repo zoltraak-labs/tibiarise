@@ -19,6 +19,22 @@ export type SessionData = {
   players: PlayerData[];
 };
 
+const playerFields = [
+  "Loot",
+  "Supplies",
+  "Balance",
+  "Damage",
+  "Healing",
+] as const;
+
+function parsePlayerValue(line: string, field: (typeof playerFields)[number]) {
+  const match = line.match(new RegExp(`^${field}: (-?[\\d,]+)$`));
+  if (!match?.[1]) return null;
+
+  const value = Number(match[1].replace(/,/g, ""));
+  return Number.isSafeInteger(value) ? value : null;
+}
+
 export function parseSessionData(input: string): SessionData | string {
   const lines = input
     .split("\n")
@@ -38,38 +54,31 @@ export function parseSessionData(input: string): SessionData | string {
   const players: PlayerData[] = [];
   for (let i = 6; i < lines.length; i++) {
     const nameMatch = lines[i].match(/^(.*?)(?: \(Leader\))?$/);
-    if (nameMatch?.[1]) {
-      const name = nameMatch[1];
-      const loot = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const supplies = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const balance = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const damage = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const healing = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      players.push({
-        name,
-        loot,
-        supplies,
-        balance,
-        damage,
-        healing,
-        enabled: true,
-      });
+    if (!nameMatch?.[1]) return "Invalid session data";
+
+    const playerLines = lines.slice(i + 1, i + 1 + playerFields.length);
+    if (playerLines.length !== playerFields.length) {
+      return "Invalid session data";
     }
+
+    const values = playerFields.map((field, index) =>
+      parsePlayerValue(playerLines[index], field),
+    );
+    if (values.some((value) => value === null)) {
+      return "Invalid session data";
+    }
+
+    const [loot, supplies, balance, damage, healing] = values as number[];
+    players.push({
+      name: nameMatch[1],
+      loot,
+      supplies,
+      balance,
+      damage,
+      healing,
+      enabled: true,
+    });
+    i += playerFields.length;
   }
 
   return {
