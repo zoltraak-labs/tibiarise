@@ -1,14 +1,25 @@
 import "dotenv/config";
 import * as Sentry from "@sentry/node";
+import {
+  getCronSentryConfig,
+  missingCronSentryVariables,
+} from "./lib/sentry-config";
+
+const missingVariables = missingCronSentryVariables();
+if (missingVariables.length > 0) {
+  process.stderr.write(
+    `${JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "warn",
+      service: "cron",
+      event: "cron.sentry.config_incomplete",
+      missingVariables,
+    })}\n`,
+  );
+}
 
 Sentry.init({
-  dsn: process.env.SENTRY_DSN,
-  enabled: Boolean(process.env.SENTRY_DSN),
-  environment: process.env.SENTRY_ENVIRONMENT ?? process.env.NODE_ENV,
-  release: process.env.SENTRY_RELEASE,
-  tracesSampleRate: process.env.NODE_ENV === "development" ? 1 : 0.1,
-  enableLogs: true,
-  sendDefaultPii: false,
+  ...getCronSentryConfig(),
   integrations: [
     Sentry.nodeRuntimeMetricsIntegration(),
     Sentry.consoleLoggingIntegration({ levels: ["warn", "error"] }),
