@@ -2,19 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-
-interface PriceData {
-  world_name: string;
-  buy_average_price: number;
-  buy_highest_price: number;
-  sell_lowest_price: number;
-  sell_average_price: number;
-  created_at: string;
-}
-
-interface Prices {
-  prices: PriceData[];
-}
+import { getTibiaCoinValue } from "./tibia-coin-prices";
 
 const createProfitSchema = z.object({
   huntName: z.string(),
@@ -26,22 +14,6 @@ const createProfitSchema = z.object({
   world: z.string(),
   characterId: z.string(),
 });
-
-async function getTibiaCoinValue(world: string): Promise<number | null> {
-  try {
-    const response = await fetch("https://tibiatrade.gg/api/tibiaCoinPrices");
-    const data: Prices = await response.json();
-
-    const worldPrices = data.prices.find(
-      (price) => price.world_name.toLowerCase() === world.toLowerCase(),
-    );
-
-    return worldPrices ? worldPrices.sell_average_price : null;
-  } catch (error) {
-    console.error("Error fetching Tibia Coin values:", error);
-    return null;
-  }
-}
 
 export async function POST(request: NextRequest) {
   try {

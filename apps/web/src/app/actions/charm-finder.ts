@@ -30,9 +30,8 @@ export async function getCreatureDetails(
     );
 
     if (!response.ok) {
-      console.error(
-        `TibiaWiki API Error: ${response.status} for ${titleCaseName}`,
-      );
+      const log = response.status === 404 ? console.warn : console.error;
+      log(`TibiaWiki API Error: ${response.status} for ${titleCaseName}`);
       return null;
     }
 

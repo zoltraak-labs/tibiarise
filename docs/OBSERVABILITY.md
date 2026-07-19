@@ -21,6 +21,11 @@ Use the same environment name in `NEXT_PUBLIC_SENTRY_ENVIRONMENT` and
 `SENTRY_ENVIRONMENT`. Never use a runtime-generated fallback: it can split one
 deployment across multiple Sentry releases.
 
+Browser telemetry is disabled when a bundle configured as `production` runs on
+`localhost`, `127.0.0.1`, or an IPv6 loopback. The confirmed synthetic Server
+Action identifier `"x"` is dropped at the log boundary; other unknown action
+identifiers remain visible because they can indicate a real stale deployment.
+
 Environment values are separated by exposure and lifecycle:
 
 | Scope | Variables | Handling |

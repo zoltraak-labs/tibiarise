@@ -4,6 +4,7 @@ import {
   getSentryRuntimeConfig,
   hasSourceMapCredentials,
   sanitizeSentryEvent,
+  sanitizeSentryLog,
 } from "./sentry-config";
 
 describe("Sentry web configuration", () => {
@@ -33,6 +34,35 @@ describe("Sentry web configuration", () => {
     assert.equal(edge.release, browser.release);
     assert.equal(server.environment, "staging");
     assert.equal(edge.environment, browser.environment);
+  });
+
+  it("does not send localhost browser telemetry as production", () => {
+    const environment = { NEXT_PUBLIC_SENTRY_ENVIRONMENT: "production" };
+
+    assert.equal(
+      getSentryRuntimeConfig("browser-dsn", environment, "localhost").enabled,
+      false,
+    );
+    assert.equal(
+      getSentryRuntimeConfig("browser-dsn", environment, "tibiarise.app")
+        .enabled,
+      true,
+    );
+  });
+
+  it("drops only the confirmed fake Server Action x log signature", () => {
+    assert.equal(
+      sanitizeSentryLog({
+        message:
+          'Failed to find Server Action "x". This request might be from an older deployment.',
+      }),
+      null,
+    );
+
+    const realFailure = {
+      message: 'Failed to find Server Action "real-action-id"',
+    };
+    assert.equal(sanitizeSentryLog(realFailure), realFailure);
   });
 
   it("removes cookies, request bodies, and sensitive headers", () => {

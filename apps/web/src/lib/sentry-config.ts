@@ -19,10 +19,15 @@ export type SentryRuntimeConfig = {
 export function getSentryRuntimeConfig(
   dsn: string | undefined,
   environment: Environment = process.env,
+  hostname?: string,
 ): SentryRuntimeConfig {
+  const localProductionBrowser =
+    environment.NEXT_PUBLIC_SENTRY_ENVIRONMENT === "production" &&
+    isLocalHostname(hostname);
+
   return {
     dsn,
-    enabled: Boolean(dsn),
+    enabled: Boolean(dsn) && !localProductionBrowser,
     environment: environment.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
     release: environment.NEXT_PUBLIC_SENTRY_RELEASE,
     tracesSampleRate: environment.NODE_ENV === "development" ? 1 : 0.1,
@@ -31,14 +36,31 @@ export function getSentryRuntimeConfig(
   };
 }
 
+function isLocalHostname(hostname: string | undefined): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "::1" ||
+    hostname === "[::1]"
+  );
+}
+
+type SentryLog = {
+  message: unknown;
+};
+
+const FAKE_SERVER_ACTION_PATTERN = /Failed to find Server Action ["']x["']/;
+
+export function sanitizeSentryLog<T extends SentryLog>(log: T): T | null {
+  return FAKE_SERVER_ACTION_PATTERN.test(String(log.message)) ? null : log;
+}
+
 type SentryEvent = {
   request?: {
     cookies?: unknown;
     data?: unknown;
     headers?: Record<string, unknown>;
-    [key: string]: unknown;
   };
-  [key: string]: unknown;
 };
 
 const SENSITIVE_HEADERS = new Set([
@@ -69,5 +91,5 @@ export function sanitizeSentryEvent<T extends SentryEvent>(event: T): T {
 export function hasSourceMapCredentials(
   environment: Environment = process.env,
 ): boolean {
-  return hasBuildCredentials(environment);
+  return hasBuildCredentials(environment as NodeJS.ProcessEnv);
 }
