@@ -1,6 +1,7 @@
 "use server";
 
 import type { TibiaWikiCreature } from "@/models/tibia-data.model";
+import { logCreatureLookupFailure } from "./creature-lookup-logging";
 
 export async function getCreatureDetails(
   name: string,
@@ -30,8 +31,7 @@ export async function getCreatureDetails(
     );
 
     if (!response.ok) {
-      const log = response.status === 404 ? console.warn : console.error;
-      log(`TibiaWiki API Error: ${response.status} for ${titleCaseName}`);
+      logCreatureLookupFailure(response.status, titleCaseName);
       return null;
     }
 

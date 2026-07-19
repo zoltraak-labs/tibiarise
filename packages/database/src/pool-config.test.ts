@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getPoolConfig } from "./pool-config";
+import { getPoolConfig, getPoolOptions } from "./pool-config";
 
 describe("PostgreSQL pool configuration", () => {
   it("uses finite serverless-safe defaults", () => {
@@ -53,6 +53,23 @@ describe("PostgreSQL pool configuration", () => {
         max: 5,
         connectionTimeoutMillis: 10_000,
         idleTimeoutMillis: 30_000,
+      },
+    );
+  });
+
+  it("builds the exact options consumed by the pg Pool adapter", () => {
+    assert.deepEqual(
+      getPoolOptions({
+        DATABASE_URL: "postgresql://pool.example/tibiarise",
+        DATABASE_POOL_MAX: "7",
+        DATABASE_POOL_CONNECTION_TIMEOUT_MS: "12000",
+        DATABASE_POOL_IDLE_TIMEOUT_MS: "45000",
+      }),
+      {
+        connectionString: "postgresql://pool.example/tibiarise",
+        max: 7,
+        connectionTimeoutMillis: 12_000,
+        idleTimeoutMillis: 45_000,
       },
     );
   });

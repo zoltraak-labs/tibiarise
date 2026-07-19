@@ -16,6 +16,7 @@ import {
   CharacterDataProvider,
   useGetCharacterData,
 } from "@/queries/character-data.queries";
+import { getCharacterHeaderTitle } from "./character-profile-header";
 
 function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
@@ -47,7 +48,7 @@ function CharacterPageHeader() {
       <div className="flex justify-between items-end gap-6 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1 truncate">
-            {data?.character?.name ?? t("breadcrumb")}
+            {getCharacterHeaderTitle(data, t("breadcrumb"))}
           </h1>
           {data?.character && (
             <div className="font-mono text-[12px] text-ink-3">

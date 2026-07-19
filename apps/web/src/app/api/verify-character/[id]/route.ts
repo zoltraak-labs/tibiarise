@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
-import { logVerificationMismatch } from "../verification-logging";
+import { verificationMismatchResponse } from "../verification-logging";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -100,11 +100,7 @@ export async function PUT(
     const commentHasCode = comment.toLowerCase().includes(id.toLowerCase());
 
     if (!commentHasCode) {
-      logVerificationMismatch(verification.characterName);
-      return NextResponse.json(
-        { error: "Comment does not contain verification code" },
-        { status: 401 },
-      );
+      return verificationMismatchResponse(verification.characterName);
     }
 
     // Find or create user

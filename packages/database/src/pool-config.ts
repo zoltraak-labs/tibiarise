@@ -1,6 +1,6 @@
 type Environment = Record<string, string | undefined>;
 
-type RuntimePoolConfig = {
+export type RuntimePoolConfig = {
   max: number;
   connectionTimeoutMillis: number;
   idleTimeoutMillis: number;
@@ -21,6 +21,15 @@ function boundedInteger(
 
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed <= maximum ? parsed : fallback;
+}
+
+export function getPoolOptions(
+  environment: Environment = process.env,
+): RuntimePoolConfig & { connectionString: string | undefined } {
+  return {
+    connectionString: environment.DATABASE_URL,
+    ...getPoolConfig(environment),
+  };
 }
 
 export function getPoolConfig(
