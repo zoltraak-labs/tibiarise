@@ -27,12 +27,27 @@ export function CharacterDataProvider({
   );
 }
 
+function isCharacterData(value: unknown): value is CharacterData {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+
+  const character = (value as { character?: unknown }).character;
+  return Boolean(
+    character &&
+      typeof character === "object" &&
+      typeof (character as { name?: unknown }).name === "string" &&
+      (character as { name: string }).name.trim().length > 0,
+  );
+}
+
 export const getCharacterData = async (name: string, page = 1) => {
   const data = await fetch(
     `/api/character/${encodeURIComponent(name)}?page=${page}`,
   );
   if (!data.ok) throw new Error(`Character request failed: ${data.status}`);
-  const characterData = await data.json();
+  const characterData: unknown = await data.json();
+  if (!isCharacterData(characterData)) {
+    throw new Error("Invalid character response");
+  }
   return characterData;
 };
 

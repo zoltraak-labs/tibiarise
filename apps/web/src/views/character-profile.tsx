@@ -19,7 +19,8 @@ import {
 
 function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
-  const { data } = useGetCharacterData();
+  const general = useTranslations("General");
+  const { data, isError } = useGetCharacterData();
   const router = useRouter();
   const [searchValue, setSearchValue] = useState("");
 
@@ -46,7 +47,7 @@ function CharacterPageHeader() {
       <div className="flex justify-between items-end gap-6 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1 truncate">
-            {data?.character.name ?? t("breadcrumb")}
+            {data?.character?.name ?? t("breadcrumb")}
           </h1>
           {data?.character && (
             <div className="font-mono text-[12px] text-ink-3">
@@ -79,6 +80,11 @@ function CharacterPageHeader() {
           </form>
         </div>
       </div>
+      {isError && (
+        <p className="mt-3 text-sm text-destructive" role="alert">
+          {general("error")}
+        </p>
+      )}
     </div>
   );
 }
