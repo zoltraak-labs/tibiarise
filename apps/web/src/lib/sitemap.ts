@@ -23,7 +23,7 @@ export const STATIC_SITEMAP_PATHS = [
 
 export interface SitemapCharacter {
   name: string;
-  lastModified: Date;
+  lastModified: Date | string;
 }
 
 export function characterPartitionCount(characterCount: number): number {
@@ -39,7 +39,7 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
-function localizedUrls(path: string, lastModified?: Date): string {
+function localizedUrls(path: string, lastModified?: Date | string): string {
   const alternatives = routing.locales
     .map(
       (locale) =>
@@ -50,7 +50,7 @@ function localizedUrls(path: string, lastModified?: Date): string {
     )
     .join("");
   const lastmod = lastModified
-    ? `<lastmod>${lastModified.toISOString()}</lastmod>`
+    ? `<lastmod>${new Date(lastModified).toISOString()}</lastmod>`
     : "";
 
   return routing.locales

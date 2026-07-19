@@ -33,6 +33,17 @@ test("character sitemap normalizes canonical names and preserves real lastmod", 
   assert.doesNotMatch(xml, /2026-07-14/);
 });
 
+test("character sitemap accepts dates serialized by the Next.js cache", () => {
+  const xml = buildCharacterSitemapXml([
+    {
+      name: "Cached Knight",
+      lastModified: "2026-01-03T04:05:06.000Z",
+    },
+  ]);
+
+  assert.match(xml, /2026-01-03T04:05:06\.000Z/);
+});
+
 test("sitemap index partitions characters below the protocol limit", () => {
   assert.equal(characterPartitionCount(0), 0);
   assert.equal(characterPartitionCount(CHARACTER_SITEMAP_PAGE_SIZE), 1);
