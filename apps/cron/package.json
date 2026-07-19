@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "seed": "tsx src/seed-experience.ts",
+    "start": "node --enable-source-maps dist/index.js",
+    "seed": "tsx src/index.ts seed",
     "deduplicate": "tsx src/deduplicate-characters.ts",
-    "cleanup": "tsx src/delete-old-experience.ts",
+    "cleanup": "tsx src/index.ts cleanup",
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject dist && sentry-cli sourcemaps upload --release \"$SENTRY_RELEASE\" dist",
     "test": "node ../../scripts/run-node-tests.js .test.ts"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "pg": "^8.17.2"
   },
   "devDependencies": {
+    "@sentry/cli": "^2.58.6",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.16.0",
     "tsx": "^4.19.2",

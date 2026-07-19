@@ -151,6 +151,10 @@ vercel --prod
    SENTRY_RELEASE=<same-git-commit-sha-as-web>
    ```
 
+   Para upload dos source maps no estágio de build, configure separadamente
+   `SENTRY_ORG`, `SENTRY_PROJECT=tibiarise-cron` e `SENTRY_AUTH_TOKEN`. Remova
+   essas credenciais do ambiente da imagem final.
+
 ### 2.3 Configurar como Cron Job
 
 No Coolify, você pode configurar o container para rodar como cron:
@@ -162,7 +166,7 @@ No Coolify, você pode configurar o container para rodar como cron:
 
    ```
    Name: Seed Experience
-   Command: node dist/index.js seed
+   Command: node --enable-source-maps dist/index.js seed
    Cron Expression: 0 */6 * * *  (a cada 6 horas)
    Timezone: America/Sao_Paulo
    ```
@@ -170,7 +174,7 @@ No Coolify, você pode configurar o container para rodar como cron:
 3. Adicione outra tarefa:
    ```
    Name: Cleanup Old Data
-   Command: node dist/index.js cleanup
+   Command: node --enable-source-maps dist/index.js cleanup
    Cron Expression: 0 3 * * 0  (todo domingo às 3h)
    Timezone: America/Sao_Paulo
    ```
@@ -181,8 +185,8 @@ Modifique o Dockerfile para usar crontab interno:
 
 ```dockerfile
 # Adicione ao final do Dockerfile
-RUN echo "0 */6 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
-RUN echo "0 3 * * 0 cd /app/apps/cron && node dist/index.js cleanup >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "0 */6 * * * cd /app/apps/cron && node --enable-source-maps dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "0 3 * * 0 cd /app/apps/cron && node --enable-source-maps dist/index.js cleanup >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 
 CMD ["crond", "-f", "-d", "8"]
 ```

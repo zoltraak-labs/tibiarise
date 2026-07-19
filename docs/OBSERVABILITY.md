@@ -27,11 +27,18 @@ Environment values are separated by exposure and lifecycle:
 | --- | --- | --- |
 | Public runtime | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT`, `NEXT_PUBLIC_SENTRY_RELEASE` | May be embedded in the browser bundle; never contains credentials |
 | Secret runtime | `SENTRY_DSN`, database and authentication credentials | Available only to server/edge/cron processes |
-| Secret build only | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Available only during the web build; remove after build |
+| Secret build only | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Available only during web/Cron artifact upload; remove after build |
 
 The web build uploads source maps only when all build-only credentials and the
 release are present. Uploaded maps are then deleted from public artifacts. A
 deployment without that complete set still builds, but does not upload maps.
+
+The Cron build emits external maps with embedded TypeScript sources. In the
+same build workspace that produced `apps/cron/dist`, set `SENTRY_ORG`,
+`SENTRY_PROJECT=tibiarise-cron`, `SENTRY_AUTH_TOKEN`, and `SENTRY_RELEASE`, then
+run `npm run sentry:sourcemaps --workspace=@tibiarise/cron` before packaging the
+artifact. The command injects debug IDs and uploads the matching files; none of
+the build-only credentials belong in the runtime image.
 
 For every deployment, confirm in Sentry that a controlled staging error has the
 expected environment and release and resolves to the original TypeScript stack.
@@ -62,8 +69,8 @@ Coolify Scheduled Tasks and Sentry Cron Monitors use the same canonical config:
 
 | Job | Command | Schedule | Timezone | Sentry monitor |
 | --- | --- | --- | --- | --- |
-| Seed experience | `node dist/index.js seed` | `0 */6 * * *` | `America/Sao_Paulo` | `tibiarise-seed` |
-| Cleanup old data | `node dist/index.js cleanup` | `0 3 * * 0` | `America/Sao_Paulo` | `tibiarise-cleanup` |
+| Seed experience | `node --enable-source-maps dist/index.js seed` | `0 */6 * * *` | `America/Sao_Paulo` | `tibiarise-seed` |
+| Cleanup old data | `node --enable-source-maps dist/index.js cleanup` | `0 3 * * 0` | `America/Sao_Paulo` | `tibiarise-cleanup` |
 
 Do not schedule `all` and do not create a `tibiarise-all` monitor. The command is
 for controlled manual execution and emits separate check-ins for the concrete
@@ -73,6 +80,13 @@ Each run sends `in_progress`, followed by `ok` or `error`. JSON logs always carr
 `timestamp`, `level`, `service`, `environment`, `release`, `event`, `job`,
 `jobRunId`, and `result`; completion records also carry `durationMs`. Correlate a
 failure across Coolify logs, Sentry events, and check-ins using `jobRunId`.
+
+After the first production deployment, run each command once in a controlled
+window. Confirm that `tibiarise-seed` and `tibiarise-cleanup` appear under the
+`tibiarise-cron` project, each check-in carries the expected environment, and a
+controlled failure resolves to the original TypeScript line and deployed
+release. No monitor in Sentry after this check means the Cron DSN is absent,
+points at another project, or the scheduled command bypasses `dist/index.js`.
 
 ## Initial alert policy
 
