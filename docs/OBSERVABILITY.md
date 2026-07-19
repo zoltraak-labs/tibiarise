@@ -63,6 +63,22 @@ The external uptime monitor must poll `/api/health` from at least two regions.
 Deployment orchestration may poll `/api/ready`, but general uptime monitoring
 must not: every readiness request consumes a database connection and query.
 
+## Database connection monitoring
+
+The shared Prisma adapter bounds every process to five PostgreSQL connections,
+a ten-second connection acquisition timeout, and a thirty-second idle timeout.
+Tune these values only through `DATABASE_POOL_MAX`,
+`DATABASE_POOL_CONNECTION_TIMEOUT_MS`, and
+`DATABASE_POOL_IDLE_TIMEOUT_MS`; invalid or excessive values fall back to the
+documented defaults. In serverless production, `DATABASE_URL` must target the
+provider's transaction/session pooler rather than an unbounded direct endpoint.
+
+After a database or pool change, watch `pg.connect`, `pg-pool.connect`, Prisma
+P2028, and `Connection terminated unexpectedly` for at least 24 hours. The
+initial success threshold is zero connection acquisitions above ten seconds and
+zero P2028/terminated-connection errors. If either remains, correlate the trace
+with provider connection saturation before raising repository pool limits.
+
 ## Cron monitoring
 
 Coolify Scheduled Tasks and Sentry Cron Monitors use the same canonical config:

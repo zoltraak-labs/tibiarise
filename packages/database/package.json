@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "build": "tsc",
+    "test": "node ../../scripts/run-node-tests.js .test.ts",
     "test:integration": "node ../../scripts/run-node-tests.js .integration.test.ts"
   },
   "dependencies": {
