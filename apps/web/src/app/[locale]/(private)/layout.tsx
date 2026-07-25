@@ -9,6 +9,7 @@ import { UnifiedShell } from "@/components/layout/unified-shell";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
 import Providers from "@/components/utils/providers/providers";
 import { routing } from "@/i18n/routing";
+import { privateRouteMetadata } from "@/lib/private-route-metadata";
 import "../../globals.css";
 
 const dmSans = DM_Sans({
@@ -22,10 +23,7 @@ const dmMono = DM_Mono({
   variable: "--font-dm-mono",
 });
 
-export const metadata: Metadata = {
-  title: "Tibia Rise",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = privateRouteMetadata;
 
 export default async function RootLayout(
   props: Readonly<{

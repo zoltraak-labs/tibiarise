@@ -2,8 +2,9 @@
 
 import { Coins, TrendDown, TrendUp } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatTibiaCurrency } from "@/lib/utils";
+import { formatHuntTime } from "./hunt-time";
 
 interface ProfitTickerProps {
   recentHunts: {
@@ -18,6 +19,7 @@ interface ProfitTickerProps {
 
 export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
   const t = useTranslations("Homepage.Bento.ProfitTicker");
+  const locale = useLocale();
   // We duplicate the list to ensure seamless looping
   const tickerItems = [...recentHunts, ...recentHunts];
 
@@ -101,10 +103,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
                     {formatTibiaCurrency(hunt.profit)}
                   </span>
                   <span className="text-[10px] text-ink font-medium">
-                    {new Date(hunt.timeAgo).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {formatHuntTime(hunt.timeAgo, locale)}
                   </span>
                 </div>
               </div>

@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { formatTibiaCurrency } from "@/lib/utils";
+import { formatHuntTime } from "./hunt-time";
 
 interface HomeDashboardProps {
   stats: {
@@ -268,10 +269,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                       {formatTibiaCurrency(hunt.profit)}
                     </div>
                     <div className="font-mono text-[10px] text-ink/50 mt-0.5">
-                      {new Date(hunt.timeAgo).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatHuntTime(hunt.timeAgo, locale)}
                     </div>
                   </div>
                 ))}

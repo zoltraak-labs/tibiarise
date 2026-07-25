@@ -372,14 +372,15 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     );
   });
 
-  it("declares an explicit noindex policy on a private route", async () => {
-    const response = await fetch(`${origin}/en/dashboard`);
-    const html = await response.text();
+  it("redirects unauthenticated private-route requests before rendering", async () => {
+    const response = await fetch(`${origin}/en/dashboard`, {
+      redirect: "manual",
+    });
 
-    assert.equal(response.status, 200);
-    assert.equal(title(html), "Tibia Rise");
-    assert.match(metaContent(html, "name", "robots") ?? "", /noindex/);
-    assert.equal(links(html, "canonical").canonical, undefined);
+    assert.ok(response.status === 307 || response.status === 308);
+    const location = new URL(response.headers.get("location") ?? "", origin);
+    assert.equal(location.pathname, "/");
+    assert.equal(location.searchParams.get("loginRequired"), "true");
   });
 
   it("marks ephemeral rooms noindex while rendering fixture facts", async () => {
