@@ -1,10 +1,8 @@
 "use client";
 
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react";
+import { CaretDownIcon as ChevronDownIcon } from "@phosphor-icons/react/CaretDown";
+import { CaretLeftIcon as ChevronLeftIcon } from "@phosphor-icons/react/CaretLeft";
+import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/CaretRight";
 import * as React from "react";
 import {
   type DayButton,

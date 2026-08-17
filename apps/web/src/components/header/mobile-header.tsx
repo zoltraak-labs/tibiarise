@@ -1,8 +1,11 @@
 "use client";
-import { DiscordLogo } from "@phosphor-icons/react";
+import {
+  DiscordLogo,
+  ListIcon as MenuIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
 import { Drawer, DrawerContent, DrawerTrigger } from "@tibiarise/ui";
 import { getCookie } from "cookies-next/client";
-import { MenuIcon, XCircleIcon } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

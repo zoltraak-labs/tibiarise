@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowRight, Heart, MessageSquare } from "lucide-react";
+import {
+  ArrowRightIcon as ArrowRight,
+  HeartIcon as Heart,
+  ChatCircleIcon as MessageSquare,
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 

@@ -1,3 +1,4 @@
+import { HouseIcon as Home } from "@phosphor-icons/react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -6,7 +7,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@tibiarise/ui";
-import { Home } from "lucide-react";
 import React from "react";
 import { Link } from "@/i18n/routing";
 

@@ -1,7 +1,9 @@
 "use client";
 
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/CaretDown";
+import { CaretUpIcon as ChevronUp } from "@phosphor-icons/react/CaretUp";
+import { CheckIcon as Check } from "@phosphor-icons/react/Check";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
 import { cn } from "../utils/cn";
 

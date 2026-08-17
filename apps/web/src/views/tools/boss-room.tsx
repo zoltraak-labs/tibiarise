@@ -1,6 +1,21 @@
 "use client";
 
 import {
+  MedalIcon as Award,
+  ClockIcon as Clock,
+  CopyIcon as Copy,
+  PauseIcon as Pause,
+  PlayIcon as Play,
+  PlusIcon as Plus,
+  ArrowCounterClockwiseIcon as RotateCcw,
+  GearIcon as Settings,
+  SparkleIcon as Sparkles,
+  TrashIcon as Trash2,
+  UsersIcon as Users,
+  SpeakerHighIcon as Volume2,
+  SpeakerXIcon as VolumeX,
+} from "@phosphor-icons/react";
+import {
   Button,
   Input,
   Label,
@@ -10,21 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import {
-  Award,
-  Clock,
-  Copy,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  Settings,
-  Sparkles,
-  Trash2,
-  Users,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";

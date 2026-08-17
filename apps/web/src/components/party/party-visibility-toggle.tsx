@@ -1,6 +1,6 @@
 "use client";
 
-import { GlobeIcon, LockIcon } from "lucide-react";
+import { GlobeIcon, LockIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";

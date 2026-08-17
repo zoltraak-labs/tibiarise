@@ -1,4 +1,8 @@
 import {
+  ArrowsDownUpIcon as ArrowUpDown,
+  TrashIcon,
+} from "@phosphor-icons/react";
+import {
   type ColumnDef,
   getCoreRowModel,
   getFilteredRowModel,
@@ -18,7 +22,6 @@ import {
 } from "@tibiarise/ui";
 import { useCookiesNext } from "cookies-next/client";
 import { useAtom } from "jotai";
-import { ArrowUpDown, TrashIcon } from "lucide-react";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";

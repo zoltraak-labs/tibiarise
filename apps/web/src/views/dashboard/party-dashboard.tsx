@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  CaretDownIcon as ChevronDownIcon,
+  CaretLeftIcon as ChevronLeftIcon,
+  ArrowSquareOutIcon as ExternalLink,
+} from "@phosphor-icons/react";
+import {
   Button,
   Select,
   SelectContent,
@@ -9,7 +14,6 @@ import {
   SelectValue,
   Skeleton,
 } from "@tibiarise/ui";
-import { ChevronDownIcon, ChevronLeftIcon, ExternalLink } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
