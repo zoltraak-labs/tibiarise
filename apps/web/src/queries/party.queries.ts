@@ -28,6 +28,7 @@ export interface Party {
   description: string | null;
   slug: string | null;
   isPublic: boolean;
+  publicView: "XP" | "PROFIT";
   inviteCode: string;
   isActive: boolean;
   maxMembers: number;
