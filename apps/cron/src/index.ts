@@ -1,5 +1,4 @@
-import "./instrument";
-import * as Sentry from "@sentry/node";
+import "dotenv/config";
 import { deleteOldExperience } from "./delete-old-experience";
 import { log } from "./lib/observability";
 import { executeCommand } from "./lib/runner";
@@ -12,7 +11,6 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       cleanup: deleteOldExperience,
     },
     log,
-    sentry: Sentry,
   });
 }
 
@@ -20,8 +18,7 @@ main()
   .then((exitCode) => {
     process.exitCode = exitCode;
   })
-  .catch(async (error) => {
-    Sentry.captureException(error, { tags: { phase: "cron.bootstrap" } });
-    await Sentry.flush(2_000);
+  .catch((error) => {
+    console.error("Cron bootstrap failed", error);
     process.exitCode = 1;
   });

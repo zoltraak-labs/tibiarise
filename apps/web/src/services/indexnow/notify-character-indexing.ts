@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/nextjs";
 import {
   type CharacterIndexChange,
   characterLifecycleUrls,
@@ -13,8 +12,6 @@ export async function notifyCharacterIndexing(
   await submitIndexNowUrls({
     config,
     logger: (context) => {
-      const level = context.event === "indexnow.failed" ? "error" : "warning";
-      Sentry.captureMessage(context.event, { level, extra: context });
       console.warn(JSON.stringify({ service: "web", ...context }));
     },
     urls: characterLifecycleUrls(change, config?.siteUrl),
