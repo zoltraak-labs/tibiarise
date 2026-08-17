@@ -66,15 +66,7 @@ Este guia detalha como fazer deploy dos apps do monorepo TibiaRise.
    NEXTAUTH_SECRET=sua-secret-key
    GOOGLE_CLIENT_ID=seu-google-client-id
    GOOGLE_CLIENT_SECRET=seu-google-client-secret
-   NEXT_PUBLIC_SENTRY_DSN=https://public-dsn.example
-   NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
-   NEXT_PUBLIC_SENTRY_RELEASE=<git-commit-sha>
-   SENTRY_DSN=https://server-dsn.example
    ```
-
-   Configure `SENTRY_ORG`, `SENTRY_PROJECT`, and the secret `SENTRY_AUTH_TOKEN`
-   only in the build environment. See `docs/OBSERVABILITY.md` for the complete
-   exposure model and source-map verification checklist.
 
 ### 1.2 Configuração do vercel.json (opcional)
 
@@ -146,9 +138,6 @@ vercel --prod
    DATABASE_URL=postgresql://user:password@host:5432/tibiarise
    TIBIA_DATA_API_URL=https://api.tibiadata.com/v4
    NODE_ENV=production
-   SENTRY_DSN=https://cron-dsn.example
-   SENTRY_ENVIRONMENT=production
-   SENTRY_RELEASE=<same-git-commit-sha-as-web>
    ```
 
 ### 2.3 Configurar como Cron Job

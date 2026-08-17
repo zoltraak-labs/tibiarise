@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import * as Sentry from "@sentry/node";
 
 export type LogLevel = "info" | "warn" | "error";
 export type CronResult =
@@ -26,8 +25,6 @@ export type LogRecord = JobRun & {
 };
 
 type Stream = { write(chunk: string): unknown };
-type MonitorConfig = NonNullable<Parameters<typeof Sentry.captureCheckIn>[1]>;
-
 function serializeError(error: unknown) {
   if (!(error instanceof Error)) return error;
   return { name: error.name, message: error.message, stack: error.stack };
@@ -49,8 +46,8 @@ export function createLogger({
       timestamp: now().toISOString(),
       level: record.level,
       service: "cron",
-      environment: environment.SENTRY_ENVIRONMENT ?? null,
-      release: environment.SENTRY_RELEASE ?? null,
+      environment: environment.NODE_ENV ?? null,
+      release: environment.VERCEL_GIT_COMMIT_SHA ?? null,
       event: record.event,
       job: record.job,
       jobRunId: record.jobRunId,
@@ -66,16 +63,6 @@ export function createLogger({
 
     const stream = record.level === "info" ? stdout : stderr;
     stream.write(`${payload}\n`);
-
-    const attributes = {
-      job: record.job,
-      jobRunId: record.jobRunId,
-      result: record.result,
-      ...(record.durationMs === undefined
-        ? {}
-        : { durationMs: record.durationMs }),
-    };
-    Sentry.logger[record.level](record.event, attributes);
   };
 }
 
@@ -87,28 +74,4 @@ export function createJobRun(
   createId: () => string = randomUUID,
 ): JobRun {
   return { job, jobRunId: createId(), startedAt: now() };
-}
-
-export function monitorConfig(job: "seed" | "cleanup"): MonitorConfig {
-  if (job === "seed") {
-    return {
-      schedule: { type: "crontab", value: "0 */6 * * *" },
-      checkinMargin: 10,
-      maxRuntime: 180,
-      timezone: "America/Sao_Paulo",
-      failureIssueThreshold: 1,
-      recoveryThreshold: 1,
-      isolateTrace: true,
-    };
-  }
-
-  return {
-    schedule: { type: "crontab", value: "0 3 * * 0" },
-    checkinMargin: 10,
-    maxRuntime: 60,
-    timezone: "America/Sao_Paulo",
-    failureIssueThreshold: 1,
-    recoveryThreshold: 1,
-    isolateTrace: true,
-  };
 }
