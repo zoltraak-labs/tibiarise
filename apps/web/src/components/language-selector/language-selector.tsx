@@ -1,4 +1,5 @@
 "use client";
+import { GlobeIcon } from "@phosphor-icons/react";
 import {
   Select,
   SelectContent,
@@ -9,7 +10,6 @@ import {
 } from "@tibiarise/ui";
 import { setCookie } from "cookies-next/client";
 import { BR, ES, US } from "country-flag-icons/react/3x2";
-import { GlobeIcon } from "lucide-react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 

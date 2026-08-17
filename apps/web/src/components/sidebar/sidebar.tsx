@@ -1,6 +1,15 @@
 "use client";
 
 import {
+  CurrencyDollarIcon as BadgeDollarSign,
+  CaretLeftIcon as ChevronLeftIcon,
+  CaretRightIcon as ChevronRightIcon,
+  GearIcon as Settings,
+  ShieldIcon,
+  SwordIcon,
+  UsersIcon as Users2Icon,
+} from "@phosphor-icons/react";
+import {
   Avatar,
   AvatarFallback,
   AvatarImage,
@@ -12,15 +21,6 @@ import {
   TooltipTrigger,
 } from "@tibiarise/ui";
 import { motion } from "framer-motion";
-import {
-  BadgeDollarSign,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  Settings,
-  ShieldIcon,
-  SwordIcon,
-  Users2Icon,
-} from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";

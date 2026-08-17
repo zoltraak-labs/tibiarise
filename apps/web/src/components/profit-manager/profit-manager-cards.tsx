@@ -1,5 +1,10 @@
+import {
+  ChartBarIcon as ChartBar,
+  ClockIcon as Clock,
+  CoinsIcon as Coins,
+  TrophyIcon as Trophy,
+} from "@phosphor-icons/react";
 import { useAtomValue } from "jotai";
-import { ChartBar, Clock, Coins, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { profitHistoryStore } from "@/stores/profit-history.store";
 import { ProfitManagerCard } from "./card";

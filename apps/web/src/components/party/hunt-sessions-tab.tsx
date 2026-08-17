@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  MapPinIcon,
+  PlusIcon,
+  SwordIcon as SwordsIcon,
+  TrashIcon as Trash2Icon,
+} from "@phosphor-icons/react";
+import {
   Button,
   Dialog,
   DialogContent,
@@ -23,7 +29,6 @@ import {
   TableRow,
   Textarea,
 } from "@tibiarise/ui";
-import { MapPinIcon, PlusIcon, SwordsIcon, Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
