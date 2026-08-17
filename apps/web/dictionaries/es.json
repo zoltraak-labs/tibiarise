@@ -1125,6 +1125,13 @@
         "madePrivate": "La party ahora es privada.",
         "error": "Error al modificar la privacidad."
       },
+      "publicView": {
+        "label": "Página pública",
+        "xp": "XP",
+        "profit": "Profit",
+        "updated": "Tipo de página pública actualizado.",
+        "error": "No se pudo actualizar el tipo de página pública."
+      },
       "invite": {
         "title": "Invitar a la Party",
         "description": "Comparte este link con tu time para que se unan a {name}.",
@@ -1218,29 +1225,24 @@
       "description": "Esta party no existe o está configurada como privada.",
       "backButton": "Volver al inicio"
     },
+    "kind": {
+      "xp": "party de xp",
+      "boss": "party de bosses"
+    },
     "header": {
       "publicBadge": "Party pública",
-      "members": "{count, plural, one {# Integrante} other {# Integrantes}}",
+      "members": "{count, plural, one {# integrante} other {# integrantes}}",
+      "sessions": "{count, plural, one {# sesión en 30 días} other {# sesiones en 30 días}}",
       "drops": "{count, plural, one {# Drop raro registrado} other {# Drops raros registrados}}",
-      "createdOn": "Configurada el {date}",
+      "createdOn": "creada el {date}",
       "verified": "Verificado y auditado"
     },
-    "members": {
-      "title": "Integrantes de tu party",
-      "level": "Level",
-      "userNoChar": "Miembro (Sin char asociado)",
-      "notEnoughData": "XP insuficiente para cálculo de gráfico"
-    },
     "timeline": {
-      "title": "Línea de tiempo de tu party",
-      "hunt": "Hunt: {name}",
-      "duration": "Duración: {duration}",
-      "looted": "Dropó <highlight>{amount}x {item}</highlight>",
-      "source": "de {source}",
-      "unknown": "Desconocido"
+      "dropped": "Dropó <highlight>{item}</highlight>",
+      "source": "de {source}"
     },
     "drops": {
-      "title": "Drops de bosses / raros",
+      "title": "Drops raros",
       "noDrops": "Ningún drop registrado aún.",
       "aboutTitle": "Sobre esta party",
       "aboutDescription": "Esta party acompaña sus resultados utilizando TibiaRise. Todas las estadísticas son seguras y auditadas dinámicamente.",
@@ -1250,12 +1252,74 @@
       }
     },
     "stats": {
-      "title": "Rendimiento general del grupo",
-      "totalXP": "XP acumulada (30 días)",
-      "totalLoot": "Total en loot (registrado)",
-      "totalTime": "Tiempo de hunt",
-      "xpBreakdown": "XP por jugador",
-      "mostHunted": "Hunt favorito"
+      "xpTotal": "xp acumulada · {days} días",
+      "xpPerHourFootnote": "media de {value}/h",
+      "xpPerHour": "xp/h promedio",
+      "huntTime": "tiempo de hunt",
+      "streak": "racha actual",
+      "days": "{count, plural, one {# día} other {# días}}"
+    },
+    "about": {
+      "xpDescription": "La exp de cada integrante se lee de la fuente oficial una vez al día. Sesiones y XP/h vienen del party hunt analyser importado por el grupo.",
+      "bossDescription": "Kills, drops y balance son registrados por TibiaRise en cada sesión. Ningún valor se edita manualmente.",
+      "lastSync": "Última sincronización: {date}"
+    },
+    "xp": {
+      "dailyTitle": "XP por día",
+      "dailyMeta": "últimos {days} días · media {avg}",
+      "bestDay": "Mejor día: {date} · {xp}",
+      "idleDays": "{count, plural, one {# día sin hunt} other {# días sin hunt}}",
+      "noExperience": "Aún no hay experiencia registrada.",
+      "memberTitle": "XP por integrante",
+      "windowMeta": "{days} días",
+      "levelTitle": "Progresión de nivel",
+      "levelMeta": "+{count, plural, one {# nivel} other {# niveles}} en {days} días",
+      "level": "nivel",
+      "levelRange": "{from} → {to} en {days} días",
+      "huntsTitle": "Hunts más usadas",
+      "huntsColumns": {
+        "hunt": "hunt",
+        "share": "participación",
+        "sessions": "sesiones",
+        "balancePerHour": "gold/h"
+      },
+      "noSessions": "Aún no hay sesiones de hunt registradas.",
+      "consistencyTitle": "Consistencia",
+      "consistencyMeta": "{active} de {total} días con hunt",
+      "currentStreak": "racha actual",
+      "bestStreak": "mejor racha",
+      "worldTitle": "Parties de {world}",
+      "worldMeta": "xp en {days} días · públicas"
+    },
+    "boss": {
+      "bossesTracked": "{count, plural, one {# boss monitoreado} other {# bosses monitoreados}}",
+      "killsRecorded": "kills registradas",
+      "killsFootnote": "últimos 6 meses · {count, plural, one {# boss} other {# bosses}}",
+      "rareDrops": "drops raros",
+      "lootSplit": "loot split acumulado",
+      "mostKilled": "boss más matado",
+      "killsCount": "{count, plural, one {# kill} other {# kills}}",
+      "rankingTitle": "Ranking de bosses",
+      "byKills": "por kills",
+      "columns": {
+        "boss": "boss",
+        "kills": "kills",
+        "lastKill": "último kill",
+        "drops": "drops",
+        "date": "fecha",
+        "duration": "duración",
+        "party": "party",
+        "balance": "balance"
+      },
+      "noKills": "Aún no hay kills registradas.",
+      "logTitle": "Registro de kills",
+      "logMeta": "{count, plural, one {# kill más reciente} other {# kills más recientes}}",
+      "timelineTitle": "Línea de tiempo",
+      "timelineMeta": "drops y hitos",
+      "milestone": "Marca de <highlight>{count} kills</highlight> registradas",
+      "lootSplitTitle": "Loot split acumulado",
+      "lootSplitMeta": "{count, plural, one {# kill} other {# kills}}",
+      "mostRepeated": "Ítem más repetido: {item} · {count}x"
     }
   },
   "LoginConsent": "Al iniciar sesión, aceptas nuestros <terms>Términos de uso</terms> y <privacy>Política de privacidad</privacy>.",

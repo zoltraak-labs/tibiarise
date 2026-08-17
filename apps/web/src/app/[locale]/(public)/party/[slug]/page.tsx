@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import { getPublicParty } from "@/services/party/get-public-party";
+import {
+  focusWorldRanking,
+  getWorldPartyRanking,
+} from "@/services/party/get-world-party-ranking";
 import { PublicPartyView } from "@/views/public-party";
 
 interface PublicPartyPageProps {
@@ -40,5 +44,17 @@ export default async function PublicPartyPage({
   const data = await getPublicParty(requestedSlug);
   if (!data) notFound();
 
-  return <PublicPartyView slug={data.party.slug} initialData={data} />;
+  const world = data.party.members[0]?.character.world;
+  const worldRanking =
+    data.kind === "XP" && world
+      ? focusWorldRanking(await getWorldPartyRanking(world), data.party.slug)
+      : [];
+
+  return (
+    <PublicPartyView
+      slug={data.party.slug}
+      initialData={data}
+      worldRanking={worldRanking}
+    />
+  );
 }

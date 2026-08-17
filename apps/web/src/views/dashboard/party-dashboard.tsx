@@ -19,6 +19,7 @@ import { DropsTab } from "@/components/party/drops-tab";
 import { HuntSessionsTab } from "@/components/party/hunt-sessions-tab";
 import { InviteDialog } from "@/components/party/invite-dialog";
 import { PartyOverviewTab } from "@/components/party/party-overview-tab";
+import { PartyPublicViewSelect } from "@/components/party/party-public-view-select";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -355,6 +356,10 @@ export const PartyDashboardView = () => {
             )}
             {isOwner && (
               <>
+                <PartyPublicViewSelect
+                  partyId={party.id}
+                  publicView={party.publicView}
+                />
                 <PartyVisibilityToggle
                   partyId={party.id}
                   isPublic={party.isPublic}

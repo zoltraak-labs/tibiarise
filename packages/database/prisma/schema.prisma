@@ -94,6 +94,7 @@ model Party {
     description  String?
     slug         String?       @unique
     isPublic     Boolean       @default(false)
+    publicView   PartyPublicView @default(XP)
     inviteCode   String        @unique @default(cuid())
     isActive     Boolean       @default(true)
     maxMembers   Int           @default(5)
@@ -104,6 +105,11 @@ model Party {
     members      PartyMember[]
     huntSessions HuntSession[]
     drops        PartyDrop[]
+}
+
+enum PartyPublicView {
+    XP
+    PROFIT
 }
 
 model PartyMember {
@@ -188,4 +194,3 @@ model BossMechanic {
 
     @@index([roomId])
 }
-

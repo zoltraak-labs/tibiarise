@@ -1,6 +1,14 @@
 import { unstable_cache } from "next/cache";
+import {
+  applyPartyPlayerMappings,
+  prepareMappedHuntSessions,
+} from "@/domains/party-tracking/player-mapping";
+import { type PartyKind, selectedPartyKind } from "@/domains/public-party";
 import { prisma } from "@/lib/db";
 import { getSeoContractPublicParty } from "@/lib/seo-contract-fixtures";
+
+/** How far back the public page aggregates hunts, bosses and loot split. */
+export const PUBLIC_PARTY_SESSION_LIMIT = 200;
 
 export interface PublicPartyData {
   party: {
@@ -39,7 +47,12 @@ export interface PublicPartyData {
     loot: string;
     supplies: string;
     balance: string;
+    participants: number | null;
   }>;
+  /** Net balance per member across every session that carries raw hunt data. */
+  lootSplit: Array<{ name: string; balance: number }>;
+  /** Which public layout the party leader selected in the dashboard. */
+  kind: PartyKind;
   indexEligible: boolean;
 }
 
@@ -48,6 +61,7 @@ interface ProjectableParty {
   description: string | null;
   slug: string;
   createdAt: Date | string;
+  publicView?: PartyKind | null;
   members: Array<{
     isLeader: boolean;
     character: {
@@ -69,6 +83,8 @@ interface ProjectableParty {
     loot: bigint | number | string;
     supplies: bigint | number | string;
     balance: bigint | number | string;
+    rawSessionData?: string | null;
+    playerMappings?: unknown;
   }>;
   recentDrops: Array<{
     itemName: string;
@@ -98,6 +114,36 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
   }));
   const description = record.description?.trim() || null;
 
+  // Raw hunt logs stay server-side; only the participant count and the
+  // per-member balance they yield are published.
+  const sessionPlayers = record.recentSessions.map(
+    (session) =>
+      prepareMappedHuntSessions([
+        {
+          rawSessionData: session.rawSessionData ?? null,
+          playerMappings:
+            (session.playerMappings as Record<string, string> | null) ?? null,
+        },
+      ]).sessions[0]?.players ?? null,
+  );
+
+  const recentSessions = record.recentSessions.map((session, index) => ({
+    huntName: session.huntName,
+    huntDate: new Date(session.huntDate).toISOString(),
+    duration: session.duration,
+    loot: String(session.loot),
+    supplies: String(session.supplies),
+    balance: String(session.balance),
+    participants: sessionPlayers[index]?.length ?? null,
+  }));
+
+  const lootSplit = applyPartyPlayerMappings(
+    sessionPlayers.flatMap((players) => players ?? []),
+    undefined,
+  )
+    .map((player) => ({ name: player.name, balance: player.balance }))
+    .sort((left, right) => right.balance - left.balance);
+
   return {
     party: {
       name: record.name,
@@ -106,14 +152,10 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
       createdAt: new Date(record.createdAt).toISOString(),
       members,
     },
-    recentSessions: record.recentSessions.map((session) => ({
-      huntName: session.huntName,
-      huntDate: new Date(session.huntDate).toISOString(),
-      duration: session.duration,
-      loot: String(session.loot),
-      supplies: String(session.supplies),
-      balance: String(session.balance),
-    })),
+    recentSessions,
+    lootSplit,
+    // Existing fixtures and records created before this field default to XP.
+    kind: selectedPartyKind(record.publicView),
     recentDrops: record.recentDrops.map((drop) => ({
       itemName: drop.itemName,
       itemId: drop.itemId,
@@ -141,6 +183,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
       description: true,
       slug: true,
       createdAt: true,
+      publicView: true,
       members: {
         select: {
           isLeader: true,
@@ -167,7 +210,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
     prisma.huntSession.findMany({
       where: { partyId: party.id },
       orderBy: { huntDate: "desc" },
-      take: 10,
+      take: PUBLIC_PARTY_SESSION_LIMIT,
       select: {
         huntName: true,
         huntDate: true,
@@ -175,6 +218,8 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
         loot: true,
         supplies: true,
         balance: true,
+        rawSessionData: true,
+        playerMappings: true,
       },
     }),
     prisma.partyDrop.findMany({
@@ -203,5 +248,5 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
 export const getPublicParty = unstable_cache(
   fetchPublicParty,
   ["public-party"],
-  { revalidate: 300 },
+  { revalidate: 300, tags: ["public-party"] },
 );
