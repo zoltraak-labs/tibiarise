@@ -1,5 +1,6 @@
 "use client";
 
+import { PlusIcon } from "@phosphor-icons/react";
 import {
   Button,
   Dialog,
@@ -16,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import { PlusIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

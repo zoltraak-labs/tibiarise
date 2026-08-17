@@ -1,7 +1,12 @@
 "use client";
 
+import {
+  ArrowRightIcon as ArrowRight,
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+  UsersIcon as Users,
+} from "@phosphor-icons/react";
 import { Button, Input, Label } from "@tibiarise/ui";
-import { ArrowRight, Plus, Trash2, Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

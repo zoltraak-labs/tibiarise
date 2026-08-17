@@ -1,5 +1,7 @@
+import { CheckCircleIcon as CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { ShieldIcon as Shield } from "@phosphor-icons/react/dist/ssr/Shield";
+import { WarningCircleIcon as AlertCircle } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import type { Meta, StoryObj } from "@storybook/react";
-import { AlertCircle, CheckCircle, Shield } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../components/Alert";
 
 const meta: Meta<typeof Alert> = {

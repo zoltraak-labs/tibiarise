@@ -1,5 +1,6 @@
 "use client";
 
+import { MoonIcon as Moon, SunIcon as Sun } from "@phosphor-icons/react";
 import {
   Button,
   DropdownMenu,
@@ -7,7 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@tibiarise/ui";
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 export function SwitchTheme() {

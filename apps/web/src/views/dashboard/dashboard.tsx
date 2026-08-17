@@ -1,7 +1,7 @@
 "use client";
 
+import { PlusIcon as Plus } from "@phosphor-icons/react";
 import { Button } from "@tibiarise/ui";
-import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   type Character,

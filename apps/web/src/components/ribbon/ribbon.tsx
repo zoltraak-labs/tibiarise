@@ -1,7 +1,7 @@
 "use client";
 
+import { XIcon as X } from "@phosphor-icons/react";
 import { Button } from "@tibiarise/ui";
-import { X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 type RibbonProps = {

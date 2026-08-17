@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoIcon as Info } from "@phosphor-icons/react";
 import {
   Button,
   Card,
@@ -13,7 +14,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@tibiarise/ui";
-import { Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useGetCharacterData } from "@/queries/character-data.queries";

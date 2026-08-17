@@ -1,5 +1,5 @@
+import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/dist/ssr/DotsThree";
 import { Slot } from "@radix-ui/react-slot";
-import { MoreHorizontal } from "lucide-react";
 import * as React from "react";
 import { cn } from "../utils/cn";
 

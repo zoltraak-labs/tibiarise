@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  DownloadIcon as Download,
+  ShieldWarningIcon as ShieldAlert,
+  TrashIcon as Trash2,
+} from "@phosphor-icons/react";
+import {
   Button,
   Card,
   Dialog,
@@ -11,7 +16,6 @@ import {
   DialogTitle,
   Switch,
 } from "@tibiarise/ui";
-import { Download, ShieldAlert, Trash2 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
