@@ -772,6 +772,23 @@
       "settings": "Configuración"
     }
   },
+  "AuthDialog": {
+    "title": "Inicia sesión en TibiaRise",
+    "description": "Elige Google, Discord o usa tu correo y contraseña.",
+    "createTitle": "Crea tu cuenta de TibiaRise",
+    "createDescription": "Usa un correo y contraseña para comenzar.",
+    "google": "Continuar con Google",
+    "discord": "Continuar con Discord",
+    "or": "o",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordSignIn": "Iniciar sesión con contraseña",
+    "createAccount": "Crear cuenta",
+    "needAccount": "¿No tienes una cuenta? Crea una",
+    "haveAccount": "¿Ya tienes una cuenta? Inicia sesión",
+    "working": "Espera…",
+    "invalidCredentials": "Correo o contraseña incorrectos."
+  },
   "MobileNav": {
     "home": "Inicio",
     "world": "Mundo",

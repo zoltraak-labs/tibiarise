@@ -4,8 +4,8 @@ import { Button } from "@tibiarise/ui";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
+import { LoginDialog } from "../auth/login-dialog";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { Ribbon } from "../ribbon/ribbon";
 import { SwitchTheme } from "../utils/switch-theme";
@@ -97,14 +97,11 @@ export const Header = () => {
             {session ? (
               <ProfileActions />
             ) : (
-              <Button
-                onClick={signInGoogleAction}
-                variant="default"
-                size="sm"
-                className=""
-              >
-                Login
-              </Button>
+              <LoginDialog>
+                <Button variant="default" size="sm">
+                  Login
+                </Button>
+              </LoginDialog>
             )}
 
             <div className="flex items-center gap-2 border-l border-border/50 pl-4 ml-2">

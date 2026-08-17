@@ -33,6 +33,7 @@ model Character {
 model User {
     id               String        @id @default(uuid())
     email            String        @unique
+    passwordHash     String?
     showProfitOnHome Boolean       @default(false)
     characters       Character[]
     createdParties   Party[]       @relation("CreatedParties")
@@ -188,4 +189,3 @@ model BossMechanic {
 
     @@index([roomId])
 }
-

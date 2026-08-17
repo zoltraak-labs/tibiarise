@@ -772,6 +772,23 @@
     "loginPrompt": "Connect your account to track your sessions and characters.",
     "loginButton": "Log in"
   },
+  "AuthDialog": {
+    "title": "Log in to TibiaRise",
+    "description": "Choose Google, Discord, or use your email and password.",
+    "createTitle": "Create your TibiaRise account",
+    "createDescription": "Use an email and password to get started.",
+    "google": "Continue with Google",
+    "discord": "Continue with Discord",
+    "or": "or",
+    "email": "Email",
+    "password": "Password",
+    "passwordSignIn": "Log in with password",
+    "createAccount": "Create account",
+    "needAccount": "Need an account? Create one",
+    "haveAccount": "Already have an account? Log in",
+    "working": "Please wait…",
+    "invalidCredentials": "Incorrect email or password."
+  },
   "MobileNav": {
     "home": "Home",
     "world": "World",

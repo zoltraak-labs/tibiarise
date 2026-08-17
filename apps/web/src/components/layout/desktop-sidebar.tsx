@@ -23,9 +23,9 @@ import {
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { LoginDialog } from "../auth/login-dialog";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { SwitchTheme } from "../utils/switch-theme";
 
@@ -138,15 +138,16 @@ export function DesktopSidebar() {
             <p className="text-xs text-ink leading-relaxed">
               {tSidebar("loginPrompt")}
             </p>
-            <Button
-              onClick={() => signInGoogleAction()}
-              variant="default"
-              size="sm"
-              className="w-full flex gap-2 justify-center text-xs h-8"
-            >
-              <SignIn size={13} />
-              {tSidebar("loginButton")}
-            </Button>
+            <LoginDialog>
+              <Button
+                variant="default"
+                size="sm"
+                className="w-full flex gap-2 justify-center text-xs h-8"
+              >
+                <SignIn size={13} />
+                {tSidebar("loginButton")}
+              </Button>
+            </LoginDialog>
             <p className="text-[10px] text-ink/60 leading-normal">
               {tGeneral.rich("LoginConsent", {
                 terms: (chunks) => (

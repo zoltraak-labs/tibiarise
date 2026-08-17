@@ -1,7 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
+import NextAuth from "next-auth";
 import createMiddleware from "next-intl/middleware";
-import { auth } from "@/auth";
 import { routing } from "./i18n/routing";
+
+// Middleware runs on the Edge runtime, so it must not import the database-backed
+// provider callbacks from auth.ts. JWT session verification only needs the secret.
+const { auth } = NextAuth({
+  providers: [],
+  secret: process.env.NEXTAUTH_SECRET,
+});
 
 const PROTECTED_ROUTES = ["/dashboard", "/settings"];
 

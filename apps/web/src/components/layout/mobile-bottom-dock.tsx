@@ -23,9 +23,9 @@ import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
-import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { LoginDialog } from "../auth/login-dialog";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { SwitchTheme } from "../utils/switch-theme";
 
@@ -278,17 +278,15 @@ export function MobileBottomDock() {
                   <p className="text-xs text-ink max-w-xs mx-auto">
                     {tMobileNav("drawer.welcomeDescription")}
                   </p>
-                  <Button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      signInGoogleAction();
-                    }}
-                    variant="default"
-                    className="w-full flex gap-2 justify-center text-xs"
-                  >
-                    <SignIn size={16} />
-                    {tMobileNav("drawer.signIn")}
-                  </Button>
+                  <LoginDialog>
+                    <Button
+                      variant="default"
+                      className="w-full flex gap-2 justify-center text-xs"
+                    >
+                      <SignIn size={16} />
+                      {tMobileNav("drawer.signIn")}
+                    </Button>
+                  </LoginDialog>
                   <p className="text-[10px] text-ink/60 leading-normal pt-1 max-w-xs mx-auto">
                     {tGeneral.rich("LoginConsent", {
                       terms: (chunks) => (
