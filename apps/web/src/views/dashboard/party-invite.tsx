@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  SpinnerGapIcon as Loader2Icon,
+  ShieldIcon,
+  UsersIcon as Users2Icon,
+} from "@phosphor-icons/react";
+import {
   Button,
   Label,
   Select,
@@ -9,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import { Loader2Icon, ShieldIcon, Users2Icon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

@@ -1,6 +1,12 @@
 "use client";
+import {
+  MedalIcon as Award,
+  CalendarIcon as Calendar,
+  TargetIcon as Target,
+  TrendUpIcon as TrendingUp,
+  LightningIcon as Zap,
+} from "@phosphor-icons/react";
 import { Button, Card, Input, Label } from "@tibiarise/ui";
-import { Award, Calendar, Target, TrendingUp, Zap } from "lucide-react";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";

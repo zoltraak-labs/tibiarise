@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyIcon, WalletIcon } from "lucide-react";
+import { CopyIcon, WalletIcon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";

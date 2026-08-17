@@ -1,6 +1,15 @@
 "use client";
 
 import {
+  WarningCircleIcon as AlertCircle,
+  ArrowLeftIcon as ArrowLeft,
+  CheckCircleIcon as CheckCircle,
+  ClipboardIcon,
+  SpinnerGapIcon as Loader2,
+  PlusIcon as Plus,
+  UserCheckIcon as UserCheck,
+} from "@phosphor-icons/react";
+import {
   Alert,
   AlertDescription,
   Button,
@@ -14,15 +23,6 @@ import {
   DialogTitle,
   Input,
 } from "@tibiarise/ui";
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle,
-  ClipboardIcon,
-  Loader2,
-  Plus,
-  UserCheck,
-} from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import type React from "react";

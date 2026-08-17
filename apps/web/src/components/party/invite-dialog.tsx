@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, CopyIcon, LinkIcon } from "@phosphor-icons/react";
 import {
   Button,
   Dialog,
@@ -10,7 +11,6 @@ import {
   DialogTrigger,
   Input,
 } from "@tibiarise/ui";
-import { CheckIcon, CopyIcon, LinkIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown } from "lucide-react";
+import { CrownIcon as Crown } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import type { Party } from "@/queries/party.queries";
 import { InviteDialog } from "./invite-dialog";

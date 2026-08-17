@@ -1,6 +1,15 @@
 "use client";
 
 import {
+  CalendarIcon,
+  DiamondIcon as GemIcon,
+  MapPinIcon,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon as Trash2Icon,
+  UserIcon,
+} from "@phosphor-icons/react";
+import {
   Button,
   Calendar,
   Checkbox,
@@ -30,15 +39,6 @@ import {
   TableRow,
 } from "@tibiarise/ui";
 import { format } from "date-fns";
-import {
-  CalendarIcon,
-  GemIcon,
-  MapPinIcon,
-  PencilIcon,
-  PlusIcon,
-  Trash2Icon,
-  UserIcon,
-} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";

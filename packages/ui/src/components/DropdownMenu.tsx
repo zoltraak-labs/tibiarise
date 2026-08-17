@@ -1,7 +1,9 @@
 "use client";
 
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { CircleIcon as Circle } from "@phosphor-icons/react/dist/ssr/Circle";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight, Circle } from "lucide-react";
 import * as React from "react";
 import { cn } from "../utils/cn";
 
