@@ -13,8 +13,8 @@
     "test": "node ../../scripts/run-node-tests.js .test.ts"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@sentry/node": "^10.65.0",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@sentry/node": "^10.70.0",
     "@tibiarise/database": "*",
     "@tibiarise/shared": "*",
     "dotenv": "^17.2.3",
