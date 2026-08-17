@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import {
   type AddHuntSessionInput,
@@ -358,5 +358,28 @@ export async function togglePublicProfile(partyId: string) {
   });
 
   revalidatePath(`/dashboard/party/${partyId}`);
+  revalidateTag("public-party");
+  return serializeBigInt(updated);
+}
+
+export async function updatePartyPublicView(
+  partyId: string,
+  publicView: "XP" | "PROFIT",
+) {
+  const user = await getAuthenticatedUser();
+  if (publicView !== "XP" && publicView !== "PROFIT") {
+    throw new Error("Invalid public view");
+  }
+
+  const party = await prisma.party.findUnique({ where: { id: partyId } });
+  if (!party || party.createdBy !== user.id) throw new Error("Forbidden");
+
+  const updated = await prisma.party.update({
+    where: { id: partyId },
+    data: { publicView },
+  });
+
+  revalidatePath(`/dashboard/party/${partyId}`);
+  revalidateTag("public-party");
   return serializeBigInt(updated);
 }

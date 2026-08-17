@@ -1125,6 +1125,13 @@
         "madePrivate": "Party is now private.",
         "error": "Failed to update visibility."
       },
+      "publicView": {
+        "label": "Public page",
+        "xp": "XP",
+        "profit": "Profit",
+        "updated": "Public page type updated.",
+        "error": "Failed to update the public page type."
+      },
       "invite": {
         "title": "Invite to party",
         "description": "Share this link with friends so they can join {name}.",
@@ -1218,31 +1225,26 @@
       "description": "This party does not exist or is not public.",
       "backButton": "Back to Home"
     },
+    "kind": {
+      "xp": "xp party",
+      "boss": "boss party"
+    },
     "header": {
       "publicBadge": "Public Party",
-      "members": "{count, plural, one {# Member} other {# Members}}",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "sessions": "{count, plural, one {# session in 30 days} other {# sessions in 30 days}}",
       "drops": "{count, plural, one {# Drop recorded} other {# Drops recorded}}",
-      "createdOn": "Created on {date}",
+      "createdOn": "created {date}",
       "verified": "TibiaRise verified"
     },
-    "members": {
-      "title": "Party Members",
-      "level": "Level",
-      "userNoChar": "User (No Character)",
-      "notEnoughData": "Not enough XP data"
-    },
     "timeline": {
-      "title": "Party Timeline",
-      "hunt": "Hunt: {name}",
-      "duration": "Duration: {duration}",
-      "looted": "Dropped <highlight>{amount}x {item}</highlight>",
-      "source": "from {source}",
-      "unknown": "Unknown"
+      "dropped": "Dropped <highlight>{item}</highlight>",
+      "source": "from {source}"
     },
     "drops": {
-      "title": "Legendary Drops",
+      "title": "Rare drops",
       "noDrops": "No drops recorded yet.",
-      "aboutTitle": "About this Party",
+      "aboutTitle": "About this party",
       "aboutDescription": "This party is tracking their progress with TibiaRise. All data is verified and updated automatically.",
       "tooltip": {
         "date": "Date:",
@@ -1250,12 +1252,74 @@
       }
     },
     "stats": {
-      "title": "Overall Group Performance",
-      "totalXP": "XP Gained (30 days)",
-      "totalLoot": "Total Loot (Logged)",
-      "totalTime": "Hunt Duration",
-      "xpBreakdown": "XP Gained by Player",
-      "mostHunted": "Favorite Hunt"
+      "xpTotal": "xp gained · {days} days",
+      "xpPerHourFootnote": "{value}/h average",
+      "xpPerHour": "average xp/h",
+      "huntTime": "hunt time",
+      "streak": "current streak",
+      "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "about": {
+      "xpDescription": "Each member's experience is read from the official source once a day. Sessions and xp/h come from the party hunt analyser imported by the group.",
+      "bossDescription": "Kills, drops and balance are logged by TibiaRise on every session. No value is edited manually.",
+      "lastSync": "Last sync: {date}"
+    },
+    "xp": {
+      "dailyTitle": "XP per day",
+      "dailyMeta": "last {days} days · average {avg}",
+      "bestDay": "Best day: {date} · {xp}",
+      "idleDays": "{count, plural, one {# day without hunting} other {# days without hunting}}",
+      "noExperience": "No experience recorded yet.",
+      "memberTitle": "XP per member",
+      "windowMeta": "{days} days",
+      "levelTitle": "Level progression",
+      "levelMeta": "+{count, plural, one {# level} other {# levels}} in {days} days",
+      "level": "level",
+      "levelRange": "{from} → {to} in {days} days",
+      "huntsTitle": "Most used hunts",
+      "huntsColumns": {
+        "hunt": "hunt",
+        "share": "share",
+        "sessions": "sessions",
+        "balancePerHour": "gold/h"
+      },
+      "noSessions": "No hunting sessions recorded yet.",
+      "consistencyTitle": "Consistency",
+      "consistencyMeta": "{active} of {total} days with hunting",
+      "currentStreak": "current streak",
+      "bestStreak": "best streak",
+      "worldTitle": "Parties in {world}",
+      "worldMeta": "xp in {days} days · public"
+    },
+    "boss": {
+      "bossesTracked": "{count, plural, one {# boss tracked} other {# bosses tracked}}",
+      "killsRecorded": "kills recorded",
+      "killsFootnote": "last 6 months · {count, plural, one {# boss} other {# bosses}}",
+      "rareDrops": "rare drops",
+      "lootSplit": "accumulated loot split",
+      "mostKilled": "most killed boss",
+      "killsCount": "{count, plural, one {# kill} other {# kills}}",
+      "rankingTitle": "Boss ranking",
+      "byKills": "by kills",
+      "columns": {
+        "boss": "boss",
+        "kills": "kills",
+        "lastKill": "last kill",
+        "drops": "drops",
+        "date": "date",
+        "duration": "duration",
+        "party": "party",
+        "balance": "balance"
+      },
+      "noKills": "No kills recorded yet.",
+      "logTitle": "Kill log",
+      "logMeta": "{count, plural, one {# most recent kill} other {# most recent kills}}",
+      "timelineTitle": "Timeline",
+      "timelineMeta": "drops and milestones",
+      "milestone": "Reached <highlight>{count} kills</highlight> logged",
+      "lootSplitTitle": "Accumulated loot split",
+      "lootSplitMeta": "{count, plural, one {# kill} other {# kills}}",
+      "mostRepeated": "Most repeated drop: {item} · {count}x"
     }
   },
   "LoginConsent": "By logging in, you agree to our <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
