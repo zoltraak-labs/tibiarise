@@ -1,42 +1,17 @@
-# Observability runbook
+# Operations runbook
 
-TibiaRise uses Sentry for application errors, tracing, correlated logs, releases,
-source maps, and cron check-ins. PostHog and Google Analytics remain separate
-product-analytics systems and are controlled by the user's analytics consent.
-Search crawling, IndexNow, webmaster tools, and AI-search referral operations are
-covered by [SEARCH_DISCOVERY.md](./SEARCH_DISCOVERY.md).
-
-Session Replay is deliberately disabled. Do not enable it until the LGPD/GDPR
-consent flow and a separate PII review explicitly cover replay data.
+TibiaRise uses structured application logs and health probes for operational
+monitoring. PostHog and Google Analytics remain separate product-analytics
+systems and are controlled by the user's analytics consent. Search crawling,
+IndexNow, webmaster tools, and AI-search referral operations are covered by
+[SEARCH_DISCOVERY.md](./SEARCH_DISCOVERY.md).
 
 ## Deployment configuration
 
-Generate one immutable release identifier per deployment, preferably the Git
-commit SHA, and inject that exact value into both services:
-
-- web browser, Node.js and edge: `NEXT_PUBLIC_SENTRY_RELEASE`;
-- cron: `SENTRY_RELEASE`.
-
-Use the same environment name in `NEXT_PUBLIC_SENTRY_ENVIRONMENT` and
-`SENTRY_ENVIRONMENT`. Never use a runtime-generated fallback: it can split one
-deployment across multiple Sentry releases.
-
-Environment values are separated by exposure and lifecycle:
-
-| Scope | Variables | Handling |
-| --- | --- | --- |
-| Public runtime | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT`, `NEXT_PUBLIC_SENTRY_RELEASE` | May be embedded in the browser bundle; never contains credentials |
-| Secret runtime | `SENTRY_DSN`, database and authentication credentials | Available only to server/edge/cron processes |
-| Secret build only | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Available only during the web build; remove after build |
-
-The web build uploads source maps only when all build-only credentials and the
-release are present. Uploaded maps are then deleted from public artifacts. A
-deployment without that complete set still builds, but does not upload maps.
-
-For every deployment, confirm in Sentry that a controlled staging error has the
-expected environment and release and resolves to the original TypeScript stack.
-Inspect its request payload to confirm cookies, bodies, authorization headers,
-API keys, and other PII are absent.
+Vercel supplies `VERCEL_GIT_COMMIT_SHA` when available. The web health endpoint
+and cron logs expose it as the release identifier; local development leaves it
+empty. Keep deployment credentials separate from runtime containers and never
+place API keys, database credentials, or authentication material in logs.
 
 ## Operational probes
 
@@ -58,21 +33,17 @@ must not: every readiness request consumes a database connection and query.
 
 ## Cron monitoring
 
-Coolify Scheduled Tasks and Sentry Cron Monitors use the same canonical config:
+Configure Coolify Scheduled Tasks with the following canonical jobs:
 
-| Job | Command | Schedule | Timezone | Sentry monitor |
-| --- | --- | --- | --- | --- |
-| Seed experience | `node dist/index.js seed` | `0 */6 * * *` | `America/Sao_Paulo` | `tibiarise-seed` |
-| Cleanup old data | `node dist/index.js cleanup` | `0 3 * * 0` | `America/Sao_Paulo` | `tibiarise-cleanup` |
+| Job | Command | Schedule | Timezone |
+| --- | --- | --- | --- |
+| Seed experience | `node dist/index.js seed` | `0 */6 * * *` | `America/Sao_Paulo` |
+| Cleanup old data | `node dist/index.js cleanup` | `0 3 * * 0` | `America/Sao_Paulo` |
 
-Do not schedule `all` and do not create a `tibiarise-all` monitor. The command is
-for controlled manual execution and emits separate check-ins for the concrete
-jobs.
-
-Each run sends `in_progress`, followed by `ok` or `error`. JSON logs always carry
+Do not schedule `all`; it is for controlled manual execution. JSON logs carry
 `timestamp`, `level`, `service`, `environment`, `release`, `event`, `job`,
-`jobRunId`, and `result`; completion records also carry `durationMs`. Correlate a
-failure across Coolify logs, Sentry events, and check-ins using `jobRunId`.
+`jobRunId`, and `result`; completion records also carry `durationMs`. Use
+`jobRunId` to correlate a failure across the cron logs.
 
 ## Initial alert policy
 
@@ -81,28 +52,24 @@ channel plus the service-owner destination:
 
 | Signal | Initial threshold |
 | --- | --- |
-| New or regressed Sentry issue | Notify immediately |
 | Web/API failure rate | Above 2% for 5 minutes |
 | Web/API p95 latency | Above 1 second for 10 minutes |
 | Liveness | Failing from 2 or more regions for 2 consecutive checks |
 | Readiness | 2 consecutive HTTP 503 responses during deployment or diagnosis |
-| Cron missed run | Sentry monitor missed according to its schedule and check-in margin |
+| Cron missing log or missed schedule | Investigate immediately after its expected window |
 | Cron failed/partial run | Any `error`, `returned_failure`, `partial_failure`, or non-zero exit |
 
 Record the final destination names and perform a test delivery before declaring
-the alert setup complete. Threshold changes require a runbook update so Coolify,
-Sentry, and this repository remain synchronized.
+the alert setup complete. Threshold changes require a runbook update so Coolify
+and this repository remain synchronized.
 
 ## Deployment checklist
 
-- Confirm web and cron use the same release and environment.
-- Confirm build-only Sentry credentials are absent from runtime containers.
-- Confirm source maps map a controlled staging stack and are not publicly served.
 - Check `/api/health` externally and `/api/ready` against the deployment database.
-- Confirm both Coolify schedules, timezone, commands, and Sentry monitor slugs.
+- Confirm both Coolify schedules, timezone, and commands.
 - Confirm alert recipients and test delivery for every route.
-- Search the committed diff for DSNs, tokens, cookies, passwords, and private keys.
-- Confirm Session Replay remains disabled and analytics consent is unchanged.
+- Search the committed diff for tokens, cookies, passwords, DSNs, and private keys.
+- Confirm analytics consent is unchanged.
 
 ## Controlled end-to-end validation
 
@@ -121,16 +88,14 @@ During an approved staging or production window:
 3. Send authenticated `POST` requests to
    `/api/observability-validation/node-error` and
    `/api/observability-validation/edge-error`.
-4. For every event, verify environment, release, mapped TypeScript stack, and the
-   absence of the token, cookie, request body, sensitive headers, PII, and Replay.
-5. Verify `/api/health` externally; verify `/api/ready` with a healthy database
+4. Verify `/api/health` externally; verify `/api/ready` with a healthy database
    and controlled rejection/timeout conditions.
-6. Run cron success and controlled failure paths. Correlate JSON, `jobRunId`, exit
-   code, and check-ins; then exercise a missed run and every documented alert.
-7. Attach timestamps, event/check-in links, sanitized logs, monitor screenshots,
-   alert deliveries, and any follow-ups to TIB-18.
-8. Set `OBSERVABILITY_VALIDATION_ENABLED=false`, remove the token from the
+5. Run cron success and controlled failure paths. Correlate JSON, `jobRunId`, and
+   exit code; then exercise every documented alert.
+6. Attach timestamps, sanitized logs, alert deliveries, and any follow-ups to
+   TIB-18.
+7. Set `OBSERVABILITY_VALIDATION_ENABLED=false`, remove the token from the
    environment, redeploy, and confirm every harness URL returns 404.
 
 Never place the token in a query string, command output, screenshot, source map,
-browser storage, log, or Sentry event.
+browser storage, or log.

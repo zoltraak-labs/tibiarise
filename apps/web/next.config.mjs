@@ -1,6 +1,4 @@
-import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
-import { hasSourceMapCredentials } from "./sentry-build-config.mjs";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -31,19 +29,4 @@ const nextConfig = {
   },
 };
 
-const configuredNext = withNextIntl(nextConfig);
-
-export default hasSourceMapCredentials()
-  ? withSentryConfig(configuredNext, {
-      org: process.env.SENTRY_ORG,
-      project: process.env.SENTRY_PROJECT,
-      authToken: process.env.SENTRY_AUTH_TOKEN,
-      widenClientFileUpload: true,
-      tunnelRoute: "/monitoring",
-      silent: !process.env.CI,
-      webpack: {
-        treeshake: { removeDebugLogging: true },
-      },
-      sourcemaps: { deleteSourcemapsAfterUpload: true },
-    })
-  : configuredNext;
+export default withNextIntl(nextConfig);

@@ -5,18 +5,8 @@ import { executeCommand, type RunnerDependencies } from "./runner";
 
 function createHarness(
   jobs: Partial<RunnerDependencies["jobs"]> = {},
-): RunnerDependencies & {
-  logs: LogRecord[];
-  checkIns: Array<Record<string, unknown>>;
-  exceptions: Array<{ error: unknown; context: unknown }>;
-  messages: Array<{ message: string; context: unknown }>;
-  flushes: number[];
-} {
+): RunnerDependencies & { logs: LogRecord[] } {
   const logs: LogRecord[] = [];
-  const checkIns: Array<Record<string, unknown>> = [];
-  const exceptions: Array<{ error: unknown; context: unknown }> = [];
-  const messages: Array<{ message: string; context: unknown }> = [];
-  const flushes: number[] = [];
   let id = 0;
   let now = 1_000;
 
@@ -27,130 +17,67 @@ function createHarness(
       ...jobs,
     },
     log: (record) => logs.push(record),
-    sentry: {
-      captureCheckIn: (checkIn) => {
-        checkIns.push(checkIn as unknown as Record<string, unknown>);
-        return `check-in-${checkIns.length}`;
-      },
-      captureException: (error, context) => {
-        exceptions.push({ error, context });
-        return "exception-event-id";
-      },
-      captureMessage: (message, context) => {
-        messages.push({ message, context });
-        return "message-event-id";
-      },
-      flush: async (timeoutMs) => {
-        flushes.push(timeoutMs ?? 0);
-        return true;
-      },
-    },
     now: () => {
       now += 25;
       return now;
     },
     createId: () => `run-${++id}`,
     logs,
-    checkIns,
-    exceptions,
-    messages,
-    flushes,
   };
 }
 
 describe("cron runner", () => {
-  it("finishes a successful job with coherent logs, check-ins and exit code", async () => {
+  it("finishes a successful job with coherent logs and exit code", async () => {
     const harness = createHarness();
 
     assert.equal(await executeCommand("seed", harness), 0);
     assert.deepEqual(
-      harness.checkIns.map(({ monitorSlug, status }) => ({
-        monitorSlug,
-        status,
-      })),
+      harness.logs.map(({ event, result }) => ({ event, result })),
       [
-        { monitorSlug: "tibiarise-seed", status: "in_progress" },
-        { monitorSlug: "tibiarise-seed", status: "ok" },
+        { event: "cron.job.started", result: "started" },
+        { event: "cron.job.completed", result: "success" },
       ],
     );
-    assert.equal(harness.logs.at(-1)?.result, "success");
     assert.equal(harness.logs.at(-1)?.durationMs, 25);
-    assert.deepEqual(harness.flushes, [2_000]);
   });
 
-  it("records a returned failure as an operational event", async () => {
-    const harness = createHarness({
+  it("records returned and partial failures as operational events", async () => {
+    const returnedFailure = createHarness({
       seed: async () => ({ success: false, reason: "upstream unavailable" }),
     });
-
-    assert.equal(await executeCommand("seed", harness), 1);
-    assert.equal(harness.logs.at(-1)?.result, "returned_failure");
-    assert.equal(harness.messages.length, 1);
-    assert.equal(harness.checkIns.at(-1)?.status, "error");
-    assert.equal(harness.exceptions.length, 0);
-  });
-
-  it("treats partial ingestion as a failed operational result", async () => {
-    const harness = createHarness({
+    const partialFailure = createHarness({
       seed: async () => ({
         success: true,
         stats: { worldsPartial: 2, worldsFailed: 0 },
       }),
     });
 
-    assert.equal(await executeCommand("seed", harness), 1);
-    assert.equal(harness.logs.at(-1)?.result, "partial_failure");
-    assert.equal(harness.checkIns.at(-1)?.status, "error");
+    assert.equal(await executeCommand("seed", returnedFailure), 1);
+    assert.equal(returnedFailure.logs.at(-1)?.result, "returned_failure");
+    assert.equal(await executeCommand("seed", partialFailure), 1);
+    assert.equal(partialFailure.logs.at(-1)?.result, "partial_failure");
   });
 
-  it("captures thrown exceptions with job correlation", async () => {
+  it("records thrown exceptions and invalid commands in structured logs", async () => {
     const failure = new Error("job exploded");
-    const harness = createHarness({
+    const exceptionHarness = createHarness({
       cleanup: async () => {
         throw failure;
       },
     });
+    const invalidHarness = createHarness();
 
-    assert.equal(await executeCommand("cleanup", harness), 1);
-    assert.equal(harness.logs.at(-1)?.result, "exception");
-    assert.equal(harness.exceptions[0]?.error, failure);
-    const context = harness.exceptions[0]?.context as
-      | { tags: object }
-      | undefined;
-    assert.ok(context);
-    assert.deepEqual(context.tags, {
-      job: "cleanup",
-      jobRunId: "run-1",
-      result: "exception",
-    });
-    assert.equal(harness.checkIns.at(-1)?.status, "error");
+    assert.equal(await executeCommand("cleanup", exceptionHarness), 1);
+    assert.equal(exceptionHarness.logs.at(-1)?.result, "exception");
+    assert.equal(exceptionHarness.logs.at(-1)?.error, failure);
+    assert.equal(await executeCommand("unknown", invalidHarness), 1);
+    assert.equal(invalidHarness.logs[0]?.result, "invalid_command");
   });
 
-  it("rejects unknown commands before creating check-ins", async () => {
-    const harness = createHarness();
-
-    assert.equal(await executeCommand("unknown", harness), 1);
-    assert.equal(harness.logs[0]?.result, "invalid_command");
-    assert.equal(harness.checkIns.length, 0);
-    assert.equal(harness.exceptions.length, 1);
-    assert.deepEqual(harness.flushes, [2_000]);
-  });
-
-  it("runs all concrete jobs without creating a synthetic all monitor", async () => {
+  it("runs all concrete jobs without a synthetic job", async () => {
     const harness = createHarness();
 
     assert.equal(await executeCommand("all", harness), 0);
-    const startedMonitors = harness.checkIns
-      .filter(({ status }) => status === "in_progress")
-      .map(({ monitorSlug }) => monitorSlug)
-      .sort();
-    assert.deepEqual(startedMonitors, ["tibiarise-cleanup", "tibiarise-seed"]);
-    assert.equal(
-      harness.checkIns.some(
-        ({ monitorSlug }) => monitorSlug === "tibiarise-all",
-      ),
-      false,
-    );
     assert.deepEqual(
       harness.logs
         .filter(({ event }) => event === "cron.job.completed")
