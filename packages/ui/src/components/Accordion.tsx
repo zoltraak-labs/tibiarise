@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/CaretDown";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import * as React from "react";
 import { cn } from "../utils/cn";
