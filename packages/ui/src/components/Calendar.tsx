@@ -1,8 +1,8 @@
 "use client";
 
-import { CaretDownIcon as ChevronDownIcon } from "@phosphor-icons/react/CaretDown";
-import { CaretLeftIcon as ChevronLeftIcon } from "@phosphor-icons/react/CaretLeft";
-import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/CaretRight";
+import { CaretDownIcon as ChevronDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CaretLeftIcon as ChevronLeftIcon } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
 import * as React from "react";
 import {
   type DayButton,

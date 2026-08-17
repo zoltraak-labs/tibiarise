@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon as Check } from "@phosphor-icons/react/Check";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import * as React from "react";
 import { cn } from "../utils/cn";

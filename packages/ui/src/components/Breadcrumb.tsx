@@ -1,4 +1,4 @@
-import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/DotsThree";
+import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/dist/ssr/DotsThree";
 import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../utils/cn";
