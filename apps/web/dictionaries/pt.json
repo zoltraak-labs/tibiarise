@@ -1205,6 +1205,24 @@
       "rare": "Raro",
       "epic": "Épico",
       "legendary": "Lendário"
+    },
+    "guide": {
+      "howTo": "Como obter",
+      "title": "Guia de conquistas",
+      "subtitle": "Alcance cada tier para desbloquear molduras de perfil exclusivas.",
+      "tiersLegend": "Tiers",
+      "progress": "Progresso",
+      "sections": {
+        "consistency": "Consistência",
+        "progress": "Evolução",
+        "performance": "Desempenho"
+      },
+      "units": {
+        "days": "{count, plural, one {# dia} other {# dias}}",
+        "levels": "{count, plural, one {# level} other {# levels}}",
+        "xp": "{value} XP",
+        "multiplier": "{count}× média"
+      }
     }
   },
   "Footer": {

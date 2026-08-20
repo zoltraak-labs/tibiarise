@@ -1205,6 +1205,24 @@
       "rare": "Raro",
       "epic": "Épico",
       "legendary": "Legendario"
+    },
+    "guide": {
+      "howTo": "Cómo obtener",
+      "title": "Guía de logros",
+      "subtitle": "Alcanza cada tier para desbloquear marcos de perfil exclusivos.",
+      "tiersLegend": "Tiers",
+      "progress": "Progreso",
+      "sections": {
+        "consistency": "Consistencia",
+        "progress": "Evolución",
+        "performance": "Rendimiento"
+      },
+      "units": {
+        "days": "{count, plural, one {# día} other {# días}}",
+        "levels": "{count, plural, one {# level} other {# levels}}",
+        "xp": "{value} XP",
+        "multiplier": "{count}× media"
+      }
     }
   },
   "Footer": {

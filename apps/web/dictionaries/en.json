@@ -1205,6 +1205,24 @@
       "rare": "Rare",
       "epic": "Epic",
       "legendary": "Legendary"
+    },
+    "guide": {
+      "howTo": "How to earn",
+      "title": "Achievements guide",
+      "subtitle": "Reach each tier to unlock exclusive profile frames.",
+      "tiersLegend": "Tiers",
+      "progress": "Progress",
+      "sections": {
+        "consistency": "Consistency",
+        "progress": "Progress",
+        "performance": "Performance"
+      },
+      "units": {
+        "days": "{count, plural, one {# day} other {# days}}",
+        "levels": "{count, plural, one {# level} other {# levels}}",
+        "xp": "{value} XP",
+        "multiplier": "{count}× avg"
+      }
     }
   },
   "Footer": {
