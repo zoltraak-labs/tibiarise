@@ -9,6 +9,11 @@ import { Suspense, useEffect } from "react";
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // `posthog.init(undefined)` logged "PostHog was initialized without a
+    // token" on every page load, including every public profile.
+    const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    if (!key) return;
+
     const consent = getCookie("tibiarise-consent");
     let hasConsent = false;
     if (consent) {
@@ -17,7 +22,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       } catch (_e) {}
     }
 
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
+    posthog.init(key, {
       api_host:
         process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
       person_profiles: "always", // or 'always' to create profiles for anonymous users as well

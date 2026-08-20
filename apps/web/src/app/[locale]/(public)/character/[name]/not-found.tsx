@@ -27,7 +27,7 @@ export default async function CharacterNotFound() {
   const t = await getTranslations("CharacterPage");
 
   return (
-    <div className="px-8 py-16">
+    <div className="px-8 py-16 md:py-20">
       <div className="mx-auto flex max-w-[560px] flex-col items-start gap-6">
         <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-border bg-paper-2">
           <MagnifyingGlassIcon
@@ -42,7 +42,7 @@ export default async function CharacterNotFound() {
             {t("notFoundHeading")}
           </h1>
           <p className="mt-3 text-[14px] leading-relaxed text-ink-3">
-            {t("notFound")}
+            {t("notFoundBody")}
           </p>
         </div>
 
