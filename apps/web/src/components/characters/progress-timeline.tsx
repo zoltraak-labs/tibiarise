@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { useProgressionMetrics } from "@/queries/character-data.queries";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 
 const MS_PER_DAY = 86_400_000;
 /** "all" spans every day the character has data for, capped so the axis stays readable. */
@@ -101,6 +102,7 @@ export function ProgressTimeline() {
   const { metrics, isLoading } = useProgressionMetrics();
   const t = useTranslations("CharacterPage.timeline");
   const format = useFormatter();
+  const fmtNumber = useLocalizedNumber();
   const [range, setRange] = useState<Range | null>(null);
 
   const days = metrics?.window ?? [];
@@ -114,7 +116,13 @@ export function ProgressTimeline() {
     () => buildSlots(days, 30).slots.filter((slot) => slot.tracked).length,
     [days],
   );
-  const effectiveRange: Range = range ?? (trackedInLast30 >= 3 ? 30 : "all");
+  // Only offer the span option when it shows something 30d does not.
+  const spanAddsDays = allDays > 30;
+  const offeredRanges: Range[] = spanAddsDays ? [7, 30, "all"] : [7, 30];
+  const fallbackRange: Range =
+    trackedInLast30 >= 3 ? 30 : spanAddsDays ? "all" : 30;
+  const requested = range && offeredRanges.includes(range) ? range : null;
+  const effectiveRange: Range = requested ?? fallbackRange;
   const dayCount = effectiveRange === "all" ? allDays : effectiveRange;
 
   const built = useMemo(() => buildSlots(days, dayCount), [days, dayCount]);
@@ -133,20 +141,20 @@ export function ProgressTimeline() {
           aria-label={t("rangeLabel")}
           className="flex overflow-hidden rounded-sm border border-border"
         >
-          {RANGES.map((option) => (
+          {offeredRanges.map((option) => (
             <button
               key={option}
               type="button"
               aria-pressed={effectiveRange === option}
               onClick={() => setRange(option)}
-              className={`min-h-11 px-3.5 font-mono text-[11px] transition-colors ${
+              className={`min-h-11 min-w-11 px-3.5 font-mono text-[11px] transition-colors ${
                 effectiveRange === option
                   ? "bg-ink text-paper"
                   : "bg-transparent text-ink-3 hover:text-ink"
               }`}
             >
               {option === "all"
-                ? t("rangeAll")
+                ? t("rangeOption", { days: allDays })
                 : t("rangeOption", { days: option })}
             </button>
           ))}
@@ -158,6 +166,7 @@ export function ProgressTimeline() {
       <div aria-hidden="true" tabIndex={-1}>
         <ResponsiveContainer width="100%" height={140}>
           <BarChart
+            accessibilityLayer={false}
             data={built.slots}
             margin={{ top: 6, right: 2, left: 2, bottom: 4 }}
           >
@@ -165,9 +174,14 @@ export function ProgressTimeline() {
               dataKey="date"
               interval="preserveStartEnd"
               minTickGap={30}
-              tickFormatter={(d: string) =>
-                format.dateTime(new Date(d), { day: "2-digit" })
-              }
+              tickFormatter={(d: string) => {
+                const at = new Date(d);
+                // Name the month when the window crosses into a new one,
+                // otherwise the axis reads "29 31 02 04" with no anchor.
+                return at.getUTCDate() <= 2
+                  ? format.dateTime(at, { day: "2-digit", month: "2-digit" })
+                  : format.dateTime(at, { day: "2-digit" });
+              }}
               tick={{
                 fontSize: 11,
                 fontFamily: "var(--font-mono)",
@@ -194,7 +208,7 @@ export function ProgressTimeline() {
                         >
                           {slot.xp === 0
                             ? t("zero")
-                            : `${new Intl.NumberFormat().format(slot.xp)} XP`}
+                            : `${fmtNumber(slot.xp)} XP`}
                         </p>
                         {slot.level > 0 && (
                           <p className="mt-0.5 font-mono text-[11px] text-ink-3">
@@ -216,7 +230,7 @@ export function ProgressTimeline() {
                 <Cell
                   key={`m-${slot.date}`}
                   fill={
-                    slot.tracked ? "var(--color-ink-3)" : "var(--color-ink-4)"
+                    slot.tracked ? "var(--color-ink-2)" : "var(--color-ink-4)"
                   }
                 />
               ))}
@@ -246,19 +260,28 @@ export function ProgressTimeline() {
           {t("legendGained")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-[1px] bg-ink-3" />
+          <span className="h-2 w-2 rounded-[1px] bg-ink-2" />
           {t("zero")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-[1px] bg-ink-4" />
+          <span className="h-2 w-2 rounded-[1px] border border-dashed border-ink-3 bg-transparent" />
           {t("untracked")}
         </span>
       </div>
 
+      {metrics.totalTrackedDays > metrics.trackedDays && (
+        <p className="mt-2 font-mono text-[11px] leading-relaxed text-ink-3">
+          {t("coverageNote", {
+            shown: metrics.trackedDays,
+            total: metrics.totalTrackedDays,
+          })}
+        </p>
+      )}
+
       {built.clippedBest && (
         <p className="mt-2 font-mono text-[11px] leading-relaxed text-ink-3">
           {t("clippedNote", {
-            xp: new Intl.NumberFormat().format(built.clippedBest.xp),
+            xp: fmtNumber(built.clippedBest.xp),
             date: dateLabel(built.clippedBest.date),
           })}
         </p>

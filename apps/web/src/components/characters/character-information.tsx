@@ -9,20 +9,28 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@tibiarise/ui";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import {
   useGetCharacterData,
   useProgressionMetrics,
 } from "@/queries/character-data.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import {
+  useCompactNumber,
+  useLocalizedNumber,
+} from "@/utils/use-localized-number";
 import { Goal } from "./goal";
 
 export const CharacterInformation = () => {
   const t = useTranslations("CharacterPage");
+  const format = useFormatter();
+  const fmtNumber = useLocalizedNumber();
+  const fmtCompact = useCompactNumber();
   const { data, isLoading } = useGetCharacterData();
   const { metrics } = useProgressionMetrics();
-  const totalExperience = data?.experienceTable?.[0]?.totalExperience ?? 0;
+  // Read off the derivation rather than the raw table, so this figure and the
+  // achievement threshold that reads it cannot disagree.
+  const totalExperience = metrics?.storedTotalExperience ?? null;
   const streak = metrics?.streak ?? 0;
 
   if (isLoading) {
@@ -78,29 +86,33 @@ export const CharacterInformation = () => {
     upper: Math.floor(currentLvl * 1.5),
   };
 
-  const lastTrackXp = metrics?.window[0]?.experience ?? 0;
+  // Null only when there is no observation at all. A tracked day that gained
+  // nothing is a real zero and is rendered as one: the em dash is reserved for
+  // figures the data cannot support, and using it here contradicted the same
+  // zero rendered twice more on this screen.
+  const lastTrackXp = metrics?.window[0]?.experience ?? null;
   const totalDays = metrics?.totalTrackedDays ?? 0;
 
-  const compactXP = (n: number) => {
-    if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
-    if (n >= 1e8) return `${Math.round(n / 1e6)}M`;
-    if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-    if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
-    return String(n);
-  };
+  const verifiedOn = data?.character.verifiedAt
+    ? format.dateTime(new Date(data.character.verifiedAt), {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : "";
 
   return (
     <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
       {/* Header: avatar + name + badges */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-pill bg-sage-light border-2 border-sage-mid flex items-center justify-center font-mono text-[14px] font-medium text-sage flex-shrink-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="w-10 h-10 rounded-pill bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[14px] font-medium text-sage-dark flex-shrink-0">
           {initials}
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[16px] font-medium text-ink truncate">
+        <div className="min-w-[8rem] flex-1">
+          <div className="flex items-start gap-1.5">
+            <h2 className="text-[16px] font-medium text-ink break-words">
               {data?.character.name}
-            </span>
+            </h2>
             {data?.character.isVerified && data.character.verifiedAt && (
               <TooltipProvider>
                 <Tooltip>
@@ -108,9 +120,7 @@ export const CharacterInformation = () => {
                     <button
                       type="button"
                       aria-label={t("verifiedAt", {
-                        date: new Date(
-                          data.character.verifiedAt,
-                        ).toLocaleDateString(),
+                        date: verifiedOn,
                       })}
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm"
                     >
@@ -118,11 +128,7 @@ export const CharacterInformation = () => {
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {t("verifiedAt", {
-                      date: new Date(
-                        data.character.verifiedAt,
-                      ).toLocaleDateString(),
-                    })}
+                    {t("verifiedAt", { date: verifiedOn })}
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -133,9 +139,9 @@ export const CharacterInformation = () => {
           </div>
         </div>
         {/* Tag pills */}
-        <div className="flex gap-1.5 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5">
           {streak > 0 && (
-            <span className="font-mono text-[11px] font-medium tracking-[0.06em] bg-sage-light text-sage px-2 py-0.5 rounded-pill uppercase">
+            <span className="font-mono text-[11px] font-medium tracking-[0.06em] bg-sage-light text-sage-dark px-2 py-0.5 rounded-pill uppercase">
               {t("streakPill", { days: streak })}
             </span>
           )}
@@ -166,7 +172,7 @@ export const CharacterInformation = () => {
           {t("experience")}
         </div>
         <div className="font-mono text-[15px] font-medium text-sage">
-          {formatNumberToLocale(totalExperience)}
+          {totalExperience === null ? "—" : fmtNumber(totalExperience)}
         </div>
       </div>
 
@@ -184,7 +190,7 @@ export const CharacterInformation = () => {
               {stat.label}
             </div>
             <div className="font-mono text-[14px] font-medium text-ink-2">
-              {formatNumberToLocale(stat.value)}
+              {fmtNumber(stat.value)}
             </div>
           </div>
         ))}
@@ -198,7 +204,7 @@ export const CharacterInformation = () => {
       <div className="flex gap-2">
         {[
           {
-            v: lastTrackXp !== 0 ? compactXP(lastTrackXp) : "—",
+            v: lastTrackXp === null ? "—" : fmtCompact(lastTrackXp),
             l: t("lastTrack"),
           },
           { v: String(totalDays), l: t("daysTracked") },

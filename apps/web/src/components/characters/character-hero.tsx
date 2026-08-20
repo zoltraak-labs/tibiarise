@@ -1,13 +1,17 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { gainDay } from "@tibiarise/shared";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   useGetCharacterData,
   useProgressionMetrics,
 } from "@/queries/character-data.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 
 const NOT_AVAILABLE = "—";
+
+/** Below this much coverage an "at the current rate" projection is noise. */
+const ETA_MIN_ACTIVE_DAYS = 3;
 
 /**
  * The character's standing, above the fold.
@@ -24,22 +28,46 @@ export function CharacterHero() {
   const { data } = useGetCharacterData();
   const { metrics, isLoading } = useProgressionMetrics();
   const t = useTranslations("CharacterPage");
+  const format = useFormatter();
+  const fmtNumber = useLocalizedNumber();
 
   if (isLoading || !metrics || !data) return null;
 
   const { character } = data;
   const rank = character.vocationRank;
   const fmt = (n: number | null) =>
-    n === null ? NOT_AVAILABLE : formatNumberToLocale(Math.round(n));
+    n === null ? NOT_AVAILABLE : fmtNumber(Math.round(n));
 
   const progressPct =
     metrics.levelProgress === null
       ? null
       : Math.round(metrics.levelProgress * 100);
 
+  // The projection carried no provenance while the Goal dialog stated all three
+  // of its assumptions for the same figure. It is withheld outright on stale or
+  // thin data rather than dressed up with a caveat nobody would read.
+  const etaTrustworthy =
+    metrics.daysToNextLevel !== null &&
+    !metrics.isStale &&
+    metrics.activeDays >= ETA_MIN_ACTIVE_DAYS;
+
+  const observedOn = metrics.lastObservedAt
+    ? format.dateTime(gainDay(metrics.lastObservedAt), {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : null;
+
   return (
-    <div className="border-b border-border px-8 py-9 mb-[14px]">
+    <section
+      aria-labelledby="character-standing"
+      className="border-b border-border px-8 py-9 mb-[14px]"
+    >
       <div className="mx-auto flex max-w-[620px] flex-col items-center text-center">
+        <h2 id="character-standing" className="sr-only">
+          {t("hero.sectionTitle")}
+        </h2>
         <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">
           {t("level")}
         </div>
@@ -51,9 +79,12 @@ export function CharacterHero() {
             stored experience total predates the live level. */}
         {progressPct !== null && metrics.xpToNextLevel !== null ? (
           <div className="mt-5 w-full max-w-[420px]">
+            {/* The percentage used to sit between the two level numbers, which
+                put it at the visual midpoint of the bar below and read as a
+                position marker — correct-looking only near 50%. It belongs with
+                the sentence that explains it, not on the axis. */}
             <div className="flex items-baseline justify-between font-mono text-[11px] text-ink-3">
               <span>{character.level}</span>
-              <span className="text-sage">{progressPct}%</span>
               <span>{metrics.nextLevel}</span>
             </div>
             <div
@@ -72,17 +103,29 @@ export function CharacterHero() {
               />
             </div>
             <p className="mt-2.5 text-[13px] text-ink-2">
+              <span className="font-mono font-medium text-sage">
+                {progressPct}%
+              </span>
+              {" · "}
               {t("hero.toNextLevel", {
-                xp: formatNumberToLocale(metrics.xpToNextLevel),
+                xp: fmtNumber(metrics.xpToNextLevel),
                 level: metrics.nextLevel,
               })}
-              {metrics.daysToNextLevel !== null && (
-                <span className="text-ink-3">
-                  {" · "}
-                  {t("hero.etaDays", { days: metrics.daysToNextLevel })}
-                </span>
-              )}
             </p>
+            {etaTrustworthy && metrics.daysToNextLevel !== null && (
+              <p className="mt-1 font-mono text-[11px] leading-relaxed text-ink-3">
+                {t("hero.etaDays", { days: metrics.daysToNextLevel })}
+                {observedOn && (
+                  <>
+                    {" · "}
+                    {t("hero.etaBasis", {
+                      days: metrics.spanDays,
+                      date: observedOn,
+                    })}
+                  </>
+                )}
+              </p>
+            )}
           </div>
         ) : (
           <p className="mt-4 max-w-[420px] font-mono text-[12px] leading-relaxed text-ink-3">
@@ -111,7 +154,10 @@ export function CharacterHero() {
           </p>
         )}
 
-        {/* Supporting figures. The window total lives here now, not in the lead. */}
+        {/* Supporting figures. The window total lives here now, not in the lead.
+            "Best day" is deliberately absent: the all-time record lives in the
+            progress log, and a window-scoped best rendered here at 20px was
+            larger than the true record at 13px further down the page. */}
         <dl className="mt-7 flex flex-wrap justify-center gap-x-9 gap-y-4">
           {[
             {
@@ -121,10 +167,8 @@ export function CharacterHero() {
             { l: t("hero.dayStreak"), v: String(metrics.streak) },
             { l: t("hero.avgDay"), v: fmt(metrics.avgXpPerCalendarDay) },
             {
-              l: t("hero.bestDay"),
-              v: metrics.bestDayInWindow
-                ? fmt(metrics.bestDayInWindow.xp)
-                : NOT_AVAILABLE,
+              l: t("hero.activeDays"),
+              v: `${metrics.activeDays} / ${metrics.spanDays}`,
             },
           ].map((stat) => (
             <div key={stat.l} className="text-center">
@@ -138,6 +182,6 @@ export function CharacterHero() {
           ))}
         </dl>
       </div>
-    </div>
+    </section>
   );
 }

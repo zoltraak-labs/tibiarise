@@ -1,22 +1,22 @@
 "use client";
-import { ArrowDown, ArrowUp, Minus } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
 import { gainDay } from "@tibiarise/shared";
 import { Card, Skeleton } from "@tibiarise/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useProgressionMetrics } from "@/queries/character-data.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 
 /** Rendered wherever a figure the data cannot support would otherwise go. */
 const NOT_AVAILABLE = "—";
 
-function xp(value: number | null): string {
-  return value === null ? NOT_AVAILABLE : formatNumberToLocale(value);
-}
-
 export const ProgressLog = () => {
   const t = useTranslations("CharacterPage.progressLog");
   const format = useFormatter();
+  const fmtNumber = useLocalizedNumber();
   const { metrics, isLoading } = useProgressionMetrics();
+
+  const xp = (value: number | null): string =>
+    value === null ? NOT_AVAILABLE : fmtNumber(value);
 
   if (isLoading || !metrics) {
     return (
@@ -66,7 +66,7 @@ export const ProgressLog = () => {
       ? [
           {
             l: t("bestXPTracked"),
-            v: `+${formatNumberToLocale(metrics.bestDayAllTime.xp)}`,
+            v: `+${fmtNumber(metrics.bestDayAllTime.xp)}`,
             dir: 1,
             sub: shortDate(metrics.bestDayAllTime.date),
           },
@@ -84,7 +84,12 @@ export const ProgressLog = () => {
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-medium text-ink">{t("title")}</h2>
         <div className="font-mono text-[11px] bg-ink text-paper px-2.5 py-1 rounded-sm font-medium">
-          {t("windowLabel", { days: metrics.spanDays })}
+          {metrics.lastObservedAt
+            ? t("windowLabelTo", {
+                days: metrics.spanDays,
+                date: shortDate(metrics.lastObservedAt),
+              })
+            : t("windowLabel", { days: metrics.spanDays })}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -106,7 +111,6 @@ export const ProgressLog = () => {
               }`}
             >
               {s.isLevel && s.dir === 1 && <ArrowUp size={11} weight="bold" />}
-              {s.isLevel && s.dir === 0 && <Minus size={11} weight="bold" />}
               {s.isLevel && s.dir === -1 && (
                 <ArrowDown size={11} weight="bold" />
               )}
