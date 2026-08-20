@@ -88,10 +88,24 @@ foreground failed AA on the darker paper surfaces in both themes. Use
 `text-sage-contrast` on a solid sage fill and `text-terra-text` for terra as a
 foreground; never `text-terra` and never `text-white` on sage.
 
+**Focus.** `Button` draws a 2px `outline` in `--sage` at a 2px offset, on
+`focus-visible` only. It previously used a `focus:` ring in `--sage-light`,
+which in dark mode is `rgba(74,103,65,0.28)` over `--paper-2` and composites to
+roughly **1.2:1** — only the 1px white ring-offset hairline was visible, and it
+fired on mouse clicks too. An outline needs no offset colour, so it works on
+every paper step instead of assuming one.
+
+**Text on a sage tint is `--sage-dark`, never `--sage`.** Measured: `--sage` on
+the dark-mode `--sage-light` tint is **4.43:1**, which fails AA at the 11–14px
+these elements use. `--sage-dark` is 7.04:1 dark and 8.78:1 light. The avatar
+initial and the streak pill were both using `--sage`.
+
 **Known drift.** The sidebar wordmark renders `--sage` on `--paper-2` at
 **2.26:1** and is the one remaining AA failure in the shell. Badge tier colors
-(bronze/silver/gold/sapphire) are a separate eight-token family that has not
-been audited against all four paper steps.
+were audited against their own tints on 2026-08-20: light-mode bronze measured
+3.98:1 and gold 3.66:1 at 11px, and both foregrounds were darkened
+(`#9b6b38` → `#7d5326`, `#907830` → `#6f5c1f`) to clear 5.5:1. Silver (5.29:1)
+and sapphire (4.85:1) already passed. The dark-mode values pass throughout.
 
 ## Typography
 
@@ -140,6 +154,12 @@ implies and is worth consolidating, but every one of them is now legible.
 - **Touch targets**: 44px minimum. The default `Button` size carries `min-h-11`;
   inline text links and the 24px verified seal are the documented exceptions (the
   seal meets WCAG 2.5.8's 24px floor, not the 44px AAA target).
+
+  **A documented minimum is not an enforced one.** `size="sm"` carries no height
+  floor at all, and the experience table's pagination carets were 28×28 with no
+  accessible name — the two smallest interactive elements on the profile, on the
+  control that pages its primary content. Measure the rendered box; do not read
+  the intent off the variant.
 - **Charts are responsive, never fixed-width.** A hardcoded `minWidth` inside
   `overflow-x-auto` silently hid 40% of the timeline at 390px.
 
@@ -191,6 +211,14 @@ Surface-specific patterns on the character profile:
   is the accessible reading of the same data, with a legend distinguishing
   gained / zero / untracked.
 
+  **Correction (2026-08-20):** this file previously claimed the timeline was
+  properly `aria-hidden`. That was true of the wrapper and false of what
+  rendered: recharts put `tabIndex="0"` and `role="application"` on its own
+  `<svg>` *inside* the hidden wrapper, producing a focusable node in an
+  `aria-hidden` subtree that announced the concatenated axis ticks. Marking a
+  wrapper hidden does not disarm what the chart library puts inside it — pass
+  `accessibilityLayer={false}` as well.
+
 ## Do's and Don'ts
 
 **Do**
@@ -217,3 +245,19 @@ Surface-specific patterns on the character profile:
 - Don't state the same figure twice under two labels. If two tiles would show the
   same number, drop one.
 - Don't hardcode a user-facing string. Three locales or it is unfinished.
+- Don't format a number, date, or plural without the route's locale. `useFormatter`
+  from next-intl is the only path: a hardcoded `en-US`, a bare
+  `new Intl.NumberFormat()` (which follows the *browser*), and a bare
+  `toLocaleDateString()` were all live on this one page. Counts need ICU
+  `plural`, or `n=1` ships as "about 1 days".
+- Don't pick a string by comparing another translation to a literal. The cookie
+  banner chose its link label with `t("customize") === "Personalizar"`, and
+  Spanish's "customize" is also "Personalizar", so `/es` shipped a Portuguese
+  label. Add a key.
+- Don't put meaning in a hover-only surface. A `Tooltip` is unreachable on touch
+  and its trigger does nothing on Enter; use a `Popover` when the content is the
+  point rather than a hint.
+- Don't stand a Unicode glyph in for an icon. Icons come from
+  `@phosphor-icons/react` at a consistent size and weight.
+- Don't let a control claim coverage it does not have. A range option labelled
+  "All" that returns a 30-day slice of a 237-day history is worse than no option.

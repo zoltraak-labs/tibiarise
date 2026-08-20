@@ -63,33 +63,49 @@ currency, and it also gates SEO: `indexEligible` requires `verified && total > 1
 
 ## Evidence on Hand
 
-Measured on 2026-08-20 against the live remote database. These numbers are the operating
-reality every design decision has to survive.
+**Revised 2026-08-20 (second pass).** The first version of this table described a stalled
+ingest, and the design work below it was built on that reading. A re-measurement against
+the running application contradicted it: ingest is running again. The rows marked
+*carried over* were **not** re-measured this pass — direct database access was unavailable
+— so treat them as the last known value, not as current fact.
 
-| Fact | Value |
-|---|---|
-| Characters in the database | 170,292 |
-| Verified characters | **9** |
-| Newest `DailyExperience` row, richest profile | 29/06/2026 (**51 days stale**) |
-| Most tracked days on any single character | 17 |
-| World rankings returning `topGainers: []` | every world sampled |
+| Fact | Value | Source |
+|---|---|---|
+| Freshness, every profile sampled | last synced **19/08/2026**, one day old | measured in-app |
+| Tracked days, `Hiperz` | 126 | `/api/character/hiperz` |
+| Tracked days, `Nova Holindor` | 238 | `/api/character/nova holindor` |
+| Tracked days, `Bobeek` | 237 | measured in-app |
+| `Nova Holindor` days with zero gain, last 30 | **29 of 30** | measured in-app |
+| `indexEligible` on the richest profile sampled | `false` (unverified) | `/api/character/hiperz` |
+| Characters in the database | 170,292 | *carried over, unconfirmed* |
+| Verified characters | **9** | *carried over, unconfirmed* |
+| World rankings returning `topGainers: []` | every world sampled | *carried over, unconfirmed* |
 
-Three consequences the design cannot pretend away:
+What this changes, and what it does not:
 
-1. **Thin data is the normal case, not the edge case.** A profile with 30 full days is
-   hypothetical. Designing the happy path first and bolting on empty states later inverts
-   the real distribution.
-2. **Staleness is the normal case too.** Ingest appears to have stopped roughly seven
-   weeks ago. Fixing that is out of design scope by the owner's explicit instruction, so
-   the UI's obligation is to be *honest* about recency rather than to imply freshness.
-3. **Verification is effectively unused.** At 9 of 170,292, the `indexEligible` gate
-   excludes essentially every profile from search — including the richest one. The feature
-   that gates growth is one nobody has been asked to use.
+1. **Thin data is no longer the normal case; thin *activity* is.** Every profile sampled
+   holds four to eight months of rows. What they do not hold is movement — `Nova Holindor`
+   has one active day in thirty. The design problem moved from "render an empty page well"
+   to "distinguish a tracked-but-idle character from a healthy one", which is the harder
+   of the two and the one the achievements ladder got wrong.
+2. **Staleness is no longer the normal case, so the honesty machinery is now insurance
+   rather than everyday chrome.** It still has to be right: ingest stopped once. The
+   freshness stamp and stale notice stay, and the labels around them must inherit the
+   observation date rather than delegating the caveat to a banner.
+3. **Verification is still effectively unused, and still gates indexing.** Unconfirmed at
+   the exact count, but the richest profile sampled is `noindex` and nothing on the profile
+   ever asks anyone to verify.
 
-Additional evidence from the critique: the deterministic detector found zero source-level
-anti-patterns on the character profile, while the injected browser scan found 62 on the
-rendered surface. The problems in this product are computed, semantic, and factual rather
-than stylistic.
+**No genuinely sparse profile exists in the running database.** A character with zero or
+one stored rows could not be reached this pass (`SEO_CONTRACT_FIXTURES` is not enabled on
+the dev server), so the zero-row and one-row states are reasoned from source and have
+never been rendered. Same for a negative-XP day: no character sampled had a death, so
+`--terra-text` on a table cell and `--color-terra` on a chart bar are untested in place.
+
+Detector evidence: the source-level scan finds zero anti-patterns and the in-browser scan
+finds 13 on this surface, down from 62. The remaining problems in this product are
+computed, semantic, and factual rather than stylistic — which was true at 62 and is more
+true at 13.
 
 ## Product Principles
 
