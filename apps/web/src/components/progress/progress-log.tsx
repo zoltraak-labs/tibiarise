@@ -35,23 +35,9 @@ export const ProgressLog = () => {
 
   const stats = [
     {
-      l: t("xpGained"),
-      v: xp(metrics.totalXp),
-      dir: Math.sign(metrics.totalXp),
-    },
-    {
       // Null below a week of coverage, where this would just restate the total.
       l: t("lastWeekXP"),
       v: xp(metrics.weeklyXp),
-      dir: null,
-    },
-    {
-      l: t("averageXPByDay"),
-      v: xp(
-        metrics.avgXpPerCalendarDay === null
-          ? null
-          : Math.round(metrics.avgXpPerCalendarDay),
-      ),
       dir: null,
     },
     {
@@ -60,16 +46,6 @@ export const ProgressLog = () => {
         metrics.avgXpPerWeek === null ? null : Math.round(metrics.avgXpPerWeek),
       ),
       dir: null,
-    },
-    {
-      l: t("bestXPMonth"),
-      v: metrics.bestDayInWindow
-        ? `+${formatNumberToLocale(metrics.bestDayInWindow.xp)}`
-        : NOT_AVAILABLE,
-      dir: metrics.bestDayInWindow ? 1 : null,
-      sub: metrics.bestDayInWindow
-        ? shortDate(metrics.bestDayInWindow.date)
-        : undefined,
     },
     {
       l: t("levelsGained"),
@@ -121,7 +97,7 @@ export const ProgressLog = () => {
               {s.l}
             </div>
             <div
-              className={`font-mono text-[13px] font-medium flex items-center gap-1 ${
+              className={`flex min-w-0 flex-wrap items-baseline gap-x-1 font-mono text-[13px] font-medium ${
                 s.dir === 1
                   ? "text-sage"
                   : s.dir === -1

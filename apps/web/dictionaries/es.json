@@ -174,14 +174,11 @@
     },
     "progressLog": {
       "title": "Registro de progreso",
-      "xpGained": "XP total ganada",
       "lastWeekXP": "XP en los últimos 7 días",
-      "averageXPByDay": "Promedio de XP por día",
       "averageXPByWeek": "Promedio de XP por semana",
-      "bestXPMonth": "Mejor día de XP del mes",
       "levelsGained": "Levels ganados",
       "vocationRank": "Rank de la vocación",
-      "bestXPTracked": "Mejor XP registrado",
+      "bestXPTracked": "Mejor día de todos",
       "activeDays": "Días activos",
       "totalDays": "/ {n} días",
       "windowLabel": "Últimos {days} días"
