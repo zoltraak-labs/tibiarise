@@ -313,7 +313,7 @@ function AchievementsGuide() {
         <span
           style={{
             fontFamily: "var(--font-mono)",
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 500,
             letterSpacing: "0.1em",
             textTransform: "uppercase",
@@ -355,7 +355,7 @@ function AchievementsGuide() {
                 <span
                   style={{
                     fontFamily: "var(--font-mono)",
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: 500,
                     color: tier.text,
                     letterSpacing: "0.04em",
@@ -368,7 +368,7 @@ function AchievementsGuide() {
                 <span
                   style={{
                     color: "var(--ink-4)",
-                    fontSize: 10,
+                    fontSize: 11,
                     padding: "0 1px",
                   }}
                 >
@@ -398,7 +398,7 @@ function AchievementsGuide() {
             <div
               style={{
                 fontFamily: "var(--font-mono)",
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 500,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
@@ -473,7 +473,7 @@ function AchievementsGuide() {
                     <div
                       style={{
                         fontFamily: "var(--font-mono)",
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: 500,
                         letterSpacing: "0.1em",
                         textTransform: "uppercase",
@@ -507,7 +507,7 @@ function AchievementsGuide() {
                           <div
                             style={{
                               fontFamily: "var(--font-mono)",
-                              fontSize: 8,
+                              fontSize: 11,
                               fontWeight: 500,
                               letterSpacing: "0.09em",
                               textTransform: "uppercase",
@@ -567,33 +567,34 @@ function BadgeItem({ badge }: { badge: Badge }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div
-          className="flex flex-col items-center gap-1.5 py-2 px-3.5 rounded-sm cursor-default select-none shrink-0 snap-start transition-colors min-w-[90px] border"
+        <button
+          type="button"
+          className="flex min-h-11 shrink-0 snap-start flex-col items-center gap-1.5 rounded-sm border px-3.5 py-2 transition-colors min-w-[90px]"
           style={{
             background: tierStyle.bg,
             borderColor: tierStyle.border,
           }}
         >
-          <div
-            className="font-mono text-[9px] tracking-[0.1em] uppercase font-medium"
+          <span
+            className="font-mono text-[11px] tracking-[0.1em] uppercase font-medium"
             style={{ color: tierStyle.color }}
           >
             {badge.unlocked ? tierText : t("tier.none")}
-          </div>
-          <div
+          </span>
+          <span
             className="text-[11px] font-medium text-center leading-tight"
             style={{ color: badge.unlocked ? "var(--ink)" : "var(--ink-3)" }}
           >
             {name}
-          </div>
-        </div>
+          </span>
+        </button>
       </TooltipTrigger>
       <TooltipContent className="p-3 max-w-100 bg-paper-2 border border-border rounded-md">
         <div className="flex flex-col gap-1">
           <div className="flex justify-between items-center gap-4 text-xs">
             <span className="font-bold block text-ink">{name}</span>
             <span
-              className="text-[10px] uppercase font-bold tracking-wider block"
+              className="text-[11px] uppercase font-bold tracking-wider block"
               style={{
                 color: RARITY_BADGE_STYLE[badge.rarity].color,
               }}
@@ -603,7 +604,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
           </div>
 
           {badge.unlocked && (
-            <div className="text-[10px] text-muted-foreground font-semibold">
+            <div className="text-[11px] text-muted-foreground font-semibold">
               {tierText}
             </div>
           )}
@@ -612,11 +613,18 @@ function BadgeItem({ badge }: { badge: Badge }) {
 
           {(!badge.unlocked || badge.tier !== "lendario") && (
             <div className="mt-2.5 flex flex-col gap-1 w-full">
-              <div className="flex justify-between text-[10px] text-ink-3">
+              <div className="flex justify-between text-[11px] text-ink-3">
                 <span>{t("guide.progress")}</span>
                 <span>{Math.round(badge.progress * 100)}%</span>
               </div>
-              <div className="h-1.5 w-full bg-paper-3 rounded-pill overflow-hidden border border-border">
+              <div
+                role="progressbar"
+                aria-valuenow={Math.round(badge.progress * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={t("guide.progressLabel", { name })}
+                className="h-1.5 w-full bg-paper-3 rounded-pill overflow-hidden border border-border"
+              >
                 <div
                   className={cn(
                     "h-full rounded-pill transition-all duration-500",
@@ -664,7 +672,7 @@ export function Badges() {
 
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="flex items-center gap-1.5 text-xs font-semibold text-ink-3 hover:text-ink hover:bg-paper-3 py-1.5 px-3 rounded-pill border border-border transition-all cursor-pointer bg-transparent">
+            <Button className="flex min-h-11 items-center gap-1.5 rounded-pill border border-border bg-transparent px-4 py-1.5 text-xs font-semibold text-ink-3 transition-all hover:bg-paper-3 hover:text-ink">
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{tb("guide.howTo")}</span>
             </Button>

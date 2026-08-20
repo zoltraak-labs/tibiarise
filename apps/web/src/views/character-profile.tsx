@@ -28,13 +28,19 @@ function CharacterPageHeader() {
   return (
     <div className="px-8 pt-6 pb-6 border-b border-border">
       {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5">
-        <Link href="/" className="text-sage hover:underline transition-colors">
-          Home
+      <nav
+        aria-label={t("breadcrumbLabel")}
+        className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5"
+      >
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center pr-1 text-sage transition-colors hover:underline"
+        >
+          {t("breadcrumbHome")}
         </Link>
-        <span>›</span>
+        <span aria-hidden="true">›</span>
         <span>{t("breadcrumb")}</span>
-      </div>
+      </nav>
 
       {/* Title row: name/vocation left, inline search right */}
       <div className="flex justify-between items-end gap-6 flex-wrap">

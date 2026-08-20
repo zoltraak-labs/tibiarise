@@ -32,7 +32,7 @@ export function DataFreshnessStamp() {
   return (
     <div
       className={`font-mono text-[12px] flex items-center gap-1.5 ${
-        metrics.isStale ? "text-terra" : "text-ink-3"
+        metrics.isStale ? "text-terra-text" : "text-ink-3"
       }`}
     >
       {metrics.isStale && (
@@ -80,7 +80,7 @@ export function DataFreshnessNotice() {
       <WarningIcon
         size={15}
         weight="fill"
-        className="mt-px shrink-0 text-terra"
+        className="mt-px shrink-0 text-terra-text"
         aria-hidden="true"
       />
       <div className="min-w-0">

@@ -326,7 +326,7 @@ export default function LootSplitView() {
 
           {/* Error state */}
           {pasteError && (
-            <div className="font-mono text-[11px] text-terra px-3 py-2 bg-terra-light border border-terra-light rounded-[var(--radius-sm)]">
+            <div className="font-mono text-[11px] text-terra-text px-3 py-2 bg-terra-light border border-terra-light rounded-[var(--radius-sm)]">
               {t("form.session.error") ||
                 "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
             </div>
@@ -614,7 +614,7 @@ export default function LootSplitView() {
                             <path d="M1 6h10M7 2l4 4-4 4" />
                           </svg>
                         </div>
-                        <div className="text-[13px] font-medium text-terra">
+                        <div className="text-[13px] font-medium text-terra-text">
                           {transfer.from}
                         </div>
                         <div className="font-mono text-[10px] text-ink-3 flex items-center gap-1">

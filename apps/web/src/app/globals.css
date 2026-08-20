@@ -125,8 +125,16 @@
      (Badge, Alert, Feedback, Calendar in @tibiarise/ui, plus several app
      views) stays legible in dark mode. */
   --sage-dark: #a8d69c;
+  /* White on the dark-mode --sage (#7aad6e) measures 2.62:1. Near-black gives
+     6.14:1, which is the conventional treatment for a light accent fill on a
+     dark surface. */
+  --sage-contrast: #24211a;
   --terra-light: rgba(196, 107, 88, 0.2);
   --terra: #c46b58;
+  /* Text-safe terra for dark surfaces; --terra itself measured 3.81:1 on
+     --paper-2 and 2.89:1 on --paper-4. Passes on all four (7.00 / 6.24 / 5.56
+     / 4.72). */
+  --terra-text: #e09a88;
 
   --card: var(--paper-2);
   --card-foreground: var(--ink-2);
@@ -215,8 +223,10 @@
   --color-sage-mid: var(--sage-mid);
   --color-sage-light: var(--sage-light);
   --color-sage-dark: var(--sage-dark);
+  --color-sage-contrast: var(--sage-contrast);
   --color-terra: var(--terra);
   --color-terra-light: var(--terra-light);
+  --color-terra-text: var(--terra-text);
 
   --color-border-default: var(--border);
   --color-border-strong: var(--border-strong);

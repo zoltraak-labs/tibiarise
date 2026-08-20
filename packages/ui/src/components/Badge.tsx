@@ -9,11 +9,11 @@ const badgeVariants = cva(
       variant: {
         default: "bg-ink text-paper border-transparent",
         secondary: "bg-paper-2 text-ink-3 border-border-default",
-        destructive: "bg-terra-light text-terra border-transparent",
+        destructive: "bg-terra-light text-terra-text border-transparent",
         outline: "bg-transparent text-ink-2 border-border-strong",
         neutral: "bg-paper-2 text-ink-3 border-border-default",
         sage: "bg-sage-light text-sage-dark border-transparent",
-        terra: "bg-terra-light text-terra border-transparent",
+        terra: "bg-terra-light text-terra-text border-transparent",
         ink: "bg-ink text-paper border-transparent",
       },
     },

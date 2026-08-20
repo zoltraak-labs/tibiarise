@@ -143,7 +143,7 @@ export function PlayerBreakdownTable({
             <span
               className={cn(
                 "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border",
-                isPos && "text-terra bg-terra-light border-terra-light",
+                isPos && "text-terra-text bg-terra-light border-terra-light",
                 isNeg && "text-sage bg-sage-light border-sage-light/30",
                 !isPos && !isNeg && "text-ink-3 bg-paper-3 border-border",
               )}

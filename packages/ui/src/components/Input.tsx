@@ -39,7 +39,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           {inputEl}
           {error && (
-            <span className="text-[11px] text-terra mt-0.5">{error}</span>
+            <span className="text-[11px] text-terra-text mt-0.5">{error}</span>
           )}
         </div>
       );

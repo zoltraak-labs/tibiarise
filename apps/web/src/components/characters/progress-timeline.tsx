@@ -64,11 +64,11 @@ export function ProgressTimeline() {
 
   return (
     <Card radius="md" padding="md">
-      <div className="text-[15px] font-medium text-ink mb-4">
+      <h2 className="text-[15px] font-medium text-ink mb-4">
         {t("last30Days")}
-      </div>
+      </h2>
       <div className="overflow-x-auto">
-        <div style={{ minWidth: 560 }}>
+        <div style={{ minWidth: 560 }} aria-hidden="true" tabIndex={-1}>
           <ResponsiveContainer width="100%" height={120}>
             <BarChart
               data={chartData}
@@ -79,7 +79,7 @@ export function ProgressTimeline() {
                 dataKey="date"
                 tickFormatter={(d: string) => moment(d).format("DD")}
                 tick={{
-                  fontSize: 9,
+                  fontSize: 11,
                   fontFamily: "var(--font-mono)",
                   fill: "var(--color-ink-4, #888)",
                 }}

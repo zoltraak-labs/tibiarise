@@ -377,7 +377,7 @@ export default function BossCompanionView() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleRemoveMechanic(index)}
-                        className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4"
+                        className="h-8 w-8 text-ink-3 hover:text-terra-text hover:bg-paper-4"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>

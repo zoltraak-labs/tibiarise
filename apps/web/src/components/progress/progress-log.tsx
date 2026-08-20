@@ -122,7 +122,7 @@ export const ProgressLog = () => {
                 s.dir === 1
                   ? "text-sage"
                   : s.dir === -1
-                    ? "text-terra"
+                    ? "text-terra-text"
                     : "text-ink"
               }`}
             >

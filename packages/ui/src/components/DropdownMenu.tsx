@@ -84,7 +84,7 @@ export const DropdownMenuItem = React.forwardRef<
       inset && "pl-8",
       variant === "default" && "focus:bg-paper-2 focus:text-ink",
       variant === "destructive" &&
-        "text-terra focus:bg-terra-light focus:text-terra",
+        "text-terra-text focus:bg-terra-light focus:text-terra-text",
       className,
     )}
     {...props}

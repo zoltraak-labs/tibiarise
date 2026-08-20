@@ -61,9 +61,9 @@ export const ExperienceTable = () => {
   return (
     <Card radius="md" padding="none" className="overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border">
-        <div className="text-[15px] font-medium text-ink">
-          {t("experienceTable.title", { defaultMessage: "Experience History" })}
-        </div>
+        <h2 className="text-[15px] font-medium text-ink">
+          {t("experienceTable.title")}
+        </h2>
       </div>
 
       <div className="overflow-x-auto">
@@ -73,7 +73,7 @@ export const ExperienceTable = () => {
               {["date", "xpGain", "level", "totalExperience"].map((h) => (
                 <TableHead
                   key={h}
-                  className="font-mono text-[9px] uppercase tracking-[0.07em] text-ink-3 font-medium py-3 px-4 first:pl-5 last:pr-5 last:text-right"
+                  className="font-mono text-[11px] uppercase tracking-[0.07em] text-ink-3 font-medium py-3 px-4 first:pl-5 last:pr-5 last:text-right"
                 >
                   {t(`experienceTable.headers.${h}`)}
                 </TableHead>
@@ -95,7 +95,7 @@ export const ExperienceTable = () => {
                   </TableCell>
                   <TableCell className="py-[11px] px-4">
                     <span
-                      className={`font-mono text-[12px] font-medium ${isPositive ? "text-sage" : isNegative ? "text-terra" : "text-ink-3"}`}
+                      className={`font-mono text-[12px] font-medium ${isPositive ? "text-sage" : isNegative ? "text-terra-text" : "text-ink-3"}`}
                     >
                       {isPositive
                         ? `+${formatNumberToLocale(day.experience)}`
@@ -117,7 +117,7 @@ export const ExperienceTable = () => {
 
       {pagination && pagination.total > pagination.pageSize && (
         <div className="flex items-center justify-between px-5 py-3 border-t border-border">
-          <span className="font-mono text-[10px] text-ink-3">
+          <span className="font-mono text-[11px] text-ink-3">
             {t("experienceTable.pagination", {
               page,
               max: Math.ceil(pagination.total / pagination.pageSize),

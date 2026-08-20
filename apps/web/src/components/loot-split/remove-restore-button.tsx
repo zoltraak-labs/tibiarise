@@ -33,7 +33,7 @@ export function RemoveRestoreButton({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-mid focus-visible:ring-offset-1",
         removed
           ? "bg-sage-light border-sage-mid/40 text-sage hover:bg-sage-mid/20"
-          : "bg-paper-3 border-border text-ink-4 hover:text-terra hover:bg-terra-light hover:border-terra-light",
+          : "bg-paper-3 border-border text-ink-4 hover:text-terra-text hover:bg-terra-light hover:border-terra-light",
         className,
       )}
     >

@@ -43,7 +43,7 @@ export const MetricBox: React.FC<MetricBoxProps> = ({
           className={cn(
             "font-mono text-[11px] mt-1.5 flex items-center gap-1",
             isUp && "text-sage",
-            isDown && "text-terra",
+            isDown && "text-terra-text",
             deltaType === "neutral" && "text-ink-3",
           )}
         >

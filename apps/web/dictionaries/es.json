@@ -212,7 +212,11 @@
     "notFoundElsewhere": "Otros lugares donde buscar",
     "notFoundRankings": "Ranking de XP por mundo",
     "notFoundTools": "Herramientas",
-    "notFoundHome": "Inicio"
+    "notFoundHome": "Inicio",
+    "derivedStatsNote": "La vida y el maná se calculan a partir del nivel y la vocación, no se leen del juego.",
+    "streakPill": "{days}d racha",
+    "breadcrumbLabel": "Ruta de navegación",
+    "breadcrumbHome": "Inicio"
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",
@@ -1222,7 +1226,8 @@
         "levels": "{count, plural, one {# level} other {# levels}}",
         "xp": "{value} XP",
         "multiplier": "{count}× media"
-      }
+      },
+      "progressLabel": "Progreso hacia {name}"
     }
   },
   "Footer": {

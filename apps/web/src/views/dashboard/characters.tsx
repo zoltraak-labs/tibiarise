@@ -332,10 +332,10 @@ export const CharactersView: React.FC = () => {
                 {verificationState.error && (
                   <Alert
                     variant="destructive"
-                    className="mb-6 rounded-sm bg-terra/10 border border-terra/30 text-terra"
+                    className="mb-6 rounded-sm bg-terra/10 border border-terra/30 text-terra-text"
                   >
-                    <AlertCircle className="h-4 w-4 text-terra" />
-                    <AlertDescription className="text-terra">
+                    <AlertCircle className="h-4 w-4 text-terra-text" />
+                    <AlertDescription className="text-terra-text">
                       {verificationState.error}
                     </AlertDescription>
                   </Alert>

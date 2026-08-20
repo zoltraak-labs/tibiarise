@@ -212,7 +212,11 @@
     "notFoundElsewhere": "Other places to look",
     "notFoundRankings": "World XP rankings",
     "notFoundTools": "Tools",
-    "notFoundHome": "Home"
+    "notFoundHome": "Home",
+    "derivedStatsNote": "Health and mana are calculated from level and vocation, not read from the game.",
+    "streakPill": "{days}d streak",
+    "breadcrumbLabel": "Breadcrumb",
+    "breadcrumbHome": "Home"
   },
   "ExperienceByWorldPage": {
     "title": "World XP rankings",
@@ -1222,7 +1226,8 @@
         "levels": "{count, plural, one {# level} other {# levels}}",
         "xp": "{value} XP",
         "multiplier": "{count}× avg"
-      }
+      },
+      "progressLabel": "Progress toward {name}"
     }
   },
   "Footer": {

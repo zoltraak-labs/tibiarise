@@ -448,11 +448,11 @@ export function HuntSessionsTab({
                     <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-2">
                       {formatGold(s.loot)}
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-terra">
+                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-terra-text">
                       {formatGold(s.supplies)}
                     </TableCell>
                     <TableCell
-                      className={`px-4 py-3 text-right font-mono text-[12px] ${parseInt(s.balance, 10) >= 0 ? "text-ink" : "text-terra"}`}
+                      className={`px-4 py-3 text-right font-mono text-[12px] ${parseInt(s.balance, 10) >= 0 ? "text-ink" : "text-terra-text"}`}
                     >
                       {formatGold(s.balance)}
                     </TableCell>

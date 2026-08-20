@@ -8,7 +8,7 @@ const feedbackBannerVariants = cva(
     variants: {
       variant: {
         success: "bg-sage-light border-sage-mid/20 text-sage-dark",
-        error: "bg-terra-light border-terra/20 text-terra",
+        error: "bg-terra-light border-terra/20 text-terra-text",
       },
     },
     defaultVariants: {

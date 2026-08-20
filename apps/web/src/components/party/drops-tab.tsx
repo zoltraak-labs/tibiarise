@@ -406,7 +406,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
               {addError && (
                 <div
                   role="alert"
-                  className="rounded-sm border border-terra/30 bg-terra-light px-3 py-2 text-[12px] text-terra"
+                  className="rounded-sm border border-terra/30 bg-terra-light px-3 py-2 text-[12px] text-terra-text"
                 >
                   {t(`drops.addErrors.${addError}`)}
                 </div>

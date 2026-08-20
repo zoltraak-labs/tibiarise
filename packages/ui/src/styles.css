@@ -6,7 +6,12 @@
   /* Colors */
   --ink: #16120e;
   --ink-2: #48443e;
-  --ink-3: #8c887f;
+  /* Was #8c887f, which measured 3.22:1 on --paper, 2.94:1 on --paper-2 and
+     2.61:1 on --paper-3 — below WCAG AA everywhere it appeared, and this token
+     carries most secondary text (table cells, stat labels, subtitles) plus
+     --muted-foreground. Darkened to clear 4.5:1 on all three paper surfaces
+     (6.15 / 5.63 / 4.98) while keeping the warm hue. */
+  --ink-3: #5f5b53;
   --ink-4: #c4c0b8;
   --paper: #f6f4f0;
   --paper-2: #edeae4;
@@ -16,7 +21,16 @@
   --sage-mid: #7aad6e;
   --sage-light: #ebf0e8;
   --sage-dark: #324728;
+  /* Text placed on a solid --sage fill. White clears AA on the light-mode sage
+     (6.35:1); the dark-mode override flips this to near-black, because white on
+     the dark-mode --sage measured 2.62:1. */
+  --sage-contrast: #ffffff;
   --terra: #a05040;
+  /* Terra used as *text* rather than as a fill. --terra itself measured 4.17:1
+     on --paper-3 and 3.67:1 on --paper-4, so every negative value rendered with
+     `text-terra` failed AA on the darker paper surfaces. Passes 4.5:1 on all
+     four (6.41 / 5.87 / 5.19 / 4.58). */
+  --terra-text: #8a4534;
   --terra-light: #f0e8e4;
   --border: rgba(22, 18, 14, 0.1);
   --border-strong: rgba(22, 18, 14, 0.18);
@@ -54,8 +68,10 @@
   --color-sage-mid: var(--sage-mid);
   --color-sage-light: var(--sage-light);
   --color-sage-dark: var(--sage-dark);
+  --color-sage-contrast: var(--sage-contrast);
   --color-terra: var(--terra);
   --color-terra-light: var(--terra-light);
+  --color-terra-text: var(--terra-text);
 
   --color-border-default: var(--border);
   --color-border-strong: var(--border-strong);

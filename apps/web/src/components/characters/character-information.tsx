@@ -101,16 +101,26 @@ export const CharacterInformation = () => {
             <span className="text-[16px] font-medium text-ink truncate">
               {data?.character.name}
             </span>
-            {data?.character.isVerified && (
+            {data?.character.isVerified && data.character.verifiedAt && (
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
-                    <Seal className="text-sage w-4 h-4 flex-shrink-0" />
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={t("verifiedAt", {
+                        date: new Date(
+                          data.character.verifiedAt,
+                        ).toLocaleDateString(),
+                      })}
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm"
+                    >
+                      <Seal className="text-sage w-4 h-4" aria-hidden="true" />
+                    </button>
                   </TooltipTrigger>
                   <TooltipContent>
                     {t("verifiedAt", {
                       date: new Date(
-                        data.character.verifiedAt!,
+                        data.character.verifiedAt,
                       ).toLocaleDateString(),
                     })}
                   </TooltipContent>
@@ -125,8 +135,8 @@ export const CharacterInformation = () => {
         {/* Tag pills */}
         <div className="flex gap-1.5 flex-shrink-0">
           {streak > 0 && (
-            <span className="font-mono text-[9px] font-medium tracking-[0.06em] bg-sage-light text-sage px-2 py-0.5 rounded-pill uppercase">
-              {streak}d streak
+            <span className="font-mono text-[11px] font-medium tracking-[0.06em] bg-sage-light text-sage px-2 py-0.5 rounded-pill uppercase">
+              {t("streakPill", { days: streak })}
             </span>
           )}
           {data?.character.guild.name && (
@@ -136,9 +146,9 @@ export const CharacterInformation = () => {
                   <Link
                     target="_blank"
                     href={`https://www.tibia.com/community/?subtopic=guilds&page=view&GuildName=${data.character.guild.name}`}
-                    className="font-mono text-[9px] font-medium tracking-[0.06em] bg-paper-3 text-ink-3 px-2 py-0.5 rounded-pill uppercase hover:text-ink transition-colors border border-border"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-pill border border-border bg-paper-3 px-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3 transition-colors hover:text-ink"
                   >
-                    <Shield className="inline w-2.5 h-2.5 mr-0.5" />
+                    <Shield className="w-3 h-3" aria-hidden="true" />
                     {data.character.guild.rank}
                   </Link>
                 </TooltipTrigger>
@@ -152,7 +162,7 @@ export const CharacterInformation = () => {
       {/* Level + XP */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">
+          <div className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 mb-1">
             {t("level")}
           </div>
           <div className="text-[34px] font-light tracking-[-0.04em] text-ink leading-none">
@@ -160,7 +170,7 @@ export const CharacterInformation = () => {
           </div>
         </div>
         <div>
-          <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-ink-3 mb-1">
+          <div className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 mb-1">
             {t("experience")}
           </div>
           <div className="font-mono text-[14px] font-medium text-sage">
@@ -169,28 +179,28 @@ export const CharacterInformation = () => {
         </div>
       </div>
 
-      {/* HP / Mana bars */}
-      {[
-        { label: t("health"), value: hpAndMana.hp, color: "#B85050" },
-        { label: t("mana"), value: hpAndMana.mana, color: "#4A7AAD" },
-      ].map((bar) => (
-        <div key={bar.label}>
-          <div className="flex justify-between mb-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">
-              {bar.label}
-            </span>
-            <span className="font-mono text-[10px] text-ink-3">
-              {formatNumberToLocale(bar.value)}
-            </span>
+      {/* HP / Mana are computed from level and vocation, not read from the game.
+          They used to render as full-width bars filled to 100%, which reads as a
+          measured gauge. Shown as labelled figures with their provenance stated
+          instead. */}
+      <div className="grid grid-cols-2 gap-4">
+        {[
+          { label: t("health"), value: hpAndMana.hp },
+          { label: t("mana"), value: hpAndMana.mana },
+        ].map((stat) => (
+          <div key={stat.label}>
+            <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 mb-1">
+              {stat.label}
+            </div>
+            <div className="font-mono text-[14px] font-medium text-ink-2">
+              {formatNumberToLocale(stat.value)}
+            </div>
           </div>
-          <div className="h-1.5 bg-paper-3 rounded-[3px] overflow-hidden">
-            <div
-              className="h-full w-full rounded-[3px]"
-              style={{ background: bar.color }}
-            />
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
+      <p className="font-mono text-[11px] leading-relaxed text-ink-3">
+        {t("derivedStatsNote")}
+      </p>
 
       {/* Stat chips. The streak lives in the pill above and in the hero; it is
           deliberately not repeated here. */}
@@ -209,7 +219,7 @@ export const CharacterInformation = () => {
             <div className="text-[16px] font-medium tracking-[-0.02em] text-ink leading-none mb-1">
               {s.v}
             </div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.04em] text-ink-3 leading-tight">
+            <div className="font-mono text-[11px] uppercase tracking-[0.04em] text-ink-3 leading-tight">
               {s.l}
             </div>
           </div>

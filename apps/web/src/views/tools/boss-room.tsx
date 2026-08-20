@@ -657,7 +657,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                         <span
                           className={`text-xl font-medium font-mono leading-none ${
                             isWarning && room.status === "RUNNING"
-                              ? "text-terra"
+                              ? "text-terra-text"
                               : "text-ink"
                           }`}
                         >
@@ -769,7 +769,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleRemoveEditMechanic(mec.id)}
-                      className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4 rounded-md"
+                      className="h-8 w-8 text-ink-3 hover:text-terra-text hover:bg-paper-4 rounded-md"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>

@@ -195,7 +195,7 @@ export function PublicPartyBossView({ data }: { data: PublicPartyData }) {
                       <div
                         className={cn(
                           "font-mono text-[13px] font-medium text-right",
-                          balance < 0 ? "text-terra" : "text-ink",
+                          balance < 0 ? "text-terra-text" : "text-ink",
                         )}
                       >
                         {formatSigned(balance)}

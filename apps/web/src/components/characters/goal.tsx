@@ -177,7 +177,7 @@ export const Goal = () => {
                   </span>
                 )}
                 {metrics?.isStale && metrics.staleDays !== null && (
-                  <span className="text-terra">
+                  <span className="text-terra-text">
                     {t("goal.result.staleWarning", {
                       days: metrics.staleDays,
                     })}

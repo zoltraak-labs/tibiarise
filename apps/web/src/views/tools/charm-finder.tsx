@@ -492,7 +492,7 @@ export default function CharmFinderView() {
             />
 
             {analysisError && (
-              <div className="font-mono text-[11px] text-terra bg-terra-light border border-terra-light rounded-[var(--radius-sm)] px-3 py-2 mt-2.5 flex items-center gap-2">
+              <div className="font-mono text-[11px] text-terra-text bg-terra-light border border-terra-light rounded-[var(--radius-sm)] px-3 py-2 mt-2.5 flex items-center gap-2">
                 <Warning className="w-3.5 h-3.5 flex-shrink-0" />
                 {analysisError}
               </div>

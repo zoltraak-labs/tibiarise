@@ -18,10 +18,11 @@ const buttonVariants = cva(
         ghost: "hover:bg-paper-2 hover:text-ink",
         link: "text-sage font-medium hover:text-sage-dark underline underline-offset-3 decoration-sage-mid focus:ring-0",
         accent:
-          "bg-sage text-white font-medium tracking-[-0.01em] hover:bg-sage-dark",
+          "bg-sage text-sage-contrast font-medium tracking-[-0.01em] hover:bg-sage-dark hover:text-sage-contrast",
       },
       size: {
-        default: "px-5 py-[10px]",
+        // 44px minimum so the default button clears the touch-target floor.
+        default: "min-h-11 px-5 py-[10px]",
         sm: "px-3 py-1.5 text-xs",
         lg: "px-6 py-3 text-sm",
         icon: "h-10 w-10 p-0",

@@ -39,7 +39,7 @@ export const ProfitManagerCard = ({
             className={cn(
               "w-8 h-8 rounded-sm flex items-center justify-center",
               finalVariant === "profit" && "bg-sage-light text-sage",
-              finalVariant === "loss" && "bg-terra/10 text-terra",
+              finalVariant === "loss" && "bg-terra/10 text-terra-text",
               finalVariant === "neutral" &&
                 "bg-paper-3 border border-border text-ink-3",
             )}
@@ -55,7 +55,7 @@ export const ProfitManagerCard = ({
             className={cn(
               "font-mono text-[10px] flex items-center gap-1",
               finalVariant === "profit" && "text-sage",
-              finalVariant === "loss" && "text-terra",
+              finalVariant === "loss" && "text-terra-text",
             )}
           >
             {finalVariant === "profit" ? (
@@ -70,7 +70,7 @@ export const ProfitManagerCard = ({
         className={cn(
           "font-sans text-[28px] font-light tracking-[-0.04em] leading-none",
           finalVariant === "profit" && "text-sage",
-          finalVariant === "loss" && "text-terra",
+          finalVariant === "loss" && "text-terra-text",
           finalVariant === "neutral" && "text-ink",
         )}
       >

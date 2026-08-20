@@ -63,7 +63,7 @@ export function PartnershipCard({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="mb-1 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-3">
+        <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-ink-3">
           {campaign ? t("sponsoredLabel") : t("availableLabel")}
         </div>
         <div className="text-[15px] font-medium tracking-[-0.015em] text-ink">

@@ -173,7 +173,7 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
                 key={i}
                 className="flex items-center gap-3 bg-paper-3 border border-border rounded-[var(--radius-sm)] px-4 py-2 flex-wrap text-[12px]"
               >
-                <div className="text-[13px] font-medium text-terra">
+                <div className="text-[13px] font-medium text-terra-text">
                   {tf.from}
                 </div>
                 <div className="font-mono text-[10px] text-ink-3 flex items-center gap-1">

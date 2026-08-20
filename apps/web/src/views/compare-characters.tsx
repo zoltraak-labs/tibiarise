@@ -317,7 +317,7 @@ export default function CompareCharactersView() {
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-terra text-xs" />
+                      <FormMessage className="text-terra-text text-xs" />
                     </FormItem>
                   )}
                 />
@@ -341,7 +341,7 @@ export default function CompareCharactersView() {
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-terra text-xs" />
+                      <FormMessage className="text-terra-text text-xs" />
                     </FormItem>
                   )}
                 />
@@ -360,7 +360,7 @@ export default function CompareCharactersView() {
         {isLoading ? (
           <CompareSkeleton />
         ) : isError ? (
-          <div className="w-full max-w-2xl mx-auto p-6 rounded-md border border-terra/20 bg-terra-light/10 text-terra text-center text-sm">
+          <div className="w-full max-w-2xl mx-auto p-6 rounded-md border border-terra/20 bg-terra-light/10 text-terra-text text-center text-sm">
             {t("error")}
           </div>
         ) : char1 && char2 ? (
