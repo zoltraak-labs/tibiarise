@@ -5,7 +5,8 @@
     "loading": "Fetching your data...",
     "error": "Something went wrong. Please try again.",
     "noData": "No data found for this character.",
-    "exploreAllTools": "Explore all TibiaRise tools →"
+    "exploreAllTools": "Explore all TibiaRise tools →",
+    "skipToContent": "Skip to content"
   },
   "Ribbon": {
     "message": "New features are live. Manage hunt profits and verify your character in the dashboard. Log in to check it out."
@@ -107,16 +108,18 @@
   },
   "CharacterPage": {
     "hero": {
-      "xpOverDays": "XP over last {days} days",
+      "xpOverDays": "{days, plural, one {XP over last day} other {XP over last # days}}",
       "dayStreak": "day streak",
       "activeDays": "active days",
       "avgDay": "avg / day",
       "bestDay": "best day",
       "progressLabel": "Progress toward level {level}",
       "toNextLevel": "{xp} XP to level {level}",
-      "etaDays": "about {days} days at the current rate",
+      "etaDays": "{days, plural, one {about a day at the current rate} other {about # days at the current rate}}",
       "progressUnavailable": "Progress to the next level needs a fresher experience total than we hold.",
-      "rankOf": "of {total}"
+      "rankOf": "of {total}",
+      "etaBasis": "based on {days, plural, one {# day} other {# days}} of tracking to {date}",
+      "sectionTitle": "Current standing"
     },
     "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later.",
     "notTracked": "This character doesn't have any experience records yet. We are tracking your daily progress — come back tomorrow to check.",
@@ -175,7 +178,10 @@
       },
       "noExperience": "No experience gained yet. Check back tomorrow.",
       "pagination": "Page {page} of {max}",
-      "lvPrefix": "Lv. {n}"
+      "lvPrefix": "Lv. {n}",
+      "titleTracked": "XP history · {days, plural, one {# tracked day} other {# tracked days}}",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
     },
     "progressLog": {
       "title": "Progress log",
@@ -186,7 +192,8 @@
       "bestXPTracked": "Best day ever",
       "activeDays": "Active days",
       "totalDays": "/ {n} days",
-      "windowLabel": "Last {days} days"
+      "windowLabel": "Last {days} days",
+      "windowLabelTo": "{days}d to {date}"
     },
     "level": "Level",
     "experience": "Experience",
@@ -206,7 +213,7 @@
     "freshness": {
       "lastSynced": "Last synced {date}",
       "never": "Never tracked",
-      "staleTitle": "This data is {days} days old",
+      "staleTitle": "{days, plural, one {This data is a day old} other {This data is # days old}}",
       "staleBody": "TibiaRise last recorded {name} on {date}. Every figure below describes that window, not today."
     },
     "notFoundHeading": "Character not found",
@@ -226,8 +233,9 @@
       "zero": "No XP",
       "untracked": "Not tracked",
       "clippedNote": "Best day {xp} XP on {date} extends beyond the top of the chart.",
-      "rangeAll": "All"
-    }
+      "coverageNote": "Showing the newest {shown} tracked days of {total}. The table below holds the rest."
+    },
+    "notFoundBody": "TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later."
   },
   "ExperienceByWorldPage": {
     "title": "World XP rankings",
@@ -1185,27 +1193,32 @@
     "sem_intervalo": {
       "name": "No Break",
       "description": "Consecutive days with XP recorded.",
-      "locked": "Keep your streak going to unlock Novice ({current}/{threshold} days)"
+      "locked": "Keep your streak going to unlock Novice ({current}/{threshold} days)",
+      "insufficient": "We need at least two consecutive observations before a streak means anything."
     },
     "presenca": {
       "name": "Presence",
       "description": "Total days with activity tracked on TibiaRise.",
-      "locked": "Track more active days to unlock Novice ({current}/{threshold} days)"
+      "locked": "Track more active days to unlock Novice ({current}/{threshold} days)",
+      "insufficient": "No tracked days recorded for this character yet."
     },
     "ascensao": {
       "name": "Ascension",
       "description": "Levels gained in the last 7 days.",
-      "locked": "Gain levels in a week to unlock Novice ({current}/{threshold})"
+      "locked": "Gain levels in a week to unlock Novice ({current}/{threshold})",
+      "insufficient": "Needs two tracked days inside the last week before levels per week can be measured."
     },
     "a_grande_conta": {
       "name": "The Grand Count",
       "description": "Total accumulated XP in your records.",
-      "locked": "Accumulate total XP to unlock Novice ({current}/{threshold} XP)"
+      "locked": "Accumulate total XP to unlock Novice ({current}/{threshold} XP)",
+      "insufficient": "The stored experience total predates this character's current level, so it cannot be counted yet."
     },
     "predador": {
       "name": "Predator",
       "description": "Best XP day relative to the month's average.",
-      "locked": "Have a standout day to unlock Novice ({current}/{threshold}x)"
+      "locked": "Have a standout day to unlock Novice ({current}/{threshold}x)",
+      "insufficient": "Needs at least 7 active days across two weeks before a best-day ratio means anything."
     },
     "tier": {
       "none": "Locked",
@@ -1213,7 +1226,8 @@
       "cacador": "Hunter",
       "veterano": "Veteran",
       "mestre": "Master",
-      "lendario": "Legendary"
+      "lendario": "Legendary",
+      "unmeasured": "Not measured"
     },
     "rarity": {
       "common": "Common",
@@ -1379,7 +1393,8 @@
       "description": "We use cookies and similar technologies to optimize your browsing experience, analyze site traffic, and deliver integrated features securely under LGPD and GDPR.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
-      "customize": "Customize"
+      "customize": "Customize",
+      "privacyPolicy": "Privacy Policy"
     },
     "dialog": {
       "title": "Cookie Preferences",

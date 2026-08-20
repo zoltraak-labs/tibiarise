@@ -5,7 +5,8 @@
     "loading": "Carregando seus dados...",
     "error": "Algo deu errado. Tente novamente.",
     "noData": "Nenhum dado encontrado para este personagem.",
-    "exploreAllTools": "Explore todas as ferramentas do TibiaRise →"
+    "exploreAllTools": "Explore todas as ferramentas do TibiaRise →",
+    "skipToContent": "Ir para o conteúdo"
   },
   "Ribbon": {
     "message": "Novidades no ar. Agora você pode gerenciar seus lucros de hunt e verificar seu personagem no dashboard. Faça login e confira."
@@ -107,23 +108,25 @@
   },
   "CharacterPage": {
     "hero": {
-      "xpOverDays": "XP nos últimos {days} dias",
+      "xpOverDays": "{days, plural, one {XP no último dia} other {XP nos últimos # dias}}",
       "dayStreak": "dias seguidos",
       "activeDays": "dias ativos",
       "avgDay": "média / dia",
       "bestDay": "melhor dia",
       "progressLabel": "Progresso para o level {level}",
       "toNextLevel": "{xp} XP para o level {level}",
-      "etaDays": "cerca de {days} dias no ritmo atual",
+      "etaDays": "{days, plural, one {cerca de um dia no ritmo atual} other {cerca de # dias no ritmo atual}}",
       "progressUnavailable": "O progresso para o próximo level exige uma experiência mais recente do que a que temos.",
-      "rankOf": "de {total}"
+      "rankOf": "de {total}",
+      "etaBasis": "com base em {days, plural, one {# dia} other {# dias}} de rastreamento até {date}",
+      "sectionTitle": "Situação atual"
     },
     "notFound": "Personagem não encontrado. O TibiaRise rastreia apenas jogadores no top 1000 dos highscores do seu mundo. Se você estiver abaixo dessa faixa, continue upando e busque novamente em breve.",
     "notTracked": "Este personagem ainda não possui registros de XP no TibiaRise. Já começamos a monitorar o seu progresso diário. Volte amanhã para ver os primeiros resultados.",
     "description": "{vocation} de {world}",
     "verifiedAt": "Personagem verificado por um usuário TibiaRise em {date}.",
     "vocationRankLabel": "Top {rank} {vocation} em {world}",
-    "shareInfo": "Este personagem pode dar Share XP com jogadores entre os leveis <lower>{min}</lower> e <upper>{max}</upper>.",
+    "shareInfo": "Este personagem pode dar Share XP com jogadores entre os levels <lower>{min}</lower> e <upper>{max}</upper>.",
     "searchAnother": {
       "label": "Pesquisar outro personagem",
       "placeholder": "Digite o nome do personagem...",
@@ -175,7 +178,10 @@
       },
       "noExperience": "Você ainda não obteve registros de XP. Volte amanhã.",
       "pagination": "Página {page} de {max}",
-      "lvPrefix": "Nv. {n}"
+      "lvPrefix": "Nv. {n}",
+      "titleTracked": "Histórico de XP · {days, plural, one {# dia rastreado} other {# dias rastreados}}",
+      "previousPage": "Página anterior",
+      "nextPage": "Próxima página"
     },
     "progressLog": {
       "title": "Registro de progresso",
@@ -186,7 +192,8 @@
       "bestXPTracked": "Melhor dia de todos",
       "activeDays": "Dias ativos",
       "totalDays": "/ {n} dias",
-      "windowLabel": "Últimos {days} dias"
+      "windowLabel": "Últimos {days} dias",
+      "windowLabelTo": "{days}d até {date}"
     },
     "level": "Level",
     "experience": "Experiência",
@@ -206,7 +213,7 @@
     "freshness": {
       "lastSynced": "Última sincronização em {date}",
       "never": "Nunca rastreado",
-      "staleTitle": "Estes dados têm {days} dias",
+      "staleTitle": "{days, plural, one {Estes dados têm um dia} other {Estes dados têm # dias}}",
       "staleBody": "A TibiaRise registrou {name} pela última vez em {date}. Todos os números abaixo descrevem esse período, não hoje."
     },
     "notFoundHeading": "Personagem não encontrado",
@@ -226,8 +233,9 @@
       "zero": "Sem XP",
       "untracked": "Não rastreado",
       "clippedNote": "O melhor dia, {xp} XP em {date}, passa do topo do gráfico.",
-      "rangeAll": "Tudo"
-    }
+      "coverageNote": "Mostrando os {shown} dias rastreados mais recentes de {total}. A tabela abaixo tem o restante."
+    },
+    "notFoundBody": "O TibiaRise rastreia apenas jogadores no top 1000 dos highscores do seu mundo. Se você estiver abaixo dessa faixa, continue upando e busque novamente em breve."
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",
@@ -1185,27 +1193,32 @@
     "sem_intervalo": {
       "name": "Sem intervalo",
       "description": "Dias consecutivos com XP registrado.",
-      "locked": "Mantenha sua sequência para desbloquear Novato ({current}/{threshold} dias)"
+      "locked": "Mantenha sua sequência para desbloquear Novato ({current}/{threshold} dias)",
+      "insufficient": "Precisamos de pelo menos duas observações consecutivas para que uma sequência signifique algo."
     },
     "presenca": {
       "name": "Presença",
       "description": "Dias totais com atividade registrada no TibiaRise.",
-      "locked": "Registre mais dias ativos para desbloquear Novato ({current}/{threshold} dias)"
+      "locked": "Registre mais dias ativos para desbloquear Novato ({current}/{threshold} dias)",
+      "insufficient": "Nenhum dia rastreado registrado para este personagem ainda."
     },
     "ascensao": {
       "name": "Ascensão",
       "description": "Levels conquistados nos últimos 7 dias.",
-      "locked": "Ganhe levels em uma semana para desbloquear Novato ({current}/{threshold})"
+      "locked": "Ganhe levels em uma semana para desbloquear Novato ({current}/{threshold})",
+      "insufficient": "Precisa de dois dias rastreados dentro da última semana para medir levels por semana."
     },
     "a_grande_conta": {
       "name": "A grande conta",
       "description": "XP total acumulado nos seus registros.",
-      "locked": "Acumule XP total para desbloquear Novato ({current}/{threshold} XP)"
+      "locked": "Acumule XP total para desbloquear Novato ({current}/{threshold} XP)",
+      "insufficient": "A experiência registrada é anterior ao level atual deste personagem, então ainda não pode ser contada."
     },
     "predador": {
       "name": "Predador",
       "description": "Melhor dia de XP em relação à média do mês.",
-      "locked": "Tenha um dia excepcional para desbloquear Novato ({current}/{threshold}x)"
+      "locked": "Tenha um dia excepcional para desbloquear Novato ({current}/{threshold}x)",
+      "insufficient": "Precisa de pelo menos 7 dias ativos ao longo de duas semanas para que a razão do melhor dia signifique algo."
     },
     "tier": {
       "none": "Bloqueado",
@@ -1213,7 +1226,8 @@
       "cacador": "Caçador",
       "veterano": "Veterano",
       "mestre": "Mestre",
-      "lendario": "Lendário"
+      "lendario": "Lendário",
+      "unmeasured": "Não medido"
     },
     "rarity": {
       "common": "Comum",
@@ -1379,7 +1393,8 @@
       "description": "Utilizamos cookies e tecnologias semelhantes para otimizar sua experiência de navegação, analisar o tráfego do site e oferecer recursos integrados de forma segura conforme a LGPD e GDPR.",
       "acceptAll": "Aceitar todos",
       "essentialOnly": "Apenas essenciais",
-      "customize": "Personalizar"
+      "customize": "Personalizar",
+      "privacyPolicy": "Política de Privacidade"
     },
     "dialog": {
       "title": "Preferências de cookies",
