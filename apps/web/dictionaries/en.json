@@ -111,7 +111,12 @@
       "dayStreak": "day streak",
       "activeDays": "active days",
       "avgDay": "avg / day",
-      "bestDay": "best day"
+      "bestDay": "best day",
+      "progressLabel": "Progress toward level {level}",
+      "toNextLevel": "{xp} XP to level {level}",
+      "etaDays": "about {days} days at the current rate",
+      "progressUnavailable": "Progress to the next level needs a fresher experience total than we hold.",
+      "rankOf": "of {total}"
     },
     "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later.",
     "notTracked": "This character doesn't have any experience records yet. We are tracking your daily progress — come back tomorrow to check.",

@@ -83,16 +83,19 @@ export const ProgressLog = () => {
           : Math.sign(metrics.levelsGainedInWindow),
       isLevel: metrics.levelsGainedInWindow !== null,
     },
-    {
-      l: t("bestXPTracked"),
-      v: metrics.bestDayAllTime
-        ? `+${formatNumberToLocale(metrics.bestDayAllTime.xp)}`
-        : NOT_AVAILABLE,
-      dir: metrics.bestDayAllTime ? 1 : null,
-      sub: metrics.bestDayAllTime
-        ? shortDate(metrics.bestDayAllTime.date)
-        : undefined,
-    },
+    // The all-time best is only worth its own tile when it differs from the
+    // best inside the window; otherwise it restates the tile above it.
+    ...(metrics.bestDayAllTime &&
+    metrics.bestDayAllTime.xp !== metrics.bestDayInWindow?.xp
+      ? [
+          {
+            l: t("bestXPTracked"),
+            v: `+${formatNumberToLocale(metrics.bestDayAllTime.xp)}`,
+            dir: 1,
+            sub: shortDate(metrics.bestDayAllTime.date),
+          },
+        ]
+      : []),
     {
       l: t("activeDays"),
       v: `${metrics.activeDays} / ${metrics.trackedDays}`,

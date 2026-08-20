@@ -191,7 +191,12 @@
       "dayStreak": "días seguidos",
       "activeDays": "días activos",
       "avgDay": "prom. / día",
-      "bestDay": "mejor día"
+      "bestDay": "mejor día",
+      "progressLabel": "Progreso hacia el nivel {level}",
+      "toNextLevel": "{xp} XP para el nivel {level}",
+      "etaDays": "unos {days} días al ritmo actual",
+      "progressUnavailable": "El progreso hacia el siguiente nivel requiere una experiencia más reciente de la que tenemos.",
+      "rankOf": "de {total}"
     },
     "achievements": "Conquistas",
     "last30Days": "Últimos 30 días",

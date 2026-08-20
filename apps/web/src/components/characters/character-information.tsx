@@ -159,23 +159,14 @@ export const CharacterInformation = () => {
         </div>
       </div>
 
-      {/* Level + XP */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <div className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 mb-1">
-            {t("level")}
-          </div>
-          <div className="text-[34px] font-light tracking-[-0.04em] text-ink leading-none">
-            <strong className="font-medium">{data?.character.level}</strong>
-          </div>
+      {/* Total experience. The level itself is the hero's job now — repeating it
+          here at 34px was the largest duplicated figure on the page. */}
+      <div>
+        <div className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 mb-1">
+          {t("experience")}
         </div>
-        <div>
-          <div className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-3 mb-1">
-            {t("experience")}
-          </div>
-          <div className="font-mono text-[14px] font-medium text-sage">
-            {formatNumberToLocale(totalExperience)}
-          </div>
+        <div className="font-mono text-[15px] font-medium text-sage">
+          {formatNumberToLocale(totalExperience)}
         </div>
       </div>
 

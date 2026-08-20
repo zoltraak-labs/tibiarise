@@ -3,6 +3,7 @@ import {
   progressionDays,
   progressionStreak,
   tibiaDataEndpoint,
+  vocationFamilyMembers,
 } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
@@ -37,30 +38,54 @@ async function fetchCharacterProfile(
   if (!character) return null;
 
   const skip = (page - 1) * PAGE_SIZE;
-  const [rawRows, total, bestDayRow, tibiaResponse, streakRows] =
-    await Promise.all([
-      prisma.dailyExperience.findMany({
-        where: { characterId: character.id },
-        orderBy: { date: "desc" },
-        skip,
-        take: PAGE_SIZE + 1,
-      }),
-      prisma.dailyExperience.count({ where: { characterId: character.id } }),
-      prisma.dailyExperience.findFirst({
-        where: { characterId: character.id, xpGained: { gt: 0 } },
-        orderBy: { xpGained: "desc" },
-        select: { xpGained: true, date: true },
-      }),
-      fetch(tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL), {
-        next: { revalidate: 300 },
-      }).catch(() => null),
-      prisma.dailyExperience.findMany({
-        where: { characterId: character.id },
-        orderBy: { date: "desc" },
-        select: { value: true, date: true },
-        take: 365,
-      }),
-    ]);
+
+  // Rank inside the character's own vocation line on its own world. Promotions
+  // count together, and a character with no vocation is not ranked at all.
+  const familyMembers = [...vocationFamilyMembers(character.vocation)];
+  const rankScope =
+    familyMembers.length > 0
+      ? { world: character.world, vocation: { in: familyMembers } }
+      : null;
+
+  const [
+    rawRows,
+    total,
+    bestDayRow,
+    tibiaResponse,
+    streakRows,
+    ahead,
+    rankTotal,
+  ] = await Promise.all([
+    prisma.dailyExperience.findMany({
+      where: { characterId: character.id },
+      orderBy: { date: "desc" },
+      skip,
+      take: PAGE_SIZE + 1,
+    }),
+    prisma.dailyExperience.count({ where: { characterId: character.id } }),
+    prisma.dailyExperience.findFirst({
+      where: { characterId: character.id, xpGained: { gt: 0 } },
+      orderBy: { xpGained: "desc" },
+      select: { xpGained: true, date: true },
+    }),
+    fetch(tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL), {
+      next: { revalidate: 300 },
+    }).catch(() => null),
+    prisma.dailyExperience.findMany({
+      where: { characterId: character.id },
+      orderBy: { date: "desc" },
+      select: { value: true, date: true },
+      take: 365,
+    }),
+    rankScope
+      ? prisma.character.count({
+          where: { ...rankScope, experience: { gt: character.experience } },
+        })
+      : Promise.resolve(null),
+    rankScope
+      ? prisma.character.count({ where: rankScope })
+      : Promise.resolve(null),
+  ]);
 
   const experienceTable = mapExperienceTable(
     rawRows.slice(0, PAGE_SIZE + 1).reverse(),
@@ -73,6 +98,10 @@ async function fetchCharacterProfile(
     ? { xp: Number(bestDayRow.xpGained), date: bestDayRow.date }
     : null;
   const verified = character.verified ?? false;
+  const vocationRank =
+    ahead !== null && rankTotal !== null && rankTotal > 0
+      ? { rank: ahead + 1, total: rankTotal }
+      : null;
 
   return {
     character: {
@@ -88,6 +117,7 @@ async function fetchCharacterProfile(
         name: live?.guild?.name ?? "",
         rank: live?.guild?.rank ?? "",
       },
+      vocationRank,
     },
     experienceTable,
     bestDayEver,

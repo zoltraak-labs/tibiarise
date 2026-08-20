@@ -30,6 +30,11 @@ type CharacterInfo = {
     name: string;
     rank: string;
   };
+  /**
+   * Standing inside the same vocation line on the same world, by total
+   * experience. Null when the character has no rankable vocation.
+   */
+  vocationRank: { rank: number; total: number } | null;
 };
 
 export type CharacterProfileData = CharacterData & {

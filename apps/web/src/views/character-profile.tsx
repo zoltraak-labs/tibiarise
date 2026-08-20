@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Badges } from "@/components/characters/badges";
+import { CharacterHero } from "@/components/characters/character-hero";
 import { CharacterInformation } from "@/components/characters/character-information";
 import { CharacterSearchForm } from "@/components/characters/character-search-form";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
@@ -11,7 +12,6 @@ import {
   DataFreshnessStamp,
 } from "@/components/characters/data-freshness";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
-import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { ProgressLog } from "@/components/progress/progress-log";
 import { Link } from "@/i18n/routing";
@@ -94,8 +94,8 @@ export default function CharacterProfileView({
             <DataFreshnessNotice />
           )}
 
-          {/* XP Hero */}
-          <XpHeroStat />
+          {/* Level, progress to next, and vocation rank */}
+          <CharacterHero />
 
           {/* 2-col: Character card + Progress Log */}
           <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">

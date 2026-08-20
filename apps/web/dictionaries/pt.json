@@ -111,7 +111,12 @@
       "dayStreak": "dias seguidos",
       "activeDays": "dias ativos",
       "avgDay": "média / dia",
-      "bestDay": "melhor dia"
+      "bestDay": "melhor dia",
+      "progressLabel": "Progresso para o level {level}",
+      "toNextLevel": "{xp} XP para o level {level}",
+      "etaDays": "cerca de {days} dias no ritmo atual",
+      "progressUnavailable": "O progresso para o próximo level exige uma experiência mais recente do que a que temos.",
+      "rankOf": "de {total}"
     },
     "notFound": "Personagem não encontrado. O TibiaRise rastreia apenas jogadores no top 1000 dos highscores do seu mundo. Se você estiver abaixo dessa faixa, continue upando e busque novamente em breve.",
     "notTracked": "Este personagem ainda não possui registros de XP no TibiaRise. Já começamos a monitorar o seu progresso diário. Volte amanhã para ver os primeiros resultados.",

@@ -97,6 +97,7 @@ export function getSeoContractCharacterProfile(name: string) {
       isVerified: character.verified,
       verifiedAt: character.verified ? "2026-01-01T00:00:00.000Z" : null,
       guild: { name: "", rank: "" },
+      vocationRank: character.verified ? { rank: 1, total: 2 } : null,
     },
     experienceTable,
     bestDayEver: experienceTable.length
