@@ -236,7 +236,7 @@ export const CharacterInformation = () => {
           <span className="text-[12px] text-ink-3">
             {t("goal.cta.description")}
           </span>
-          <Goal experienceTable={data.experienceTable} />
+          <Goal />
         </div>
       )}
     </Card>

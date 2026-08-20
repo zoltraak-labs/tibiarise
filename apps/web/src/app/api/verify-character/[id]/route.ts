@@ -1,9 +1,8 @@
-import { tibiaDataEndpoint } from "@tibiarise/shared";
+import { levelExperience, tibiaDataEndpoint } from "@tibiarise/shared";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
-import { levelExperience } from "@/utils/level-formulae";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";

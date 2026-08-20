@@ -6,6 +6,7 @@ import {
   TrendUpIcon as TrendingUp,
   LightningIcon as Zap,
 } from "@phosphor-icons/react";
+import { levelExperience } from "@tibiarise/shared";
 import { Button, Card, Input, Label } from "@tibiarise/ui";
 import moment from "moment";
 import { useTranslations } from "next-intl";
@@ -14,7 +15,6 @@ import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link } from "@/i18n/routing";
 import { formatNumberToLocale } from "@/utils/format-number";
-import { levelExperience } from "@/utils/level-formulae";
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");

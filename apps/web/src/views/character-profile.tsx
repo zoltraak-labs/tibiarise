@@ -6,6 +6,10 @@ import { Suspense, useState } from "react";
 import { Badges } from "@/components/characters/badges";
 import { CharacterInformation } from "@/components/characters/character-information";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
+import {
+  DataFreshnessNotice,
+  DataFreshnessStamp,
+} from "@/components/characters/data-freshness";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
@@ -53,6 +57,9 @@ function CharacterPageHeader() {
               {data.character.vocation} · {data.character.world}
             </div>
           )}
+          <div className="mt-1">
+            <DataFreshnessStamp />
+          </div>
         </div>
 
         <div className="shrink-0">
@@ -103,10 +110,12 @@ export default function CharacterProfileView({
           {/* Header: breadcrumb + title + inline search */}
           <CharacterPageHeader />
 
-          {initialData.experienceTable.length === 0 && (
+          {initialData.experienceTable.length === 0 ? (
             <div className="mx-8 mt-[14px] bg-paper-2 border border-border text-ink-3 px-4 py-3 rounded-sm font-mono text-[12px] text-center">
               {t("CharacterPage.notTracked")}
             </div>
+          ) : (
+            <DataFreshnessNotice />
           )}
 
           {/* XP Hero */}

@@ -146,7 +146,11 @@
       },
       "result": {
         "message": "Mantendo a sua média diária de <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> de XP, você alcançará o level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> em aproximadamente <daysHighlight>{days}</daysHighlight> dias.",
-        "estimatedDate": "Previsão para alcançar o objetivo"
+        "estimatedDate": "Previsão para alcançar o objetivo",
+        "basis": "Com base em {days} dias de rastreamento até {date}.",
+        "staleWarning": "Esses dados têm {days} dias, então esta estimativa provavelmente está desatualizada.",
+        "assumesLevelStart": "Assume o início do level {level}, porque a experiência registrada é anterior ao level atual.",
+        "noRate": "Ainda não há experiência rastreada suficiente para estimar uma data."
       },
       "disclaimer": {
         "message": "Quer rodar simulações customizadas? Use o nosso <simulator>Simulador de Experiência</simulator> para definir taxas e bônus de XP específicos."
@@ -196,6 +200,12 @@
       "description": "{name} é um {vocation} level {level} no mundo {world}. Acompanhe experiência diária, progresso de level e estatísticas de hunt no TibiaRise.",
       "descriptionFallback": "Consulte estatísticas, experiência diária e progresso de level de personagens de Tibia no TibiaRise.",
       "notFoundTitle": "Personagem Não Encontrado | TibiaRise"
+    },
+    "freshness": {
+      "lastSynced": "Última sincronização em {date}",
+      "never": "Nunca rastreado",
+      "staleTitle": "Estes dados têm {days} dias",
+      "staleBody": "A TibiaRise registrou {name} pela última vez em {date}. Todos os números abaixo descrevem esse período, não hoje."
     }
   },
   "ExperienceByWorldPage": {

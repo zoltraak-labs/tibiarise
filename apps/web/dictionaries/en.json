@@ -146,7 +146,11 @@
       },
       "result": {
         "message": "By maintaining your average daily XP of <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight>, you will reach level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> in approximately <daysHighlight>{days}</daysHighlight> days.",
-        "estimatedDate": "Estimated date to reach your goal"
+        "estimatedDate": "Estimated date to reach your goal",
+        "basis": "Based on {days} days of tracking ending {date}.",
+        "staleWarning": "That data is {days} days old, so this estimate is likely out of date.",
+        "assumesLevelStart": "Assumes the start of level {level}, because the stored experience total predates the current level.",
+        "noRate": "Not enough tracked experience yet to estimate a date."
       },
       "disclaimer": {
         "message": "Want to run custom simulations? Use the <simulator>experience simulator</simulator> to set custom XP rates."
@@ -196,6 +200,12 @@
       "description": "{name} is a level {level} {vocation} on {world}. Track daily experience, level progress and hunting stats on TibiaRise.",
       "descriptionFallback": "Look up Tibia character stats, daily experience and level progress on TibiaRise.",
       "notFoundTitle": "Character Not Found | TibiaRise"
+    },
+    "freshness": {
+      "lastSynced": "Last synced {date}",
+      "never": "Never tracked",
+      "staleTitle": "This data is {days} days old",
+      "staleBody": "TibiaRise last recorded {name} on {date}. Every figure below describes that window, not today."
     }
   },
   "ExperienceByWorldPage": {
