@@ -49,7 +49,7 @@ export function CharacterSearchForm({ className }: { className?: string }) {
           placeholder={t("placeholder")}
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          className="h-11 min-w-0 flex-1 border-none bg-transparent px-3 text-[13px] text-ink outline-none placeholder:text-ink-4"
+          className="h-11 min-w-0 flex-1 border-none bg-transparent px-3 text-[13px] text-ink outline-none placeholder:text-ink-3"
         />
         <button
           type="submit"

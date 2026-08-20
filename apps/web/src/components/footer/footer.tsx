@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
@@ -5,7 +7,7 @@ import { Link } from "@/i18n/routing";
 export const Footer = () => {
   const t = useTranslations("Footer");
   return (
-    <footer className="py-8 flex gap-1 flex-col items-center justify-center text-center border-t-2 text-foreground mt-12">
+    <footer className="mt-12 flex flex-col items-center justify-center gap-1 border-t border-border py-8 text-center text-foreground">
       <span className="block">
         {t("madeWith")}{" "}
         <Link

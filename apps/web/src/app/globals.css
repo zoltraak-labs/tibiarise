@@ -15,13 +15,13 @@
      dark-mode overrides below swap to translucent tints with brightened
      foreground text so they stay legible on dark surfaces. */
   --badge-bronze-bg: #f5ede4;
-  --badge-bronze-color: #9b6b38;
+  --badge-bronze-color: #7d5326; /* was #9b6b38 — 3.98:1 on its own tint */
   --badge-bronze-border: rgba(160, 112, 58, 0.25);
   --badge-silver-bg: #efeeec;
   --badge-silver-color: #5b6270;
   --badge-silver-border: rgba(107, 114, 128, 0.25);
   --badge-gold-bg: #f5edd8;
-  --badge-gold-color: #907830;
+  --badge-gold-color: #6f5c1f; /* was #907830 — 3.66:1 on its own tint */
   --badge-gold-border: rgba(160, 136, 64, 0.25);
   --badge-sapphire-bg: #e4edf5;
   --badge-sapphire-color: #3868a0;
@@ -283,5 +283,69 @@
   .scrollbar-none {
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
+  }
+}
+
+/* ============================================
+   BROWSER SURFACES
+   The parts of the page nobody draws still carry the design. Selection, the
+   caret and scrollbars all shipped with browser defaults that belong to no
+   design system.
+   ============================================ */
+
+@layer base {
+  ::selection {
+    background: var(--sage-light);
+    color: var(--ink);
+  }
+
+  html {
+    scrollbar-color: var(--ink-4) transparent;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--sage);
+  }
+}
+
+@layer utilities {
+  /* A horizontally scrollable region whose scrollbar is visible and themed.
+
+     The experience table overflows by ~116px at 390px inside `overflow-x-auto`.
+     The only affordance was the platform's overlay scrollbar, which fades out
+     and takes no layout space (measured `offsetHeight - clientHeight = 0`), so
+     83px of the last column simply looked absent. Styling
+     `::-webkit-scrollbar` opts the element out of overlay scrollbars entirely,
+     which is what makes the cue persistent rather than transient. */
+  /* Deliberately NOT setting `scrollbar-width` / `scrollbar-color` here:
+     Chromium ignores `::-webkit-scrollbar` entirely once either standard
+     property is set on the element, which leaves the overlay scrollbar in place
+     and takes no layout space. Styling the pseudo-element is what opts the
+     element out of overlay scrollbars. Firefox gets the standard properties in
+     the @supports block below. */
+  .table-scroller::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .table-scroller::-webkit-scrollbar-track {
+    background: var(--paper-3);
+  }
+
+  .table-scroller::-webkit-scrollbar-thumb {
+    background: var(--ink-4);
+    border-radius: 100px;
+  }
+
+  .table-scroller::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-3);
+  }
+
+  /* Firefox, which has no ::-webkit-scrollbar and already reserves gutter. */
+  @supports not selector(::-webkit-scrollbar) {
+    .table-scroller {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink-4) var(--paper-3);
+    }
   }
 }

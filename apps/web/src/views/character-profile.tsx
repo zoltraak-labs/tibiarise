@@ -26,7 +26,7 @@ function CharacterPageHeader() {
   const { data } = useGetCharacterData();
 
   return (
-    <div className="px-8 pt-6 pb-6 border-b border-border">
+    <header className="px-8 pt-6 pb-6 border-b border-border">
       {/* Breadcrumb */}
       <nav
         aria-label={t("breadcrumbLabel")}
@@ -44,8 +44,8 @@ function CharacterPageHeader() {
 
       {/* Title row: name/vocation left, inline search right */}
       <div className="flex justify-between items-end gap-6 flex-wrap">
-        <div className="min-w-0">
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1 truncate">
+        <div className="min-w-0 max-w-[34rem]">
+          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1 text-balance break-words">
             {data?.character.name ?? t("breadcrumb")}
           </h1>
           {data?.character && (
@@ -62,7 +62,7 @@ function CharacterPageHeader() {
           <CharacterSearchForm className="w-[280px]" />
         </div>
       </div>
-    </div>
+    </header>
   );
 }
 
@@ -98,9 +98,15 @@ export default function CharacterProfileView({
           <CharacterHero />
 
           {/* 2-col: Character card + Progress Log */}
-          <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
-            <CharacterInformation />
-            {initialData.experienceTable.length > 0 && <ProgressLog />}
+          <div className="grid items-start md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
+            <div className="order-2 md:order-1">
+              <CharacterInformation />
+            </div>
+            {initialData.experienceTable.length > 0 && (
+              <div className="order-1 md:order-2">
+                <ProgressLog />
+              </div>
+            )}
           </div>
 
           {/* Achievements */}

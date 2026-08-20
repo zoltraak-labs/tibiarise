@@ -4,7 +4,15 @@ import * as React from "react";
 import { cn } from "../utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap font-sans text-[13px] rounded-sm select-none transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sage-light focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
+  // Focus ring notes:
+  // - `focus:` fired on mouse clicks too; `focus-visible:` is keyboard-only.
+  // - The ring was `ring-sage-light`, which in dark mode is
+  //   rgba(74,103,65,0.28) over --paper-2 and composites to roughly 1.2:1. Only
+  //   the 1px white ring-offset hairline was actually visible.
+  // - A real outline needs no offset colour, so it works on every paper step
+  //   instead of assuming one. `--sage` measures 5.48:1 dark / 5.29:1 light
+  //   against the surfaces buttons sit on.
+  "inline-flex items-center justify-center whitespace-nowrap font-sans text-[13px] rounded-sm select-none transition-all duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
   {
     variants: {
       variant: {
@@ -16,7 +24,7 @@ const buttonVariants = cva(
         secondary:
           "bg-paper-2 text-ink-2 font-normal hover:bg-paper-3 hover:text-ink",
         ghost: "hover:bg-paper-2 hover:text-ink",
-        link: "text-sage font-medium hover:text-sage-dark underline underline-offset-3 decoration-sage-mid focus:ring-0",
+        link: "text-sage font-medium hover:text-sage-dark underline underline-offset-3 decoration-sage-mid focus-visible:outline-offset-4",
         accent:
           "bg-sage text-sage-contrast font-medium tracking-[-0.01em] hover:bg-sage-dark hover:text-sage-contrast",
       },

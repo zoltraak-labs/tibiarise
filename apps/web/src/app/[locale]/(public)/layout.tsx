@@ -85,9 +85,12 @@ export default async function RootLayout(
           <Providers>
             <UnifiedShell>
               <PageTransition>{children}</PageTransition>
-              <Toaster />
-              <CookieConsent />
             </UnifiedShell>
+            {/* Both are position:fixed. Rendered as children of UnifiedShell
+                they sat inside <main>, which put the consent banner's heading
+                into every page's document outline. */}
+            <Toaster />
+            <CookieConsent />
           </Providers>
         </NextIntlClientProvider>
       </body>
