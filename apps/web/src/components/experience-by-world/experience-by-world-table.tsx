@@ -25,7 +25,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/routing";
 import type { PlayerExperienceByWorld } from "@/models/experience-by-world.model";
 import { useGetExperienceByWorld } from "@/queries/experience-by-world.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 import { DataTable } from "../general/data-table";
 
 const getVocationLabel = (vocation: string) => {
@@ -39,6 +39,7 @@ const getVocationLabel = (vocation: string) => {
 
 export const ExperienceByWorldTable = () => {
   const t = useTranslations("ExperienceByWorldPage");
+  const fmtNumber = useLocalizedNumber();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const { data, isLoading } = useGetExperienceByWorld();
@@ -130,7 +131,7 @@ export const ExperienceByWorldTable = () => {
         return (
           <span className="font-mono text-[12px] font-medium text-sage text-right block tabular-nums">
             {gain > 0 ? "+" : ""}
-            {formatNumberToLocale(gain)}
+            {fmtNumber(gain)}
           </span>
         );
       },
@@ -228,7 +229,7 @@ export const ExperienceByWorldTable = () => {
                     lv. {second.level}
                   </div>
                   <div className="font-mono text-[11px] font-medium text-sage">
-                    {formatNumberToLocale(second.experienceGained)}
+                    {fmtNumber(second.experienceGained)}
                   </div>
                 </Card>
               </div>
@@ -249,7 +250,7 @@ export const ExperienceByWorldTable = () => {
                   lv. {first.level}
                 </div>
                 <div className="font-mono text-[11px] font-medium text-paper">
-                  {formatNumberToLocale(first.experienceGained)}
+                  {fmtNumber(first.experienceGained)}
                 </div>
               </div>
             )}
@@ -274,7 +275,7 @@ export const ExperienceByWorldTable = () => {
                     lv. {third.level}
                   </div>
                   <div className="font-mono text-[11px] font-medium text-sage">
-                    {formatNumberToLocale(third.experienceGained)}
+                    {fmtNumber(third.experienceGained)}
                   </div>
                 </Card>
               </div>

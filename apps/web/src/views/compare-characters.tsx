@@ -29,7 +29,7 @@ import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -123,7 +123,8 @@ function StatRow({
   fmtFn?: (v: number) => string;
   higherWins?: boolean;
 }) {
-  const fmt = fmtFn ?? ((v: number) => formatNumberToLocale(v));
+  const fmtNumber = useLocalizedNumber();
+  const fmt = fmtFn ?? fmtNumber;
   const maxVal = Math.max(a, b) || 1;
   const aWins = higherWins ? a > b : a < b;
   const bWins = higherWins ? b > a : b < a;

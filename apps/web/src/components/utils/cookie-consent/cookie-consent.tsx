@@ -81,20 +81,22 @@ export function CookieConsent() {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50"
           >
-            <div className="relative border border-border/50 bg-card rounded-xl p-6 overflow-hidden flex flex-col gap-4">
+            <div
+              role="region"
+              aria-label={t("title")}
+              className="relative border border-border bg-card rounded-md p-6 overflow-hidden flex flex-col gap-4"
+            >
               <div className="space-y-1">
-                <h3 className="text-lg font-sans font-medium text-foreground flex items-center gap-2">
+                <p className="text-[15px] font-sans font-medium text-foreground flex items-center gap-2">
                   {t("title")}
-                </h3>
+                </p>
                 <p className="text-xs text-ink leading-relaxed">
                   {t("description")}{" "}
                   <Link
                     href="/privacy"
                     className="underline text-foreground/80 hover:text-primary transition-colors font-medium"
                   >
-                    {t("customize") === "Personalizar"
-                      ? "Política de Privacidade"
-                      : "Privacy Policy"}
+                    {t("privacyPolicy")}
                   </Link>
                   .
                 </p>
@@ -104,20 +106,20 @@ export function CookieConsent() {
                 <Button
                   variant="outline"
                   onClick={() => setPreferencesOpen(true)}
-                  className="flex-1 text-xs rounded-xl border-border/50 hover:bg-muted/30"
+                  className="flex-1 text-xs rounded-sm border-border/50 hover:bg-muted/30"
                 >
                   {t("customize")}
                 </Button>
                 <Button
                   variant="secondary"
                   onClick={() => saveConsent(false)}
-                  className="flex-1 text-xs rounded-xl hover:bg-secondary/80 text-secondary-foreground"
+                  className="flex-1 text-xs rounded-sm hover:bg-secondary/80 text-secondary-foreground"
                 >
                   {t("essentialOnly")}
                 </Button>
                 <Button
                   onClick={() => saveConsent(true)}
-                  className="flex-1 text-xs bg-primary text-primary-foreground font-semibold rounded-xl"
+                  className="flex-1 text-xs bg-primary text-primary-foreground font-semibold rounded-sm"
                 >
                   {t("acceptAll")}
                 </Button>

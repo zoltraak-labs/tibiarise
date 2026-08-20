@@ -24,11 +24,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Link } from "@/i18n/routing";
 import { useProgressionMetrics } from "@/queries/character-data.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 
 export const Goal = () => {
   const t = useTranslations("CharacterPage");
   const format = useFormatter();
+  const fmtNumber = useLocalizedNumber();
   const { metrics } = useProgressionMetrics();
   const [result, setResult] = useState<{
     goalLevel: number;
@@ -145,12 +146,8 @@ export const Goal = () => {
                   remainingExperienceHighlight: (chunks) => <b>{chunks}</b>,
                   daysHighlight: (chunks) => <b>{chunks}</b>,
                   goalLevel: result.goalLevel,
-                  remainingExperience: formatNumberToLocale(
-                    result.remainingExperience,
-                  ),
-                  dailyExperience: formatNumberToLocale(
-                    Math.round(dailyExperience),
-                  ),
+                  remainingExperience: fmtNumber(result.remainingExperience),
+                  dailyExperience: fmtNumber(Math.round(dailyExperience)),
                   days: result.days,
                 })}
               </p>

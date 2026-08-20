@@ -1,19 +1,14 @@
-export function numberToK(number: number) {
-  return number.toLocaleString("en-US", {
-    maximumFractionDigits: 2,
-    notation: "compact",
-    compactDisplay: "short",
-  });
-}
+/**
+ * `formatNumberToLocale` used to live here with `en-US` hardcoded into it, so
+ * every figure on every locale rendered in English notation. It has been
+ * replaced by `useLocalizedNumber` in `./use-localized-number`, which reads the
+ * locale next-intl resolved for the route. It is deliberately not re-exported
+ * under the old name: a default-locale formatter is the kind of helper that
+ * silently reintroduces the bug at the next call site.
+ */
 
 export function formatNumberToLocaleString(number: number, locale?: string) {
   return number.toLocaleString(locale);
-}
-
-export function formatNumberToLocale(number: number) {
-  return Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
-    number,
-  );
 }
 
 export function convertMinutesToHoursAndMinutes(minutes: number): string {

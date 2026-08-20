@@ -14,10 +14,11 @@ import { useEffect, useState } from "react";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link } from "@/i18n/routing";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { useLocalizedNumber } from "@/utils/use-localized-number";
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
+  const fmtNumber = useLocalizedNumber();
 
   const [currentLevel, setCurrentLevel] = useState<number>(300);
   const [goalLevel, setGoalLevel] = useState<number>(400);
@@ -338,7 +339,7 @@ export default function ExperienceSimulatorView() {
                 <div className="border-t border-border pt-4 text-xs text-ink-3 leading-relaxed text-left">
                   By earning{" "}
                   <span className="text-sage font-medium">
-                    {formatNumberToLocale(dailyExperience)}
+                    {fmtNumber(dailyExperience)}
                   </span>{" "}
                   XP daily, you will advance from Level{" "}
                   <span className="text-ink font-medium">{currentLevel}</span>{" "}
@@ -355,7 +356,7 @@ export default function ExperienceSimulatorView() {
                   Remaining XP
                 </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
-                  {formatNumberToLocale(remainingXP)}
+                  {fmtNumber(remainingXP)}
                 </div>
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
@@ -363,7 +364,7 @@ export default function ExperienceSimulatorView() {
                   Total Goal XP
                 </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
-                  {formatNumberToLocale(goalXP)}
+                  {fmtNumber(goalXP)}
                 </div>
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
@@ -371,7 +372,7 @@ export default function ExperienceSimulatorView() {
                   XP per Hour
                 </div>
                 <div className="text-base font-medium text-sage font-mono mt-1">
-                  {formatNumberToLocale(xpPerHour)}
+                  {fmtNumber(xpPerHour)}
                 </div>
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
