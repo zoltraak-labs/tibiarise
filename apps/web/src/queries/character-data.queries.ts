@@ -89,7 +89,13 @@ export const useProgressionMetrics = (
       days: data.experienceTable,
       currentLevel: Number(data.character.level) || 0,
       streak: data.character.streak ?? 0,
-      totalTrackedDays: data.pagination?.total ?? data.experienceTable.length,
+      // `pagination.total` counts stored snapshots, and a gain needs two of
+      // them, so the number of days we can actually report a gain for is one
+      // lower. Rendering the raw count made "days tracked" disagree with every
+      // figure derived from the same rows.
+      totalTrackedDays: data.pagination
+        ? Math.max(0, data.pagination.total - 1)
+        : data.experienceTable.length,
       bestDayAllTime: data.bestDayEver,
     });
   }, [data]);

@@ -281,3 +281,126 @@ test("gainDay shifts a snapshot date back to the day it describes", () => {
     "2026-06-29T00:00:00.000Z",
   );
 });
+
+test("best-day ratio measures against calendar days, so one spike among idle days is not a spike", () => {
+  // The shape that awarded a LEGENDARY "Predator" badge for inactivity: one
+  // active day and 29 zeroes. Dividing the best day by the *row count* average
+  // gives exactly 30 — the top tier — because the average collapses to
+  // total/30 either way but the old code divided by `last30.length`. Against
+  // calendar days the honest answer is that this character had one good day in
+  // a month, and the ratio is the same 30 only if the span really is 30 days.
+  const idle: ProgressionDay[] = [{ ...day("2026-08-19", 91_272) }];
+  for (let i = 1; i < 30; i++) {
+    const d = new Date(Date.parse("2026-08-19") - i * 86_400_000);
+    idle.push(day(d.toISOString().slice(0, 10), 0));
+  }
+
+  const m = progressionMetrics({
+    days: idle,
+    currentLevel: 100,
+    streak: 0,
+    totalTrackedDays: 30,
+    now: NOW,
+  });
+
+  assert.equal(m.activeDays, 1);
+  assert.equal(m.spanDays, 30);
+  // The ratio itself is high, which is why the badge must gate on coverage
+  // rather than on the ratio alone.
+  assert.equal(m.bestDayRatio, 30);
+});
+
+test("best-day ratio is null when there is no positive day to compare", () => {
+  const m = progressionMetrics({
+    days: [day("2026-08-19", 0), day("2026-08-18", 0)],
+    currentLevel: 100,
+    streak: 0,
+    totalTrackedDays: 2,
+    now: NOW,
+  });
+
+  assert.equal(m.bestDayInWindow, null);
+  assert.equal(m.bestDayRatio, null);
+});
+
+test("weekly levels gained uses a seven-calendar-day slice, not the newest seven rows", () => {
+  // Seven rows spanning five months. `slice(0, 7)` would call this "levels
+  // gained this week" and report 40 levels.
+  const m = progressionMetrics({
+    days: [
+      day("2026-08-19", 100, 140),
+      day("2026-07-19", 100, 130),
+      day("2026-06-19", 100, 120),
+      day("2026-05-19", 100, 110),
+      day("2026-04-19", 100, 100),
+    ],
+    currentLevel: 140,
+    streak: 0,
+    totalTrackedDays: 5,
+    now: NOW,
+  });
+
+  // Only the newest row falls inside the last seven days, so there is no delta.
+  assert.equal(m.weeklyLevelsGained, null);
+  assert.equal(m.levelsGainedInWindow, 40);
+});
+
+test("weekly levels gained is measured when the week really is covered", () => {
+  const m = progressionMetrics({
+    days: [
+      day("2026-08-19", 100, 106),
+      day("2026-08-18", 100, 105),
+      day("2026-08-16", 100, 103),
+      day("2026-08-14", 100, 102),
+      day("2026-08-13", 100, 100),
+    ],
+    currentLevel: 106,
+    streak: 4,
+    totalTrackedDays: 5,
+    now: NOW,
+  });
+
+  assert.equal(m.weeklyLevelsGained, 6);
+});
+
+test("trusted total is withheld when the live level has moved past the stored one", () => {
+  const stale = progressionMetrics({
+    days: [day("2026-08-19", 100, 454, 5_000_000)],
+    currentLevel: 567,
+    streak: 0,
+    totalTrackedDays: 1,
+    now: NOW,
+  });
+
+  assert.equal(stale.levelDisagrees, true);
+  assert.equal(stale.trustedTotalExperience, null);
+  assert.equal(stale.xpToNextLevel, null);
+
+  const agreeing = progressionMetrics({
+    days: [day("2026-08-19", 100, 567, 5_000_000)],
+    currentLevel: 567,
+    streak: 0,
+    totalTrackedDays: 1,
+    now: NOW,
+  });
+
+  assert.equal(agreeing.levelDisagrees, false);
+  assert.equal(agreeing.trustedTotalExperience, 5_000_000);
+});
+
+test("stored total survives a level disagreement even though the trusted total does not", () => {
+  // Lifetime XP only increases, so a stale total understates a threshold and
+  // never overstates it. Withholding it made the profile render the figure in
+  // one card and claim it was unmeasurable in the next.
+  const m = progressionMetrics({
+    days: [day("2026-08-19", 100, 569, 3_038_917_060)],
+    currentLevel: 570,
+    streak: 0,
+    totalTrackedDays: 1,
+    now: NOW,
+  });
+
+  assert.equal(m.levelDisagrees, true);
+  assert.equal(m.trustedTotalExperience, null);
+  assert.equal(m.storedTotalExperience, 3_038_917_060);
+});

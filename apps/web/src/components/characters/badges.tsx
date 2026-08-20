@@ -1,6 +1,14 @@
 "use client";
 
-import { InfoIcon as Info } from "@phosphor-icons/react";
+import {
+  CalendarCheckIcon,
+  CoinsIcon,
+  CrosshairIcon,
+  FlameIcon,
+  type Icon,
+  InfoIcon as Info,
+  TrendUpIcon,
+} from "@phosphor-icons/react";
 import {
   Button,
   Card,
@@ -9,14 +17,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
 } from "@tibiarise/ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { useGetCharacterData } from "@/queries/character-data.queries";
+import { useProgressionMetrics } from "@/queries/character-data.queries";
 import {
   type Badge,
   type BadgeId,
@@ -24,6 +31,16 @@ import {
   type BadgeTier,
   calculateBadges,
 } from "@/utils/calculate-badges";
+import { useCompactNumber } from "@/utils/use-localized-number";
+
+/** One drawn icon per achievement, replacing the ▲ ● ↑ ■ ★ glyph set. */
+const BADGE_ICON: Record<BadgeId, Icon> = {
+  sem_intervalo: FlameIcon,
+  presenca: CalendarCheckIcon,
+  ascensao: TrendUpIcon,
+  a_grande_conta: CoinsIcon,
+  predador: CrosshairIcon,
+};
 
 // ── Tier visual tokens ────────────────────────────────────────────────────────
 const TIER_STYLE: Record<
@@ -84,7 +101,6 @@ type GuideTier = {
 type GuideEntry = {
   id: BadgeId;
   rarity: BadgeRarity;
-  iconSymbol: string;
   iconBg: string;
   iconColor: string;
   tiers: GuideTier[];
@@ -122,7 +138,6 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: "sem_intervalo",
         rarity: "epic",
-        iconSymbol: "\u25b2",
         iconBg: "var(--terra-light)",
         iconColor: "var(--terra)",
         tiers: [
@@ -136,7 +151,6 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: "presenca",
         rarity: "common",
-        iconSymbol: "\u25cf",
         iconBg: "var(--paper-3)",
         iconColor: "var(--ink-3)",
         tiers: [
@@ -155,7 +169,6 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: "ascensao",
         rarity: "rare",
-        iconSymbol: "\u2191",
         iconBg: "var(--sage-light)",
         iconColor: "var(--sage)",
         tiers: [
@@ -169,7 +182,6 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: "a_grande_conta",
         rarity: "legendary",
-        iconSymbol: "\u25a0",
         iconBg: "var(--sage-light)",
         iconColor: "var(--sage-dark)",
         tiers: [
@@ -188,7 +200,6 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: "predador",
         rarity: "epic",
-        iconSymbol: "\u2605",
         iconBg: "var(--terra-light)",
         iconColor: "var(--terra)",
         tiers: [
@@ -275,102 +286,51 @@ const TIER_CARD_STYLE: Record<
   },
 };
 
-/** Compact XP, e.g. 100000000 -> "100M". XP is a universal token in Tibia. */
-function compactXp(amount: number): string {
-  if (amount >= 1_000_000_000) {
-    const value = amount / 1_000_000_000;
-    return `${Number.isInteger(value) ? value : value.toFixed(1)}B`;
-  }
-  if (amount >= 1_000_000) return `${Math.round(amount / 1_000_000)}M`;
-  if (amount >= 1_000) return `${Math.round(amount / 1_000)}K`;
-  return String(amount);
-}
-
 function AchievementsGuide() {
   const t = useTranslations("Badges");
+  const fmtCompact = useCompactNumber();
 
   const formatThreshold = (tier: GuideTier) => {
     if (tier.unit === "xp") {
-      return t("guide.units.xp", { value: compactXp(tier.amount) });
+      return t("guide.units.xp", { value: fmtCompact(tier.amount) });
     }
     return t(`guide.units.${tier.unit}`, { count: tier.amount });
   };
 
   return (
-    <div className="flex flex-col gap-0">
-      {/* Tier legend */}
-      <div
-        style={{
-          padding: "10px 0 14px",
-          borderBottom: "0.5px solid rgba(22,18,14,0.10)",
-          display: "flex",
-          alignItems: "center",
-          gap: 5,
-          overflowX: "auto",
-          flexWrap: "wrap",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: 11,
-            fontWeight: 500,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            color: "var(--ink-3)",
-            marginRight: 8,
-            flexShrink: 0,
-          }}
-        >
+    <div className="flex flex-col">
+      {/* Tier legend. This block used to be ~90 lines of inline style objects
+          with `0.5px` borders and a hardcoded light-mode ink at 10% alpha that
+          never flipped in dark mode. Borders are the system's only depth cue,
+          so a half-pixel one is a different system. */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pt-2.5 pb-3.5">
+        <span className="mr-2 shrink-0 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-ink-3">
           {t("guide.tiersLegend")}
         </span>
-        {GUIDE_TIER_ORDER.map((tierId, i) => {
+        {GUIDE_TIER_ORDER.map((tierId, index) => {
           const tier = TIER_PILL_STYLE[tierId];
           return (
-            <div
-              key={tierId}
-              style={{ display: "flex", alignItems: "center", gap: 3 }}
-            >
+            <div key={tierId} className="flex items-center gap-1">
               <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 5,
-                  padding: "4px 10px",
-                  borderRadius: 100,
-                  background: tier.bg,
-                  border: `0.5px solid ${tier.border}`,
-                  flexShrink: 0,
-                }}
+                className="flex shrink-0 items-center gap-1.5 rounded-pill border px-2.5 py-1"
+                style={{ background: tier.bg, borderColor: tier.border }}
               >
-                <div
-                  style={{
-                    width: 5,
-                    height: 5,
-                    borderRadius: "50%",
-                    background: tier.dot,
-                    flexShrink: 0,
-                  }}
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 shrink-0 rounded-pill"
+                  style={{ background: tier.dot }}
                 />
                 <span
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: 11,
-                    fontWeight: 500,
-                    color: tier.text,
-                    letterSpacing: "0.04em",
-                  }}
+                  className="font-mono text-[11px] font-medium tracking-[0.04em]"
+                  style={{ color: tier.text }}
                 >
                   {t(`tier.${tierId}`)}
                 </span>
               </div>
-              {i < GUIDE_TIER_ORDER.length - 1 && (
+              {index < GUIDE_TIER_ORDER.length - 1 && (
                 <span
-                  style={{
-                    color: "var(--ink-4)",
-                    fontSize: 11,
-                    padding: "0 1px",
-                  }}
+                  aria-hidden="true"
+                  className="px-px text-[11px] text-ink-4"
                 >
                   →
                 </span>
@@ -381,150 +341,69 @@ function AchievementsGuide() {
       </div>
 
       {/* Achievement sections */}
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 24,
-          paddingTop: 20,
-        }}
-      >
+      <div className="flex flex-col gap-6 pt-5">
         {GUIDE_SECTIONS.map((section) => (
-          <div
-            key={section.id}
-            style={{ display: "flex", flexDirection: "column", gap: 8 }}
-          >
-            {/* Section header */}
-            <div
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 11,
-                fontWeight: 500,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: "var(--ink-3)",
-                paddingBottom: 9,
-                borderBottom: "0.5px solid rgba(22,18,14,0.10)",
-              }}
-            >
+          <div key={section.id} className="flex flex-col gap-2">
+            <h3 className="border-b border-border pb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-3">
               {t(`guide.sections.${section.id}`)}
-            </div>
+            </h3>
 
-            {/* Achievements */}
             {section.entries.map((entry) => {
               const rarityStyle = RARITY_BADGE_STYLE[entry.rarity];
+              const EntryIcon = BADGE_ICON[entry.id];
               return (
                 <div
                   key={entry.id}
-                  style={{
-                    background: "var(--paper-2)",
-                    borderRadius: 10,
-                    padding: "14px 16px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 11,
-                  }}
+                  className="flex flex-col gap-3 rounded-md bg-paper-2 px-4 py-3.5"
                 >
-                  {/* Header row */}
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 12 }}
-                  >
+                  <div className="flex items-center gap-3">
                     <div
+                      className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-sm"
                       style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 8,
                         background: entry.iconBg,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
                         color: entry.iconColor,
-                        fontSize: 15,
-                        fontFamily: "var(--font-mono)",
-                        lineHeight: 1,
-                        fontWeight: 500,
                       }}
                     >
-                      {entry.iconSymbol}
+                      <EntryIcon size={17} aria-hidden="true" />
                     </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 500,
-                          color: "var(--ink)",
-                          letterSpacing: "-0.015em",
-                        }}
-                      >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[14px] font-medium tracking-[-0.015em] text-ink">
                         {t(`${entry.id}.name`)}
                       </div>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: "var(--ink-3)",
-                          marginTop: 3,
-                          lineHeight: 1.5,
-                        }}
-                      >
+                      <p className="mt-0.5 text-[12px] leading-relaxed text-ink-3">
                         {t(`${entry.id}.description`)}
-                      </div>
+                      </p>
                     </div>
-                    <div
+                    <span
+                      className="shrink-0 whitespace-nowrap rounded-sm px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em]"
                       style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 11,
-                        fontWeight: 500,
-                        letterSpacing: "0.1em",
-                        textTransform: "uppercase",
-                        padding: "3px 8px",
-                        borderRadius: 5,
                         background: rarityStyle.bg,
                         color: rarityStyle.color,
-                        flexShrink: 0,
-                        whiteSpace: "nowrap",
                       }}
                     >
                       {t(`rarity.${entry.rarity}`)}
-                    </div>
+                    </span>
                   </div>
 
-                  {/* Tier threshold cards */}
-                  <div style={{ display: "flex", gap: 5 }}>
+                  {/* Tier thresholds */}
+                  <div className="flex flex-wrap gap-1.5">
                     {entry.tiers.map((tier) => {
                       const cs = TIER_CARD_STYLE[tier.tier];
                       return (
                         <div
                           key={tier.tier}
-                          style={{
-                            flex: 1,
-                            padding: "8px 9px",
-                            borderRadius: 7,
-                            background: cs.bg,
-                            border: `0.5px solid ${cs.border}`,
-                          }}
+                          className="min-w-[5.5rem] flex-1 rounded-sm border px-2.5 py-2"
+                          style={{ background: cs.bg, borderColor: cs.border }}
                         >
                           <div
-                            style={{
-                              fontFamily: "var(--font-mono)",
-                              fontSize: 11,
-                              fontWeight: 500,
-                              letterSpacing: "0.09em",
-                              textTransform: "uppercase",
-                              color: cs.label,
-                              marginBottom: 4,
-                            }}
+                            className="mb-1 font-mono text-[11px] font-medium uppercase tracking-[0.09em]"
+                            style={{ color: cs.label }}
                           >
                             {t(`tier.${tier.tier}`)}
                           </div>
                           <div
-                            style={{
-                              fontFamily: "var(--font-mono)",
-                              fontSize: 12,
-                              fontWeight: 500,
-                              color: cs.value,
-                              whiteSpace: "nowrap",
-                            }}
+                            className="whitespace-nowrap font-mono text-[12px] font-medium"
+                            style={{ color: cs.value }}
                           >
                             {formatThreshold(tier)}
                           </div>
@@ -545,75 +424,94 @@ function AchievementsGuide() {
 // ── Badge chip ────────────────────────────────────────────────────────────────
 function BadgeItem({ badge }: { badge: Badge }) {
   const t = useTranslations("Badges");
-  const locale = useLocale();
+  const fmtCompact = useCompactNumber();
   const name = t(`${badge.id}.name`);
   const tierStyle = TIER_STYLE[badge.tier];
+  const BadgeIcon = BADGE_ICON[badge.id];
 
-  const formatValue = (val: number) => {
-    if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}B`;
-    if (val >= 1_000_000) return `${Math.round(val / 1_000_000)}M`;
-    return val.toLocaleString(locale);
-  };
+  const description = badge.insufficientData
+    ? t(`${badge.id}.insufficient`)
+    : badge.unlocked
+      ? t(`${badge.id}.description`)
+      : t(`${badge.id}.locked`, {
+          current: fmtCompact(badge.current),
+          threshold: fmtCompact(badge.threshold),
+        });
 
-  const description = badge.unlocked
-    ? t(`${badge.id}.description`)
-    : t(`${badge.id}.locked`, {
-        current: formatValue(badge.current),
-        threshold: formatValue(badge.threshold),
-      });
+  const tierText = badge.insufficientData
+    ? t("tier.unmeasured")
+    : badge.unlocked
+      ? t(`tier.${badge.tier}`)
+      : t("tier.none");
 
-  const tierText = t(`tier.${badge.tier}`);
+  // Progress is only meaningful once the badge is measurable at all. A bar for
+  // an unmeasured badge implies a number the data cannot support.
+  const showProgress = !badge.insufficientData && badge.tier !== "lendario";
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
+    <Popover>
+      {/* This was a hover Tooltip, so the badge's entire meaning — what it is,
+          which tier, how far along — was unreachable on touch, and Enter on the
+          focused chip did nothing. */}
+      <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex min-h-11 shrink-0 snap-start flex-col items-center gap-1.5 rounded-sm border px-3.5 py-2 transition-colors min-w-[90px]"
+          className="flex min-h-11 min-w-[90px] shrink-0 snap-start flex-col items-center gap-1.5 rounded-sm border px-3.5 py-2 transition-colors hover:brightness-110"
           style={{
             background: tierStyle.bg,
             borderColor: tierStyle.border,
           }}
         >
-          <span
-            className="font-mono text-[11px] tracking-[0.1em] uppercase font-medium"
-            style={{ color: tierStyle.color }}
-          >
-            {badge.unlocked ? tierText : t("tier.none")}
+          <span className="flex items-center gap-1.5">
+            <BadgeIcon
+              size={12}
+              aria-hidden="true"
+              style={{ color: tierStyle.color }}
+            />
+            <span
+              className={`font-mono text-[11px] font-medium uppercase tracking-[0.1em] ${
+                badge.unlocked ? "" : "text-ink-4"
+              }`}
+              // Earned tiers carry their tier colour; unearned ones use the
+              // faintest ink. This used to be inverted — `ink-3` on a locked
+              // chip rendered brighter than the silver of an earned one.
+              style={badge.unlocked ? { color: tierStyle.color } : undefined}
+            >
+              {tierText}
+            </span>
           </span>
           <span
-            className="text-[11px] font-medium text-center leading-tight"
-            style={{ color: badge.unlocked ? "var(--ink)" : "var(--ink-3)" }}
+            className={`text-center text-[11px] font-medium leading-tight ${
+              badge.unlocked ? "text-ink" : "text-ink-3"
+            }`}
           >
             {name}
           </span>
         </button>
-      </TooltipTrigger>
-      <TooltipContent className="p-3 max-w-100 bg-paper-2 border border-border rounded-md">
+      </PopoverTrigger>
+      <PopoverContent className="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-border bg-paper-2 p-3">
         <div className="flex flex-col gap-1">
-          <div className="flex justify-between items-center gap-4 text-xs">
-            <span className="font-bold block text-ink">{name}</span>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[13px] font-medium text-ink">{name}</span>
             <span
-              className="text-[11px] uppercase font-bold tracking-wider block"
-              style={{
-                color: RARITY_BADGE_STYLE[badge.rarity].color,
-              }}
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]"
+              style={{ color: RARITY_BADGE_STYLE[badge.rarity].color }}
             >
               {t(`rarity.${badge.rarity}`)}
             </span>
           </div>
 
           {badge.unlocked && (
-            <div className="text-[11px] text-muted-foreground font-semibold">
-              {tierText}
-            </div>
+            <div className="font-mono text-[11px] text-ink-3">{tierText}</div>
           )}
 
-          <p className="text-xs mt-1 text-ink leading-normal">{description}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-2">
+            {description}
+          </p>
 
-          {(!badge.unlocked || badge.tier !== "lendario") && (
-            <div className="mt-2.5 flex flex-col gap-1 w-full">
-              <div className="flex justify-between text-[11px] text-ink-3">
+          {showProgress && (
+            <div className="mt-2.5 flex w-full flex-col gap-1">
+              <div className="flex justify-between font-mono text-[11px] text-ink-3">
                 <span>{t("guide.progress")}</span>
                 <span>{Math.round(badge.progress * 100)}%</span>
               </div>
@@ -623,7 +521,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={t("guide.progressLabel", { name })}
-                className="h-1.5 w-full bg-paper-3 rounded-pill overflow-hidden border border-border"
+                className="h-1.5 w-full overflow-hidden rounded-pill border border-border bg-paper-3"
               >
                 <div
                   className={cn(
@@ -636,20 +534,23 @@ function BadgeItem({ badge }: { badge: Badge }) {
             </div>
           )}
         </div>
-      </TooltipContent>
-    </Tooltip>
+      </PopoverContent>
+    </Popover>
   );
 }
 
 // ── Badges card ───────────────────────────────────────────────────────────────
 export function Badges() {
-  const { data } = useGetCharacterData();
+  const { metrics } = useProgressionMetrics();
   const t = useTranslations("CharacterPage");
   const tb = useTranslations("Badges");
 
-  if (!data) return null;
+  if (!metrics) return null;
 
-  const badges = calculateBadges(data);
+  // Derived from ProgressionMetrics rather than from the raw table. The old
+  // path divided by row count and awarded LEGENDARY "Predator" to a character
+  // with one active day in thirty.
+  const badges = calculateBadges(metrics);
   const tierWeights: Record<BadgeTier, number> = {
     lendario: 5,
     mestre: 4,
@@ -659,20 +560,27 @@ export function Badges() {
     none: 0,
   };
 
-  const sorted = [...badges].sort(
-    (a, b) => tierWeights[b.tier] - tierWeights[a.tier],
-  );
+  // Unmeasurable badges sort last: an unearned tier is still a statement about
+  // the character, an unmeasured one is a statement about our coverage.
+  const sorted = [...badges].sort((a, b) => {
+    if (a.insufficientData !== b.insufficientData)
+      return a.insufficientData ? 1 : -1;
+    return tierWeights[b.tier] - tierWeights[a.tier];
+  });
 
   return (
     <Card radius="md" padding="md">
-      <div className="flex justify-between items-center mb-4">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-medium text-ink">
           {t("achievements")}
         </h2>
 
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="flex min-h-11 items-center gap-1.5 rounded-pill border border-border bg-transparent px-4 py-1.5 text-xs font-semibold text-ink-3 transition-all hover:bg-paper-3 hover:text-ink">
+            <Button
+              variant="outline"
+              className="flex min-h-11 items-center gap-1.5 rounded-pill px-4 text-xs font-medium"
+            >
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{tb("guide.howTo")}</span>
             </Button>
@@ -682,7 +590,7 @@ export function Badges() {
               <DialogTitle className="text-[17px] font-medium tracking-[-0.02em] text-ink">
                 {tb("guide.title")}
               </DialogTitle>
-              <p className="text-[13px] text-ink-3 mt-1 leading-relaxed">
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
                 {tb("guide.subtitle")}
               </p>
             </DialogHeader>
@@ -691,13 +599,11 @@ export function Badges() {
         </Dialog>
       </div>
 
-      <TooltipProvider>
-        <div className="flex flex-wrap gap-2">
-          {sorted.map((badge) => (
-            <BadgeItem key={badge.id} badge={badge} />
-          ))}
-        </div>
-      </TooltipProvider>
+      <div className="flex flex-wrap gap-2">
+        {sorted.map((badge) => (
+          <BadgeItem key={badge.id} badge={badge} />
+        ))}
+      </div>
     </Card>
   );
 }

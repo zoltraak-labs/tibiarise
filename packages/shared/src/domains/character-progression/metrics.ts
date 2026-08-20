@@ -74,6 +74,13 @@ export interface ProgressionMetrics {
   bestDayInWindow: { xp: number; date: string } | null;
   bestDayAllTime: { xp: number; date: string } | null;
 
+  /**
+   * How many times the best day in the window beats the window's daily average.
+   * Divided by calendar days, never by row count: one 90k day beside 29 zeroes
+   * is a ratio of 1, not of 30.
+   */
+  bestDayRatio: number | null;
+
   // Level. `currentLevel` is live; `levelAtLastObservation` is stored. When they
   // disagree the stored experience total is stale, which invalidates every
   // figure derived from it.
@@ -81,6 +88,27 @@ export interface ProgressionMetrics {
   levelAtLastObservation: number | null;
   levelDisagrees: boolean;
   levelsGainedInWindow: number | null;
+  /** Levels gained over the last seven calendar days, not the last seven rows. */
+  weeklyLevelsGained: number | null;
+  /**
+   * The stored experience total, exposed only when it still describes the live
+   * level. Null when the character has levelled since the last ingest.
+   *
+   * Use this for anything that is a *difference* from the total — "XP to next
+   * level" is wrong the moment the level moves.
+   */
+  trustedTotalExperience: number | null;
+  /**
+   * The newest stored experience total, whether or not the live level has moved
+   * past it. Lifetime experience only ever increases, so this is a valid lower
+   * bound even when stale.
+   *
+   * Use this for anything that is a *threshold* on the total. Withholding it
+   * when the level disagrees produced a worse dishonesty than showing it: the
+   * profile rendered the figure in the identity card and, four inches below,
+   * said it could not measure it.
+   */
+  storedTotalExperience: number | null;
 
   // Progress toward the next level. `levelSpanXp` is derived from the level
   // formula alone and is always sourceable. The other three need a trustworthy
@@ -134,11 +162,17 @@ export function progressionMetrics(
   // "last week" would just restate the total under a different label.
   const hasWeekOfCoverage = spanDays >= 7;
   const weekCutoff = newest ? Date.parse(newest.date) - 7 * MS_PER_DAY : 0;
+  const weekRows = window.filter((day) => Date.parse(day.date) > weekCutoff);
   const weeklyXp = hasWeekOfCoverage
-    ? window
-        .filter((day) => Date.parse(day.date) > weekCutoff)
-        .reduce((sum, day) => sum + day.experience, 0)
+    ? weekRows.reduce((sum, day) => sum + day.experience, 0)
     : null;
+
+  // A level delta needs two observations inside the week. `slice(0, 7)` was the
+  // old shortcut and it silently spanned months on a sparsely tracked character.
+  const weeklyLevelsGained =
+    hasWeekOfCoverage && weekRows.length >= 2
+      ? weekRows[0].level - weekRows[weekRows.length - 1].level
+      : null;
 
   const best = window.reduce<ProgressionDay | null>(
     (top, day) => (day.experience > (top?.experience ?? 0) ? day : top),
@@ -186,6 +220,18 @@ export function progressionMetrics(
 
   const avgXpPerCalendarDay = spanDays > 0 ? totalXp / spanDays : null;
 
+  const bestDayInWindow =
+    best && best.experience > 0
+      ? { xp: best.experience, date: best.date }
+      : null;
+
+  const bestDayRatio =
+    bestDayInWindow !== null &&
+    avgXpPerCalendarDay !== null &&
+    avgXpPerCalendarDay > 0
+      ? bestDayInWindow.xp / avgXpPerCalendarDay
+      : null;
+
   const daysToNextLevel =
     xpToNextLevel !== null &&
     xpToNextLevel > 0 &&
@@ -209,15 +255,16 @@ export function progressionMetrics(
     avgXpPerCalendarDay,
     weeklyXp,
     avgXpPerWeek: hasWeekOfCoverage ? totalXp / (spanDays / 7) : null,
-    bestDayInWindow:
-      best && best.experience > 0
-        ? { xp: best.experience, date: best.date }
-        : null,
+    bestDayInWindow,
     bestDayAllTime: input.bestDayAllTime ?? null,
+    bestDayRatio,
     currentLevel: input.currentLevel,
     levelAtLastObservation,
     levelDisagrees,
     levelsGainedInWindow,
+    weeklyLevelsGained,
+    trustedTotalExperience: trustedTotal,
+    storedTotalExperience: newest?.totalExperience ?? null,
     nextLevel,
     levelSpanXp,
     xpToNextLevel,

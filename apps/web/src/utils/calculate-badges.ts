@@ -1,4 +1,4 @@
-import type { CharacterData } from "@/models/character-data.model";
+import type { ProgressionMetrics } from "@tibiarise/shared";
 
 export type BadgeId =
   | "sem_intervalo"
@@ -24,94 +24,98 @@ export type Badge = {
   threshold: number;
   progress: number;
   unlocked: boolean;
+  /**
+   * The data cannot support this badge yet, so no tier is claimed and no
+   * progress is implied. Distinct from "locked": locked means measured and
+   * short of the first threshold, this means not measurable.
+   */
+  insufficientData: boolean;
 };
 
-export function calculateBadges(data: CharacterData): Badge[] {
-  const table = data.experienceTable || [];
+/**
+ * Coverage a ratio-of-average badge needs before it can claim a tier.
+ *
+ * Without this, one active day beside 29 idle ones produced a ratio of exactly
+ * 30 and awarded the top tier for inactivity — the loudest possible way for a
+ * progression tracker to contradict itself.
+ */
+const RATIO_MIN_ACTIVE_DAYS = 7;
+const RATIO_MIN_SPAN_DAYS = 14;
 
-  // Sem Intervalo (Streak) - Epic
-  const streakTiers = {
-    novato: 7,
-    cacador: 30,
-    veterano: 90,
-    mestre: 180,
-    lendario: 365,
-  };
+/**
+ * Achievement tiers, derived from `ProgressionMetrics` and nothing else.
+ *
+ * This module used to take the raw `CharacterData` and do its own arithmetic
+ * over the experience table: dividing by row count instead of calendar span,
+ * treating `pagination.total` as days, treating `slice(0, 7)` as a week, and
+ * trusting a stored experience total that `progressionMetrics` explicitly
+ * refuses to trust. Every one of those is a figure the shared derivation
+ * already computes correctly, so the arithmetic here is now only threshold
+ * comparison.
+ *
+ * A metric that comes back null yields `insufficientData`, never a zero
+ * dressed up as a measurement.
+ */
+export function calculateBadges(metrics: ProgressionMetrics): Badge[] {
+  // Sem Intervalo — consecutive days of positive gain.
   const streakInfo = getTierInfo(
-    data.character.streak || 0,
-    streakTiers,
+    metrics.streak,
+    { novato: 7, cacador: 30, veterano: 90, mestre: 180, lendario: 365 },
     "epic",
     "sem_intervalo",
   );
 
-  // Presença (Total Days) - Common
-  const daysValue = data.pagination?.total ?? table.length;
-  const daysTiers = {
-    novato: 15,
-    cacador: 60,
-    veterano: 150,
-    mestre: 365,
-    lendario: 730,
-  };
-  const daysInfo = getTierInfo(daysValue, daysTiers, "common", "presenca");
+  // Presença — days we actually hold a gain for, across the whole history.
+  const daysInfo = getTierInfo(
+    metrics.totalTrackedDays,
+    { novato: 15, cacador: 60, veterano: 150, mestre: 365, lendario: 730 },
+    "common",
+    "presenca",
+  );
 
-  // Ascensão (Levels last 7 days) - Rare
-  const last7 = table.slice(0, 7);
-  const weeklyLevels =
-    last7.length > 1
-      ? (last7[0].level ?? 0) - (last7[last7.length - 1].level ?? 0)
-      : 0;
-  const ascensaoTiers = {
-    novato: 1,
-    cacador: 2,
-    veterano: 3,
-    mestre: 5,
-    lendario: 10,
-  };
+  // Ascensão — levels gained over the last seven calendar days.
   const ascensaoInfo = getTierInfo(
-    weeklyLevels,
-    ascensaoTiers,
+    metrics.weeklyLevelsGained,
+    { novato: 1, cacador: 2, veterano: 3, mestre: 5, lendario: 10 },
     "rare",
     "ascensao",
   );
 
-  // A Grande Conta (Total accumulated XP) - Legendary
-  const totalXP = table.length > 0 ? (table[0].totalExperience ?? 0) : 0;
-  const grandAccountTiers = {
-    novato: 100_000_000,
-    cacador: 1_000_000_000,
-    veterano: 10_000_000_000,
-    mestre: 50_000_000_000,
-    lendario: 100_000_000_000,
-  };
+  // A Grande Conta — accumulated experience. This reads `stored` rather than
+  // `trusted` on purpose: lifetime XP only increases, so a stored total that
+  // predates the live level understates the tier but never overstates it, and
+  // these thresholds are decades of play apart. The trusted total is for
+  // differences, not thresholds.
   const grandAccountInfo = getTierInfo(
-    totalXP,
-    grandAccountTiers,
+    metrics.storedTotalExperience,
+    {
+      novato: 100_000_000,
+      cacador: 1_000_000_000,
+      veterano: 10_000_000_000,
+      mestre: 50_000_000_000,
+      lendario: 100_000_000_000,
+    },
     "legendary",
     "a_grande_conta",
   );
 
-  // Predador (Best day vs month avg ratio) - Epic
-  const last30 = table.slice(0, 30);
-  const maxXPDay =
-    last30.length > 0 ? Math.max(...last30.map((e) => e.experience)) : 0;
-  const avgDailyXP =
-    last30.reduce((sum, e) => sum + e.experience, 0) / (last30.length || 1);
-  const hunterRatio = avgDailyXP > 0 ? maxXPDay / avgDailyXP : 0;
-  const hunterTiers = {
-    novato: 2,
-    cacador: 4,
-    veterano: 8,
-    mestre: 15,
-    lendario: 30,
-  };
-  const hunterInfo = getTierInfo(hunterRatio, hunterTiers, "epic", "predador");
+  // Predador — best day against the window's daily average. Gated behind real
+  // coverage so a single spike cannot tier on its own.
+  const hasRatioCoverage =
+    metrics.activeDays >= RATIO_MIN_ACTIVE_DAYS &&
+    metrics.spanDays >= RATIO_MIN_SPAN_DAYS;
+  const hunterInfo = getTierInfo(
+    hasRatioCoverage ? metrics.bestDayRatio : null,
+    { novato: 2, cacador: 4, veterano: 8, mestre: 15, lendario: 30 },
+    "epic",
+    "predador",
+  );
 
   return [streakInfo, daysInfo, ascensaoInfo, grandAccountInfo, hunterInfo];
 }
 
 function getTierInfo(
-  current: number,
+  current: number | null,
   tiers: {
     novato: number;
     cacador: number;
@@ -122,6 +126,19 @@ function getTierInfo(
   rarity: BadgeRarity,
   id: BadgeId,
 ): Badge {
+  if (current === null) {
+    return {
+      id,
+      rarity,
+      tier: "none",
+      current: 0,
+      threshold: tiers.novato,
+      progress: 0,
+      unlocked: false,
+      insufficientData: true,
+    };
+  }
+
   let tier: BadgeTier = "none";
   let threshold = tiers.novato;
   let progress = 0;
@@ -169,5 +186,6 @@ function getTierInfo(
     threshold,
     progress: Math.max(0, Math.min(1, progress)),
     unlocked,
+    insufficientData: false,
   };
 }
