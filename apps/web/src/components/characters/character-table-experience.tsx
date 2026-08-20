@@ -4,6 +4,7 @@ import {
   CaretRight,
   ClockCounterClockwise,
 } from "@phosphor-icons/react";
+import { gainDay } from "@tibiarise/shared";
 import {
   Button,
   Card,
@@ -15,14 +16,14 @@ import {
   TableHeader,
   TableRow,
 } from "@tibiarise/ui";
-import moment from "moment";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 
 export const ExperienceTable = () => {
   const t = useTranslations("CharacterPage");
+  const format = useFormatter();
   const [page, setPage] = useState(1);
   const { data, isLoading } = useGetCharacterData(page);
   const characterTable = data?.experienceTable;
@@ -91,7 +92,11 @@ export const ExperienceTable = () => {
                   className={`border-b border-border last:border-0 hover:bg-paper-4 transition-colors ${isAlt ? "bg-paper-3" : ""}`}
                 >
                   <TableCell className="py-[11px] px-4 pl-5 font-mono text-[12px] text-ink-3">
-                    {moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}
+                    {format.dateTime(gainDay(day.date), {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })}
                   </TableCell>
                   <TableCell className="py-[11px] px-4">
                     <span
