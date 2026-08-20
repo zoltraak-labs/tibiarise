@@ -121,7 +121,8 @@
     "shareInfo": "This character can share XP with players between levels <lower>{min}</lower> and <upper>{max}</upper>.",
     "searchAnother": {
       "label": "Search for another character",
-      "placeholder": "Type another character name"
+      "placeholder": "Type another character name",
+      "submit": "Search"
     },
     "streak": {
       "label": "days streak",
@@ -206,7 +207,12 @@
       "never": "Never tracked",
       "staleTitle": "This data is {days} days old",
       "staleBody": "TibiaRise last recorded {name} on {date}. Every figure below describes that window, not today."
-    }
+    },
+    "notFoundHeading": "Character not found",
+    "notFoundElsewhere": "Other places to look",
+    "notFoundRankings": "World XP rankings",
+    "notFoundTools": "Tools",
+    "notFoundHome": "Home"
   },
   "ExperienceByWorldPage": {
     "title": "World XP rankings",

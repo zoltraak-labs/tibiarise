@@ -121,7 +121,8 @@
     "shareInfo": "Este personaje puede activar Share XP con jugadores entre los levels <lower>{min}</lower> y <upper>{max}</upper>.",
     "searchAnother": {
       "label": "Buscar otro personaje",
-      "placeholder": "Escribe el nombre del personaje..."
+      "placeholder": "Escribe el nombre del personaje...",
+      "submit": "Buscar"
     },
     "streak": {
       "label": "días seguidos",
@@ -206,7 +207,12 @@
       "never": "Nunca rastreado",
       "staleTitle": "Estos datos tienen {days} días",
       "staleBody": "TibiaRise registró a {name} por última vez el {date}. Todas las cifras siguientes describen ese periodo, no hoy."
-    }
+    },
+    "notFoundHeading": "Personaje no encontrado",
+    "notFoundElsewhere": "Otros lugares donde buscar",
+    "notFoundRankings": "Ranking de XP por mundo",
+    "notFoundTools": "Herramientas",
+    "notFoundHome": "Inicio"
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",

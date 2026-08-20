@@ -1,10 +1,10 @@
 "use client";
 
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { Badges } from "@/components/characters/badges";
 import { CharacterInformation } from "@/components/characters/character-information";
+import { CharacterSearchForm } from "@/components/characters/character-search-form";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
 import {
   DataFreshnessNotice,
@@ -14,7 +14,7 @@ import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { ProgressLog } from "@/components/progress/progress-log";
-import { Link, useRouter } from "@/i18n/routing";
+import { Link } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
 import {
   CharacterDataProvider,
@@ -24,16 +24,6 @@ import {
 function CharacterPageHeader() {
   const t = useTranslations("CharacterPage");
   const { data } = useGetCharacterData();
-  const router = useRouter();
-  const [searchValue, setSearchValue] = useState("");
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = searchValue.trim();
-    if (trimmed.length >= 2) {
-      router.push(`/character/${trimmed}`);
-    }
-  };
 
   return (
     <div className="px-8 pt-6 pb-6 border-b border-border">
@@ -63,27 +53,7 @@ function CharacterPageHeader() {
         </div>
 
         <div className="shrink-0">
-          <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 mb-1.5">
-            {t("searchAnother.label")}
-          </div>
-          <form onSubmit={handleSearch}>
-            <div className="flex bg-paper-2 border border-border-strong rounded-sm overflow-hidden focus-within:border-sage transition-colors">
-              <input
-                type="text"
-                placeholder={t("searchAnother.placeholder")}
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                className="border-none bg-transparent h-9 px-3 text-[13px] text-ink placeholder:text-ink-4 outline-none w-[220px]"
-              />
-              <button
-                type="submit"
-                aria-label="Search"
-                className="px-3 bg-ink text-paper hover:opacity-90 transition-opacity"
-              >
-                <MagnifyingGlassIcon size={14} weight="bold" />
-              </button>
-            </div>
-          </form>
+          <CharacterSearchForm className="w-[280px]" />
         </div>
       </div>
     </div>
