@@ -198,7 +198,6 @@
     "lastTrack": "Último rastreamento",
     "daysTracked": "Dias rastreados",
     "achievements": "Conquistas",
-    "last30Days": "Últimos 30 dias",
     "breadcrumb": "Buscar Personagem",
     "meta": {
       "title": "{name} — Level {level} {vocation} @ {world} | TibiaRise",
@@ -221,7 +220,17 @@
     "derivedStatsNote": "Vida e mana são calculadas a partir do level e da vocação, não lidas do jogo.",
     "streakPill": "{days}d seguidos",
     "breadcrumbLabel": "Navegação estrutural",
-    "breadcrumbHome": "Início"
+    "breadcrumbHome": "Início",
+    "timeline": {
+      "title": "Linha do tempo de experiência",
+      "rangeLabel": "Período da linha do tempo",
+      "rangeOption": "{days}d",
+      "legendGained": "XP ganha",
+      "zero": "Sem XP",
+      "untracked": "Não rastreado",
+      "clippedNote": "O melhor dia, {xp} XP em {date}, passa do topo do gráfico.",
+      "rangeAll": "Tudo"
+    }
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",

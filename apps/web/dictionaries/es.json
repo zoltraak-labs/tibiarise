@@ -199,7 +199,6 @@
       "rankOf": "de {total}"
     },
     "achievements": "Conquistas",
-    "last30Days": "Últimos 30 días",
     "meta": {
       "title": "{name} — Level {level} {vocation} @ {world} | TibiaRise",
       "titleFallback": "{name} — Personaje de Tibia | TibiaRise",
@@ -221,7 +220,17 @@
     "derivedStatsNote": "La vida y el maná se calculan a partir del nivel y la vocación, no se leen del juego.",
     "streakPill": "{days}d racha",
     "breadcrumbLabel": "Ruta de navegación",
-    "breadcrumbHome": "Inicio"
+    "breadcrumbHome": "Inicio",
+    "timeline": {
+      "title": "Cronología de experiencia",
+      "rangeLabel": "Periodo de la cronología",
+      "rangeOption": "{days}d",
+      "legendGained": "XP ganada",
+      "zero": "Sin XP",
+      "untracked": "Sin seguimiento",
+      "clippedNote": "El mejor día, {xp} XP el {date}, supera el tope del gráfico.",
+      "rangeAll": "Todo"
+    }
   },
   "ExperienceByWorldPage": {
     "title": "Ranking de XP por mundo",

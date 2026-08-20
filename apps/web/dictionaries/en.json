@@ -198,7 +198,6 @@
     "lastTrack": "Last track",
     "daysTracked": "Days tracked",
     "achievements": "Achievements",
-    "last30Days": "Last 30 days",
     "breadcrumb": "Search Character",
     "meta": {
       "title": "{name} — Level {level} {vocation} @ {world} | TibiaRise",
@@ -221,7 +220,17 @@
     "derivedStatsNote": "Health and mana are calculated from level and vocation, not read from the game.",
     "streakPill": "{days}d streak",
     "breadcrumbLabel": "Breadcrumb",
-    "breadcrumbHome": "Home"
+    "breadcrumbHome": "Home",
+    "timeline": {
+      "title": "Experience timeline",
+      "rangeLabel": "Timeline range",
+      "rangeOption": "{days}d",
+      "legendGained": "XP gained",
+      "zero": "No XP",
+      "untracked": "Not tracked",
+      "clippedNote": "Best day {xp} XP on {date} extends beyond the top of the chart.",
+      "rangeAll": "All"
+    }
   },
   "ExperienceByWorldPage": {
     "title": "World XP rankings",
