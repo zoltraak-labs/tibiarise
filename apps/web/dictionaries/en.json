@@ -107,8 +107,9 @@
   },
   "CharacterPage": {
     "hero": {
-      "xpThisMonth": "XP this month",
+      "xpOverDays": "XP over last {days} days",
       "dayStreak": "day streak",
+      "activeDays": "active days",
       "avgDay": "avg / day",
       "bestDay": "best day"
     },
@@ -167,10 +168,9 @@
       "lvPrefix": "Lv. {n}"
     },
     "progressLog": {
-      "title": "Your progress log",
-      "lastMonthLabel": "Last month's progress",
+      "title": "Progress log",
       "xpGained": "Total XP gained",
-      "lastWeekXP": "Last weekly XP gained",
+      "lastWeekXP": "XP in last 7 days",
       "averageXPByDay": "Average XP per day",
       "averageXPByWeek": "Average XP per week",
       "bestXPMonth": "Best XP this month",
@@ -178,14 +178,14 @@
       "vocationRank": "Vocation rank",
       "bestXPTracked": "Best XP tracked",
       "activeDays": "Active days",
-      "totalDays": "/ {n} days"
+      "totalDays": "/ {n} days",
+      "windowLabel": "Last {days} days"
     },
     "level": "Level",
     "experience": "Experience",
     "health": "Health",
     "mana": "Mana",
     "lastTrack": "Last track",
-    "streakMilestones": "Streak milestones",
     "daysTracked": "Days tracked",
     "achievements": "Achievements",
     "last30Days": "Last 30 days",

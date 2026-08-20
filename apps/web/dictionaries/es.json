@@ -111,7 +111,6 @@
     "health": "Vida",
     "mana": "Maná",
     "lastTrack": "Último seguimiento",
-    "streakMilestones": "Hitos de racha",
     "daysTracked": "Días rastreados",
     "breadcrumb": "Buscar Personaje",
     "notFound": "Personaje no encontrado. TibiaRise solo trackea a jugadores en el top 1000 de los highscores de su servidor. Si estás por debajo de este rango, sigue subiendo levels e inténtalo más tarde.",
@@ -170,9 +169,8 @@
     },
     "progressLog": {
       "title": "Registro de progreso",
-      "lastMonthLabel": "Progreso del último mes",
       "xpGained": "XP total ganada",
-      "lastWeekXP": "XP ganada la última semana",
+      "lastWeekXP": "XP en los últimos 7 días",
       "averageXPByDay": "Promedio de XP por día",
       "averageXPByWeek": "Promedio de XP por semana",
       "bestXPMonth": "Mejor día de XP del mes",
@@ -180,11 +178,13 @@
       "vocationRank": "Rank de la vocación",
       "bestXPTracked": "Mejor XP registrado",
       "activeDays": "Días activos",
-      "totalDays": "/ {n} días"
+      "totalDays": "/ {n} días",
+      "windowLabel": "Últimos {days} días"
     },
     "hero": {
-      "xpThisMonth": "XP este mes",
-      "dayStreak": "días activos",
+      "xpOverDays": "XP en los últimos {days} días",
+      "dayStreak": "días seguidos",
+      "activeDays": "días activos",
       "avgDay": "prom. / día",
       "bestDay": "mejor día"
     },

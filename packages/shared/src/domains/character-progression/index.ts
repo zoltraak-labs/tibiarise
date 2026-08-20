@@ -79,3 +79,5 @@ export function progressionDays(
     }))
     .reverse();
 }
+
+export * from "./metrics";

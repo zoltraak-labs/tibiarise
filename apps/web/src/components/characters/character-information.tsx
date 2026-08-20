@@ -11,15 +11,19 @@ import {
 } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { useGetCharacterData } from "@/queries/character-data.queries";
+import {
+  useGetCharacterData,
+  useProgressionMetrics,
+} from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { Goal } from "./goal";
 
 export const CharacterInformation = () => {
   const t = useTranslations("CharacterPage");
   const { data, isLoading } = useGetCharacterData();
+  const { metrics } = useProgressionMetrics();
   const totalExperience = data?.experienceTable?.[0]?.totalExperience ?? 0;
-  const streak = data?.character.streak || 0;
+  const streak = metrics?.streak ?? 0;
 
   if (isLoading) {
     return (
@@ -74,9 +78,8 @@ export const CharacterInformation = () => {
     upper: Math.floor(currentLvl * 1.5),
   };
 
-  const todayXp = data?.experienceTable?.[0]?.experience ?? 0;
-  const _bestXpEver = data?.bestDayEver?.xp ?? 0;
-  const totalDays = data?.pagination?.total ?? 0;
+  const lastTrackXp = metrics?.window[0]?.experience ?? 0;
+  const totalDays = metrics?.totalTrackedDays ?? 0;
 
   const compactXP = (n: number) => {
     if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
@@ -189,11 +192,14 @@ export const CharacterInformation = () => {
         </div>
       ))}
 
-      {/* 3 stat chips */}
+      {/* Stat chips. The streak lives in the pill above and in the hero; it is
+          deliberately not repeated here. */}
       <div className="flex gap-2">
         {[
-          { v: todayXp > 0 ? compactXP(todayXp) : "—", l: t("lastTrack") },
-          { v: String(streak), l: t("streakMilestones") },
+          {
+            v: lastTrackXp !== 0 ? compactXP(lastTrackXp) : "—",
+            l: t("lastTrack"),
+          },
           { v: String(totalDays), l: t("daysTracked") },
         ].map((s) => (
           <div

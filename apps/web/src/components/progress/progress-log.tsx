@@ -1,53 +1,24 @@
 "use client";
 import { ArrowDown, ArrowUp, Minus } from "@phosphor-icons/react";
+import { gainDay } from "@tibiarise/shared";
 import { Card, Skeleton } from "@tibiarise/ui";
-import moment from "moment";
-import { useTranslations } from "next-intl";
-import { useGetCharacterData } from "@/queries/character-data.queries";
+import { useFormatter, useTranslations } from "next-intl";
+import { useProgressionMetrics } from "@/queries/character-data.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
+
+/** Rendered wherever a figure the data cannot support would otherwise go. */
+const NOT_AVAILABLE = "—";
+
+function xp(value: number | null): string {
+  return value === null ? NOT_AVAILABLE : formatNumberToLocale(value);
+}
 
 export const ProgressLog = () => {
   const t = useTranslations("CharacterPage.progressLog");
-  const { data, isLoading } = useGetCharacterData();
-  const bestDayEver = data?.bestDayEver;
+  const format = useFormatter();
+  const { metrics, isLoading } = useProgressionMetrics();
 
-  const experienceTable =
-    data?.experienceTable && data.experienceTable.length > 0
-      ? data.experienceTable
-      : [
-          {
-            date: new Date(),
-            experience: 0,
-            level: Number(data?.character?.level) || 0,
-            totalExperience: 0,
-            vocationRank: "",
-          },
-        ];
-
-  const weeklyExperience = experienceTable.slice(0, 7);
-
-  const totalExperienceMonth = experienceTable.reduce(
-    (acc, curr) => ({ experience: acc.experience + curr.experience }),
-    { experience: 0 },
-  ).experience;
-
-  const lastWeekXP = weeklyExperience.reduce(
-    (acc, curr) => ({ experience: acc.experience + curr.experience }),
-    { experience: 0 },
-  ).experience;
-
-  const averageXPByDay = totalExperienceMonth / experienceTable.length;
-  const averageXPByWeek = totalExperienceMonth / 4;
-
-  const sortedExperience = [...experienceTable].sort(
-    (a, b) => b.experience - a.experience,
-  );
-  const totalLevels: number =
-    experienceTable[0].level -
-    experienceTable[experienceTable.length - 1].level;
-  const activeDays = experienceTable.filter((e) => e.experience > 0).length;
-
-  if (isLoading) {
+  if (isLoading || !metrics) {
     return (
       <Card radius="md" padding="md">
         <div className="grid grid-cols-2 gap-3">
@@ -59,50 +30,72 @@ export const ProgressLog = () => {
     );
   }
 
+  const shortDate = (date: string) =>
+    format.dateTime(gainDay(date), { day: "2-digit", month: "2-digit" });
+
   const stats = [
     {
       l: t("xpGained"),
-      v: formatNumberToLocale(totalExperienceMonth),
-      dir: Math.sign(totalExperienceMonth),
+      v: xp(metrics.totalXp),
+      dir: Math.sign(metrics.totalXp),
     },
     {
+      // Null below a week of coverage, where this would just restate the total.
       l: t("lastWeekXP"),
-      v: formatNumberToLocale(lastWeekXP),
+      v: xp(metrics.weeklyXp),
       dir: null,
     },
     {
       l: t("averageXPByDay"),
-      v: formatNumberToLocale(averageXPByDay),
+      v: xp(
+        metrics.avgXpPerCalendarDay === null
+          ? null
+          : Math.round(metrics.avgXpPerCalendarDay),
+      ),
       dir: null,
     },
     {
       l: t("averageXPByWeek"),
-      v: formatNumberToLocale(averageXPByWeek),
+      v: xp(
+        metrics.avgXpPerWeek === null ? null : Math.round(metrics.avgXpPerWeek),
+      ),
       dir: null,
     },
     {
       l: t("bestXPMonth"),
-      v: `+${formatNumberToLocale(sortedExperience[0].experience)}`,
-      dir: 1,
-      sub: moment(sortedExperience[0].date).subtract(1, "day").format("DD/MM"),
+      v: metrics.bestDayInWindow
+        ? `+${formatNumberToLocale(metrics.bestDayInWindow.xp)}`
+        : NOT_AVAILABLE,
+      dir: metrics.bestDayInWindow ? 1 : null,
+      sub: metrics.bestDayInWindow
+        ? shortDate(metrics.bestDayInWindow.date)
+        : undefined,
     },
     {
       l: t("levelsGained"),
-      v: totalLevels,
-      dir: Math.sign(totalLevels),
-      isLevel: true,
+      v:
+        metrics.levelsGainedInWindow === null
+          ? NOT_AVAILABLE
+          : String(metrics.levelsGainedInWindow),
+      dir:
+        metrics.levelsGainedInWindow === null
+          ? null
+          : Math.sign(metrics.levelsGainedInWindow),
+      isLevel: metrics.levelsGainedInWindow !== null,
     },
     {
       l: t("bestXPTracked"),
-      v: bestDayEver ? `+${formatNumberToLocale(bestDayEver.xp)}` : "—",
-      dir: bestDayEver ? 1 : null,
-      sub: bestDayEver
-        ? moment(bestDayEver.date).subtract(1, "day").format("DD/MM/YY")
+      v: metrics.bestDayAllTime
+        ? `+${formatNumberToLocale(metrics.bestDayAllTime.xp)}`
+        : NOT_AVAILABLE,
+      dir: metrics.bestDayAllTime ? 1 : null,
+      sub: metrics.bestDayAllTime
+        ? shortDate(metrics.bestDayAllTime.date)
         : undefined,
     },
     {
       l: t("activeDays"),
-      v: `${activeDays} / ${experienceTable.length}`,
+      v: `${metrics.activeDays} / ${metrics.trackedDays}`,
       dir: null,
     },
   ];
@@ -110,9 +103,9 @@ export const ProgressLog = () => {
   return (
     <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
       <div className="flex items-center justify-between">
-        <div className="text-[15px] font-medium text-ink">{t("title")}</div>
-        <div className="font-mono text-[10px] bg-ink text-paper px-2.5 py-1 rounded-sm font-medium">
-          {t("lastMonthLabel")}
+        <h2 className="text-[15px] font-medium text-ink">{t("title")}</h2>
+        <div className="font-mono text-[11px] bg-ink text-paper px-2.5 py-1 rounded-sm font-medium">
+          {t("windowLabel", { days: metrics.spanDays })}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -121,7 +114,7 @@ export const ProgressLog = () => {
             key={s.l}
             className="bg-paper-3 border border-border rounded-sm px-3 py-2.5"
           >
-            <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1.5">
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 mb-1.5">
               {s.l}
             </div>
             <div
@@ -140,7 +133,7 @@ export const ProgressLog = () => {
               )}
               {s.v}
               {s.sub && (
-                <span className="text-ink-3 text-[9px] font-normal ml-0.5">
+                <span className="text-ink-3 text-[11px] font-normal ml-0.5">
                   ({s.sub})
                 </span>
               )}

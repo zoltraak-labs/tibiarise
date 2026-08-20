@@ -107,8 +107,9 @@
   },
   "CharacterPage": {
     "hero": {
-      "xpThisMonth": "XP este mês",
+      "xpOverDays": "XP nos últimos {days} dias",
       "dayStreak": "dias seguidos",
+      "activeDays": "dias ativos",
       "avgDay": "média / dia",
       "bestDay": "melhor dia"
     },
@@ -168,9 +169,8 @@
     },
     "progressLog": {
       "title": "Registro de progresso",
-      "lastMonthLabel": "Progresso do último mês",
       "xpGained": "XP total ganha",
-      "lastWeekXP": "XP ganha na última semana",
+      "lastWeekXP": "XP nos últimos 7 dias",
       "averageXPByDay": "Média de XP por dia",
       "averageXPByWeek": "Média de XP por semana",
       "bestXPMonth": "Melhor dia de XP no mês",
@@ -178,14 +178,14 @@
       "vocationRank": "Rank da vocação",
       "bestXPTracked": "Melhor XP registrado",
       "activeDays": "Dias ativos",
-      "totalDays": "/ {n} dias"
+      "totalDays": "/ {n} dias",
+      "windowLabel": "Últimos {days} dias"
     },
     "level": "Level",
     "experience": "Experiência",
     "health": "Vida",
     "mana": "Mana",
     "lastTrack": "Último rastreamento",
-    "streakMilestones": "Marcos de sequência",
     "daysTracked": "Dias rastreados",
     "achievements": "Conquistas",
     "last30Days": "Últimos 30 dias",

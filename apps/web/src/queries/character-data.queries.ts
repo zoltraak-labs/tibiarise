@@ -1,9 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { tibiaDataEndpoint } from "@tibiarise/shared";
+import {
+  type ProgressionMetrics,
+  progressionMetrics,
+  tibiaDataEndpoint,
+} from "@tibiarise/shared";
 import { usePathname } from "next/navigation";
-import { createContext, createElement, useContext } from "react";
+import { createContext, createElement, useContext, useMemo } from "react";
 import type { CharacterData } from "@/models/character-data.model";
 
 const CharacterDataContext = createContext<{
@@ -65,6 +69,32 @@ export const useGetCharacterData = (page = 1) => {
     retry: false,
     staleTime: 1000 * 60 * 5,
   });
+};
+
+/**
+ * Every progression figure the character profile renders, derived once.
+ *
+ * Components read fields off this instead of recomputing. Three components used
+ * to each do their own arithmetic over the same table, which is how the page
+ * ended up showing six mutually inconsistent numbers for three facts.
+ */
+export const useProgressionMetrics = (
+  page = 1,
+): { metrics: ProgressionMetrics | null; isLoading: boolean } => {
+  const { data, isLoading } = useGetCharacterData(page);
+
+  const metrics = useMemo(() => {
+    if (!data) return null;
+    return progressionMetrics({
+      days: data.experienceTable,
+      currentLevel: Number(data.character.level) || 0,
+      streak: data.character.streak ?? 0,
+      totalTrackedDays: data.pagination?.total ?? data.experienceTable.length,
+      bestDayAllTime: data.bestDayEver,
+    });
+  }, [data]);
+
+  return { metrics, isLoading };
 };
 
 export const useGetCharacterDataByName = (name: string) => {
