@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
 
@@ -9,6 +10,15 @@ export async function GET(
   const { id } = await params;
 
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (session.user.email !== id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const characters = await prisma.character.findMany({
       where: {
         user: {

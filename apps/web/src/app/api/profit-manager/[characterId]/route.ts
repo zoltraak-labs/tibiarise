@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 
 const updateProfitSchema = z.object({
@@ -37,6 +38,23 @@ export async function GET(
   const { characterId } = await params;
 
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const character = await prisma.character.findUnique({
+      where: { id: characterId },
+      include: { user: true },
+    });
+
+    if (!character || character.user?.email !== session.user.email) {
+      return NextResponse.json(
+        { error: "Character not found or unauthorized" },
+        { status: 403 },
+      );
+    }
+
     const profits = await prisma.profitEntry.findMany({
       where: {
         character: {
@@ -66,6 +84,26 @@ export async function PATCH(
   const { characterId: id } = await params;
 
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const existingEntry = await prisma.profitEntry.findUnique({
+      where: { id },
+      include: { character: { include: { user: true } } },
+    });
+
+    if (
+      !existingEntry ||
+      existingEntry.character.user?.email !== session.user.email
+    ) {
+      return NextResponse.json(
+        { error: "Profit entry not found or unauthorized" },
+        { status: 403 },
+      );
+    }
+
     const body = await request.json();
     const updateData = updateProfitSchema.parse(body);
 
@@ -101,6 +139,26 @@ export async function DELETE(
   const { characterId: id } = await params;
 
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const existingEntry = await prisma.profitEntry.findUnique({
+      where: { id },
+      include: { character: { include: { user: true } } },
+    });
+
+    if (
+      !existingEntry ||
+      existingEntry.character.user?.email !== session.user.email
+    ) {
+      return NextResponse.json(
+        { error: "Profit entry not found or unauthorized" },
+        { status: 403 },
+      );
+    }
+
     await prisma.profitEntry.delete({
       where: { id },
     });
