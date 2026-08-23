@@ -6,18 +6,31 @@ import { usePathname, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider, usePostHog } from "posthog-js/react";
 import { Suspense, useEffect } from "react";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  hasAnalyticsConsent,
+} from "@/lib/analytics-consent";
+
+export function capturePostHogException(
+  error: unknown,
+  properties?: Record<string, unknown>,
+) {
+  if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return;
+
+  const consent = getCookie(ANALYTICS_CONSENT_COOKIE);
+  if (!hasAnalyticsConsent(consent)) return;
+
+  posthog.captureException(error, properties);
+}
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const consent = getCookie("tibiarise-consent");
-    let hasConsent = false;
-    if (consent) {
-      try {
-        hasConsent = !!JSON.parse(consent as string).analytics;
-      } catch (_e) {}
-    }
+    const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    if (!key) return;
 
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
+    const hasConsent = hasAnalyticsConsent(getCookie(ANALYTICS_CONSENT_COOKIE));
+
+    posthog.init(key, {
       api_host:
         process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
       person_profiles: "always", // or 'always' to create profiles for anonymous users as well
@@ -25,6 +38,11 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       capture_heatmaps: hasConsent,
       capture_pageleave: hasConsent,
       capture_performance: hasConsent,
+      capture_exceptions: {
+        capture_unhandled_errors: true,
+        capture_unhandled_rejections: true,
+        capture_console_errors: false,
+      },
     });
 
     if (!hasConsent) {
@@ -68,13 +86,9 @@ function PostHogPageView() {
   useEffect(() => {
     if (pathname && posthog) {
       // Safely check consent before capturing pageview
-      const consent = getCookie("tibiarise-consent");
-      let hasConsent = false;
-      if (consent) {
-        try {
-          hasConsent = !!JSON.parse(consent as string).analytics;
-        } catch (_e) {}
-      }
+      const hasConsent = hasAnalyticsConsent(
+        getCookie(ANALYTICS_CONSENT_COOKIE),
+      );
 
       if (hasConsent) {
         let url = window.origin + pathname;
