@@ -7,6 +7,20 @@
     "noData": "Nenhum dado encontrado para este personagem.",
     "exploreAllTools": "Explore todas as ferramentas do TibiaRise →"
   },
+  "ErrorStates": {
+    "boundary": {
+      "title": "Algo deu errado",
+      "description": "Ocorreu um erro inesperado ao carregar esta página. Você pode tentar novamente ou voltar ao seu painel.",
+      "retry": "Tentar novamente",
+      "goToDashboard": "Ir para o painel"
+    },
+    "notFound": {
+      "title": "Página não encontrada",
+      "description": "A página que você procura não existe ou pode ter sido movida.",
+      "goHome": "Voltar para a home",
+      "goToDashboard": "Ir para o painel"
+    }
+  },
   "Ribbon": {
     "message": "Novidades no ar. Agora você pode gerenciar seus lucros de hunt e verificar seu personagem no dashboard. Faça login e confira."
   },
@@ -803,6 +817,11 @@
     }
   },
   "Dashboard": {
+    "Home": {
+      "title": "Painel",
+      "subtitle": "Gerencie todos os seus personagens de Tibia em um só lugar.",
+      "addCharacter": "Adicionar personagem"
+    },
     "VerifyCharacterPage": {
       "list": {
         "title": "Seus personagens",
@@ -864,7 +883,8 @@
         }
       },
       "errors": {
-        "verificationFailed": "A validação falhou. Aguarde alguns minutos e verifique se o código exclusivo está salvo corretamente nos comentários do personagem no site do Tibia."
+        "verificationFailed": "A validação falhou. Aguarde alguns minutos e verifique se o código exclusivo está salvo corretamente nos comentários do personagem no site do Tibia.",
+        "requestCodeFailed": "Falha ao obter o código de verificação. Tente novamente."
       },
       "buttons": {
         "requestingCode": "Gerando código...",
@@ -881,6 +901,11 @@
       "subtitle": "Monitore suas hunts e analise seu profit",
       "description": "Acompanhe seus profits de hunt e planeje suas próximas metas.",
       "noEntriesTitle": "Nenhum registro de hunt cadastrado",
+      "errors": {
+        "selectCharacter": "Selecione um personagem.",
+        "addFailed": "Falha ao adicionar o registro de profit. Tente novamente.",
+        "deleteFailed": "Falha ao apagar o registro de profit. Tente novamente."
+      },
       "form": {
         "characterSelect": {
           "label": "Personagem",

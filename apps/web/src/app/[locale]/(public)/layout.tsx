@@ -1,7 +1,5 @@
 import { Toaster } from "@tibiarise/ui";
 import type { Metadata } from "next";
-import { DM_Mono, DM_Sans } from "next/font/google";
-import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import {
   getMessages,
@@ -14,24 +12,7 @@ import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/co
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
 import PageTransition from "@/components/utils/page-transition";
 import Providers from "@/components/utils/providers/providers";
-import { routing } from "@/i18n/routing";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
-import "../../globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-dm-sans",
-});
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-dm-mono",
-});
-
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
 
 export async function generateMetadata({
   params,
@@ -55,45 +36,26 @@ export async function generateMetadata({
   };
 }
 
-export default async function RootLayout(
-  props: Readonly<{
-    children: React.ReactNode;
-    params: Promise<{ locale: string }>;
-  }>,
-) {
-  const params = await props.params;
-  const { locale } = params;
-  const { children } = props;
-
-  if (!routing.locales.includes(locale as any)) {
-    notFound();
-  }
-
-  setRequestLocale(locale);
+export default async function PublicLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <head>
-        <link rel="shortcut icon" href="/mark.svg" type="image/x-icon" />
-        <WebsiteJsonLd />
-      </head>
-      <body
-        className={`${dmSans.variable} ${dmMono.variable} font-sans antialiased text-foreground bg-background`}
-      >
-        <NextIntlClientProvider messages={messages}>
-          <Providers>
-            <UnifiedShell>
-              <PageTransition>{children}</PageTransition>
-              <Toaster />
-              <CookieConsent />
-            </UnifiedShell>
-          </Providers>
-        </NextIntlClientProvider>
-      </body>
+    <NextIntlClientProvider messages={messages}>
+      <WebsiteJsonLd />
+      <Providers>
+        <UnifiedShell>
+          <PageTransition>{children}</PageTransition>
+          <Toaster />
+          <CookieConsent />
+        </UnifiedShell>
+      </Providers>
       <ConditionalGoogleAnalytics
         gaId={String(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID)}
       />
-    </html>
+    </NextIntlClientProvider>
   );
 }

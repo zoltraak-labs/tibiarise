@@ -2,6 +2,7 @@ import { Button, Input, Label, Textarea } from "@tibiarise/ui";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   useAddProfitEntry,
   useProfitHistory,
@@ -49,7 +50,7 @@ export const AddProfitEntry = ({
     e.preventDefault();
 
     if (character === "" || !character) {
-      alert("Please select a character."); // Simple validation
+      toast.error(t("errors.selectCharacter"));
       return;
     }
 
@@ -79,7 +80,6 @@ export const AddProfitEntry = ({
         },
         onError: (error) => {
           console.error("Error adding profit entry:", error);
-          alert("Failed to add profit entry. Please try again.");
         },
       },
     );

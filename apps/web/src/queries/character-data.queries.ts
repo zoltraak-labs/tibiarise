@@ -62,7 +62,7 @@ export const useGetCharacterData = (page = 1) => {
     queryFn: () => getCharacterData(String(name).toLowerCase(), page),
     enabled: !!name,
     initialData: page === 1 ? serverData?.initialData : undefined,
-    retry: false,
+    retry: 1,
     staleTime: 1000 * 60 * 5,
   });
 };
@@ -72,6 +72,6 @@ export const useGetCharacterDataByName = (name: string) => {
     queryKey: ["characterTibiaData", name.toLowerCase()],
     queryFn: () => getCharacterDataFromTibiaData(name.toLowerCase()),
     enabled: false,
-    retry: false,
+    retry: 1,
   });
 };

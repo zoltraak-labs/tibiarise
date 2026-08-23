@@ -7,7 +7,6 @@ import {
 import { TooltipProvider } from "@tibiarise/ui";
 import { SessionProvider } from "next-auth/react";
 import { PostHogProvider } from "../posthog";
-import { ThemeProvider } from "./theme-provider";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -40,13 +39,7 @@ export default function Providers({ children }: Readonly<ProvidersProps>) {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <PostHogProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            disableTransitionOnChange
-          >
-            <TooltipProvider>{children}</TooltipProvider>
-          </ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
         </PostHogProvider>
       </SessionProvider>
     </QueryClientProvider>

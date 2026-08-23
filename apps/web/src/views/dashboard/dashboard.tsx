@@ -14,7 +14,7 @@ interface DashboardViewProps {
 }
 
 export const DashboardView = ({ characters }: DashboardViewProps) => {
-  const _t = useTranslations("Dashboard");
+  const t = useTranslations("Dashboard.Home");
 
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh">
@@ -22,16 +22,16 @@ export const DashboardView = ({ characters }: DashboardViewProps) => {
       <div className="flex items-start justify-between mb-7 pb-6 border-b border-border">
         <div>
           <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
-            Dashboard
+            {t("title")}
           </h1>
           <div className="font-mono text-[12px] text-ink-3">
-            Manage all your Tibia characters in one place.
+            {t("subtitle")}
           </div>
         </div>
-        <Link href="/dashboard/characters/new">
+        <Link href="/dashboard/characters">
           <Button className="h-9 px-4 text-[13px] gap-2">
             <Plus className="h-3.5 w-3.5" />
-            Add Character
+            {t("addCharacter")}
           </Button>
         </Link>
       </div>
