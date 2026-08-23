@@ -1,5 +1,6 @@
 import { tibiaDataEndpoint } from "@tibiarise/shared";
 import { after, type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
@@ -16,6 +17,11 @@ export async function GET(
   const { id } = await params;
 
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     // First try by verification code
     let verification = await prisma.verifyCharacter.findFirst({
       where: {
@@ -40,6 +46,10 @@ export async function GET(
         { error: "Verification not found" },
         { status: 404 },
       );
+    }
+
+    if (verification.userId !== session.user.email) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     return NextResponse.json({ code: verification.verificationCode });
@@ -209,6 +219,26 @@ export async function DELETE(
   const { id } = await params;
 
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const verification = await prisma.verifyCharacter.findUnique({
+      where: { id },
+    });
+
+    if (!verification) {
+      return NextResponse.json(
+        { error: "Verification not found" },
+        { status: 404 },
+      );
+    }
+
+    if (verification.userId !== session.user.email) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     await prisma.verifyCharacter.delete({
       where: {
         id,
