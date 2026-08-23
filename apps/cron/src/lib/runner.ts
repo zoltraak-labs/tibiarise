@@ -13,9 +13,19 @@ export type JobResult = {
   [key: string]: unknown;
 };
 
+export type CronPostHog = {
+  capture: (event: string, properties: Record<string, unknown>) => void;
+  captureException: (
+    error: unknown,
+    properties?: Record<string, unknown>,
+  ) => void;
+  flush: () => Promise<void>;
+};
+
 export type RunnerDependencies = {
   jobs: Record<ConcreteJob, () => Promise<JobResult>>;
   log: (record: LogRecord) => void;
+  posthog?: CronPostHog;
   now?: () => number;
   createId?: () => string;
 };
@@ -42,6 +52,10 @@ async function runConcreteJob(
     event: "cron.job.started",
     result: "started",
   });
+  dependencies.posthog?.capture("cron_job_started", {
+    job,
+    jobRunId: run.jobRunId,
+  });
 
   try {
     const details = await dependencies.jobs[job]();
@@ -57,6 +71,15 @@ async function runConcreteJob(
       durationMs,
       details,
     });
+    dependencies.posthog?.capture(
+      succeeded ? "cron_job_completed" : "cron_job_failed",
+      {
+        job,
+        jobRunId: run.jobRunId,
+        result,
+        durationMs,
+      },
+    );
 
     return succeeded ? 0 : 1;
   } catch (error) {
@@ -68,6 +91,12 @@ async function runConcreteJob(
       result: "exception",
       durationMs,
       error,
+    });
+    dependencies.posthog?.captureException(error, {
+      job,
+      jobRunId: run.jobRunId,
+      result: "exception",
+      durationMs,
     });
     return 1;
   }
@@ -91,6 +120,11 @@ function invalidCommand(
     durationMs: Math.max(0, now() - run.startedAt),
     error,
   });
+  dependencies.posthog?.captureException(error, {
+    job: command,
+    jobRunId: run.jobRunId,
+    result: "invalid_command",
+  });
   return 1;
 }
 
@@ -98,15 +132,24 @@ export async function executeCommand(
   command: string,
   dependencies: RunnerDependencies,
 ): Promise<number> {
-  if (!isCommand(command)) return invalidCommand(command, dependencies);
+  let exitCode: number;
 
-  if (command === "all") {
+  if (!isCommand(command)) {
+    exitCode = invalidCommand(command, dependencies);
+  } else if (command === "all") {
     const results = [
       await runConcreteJob("seed", dependencies),
       await runConcreteJob("cleanup", dependencies),
     ];
-    return results.some((result) => result !== 0) ? 1 : 0;
+    exitCode = results.some((result) => result !== 0) ? 1 : 0;
+  } else {
+    exitCode = await runConcreteJob(command, dependencies);
   }
 
-  return runConcreteJob(command, dependencies);
+  try {
+    await dependencies.posthog?.flush();
+  } catch (error) {
+    console.error("PostHog flush failed", error);
+  }
+  return exitCode;
 }

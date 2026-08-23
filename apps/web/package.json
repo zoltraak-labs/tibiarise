@@ -17,6 +17,7 @@
     "@hookform/resolvers": "^3.9.0",
     "@next/third-parties": "16.3.1",
     "@phosphor-icons/react": "^2.1.7",
+    "@posthog/next": "^0.8.6",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-checkbox": "^1.1.4",

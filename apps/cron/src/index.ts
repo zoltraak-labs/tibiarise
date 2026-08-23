@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { deleteOldExperience } from "./delete-old-experience";
 import { log } from "./lib/observability";
+import { posthog } from "./lib/posthog";
 import { executeCommand } from "./lib/runner";
 import { seedPlayersExperience } from "./seed-experience";
 
@@ -11,6 +12,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       cleanup: deleteOldExperience,
     },
     log,
+    posthog,
   });
 }
 
