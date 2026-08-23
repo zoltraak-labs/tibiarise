@@ -51,7 +51,7 @@ export const useGetExperienceByWorld = () => {
       getExperienceByWorld(String(world), String(filter).toLowerCase()),
     enabled: !!world && !!filter,
     initialData: serverRanking?.initialData ?? undefined,
-    retry: false,
+    retry: 1,
     staleTime: 1000 * 60 * 5,
   });
 };

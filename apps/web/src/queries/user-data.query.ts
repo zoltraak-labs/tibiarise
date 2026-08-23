@@ -25,6 +25,6 @@ export const useGetUserCharacters = (email: string) => {
     queryFn: () => getUserCharacters(email),
     refetchOnWindowFocus: true,
     enabled: !!email,
-    retry: false,
+    retry: 1,
   });
 };

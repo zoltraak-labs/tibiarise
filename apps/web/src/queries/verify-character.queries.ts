@@ -1,4 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 interface VerificationCode {
   code: string;
@@ -57,11 +59,15 @@ export const updateVerificationCode = async (code: string) => {
 };
 
 export const useCreateVerificationCode = () => {
+  const t = useTranslations("Dashboard.VerifyCharacterPage.errors");
   return useMutation<VerificationCode, Error, CreateVerificationCodeParams>({
     mutationKey: ["user", "verification"],
     mutationFn: ({ email, characterName }) =>
       createVerificationCode({ email, characterName }),
     retry: false,
+    onError: () => {
+      toast.error(t("requestCodeFailed"));
+    },
   });
 };
 
@@ -69,14 +75,20 @@ export const useCheckVerificationCode = (characterName: string) => {
   return useQuery({
     queryKey: ["user", "verificationCheck", characterName],
     queryFn: () => checkVerificationCode(characterName),
+    // A miss here just means "no pending code yet" — an expected, not a
+    // transient failure, so retrying would only add latency to the flow.
     retry: false,
   });
 };
 
 export const useUpdateVerificationCode = () => {
+  const t = useTranslations("Dashboard.VerifyCharacterPage.errors");
   return useMutation<{ message: string }, Error, string>({
     mutationKey: ["user", "verification"],
     mutationFn: (code: string) => updateVerificationCode(code),
     retry: false,
+    onError: () => {
+      toast.error(t("verificationFailed"));
+    },
   });
 };

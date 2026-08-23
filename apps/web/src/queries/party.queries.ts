@@ -192,7 +192,7 @@ export const useUserParties = () => {
   return useQuery<Party[]>({
     queryKey: ["userParties"],
     queryFn: fetchUserParties,
-    retry: false,
+    retry: 1,
     refetchOnWindowFocus: true,
   });
 };
@@ -202,7 +202,7 @@ export const usePartyDetails = (id: string) => {
     queryKey: ["partyDetails", id],
     queryFn: () => fetchPartyDetails(id),
     enabled: !!id,
-    retry: false,
+    retry: 1,
     refetchOnWindowFocus: true,
   });
 };
@@ -212,7 +212,7 @@ export const usePartyHuntSessions = (id: string, period?: string) => {
     queryKey: ["partyHuntSessions", id, period],
     queryFn: () => fetchPartyHuntSessions(id, period),
     enabled: !!id,
-    retry: false,
+    retry: 1,
     refetchOnWindowFocus: true,
   });
 };
@@ -222,7 +222,7 @@ export const usePartyDrops = (id: string, period?: string) => {
     queryKey: ["partyDrops", id, period],
     queryFn: () => fetchPartyDrops(id, period),
     enabled: !!id,
-    retry: false,
+    retry: 1,
     refetchOnWindowFocus: true,
   });
 };
@@ -232,7 +232,7 @@ export const usePartyBalance = (id: string, period?: string) => {
     queryKey: ["partyBalance", id, period],
     queryFn: () => fetchPartyBalance(id, period),
     enabled: !!id,
-    retry: false,
+    retry: 1,
     refetchOnWindowFocus: true,
   });
 };
@@ -242,7 +242,7 @@ export const useSearchItems = (query: string) => {
     queryKey: ["searchItems", query],
     queryFn: () => searchItems(query),
     enabled: query.length >= 2,
-    retry: false,
+    retry: 1,
     staleTime: 1000 * 60 * 5,
   });
 };
@@ -252,7 +252,7 @@ export const useSearchHuntingPlaces = (query: string) => {
     queryKey: ["searchHuntingPlaces", query],
     queryFn: () => searchHuntingPlaces(query),
     enabled: query.length >= 2,
-    retry: false,
+    retry: 1,
     staleTime: 1000 * 60 * 60 * 24, // 24 hours
   });
 };
