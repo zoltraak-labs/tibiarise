@@ -134,11 +134,21 @@ vercel --prod
    ```
 
 3. **Environment Variables**
+
+   These variables are configured in Coolify as runtime variables:
+
    ```env
    DATABASE_URL=postgresql://user:password@host:5432/tibiarise
    TIBIA_DATA_API_URL=https://api.tibiadata.com/v4
+   POSTHOG_API_KEY=phc_...
+   POSTHOG_HOST=https://us.i.posthog.com
    NODE_ENV=production
    ```
+
+   `DATABASE_URL` is not required during the Docker build. The Dockerfile
+   generates Prisma Client with a local placeholder URL and only uses the
+   real database URL when a scheduled task runs. Do not pass production
+   database credentials as Docker build arguments.
 
 ### 2.3 Configurar como Cron Job
 
