@@ -37,6 +37,6 @@ export const useCompareCharacters = ({
       ),
     staleTime: 60 * 1000, // 1 minute
     enabled: !!firstCharacter && !!secondCharacter,
-    retry: false,
+    retry: 1,
   });
 };

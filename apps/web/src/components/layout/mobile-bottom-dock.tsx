@@ -32,7 +32,6 @@ import { SwitchTheme } from "../utils/switch-theme";
 export function MobileBottomDock() {
   const { data: session } = useSession();
   const pathname = usePathname();
-  const _t = useTranslations("Header");
   const tSidebar = useTranslations("Sidebar");
   const tGeneral = useTranslations();
   const tMobileNav = useTranslations("MobileNav");
@@ -321,28 +320,26 @@ export function MobileBottomDock() {
               {session && (
                 <div className="space-y-2">
                   <h4 className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink/50 font-medium mb-3">
-                    {tSidebar("title") || "Dashboard Links"}
+                    {tSidebar("title")}
                   </h4>
                   <div className="grid grid-cols-2 gap-3">
                     <MobileMenuLink
                       icon={Sword}
-                      title={tSidebar("links.characters") || "Characters"}
+                      title={tSidebar("links.characters")}
                       href="/dashboard/characters"
                       onClick={() => setMenuOpen(false)}
                       active={pathname.includes("/characters")}
                     />
                     <MobileMenuLink
                       icon={Wallet}
-                      title={
-                        tSidebar("links.profitManager") || "Profit Manager"
-                      }
+                      title={tSidebar("links.profitManager")}
                       href="/dashboard/profit-manager"
                       onClick={() => setMenuOpen(false)}
                       active={pathname.includes("/profit-manager")}
                     />
                     <MobileMenuLink
                       icon={Shield}
-                      title={tSidebar("links.partyTracker") || "Party Tracker"}
+                      title={tSidebar("links.partyTracker")}
                       href="/dashboard/party"
                       onClick={() => setMenuOpen(false)}
                       active={
@@ -352,7 +349,7 @@ export function MobileBottomDock() {
                     />
                     <MobileMenuLink
                       icon={GearSix}
-                      title={tSidebar("links.settings") || "Settings"}
+                      title={tSidebar("links.settings")}
                       href="/dashboard/settings"
                       onClick={() => setMenuOpen(false)}
                       active={pathname.includes("/settings")}
