@@ -4,6 +4,10 @@ const withNextIntl = createNextIntlPlugin();
 
 const nextConfig = {
   // output: "standalone",
+  // Vercel Preview Comments patch the generated HTML during deployment.
+  // Immutable static assets cannot be patched, so keep them disabled until
+  // the platform supports both features together.
+  supportsImmutableAssets: false,
   transpilePackages: [
     "@tibiarise/database",
     "@tibiarise/shared",
