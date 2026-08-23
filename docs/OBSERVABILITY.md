@@ -1,10 +1,16 @@
 # Operations runbook
 
-TibiaRise uses structured application logs and health probes for operational
-monitoring. PostHog and Google Analytics remain separate product-analytics
-systems and are controlled by the user's analytics consent. Search crawling,
-IndexNow, webmaster tools, and AI-search referral operations are covered by
+TibiaRise uses PostHog as the canonical observability destination. Browser
+exceptions are captured by `posthog-js`, Next.js server errors by
+`@posthog/next`, and cron job failures by `posthog-node`. Structured JSON logs,
+health probes, and the external uptime monitor remain operational fallbacks
+for diagnosis and availability checks. Search crawling, IndexNow, webmaster
+tools, and AI-search referral operations are covered by
 [SEARCH_DISCOVERY.md](./SEARCH_DISCOVERY.md).
+
+Browser and Next.js captures follow the user's analytics consent. Cron events
+contain no end-user identity and use the fixed `tibiarise-cron` PostHog
+distinct ID.
 
 ## Deployment configuration
 
@@ -12,6 +18,11 @@ Vercel supplies `VERCEL_GIT_COMMIT_SHA` when available. The web health endpoint
 and cron logs expose it as the release identifier; local development leaves it
 empty. Keep deployment credentials separate from runtime containers and never
 place API keys, database credentials, or authentication material in logs.
+
+Configure `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` for the web
+deployment. Configure `POSTHOG_API_KEY` and `POSTHOG_HOST` for the cron
+container. The PostHog project key is required for exception capture; if the
+cron key is absent, cron execution continues with structured logs only.
 
 ## Operational probes
 
@@ -54,6 +65,7 @@ channel plus the service-owner destination:
 | --- | --- |
 | Web/API failure rate | Above 2% for 5 minutes |
 | Web/API p95 latency | Above 1 second for 10 minutes |
+| PostHog exception event | Any new production `$exception` event; group recurring errors by fingerprint |
 | Liveness | Failing from 2 or more regions for 2 consecutive checks |
 | Readiness | 2 consecutive HTTP 503 responses during deployment or diagnosis |
 | Cron missing log or missed schedule | Investigate immediately after its expected window |
@@ -88,13 +100,15 @@ During an approved staging or production window:
 3. Send authenticated `POST` requests to
    `/api/observability-validation/node-error` and
    `/api/observability-validation/edge-error`.
-4. Verify `/api/health` externally; verify `/api/ready` with a healthy database
+4. Verify the resulting `$exception` events in PostHog, including the
+   `nextjs_*` request properties where available.
+5. Verify `/api/health` externally; verify `/api/ready` with a healthy database
    and controlled rejection/timeout conditions.
-5. Run cron success and controlled failure paths. Correlate JSON, `jobRunId`, and
-   exit code; then exercise every documented alert.
-6. Attach timestamps, sanitized logs, alert deliveries, and any follow-ups to
+6. Run cron success and controlled failure paths. Correlate PostHog events,
+   JSON logs, `jobRunId`, and exit code; then exercise every documented alert.
+7. Attach timestamps, sanitized logs, alert deliveries, and any follow-ups to
    TIB-18.
-7. Set `OBSERVABILITY_VALIDATION_ENABLED=false`, remove the token from the
+8. Set `OBSERVABILITY_VALIDATION_ENABLED=false`, remove the token from the
    environment, redeploy, and confirm every harness URL returns 404.
 
 Never place the token in a query string, command output, screenshot, source map,

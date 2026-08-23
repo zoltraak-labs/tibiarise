@@ -27,6 +27,32 @@ function createHarness(
 }
 
 describe("cron runner", () => {
+  it("sends lifecycle events and exceptions to PostHog", async () => {
+    const failure = new Error("job exploded");
+    const events: string[] = [];
+    const exceptions: unknown[] = [];
+    let flushes = 0;
+    const harness = {
+      ...createHarness({
+        cleanup: async () => {
+          throw failure;
+        },
+      }),
+      posthog: {
+        capture: (event: string) => events.push(event),
+        captureException: (error: unknown) => exceptions.push(error),
+        flush: async () => {
+          flushes += 1;
+        },
+      },
+    };
+
+    assert.equal(await executeCommand("cleanup", harness), 1);
+    assert.deepEqual(events, ["cron_job_started"]);
+    assert.deepEqual(exceptions, [failure]);
+    assert.equal(flushes, 1);
+  });
+
   it("finishes a successful job with coherent logs and exit code", async () => {
     const harness = createHarness();
 

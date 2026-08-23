@@ -8,6 +8,7 @@ import {
 import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { capturePostHogException } from "@/components/utils/posthog";
 import { Link } from "@/i18n/routing";
 
 export default function PrivateError({
@@ -21,6 +22,7 @@ export default function PrivateError({
 
   useEffect(() => {
     console.error("Private area error boundary:", error);
+    capturePostHogException(error, { error_boundary: "private" });
   }, [error]);
 
   return (
