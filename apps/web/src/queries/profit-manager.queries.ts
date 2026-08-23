@@ -1,4 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 export interface ProfitEntry {
   id: string;
@@ -76,25 +78,33 @@ export const useProfitHistory = (characterId: string) => {
     queryKey: ["characterProfitHistory", characterId, "profitHistory"],
     queryFn: () => getProfitHistoryData(characterId),
     enabled: !!characterId,
-    retry: false,
+    retry: 1,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
 };
 
 export const useAddProfitEntry = () => {
+  const t = useTranslations("Dashboard.ProfitManagerPage.errors");
   return useMutation({
     mutationKey: ["addProfitEntry"],
     mutationFn: (profitEntry: AddProfitEntryParams) =>
       addNewProfitEntry(profitEntry),
     retry: false,
+    onError: () => {
+      toast.error(t("addFailed"));
+    },
   });
 };
 
 export const useDeleteProfitEntry = () => {
+  const t = useTranslations("Dashboard.ProfitManagerPage.errors");
   return useMutation({
     mutationKey: ["deleteProfitEntry"],
     mutationFn: (profitEntryId: string) => deleteProfitEntry(profitEntryId),
     retry: false,
+    onError: () => {
+      toast.error(t("deleteFailed"));
+    },
   });
 };

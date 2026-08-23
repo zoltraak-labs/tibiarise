@@ -88,12 +88,16 @@ export const ProfitTable = ({ character }: { character: string }) => {
   const deleteEntryProfitMutation = useDeleteProfitEntry();
   const DeleteDialog = () => {
     const handleDelete = async () => {
-      const response = await deleteEntryProfitMutation.mutateAsync(
-        String(entryId),
-      );
-      if (response.success) {
-        refetchHistory();
-        setDeleteDialogOpen(false);
+      try {
+        const response = await deleteEntryProfitMutation.mutateAsync(
+          String(entryId),
+        );
+        if (response.success) {
+          refetchHistory();
+          setDeleteDialogOpen(false);
+        }
+      } catch {
+        // Surfaced to the user via useDeleteProfitEntry's onError toast.
       }
     };
 

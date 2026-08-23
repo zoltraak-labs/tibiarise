@@ -13,6 +13,6 @@ export const useGetWorlds = () => {
     queryKey: ["worlds"],
     queryFn: () => getWorlds(),
     staleTime: 60 * 1000, // 1 minute
-    retry: false,
+    retry: 1,
   });
 };
