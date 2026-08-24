@@ -34,10 +34,10 @@ export default function ExperienceSimulatorView() {
   const [goalXP, setGoalXP] = useState(0);
 
   const XP_PRESETS = [
-    { label: "Casual", xp: 10000000, hours: 4 },
-    { label: "Regular", xp: 50000000, hours: 8 },
-    { label: "Hardcore", xp: 150000000, hours: 14 },
-    { label: "No-lifer", xp: 300000000, hours: 20 },
+    { label: t("presets.casual"), xp: 10000000, hours: 4 },
+    { label: t("presets.regular"), xp: 50000000, hours: 8 },
+    { label: t("presets.hardcore"), xp: 150000000, hours: 14 },
+    { label: t("presets.noLifer"), xp: 300000000, hours: 20 },
   ];
 
   // Perform simulator calculations in real time
@@ -138,7 +138,7 @@ export default function ExperienceSimulatorView() {
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container py-6">
+      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container px-4 sm:px-8 py-6">
         {/* Breadcrumb */}
         <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
           <Link href="/" className="text-sage hover:underline">
@@ -166,17 +166,21 @@ export default function ExperienceSimulatorView() {
           <div className="lg:col-span-7 space-y-6">
             <Card radius="md" padding="lg" className="space-y-8">
               <h3 className="text-lg font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border pb-3">
-                <Target className="h-5 w-5 text-sage" /> Simulator Parameters
+                <Target className="h-5 w-5 text-sage" /> {t("form.panelTitle")}
               </h3>
 
               {/* Current Level */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
+                  <Label
+                    htmlFor="current-level"
+                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
+                  >
                     {t("form.currentLevel.label")}
                   </Label>
                   <div className="flex items-center gap-2">
                     <Input
+                      id="current-level"
                       type="number"
                       value={currentLevelInput}
                       onChange={(e) => setCurrentLevelInput(e.target.value)}
@@ -184,43 +188,47 @@ export default function ExperienceSimulatorView() {
                       onKeyDown={(e) =>
                         e.key === "Enter" && commitCurrentLevel()
                       }
-                      className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-ink focus:ring-1 focus:ring-sage focus:outline-none"
+                      className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink focus:ring-1 focus:ring-sage focus:outline-none"
                     />
                     <span className="text-xs font-medium text-ink-3">LVL</span>
                   </div>
                 </div>
                 <p className="text-[10px] text-ink-3 font-mono text-right">
-                  ≥ 1
+                  {t("form.currentLevel.hint")}
                 </p>
               </div>
 
               {/* Goal Level */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
+                  <Label
+                    htmlFor="goal-level"
+                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
+                  >
                     {t("form.goalLevel.label")}
                   </Label>
                   <div className="flex items-center gap-2">
                     <Input
+                      id="goal-level"
                       type="number"
                       value={goalLevelInput}
                       onChange={(e) => setGoalLevelInput(e.target.value)}
                       onBlur={commitGoalLevel}
                       onKeyDown={(e) => e.key === "Enter" && commitGoalLevel()}
-                      className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-sage focus:outline-none"
+                      className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-sage focus:outline-none"
                     />
                     <span className="text-xs font-medium text-ink-3">LVL</span>
                   </div>
                 </div>
                 <p className="text-[10px] text-ink-3 font-mono text-right">
-                  &gt; current level
+                  {t("form.goalLevel.hint")}
                 </p>
               </div>
 
               {/* Hunt Performance Presets */}
               <div className="space-y-3">
                 <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                  Hunt Performance
+                  {t("form.performance")}
                 </Label>
                 <div className="grid grid-cols-4 gap-2">
                   {XP_PRESETS.map((preset) => (
@@ -243,11 +251,15 @@ export default function ExperienceSimulatorView() {
               {/* Daily XP */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
+                  <Label
+                    htmlFor="daily-experience"
+                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
+                  >
                     {t("form.dailyExperience.label")}
                   </Label>
                   <div className="flex items-center gap-2">
                     <Input
+                      id="daily-experience"
                       type="text"
                       inputMode="numeric"
                       value={dailyXpInput}
@@ -259,24 +271,28 @@ export default function ExperienceSimulatorView() {
                       }}
                       onBlur={commitDailyXp}
                       onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
-                      className="w-32 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-sage focus:ring-1 focus:ring-sage focus:outline-none"
+                      className="h-11 sm:h-8 w-36 sm:w-32 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-sage focus:ring-1 focus:ring-sage focus:outline-none"
                     />
                     <span className="text-xs font-medium text-ink-3">XP</span>
                   </div>
                 </div>
                 <p className="text-[10px] text-ink-3 font-mono text-right">
-                  XP per day
+                  {t("form.dailyExperience.hint")}
                 </p>
               </div>
 
               {/* Hours per Day */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                    Hours per Day
+                  <Label
+                    htmlFor="hours-per-day"
+                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
+                  >
+                    {t("form.hoursPerDay.label")}
                   </Label>
                   <div className="flex items-center gap-2">
                     <Input
+                      id="hours-per-day"
                       type="number"
                       min={1}
                       max={24}
@@ -286,7 +302,7 @@ export default function ExperienceSimulatorView() {
                           Math.max(1, Math.min(24, Number(e.target.value))),
                         )
                       }
-                      className="w-20 bg-paper border border-border text-right font-medium font-mono text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-ring focus:outline-none"
+                      className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-ring focus:outline-none"
                     />
                     <span className="text-xs font-medium text-ink-3">
                       h/day
@@ -294,7 +310,7 @@ export default function ExperienceSimulatorView() {
                   </div>
                 </div>
                 <p className="text-[10px] text-ink-3 font-mono text-right">
-                  hunting hours per day
+                  {t("form.hoursPerDay.hint")}
                 </p>
               </div>
 
@@ -303,7 +319,7 @@ export default function ExperienceSimulatorView() {
                 className="w-full mt-2 flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-3 text-sm font-medium text-paper hover:opacity-90 active:scale-[0.98] transition-all border-none"
               >
                 <Zap className="h-4 w-4" />
-                Calculate
+                {t("form.submit.label")}
               </Button>
             </Card>
           </div>
@@ -319,10 +335,10 @@ export default function ExperienceSimulatorView() {
               >
                 <div className="space-y-1">
                   <span className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                    Estimated Timeline
+                    {t("result.timelineLabel")}
                   </span>
                   <div className="text-5xl font-medium text-ink font-mono tabular-nums">
-                    {remainingDays} {remainingDays === 1 ? "Day" : "Days"}
+                    {t("result.days", { count: remainingDays })}
                   </div>
                 </div>
 
@@ -336,14 +352,17 @@ export default function ExperienceSimulatorView() {
                 </div>
 
                 <div className="border-t border-border pt-4 text-xs text-ink-3 leading-relaxed text-left">
-                  By earning{" "}
-                  <span className="text-sage font-medium">
-                    {formatNumberToLocale(dailyExperience)}
-                  </span>{" "}
-                  XP daily, you will advance from Level{" "}
-                  <span className="text-ink font-medium">{currentLevel}</span>{" "}
-                  to Level{" "}
-                  <span className="text-ink-2 font-medium">{goalLevel}</span>.
+                  {t.rich("result.summary", {
+                    xp: formatNumberToLocale(dailyExperience),
+                    current: currentLevel,
+                    goal: goalLevel,
+                    highlight: (chunks) => (
+                      <span className="text-sage font-medium">{chunks}</span>
+                    ),
+                    level: (chunks) => (
+                      <span className="text-ink font-medium">{chunks}</span>
+                    ),
+                  })}
                 </div>
               </Card>
             </div>
@@ -352,7 +371,7 @@ export default function ExperienceSimulatorView() {
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-md border border-border bg-paper-3">
                 <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
-                  Remaining XP
+                  {t("result.remainingXp")}
                 </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
                   {formatNumberToLocale(remainingXP)}
@@ -360,7 +379,7 @@ export default function ExperienceSimulatorView() {
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
                 <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
-                  Total Goal XP
+                  {t("result.totalGoalXp")}
                 </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
                   {formatNumberToLocale(goalXP)}
@@ -368,7 +387,7 @@ export default function ExperienceSimulatorView() {
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
                 <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider font-mono">
-                  XP per Hour
+                  {t("result.xpPerHour")}
                 </div>
                 <div className="text-base font-medium text-sage font-mono mt-1">
                   {formatNumberToLocale(xpPerHour)}
@@ -376,7 +395,7 @@ export default function ExperienceSimulatorView() {
               </div>
               <div className="p-4 rounded-md border border-border bg-paper-3">
                 <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
-                  Weeks Required
+                  {t("result.weeksRequired")}
                 </div>
                 <div className="text-base font-medium text-ink font-mono mt-1">
                   {dailyExperience > 0 ? (remainingDays / 7).toFixed(1) : "∞"}
@@ -390,8 +409,8 @@ export default function ExperienceSimulatorView() {
         {milestones.length > 0 && (
           <div className="space-y-6 mt-4">
             <h3 className="text-xl font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border pb-3">
-              <TrendingUp className="h-5 w-5 text-sage" /> Goal Progress
-              Milestones
+              <TrendingUp className="h-5 w-5 text-sage" />
+              {t("result.milestonesTitle")}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -402,12 +421,12 @@ export default function ExperienceSimulatorView() {
                 >
                   <div className="space-y-4">
                     <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-2 border border-border text-[10px] font-medium text-sage uppercase">
-                      <Award className="h-3 w-3" /> Milestone
+                      <Award className="h-3 w-3" /> {t("result.milestone")}
                     </div>
 
                     <div>
                       <div className="text-[10px] font-medium text-ink-3 uppercase">
-                        Target Level
+                        {t("result.targetLevel")}
                       </div>
                       <div className="text-2xl font-medium text-ink font-mono mt-0.5">
                         Lvl {milestone.level}
@@ -417,16 +436,15 @@ export default function ExperienceSimulatorView() {
                     <div className="flex justify-between items-center border-t border-border pt-3">
                       <div>
                         <div className="text-[9px] font-medium text-ink-3 uppercase">
-                          Days Remaining
+                          {t("result.daysRemaining")}
                         </div>
                         <div className="text-xs font-medium text-sage font-mono mt-0.5">
-                          {milestone.days}{" "}
-                          {milestone.days === 1 ? "day" : "days"}
+                          {t("result.days", { count: milestone.days })}
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="text-[9px] font-medium text-ink-3 uppercase">
-                          Date
+                          {t("result.date")}
                         </div>
                         <div className="text-xs font-medium text-ink mt-0.5">
                           {milestone.date}

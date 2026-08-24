@@ -304,7 +304,7 @@ export default function BossCompanionView() {
                     variant="outline"
                     size="sm"
                     onClick={handleAddMechanic}
-                    className="border-border hover:bg-paper-3 text-ink text-xs h-7 gap-1"
+                    className="border-border hover:bg-paper-3 text-ink text-xs h-11 sm:h-7 gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Adicionar
                   </Button>
@@ -329,7 +329,7 @@ export default function BossCompanionView() {
                         onChange={(e) =>
                           handleMechanicChange(index, "name", e.target.value)
                         }
-                        className="bg-paper border-border text-xs h-8 text-ink"
+                        className="bg-paper border-border text-base sm:text-xs h-11 sm:h-8 text-ink"
                       />
                     </div>
                     <div className="md:col-span-3">
@@ -347,7 +347,7 @@ export default function BossCompanionView() {
                             parseInt(e.target.value, 10) || 0,
                           )
                         }
-                        className="bg-paper border-border text-xs h-8 text-ink"
+                        className="bg-paper border-border text-base sm:text-xs h-11 sm:h-8 text-ink"
                       />
                     </div>
                     <div className="md:col-span-4">
@@ -368,7 +368,7 @@ export default function BossCompanionView() {
                             e.target.value,
                           )
                         }
-                        className="bg-paper border-border text-xs h-8 text-ink"
+                        className="bg-paper border-border text-base sm:text-xs h-11 sm:h-8 text-ink"
                       />
                     </div>
                     <div className="md:col-span-1 flex justify-center pb-0.5">
@@ -377,7 +377,7 @@ export default function BossCompanionView() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleRemoveMechanic(index)}
-                        className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4"
+                        className="h-11 w-11 sm:h-8 sm:w-8 text-ink-3 hover:text-terra hover:bg-paper-4"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>

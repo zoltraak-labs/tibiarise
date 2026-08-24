@@ -6,7 +6,8 @@
   /* Colors */
   --ink: #16120e;
   --ink-2: #48443e;
-  --ink-3: #8c887f;
+  /* Readable muted text: 4.69:1 on --paper-2 and 5.08:1 on --paper. */
+  --ink-3: #6b675f;
   --ink-4: #c4c0b8;
   --paper: #f6f4f0;
   --paper-2: #edeae4;

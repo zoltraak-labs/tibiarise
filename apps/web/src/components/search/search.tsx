@@ -8,6 +8,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
   Input,
 } from "@tibiarise/ui";
@@ -46,22 +47,25 @@ export const Search = () => {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormControl>
-                  <div className="flex bg-card border border-border/70 rounded-[var(--radius-sm)] overflow-hidden focus-within:border-sage/50 focus-within:ring-2 focus-within:ring-sage/10 transition-all">
+                <FormLabel className="sr-only">
+                  {t("searchAnother.label")}
+                </FormLabel>
+                <div className="flex bg-card border border-border/70 rounded-lg overflow-hidden focus-within:border-sage/50 focus-within:ring-2 focus-within:ring-sage/10 transition-[border-color,box-shadow]">
+                  <FormControl>
                     <Input
                       placeholder={t("searchAnother.placeholder")}
-                      className="flex-1 border-none bg-transparent h-10 px-4 text-[13px] text-foreground placeholder:text-ink/60 focus-visible:ring-0 rounded-none"
+                      className="flex-1 min-w-0 border-none bg-transparent h-11 min-h-0 px-4 pr-12 text-base sm:text-[13px] text-foreground placeholder:text-ink-3 focus:ring-0 rounded-none"
                       {...field}
                     />
-                    <Button
-                      type="submit"
-                      aria-label="Search"
-                      className="rounded-none bg-foreground text-background hover:bg-foreground/90 transition-colors"
-                    >
-                      <MagnifyingGlassIcon size={16} weight="bold" />
-                    </Button>
-                  </div>
-                </FormControl>
+                  </FormControl>
+                  <Button
+                    type="submit"
+                    aria-label={t("searchAnother.label")}
+                    className="min-h-0 h-11 w-11 rounded-none bg-foreground text-background hover:bg-foreground/90 transition-colors"
+                  >
+                    <MagnifyingGlassIcon size={16} weight="bold" />
+                  </Button>
+                </div>
                 <FormMessage className="mt-1 text-[11px] text-center" />
               </FormItem>
             )}

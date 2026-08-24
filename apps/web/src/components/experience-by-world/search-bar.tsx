@@ -71,8 +71,8 @@ export const SearchBarExperienceByWorld = () => {
               </FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
-                  <SelectTrigger className="h-9 text-[13px] bg-paper-2 border border-border-strong rounded-sm text-ink-2">
-                    <SelectValue placeholder="Select World" />
+                  <SelectTrigger className="h-11 sm:h-10 text-base sm:text-[13px] bg-paper-2 border border-border-strong rounded-md text-ink-2">
+                    <SelectValue placeholder={t("form.world.placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent className="max-h-[300px]">
@@ -105,7 +105,7 @@ export const SearchBarExperienceByWorld = () => {
               </FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
-                  <SelectTrigger className="h-9 text-[13px] bg-paper-2 border border-border-strong rounded-sm text-ink-2">
+                  <SelectTrigger className="h-11 sm:h-10 text-base sm:text-[13px] bg-paper-2 border border-border-strong rounded-md text-ink-2">
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
@@ -129,7 +129,7 @@ export const SearchBarExperienceByWorld = () => {
         <Button
           type="submit"
           size="icon"
-          className="h-9 w-9 rounded-sm bg-ink text-paper hover:bg-ink-2 transition-colors shrink-0"
+          className="h-11 w-11 min-h-0 rounded-md bg-ink text-paper hover:bg-ink-2 transition-colors shrink-0"
           aria-label={t("form.submit.label")}
         >
           <MagnifyingGlass size={14} weight="bold" />
