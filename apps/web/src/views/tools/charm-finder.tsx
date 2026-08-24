@@ -843,7 +843,10 @@ export default function CharmFinderView() {
             )}
           </Card>
         </div>
-        <PartnershipCard placement="charm-finder-results" className="mt-6" />
+        <PartnershipCard
+          placement="charm-finder-results"
+          className="mt-6 lg:col-span-2"
+        />
       </div>
     </div>
   );
