@@ -17,6 +17,12 @@ import {
 } from "@phosphor-icons/react";
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Input,
   Label,
   Select,
@@ -29,7 +35,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Link } from "@/i18n/routing";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
+import { validateBossMechanics } from "@/domains/boss-room";
 
 interface Mechanic {
   id: string;
@@ -97,10 +104,15 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   // UI Dialog / Edit state
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [editMechanics, setEditMechanics] = useState<Mechanic[]>([]);
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<
+    "connected" | "reconnecting"
+  >("connected");
 
   // Refs for precise time loops
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSpokenRef = useRef<Record<string, number>>({});
+  const connectionInterruptedRef = useRef(false);
 
   // Check if current browser is the host on mount
   useEffect(() => {
@@ -151,8 +163,23 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       toast.info(`Sala atualizada pelo Líder! Status: ${data.status}`);
     });
 
+    eventSource.onopen = () => {
+      setConnectionStatus("connected");
+      if (connectionInterruptedRef.current) {
+        toast.success("Conexão com a sala restabelecida.");
+        connectionInterruptedRef.current = false;
+      }
+    };
+
     eventSource.onerror = (err) => {
       console.error("SSE connection error, attempting reconnect...", err);
+      setConnectionStatus("reconnecting");
+      if (!connectionInterruptedRef.current) {
+        toast.error(
+          "A sincronização foi interrompida. Tentando reconectar automaticamente.",
+        );
+        connectionInterruptedRef.current = true;
+      }
     };
 
     return () => {
@@ -255,7 +282,12 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     action: string,
     updatedMechanics?: Mechanic[],
   ) => {
-    if (!isHost || !hostToken) return;
+    if (!isHost || !hostToken) {
+      toast.error("Apenas o líder da sala pode executar esta ação.");
+      return false;
+    }
+
+    setPendingAction(action);
 
     try {
       const response = await fetch(`/api/rooms/${inviteCode}/action`, {
@@ -273,9 +305,13 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       if (!response.ok) {
         throw new Error("Falha ao propagar comando de sincronização.");
       }
+      return true;
     } catch (err) {
       console.error(err);
       toast.error("Erro de sincronização com o servidor.");
+      return false;
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -287,10 +323,16 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   };
 
   // Copy Invite Code / Share Link
-  const copyInvite = () => {
+  const copyInvite = async () => {
     if (typeof window === "undefined") return;
-    navigator.clipboard.writeText(window.location.href);
-    toast.success("Link da sala copiado! Compartilhe com seu time.");
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Link da sala copiado! Compartilhe com seu time.");
+    } catch {
+      toast.error(
+        "Não foi possível copiar o link. Copie o endereço pela barra do navegador.",
+      );
+    }
   };
 
   // Live Mechanics adjustments dialog handlers
@@ -322,35 +364,36 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   };
 
   const saveLiveMechanics = async () => {
-    await sendRoomAction("UPDATE_MECHANICS", editMechanics);
-    setIsSettingsOpen(false);
-    toast.success("Mecânicas da sala atualizadas com sucesso!");
+    if (validateBossMechanics(editMechanics)) {
+      toast.error(
+        "Revise as mecânicas: use nomes e alertas preenchidos, intervalos positivos e pré-alertas menores que o intervalo.",
+      );
+      return;
+    }
+
+    const saved = await sendRoomAction("UPDATE_MECHANICS", editMechanics);
+    if (saved) {
+      setIsSettingsOpen(false);
+      toast.success("Mecânicas da sala atualizadas com sucesso!");
+    }
+  };
+
+  const handleSettingsOpenChange = (open: boolean) => {
+    if (!open && pendingAction === null) {
+      setEditMechanics(room.mechanics);
+    }
+    setIsSettingsOpen(open);
   };
 
   return (
-    <div className="w-full mx-auto px-4 py-8 relative">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-ink-3 hover:text-ink hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <Link
-          href="/tools"
-          className="text-ink-3 hover:text-ink hover:underline"
-        >
-          Arsenal TibiaRise
-        </Link>
-        <span>›</span>
-        <Link
-          href="/tools/boss-companion"
-          className="text-ink-3 hover:text-ink hover:underline"
-        >
-          Boss Companion
-        </Link>
-        <span>›</span>
-        <span>{translateText(room.bossName)}</span>
-      </div>
+    <div className="relative mx-auto w-full px-4 pb-28 pt-8 sm:px-6 lg:px-8 lg:pb-8">
+      <SharedBreadcrumb
+        className="mb-3"
+        items={[
+          { label: "Boss Companion", href: "/tools/boss-companion" },
+          { label: translateText(room.bossName) },
+        ]}
+      />
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border">
@@ -359,6 +402,16 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         </h1>
         <p className="font-mono text-[12px] text-ink-3">
           Sala de Batalha de Boss Sincronizada
+        </p>
+        <p
+          className={`mt-2 font-mono text-[11px] ${
+            connectionStatus === "connected" ? "text-sage" : "text-terra"
+          }`}
+          aria-live="polite"
+        >
+          {connectionStatus === "connected"
+            ? "Sincronização ao vivo conectada"
+            : "Reconectando à sincronização ao vivo…"}
         </p>
       </div>
 
@@ -447,7 +500,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 size="sm"
                 variant="outline"
                 onClick={copyInvite}
-                className="border-border hover:bg-paper-4 text-xs text-ink gap-1.5 h-8 rounded-md"
+                className="h-11 gap-1.5 rounded-md border-border text-xs text-ink hover:bg-paper-4"
               >
                 Copiar Link <Copy className="w-3 h-3" />
               </Button>
@@ -464,6 +517,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   {room.status !== "RUNNING" ? (
                     <Button
                       onClick={() => sendRoomAction("START")}
+                      disabled={pendingAction !== null}
                       className="bg-sage hover:bg-sage-dark text-paper font-medium col-span-2 gap-2 h-11 rounded-md"
                     >
                       <Play className="w-4 h-4 fill-current" /> Iniciar Combate
@@ -471,6 +525,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   ) : (
                     <Button
                       onClick={() => sendRoomAction("PAUSE")}
+                      disabled={pendingAction !== null}
                       className="bg-terra hover:bg-terra-light text-paper font-medium col-span-2 gap-2 h-11 rounded-md"
                     >
                       <Pause className="w-4 h-4 fill-current" /> Pausar Combate
@@ -480,6 +535,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   <Button
                     variant="outline"
                     onClick={() => sendRoomAction("RESET")}
+                    disabled={pendingAction !== null}
                     className="border-border hover:bg-paper-3 text-ink gap-1.5 h-10 rounded-md"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Reiniciar
@@ -510,7 +566,13 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 variant="ghost"
                 size="icon"
                 onClick={() => setAudioEnabled(!audioEnabled)}
-                className={`h-7 w-7 rounded-md ${audioEnabled ? "text-sage" : "text-ink-3"}`}
+                aria-label={
+                  audioEnabled
+                    ? "Desativar alertas de voz"
+                    : "Ativar alertas de voz"
+                }
+                aria-pressed={audioEnabled}
+                className={`h-11 w-11 rounded-md ${audioEnabled ? "text-sage" : "text-ink-3"}`}
               >
                 {audioEnabled ? (
                   <Volume2 className="w-4 h-4" />
@@ -559,7 +621,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                   value={selectedVoiceName}
                   onValueChange={setSelectedVoiceName}
                 >
-                  <SelectTrigger className="w-full bg-paper-3 border border-border rounded-md text-xs h-9 px-2 text-ink outline-none focus:border-sage">
+                  <SelectTrigger className="h-11 w-full rounded-md border border-border bg-paper-3 px-2 text-base text-ink outline-none focus:border-sage sm:text-sm">
                     <SelectValue placeholder="Select voice" />
                   </SelectTrigger>
                   <SelectContent>
@@ -584,7 +646,8 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {room.mechanics.map((mec) => {
-                const intervalMs = mec.intervalSeconds * 1000;
+                const intervalSeconds = Math.max(1, mec.intervalSeconds);
+                const intervalMs = intervalSeconds * 1000;
                 const currentCycle = Math.floor(elapsed / intervalMs);
                 const nextTrigger = (currentCycle + 1) * intervalMs;
                 const remainingMs = nextTrigger - elapsed;
@@ -614,7 +677,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                       </h3>
                       <div className="flex flex-col gap-1">
                         <span className="text-xs text-ink-3 flex items-center gap-1">
-                          Ciclo: {mec.intervalSeconds}s
+                          Ciclo: {intervalSeconds}s
                         </span>
                         <span className="text-[10px] text-ink-3 italic flex items-center gap-1.5 h-6">
                           <Volume2 className="w-3.5 h-3.5 text-sage" /> &quot;
@@ -676,46 +739,55 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         </div>
       </div>
 
-      {/* Adjust mechanics live dialog drawer overlay */}
-      {isSettingsOpen && (
-        <div className="fixed inset-0 bg-paper/85 z-50 flex items-center justify-center p-4">
-          <div className="p-6 rounded-md border border-border bg-paper-2 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6">
-            <div>
-              <h2 className="text-xl font-medium text-ink">
-                ⚙️ Ajustar Tempos das Mecânicas
-              </h2>
-              <p className="text-xs text-ink-3 mt-1">
-                Ajuste os tempos, modifique alertas de voz ou adicione
-                mecânicas. As mudanças serão propagadas em tempo real para todos
-                na sala.
-              </p>
-            </div>
+      <Dialog open={isSettingsOpen} onOpenChange={handleSettingsOpenChange}>
+        <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto bg-paper-2 p-5 sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-medium text-ink">
+              Ajustar tempos das mecânicas
+            </DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed text-ink-3">
+              Ajuste os intervalos e alertas. As mudanças só serão aplicadas a
+              todos na sala depois que a sincronização for confirmada.
+            </DialogDescription>
+          </DialogHeader>
 
-            <div className="space-y-4">
-              {editMechanics.map((mec, _index) => (
-                <div
+          <div className="space-y-4">
+            {editMechanics.map((mec) => {
+              const fieldId = `mechanic-${mec.id}`;
+              return (
+                <fieldset
                   key={mec.id}
-                  className="p-4 rounded-md border border-border bg-paper-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                  className="grid grid-cols-1 items-end gap-3 rounded-md border border-border bg-paper-3 p-4 md:grid-cols-12"
                 >
+                  <legend className="sr-only">{mec.name}</legend>
                   <div className="md:col-span-4">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      MECÂNICA
-                    </span>
+                    <Label
+                      htmlFor={`${fieldId}-name`}
+                      className="mb-1 block text-[11px] text-ink-3"
+                    >
+                      Mecânica
+                    </Label>
                     <Input
-                      placeholder="Ex: Pisar nos pisos"
+                      id={`${fieldId}-name`}
+                      placeholder="Ex.: Pisar nos pisos"
                       value={mec.name}
                       onChange={(e) =>
                         handleEditMechanicChange(mec.id, "name", e.target.value)
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-sm border-border bg-paper text-base text-ink sm:text-sm"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      INTERVALO (SEG)
-                    </span>
+                    <Label
+                      htmlFor={`${fieldId}-interval`}
+                      className="mb-1 block text-[11px] text-ink-3"
+                    >
+                      Intervalo (seg.)
+                    </Label>
                     <Input
+                      id={`${fieldId}-interval`}
                       type="number"
+                      min={1}
                       placeholder="60"
                       value={mec.intervalSeconds}
                       onChange={(e) =>
@@ -725,15 +797,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                           parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-sm border-border bg-paper text-base text-ink sm:text-sm"
                     />
                   </div>
                   <div className="md:col-span-4">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      VOZ DE ALERTA
-                    </span>
+                    <Label
+                      htmlFor={`${fieldId}-voice`}
+                      className="mb-1 block text-[11px] text-ink-3"
+                    >
+                      Alerta falado
+                    </Label>
                     <Input
-                      placeholder="Fale isto"
+                      id={`${fieldId}-voice`}
+                      placeholder="Ex.: Pisos em cinco segundos"
                       value={mec.voiceAlert}
                       onChange={(e) =>
                         handleEditMechanicChange(
@@ -742,15 +818,20 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                           e.target.value,
                         )
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-sm border-border bg-paper text-base text-ink sm:text-sm"
                     />
                   </div>
                   <div className="md:col-span-1">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      PRÉ (SEG)
-                    </span>
+                    <Label
+                      htmlFor={`${fieldId}-pre-alert`}
+                      className="mb-1 block text-[11px] text-ink-3"
+                    >
+                      Pré (seg.)
+                    </Label>
                     <Input
+                      id={`${fieldId}-pre-alert`}
                       type="number"
+                      min={0}
                       placeholder="5"
                       value={mec.preAlertSeconds}
                       onChange={(e) =>
@@ -760,54 +841,56 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                           parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-sm border-border bg-paper text-base text-ink sm:text-sm"
                     />
                   </div>
-                  <div className="md:col-span-1 flex justify-center pb-0.5">
+                  <div className="flex justify-end md:col-span-1 md:justify-center">
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       onClick={() => handleRemoveEditMechanic(mec.id)}
-                      className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4 rounded-md"
+                      aria-label={`Remover mecânica ${mec.name}`}
+                      className="h-11 w-11 rounded-md text-ink-3 hover:bg-paper-4 hover:text-terra"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
-                </div>
-              ))}
+                </fieldset>
+              );
+            })}
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleAddEditMechanic}
-                className="w-full border-dashed border-border hover:bg-paper-3 text-ink text-xs h-9 gap-1.5 rounded-md"
-              >
-                <Plus className="w-4 h-4" /> Adicionar Nova Mecânica
-              </Button>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setEditMechanics(room.mechanics);
-                  setIsSettingsOpen(false);
-                }}
-                className="hover:bg-paper-3 text-ink-2 rounded-md"
-              >
-                Cancelar
-              </Button>
-              <Button
-                onClick={saveLiveMechanics}
-                className="bg-sage hover:bg-sage-dark text-paper rounded-md"
-              >
-                Salvar e Sincronizar Sala 💾
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleAddEditMechanic}
+              className="min-h-11 w-full gap-1.5 rounded-md border-dashed border-border text-sm text-ink hover:bg-paper-3"
+            >
+              <Plus className="h-4 w-4" /> Adicionar mecânica
+            </Button>
           </div>
-        </div>
-      )}
+
+          <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-3">
+            <Button
+              variant="ghost"
+              onClick={() => handleSettingsOpenChange(false)}
+              disabled={pendingAction !== null}
+              className="min-h-11 rounded-md text-ink-2 hover:bg-paper-3"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={saveLiveMechanics}
+              disabled={pendingAction !== null}
+              className="min-h-11 rounded-md bg-sage text-paper hover:bg-sage-dark"
+            >
+              {pendingAction === "UPDATE_MECHANICS"
+                ? "Sincronizando…"
+                : "Salvar e sincronizar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

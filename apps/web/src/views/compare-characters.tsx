@@ -11,8 +11,8 @@ import {
   FormMessage,
   Input,
 } from "@tibiarise/ui";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Area,
@@ -25,18 +25,18 @@ import {
 } from "recharts";
 import { z } from "zod";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { Link } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
+import { formatNumberToLocaleString } from "@/utils/format-number";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-const formSchema = z.object({
-  firstCharacter: z.string().min(1, "Name is required"),
-  secondCharacter: z.string().min(1, "Name is required"),
-});
+type CompareFormValues = {
+  firstCharacter: string;
+  secondCharacter: string;
+};
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -123,14 +123,15 @@ function StatRow({
   fmtFn?: (v: number) => string;
   higherWins?: boolean;
 }) {
-  const fmt = fmtFn ?? ((v: number) => formatNumberToLocale(v));
+  const locale = useLocale();
+  const fmt = fmtFn ?? ((v: number) => formatNumberToLocaleString(v, locale));
   const maxVal = Math.max(a, b) || 1;
   const aWins = higherWins ? a > b : a < b;
   const bWins = higherWins ? b > a : b < a;
   const tied = a === b;
 
   return (
-    <div className="grid grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border last:border-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center border-b border-border px-3 py-3 last:border-0 sm:grid-cols-[1fr_100px_1fr] sm:px-4">
       {/* A side */}
       <div className="flex items-center gap-2 justify-end">
         <span
@@ -143,7 +144,7 @@ function StatRow({
             </span>
           )}
         </span>
-        <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
+        <div className="hidden h-1.5 w-16 overflow-hidden rounded-pill bg-paper-3 sm:block">
           <div
             className={`h-full rounded-pill transition-all duration-500 ${aWins && !tied ? "bg-sage" : "bg-ink-4"}`}
             style={{ width: `${(a / maxVal) * 100}%` }}
@@ -156,7 +157,7 @@ function StatRow({
       </div>
       {/* B side */}
       <div className="flex items-center gap-2">
-        <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
+        <div className="hidden h-1.5 w-16 overflow-hidden rounded-pill bg-paper-3 sm:block">
           <div
             className={`h-full rounded-pill transition-all duration-500 ${bWins && !tied ? "bg-sage" : "bg-ink-4"}`}
             style={{ width: `${(b / maxVal) * 100}%` }}
@@ -232,17 +233,26 @@ export default function CompareCharactersView() {
     secondCharacter,
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const t = useTranslations("CompareCharactersPage");
+  const locale = useLocale();
+  const formSchema = useMemo(
+    () =>
+      z.object({
+        firstCharacter: z.string().min(1, t("form.name.required")),
+        secondCharacter: z.string().min(1, t("form.name.required")),
+      }),
+    [t],
+  );
+
+  const form = useForm<CompareFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { firstCharacter: "", secondCharacter: "" },
   });
 
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
+  const onSubmit = (data: CompareFormValues) => {
     setFirstCharacter(data.firstCharacter);
     setSecondCharacter(data.secondCharacter);
   };
-
-  const t = useTranslations("CompareCharactersPage");
 
   const char1 = characters?.firstCharacter;
   const char2 = characters?.secondCharacter;
@@ -260,11 +270,11 @@ export default function CompareCharactersView() {
       const s = second[second.length - count + i];
       const d = f?.date ?? s?.date;
       const label = d
-        ? new Date(d).toLocaleDateString(undefined, {
+        ? new Date(d).toLocaleDateString(locale, {
             month: "short",
             day: "numeric",
           })
-        : `Day ${i + 1}`;
+        : t("comparison.chartDay", { day: i + 1 });
       return {
         name: label,
         [name1]: Math.max(0, f?.experience ?? 0),
@@ -275,19 +285,8 @@ export default function CompareCharactersView() {
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 py-6">
-        {/* Breadcrumb */}
-        <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
-          <Link href="/" className="text-sage hover:underline">
-            Home
-          </Link>
-          <span>›</span>
-          <Link href="/tools" className="text-sage hover:underline">
-            Arsenal TibiaRise
-          </Link>
-          <span>›</span>
-          <span>{t("badge")}</span>
-        </div>
+      <div className="mx-auto flex min-h-[85vh] w-full flex-col gap-10 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+        <SharedBreadcrumb className="mb-3" items={[{ label: t("badge") }]} />
 
         {/* Header */}
         <div className="pb-6 mb-6 border-b border-border">
@@ -379,47 +378,47 @@ export default function CompareCharactersView() {
               </div>
 
               {/* Level & Progress */}
-              <SectionLabel>Level &amp; Progress</SectionLabel>
+              <SectionLabel>{t("comparison.levelProgress")}</SectionLabel>
               <StatRow
-                label="Level"
+                label={t("card.level")}
                 a={Number(char1.character.level)}
                 b={Number(char2.character.level)}
                 fmtFn={(v) => String(v)}
               />
               <StatRow
-                label="Total XP"
+                label={t("card.experience")}
                 a={char1.experienceTable[0]?.totalExperience ?? 0}
                 b={char2.experienceTable[0]?.totalExperience ?? 0}
               />
               <StatRow
-                label="XP (30d)"
+                label={t("comparison.xp30Days")}
                 a={getMonthXP(char1)}
                 b={getMonthXP(char2)}
               />
               <StatRow
-                label="Levels (30d)"
+                label={t("comparison.levels30Days")}
                 a={getMonthLevels(char1)}
                 b={getMonthLevels(char2)}
                 fmtFn={(v) => String(v)}
               />
               <StatRow
-                label="Avg XP/Day"
+                label={t("card.medianXPByDay")}
                 a={Math.round(getMonthXP(char1) / 30)}
                 b={Math.round(getMonthXP(char2) / 30)}
               />
               <StatRow
-                label="Avg XP/Week"
+                label={t("card.medianXPByWeek")}
                 a={Math.round(getMonthXP(char1) / 4.3)}
                 b={Math.round(getMonthXP(char2) / 4.3)}
               />
 
               {/* Account */}
-              <SectionLabel>Account</SectionLabel>
+              <SectionLabel>{t("comparison.account")}</SectionLabel>
               <StatRow
-                label="Streak"
+                label={t("comparison.streak")}
                 a={char1.character.streak ?? 0}
                 b={char2.character.streak ?? 0}
-                fmtFn={(v) => `${v}d`}
+                fmtFn={(v) => t("comparison.dayAbbreviation", { days: v })}
               />
             </div>
 

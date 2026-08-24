@@ -46,7 +46,17 @@ test("rooms POST retries invite collisions and returns the public room projectio
   const response = await post(
     new Request("http://test/api/rooms", {
       method: "POST",
-      body: JSON.stringify({ bossName: "Ferumbras", mechanics: [] }),
+      body: JSON.stringify({
+        bossName: "Ferumbras",
+        mechanics: [
+          {
+            name: "Wave",
+            intervalSeconds: 60,
+            voiceAlert: "Wave in five seconds",
+            preAlertSeconds: 5,
+          },
+        ],
+      }),
     }),
   );
   assert.equal(response.status, 200);

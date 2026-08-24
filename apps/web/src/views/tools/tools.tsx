@@ -10,71 +10,36 @@ import {
 import { Card } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
+import { PUBLIC_TOOLS, type PublicToolId } from "@/data/public-navigation";
 import { Link } from "@/i18n/routing";
 
 export default function ToolsView() {
   const t = useTranslations("ToolsPage");
 
-  const tools = [
-    {
-      href: "/tools/charm-finder",
-      isNew: true,
-      icon: <MagnifyingGlass className="w-5 h-5" />,
-      title: t("tools.charmFinder.title"),
-      description: t("tools.charmFinder.description"),
-    },
-    {
-      href: "/tools/loot-split",
-      isNew: false,
-      icon: <Divide className="w-5 h-5" />,
-      title: t("tools.lootSplit.title"),
-      description: t("tools.lootSplit.description"),
-    },
-    {
-      href: "/tools/compare-characters",
-      isNew: false,
-      icon: <UsersThree className="w-5 h-5" />,
-      title: t("tools.compareCharacters.title"),
-      description: t("tools.compareCharacters.description"),
-    },
-    {
-      href: "/tools/experience-simulator",
-      isNew: false,
-      icon: <ChartLineUp className="w-5 h-5" />,
-      title: t("tools.experienceSimulator.title"),
-      description: t("tools.experienceSimulator.description"),
-    },
-    {
-      href: "/tools/boss-companion",
-      isNew: true,
-      icon: <SpeakerHigh className="w-5 h-5" />,
-      title: t("tools.bossCompanion.title"),
-      description: t("tools.bossCompanion.description"),
-    },
-  ];
+  const toolIcons: Record<PublicToolId, React.ReactNode> = {
+    charmFinder: <MagnifyingGlass className="h-5 w-5" />,
+    lootSplit: <Divide className="h-5 w-5" />,
+    compareCharacters: <UsersThree className="h-5 w-5" />,
+    experienceSimulator: <ChartLineUp className="h-5 w-5" />,
+    bossCompanion: <SpeakerHigh className="h-5 w-5" />,
+  };
 
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <span>TibiaRise Arsenal</span>
-      </div>
+    <div className="mx-auto min-h-dvh px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+      <SharedBreadcrumb className="mb-3" items={[{ label: t("title") }]} />
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border">
         <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-          TibiaRise Arsenal
+          {t("title")}
         </h1>
         <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
       </div>
 
       {/* Tool grid — 3 columns */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
-        {tools.map((tool) => (
+        {PUBLIC_TOOLS.map((tool) => (
           <Link key={tool.href} href={tool.href} className="group block">
             <Card
               radius="md"
@@ -83,20 +48,25 @@ export default function ToolsView() {
             >
               <div className="flex items-start justify-between">
                 <div className="w-10 h-10 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center text-sage flex-shrink-0">
-                  {tool.icon}
+                  {toolIcons[tool.id]}
                 </div>
-                {tool.isNew && (
-                  <span className="font-mono text-[9px] font-medium tracking-[0.06em] bg-ink text-paper px-[8px] py-[3px] rounded-full">
-                    {t("newBadge")}
+                <div className="flex flex-wrap justify-end gap-1.5">
+                  <span className="rounded-full border border-sage-mid/40 bg-sage-light px-2 py-1 font-mono text-[9px] font-medium text-sage">
+                    {t("freeBadge")}
                   </span>
-                )}
+                  {tool.isNew && (
+                    <span className="rounded-full bg-ink px-2 py-1 font-mono text-[9px] font-medium tracking-[0.06em] text-paper">
+                      {t("newBadge")}
+                    </span>
+                  )}
+                </div>
               </div>
               <div>
                 <div className="text-[15px] font-medium text-ink mb-[7px]">
-                  {tool.title}
+                  {t(`tools.${tool.id}.title`)}
                 </div>
                 <div className="text-[13px] text-ink-2 leading-snug">
-                  {tool.description}
+                  {t(`tools.${tool.id}.description`)}
                 </div>
               </div>
             </Card>

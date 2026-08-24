@@ -10,7 +10,8 @@ import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { XpHeroStat } from "@/components/characters/xp-hero-stat";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { ProgressLog } from "@/components/progress/progress-log";
-import { Link, useRouter } from "@/i18n/routing";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
+import { useRouter } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
 import {
   CharacterDataProvider,
@@ -32,15 +33,8 @@ function CharacterPageHeader() {
   };
 
   return (
-    <div className="px-8 pt-6 pb-6 border-b border-border">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5">
-        <Link href="/" className="text-sage hover:underline transition-colors">
-          Home
-        </Link>
-        <span>›</span>
-        <span>{t("breadcrumb")}</span>
-      </div>
+    <div className="border-b border-border px-4 pb-6 pt-6 sm:px-6 lg:px-8">
+      <SharedBreadcrumb className="mb-3" items={[{ label: t("breadcrumb") }]} />
 
       {/* Title row: name/vocation left, inline search right */}
       <div className="flex justify-between items-end gap-6 flex-wrap">
@@ -66,11 +60,11 @@ function CharacterPageHeader() {
                 placeholder={t("searchAnother.placeholder")}
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
-                className="border-none bg-transparent h-9 px-3 text-[13px] text-ink placeholder:text-ink-4 outline-none w-[220px]"
+                className="h-11 w-[min(220px,60vw)] border-none bg-transparent px-3 text-base text-ink outline-none placeholder:text-ink-4 sm:text-sm"
               />
               <button
                 type="submit"
-                aria-label="Search"
+                aria-label={t("searchAnother.label")}
                 className="px-3 bg-ink text-paper hover:opacity-90 transition-opacity"
               >
                 <MagnifyingGlassIcon size={14} weight="bold" />

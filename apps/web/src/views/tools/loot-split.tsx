@@ -21,7 +21,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { PlayerBreakdownTable } from "@/components/loot-split/player-breakdown-table";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
-import { Link } from "@/i18n/routing";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { cn } from "@/lib/utils";
 import {
   applyPlayerMappings,
@@ -48,7 +48,7 @@ export default function LootSplitView() {
   const [pasteError, setPasteError] = useState(false);
   const [sessionData, setSessionData] = useState<SessionData>();
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [copiedFull, _setCopiedFull] = useState(false);
+  const [copiedFull, setCopiedFull] = useState(false);
   const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
   const [aggregationEnabled, setAggregationEnabled] = useState(false);
@@ -86,10 +86,14 @@ export default function LootSplitView() {
       ? Math.round(transfers.profitEach)
       : 0;
 
-  function copyText(text: string, setter: (v: any) => void, key: any) {
-    navigator.clipboard.writeText(text).catch(() => {});
-    setter(key);
-    setTimeout(() => setter(null), 1800);
+  async function copyText(text: string, setter: (v: any) => void, key: any) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setter(key);
+      setTimeout(() => setter(null), 1800);
+    } catch {
+      toast.error(t("form.result.copyError"));
+    }
   }
 
   function transferCmd(t: Transfer) {
@@ -116,6 +120,7 @@ export default function LootSplitView() {
       if (text) applyText(text);
     } catch {
       textareaRef.current?.focus();
+      toast.error(t("form.result.clipboardBlocked"));
     }
   }
 
@@ -181,16 +186,26 @@ export default function LootSplitView() {
     });
   }
 
-  function copyAllMessages() {
+  async function copyAllMessages() {
     if (!transfers) return;
     const text = transfers.transfers
-      .map(
-        (tr) =>
-          `${tr.from} needs to pay ${formatNumberToLocaleString(tr.amount, locale)} to ${tr.to}. (transfer ${tr.amount} to ${tr.to})`,
+      .map((tr) =>
+        t("form.result.fullTransferMessage", {
+          from: tr.from,
+          amount: formatNumberToLocaleString(tr.amount, locale),
+          to: tr.to,
+          command: transferCmd(tr),
+        }),
       )
       .join("\n");
-    navigator.clipboard.writeText(text);
-    toast(t("form.result.copied"));
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedFull(true);
+      toast.success(t("form.result.copied"));
+      setTimeout(() => setCopiedFull(false), 1800);
+    } catch {
+      toast.error(t("form.result.copyError"));
+    }
   }
 
   function _getInitials(name: string) {
@@ -203,33 +218,19 @@ export default function LootSplitView() {
   }
 
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <Link href="/tools" className="text-sage hover:underline">
-          Arsenal TibiaRise
-        </Link>
-        <span>›</span>
-        <span>{t("title") || "Loot Split"}</span>
-      </div>
+    <div className="mx-auto min-h-dvh px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+      <SharedBreadcrumb className="mb-3" items={[{ label: t("title") }]} />
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border">
         <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-          {t("title") || "Loot Split"}
+          {t("title")}
         </h1>
-        <p className="font-mono text-[12px] text-ink-3">
-          {t("description") ||
-            "It makes it easier to calculate the division of loot between team members."}
-        </p>
+        <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
       </div>
 
       {/* Two-column layout */}
-      <div className="grid grid-cols-[420px_1fr] gap-[14px]">
+      <div className="grid grid-cols-1 gap-[14px] xl:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]">
         {/* ── Left: Input ── */}
         <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
           <div>
@@ -237,14 +238,13 @@ export default function LootSplitView() {
               htmlFor="hunt-session-textarea"
               className="block text-[15px] font-medium tracking-[-0.015em] text-ink mb-1"
             >
-              {t("form.session.label") || "Paste your hunt session data"}
+              {t("form.session.label")}
             </label>
             <div
               id="hunt-session-description"
               className="font-mono text-[11px] text-ink-3"
             >
-              {t("form.session.description") ||
-                "Paste your Tibia party hunt analyzer log directly below."}
+              {t("form.session.description")}
             </div>
           </div>
 
@@ -265,7 +265,7 @@ export default function LootSplitView() {
               <rect x="9" y="2" width="13" height="13" rx="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
-            {t("form.result.pasteClipboard") || "Paste from Clipboard"}
+            {t("form.result.pasteClipboard")}
           </Button>
 
           {/* Dropzone textarea */}
@@ -302,12 +302,10 @@ export default function LootSplitView() {
                 </svg>
                 <div>
                   <div className="font-mono text-[11px] font-medium text-ink mb-1">
-                    {t("form.session.step1") ||
-                      "1. Copy log from Tibia party analyzer"}
+                    {t("form.session.step1")}
                   </div>
                   <div className="font-mono text-[11px] text-ink-3">
-                    {t("form.session.step2") ||
-                      "2. Paste log here or click Paste button"}
+                    {t("form.session.step2")}
                   </div>
                 </div>
               </div>
@@ -320,15 +318,14 @@ export default function LootSplitView() {
               onPaste={(e) => applyText(e.clipboardData.getData("text"))}
               aria-describedby="hunt-session-description"
               aria-invalid={pasteError || undefined}
-              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-ink resize-none leading-[1.65] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-mid"
+              className="absolute inset-0 h-full w-full resize-none border-none bg-transparent p-[14px] font-mono text-base leading-[1.65] text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-mid sm:text-xs"
             />
           </div>
 
           {/* Error state */}
           {pasteError && (
             <div className="font-mono text-[11px] text-terra px-3 py-2 bg-terra-light border border-terra-light rounded-[var(--radius-sm)]">
-              {t("form.session.error") ||
-                "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
+              {t("form.session.error")}
             </div>
           )}
 
@@ -377,7 +374,7 @@ export default function LootSplitView() {
                         return (
                           <li
                             key={player.name}
-                            className="flex items-center justify-between gap-3"
+                            className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                           >
                             <span
                               id={mappingDescriptionId}
@@ -397,7 +394,7 @@ export default function LootSplitView() {
                                   name: player.name,
                                 })}
                                 aria-describedby={mappingDescriptionId}
-                                className="w-[180px] shrink-0 px-2 py-1 text-[11px]"
+                                className="min-h-11 w-full shrink-0 px-2 py-1 text-sm sm:w-[180px] sm:text-xs"
                               >
                                 <SelectValue />
                               </SelectTrigger>
@@ -440,7 +437,7 @@ export default function LootSplitView() {
         <Card
           radius="md"
           padding="none"
-          className="flex flex-col overflow-hidden min-h-[420px]"
+          className="flex min-w-0 flex-col overflow-hidden min-h-[420px]"
         >
           {!sessionData || !transfers ? (
             /* Empty state */
@@ -460,11 +457,10 @@ export default function LootSplitView() {
               </div>
               <div>
                 <div className="text-[16px] font-medium tracking-[-0.015em] text-ink mb-1.5">
-                  {t("form.result.awaitingLogs") || "Awaiting Party Hunt Logs"}
+                  {t("form.result.awaitingLogs")}
                 </div>
                 <div className="font-mono text-[12px] text-ink-3 leading-relaxed max-w-[280px] mx-auto">
-                  {t("form.result.description") ||
-                    "Paste your hunt session data on the left and get an instant breakdown."}
+                  {t("form.result.description")}
                 </div>
               </div>
             </div>
@@ -475,10 +471,12 @@ export default function LootSplitView() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="text-[15px] font-medium tracking-[-0.015em] text-ink mb-1">
-                    Session Breakdown
+                    {t("form.result.sessionBreakdown")}
                   </div>
                   <div className="font-mono text-[11px] text-ink-3">
-                    {enabledPlayers.length} players active
+                    {t("form.result.activePlayers", {
+                      count: enabledPlayers.length,
+                    })}
                   </div>
                 </div>
               </div>
@@ -507,10 +505,10 @@ export default function LootSplitView() {
               )}
 
               {/* Session totals */}
-              <div className="grid grid-cols-3 gap-[10px]">
+              <div className="grid grid-cols-1 gap-[10px] sm:grid-cols-3">
                 {[
                   {
-                    label: "Total Loot",
+                    label: t("form.result.totalLoot"),
                     value: sessionData.players.reduce(
                       (s, p) => s + (p.loot ?? 0),
                       0,
@@ -518,7 +516,7 @@ export default function LootSplitView() {
                     colorClass: "text-ink",
                   },
                   {
-                    label: "Total Supplies",
+                    label: t("form.result.totalSupplies"),
                     value: sessionData.players.reduce(
                       (s, p) => s + (p.supplies ?? 0),
                       0,
@@ -526,7 +524,7 @@ export default function LootSplitView() {
                     colorClass: "text-ink-2",
                   },
                   {
-                    label: "Total Balance",
+                    label: t("form.result.totalBalanceLabel"),
                     value: transfers.profitEach * enabledPlayers.length,
                     colorClass: "text-sage",
                   },
@@ -564,18 +562,16 @@ export default function LootSplitView() {
                   <path d="M12 8v4M12 16h.01" />
                 </svg>
                 <div className="font-mono text-[11px] text-sage">
-                  Fair share per player:{" "}
-                  <strong>
-                    {formatNumberToLocaleString(fairShare, locale)}
-                  </strong>{" "}
-                  gold each
+                  {t("form.result.fairShare", {
+                    amount: formatNumberToLocaleString(fairShare, locale),
+                  })}
                 </div>
               </div>
 
               {/* Player breakdown table */}
               <div>
                 <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
-                  Player breakdown
+                  {t("form.result.playerBreakdown")}
                 </div>
                 <PlayerBreakdownTable
                   activePlayers={adjustedPlayers.filter(
@@ -593,8 +589,7 @@ export default function LootSplitView() {
               {transfers.transfers.length > 0 ? (
                 <div>
                   <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
-                    {t("form.result.recommendedTransfers") ||
-                      "Required transfers"}
+                    {t("form.result.recommendedTransfers")}
                   </div>
                   <div className="flex flex-col gap-[7px]">
                     {transfers.transfers.map((transfer, i) => (
@@ -640,15 +635,15 @@ export default function LootSplitView() {
                               copyText(transferCmd(transfer), setCopiedIdx, i)
                             }
                             className={cn(
-                              "font-mono text-[11px] font-medium px-3 py-[5px] rounded-full border-none cursor-pointer transition-colors",
+                              "min-h-11 rounded-full border-none px-4 font-mono text-[11px] font-medium transition-colors",
                               copiedIdx === i
                                 ? "bg-sage text-white"
                                 : "bg-ink text-paper",
                             )}
                           >
                             {copiedIdx === i
-                              ? t("form.result.copied") || "Copied!"
-                              : t("form.result.copy") || "Copy"}
+                              ? t("form.result.copied")
+                              : t("form.result.copy")}
                           </Button>
                         </div>
                       </div>
@@ -661,14 +656,13 @@ export default function LootSplitView() {
                       type="button"
                       onClick={copyAllMessages}
                       className={cn(
-                        "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-medium border-none cursor-pointer transition-colors",
+                        "min-h-11 rounded-[var(--radius-sm)] border-none px-[18px] py-[10px] text-[12px] font-medium transition-colors",
                         copiedFull ? "bg-sage text-white" : "bg-ink text-paper",
                       )}
                     >
                       {copiedFull
-                        ? t("form.result.copied") || "Copied!"
-                        : t("form.result.copyFull") ||
-                          "Copy Full Clipboard Message"}
+                        ? t("form.result.copied")
+                        : t("form.result.copyFull")}
                     </Button>
                     {[...new Set(transfers.transfers.map((tr) => tr.from))].map(
                       (payer) => (
@@ -683,7 +677,7 @@ export default function LootSplitView() {
                             copyText(text, setCopiedPayer, payer);
                           }}
                           className={cn(
-                            "font-mono text-[11px] bg-transparent border-none px-1 py-2 -mx-1 -my-2 cursor-pointer transition-colors",
+                            "min-h-11 bg-transparent border-none px-2 py-2 font-mono text-[11px] transition-colors",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:rounded-sm",
                             copiedPayer === payer
                               ? "text-sage"
@@ -691,8 +685,10 @@ export default function LootSplitView() {
                           )}
                         >
                           {copiedPayer === payer
-                            ? `Copied ${payer}!`
-                            : `Copy ${payer} transfers`}
+                            ? t("form.result.copied")
+                            : t("form.result.copyPlayerTransfers", {
+                                player: payer,
+                              })}
                         </Button>
                       ),
                     )}
@@ -700,8 +696,7 @@ export default function LootSplitView() {
                 </div>
               ) : (
                 <div className="font-mono text-[12px] text-ink-3 p-5 border border-dashed border-border rounded-[var(--radius-sm)] text-center">
-                  {t("form.result.balanced") ||
-                    "Split is perfectly balanced. No bank transfers needed!"}
+                  {t("form.result.balanced")}
                 </div>
               )}
             </div>

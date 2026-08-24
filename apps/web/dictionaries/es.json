@@ -8,6 +8,12 @@
     "exploreAllTools": "Explora todas las herramientas de TibiaRise →"
   },
   "ErrorStates": {
+    "publicBoundary": {
+      "title": "No se pudo cargar esta página",
+      "description": "Inténtalo de nuevo. Si el problema continúa, vuelve al inicio y elige otro camino.",
+      "retry": "Intentar de nuevo",
+      "goHome": "Volver al inicio"
+    },
     "boundary": {
       "title": "Algo salió mal",
       "description": "Ocurrió un error inesperado al cargar esta página. Puedes intentarlo de nuevo o volver a tu panel.",
@@ -54,6 +60,9 @@
     "examples": "Mira a los mejores jugadores de tu servidor y sus últimas hazañas.",
     "tips": "Aprende a trackear eficazmente tu progreso diario de XP y a planificar tu próximo level up.",
     "Bento": {
+      "sectionLabel": "Destacados de la comunidad",
+      "level": "Level {level}",
+      "empty": "Todavía no hay datos para este período.",
       "risingStars": {
         "title": "Destacados de XP",
         "subtitle": "Mayores ganancias de XP ayer",
@@ -76,6 +85,22 @@
         "subtitle": "Hunts recientes registradas por la comunidad",
         "totalProfitLabel": "Profit total registrado",
         "gold": "{amount} Gold"
+      }
+    },
+    "Paths": {
+      "title": "Elige el camino adecuado para lo que quieres hacer.",
+      "description": "Las herramientas públicas funcionan sin cuenta. El panel reúne recursos personales de seguimiento y colaboración después de iniciar sesión.",
+      "public": {
+        "badge": "Gratis · sin cuenta",
+        "title": "Resolver una tarea ahora",
+        "description": "Abre el Arsenal para dividir loot, comparar personajes, planificar levels, configurar charms o sincronizar alertas de bosses.",
+        "cta": "Explorar herramientas"
+      },
+      "account": {
+        "badge": "Requiere cuenta",
+        "title": "Seguir tu progreso",
+        "description": "Gestiona personajes verificados, historial de profit y parties en tu panel.",
+        "cta": "Abrir mi panel"
       }
     },
     "Features": {
@@ -310,7 +335,8 @@
     "form": {
       "name": {
         "label": "Nombre del personaje",
-        "placeholder": "Escribe el nombre del personaje..."
+        "placeholder": "Escribe el nombre del personaje...",
+        "required": "Introduce el nombre del personaje."
       },
       "submit": {
         "label": "Comparar ahora"
@@ -340,6 +366,15 @@
     "badge": "Comparar personajes",
     "statComparison": {
       "title": "Comparación de estadísticas"
+    },
+    "comparison": {
+      "levelProgress": "Level y progreso",
+      "xp30Days": "XP en 30 días",
+      "levels30Days": "Levels en 30 días",
+      "account": "Cuenta",
+      "streak": "Racha",
+      "dayAbbreviation": "{days}d",
+      "chartDay": "Día {day}"
     },
     "xpHistoryTitle": "Historial de XP de los últimos 30 días",
     "achievementHistory": "Hazañas y mejores momentos de cada personaje, como los mayores picos de XP en 24h.",
@@ -406,6 +441,41 @@
         "label": "Simular progreso"
       }
     },
+    "presets": {
+      "casual": "Casual",
+      "regular": "Regular",
+      "hardcore": "Intenso",
+      "intense": "Maratón"
+    },
+    "controls": {
+      "parameters": "Parámetros de la simulación",
+      "currentMinimum": "Mínimo: level 1",
+      "goalMinimum": "Debe ser mayor que el level actual",
+      "performance": "Ritmo de hunt",
+      "xpPerDayHint": "XP por día",
+      "hoursPerDay": "Horas por día",
+      "hoursUnit": "h/día",
+      "hoursHint": "Tiempo diario de hunt",
+      "calculate": "Actualizar simulación"
+    },
+    "results": {
+      "estimatedTimeline": "Tiempo estimado",
+      "unavailable": "No disponible",
+      "unavailableDescription": "Introduce una XP diaria mayor que cero para calcular el plazo y la fecha estimada.",
+      "duration": "{days, plural, one {# día} other {# días}}",
+      "summary": "Con <strong>{dailyXp}</strong> de XP al día, avanzarás del level {currentLevel} al level {goalLevel}.",
+      "remainingXp": "XP restante",
+      "totalGoalXp": "XP total de la meta",
+      "xpPerHour": "XP por hora",
+      "weeksRequired": "Semanas necesarias"
+    },
+    "milestones": {
+      "title": "Hitos del progreso",
+      "badge": "Hito",
+      "targetLevel": "Level estimado",
+      "daysRemaining": "Plazo",
+      "date": "Fecha"
+    },
     "result": {
       "message": "Haciendo <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> de XP al día, alcanzarás el level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> en <daysHighlight>{days}</daysHighlight> días.",
       "estimatedDate": "Previsión para alcanzar el level"
@@ -448,7 +518,7 @@
         },
         {
           "question": "¿Esta calculadora usa el historial real de mi personaje?",
-          "answer": "Sí, si tu personaje está monitoreado por TibiaRise, su historial diario de experiencia se usa automáticamente para sugerir un promedio realista."
+          "answer": "No automáticamente. Introduce tu promedio diario de XP; puedes calcularlo desde tu historial en TibiaRise antes de usar el simulador."
         }
       ]
     }
@@ -488,6 +558,7 @@
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copiar comando",
         "copied": "Copiado al portapapeles.",
+        "copyError": "No se pudo copiar. Comprueba el permiso del navegador e inténtalo de nuevo.",
         "awaitingLogs": "A la espera de logs del Party Hunt Analyzer",
         "balanced": "El split está perfectamente equilibrado. No se necesitan transferencias.",
         "recommendedTransfers": "Transferencias recomendadas",
@@ -497,8 +568,29 @@
         "clipboardBlocked": "Acceso al portapapeles bloqueado. Utiliza Ctrl+V (o Cmd+V) para pegar directamente.",
         "transfersText": "transfiere",
         "toText": "a",
+        "sessionBreakdown": "Resumen de la sesión",
+        "activePlayers": "{count, plural, one {# jugador incluido} other {# jugadores incluidos}}",
+        "totalLoot": "Loot total",
+        "totalSupplies": "Supplies totales",
+        "totalBalanceLabel": "Saldo total",
+        "fairShare": "Parte justa por jugador: {amount} gold",
+        "playerBreakdown": "Detalle por jugador",
+        "fullTransferMessage": "{from} debe transferir {amount} a {to}. ({command})",
         "breakdown": {
-          "finalProfit": "Profit final"
+          "finalProfit": "Profit final",
+          "tableLabel": "Detalle de jugadores",
+          "player": "Jugador",
+          "loot": "Loot",
+          "supplies": "Supplies",
+          "balance": "Saldo",
+          "extraExpense": "Gasto extra",
+          "adjustment": "Ajuste",
+          "actions": "Acciones",
+          "even": "Saldado",
+          "excluded": "Excluido",
+          "empty": "No hay jugadores en la sesión",
+          "remove": "Quitar a {player} del split",
+          "restore": "Restaurar a {player} en el split"
         }
       }
     },
@@ -599,6 +691,7 @@
       "optimalTitle": "Configuración óptima",
       "optimalDescription": "Asignaciones globales calculadas para el máximo DPS.",
       "efficiency": "{pct}% de Eficiencia",
+      "strategyLabel": "Estrategias de asignación",
       "kills": "Bajas: {count}",
       "weak": "Débil:",
       "immune": "Inmune:",
@@ -726,6 +819,7 @@
     },
     "openTool": "Abrir herramienta",
     "newBadge": "Nuevo",
+    "freeBadge": "Gratis",
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Encuentra las mejores opciones del Bestiary para focar y liberar tus charms."
@@ -791,6 +885,7 @@
     "world": "Mundo",
     "tools": "Herramientas",
     "menu": "Menú",
+    "close": "Cerrar",
     "toolsDrawer": {
       "title": "Herramientas de TibiaRise"
     },
@@ -802,7 +897,9 @@
       "charmFinder": "Charm Finder",
       "charmFinderDesc": "Explora y consulta el bestiario.",
       "simulator": "Simulador",
-      "simulatorDesc": "Simulador de experiencia interactivo."
+      "simulatorDesc": "Simulador de experiencia interactivo.",
+      "bossCompanion": "Boss Companion",
+      "bossCompanionDesc": "Sincroniza timers y alertas de voz."
     },
     "contribute": "Contribuir / apoyar",
     "contributeDesc": "Mantén el proyecto activo",
@@ -1218,6 +1315,13 @@
   },
   "Footer": {
     "madeWith": "Desarrollado por",
+    "description": "Herramientas públicas y recursos de seguimiento para jugadores de Tibia, con una experiencia tranquila, directa y transparente.",
+    "explore": "Explorar",
+    "trust": "Información y confianza",
+    "tools": "Herramientas gratuitas",
+    "rankings": "Rankings por mundo",
+    "support": "Apoya el proyecto",
+    "partners": "Colaboraciones",
     "discord": "Únete a nuestro servidor de Discord",
     "tibia": "<tibia>Tibia</tibia> es una marca registrada de <cip>CipSoft GmbH</cip>. Tibia y todos los contenidos asociados son marcas y propiedades intelectuales con copyright.",
     "thanks": "Agradecimientos especiales a <data>TibiaData</data>, <wiki>TibiaWiki</wiki> y <trade>TibiaTrade</trade> por proveer datos y recursos inestimables.",

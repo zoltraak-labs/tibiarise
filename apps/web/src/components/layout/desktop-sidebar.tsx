@@ -24,6 +24,10 @@ import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { signInGoogleAction } from "@/app/actions/auth.action";
+import {
+  PUBLIC_NAVIGATION,
+  type PublicNavigationId,
+} from "@/data/public-navigation";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
@@ -41,9 +45,24 @@ export function DesktopSidebar() {
     pathname === "/pt" ||
     pathname === "/" ||
     pathname.endsWith("/(public)");
-  const isWorldActive = pathname.includes("/world");
-  const isToolsActive = pathname.includes("/tools");
-  const isSupportActive = pathname.includes("/support");
+  const publicIcons: Record<PublicNavigationId, PhosphorIcon> = {
+    home: House,
+    world: Compass,
+    tools: Wrench,
+    support: HandHeart,
+  };
+  const publicLabels: Record<PublicNavigationId, string> = {
+    home: t("nav.search"),
+    world: t("nav.experienceByWorld"),
+    tools: t("nav.tools"),
+    support: t("nav.contribute"),
+  };
+  const publicActive: Record<PublicNavigationId, boolean> = {
+    home: isHomeActive,
+    world: pathname.includes("/world"),
+    tools: pathname.includes("/tools"),
+    support: pathname.includes("/support"),
+  };
 
   const isCharactersActive = pathname.includes("/characters");
   const isProfitActive = pathname.includes("/profit-manager");
@@ -76,30 +95,15 @@ export function DesktopSidebar() {
           {tSidebar("publicSectionTitle")}
         </div>
         <nav className="px-0">
-          <SidebarNavItem
-            icon={House}
-            title={t("nav.search") || "Home Search"}
-            href="/"
-            active={isHomeActive}
-          />
-          <SidebarNavItem
-            icon={Compass}
-            title={t("nav.experienceByWorld") || "Rankings"}
-            href="/world"
-            active={isWorldActive}
-          />
-          <SidebarNavItem
-            icon={Wrench}
-            title={t("nav.tools") || "Tools"}
-            href="/tools"
-            active={isToolsActive}
-          />
-          <SidebarNavItem
-            icon={HandHeart}
-            title={t("nav.contribute") || "Support"}
-            href="/support"
-            active={isSupportActive}
-          />
+          {PUBLIC_NAVIGATION.map((item) => (
+            <SidebarNavItem
+              key={item.id}
+              icon={publicIcons[item.id]}
+              title={publicLabels[item.id]}
+              href={item.href}
+              active={publicActive[item.id]}
+            />
+          ))}
         </nav>
 
         {/* User dashboard section */}
@@ -237,6 +241,7 @@ function SidebarNavItem({
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2.5 px-[18px] py-2.5 text-[13px] transition-colors duration-100 border-l-2",
         active

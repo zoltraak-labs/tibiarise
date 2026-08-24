@@ -71,9 +71,7 @@ export function PlayerBreakdownTable({
             )}
           >
             {p.name}
-            {isRemoved && (
-              <span className="sr-only"> (excluded from split)</span>
-            )}
+            {isRemoved && <span className="sr-only"> ({t("excluded")})</span>}
           </div>
         </div>
 
@@ -112,7 +110,7 @@ export function PlayerBreakdownTable({
         {/* Extra Expenses */}
         <div role="cell" className="relative justify-self-end w-[80px]">
           <label className="sr-only" htmlFor={`extra-expense-${p.name}`}>
-            Extra expense for {p.name}
+            {t("extraExpense")}: {p.name}
           </label>
           <Input
             id={`extra-expense-${p.name}`}
@@ -152,11 +150,11 @@ export function PlayerBreakdownTable({
                 ? `−${formatNumberToLocaleString(Math.abs(diff), locale)}`
                 : isNeg
                   ? `+${formatNumberToLocaleString(Math.abs(diff), locale)}`
-                  : "Even"}
+                  : t("even")}
             </span>
           ) : (
             <span className="font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border text-ink-3 bg-paper-3 border-border">
-              Excluded
+              {t("excluded")}
             </span>
           )}
         </div>
@@ -177,7 +175,7 @@ export function PlayerBreakdownTable({
 
   return (
     <div className="overflow-x-auto rounded-[var(--radius-sm)] border border-border bg-paper">
-      <div role="table" aria-label="Player breakdown" className="min-w-[820px]">
+      <div role="table" aria-label={t("tableLabel")} className="min-w-[820px]">
         {/* Table Headers */}
         <div role="rowgroup">
           <div
@@ -186,14 +184,14 @@ export function PlayerBreakdownTable({
           >
             {(
               [
-                ["Player", "text-left"],
-                ["Loot", "text-right"],
-                ["Supplies", "text-right"],
-                ["Balance", "text-right"],
+                [t("player"), "text-left"],
+                [t("loot"), "text-right"],
+                [t("supplies"), "text-right"],
+                [t("balance"), "text-right"],
                 [t("finalProfit"), "text-right"],
-                ["Extra Exp.", "text-right"],
-                ["Adjustment", "text-right"],
-                ["Actions", "text-center"],
+                [t("extraExpense"), "text-right"],
+                [t("adjustment"), "text-right"],
+                [t("actions"), "text-center"],
               ] as [string, string][]
             ).map(([h, align], i) => (
               <div
@@ -202,7 +200,7 @@ export function PlayerBreakdownTable({
                 className={cn(
                   "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
                   align,
-                  h === "Actions" && "sr-only",
+                  h === t("actions") && "sr-only",
                 )}
               >
                 {h}
@@ -234,7 +232,7 @@ export function PlayerBreakdownTable({
                 role="cell"
                 className="text-center py-6 font-mono text-[11px] text-ink-4"
               >
-                No players in session
+                {t("empty")}
               </div>
             </div>
           )}

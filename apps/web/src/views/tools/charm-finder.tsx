@@ -32,8 +32,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getCreatureDetails } from "@/app/actions/charm-finder";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import { CHARMS } from "@/data/charms";
-import { Link } from "@/i18n/routing";
 import { normalizeCreature } from "@/lib/charm-finder/normalize";
 import { cn } from "@/lib/utils";
 import type { TibiaWikiCreature } from "@/models/tibia-data.model";
@@ -168,11 +168,11 @@ export default function CharmFinderView() {
       }
       setCreaturesData(loadedCreatures);
 
-      const candidateCharms = selectedCharms
-        .map((name) => CHARMS.find((c) => c.name === name))
-        .filter(Boolean)
-        .map((c) => CHARM_MECHANICS[c?.id])
-        .filter(Boolean);
+      const candidateCharms = selectedCharms.flatMap((name) => {
+        const charm = CHARMS.find((candidate) => candidate.name === name);
+        const mechanics = charm ? CHARM_MECHANICS[charm.id] : undefined;
+        return mechanics ? [mechanics] : [];
+      });
 
       const normalizedCreatures = loadedCreatures
         .filter((c) => c.data !== undefined)
@@ -209,19 +209,11 @@ export default function CharmFinderView() {
   const currentSetup = setups.find((s) => s.strategy === activeStrategy);
 
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <Link href="/tools" className="text-sage hover:underline">
-          Arsenal TibiaRise
-        </Link>
-        <span>›</span>
-        <span>{t("CharmFinderPage.title")}</span>
-      </div>
+    <div className="mx-auto min-h-dvh px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+      <SharedBreadcrumb
+        className="mb-3"
+        items={[{ label: t("CharmFinderPage.title") }]}
+      />
 
       {/* Page header */}
       <div className="pb-6 mb-6 border-b border-border">
@@ -240,7 +232,7 @@ export default function CharmFinderView() {
           {/* Card 1: Setup and Unlocked Charms */}
           <Card radius="md" padding="md">
             {/* Level & Budget Configuration Inputs */}
-            <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-border">
+            <div className="mb-4 grid grid-cols-1 gap-4 border-b border-border pb-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3">
                   {t("CharmFinderPage.characterLevel")}
@@ -252,7 +244,7 @@ export default function CharmFinderView() {
                   onChange={(e) =>
                     setCharacterLevel(parseInt(e.target.value, 10) || 0)
                   }
-                  className="h-9 text-[13px] px-3 bg-paper border-border"
+                  className="h-11 bg-paper px-3 text-base border-border sm:text-sm"
                   min="0"
                 />
               </div>
@@ -270,7 +262,7 @@ export default function CharmFinderView() {
                         : (parseInt(val, 10) as 2 | 6),
                     );
                   }}
-                  className="w-full h-9 px-3 text-[13px] bg-paper border border-border rounded-[var(--radius-sm)] outline-none focus:border-sage focus:ring-3 focus:ring-sage-light transition-all duration-200 text-ink cursor-pointer"
+                  className="h-11 w-full cursor-pointer rounded-[var(--radius-sm)] border border-border bg-paper px-3 text-base text-ink outline-none transition-all duration-200 focus:border-sage focus:ring-3 focus:ring-sage-light sm:text-sm"
                 >
                   <option value={2}>
                     {t("CharmFinderPage.budgetOptions.free")}
@@ -285,7 +277,7 @@ export default function CharmFinderView() {
               </div>
             </div>
 
-            <div className="flex items-start justify-between mb-1">
+            <div className="mb-1 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/30 flex items-center justify-center text-sage flex-shrink-0">
                   <Star className="w-3.5 h-3.5" weight="duotone" />
@@ -296,14 +288,16 @@ export default function CharmFinderView() {
               </div>
               <div className="flex gap-1.5">
                 <button
+                  type="button"
                   onClick={handleSelectAll}
-                  className="font-mono text-[10px] text-sage bg-sage-light border border-sage-mid/40 rounded-full px-2.5 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
+                  className="min-h-11 rounded-full border border-sage-mid/40 bg-sage-light px-3 font-mono text-[11px] text-sage transition-[filter] hover:brightness-95"
                 >
                   {t("CharmFinderPage.selectAll")}
                 </button>
                 <button
+                  type="button"
                   onClick={handleClearAll}
-                  className="font-mono text-[10px] text-ink-3 bg-paper border border-border rounded-full px-2.5 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
+                  className="min-h-11 rounded-full border border-border bg-paper px-3 font-mono text-[11px] text-ink-3 transition-[filter] hover:brightness-95"
                 >
                   {t("CharmFinderPage.clearAll")}
                 </button>
@@ -324,24 +318,29 @@ export default function CharmFinderView() {
             </p>
 
             <TooltipProvider>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {CHARMS.map((charm) => {
                   const isSelected = selectedCharms.includes(charm.name);
                   const dotColor = CHARM_COLORS[charm.name] || "#4A6741";
                   return (
                     <Tooltip key={charm.name}>
                       <TooltipTrigger asChild>
-                        <div
-                          onClick={() => toggleCharm(charm.name)}
+                        <label
                           className={cn(
-                            "flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] cursor-pointer select-none transition-colors border",
+                            "flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] border px-3 py-2 transition-colors focus-within:ring-2 focus-within:ring-sage focus-within:ring-offset-2 focus-within:ring-offset-paper",
                             isSelected
                               ? "bg-sage-light border-sage-mid/50"
                               : "bg-paper border-border",
                           )}
                         >
-                          {/* Checkbox */}
-                          <div
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleCharm(charm.name)}
+                            className="sr-only"
+                          />
+                          <span
+                            aria-hidden="true"
                             className={cn(
                               "flex-shrink-0 w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-colors",
                               isSelected
@@ -365,7 +364,7 @@ export default function CharmFinderView() {
                                 />
                               </svg>
                             )}
-                          </div>
+                          </span>
                           <CharmDot color={dotColor} />
                           <span
                             className={cn(
@@ -377,7 +376,7 @@ export default function CharmFinderView() {
                           >
                             {charm.name}
                           </span>
-                        </div>
+                        </label>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs text-xs">
                         {t(charm.description)}
@@ -404,7 +403,7 @@ export default function CharmFinderView() {
                       onChange={(e) =>
                         setCharacterHealth(parseInt(e.target.value, 10) || 0)
                       }
-                      className="h-9 text-[13px] px-3 bg-paper border-border"
+                      className="h-11 bg-paper px-3 text-base border-border sm:text-sm"
                       min="0"
                     />
                   </div>
@@ -421,7 +420,7 @@ export default function CharmFinderView() {
                       onChange={(e) =>
                         setCharacterMana(parseInt(e.target.value, 10) || 0)
                       }
-                      className="h-9 text-[13px] px-3 bg-paper border-border"
+                      className="h-11 bg-paper px-3 text-base border-border sm:text-sm"
                       min="0"
                     />
                   </div>
@@ -505,7 +504,7 @@ export default function CharmFinderView() {
               <Button
                 onClick={handleAnalyze}
                 disabled={isAnalyzing}
-                className="h-9 px-4 text-[13px] font-medium bg-ink text-paper hover:opacity-90 rounded-[var(--radius-sm)] gap-2 border-none"
+                className="min-h-11 gap-2 rounded-[var(--radius-sm)] border-none bg-ink px-4 text-sm font-medium text-paper hover:opacity-90"
               >
                 {isAnalyzing ? (
                   <>
@@ -553,7 +552,11 @@ export default function CharmFinderView() {
 
             {/* Loading */}
             {isAnalyzing && (
-              <div className="flex flex-col items-center justify-center py-16 gap-3">
+              <div
+                className="flex flex-col items-center justify-center py-16 gap-3"
+                role="status"
+                aria-live="polite"
+              >
                 <CircleNotch className="w-8 h-8 text-sage animate-spin" />
                 <span className="font-mono text-[11px] text-ink-3 tracking-[0.06em] uppercase">
                   {t("CharmFinderPage.results.analyzing")}
@@ -650,26 +653,34 @@ export default function CharmFinderView() {
                     </div>
                   ))}
                   <button
+                    type="button"
                     onClick={() => {
                       setSetups([]);
                       setCreaturesData([]);
                       setAnalyzerText("");
                       setAnalysisError(null);
                     }}
-                    className="self-stretch px-3.5 bg-paper border border-border rounded-[var(--radius-sm)] font-mono text-[10px] text-ink-3 cursor-pointer hover:brightness-95 transition-[filter]"
+                    className="min-h-11 self-stretch rounded-[var(--radius-sm)] border border-border bg-paper px-3.5 font-mono text-[11px] text-ink-3 transition-[filter] hover:brightness-95"
                   >
                     {t("CharmFinderPage.results.clear")}
                   </button>
                 </div>
 
                 {/* Strategy Tabs */}
-                <div className="flex border-b border-border mb-4 overflow-x-auto">
+                <div
+                  className="mb-4 flex overflow-x-auto border-b border-border"
+                  role="tablist"
+                  aria-label={t("CharmFinderPage.results.strategyLabel")}
+                >
                   {setups.map((setup) => {
                     const isActive = activeStrategy === setup.strategy;
                     return (
                       <button
+                        type="button"
                         key={setup.strategy}
                         onClick={() => setActiveStrategy(setup.strategy)}
+                        role="tab"
+                        aria-selected={isActive}
                         className={cn(
                           "px-4 py-2.5 font-sans text-[12px] font-medium border-b-2 -mb-[2px] whitespace-nowrap transition-colors cursor-pointer",
                           isActive

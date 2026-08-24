@@ -1,3 +1,5 @@
+"use client";
+
 import { HouseIcon as Home } from "@phosphor-icons/react";
 import {
   Breadcrumb,
@@ -7,6 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
 import React from "react";
 import { Link } from "@/i18n/routing";
 
@@ -21,6 +24,7 @@ interface SharedBreadcrumbProps {
 }
 
 export function SharedBreadcrumb({ items, className }: SharedBreadcrumbProps) {
+  const t = useTranslations("General");
   return (
     <Breadcrumb className={className}>
       <BreadcrumbList className="flex items-center gap-2 text-sm text-ink">
@@ -31,7 +35,7 @@ export function SharedBreadcrumb({ items, className }: SharedBreadcrumbProps) {
           >
             <Link href="/">
               <Home className="w-4 h-4" />
-              Home
+              {t("home")}
             </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>

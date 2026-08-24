@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { projectBossRoom, transitionBossRoom } from "@/domains/boss-room";
+import {
+  projectBossRoom,
+  transitionBossRoom,
+  validateBossMechanics,
+} from "@/domains/boss-room";
 import { prisma } from "@/lib/db";
 import { broadcastToRoom } from "@/lib/sse-registry";
 
@@ -77,6 +81,11 @@ export function createRoomActionPost({
             { error: "Missing mechanics array for update action." },
             { status: 400 },
           );
+        }
+
+        const mechanicsError = validateBossMechanics(mechanics);
+        if (mechanicsError) {
+          return NextResponse.json({ error: mechanicsError }, { status: 400 });
         }
 
         // Re-create the mechanics for this room

@@ -11,8 +11,10 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SharedBreadcrumb } from "@/components/shared/shared-breadcrumb";
 import type { PREDEFINED_BOSSES } from "@/data/boss-templates";
-import { Link, useRouter } from "@/i18n/routing";
+import { validateBossMechanics } from "@/domains/boss-room";
+import { useRouter } from "@/i18n/routing";
 
 export default function BossCompanionView() {
   const router = useRouter();
@@ -37,6 +39,7 @@ export default function BossCompanionView() {
       name: "Mecânica 1",
       intervalSeconds: 60,
       voiceAlert: "Mecânica um em cinco segundos!",
+      preAlertSeconds: 5,
     },
   ]);
   const [_selectedBossId, setSelectedBossId] = useState<string | null>(null);
@@ -102,10 +105,18 @@ export default function BossCompanionView() {
   };
 
   const handleCreateRoom = async () => {
+    if (loading) return;
     setLoading(true);
     try {
       if (!bossName.trim()) {
         toast.error("Por favor, digite o nome do Boss personalizado.");
+        setLoading(false);
+        return;
+      }
+      if (validateBossMechanics(customMechanics)) {
+        toast.error(
+          "Revise as mecânicas: preencha nome e alerta, e use intervalos positivos maiores que o pré-alerta.",
+        );
         setLoading(false);
         return;
       }
@@ -150,18 +161,10 @@ export default function BossCompanionView() {
 
   return (
     <div className="w-full mx-auto px-4 py-8 relative">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <Link href="/tools" className="text-sage hover:underline">
-          Arsenal TibiaRise
-        </Link>
-        <span>›</span>
-        <span>{t("BossCompanionPage.title")}</span>
-      </div>
+      <SharedBreadcrumb
+        className="mb-3"
+        items={[{ label: t("BossCompanionPage.title") }]}
+      />
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border">
@@ -290,7 +293,7 @@ export default function BossCompanionView() {
                     setSelectedBossId(null);
                     setBossName(e.target.value);
                   }}
-                  className="mt-1.5 bg-paper border-border focus:border-sage text-ink"
+                  className="mt-1.5 min-h-11 bg-paper border-border focus:border-sage text-ink"
                 />
               </div>
 
@@ -304,7 +307,7 @@ export default function BossCompanionView() {
                     variant="outline"
                     size="sm"
                     onClick={handleAddMechanic}
-                    className="border-border hover:bg-paper-3 text-ink text-xs h-7 gap-1"
+                    className="min-h-11 border-border hover:bg-paper-3 text-ink text-xs gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Adicionar
                   </Button>
@@ -329,7 +332,7 @@ export default function BossCompanionView() {
                         onChange={(e) =>
                           handleMechanicChange(index, "name", e.target.value)
                         }
-                        className="bg-paper border-border text-xs h-8 text-ink"
+                        className="min-h-11 bg-paper border-border text-xs text-ink"
                       />
                     </div>
                     <div className="md:col-span-3">
@@ -338,6 +341,7 @@ export default function BossCompanionView() {
                       </span>
                       <Input
                         type="number"
+                        min={1}
                         placeholder="60"
                         value={mec.intervalSeconds}
                         onChange={(e) =>
@@ -347,7 +351,7 @@ export default function BossCompanionView() {
                             parseInt(e.target.value, 10) || 0,
                           )
                         }
-                        className="bg-paper border-border text-xs h-8 text-ink"
+                        className="min-h-11 bg-paper border-border text-xs text-ink"
                       />
                     </div>
                     <div className="md:col-span-4">
@@ -368,7 +372,7 @@ export default function BossCompanionView() {
                             e.target.value,
                           )
                         }
-                        className="bg-paper border-border text-xs h-8 text-ink"
+                        className="min-h-11 bg-paper border-border text-xs text-ink"
                       />
                     </div>
                     <div className="md:col-span-1 flex justify-center pb-0.5">
@@ -377,7 +381,8 @@ export default function BossCompanionView() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleRemoveMechanic(index)}
-                        className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4"
+                        aria-label={`Remover mecânica ${index + 1}`}
+                        className="h-11 w-11 text-ink-3 hover:text-terra hover:bg-paper-4"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -390,7 +395,7 @@ export default function BossCompanionView() {
                 <Button
                   onClick={handleCreateRoom}
                   disabled={loading}
-                  className="bg-sage hover:bg-sage-dark text-paper font-medium gap-2"
+                  className="min-h-11 bg-sage hover:bg-sage-dark text-paper font-medium gap-2"
                 >
                   Criar Sala Personalizada <ArrowRight className="w-4 h-4" />
                 </Button>

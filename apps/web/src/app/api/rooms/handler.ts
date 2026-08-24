@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { generateBossRoomInviteCode } from "@/domains/boss-room";
+import {
+  generateBossRoomInviteCode,
+  validateBossMechanics,
+} from "@/domains/boss-room";
 import { prisma } from "@/lib/db";
 
 type RoomRouteDependencies = {
@@ -35,6 +38,11 @@ export function createRoomsPost({
           },
           { status: 400 },
         );
+      }
+
+      const mechanicsError = validateBossMechanics(mechanics);
+      if (mechanicsError) {
+        return NextResponse.json({ error: mechanicsError }, { status: 400 });
       }
 
       // Generate unique host token and invite code

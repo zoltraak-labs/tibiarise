@@ -47,7 +47,7 @@ export default async function PublicLayout({
     <NextIntlClientProvider messages={messages}>
       <WebsiteJsonLd />
       <Providers>
-        <UnifiedShell>
+        <UnifiedShell showFooter>
           <PageTransition>{children}</PageTransition>
           <Toaster />
           <CookieConsent />

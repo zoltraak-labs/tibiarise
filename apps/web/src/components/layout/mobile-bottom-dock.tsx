@@ -12,6 +12,7 @@ import {
   Shield,
   SignIn,
   SignOut,
+  SpeakerHigh,
   Sword,
   Wallet,
   Wrench,
@@ -24,6 +25,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 import { signInGoogleAction } from "@/app/actions/auth.action";
+import { PUBLIC_TOOLS, type PublicToolId } from "@/data/public-navigation";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
@@ -82,6 +84,20 @@ export function MobileBottomDock() {
     pathname.endsWith("/(public)");
   const isWorldActive = pathname.includes("/world");
   const isToolsActive = pathname.includes("/tools");
+  const toolIcons: Record<PublicToolId, PhosphorIcon> = {
+    charmFinder: Compass,
+    lootSplit: Calculator,
+    compareCharacters: Sword,
+    experienceSimulator: Scales,
+    bossCompanion: SpeakerHigh,
+  };
+  const mobileToolKeys: Record<PublicToolId, string> = {
+    charmFinder: "charmFinder",
+    lootSplit: "lootSplit",
+    compareCharacters: "compare",
+    experienceSimulator: "simulator",
+    bossCompanion: "bossCompanion",
+  };
 
   return (
     <div className="lg:hidden">
@@ -97,6 +113,7 @@ export function MobileBottomDock() {
         {/* Home Option */}
         <Link
           href="/"
+          aria-current={isHomeActive ? "page" : undefined}
           className={cn(
             "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300",
             isHomeActive ? "text-sage" : "text-ink",
@@ -109,6 +126,7 @@ export function MobileBottomDock() {
         {/* World Option */}
         <Link
           href="/world"
+          aria-current={isWorldActive ? "page" : undefined}
           className={cn(
             "flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300",
             isWorldActive ? "text-sage" : "text-ink",
@@ -122,6 +140,8 @@ export function MobileBottomDock() {
         <button
           type="button"
           onClick={() => setToolsOpen(true)}
+          aria-expanded={toolsOpen}
+          aria-controls="mobile-tools-drawer"
           className={cn(
             "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
             isToolsActive || toolsOpen ? "text-sage" : "text-ink",
@@ -135,6 +155,8 @@ export function MobileBottomDock() {
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu-drawer"
           className={cn(
             "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
             menuOpen ? "text-sage" : "text-ink",
@@ -166,7 +188,10 @@ export function MobileBottomDock() {
       <Drawer.Root open={toolsOpen} onOpenChange={setToolsOpen}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/60 z-50" />
-          <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-border/50 rounded-t-xl flex flex-col z-50 focus:outline-none outline-none">
+          <Drawer.Content
+            id="mobile-tools-drawer"
+            className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-border/50 rounded-t-xl flex flex-col z-50 focus:outline-none outline-none"
+          >
             {/* Grab Handle */}
             <div className="mx-auto w-12 h-1.5 bg-border rounded-full my-4" />
 
@@ -177,6 +202,7 @@ export function MobileBottomDock() {
               <Button
                 type="button"
                 onClick={() => setToolsOpen(false)}
+                aria-label={tMobileNav("close")}
                 className="w-8 h-8 rounded-full bg-paper-3 flex items-center justify-center text-ink"
               >
                 <X size={16} />
@@ -186,34 +212,19 @@ export function MobileBottomDock() {
             {/* List of tools */}
             <div className="p-6 overflow-y-auto space-y-4 max-h-[60vh]">
               <div className="grid grid-cols-2 gap-4">
-                <MobileToolLink
-                  icon={Calculator}
-                  title={tMobileNav("toolCards.lootSplit")}
-                  desc={tMobileNav("toolCards.lootSplitDesc")}
-                  href="/tools/loot-split"
-                  onClick={() => setToolsOpen(false)}
-                />
-                <MobileToolLink
-                  icon={Sword}
-                  title={tMobileNav("toolCards.compare")}
-                  desc={tMobileNav("toolCards.compareDesc")}
-                  href="/tools/compare-characters"
-                  onClick={() => setToolsOpen(false)}
-                />
-                <MobileToolLink
-                  icon={Compass}
-                  title={tMobileNav("toolCards.charmFinder")}
-                  desc={tMobileNav("toolCards.charmFinderDesc")}
-                  href="/tools/charm-finder"
-                  onClick={() => setToolsOpen(false)}
-                />
-                <MobileToolLink
-                  icon={Scales}
-                  title={tMobileNav("toolCards.simulator")}
-                  desc={tMobileNav("toolCards.simulatorDesc")}
-                  href="/tools/experience-simulator"
-                  onClick={() => setToolsOpen(false)}
-                />
+                {PUBLIC_TOOLS.map((tool) => {
+                  const key = mobileToolKeys[tool.id];
+                  return (
+                    <MobileToolLink
+                      key={tool.id}
+                      icon={toolIcons[tool.id]}
+                      title={tMobileNav(`toolCards.${key}`)}
+                      desc={tMobileNav(`toolCards.${key}Desc`)}
+                      href={tool.href}
+                      onClick={() => setToolsOpen(false)}
+                    />
+                  );
+                })}
               </div>
 
               <div className="border-t border-border/50 pt-4">
@@ -242,7 +253,10 @@ export function MobileBottomDock() {
       <Drawer.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/60 z-50" />
-          <Drawer.Content className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-border/50 rounded-t-xl flex flex-col z-50 focus:outline-none outline-none">
+          <Drawer.Content
+            id="mobile-menu-drawer"
+            className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-popover border-t border-border/50 rounded-t-xl flex flex-col z-50 focus:outline-none outline-none"
+          >
             {/* Grab Handle */}
             <div className="mx-auto w-12 h-1.5 bg-border rounded-full my-4" />
 

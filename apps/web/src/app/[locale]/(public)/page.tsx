@@ -19,9 +19,9 @@ export default async function Home({
   const stats = await getHomeStats();
 
   return (
-    <main className="w-full min-h-dvh flex flex-col">
+    <div className="flex min-h-dvh w-full flex-col">
       {/* Hero */}
-      <section className="px-8 md:px-12 py-16 md:py-[72px] text-center border-b border-border/50">
+      <section className="border-b border-border/50 px-4 py-14 text-center sm:px-6 md:px-12 md:py-[72px]">
         <h1 className="text-[clamp(40px,5vw,72px)] font-light tracking-[-0.035em] leading-[1.05] text-foreground mb-4">
           {t("title") || "Your Tibia Journey, Mapped."}
         </h1>
@@ -39,10 +39,13 @@ export default async function Home({
       {/* Dashboard cards */}
       <HomeDashboard stats={stats} />
 
-      <PartnershipCard placement="home-feed" className="px-8 pb-7" />
+      <PartnershipCard
+        placement="home-feed"
+        className="px-4 pb-8 sm:px-6 lg:px-8"
+      />
 
       {/* Features */}
       <FeaturesSection />
-    </main>
+    </div>
   );
 }

@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface RemoveRestoreButtonProps {
@@ -14,13 +17,10 @@ export function RemoveRestoreButton({
   className,
   playerName,
 }: RemoveRestoreButtonProps) {
+  const t = useTranslations("LootSplitPage.form.result.breakdown");
   const label = removed
-    ? playerName
-      ? `Restore ${playerName} to split`
-      : "Restore player"
-    : playerName
-      ? `Remove ${playerName} from split`
-      : "Remove player";
+    ? t("restore", { player: playerName || "" })
+    : t("remove", { player: playerName || "" });
 
   return (
     <button
@@ -29,7 +29,7 @@ export function RemoveRestoreButton({
       aria-label={label}
       title={label}
       className={cn(
-        "w-6 h-6 rounded-full flex items-center justify-center border transition-colors cursor-pointer",
+        "h-11 w-11 rounded-full flex items-center justify-center border transition-colors cursor-pointer",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-mid focus-visible:ring-offset-1",
         removed
           ? "bg-sage-light border-sage-mid/40 text-sage hover:bg-sage-mid/20"
