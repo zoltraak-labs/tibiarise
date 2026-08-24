@@ -48,7 +48,7 @@ export function PartnershipCard({
 
   const content = (
     <div className="group flex flex-col gap-4 rounded-md border border-border bg-paper-2 p-4 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:p-5">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-sage-mid bg-sage-light text-sage">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-sage-mid bg-sage-light text-sage">
         {campaign ? (
           <Image
             src={campaign.logoSrc}
@@ -74,7 +74,7 @@ export function PartnershipCard({
         </p>
       </div>
 
-      <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-sm border border-border-strong px-3 py-2 text-[12px] font-medium text-ink transition-colors group-hover:bg-ink group-hover:text-paper sm:self-center">
+      <span className="inline-flex min-h-11 sm:min-h-0 shrink-0 items-center gap-1.5 self-start rounded-md border border-border-strong px-3 py-2 text-[12px] font-medium text-ink transition-colors group-hover:bg-ink group-hover:text-paper sm:self-center">
         {campaign?.cta ?? t("houseCta")}
         <ArrowSquareOut size={14} aria-hidden="true" />
       </span>

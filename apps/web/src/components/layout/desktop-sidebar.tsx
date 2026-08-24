@@ -201,7 +201,7 @@ export function DesktopSidebar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-7 h-7 rounded-md hover:bg-destructive/10 hover:text-destructive text-ink/50 transition-colors"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-md hover:bg-destructive/10 hover:text-destructive text-ink/60 transition-colors"
                 onClick={() => signOut()}
                 aria-label="Logout"
               >

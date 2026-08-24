@@ -88,7 +88,7 @@ export function MobileBottomDock() {
       {/* Permanent Floating Dock Capsule */}
       <nav
         className={cn(
-          "fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4 transition-all duration-300",
+          "fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4 transition-all duration-300 motion-reduce:transition-none",
           isVisible
             ? "translate-y-0 opacity-100"
             : "translate-y-24 opacity-0 pointer-events-none",

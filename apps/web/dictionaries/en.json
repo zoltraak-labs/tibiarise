@@ -234,7 +234,8 @@
     "invalidState": "Choose a valid world and daily, weekly or monthly period to view a ranking.",
     "form": {
       "world": {
-        "label": "Select world"
+        "label": "Select world",
+        "placeholder": "Select world"
       },
       "filter": {
         "label": "Filter by time period",
@@ -389,18 +390,27 @@
     "title": "Experience level simulator",
     "description": "Simulate how many days you need to reach your goal level.",
     "form": {
+      "panelTitle": "Simulator parameters",
+      "performance": "Hunt performance",
       "currentLevel": {
         "label": "Your current level",
-        "placeholder": "Enter your current level"
+        "placeholder": "Enter your current level",
+        "hint": "At least level 1"
       },
       "goalLevel": {
         "label": "Desired goal level",
         "placeholder": "Enter your target level",
-        "error": "The goal level must be higher than your current level."
+        "error": "The goal level must be higher than your current level.",
+        "hint": "Higher than your current level"
       },
       "dailyExperience": {
         "label": "Daily experience earned",
-        "placeholder": "Enter your average daily XP"
+        "placeholder": "Enter your average daily XP",
+        "hint": "XP per day"
+      },
+      "hoursPerDay": {
+        "label": "Hours per day",
+        "hint": "Hunting hours per day"
       },
       "submit": {
         "label": "Simulate progress"
@@ -408,7 +418,25 @@
     },
     "result": {
       "message": "By earning <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> XP daily, you will reach level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> in <daysHighlight>{days}</daysHighlight> days.",
-      "estimatedDate": "Estimated date for level achievement"
+      "estimatedDate": "Estimated date for level achievement",
+      "timelineLabel": "Estimated timeline",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "summary": "With <highlight>{xp}</highlight> XP per day, you will advance from level <level>{current}</level> to level <level>{goal}</level>.",
+      "remainingXp": "Remaining XP",
+      "totalGoalXp": "Total goal XP",
+      "xpPerHour": "XP per hour",
+      "weeksRequired": "Weeks required",
+      "milestonesTitle": "Goal progress milestones",
+      "milestone": "Milestone",
+      "targetLevel": "Target level",
+      "daysRemaining": "Days remaining",
+      "date": "Date"
+    },
+    "presets": {
+      "casual": "Casual",
+      "regular": "Regular",
+      "hardcore": "Hardcore",
+      "noLifer": "No-lifer"
     },
     "visualGraphs": "Visual progress towards your level goal.",
     "xpTips": "Hunting areas and strategies to maximise your XP gains.",
@@ -813,6 +841,9 @@
       "preferences": "Preferences",
       "language": "Active language",
       "theme": "Aesthetic theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
       "signOut": "Sign out"
     }
   },

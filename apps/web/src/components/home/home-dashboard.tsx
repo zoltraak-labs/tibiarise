@@ -10,7 +10,7 @@ import {
   Users,
 } from "@phosphor-icons/react";
 import { Card } from "@tibiarise/ui";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { formatTibiaCurrency } from "@/lib/utils";
@@ -68,7 +68,7 @@ function CardSub({ children }: { children: React.ReactNode }) {
 
 function IconBox({ icon: Icon }: { icon: PhosphorIcon }) {
   return (
-    <div className="w-[34px] h-[34px] rounded-[var(--radius-sm)] bg-muted/50 flex items-center justify-center mb-3">
+    <div className="w-[34px] h-[34px] rounded-md bg-muted/50 flex items-center justify-center mb-3">
       <Icon size={16} className="text-ink/60" />
     </div>
   );
@@ -92,9 +92,12 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
   const t = useTranslations("Homepage.Bento");
   const tFeatures = useTranslations("Homepage.Features");
   const locale = useLocale();
+  const shouldReduceMotion = useReducedMotion();
   const tickerItems =
     stats.recentHunts.length > 0
-      ? [...stats.recentHunts, ...stats.recentHunts]
+      ? shouldReduceMotion
+        ? stats.recentHunts
+        : [...stats.recentHunts, ...stats.recentHunts]
       : [];
 
   return (
@@ -139,7 +142,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
 
           <Link
             href="/world"
-            className="inline-flex items-center gap-1 mt-3.5 text-[12px] font-mono text-sage hover:underline"
+            className="inline-flex min-h-11 sm:min-h-0 items-center gap-1 mt-3.5 text-[12px] font-mono text-sage hover:underline"
           >
             {t("risingStars.cta")} →
           </Link>
@@ -238,17 +241,25 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
 
           {/* Scrolling ticker */}
           <div className="relative overflow-hidden">
-            <div className="overflow-hidden">
+            <div
+              className={
+                shouldReduceMotion ? "overflow-x-auto pb-2" : "overflow-hidden"
+              }
+            >
               <motion.div
                 className="flex gap-3 pr-3"
-                animate={{ x: ["0%", "-50%"] }}
-                transition={{ repeat: Infinity, ease: "linear", duration: 35 }}
+                animate={shouldReduceMotion ? { x: 0 } : { x: ["0%", "-50%"] }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0.1 }
+                    : { repeat: Infinity, ease: "linear", duration: 35 }
+                }
                 style={{ width: "fit-content" }}
               >
                 {tickerItems.map((hunt, index) => (
                   <div
                     key={`${hunt.id}-${index}`}
-                    className="flex-shrink-0 bg-muted/30 border border-border/50 rounded-[var(--radius-sm)] px-3.5 py-2.5 min-w-[170px]"
+                    className="flex-shrink-0 bg-muted/30 border border-border/50 rounded-md px-3.5 py-2.5 min-w-[170px]"
                   >
                     <div className="text-[12px] font-medium text-foreground truncate mb-0.5">
                       {hunt.huntName}

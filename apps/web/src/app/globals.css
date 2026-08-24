@@ -10,6 +10,9 @@
      rendering in light mode (and vice-versa). */
   color-scheme: light;
 
+  /* Keep secondary copy readable on both paper surfaces in the app bundle. */
+  --ink-3: #6b675f;
+
   /* Badge tier accent colors (Novato/Caçador/Veterano/Mestre + "rare"
      rarity). Light-mode values are pale tinted backgrounds with dark text;
      dark-mode overrides below swap to translucent tints with brightened
@@ -255,8 +258,24 @@
     @apply bg-background text-foreground;
   }
 
+  ::selection {
+    background: var(--sage-light);
+    color: var(--ink);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--sage);
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 

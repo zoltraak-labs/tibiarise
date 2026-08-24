@@ -8,10 +8,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
 export function SwitchTheme() {
   const { setTheme } = useTheme();
+  const t = useTranslations("MobileNav.drawer");
 
   return (
     <div>
@@ -20,22 +22,23 @@ export function SwitchTheme() {
           <Button
             variant="ghost"
             size="icon"
-            className="w-7 h-7 p-0 text-foreground/40 hover:text-foreground/70 hover:bg-transparent"
+            aria-label={t("theme")}
+            className="w-11 h-11 sm:w-9 sm:h-9 p-0 text-foreground/60 hover:text-foreground hover:bg-transparent"
           >
             <Sun className="h-[13px] w-[13px] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
             <Moon className="absolute h-[13px] w-[13px] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-            <span className="sr-only">Toggle theme</span>
+            <span className="sr-only">{t("theme")}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setTheme("light")}>
-            Light
+            {t("light")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTheme("dark")}>
-            Dark
+            {t("dark")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTheme("system")}>
-            System
+            {t("system")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

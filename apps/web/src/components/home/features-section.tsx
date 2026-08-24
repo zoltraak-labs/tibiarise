@@ -132,7 +132,7 @@ function FeatureCard({
         padding="md"
         className="hover:bg-paper-3 hover:border-border-strong transition-colors duration-100 cursor-pointer h-full"
       >
-        <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-sage-light flex items-center justify-center mb-3.5">
+        <div className="w-9 h-9 rounded-md bg-sage-light flex items-center justify-center mb-3.5">
           <feature.icon size={16} className="text-sage" weight="duotone" />
         </div>
         <div

@@ -23,8 +23,10 @@ export const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex w-full items-center justify-between bg-background border border-border-strong rounded-sm text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-sage focus:ring-3 focus:ring-sage-light disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all duration-200",
-      size === "sm" ? "px-3 py-[6px] text-xs h-8" : "px-[14px] py-[10px] h-10",
+      "flex w-full items-center justify-between bg-background border border-border-strong rounded-md text-base sm:text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-sage focus:ring-3 focus:ring-sage-light disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all duration-200",
+      size === "sm"
+        ? "px-3 py-[6px] text-sm sm:text-xs h-11 sm:h-8"
+        : "px-[14px] py-[10px] h-11 sm:h-10",
       className,
     )}
     {...props}
@@ -80,7 +82,7 @@ export const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden bg-popover text-popover-foreground border border-border-default rounded-sm shadow-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden bg-popover text-popover-foreground border border-border-default rounded-md shadow-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className,
