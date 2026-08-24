@@ -70,7 +70,7 @@ materializada indevidamente.
 
 ## Ambiente Docker local
 
-O `compose.yml` fornece um ambiente local completo com Node 20, PostgreSQL 16, migrations e o app web. Apenas Docker com Compose é necessário no host.
+O `compose.yml` fornece um ambiente local completo com Node 20, PostgreSQL 17, migrations e o app web. Apenas Docker com Compose é necessário no host.
 
 ```bash
 # Sobe PostgreSQL, aplica migrations e inicia o web em http://localhost:3000
@@ -190,7 +190,7 @@ npm run test:integration
 O workflow `.github/workflows/quality.yml` roda em pull requests e pushes para `main`:
 
 1. Instala Node 20 e dependências com `npm ci`.
-2. Sobe PostgreSQL 16 com o database `tibiarise_test`.
+2. Sobe PostgreSQL 17 com o database `tibiarise_test`.
 3. Gera o Prisma Client e aplica todas as migrations a partir de um banco vazio.
 4. Executa testes rápidos e de integração com `npm run test:ci`.
 5. Executa o build completo do monorepo.
