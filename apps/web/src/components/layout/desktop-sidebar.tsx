@@ -138,15 +138,17 @@ export function DesktopSidebar() {
             <p className="text-xs text-ink leading-relaxed">
               {tSidebar("loginPrompt")}
             </p>
-            <Button
-              onClick={() => signInGoogleAction()}
-              variant="default"
-              size="sm"
-              className="w-full flex gap-2 justify-center text-xs h-8"
-            >
-              <SignIn size={13} />
-              {tSidebar("loginButton")}
-            </Button>
+            <form action={signInGoogleAction}>
+              <Button
+                type="submit"
+                variant="default"
+                size="sm"
+                className="w-full flex gap-2 justify-center text-xs h-8"
+              >
+                <SignIn size={13} />
+                {tSidebar("loginButton")}
+              </Button>
+            </form>
             <p className="text-[10px] text-ink/60 leading-normal">
               {tGeneral.rich("LoginConsent", {
                 terms: (chunks) => (

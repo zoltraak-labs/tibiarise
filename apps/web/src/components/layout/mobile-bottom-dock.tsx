@@ -21,7 +21,7 @@ import { Avatar, AvatarFallback, AvatarImage, Button } from "@tibiarise/ui";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Drawer } from "vaul";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
@@ -38,6 +38,7 @@ export function MobileBottomDock() {
 
   const [toolsOpen, setToolsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [, startSignIn] = useTransition();
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
 
@@ -280,7 +281,7 @@ export function MobileBottomDock() {
                   <Button
                     onClick={() => {
                       setMenuOpen(false);
-                      signInGoogleAction();
+                      startSignIn(() => signInGoogleAction());
                     }}
                     variant="default"
                     className="w-full flex gap-2 justify-center text-xs"

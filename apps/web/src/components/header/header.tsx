@@ -97,14 +97,11 @@ export const Header = () => {
             {session ? (
               <ProfileActions />
             ) : (
-              <Button
-                onClick={signInGoogleAction}
-                variant="default"
-                size="sm"
-                className=""
-              >
-                Login
-              </Button>
+              <form action={signInGoogleAction}>
+                <Button type="submit" variant="default" size="sm">
+                  Login
+                </Button>
+              </form>
             )}
 
             <div className="flex items-center gap-2 border-l border-border/50 pl-4 ml-2">

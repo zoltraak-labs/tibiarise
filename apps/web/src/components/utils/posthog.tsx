@@ -11,11 +11,33 @@ import {
   hasAnalyticsConsent,
 } from "@/lib/analytics-consent";
 
+// Next.js throws these as control flow, not as bugs: `redirect()` throws
+// NEXT_REDIRECT and `notFound()` throws NEXT_NOT_FOUND. next-auth v5 `signIn()`
+// throws NEXT_REDIRECT too. Do not report them as exceptions.
+const NEXT_CONTROL_FLOW_CODES = ["NEXT_REDIRECT", "NEXT_NOT_FOUND"];
+
+function isNextControlFlowCode(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    NEXT_CONTROL_FLOW_CODES.some((code) => value.startsWith(code))
+  );
+}
+
+function isNextControlFlowError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { digest, message } = error as {
+    digest?: unknown;
+    message?: unknown;
+  };
+  return isNextControlFlowCode(digest) || isNextControlFlowCode(message);
+}
+
 export function capturePostHogException(
   error: unknown,
   properties?: Record<string, unknown>,
 ) {
   if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return;
+  if (isNextControlFlowError(error)) return;
 
   const consent = getCookie(ANALYTICS_CONSENT_COOKIE);
   if (!hasAnalyticsConsent(consent)) return;
@@ -42,6 +64,23 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         capture_unhandled_errors: true,
         capture_unhandled_rejections: true,
         capture_console_errors: false,
+      },
+      before_send: (event) => {
+        if (!event) return event;
+
+        const exceptions = event.properties?.$exception_list;
+        if (
+          Array.isArray(exceptions) &&
+          exceptions.some(
+            (exception) =>
+              isNextControlFlowCode(exception?.value) ||
+              isNextControlFlowCode(exception?.type),
+          )
+        ) {
+          return null;
+        }
+
+        return event;
       },
     });
 
