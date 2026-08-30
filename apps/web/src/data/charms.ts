@@ -5,6 +5,7 @@ export interface Charm {
   element?: "Ice" | "Energy" | "Earth" | "Fire" | "Death" | "Holy" | "Physical";
   description: string;
   image: string;
+  color: string;
 }
 
 export const CHARMS: Charm[] = [
@@ -15,6 +16,7 @@ export const CHARMS: Charm[] = [
     element: "Physical",
     description: "Charms.carnage",
     image: "/assets/charms/Carnage_Icon.gif",
+    color: "#A05040",
   },
   {
     id: "curse",
@@ -23,6 +25,7 @@ export const CHARMS: Charm[] = [
     element: "Death",
     description: "Charms.curse",
     image: "/assets/charms/Curse_Icon.gif",
+    color: "#7A6090",
   },
   {
     id: "divineWrath",
@@ -31,6 +34,7 @@ export const CHARMS: Charm[] = [
     element: "Holy",
     description: "Charms.divineWrath",
     image: "/assets/charms/Divine_Wrath_Icon.gif",
+    color: "#C4A040",
   },
   {
     id: "dodge",
@@ -38,6 +42,7 @@ export const CHARMS: Charm[] = [
     type: "Utility",
     description: "Charms.dodge",
     image: "/assets/charms/Dodge_Icon.gif",
+    color: "#4A6741",
   },
   {
     id: "enflame",
@@ -46,6 +51,7 @@ export const CHARMS: Charm[] = [
     element: "Fire",
     description: "Charms.enflame",
     image: "/assets/charms/Enflame_Icon.gif",
+    color: "#B05A30",
   },
   {
     id: "freeze",
@@ -54,6 +60,7 @@ export const CHARMS: Charm[] = [
     element: "Ice",
     description: "Charms.freeze",
     image: "/assets/charms/Freeze_Icon.gif",
+    color: "#4A80A0",
   },
   {
     id: "lowBlow",
@@ -61,6 +68,7 @@ export const CHARMS: Charm[] = [
     type: "Critical",
     description: "Charms.lowBlow",
     image: "/assets/charms/Low_Blow_Icon.gif",
+    color: "#A05040",
   },
   {
     id: "overpower",
@@ -68,6 +76,7 @@ export const CHARMS: Charm[] = [
     type: "Damage",
     description: "Charms.overpower",
     image: "/assets/charms/Overpower_Icon.gif",
+    color: "#7A6090",
   },
   {
     id: "overflux",
@@ -75,6 +84,7 @@ export const CHARMS: Charm[] = [
     type: "Damage",
     description: "Charms.overflux",
     image: "/assets/charms/Overflux_Icon.gif",
+    color: "#4A6741",
   },
   {
     id: "parry",
@@ -82,6 +92,7 @@ export const CHARMS: Charm[] = [
     type: "Utility",
     description: "Charms.parry",
     image: "/assets/charms/Parry_Icon.gif",
+    color: "#6080A0",
   },
   {
     id: "poison",
@@ -90,6 +101,7 @@ export const CHARMS: Charm[] = [
     element: "Earth",
     description: "Charms.poison",
     image: "/assets/charms/Poison_Icon.gif",
+    color: "#5A7A40",
   },
   {
     id: "savageBlow",
@@ -97,6 +109,7 @@ export const CHARMS: Charm[] = [
     type: "Critical",
     description: "Charms.savageBlow",
     image: "/assets/charms/Savage_Blow_Icon.gif",
+    color: "#A05040",
   },
   {
     id: "wound",
@@ -105,6 +118,7 @@ export const CHARMS: Charm[] = [
     element: "Physical",
     description: "Charms.wound",
     image: "/assets/charms/Wound_Icon.gif",
+    color: "#904040",
   },
   {
     id: "zap",
@@ -113,5 +127,6 @@ export const CHARMS: Charm[] = [
     element: "Energy",
     description: "Charms.zap",
     image: "/assets/charms/Zap_Icon.gif",
+    color: "#8090C0",
   },
 ];
