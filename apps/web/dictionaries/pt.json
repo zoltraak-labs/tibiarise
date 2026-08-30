@@ -621,6 +621,9 @@
       },
       "level": {
         "placeholder": "Ex: 300"
+      },
+      "log": {
+        "placeholder": "Cole os dados da sessão do seu Hunt Analyzer aqui.\n\nExemplo:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct..."
       }
     },
     "budgetOptions": {
@@ -666,6 +669,16 @@
       "dmgProcLabel": "Dano/Proc",
       "procChanceLabel": "Chance de Proc",
       "critInfoNote": "Low Blow e Savage Blow são charms de acerto crítico cujo valor depende do dano crítico da sua arma. Eles são apenas informativos e nunca inseridos no ranking elemental.",
+      "critInfoTitle": "Sobre charms críticos",
+      "dmgValue": "~{n} de dano",
+      "resultsSummary": "Análise concluída: {creatures} criaturas lidas, {assigned} charms atribuídos.",
+      "noResults": {
+        "title": "Nenhuma configuração encontrada",
+        "noCreatures": "Nenhuma criatura foi encontrada no log colado. Copie a lista abaixo de \"Killed Monsters:\" na sua sessão do Hunt Analyzer e tente novamente.",
+        "noMatches": "{n} criaturas lidas, mas nenhuma correspondeu ao bestiário. Verifique a grafia e tente novamente — a busca é feita pelo nome da criatura.",
+        "noElemental": "As criaturas foram encontradas, mas nenhum charm pôde ser atribuído. Selecione pelo menos um charm ofensivo no passo 1 e tente novamente.",
+        "retry": "Tentar novamente"
+      },
       "rationales": {
         "weakness-exploit": "Explora fraqueza elemental para obter o multiplicador máximo.",
         "highest-damage": "Maior dano médio esperado.",
