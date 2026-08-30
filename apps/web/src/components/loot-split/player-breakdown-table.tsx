@@ -28,7 +28,7 @@ export function PlayerBreakdownTable({
   const t = useTranslations("LootSplitPage.form.result.breakdown");
 
   function getInitials(name: string) {
-    if (!name || !name.trim()) return "??";
+    if (!name?.trim()) return "??";
     return name
       .split(" ")
       .filter((w) => w.length > 0)

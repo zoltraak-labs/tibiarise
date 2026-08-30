@@ -40,7 +40,7 @@ export function parseSessionData(input: string): SessionData | string {
     const nameMatch = lines[i].match(/^(.*?)(?: \(Leader\))?$/);
     if (nameMatch?.[1]) {
       const name = nameMatch[1];
-      
+
       // Check if we have enough lines remaining for this player's stats
       // Each player needs 5 stat lines: loot, supplies, balance, damage, healing
       const remainingLines = lines.length - i;
@@ -62,7 +62,7 @@ export function parseSessionData(input: string): SessionData | string {
       const balance = parseStat(++i);
       const damage = parseStat(++i);
       const healing = parseStat(++i);
-      
+
       players.push({
         name,
         loot,
