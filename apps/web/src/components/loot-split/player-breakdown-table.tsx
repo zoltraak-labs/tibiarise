@@ -28,8 +28,10 @@ export function PlayerBreakdownTable({
   const t = useTranslations("LootSplitPage.form.result.breakdown");
 
   function getInitials(name: string) {
+    if (!name || !name.trim()) return "??";
     return name
       .split(" ")
+      .filter((w) => w.length > 0)
       .map((w) => w[0])
       .join("")
       .slice(0, 2)
@@ -42,7 +44,8 @@ export function PlayerBreakdownTable({
     _index: number,
     isLast: boolean,
   ) => {
-    const diff = p.balance - fairShare;
+    const balance = p.balance ?? 0;
+    const diff = balance - fairShare;
     const isPos = diff > 1;
     const isNeg = diff < -1;
 
@@ -98,7 +101,7 @@ export function PlayerBreakdownTable({
           role="cell"
           className="text-right font-mono text-[11px] font-medium text-ink tabular-nums"
         >
-          {formatNumberToLocaleString(p.balance, locale)}
+          {formatNumberToLocaleString(balance, locale)}
         </div>
 
         {/* Final Profit */}
