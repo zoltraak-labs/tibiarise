@@ -40,26 +40,29 @@ export function parseSessionData(input: string): SessionData | string {
     const nameMatch = lines[i].match(/^(.*?)(?: \(Leader\))?$/);
     if (nameMatch?.[1]) {
       const name = nameMatch[1];
-      const loot = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const supplies = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const balance = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const damage = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
-      const healing = parseInt(
-        (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-        10,
-      );
+
+      // Check if we have enough lines remaining for this player's stats
+      // Each player needs 5 stat lines: loot, supplies, balance, damage, healing
+      const remainingLines = lines.length - i;
+      if (remainingLines < 6) {
+        // Not enough lines for a complete player entry, skip remaining
+        break;
+      }
+
+      const parseStat = (lineIndex: number): number => {
+        const line = lines[lineIndex];
+        if (!line) return 0;
+        const match = line.match(/:\s*(.+)/);
+        if (!match?.[1]) return 0;
+        return parseInt(match[1].replace(/,/g, ""), 10) || 0;
+      };
+
+      const loot = parseStat(++i);
+      const supplies = parseStat(++i);
+      const balance = parseStat(++i);
+      const damage = parseStat(++i);
+      const healing = parseStat(++i);
+
       players.push({
         name,
         loot,

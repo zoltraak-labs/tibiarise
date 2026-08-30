@@ -14,6 +14,11 @@ export type CalculatorTransfer = {
 export function calculateTransfers(players: PlayerData[]): CalculatorTransfer {
   const playersToProcess = players.filter((p) => p.enabled);
 
+  // Guard against empty array to prevent division by zero
+  if (playersToProcess.length === 0) {
+    return { transfers: [], profitEach: 0 };
+  }
+
   const totalProfit = playersToProcess.reduce(
     (sum, player) => sum + player.balance,
     0,
