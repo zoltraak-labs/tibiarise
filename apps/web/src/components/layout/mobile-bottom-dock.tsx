@@ -124,7 +124,7 @@ export function MobileBottomDock() {
           type="button"
           onClick={() => setToolsOpen(true)}
           className={cn(
-            "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
+            "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-1 bg-transparent border-none cursor-pointer",
             isToolsActive || toolsOpen ? "text-sage" : "text-ink",
           )}
         >
@@ -137,7 +137,7 @@ export function MobileBottomDock() {
           type="button"
           onClick={() => setMenuOpen(true)}
           className={cn(
-            "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 outline-none bg-transparent border-none cursor-pointer",
+            "appearance-none flex flex-col items-center justify-center gap-1 w-12 h-12 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-1 bg-transparent border-none cursor-pointer",
             menuOpen ? "text-sage" : "text-ink",
           )}
         >
@@ -178,6 +178,7 @@ export function MobileBottomDock() {
               <Button
                 type="button"
                 onClick={() => setToolsOpen(false)}
+                aria-label={tMobileNav("toolsDrawer.close")}
                 className="w-8 h-8 rounded-full bg-paper-3 flex items-center justify-center text-ink"
               >
                 <X size={16} />

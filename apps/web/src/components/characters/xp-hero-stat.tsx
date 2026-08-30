@@ -17,12 +17,16 @@ export function XpHeroStat() {
     0,
   );
   const avgPerDay = Math.round(totalMonthXP / (last30.length || 1));
-  const bestDayXP = Math.max(
-    ...last30.map((e: { experience: number }) => e.experience),
+  const bestDayXP =
+    last30.length > 0
+      ? Math.max(...last30.map((e: { experience: number }) => e.experience))
+      : 0;
+  // Table is newest-first: streak counts consecutive days with XP > 0 starting
+  // at the most recent day. If the latest day has no XP, streak is 0.
+  const firstInactiveDay = last30.findIndex(
+    (e: { experience: number }) => e.experience <= 0,
   );
-  const activeDays = last30.filter(
-    (e: { experience: number }) => e.experience > 0,
-  ).length;
+  const dayStreak = firstInactiveDay === -1 ? last30.length : firstInactiveDay;
 
   const fmt = (n: number) => new Intl.NumberFormat().format(n);
 
@@ -39,7 +43,7 @@ export function XpHeroStat() {
       </div>
       <div className="flex gap-8 justify-center">
         {[
-          { l: t("dayStreak"), v: String(activeDays) },
+          { l: t("dayStreak"), v: String(dayStreak) },
           { l: t("avgDay"), v: fmt(avgPerDay) },
           { l: t("bestDay"), v: fmt(bestDayXP) },
         ].map((s) => (

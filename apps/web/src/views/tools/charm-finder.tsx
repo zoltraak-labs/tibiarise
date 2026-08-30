@@ -79,6 +79,8 @@ const CHARM_COLORS: Record<string, string> = {
   Zap: "#8090C0",
 };
 
+const BATCH_SIZE = 4;
+
 export default function CharmFinderView() {
   const {
     selectedCharms,
@@ -99,7 +101,9 @@ export default function CharmFinderView() {
   const [activeStrategy, setActiveStrategy] =
     useState<SetupStrategy>("slot-budget");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [failedCreatures, setFailedCreatures] = useState<string[]>([]);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const handleSelectAll = useCallback(() => {
@@ -134,6 +138,45 @@ export default function CharmFinderView() {
     }
   };
 
+  const loadCreatures = async (items: { name: string; count: number }[]) => {
+    const loaded: AnalyzedCreature[] = [];
+    for (let i = 0; i < items.length; i += BATCH_SIZE) {
+      const batch = items.slice(i, i + BATCH_SIZE);
+      const results = await Promise.allSettled(
+        batch.map((item) => fetchCreatureData(item.name)),
+      );
+      for (let j = 0; j < batch.length; j++) {
+        const r = results[j];
+        loaded.push({
+          name: batch[j].name,
+          count: batch[j].count,
+          data: r.status === "fulfilled" ? r.value || undefined : undefined,
+        });
+      }
+    }
+    return loaded;
+  };
+
+  const computeSetups = (loadedCreatures: AnalyzedCreature[]) => {
+    const candidateCharms = selectedCharms
+      .map((name) => CHARMS.find((c) => c.name === name))
+      .filter(Boolean)
+      .map((c) => CHARM_MECHANICS[c?.id ?? ""])
+      .filter(Boolean);
+
+    const normalizedCreatures = loadedCreatures
+      .filter((c) => c.data !== undefined)
+      .map((c) => normalizeCreature(c.data!, c.name, c.count));
+
+    const stats: CharacterStats = {
+      level: characterLevel,
+      hp: characterHealth,
+      mana: characterMana,
+    };
+
+    return buildSetups(candidateCharms, normalizedCreatures, stats, slotBudget);
+  };
+
   const handleAnalyze = async () => {
     if (!analyzerText.trim()) {
       toast.error(t("CharmFinderPage.errors.pasteLog"));
@@ -152,44 +195,19 @@ export default function CharmFinderView() {
     setAnalysisError(null);
     setCreaturesData([]);
     setSetups([]);
+    setFailedCreatures([]);
 
     try {
       const parsed = parseHuntLog(analyzerText)
         .sort((a, b) => b.count - a.count)
         .slice(0, 15);
-      const loadedCreatures: AnalyzedCreature[] = [];
-      for (const item of parsed) {
-        const data = await fetchCreatureData(item.name);
-        loadedCreatures.push({
-          name: item.name,
-          count: item.count,
-          data: data || undefined,
-        });
-      }
+      const loadedCreatures = await loadCreatures(parsed);
       setCreaturesData(loadedCreatures);
-
-      const candidateCharms = selectedCharms
-        .map((name) => CHARMS.find((c) => c.name === name))
-        .filter((c) => c !== undefined)
-        .map((c) => CHARM_MECHANICS[c.id])
-        .filter(Boolean);
-
-      const normalizedCreatures = loadedCreatures
-        .filter((c) => c.data !== undefined)
-        .map((c) => normalizeCreature(c.data!, c.name, c.count));
-
-      const stats: CharacterStats = {
-        level: characterLevel,
-        hp: characterHealth,
-        mana: characterMana,
-      };
-
-      const resultSetups = buildSetups(
-        candidateCharms,
-        normalizedCreatures,
-        stats,
-        slotBudget,
+      setFailedCreatures(
+        loadedCreatures.filter((c) => c.data === undefined).map((c) => c.name),
       );
+
+      const resultSetups = computeSetups(loadedCreatures);
 
       setSetups(resultSetups);
       if (resultSetups.length > 0) {
@@ -202,6 +220,31 @@ export default function CharmFinderView() {
       console.error(error);
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const handleRetryFailed = async () => {
+    if (failedCreatures.length === 0 || isRetrying) return;
+    setIsRetrying(true);
+    try {
+      const retryItems = creaturesData.filter((c) =>
+        failedCreatures.includes(c.name),
+      );
+      const retried = await loadCreatures(retryItems);
+      const updated = creaturesData.map((c) => {
+        const attempt = retried.find((r) => r.name === c.name);
+        return attempt ? { ...c, data: attempt.data } : c;
+      });
+      setCreaturesData(updated);
+      setFailedCreatures(
+        updated.filter((c) => c.data === undefined).map((c) => c.name),
+      );
+      setSetups(computeSetups(updated));
+    } catch (error) {
+      console.error(error);
+      toast.error(t("CharmFinderPage.errors.analyzeError"));
+    } finally {
+      setIsRetrying(false);
     }
   };
 
@@ -575,9 +618,16 @@ export default function CharmFinderView() {
 
             {/* Loading */}
             {isAnalyzing && (
-              <div className="flex flex-col items-center justify-center py-16 gap-3">
+              <div
+                role="status"
+                aria-label={t("CharmFinderPage.results.analyzing")}
+                className="flex flex-col items-center justify-center py-16 gap-3"
+              >
                 <CircleNotch className="w-8 h-8 text-sage animate-spin" />
-                <span className="font-mono text-[11px] text-ink-3 tracking-[0.06em] uppercase">
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-[11px] text-ink-3 tracking-[0.06em] uppercase"
+                >
                   {t("CharmFinderPage.results.analyzing")}
                 </span>
               </div>
@@ -645,6 +695,36 @@ export default function CharmFinderView() {
             {/* Results Output */}
             {!isAnalyzing && setups.length > 0 && currentSetup && (
               <div>
+                {/* Partial results warning banner */}
+                {failedCreatures.length > 0 && (
+                  <div
+                    role="status"
+                    className="flex flex-wrap items-center gap-2.5 bg-paper-2 border border-terra rounded-md px-3 py-2.5 mb-4"
+                  >
+                    <Warning className="w-4 h-4 text-terra flex-shrink-0" />
+                    <span className="flex-1 min-w-[160px] font-mono text-[11px] text-ink-2">
+                      {t("CharmFinderPage.results.partialWarning", {
+                        total: creaturesData.length,
+                        matched: creaturesData.filter(
+                          (c) => c.data !== undefined,
+                        ).length,
+                        failed: failedCreatures.length,
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRetryFailed}
+                      disabled={isRetrying}
+                      className="min-h-11 sm:min-h-0 flex items-center gap-1.5 font-mono text-[10px] text-terra bg-paper border border-terra/40 rounded-full px-3 py-1 cursor-pointer hover:brightness-95 transition-[filter] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isRetrying && (
+                        <CircleNotch className="w-3 h-3 animate-spin" />
+                      )}
+                      {t("CharmFinderPage.results.retryFailed")}
+                    </button>
+                  </div>
+                )}
+
                 {/* Summary tiles */}
                 <div className="flex gap-2 mb-4">
                   {[
@@ -676,6 +756,7 @@ export default function CharmFinderView() {
                     onClick={() => {
                       setSetups([]);
                       setCreaturesData([]);
+                      setFailedCreatures([]);
                       setAnalyzerText("");
                       setAnalysisError(null);
                     }}

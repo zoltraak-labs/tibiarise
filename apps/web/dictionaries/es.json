@@ -36,7 +36,7 @@
     "goToDashboard": "Mi dashboard"
   },
   "Homepage": {
-    "title": "Tu Aventura en Tibia, mapeada.",
+    "title": "Tu progreso de personaje, medido.",
     "subtitle": "Mira dónde estás y rastrea tus ganancias a lo largo del tiempo.",
     "description": "Rastrea el progreso diario de XP de tu personaje.",
     "redirects": {
@@ -76,6 +76,9 @@
         "subtitle": "Hunts recientes registradas por la comunidad",
         "totalProfitLabel": "Profit total registrado",
         "gold": "{amount} Gold"
+      },
+      "errors": {
+        "loadFailed": "Algo salió mal al cargar las estadísticas de la comunidad."
       }
     },
     "Features": {
@@ -130,6 +133,10 @@
     "breadcrumb": "Buscar Personaje",
     "notFound": "Personaje no encontrado. TibiaRise solo trackea a jugadores en el top 1000 de los highscores de su servidor. Si estás por debajo de este rango, sigue subiendo levels e inténtalo más tarde.",
     "notTracked": "Este personaje aún no tiene registros de XP en TibiaRise. Ya empezamos a monitorear tu progreso diario. Vuelve mañana para ver los primeros datos.",
+    "untracked": {
+      "description": "Este personaje aún no está siendo monitoreado.",
+      "trackButton": "Monitorear este personaje"
+    },
     "description": "{vocation} de {world}",
     "verifiedAt": "Personaje verificado por un usuario de TibiaRise el {date}.",
     "vocationRankLabel": "Top {rank} {vocation} en {world}",
@@ -180,6 +187,8 @@
       },
       "noExperience": "Aún no tienes registros de XP. Vuelve mañana.",
       "pagination": "Página {page} de {max}",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
       "lvPrefix": "Nv. {n}"
     },
     "progressLog": {
@@ -343,6 +352,15 @@
       "title": "Comparación de estadísticas"
     },
     "xpHistoryTitle": "Historial de XP de los últimos 30 días",
+    "overlap": "{matched} días superpuestos de {total} en total",
+    "limitedOverlap": "Poca superposición - la comparación puede ser engañosa",
+    "xpTable": {
+      "label": "Tabla de comparación de experiencia",
+      "date": "Fecha",
+      "overlapCol": "Superposición",
+      "yes": "Sí",
+      "no": "No"
+    },
     "achievementHistory": "Hazañas y mejores momentos de cada personaje, como los mayores picos de XP en 24h.",
     "characterSuggestions": "Sugerencias automáticas de personajes con vocaciones o levels similares para comparar.",
     "meta": {
@@ -642,6 +660,8 @@
       "clear": "Limpar",
       "selectedCount": "{n} seleccionado(s)",
       "footerNote": "La barra de progreso estima la eficiencia relativa según las bajas de la sesión. Los resultados pueden variar según las bajas anteriores.",
+      "partialWarning": "{total} leídas, {matched} encontradas, {failed} no disponibles",
+      "retryFailed": "Reintentar",
       "weaknessLabel": "Debilidad",
       "dmgProcLabel": "Daño/Proc",
       "procChanceLabel": "Probabilidad de Proc",
@@ -820,7 +840,8 @@
     "tools": "Herramientas",
     "menu": "Menú",
     "toolsDrawer": {
-      "title": "Herramientas de TibiaRise"
+      "title": "Herramientas de TibiaRise",
+      "close": "Cerrar"
     },
     "toolCards": {
       "lootSplit": "Loot Split",
@@ -1055,6 +1076,10 @@
       "subtitle": "Trackea tus hunts en party y gestiona el rendimiento del time",
       "noPartiesTitle": "Sin parties creadas",
       "noPartiesDescription": "Crea una party para trackear juntos las hunts, drops raros y el profit de cada miembro.",
+      "errors": {
+        "loadFailed": "No se pudieron cargar tus parties.",
+        "retry": "Intentar de nuevo"
+      },
       "createSuccess": "Party configurada con éxito.",
       "createError": "Error al crear la party. Inténtalo de nuevo.",
       "partyNotFound": "Party no encontrada",
@@ -1176,6 +1201,26 @@
         },
         "dateLabel": "Obtenido el"
       },
+      "dashboardTab": {
+        "stats": {
+          "totalLoot": "Loot total",
+          "totalSupplies": "Suministros totales",
+          "netBalance": "Balance neto",
+          "sessions": "Sesiones"
+        },
+        "monthlyBalance": "Balance mensual",
+        "netGoldPerMonth": "Oro neto por mes",
+        "noSessionsYet": "Aún no hay sesiones",
+        "topSessions": "Mejores sesiones",
+        "viewAll": "Ver todas",
+        "lootSplit": "Reparto de loot",
+        "selectMonth": "Seleccionar mes",
+        "tabs": {
+          "dashboard": "Panel",
+          "dropsRares": "Drops raros",
+          "profitSplits": "Profit y splits"
+        }
+      },
       "balance": {
         "totalLoot": "Loot Total",
         "totalSupplies": "Supplies Total",
@@ -1192,7 +1237,20 @@
         "settlementTitle": "División de Transferencias (Banco)",
         "transferFrom": "De",
         "transferTo": "Para",
-        "copied": "Datos de transferencias copiados."
+        "copied": "Datos de transferencias copiados.",
+        "sessionsCount": "{count, plural, one {# sesión} other {# sesiones}}",
+        "itemsCount": "{count, plural, one {# ítem} other {# ítems}}",
+        "fromHunts": "de las hunts",
+        "totalPartyProfit": "Profit total de la party",
+        "hunts": "Hunts",
+        "drops": "Drops",
+        "profitPerMember": "Profit por miembro",
+        "from": "De",
+        "to": "Para",
+        "amount": "Monto",
+        "session": "Sesión",
+        "date": "Fecha",
+        "copyTransfer": "Copiar transferencia"
       },
       "visibility": {
         "public": "Pública",

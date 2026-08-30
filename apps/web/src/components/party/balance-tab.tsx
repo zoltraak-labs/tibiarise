@@ -102,7 +102,9 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           {
             label: t("balance.totalLoot"),
             value: formatGold(balance.totalLoot),
-            sub: `${balance.sessionCount} sessions`,
+            sub: t("balance.sessionsCount", {
+              count: balance.sessionCount,
+            }),
             accent: false,
           },
           {
@@ -114,13 +116,13 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           {
             label: t("balance.netBalance"),
             value: formatGold(balance.netBalance),
-            sub: "from hunts",
+            sub: t("balance.fromHunts"),
             accent: true,
           },
           {
             label: t("balance.dropsValue"),
             value: fmt(profitDropsGold),
-            sub: `${balance.dropCount} items`,
+            sub: t("balance.itemsCount", { count: balance.dropCount }),
             accent: true,
           },
         ].map((s) => (
@@ -128,7 +130,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             key={s.label}
             className="px-5 py-4 border-b border-r border-border last:border-r-0 lg:border-b-0"
           >
-            <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-4 mb-2">
+            <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-3 mb-2">
               {s.label}
             </div>
             <div
@@ -137,7 +139,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               {s.value}
             </div>
             {s.sub && (
-              <div className="font-mono text-[10px] text-ink-4 mt-1">
+              <div className="font-mono text-[10px] text-ink-3 mt-1">
                 {s.sub}
               </div>
             )}
@@ -149,7 +151,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       <div className="bg-sage-light border border-sage-mid rounded-md px-5 py-4 flex items-center justify-between">
         <div>
           <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-sage mb-1.5">
-            Total Party Profit
+            {t("balance.totalPartyProfit")}
           </div>
           <div className="font-sans text-[30px] font-medium tracking-[-0.03em] text-sage-dark leading-none">
             +{profitTotal.toLocaleString(locale)}
@@ -157,8 +159,8 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
         </div>
         <div className="flex gap-6 text-right">
           {[
-            ["Hunts", profitSessions],
-            ["Drops", profitDropsGold],
+            [t("balance.hunts"), profitSessions],
+            [t("balance.drops"), profitDropsGold],
           ].map(([k, v]) => (
             <div key={String(k)}>
               <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-sage mb-1">
@@ -176,14 +178,17 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {memberCount > 0 && (
         <div>
           <div className="text-[13px] font-medium text-ink mb-3">
-            Profit per Member
+            {t("balance.profitPerMember")}
           </div>
           <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
             {profitPerPlayer.map((p, _i) => (
               <div
                 key={p.name}
                 className="grid items-center gap-4 px-5 py-3.5 border-b border-border last:border-0"
-                style={{ gridTemplateColumns: "200px 1fr 160px" }}
+                style={{
+                  gridTemplateColumns:
+                    "minmax(120px, 200px) 1fr minmax(100px, 160px)",
+                }}
               >
                 {/* Name + initial */}
                 <div className="flex items-center gap-2.5">
@@ -227,17 +232,17 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {totalTransfersData && totalTransfersData.transfers.length > 0 && (
         <div>
           <div className="text-[13px] font-medium text-ink mb-3">
-            Settlement Transfers
+            {t("balance.settlementTitle")}
           </div>
           <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
             <div
-              className="grid px-5 py-2 bg-paper-3 border-b border-border font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4"
+              className="grid px-5 py-2 bg-paper-3 border-b border-border font-mono text-[9px] uppercase tracking-[0.09em] text-ink-3"
               style={{ gridTemplateColumns: "1fr 32px 1fr 1fr" }}
             >
-              <div>From</div>
+              <div>{t("balance.from")}</div>
               <div />
-              <div>To</div>
-              <div className="text-right">Amount</div>
+              <div>{t("balance.to")}</div>
+              <div className="text-right">{t("balance.amount")}</div>
             </div>
             {totalTransfersData.transfers.map((t: any, i: number) => (
               <div
@@ -267,12 +272,13 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                   </span>
                   <button
                     type="button"
+                    aria-label={t("balance.copyTransfer")}
                     onClick={() =>
                       copyToClipboard(
                         `${t.from} pays ${t.amount.toLocaleString(locale)} to ${t.to}`,
                       )
                     }
-                    className="opacity-0 group-hover:opacity-100 transition-opacity text-ink-4 hover:text-ink-2 cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-ink-4 hover:text-ink-2 cursor-pointer"
                   >
                     <CopyIcon size={12} />
                   </button>
@@ -307,42 +313,46 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             <span className="text-[13px] font-medium text-ink">
               {t("balance.historyTitle")}
             </span>
-            <span className="font-mono text-[10px] text-ink-4 bg-paper-3 border border-border rounded-full px-2 py-0.5">
-              {sessionsWithTransfers.length} sessions
+            <span className="font-mono text-[10px] text-ink-3 bg-paper-3 border border-border rounded-full px-2 py-0.5">
+              {t("balance.sessionsCount", {
+                count: sessionsWithTransfers.length,
+              })}
             </span>
           </button>
 
           {showHistory && (
-            <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
-              <div
-                className="grid px-5 py-2 bg-paper-3 border-b border-border font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 items-center"
-                style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
-              >
-                <div>Session</div>
-                <div>Date</div>
-                <div>From</div>
-                <div />
-                <div>To</div>
-                <div className="text-right">Amount</div>
+            <div className="bg-paper-2 border border-border rounded-md overflow-x-auto">
+              <div className="min-w-[640px]">
+                <div
+                  className="grid px-5 py-2 bg-paper-3 border-b border-border font-mono text-[9px] uppercase tracking-[0.09em] text-ink-3 items-center"
+                  style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
+                >
+                  <div>{t("balance.session")}</div>
+                  <div>{t("balance.date")}</div>
+                  <div>{t("balance.from")}</div>
+                  <div />
+                  <div>{t("balance.to")}</div>
+                  <div className="text-right">{t("balance.amount")}</div>
+                </div>
+                {sessionsWithTransfers
+                  .sort(
+                    (a, b) =>
+                      new Date(b.huntDate).getTime() -
+                      new Date(a.huntDate).getTime(),
+                  )
+                  .map((sh, si) => {
+                    return (
+                      <SessionHistoryRow
+                        key={sh.id || si}
+                        session={{
+                          huntName: sh.huntName,
+                          huntDate: sh.huntDate,
+                          players: sh.players,
+                        }}
+                      />
+                    );
+                  })}
               </div>
-              {sessionsWithTransfers
-                .sort(
-                  (a, b) =>
-                    new Date(b.huntDate).getTime() -
-                    new Date(a.huntDate).getTime(),
-                )
-                .map((sh, si) => {
-                  return (
-                    <SessionHistoryRow
-                      key={sh.id || si}
-                      session={{
-                        huntName: sh.huntName,
-                        huntDate: sh.huntDate,
-                        players: sh.players,
-                      }}
-                    />
-                  );
-                })}
             </div>
           )}
         </div>
