@@ -228,8 +228,8 @@ export default function LootSplitView() {
         </p>
       </div>
 
-      {/* Two-column layout */}
-      <div className="grid grid-cols-[420px_1fr] gap-[14px]">
+      {/* Two-column layout: stacks below lg so results stay reachable on mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[14px]">
         {/* ── Left: Input ── */}
         <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
           <div>

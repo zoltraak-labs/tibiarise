@@ -9,7 +9,7 @@ interface UnifiedShellProps {
 
 export function UnifiedShell({ children }: UnifiedShellProps) {
   return (
-    <div className="relative min-h-dvh bg-background overflow-x-hidden text-foreground">
+    <div className="relative min-h-dvh bg-background text-foreground">
       <div className="hidden lg:block">
         <DesktopSidebar />
       </div>

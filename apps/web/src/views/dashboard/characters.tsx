@@ -9,6 +9,7 @@ import {
   PlusIcon as Plus,
   UserCheckIcon as UserCheck,
 } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   AlertDescription,
@@ -70,8 +71,12 @@ export const CharactersView: React.FC = () => {
   const [characterExistsModal, setCharacterExistsModal] = useState(false);
   const [showVerificationForm, setShowVerificationForm] = useState(false);
 
-  const { data: verifiedCharacters, isLoading: loadingCharacters } =
-    useGetUserCharacters(session.data?.user?.email || "");
+  const {
+    data: verifiedCharacters,
+    isLoading: loadingCharacters,
+    isError: charactersError,
+    refetch: refetchCharacters,
+  } = useGetUserCharacters(session.data?.user?.email || "");
 
   const handleCharacterNameChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -213,6 +218,7 @@ export const CharactersView: React.FC = () => {
   };
 
   const updateVerificationCode = useUpdateVerificationCode();
+  const queryClient = useQueryClient();
   const verifyCharacter = async () => {
     setVerificationState({
       ...verificationState,
@@ -232,6 +238,11 @@ export const CharactersView: React.FC = () => {
           isCodeRequesting: false,
         });
         setShowVerificationForm(false); // Hide the form after successful verification
+        // The server just linked the verified character to this user; refetch
+        // immediately instead of waiting for a window focus refetch.
+        queryClient.invalidateQueries({
+          queryKey: ["user", session.data?.user?.email || "", "characters"],
+        });
       },
       onError: (_error) => {
         setVerificationState({
@@ -287,12 +298,61 @@ export const CharactersView: React.FC = () => {
         </Button>
       </div>
 
+      {/* Persistent post-verify confirmation with next steps */}
+      {verificationState.isVerified && verificationState.characterName && (
+        <div
+          role="status"
+          className="mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-md border border-sage-mid/40 bg-sage-light px-5 py-4"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <CheckCircle className="h-5 w-5 text-sage shrink-0" />
+            <p className="text-[13px] font-medium text-ink truncate">
+              {t("success.message", {
+                name: verificationState.characterName,
+              })}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button asChild size="sm" className="h-8 px-3 text-[12px]">
+              <Link href={`/character/${verificationState.characterName}`}>
+                {t("success.viewCharacter")}
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 px-3 text-[12px]"
+            >
+              <Link href="/dashboard/party">{t("success.createParty")}</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Grid */}
-      <CharacterGrid
-        characters={verifiedCharacters ?? []}
-        loading={loadingCharacters}
-        onAdd={() => setShowVerificationForm(true)}
-      />
+      {!loadingCharacters && charactersError ? (
+        <div
+          role="alert"
+          className="mb-6 rounded-md border border-terra/30 bg-terra/10 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <p className="text-[13px] text-terra">{t("errors.loadFailed")}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 px-3 text-[12px] shrink-0"
+            onClick={() => refetchCharacters()}
+          >
+            {t("buttons.retry")}
+          </Button>
+        </div>
+      ) : (
+        <CharacterGrid
+          characters={verifiedCharacters ?? []}
+          loading={loadingCharacters}
+          onAdd={() => setShowVerificationForm(true)}
+        />
+      )}
 
       {/* Verification Dialog */}
       <Dialog

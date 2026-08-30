@@ -22,6 +22,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createParty } from "@/app/actions/party.actions";
+import { Link } from "@/i18n/routing";
 import { useInvalidatePartyData } from "@/queries/party.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 
@@ -35,9 +36,12 @@ export function CreatePartyDialog() {
   const [loading, setLoading] = useState(false);
   const { invalidateParties } = useInvalidatePartyData();
 
-  const { data: characters } = useGetUserCharacters(
-    session.data?.user?.email || "",
-  );
+  const {
+    data: characters,
+    isLoading: loadingCharacters,
+    isError: charactersError,
+    refetch: refetchCharacters,
+  } = useGetUserCharacters(session.data?.user?.email || "");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,20 +104,58 @@ export function CreatePartyDialog() {
           </div>
           <div className="space-y-2">
             <Label>{t("form.create.characterLabel")}</Label>
-            <Select value={characterId} onValueChange={setCharacterId}>
-              <SelectTrigger>
-                <SelectValue
-                  placeholder={t("form.create.characterPlaceholder")}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {characters?.map((char) => (
-                  <SelectItem key={char.id} value={char.id}>
-                    {char.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {loadingCharacters ? (
+              <p
+                role="status"
+                className="font-mono text-[11px] text-ink-3 py-2"
+              >
+                {t("form.create.loadingCharacters")}
+              </p>
+            ) : charactersError ? (
+              <div
+                role="alert"
+                className="rounded-md border border-terra/30 bg-terra/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <p className="text-[12px] text-terra">
+                  {t("form.create.loadCharactersFailed")}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => refetchCharacters()}
+                >
+                  {t("form.create.retry")}
+                </Button>
+              </div>
+            ) : characters?.length === 0 ? (
+              <div className="rounded-md border border-dashed border-border bg-paper-2 p-4 text-center space-y-3">
+                <p className="font-mono text-[11px] text-ink-3">
+                  {t("form.create.noCharacters")}
+                </p>
+                <Button asChild type="button" variant="outline" size="sm">
+                  <Link href="/dashboard/characters">
+                    {t("form.create.verifyCharacter")}
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <Select value={characterId} onValueChange={setCharacterId}>
+                <SelectTrigger>
+                  <SelectValue
+                    placeholder={t("form.create.characterPlaceholder")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {characters?.map((char) => (
+                    <SelectItem key={char.id} value={char.id}>
+                      {char.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
           <Button
             type="submit"

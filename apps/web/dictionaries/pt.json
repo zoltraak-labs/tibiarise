@@ -851,7 +851,15 @@
     "Home": {
       "title": "Painel",
       "subtitle": "Gerencie todos os seus personagens de Tibia em um só lugar.",
-      "addCharacter": "Adicionar personagem"
+      "addCharacter": "Adicionar personagem",
+      "empty": {
+        "title": "Acompanhe seu primeiro personagem",
+        "description": "Verifique um personagem seu para começar a medir XP diário e desbloquear ferramentas de party.",
+        "cta": "Verificar primeiro personagem",
+        "step1": "Confirme que o personagem é seu",
+        "step2": "O XP diário é registrado automaticamente",
+        "step3": "Compare o progresso e divida hunts de party"
+      }
     },
     "VerifyCharacterPage": {
       "list": {
@@ -915,11 +923,18 @@
       },
       "errors": {
         "verificationFailed": "A validação falhou. Aguarde alguns minutos e verifique se o código exclusivo está salvo corretamente nos comentários do personagem no site do Tibia.",
-        "requestCodeFailed": "Falha ao obter o código de verificação. Tente novamente."
+        "requestCodeFailed": "Falha ao obter o código de verificação. Tente novamente.",
+        "loadFailed": "Não foi possível carregar seus personagens. Tente novamente."
       },
       "buttons": {
         "requestingCode": "Gerando código...",
-        "verifyingButtonLabel": "Validando..."
+        "verifyingButtonLabel": "Validando...",
+        "retry": "Tentar novamente"
+      },
+      "success": {
+        "message": "Você agora acompanha {name}.",
+        "viewCharacter": "Ver personagem",
+        "createParty": "Criar party"
       },
       "confirmCharacterDialog": {
         "title": "Confirmar personagem",
@@ -1062,7 +1077,12 @@
           "descriptionPlaceholder": "Ex: Time fixo de hunt diária",
           "characterLabel": "Seu personagem líder",
           "characterPlaceholder": "Selecione seu personagem",
-          "loading": "Criando..."
+          "loading": "Criando...",
+          "loadingCharacters": "Carregando seus personagens...",
+          "loadCharactersFailed": "Não foi possível carregar seus personagens.",
+          "retry": "Tentar novamente",
+          "noCharacters": "Você precisa de um personagem verificado antes de criar uma party.",
+          "verifyCharacter": "Verificar personagem"
         }
       },
       "tabs": {
