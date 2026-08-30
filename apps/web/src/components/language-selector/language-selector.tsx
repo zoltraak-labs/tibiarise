@@ -10,11 +10,12 @@ import {
 } from "@tibiarise/ui";
 import { setCookie } from "cookies-next/client";
 import { BR, ES, US } from "country-flag-icons/react/3x2";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 
 export const LanguageSelector = () => {
   const locale = useLocale();
+  const t = useTranslations("MobileNav.drawer");
   const router = useRouter();
   const pathname = usePathname();
   const onClick = (value: string) => {
@@ -23,7 +24,10 @@ export const LanguageSelector = () => {
   };
   return (
     <Select onValueChange={onClick} defaultValue={locale}>
-      <SelectTrigger className="w-7 h-7 p-0 border-0 shadow-none bg-transparent text-foreground/40 hover:text-foreground/70 [&>svg:last-child]:hidden">
+      <SelectTrigger
+        aria-label={t("language")}
+        className="w-11 h-11 sm:w-9 sm:h-9 p-0 border-0 shadow-none bg-transparent text-foreground/60 hover:text-foreground [&>svg:last-child]:hidden"
+      >
         <GlobeIcon size={13} />
       </SelectTrigger>
       <SelectContent className="min-w-0">

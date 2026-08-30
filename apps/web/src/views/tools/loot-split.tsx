@@ -228,8 +228,8 @@ export default function LootSplitView() {
         </p>
       </div>
 
-      {/* Two-column layout */}
-      <div className="grid grid-cols-[420px_1fr] gap-[14px]">
+      {/* Two-column layout: stacks below lg so results stay reachable on mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[14px]">
         {/* ── Left: Input ── */}
         <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
           <div>
@@ -252,7 +252,7 @@ export default function LootSplitView() {
           <Button
             type="button"
             onClick={handleClipboardPaste}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-ink text-paper rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-ink text-paper rounded-md text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
           >
             <svg
               width="13"
@@ -277,7 +277,7 @@ export default function LootSplitView() {
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             className={cn(
-              "relative flex-1 min-h-[220px] rounded-[var(--radius-sm)] overflow-hidden transition-colors",
+              "relative flex-1 min-h-[220px] rounded-md overflow-hidden transition-colors",
               isDragging
                 ? "border-[1.5px] border-dashed border-sage bg-sage-light"
                 : pasteError
@@ -320,13 +320,13 @@ export default function LootSplitView() {
               onPaste={(e) => applyText(e.clipboardData.getData("text"))}
               aria-describedby="hunt-session-description"
               aria-invalid={pasteError || undefined}
-              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-[11px] text-ink resize-none leading-[1.65] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-mid"
+              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-base sm:text-[11px] text-ink resize-none leading-[1.65] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-mid"
             />
           </div>
 
           {/* Error state */}
           {pasteError && (
-            <div className="font-mono text-[11px] text-terra px-3 py-2 bg-terra-light border border-terra-light rounded-[var(--radius-sm)]">
+            <div className="font-mono text-[11px] text-terra px-3 py-2 bg-terra-light border border-terra-light rounded-md">
               {t("form.session.error") ||
                 "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
             </div>
@@ -341,7 +341,7 @@ export default function LootSplitView() {
                 {t("form.advanced.title")}
               </AccordionTrigger>
               <AccordionContent>
-                <div className="space-y-4 rounded-[var(--radius-sm)] bg-paper-3 p-3.5">
+                <div className="space-y-4 rounded-md bg-paper-3 p-3.5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
                       <Label
@@ -485,7 +485,7 @@ export default function LootSplitView() {
 
               {appliedMappings.length > 0 && (
                 <div
-                  className="rounded-[var(--radius-sm)] border border-border bg-paper-3 px-3.5 py-3"
+                  className="rounded-md border border-border bg-paper-3 px-3.5 py-3"
                   aria-live="polite"
                 >
                   <div className="mb-2 font-mono text-[9px] uppercase text-ink-4">
@@ -533,7 +533,7 @@ export default function LootSplitView() {
                 ].map((s) => (
                   <div
                     key={s.label}
-                    className="bg-paper-3 border border-border rounded-[var(--radius-sm)] p-3.5"
+                    className="bg-paper-3 border border-border rounded-md p-3.5"
                   >
                     <div className="font-mono text-[9px] text-ink-4 mb-1.5 uppercase tracking-[0.1em]">
                       {s.label}
@@ -551,7 +551,7 @@ export default function LootSplitView() {
               </div>
 
               {/* Fair share callout */}
-              <div className="flex items-center gap-2.5 bg-sage-light border border-sage-mid/40 rounded-[var(--radius-sm)] px-[14px] py-[10px]">
+              <div className="flex items-center gap-2.5 bg-sage-light border border-sage-mid/40 rounded-md px-[14px] py-[10px]">
                 <svg
                   width="14"
                   height="14"
@@ -600,7 +600,7 @@ export default function LootSplitView() {
                     {transfers.transfers.map((transfer, i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-3 bg-paper border border-border rounded-[var(--radius-sm)] px-4 py-[11px] flex-wrap"
+                        className="flex items-center gap-3 bg-paper border border-border rounded-md px-4 py-[11px] flex-wrap"
                       >
                         <div className="w-[22px] h-[22px] rounded-full bg-terra-light border border-terra-light flex items-center justify-center flex-shrink-0">
                           <svg
@@ -661,7 +661,7 @@ export default function LootSplitView() {
                       type="button"
                       onClick={copyAllMessages}
                       className={cn(
-                        "px-[18px] py-[10px] rounded-[var(--radius-sm)] text-[12px] font-medium border-none cursor-pointer transition-colors",
+                        "px-[18px] py-[10px] rounded-md text-[12px] font-medium border-none cursor-pointer transition-colors",
                         copiedFull ? "bg-sage text-white" : "bg-ink text-paper",
                       )}
                     >
@@ -684,7 +684,7 @@ export default function LootSplitView() {
                           }}
                           className={cn(
                             "font-mono text-[11px] bg-transparent border-none px-1 py-2 -mx-1 -my-2 cursor-pointer transition-colors",
-                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:rounded-sm",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:rounded-md",
                             copiedPayer === payer
                               ? "text-sage"
                               : "text-ink-3 hover:text-ink",
@@ -699,7 +699,7 @@ export default function LootSplitView() {
                   </div>
                 </div>
               ) : (
-                <div className="font-mono text-[12px] text-ink-3 p-5 border border-dashed border-border rounded-[var(--radius-sm)] text-center">
+                <div className="font-mono text-[12px] text-ink-3 p-5 border border-dashed border-border rounded-md text-center">
                   {t("form.result.balanced") ||
                     "Split is perfectly balanced. No bank transfers needed!"}
                 </div>

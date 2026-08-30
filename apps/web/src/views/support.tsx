@@ -51,7 +51,7 @@ export default function SupportView() {
             target="_blank"
             className="group flex items-center gap-3.5 text-left bg-paper-2 border border-border rounded-md px-6 py-5 hover:border-border-strong transition-colors"
           >
-            <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-sm bg-sage-light">
+            <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-md bg-sage-light">
               <Heart
                 className="w-[18px] h-[18px] text-sage"
                 strokeWidth={1.5}
@@ -76,7 +76,7 @@ export default function SupportView() {
             target="_blank"
             className="group flex items-center gap-3.5 text-left bg-paper-2 border border-border rounded-md px-6 py-5 hover:border-border-strong transition-colors"
           >
-            <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-sm bg-sage-light">
+            <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-md bg-sage-light">
               <MessageSquare
                 className="w-[18px] h-[18px] text-sage"
                 strokeWidth={1.5}

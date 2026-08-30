@@ -15,7 +15,7 @@ export const Ribbon = ({ children, enabled = false }: RibbonProps) => {
   if (!enabled || !isVisible) return null;
 
   return (
-    <div className="bg-primary text-white w-full p-4 text-center relative animate-in fade-in slide-in-from-top-2 duration-300">
+    <div className="bg-primary text-white w-full p-4 text-center relative animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none">
       <div className="pr-10">{children}</div>
       <Button
         type="button"

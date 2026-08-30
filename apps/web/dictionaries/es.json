@@ -234,7 +234,8 @@
     "invalidState": "Elige un mundo válido y un período diario, semanal o mensual para ver un ranking.",
     "form": {
       "world": {
-        "label": "Seleccionar mundo"
+        "label": "Seleccionar mundo",
+        "placeholder": "Selecciona un mundo"
       },
       "filter": {
         "label": "Filtrar por período",
@@ -389,18 +390,27 @@
     "title": "Simulador de level",
     "description": "Simula cuántos días de hunt necesitas para alcanzar tu level deseado.",
     "form": {
+      "panelTitle": "Parámetros del simulador",
+      "performance": "Ritmo de caza",
       "currentLevel": {
         "label": "Tu level actual",
-        "placeholder": "Escribe tu level actual"
+        "placeholder": "Escribe tu level actual",
+        "hint": "Como mínimo, level 1"
       },
       "goalLevel": {
         "label": "Level deseado",
         "placeholder": "Escribe tu level objetivo",
-        "error": "El level deseado debe ser mayor que tu level actual."
+        "error": "El level deseado debe ser mayor que tu level actual.",
+        "hint": "Mayor que tu level actual"
       },
       "dailyExperience": {
         "label": "XP diaria promedio",
-        "placeholder": "Escribe tu promedio de XP por día"
+        "placeholder": "Escribe tu promedio de XP por día",
+        "hint": "XP por día"
+      },
+      "hoursPerDay": {
+        "label": "Horas por día",
+        "hint": "Horas de hunt por día"
       },
       "submit": {
         "label": "Simular progreso"
@@ -408,7 +418,25 @@
     },
     "result": {
       "message": "Haciendo <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> de XP al día, alcanzarás el level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> en <daysHighlight>{days}</daysHighlight> días.",
-      "estimatedDate": "Previsión para alcanzar el level"
+      "estimatedDate": "Previsión para alcanzar el level",
+      "timelineLabel": "Tiempo estimado",
+      "days": "{count, plural, one {# día} other {# días}}",
+      "summary": "Con <highlight>{xp}</highlight> XP por día, avanzarás del level <level>{current}</level> al level <level>{goal}</level>.",
+      "remainingXp": "XP restante",
+      "totalGoalXp": "XP total del objetivo",
+      "xpPerHour": "XP por hora",
+      "weeksRequired": "Semanas necesarias",
+      "milestonesTitle": "Hitos de progreso del objetivo",
+      "milestone": "Hito",
+      "targetLevel": "Level objetivo",
+      "daysRemaining": "Días restantes",
+      "date": "Fecha"
+    },
+    "presets": {
+      "casual": "Casual",
+      "regular": "Regular",
+      "hardcore": "Intenso",
+      "noLifer": "Muy intenso"
     },
     "visualGraphs": "Gráficos visuales y interactivos que demuestran tu curva de progreso hacia la meta.",
     "xpTips": "Brinda sugerencias de hunt-places o eventos para maximizar tus ganancias de XP.",
@@ -813,6 +841,9 @@
       "preferences": "Preferencias",
       "language": "Idioma activo",
       "theme": "Tema estético",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema",
       "signOut": "Cerrar sesión"
     }
   },
@@ -820,7 +851,15 @@
     "Home": {
       "title": "Panel",
       "subtitle": "Gestiona todos tus personajes de Tibia en un solo lugar.",
-      "addCharacter": "Añadir personaje"
+      "addCharacter": "Añadir personaje",
+      "empty": {
+        "title": "Sigue a tu primer personaje",
+        "description": "Verifica un personaje tuyo para empezar a medir XP diario y desbloquear herramientas de party.",
+        "cta": "Verificar primer personaje",
+        "step1": "Confirma que el personaje es tuyo",
+        "step2": "El XP diario se registra automáticamente",
+        "step3": "Compara el progreso y divide hunts de party"
+      }
     },
     "VerifyCharacterPage": {
       "list": {
@@ -884,11 +923,18 @@
       },
       "errors": {
         "verificationFailed": "La validación falló. Espera unos minutos y asegúrate de que el código figure de manera exacta en la sección de comentarios de tu personaje en la web de Tibia.",
-        "requestCodeFailed": "No se pudo obtener el código de verificación. Inténtalo de nuevo."
+        "requestCodeFailed": "No se pudo obtener el código de verificación. Inténtalo de nuevo.",
+        "loadFailed": "No pudimos cargar tus personajes. Inténtalo de nuevo."
       },
       "buttons": {
         "requestingCode": "Generando código...",
-        "verifyingButtonLabel": "Validando..."
+        "verifyingButtonLabel": "Validando...",
+        "retry": "Intentar de nuevo"
+      },
+      "success": {
+        "message": "Ahora sigues a {name}.",
+        "viewCharacter": "Ver personaje",
+        "createParty": "Crear party"
       },
       "confirmCharacterDialog": {
         "title": "Confirmar Personaje",
@@ -1031,7 +1077,12 @@
           "descriptionPlaceholder": "Ej. Time estable de hunts diarias",
           "characterLabel": "Tu Personaje Líder",
           "characterPlaceholder": "Selecciona tu personaje",
-          "loading": "Creado..."
+          "loading": "Creado...",
+          "loadingCharacters": "Cargando tus personajes...",
+          "loadCharactersFailed": "No pudimos cargar tus personajes.",
+          "retry": "Intentar de nuevo",
+          "noCharacters": "Necesitas un personaje verificado antes de crear una party.",
+          "verifyCharacter": "Verificar personaje"
         }
       },
       "tabs": {
