@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
+import { getLoginCallbackUrl } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { SwitchTheme } from "../utils/switch-theme";
@@ -280,7 +281,7 @@ export function MobileBottomDock() {
                   <Button
                     onClick={() => {
                       setMenuOpen(false);
-                      signInGoogleAction();
+                      signInGoogleAction(getLoginCallbackUrl());
                     }}
                     variant="default"
                     className="w-full flex gap-2 justify-center text-xs"

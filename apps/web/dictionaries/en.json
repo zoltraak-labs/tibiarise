@@ -851,7 +851,15 @@
     "Home": {
       "title": "Dashboard",
       "subtitle": "Manage all your Tibia characters in one place.",
-      "addCharacter": "Add Character"
+      "addCharacter": "Add Character",
+      "empty": {
+        "title": "Track your first character",
+        "description": "Verify a character you own to start measuring daily XP and unlock party tools.",
+        "cta": "Verify your first character",
+        "step1": "Confirm that you own the character",
+        "step2": "Daily XP is tracked automatically",
+        "step3": "Compare progress and settle party hunts"
+      }
     },
     "VerifyCharacterPage": {
       "list": {
@@ -915,11 +923,18 @@
       },
       "errors": {
         "verificationFailed": "Verification failed. Please wait some few minutes before try again and make sure the character has the verification code on comment.",
-        "requestCodeFailed": "Failed to get verification code. Please try again."
+        "requestCodeFailed": "Failed to get verification code. Please try again.",
+        "loadFailed": "We could not load your characters. Try again."
       },
       "buttons": {
         "requestingCode": "Requesting code...",
-        "verifyingButtonLabel": "Verifying..."
+        "verifyingButtonLabel": "Verifying...",
+        "retry": "Try again"
+      },
+      "success": {
+        "message": "You are now tracking {name}.",
+        "viewCharacter": "View character",
+        "createParty": "Create party"
       },
       "confirmCharacterDialog": {
         "title": "Confirm character",
@@ -1062,7 +1077,12 @@
           "descriptionPlaceholder": "e.g. Daily team hunts in Roshamuul",
           "characterLabel": "Your Character",
           "characterPlaceholder": "Select a character",
-          "loading": "Creating..."
+          "loading": "Creating...",
+          "loadingCharacters": "Loading your characters...",
+          "loadCharactersFailed": "We could not load your characters.",
+          "retry": "Try again",
+          "noCharacters": "You need a verified character before creating a party.",
+          "verifyCharacter": "Verify a character"
         }
       },
       "tabs": {

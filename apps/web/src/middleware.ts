@@ -14,9 +14,15 @@ export default async function middleware(request: NextRequest) {
   if (isProtected) {
     const session = await auth();
     if (!session) {
-      return NextResponse.redirect(
-        new URL("/?loginRequired=true", request.url),
+      // Preserve the original destination so login can return the user to
+      // their intent; auth.action re-sanitizes it before use.
+      const loginUrl = new URL("/", request.url);
+      loginUrl.searchParams.set("loginRequired", "true");
+      loginUrl.searchParams.set(
+        "callbackUrl",
+        `${request.nextUrl.pathname}${request.nextUrl.search}`,
       );
+      return NextResponse.redirect(loginUrl);
     }
   }
 

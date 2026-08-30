@@ -19,13 +19,15 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { searchBarSchema } from "@/app/schemas/search-bar";
-import { useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/routing";
+import { stripLoginRequiredParam } from "@/lib/safe-redirect";
 
 const formSchema = searchBarSchema;
 
 export function HomeSearch({ locale }: { locale: string }) {
   const t = useTranslations("Homepage");
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isSearching, setIsSearching] = useState(false);
 
@@ -35,10 +37,13 @@ export function HomeSearch({ locale }: { locale: string }) {
         t("redirects.loginRequired") ||
           "Authentication required. Please log in.",
       );
-      // Clean query params so toast doesn't trigger again on reload
-      router.replace("/");
+      // Clear only the login notice flag; the preserved callbackUrl stays in
+      // the URL so the login button can return the user to their intent.
+      router.replace(
+        `${pathname}${stripLoginRequiredParam(searchParams.toString())}`,
+      );
     }
-  }, [searchParams, t, router]);
+  }, [searchParams, t, router, pathname]);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
