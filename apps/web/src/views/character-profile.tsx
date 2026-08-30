@@ -1,6 +1,7 @@
 "use client";
 
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
 import { Badges } from "@/components/characters/badges";
@@ -109,8 +110,21 @@ export default function CharacterProfileView({
             </div>
           )}
 
+          {initialData.experienceTable.length === 0 && (
+            <div className="mx-8 mt-[14px] bg-paper-2 border border-dashed border-border-strong rounded-md p-6 text-center space-y-3">
+              <p className="text-ink-3 font-mono text-[12px]">
+                {t("CharacterPage.untracked.description")}
+              </p>
+              <Button asChild variant="accent" size="sm">
+                <Link href="/dashboard/characters">
+                  {t("CharacterPage.untracked.trackButton")}
+                </Link>
+              </Button>
+            </div>
+          )}
+
           {/* XP Hero */}
-          <XpHeroStat />
+          {initialData.experienceTable.length > 0 && <XpHeroStat />}
 
           {/* 2-col: Character card + Progress Log */}
           <div className="grid md:grid-cols-2 gap-[14px] px-8 mb-[14px]">
