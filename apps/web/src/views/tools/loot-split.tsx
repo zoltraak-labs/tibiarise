@@ -189,7 +189,7 @@ export default function LootSplitView() {
           `${tr.from} needs to pay ${formatNumberToLocaleString(tr.amount, locale)} to ${tr.to}. (transfer ${tr.amount} to ${tr.to})`,
       )
       .join("\n");
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(text).catch(() => {});
     toast(t("form.result.copied"));
   }
 
