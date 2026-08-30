@@ -37,6 +37,7 @@ interface HomeDashboardProps {
       timeAgo: Date;
     }[];
     totalProfit: number;
+    error: boolean;
   };
 }
 
@@ -99,6 +100,23 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
         ? stats.recentHunts
         : [...stats.recentHunts, ...stats.recentHunts]
       : [];
+
+  if (stats.error) {
+    return (
+      <div className="px-8 py-7">
+        <DashCard>
+          <div
+            role="alert"
+            className="flex flex-col items-center py-10 gap-3 border border-terra/30 rounded-md bg-terra/5 text-center"
+          >
+            <p className="text-terra font-mono text-[12px]">
+              {t("errors.loadFailed")}
+            </p>
+          </div>
+        </DashCard>
+      </div>
+    );
+  }
 
   return (
     <div className="px-8 py-7 flex flex-col gap-[14px]">

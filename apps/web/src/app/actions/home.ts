@@ -116,6 +116,7 @@ async function _getHomeStats() {
         timeAgo: hunt.createdAt, // We will handle formatting in the frontend or here
       })),
       totalProfit: Number(totalProfit._sum.netProfit || 0),
+      error: false,
     };
   } catch (error) {
     console.error("Error fetching home stats:", error);
@@ -125,6 +126,7 @@ async function _getHomeStats() {
       totalCharacters: 0,
       recentHunts: [],
       totalProfit: 0,
+      error: true,
     };
   }
 }
