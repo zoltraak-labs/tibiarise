@@ -364,7 +364,7 @@ export default function CompareCharactersView() {
             {t("error")}
           </div>
         ) : char1 && char2 ? (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none">
             {/* ── Comparison card ── */}
             <div className="rounded-md border border-border bg-paper-2 overflow-hidden">
               {/* Character headers */}
