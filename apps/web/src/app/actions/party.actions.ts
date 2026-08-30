@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { auth } from "@/auth";
 import {
   type AddHuntSessionInput,
@@ -159,7 +159,7 @@ export async function removeMember(partyId: string, memberId: string) {
   const party = await prisma.party.findUnique({ where: { id: partyId } });
   if (!party || party.createdBy !== user.id) throw new Error("Forbidden");
 
-  await prisma.partyMember.delete({ where: { id: memberId } });
+  await prisma.partyMember.delete({ where: { id: memberId, partyId } });
 
   revalidatePath("/dashboard/party");
   return { success: true };
@@ -358,7 +358,7 @@ export async function togglePublicProfile(partyId: string) {
   });
 
   revalidatePath(`/dashboard/party/${partyId}`);
-  revalidateTag("public-party");
+  updateTag("public-party");
   return serializeBigInt(updated);
 }
 
@@ -380,6 +380,6 @@ export async function updatePartyPublicView(
   });
 
   revalidatePath(`/dashboard/party/${partyId}`);
-  revalidateTag("public-party");
+  updateTag("public-party");
   return serializeBigInt(updated);
 }
