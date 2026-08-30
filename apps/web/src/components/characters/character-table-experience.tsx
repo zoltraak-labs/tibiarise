@@ -129,6 +129,7 @@ export const ExperienceTable = () => {
               size="sm"
               disabled={page === 1}
               onClick={() => setPage((p) => p - 1)}
+              aria-label={t("experienceTable.previousPage")}
               className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30"
             >
               <CaretLeft className="w-3.5 h-3.5" />
@@ -138,6 +139,7 @@ export const ExperienceTable = () => {
               size="sm"
               disabled={!pagination.hasMore}
               onClick={() => setPage((p) => p + 1)}
+              aria-label={t("experienceTable.nextPage")}
               className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30"
             >
               <CaretRight className="w-3.5 h-3.5" />

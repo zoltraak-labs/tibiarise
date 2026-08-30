@@ -68,7 +68,7 @@ export const PartyInviteView = ({
 
   return (
     <div className="container mx-auto py-12 px-4 min-h-dvh flex items-center justify-center">
-      <div className="w-full max-w-md bg-paper-2 border border-border rounded-md p-8 animate-in fade-in zoom-in-95 duration-500">
+      <div className="w-full max-w-md bg-paper-2 border border-border rounded-md p-8 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
         <div className="text-center mb-8">
           <div className="h-20 w-20 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center mx-auto mb-6">
             <ShieldIcon className="h-10 w-10 text-sage" />

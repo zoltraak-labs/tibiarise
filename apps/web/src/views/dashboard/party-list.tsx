@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { CreatePartyDialog } from "@/components/party/create-party-dialog";
 import { PartyCard, PartyCardSkeleton } from "@/components/party/party-card";
@@ -7,7 +8,7 @@ import { useUserParties } from "@/queries/party.queries";
 
 export const PartyListView = () => {
   const t = useTranslations("Dashboard.PartyTrackerPage");
-  const { data: parties, isLoading } = useUserParties();
+  const { data: parties, isLoading, error } = useUserParties();
 
   return (
     <div className="px-8 py-6 pb-12 min-h-dvh">
@@ -29,6 +30,22 @@ export const PartyListView = () => {
           {Array.from({ length: 3 }).map((_, idx) => (
             <PartyCardSkeleton key={idx} />
           ))}
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center py-16 gap-4 border border-terra/30 rounded-md bg-terra/5 text-center"
+        >
+          <p className="text-terra font-mono text-[12px]">
+            {t("errors.loadFailed")}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.location.reload()}
+          >
+            {t("errors.retry")}
+          </Button>
         </div>
       ) : !parties || parties.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-4 border border-dashed border-border rounded-md bg-paper-2 text-center">

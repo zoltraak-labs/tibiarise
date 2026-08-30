@@ -64,6 +64,7 @@ function PartyDashboardTab({
   members: import("@/queries/party.queries").PartyMember[];
   onNavigate: (tab: Tab) => void;
 }) {
+  const t = useTranslations("Dashboard.PartyTrackerPage");
   const netBalance = balance ? parseInt(balance.netBalance, 10) : 0;
   const totalLoot = balance ? parseInt(balance.totalLoot, 10) : 0;
   const totalSupplies = balance ? parseInt(balance.totalSupplies, 10) : 0;
@@ -92,10 +93,26 @@ function PartyDashboardTab({
   const maxBar = Math.max(...monthEntries.map(([, v]) => Math.abs(v)), 1);
 
   const heroStats = [
-    { label: "Total Loot", value: fmt(totalLoot), accent: false },
-    { label: "Total Supplies", value: fmt(totalSupplies), accent: false },
-    { label: "Net Balance", value: fmt(netBalance), accent: true },
-    { label: "Sessions", value: String(sessionCount), accent: false },
+    {
+      label: t("dashboardTab.stats.totalLoot"),
+      value: fmt(totalLoot),
+      accent: false,
+    },
+    {
+      label: t("dashboardTab.stats.totalSupplies"),
+      value: fmt(totalSupplies),
+      accent: false,
+    },
+    {
+      label: t("dashboardTab.stats.netBalance"),
+      value: fmt(netBalance),
+      accent: true,
+    },
+    {
+      label: t("dashboardTab.stats.sessions"),
+      value: String(sessionCount),
+      accent: false,
+    },
   ];
 
   return (
@@ -115,7 +132,7 @@ function PartyDashboardTab({
             <div
               className={cn(
                 "font-mono text-[9px] uppercase tracking-[0.1em] mb-2",
-                s.accent ? "text-sage" : "text-ink-4",
+                s.accent ? "text-sage" : "text-ink-3",
               )}
             >
               {s.label}
@@ -136,14 +153,14 @@ function PartyDashboardTab({
         {/* Monthly Balance chart */}
         <div className="bg-paper-2 border border-border rounded-md p-5">
           <div className="text-[13px] font-medium text-ink mb-1">
-            Monthly Balance
+            {t("dashboardTab.monthlyBalance")}
           </div>
           <div className="font-mono text-[11px] text-ink-3 mb-5">
-            Net gold per month
+            {t("dashboardTab.netGoldPerMonth")}
           </div>
           {monthEntries.length === 0 ? (
             <div className="text-[13px] text-ink-3 text-center py-8">
-              No sessions yet
+              {t("dashboardTab.noSessionsYet")}
             </div>
           ) : (
             <div className="flex gap-6 items-end h-24">
@@ -161,7 +178,7 @@ function PartyDashboardTab({
                       className="w-full max-w-14 bg-sage rounded-t-[3px]"
                       style={{ height: `${pct}px` }}
                     />
-                    <div className="font-mono text-[9px] text-ink-4">
+                    <div className="font-mono text-[9px] text-ink-3">
                       {label.split(" ")[0]}
                     </div>
                   </div>
@@ -175,18 +192,18 @@ function PartyDashboardTab({
         <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
           <div className="px-4 py-3.5 border-b border-border flex items-center justify-between">
             <span className="text-[13px] font-medium text-ink">
-              Top Sessions
+              {t("dashboardTab.topSessions")}
             </span>
             <button
               onClick={() => onNavigate("sessions")}
               className="font-mono text-[11px] text-sage hover:underline"
             >
-              View all →
+              {t("dashboardTab.viewAll")} →
             </button>
           </div>
           {topSessions.length === 0 ? (
             <div className="px-4 py-8 text-center font-mono text-[12px] text-ink-3">
-              No sessions yet
+              {t("dashboardTab.noSessionsYet")}
             </div>
           ) : (
             topSessions.map((s, i) => (
@@ -194,14 +211,14 @@ function PartyDashboardTab({
                 key={s.id}
                 className="flex items-center gap-2.5 px-4 py-2.5 border-b border-border last:border-0"
               >
-                <div className="font-mono text-[10px] text-ink-4 w-3.5">
+                <div className="font-mono text-[10px] text-ink-3 w-3.5">
                   {i + 1}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[12px] font-medium text-ink truncate">
                     {s.huntName}
                   </div>
-                  <div className="font-mono text-[10px] text-ink-4 mt-0.5">
+                  <div className="font-mono text-[10px] text-ink-3 mt-0.5">
                     {new Date(s.huntDate).toLocaleDateString()}
                     {s.duration
                       ? ` · ${Math.floor(s.duration / 60)}h ${s.duration % 60}m`
@@ -295,11 +312,11 @@ export const PartyDashboardView = () => {
   const isOwner = isPartyOwner(party, session.data?.user?.email);
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: "dashboard", label: "Dashboard" },
+    { key: "dashboard", label: t("dashboardTab.tabs.dashboard") },
     { key: "overview", label: t("tabs.overview") },
     { key: "sessions", label: t("tabs.sessions") },
-    { key: "drops", label: "Drops & Rares" },
-    { key: "balance", label: "Profit & Splits" },
+    { key: "drops", label: t("dashboardTab.tabs.dropsRares") },
+    { key: "balance", label: t("dashboardTab.tabs.profitSplits") },
   ];
 
   const periodOptions = [
@@ -327,7 +344,7 @@ export const PartyDashboardView = () => {
           <h1 className="text-[32px] font-medium tracking-[-0.03em] text-ink leading-none">
             {party.name}
           </h1>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link href="/tools/loot-split">
               <button className="inline-flex items-center gap-1.5 font-sans text-[12px] text-ink-2 bg-transparent border border-border-strong rounded-sm px-3 py-[7px] hover:text-ink transition-colors cursor-pointer">
                 <svg
@@ -341,7 +358,7 @@ export const PartyDashboardView = () => {
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <path d="M3 9h18M9 21V9" />
                 </svg>
-                Loot Split
+                {t("dashboardTab.lootSplit")}
               </button>
             </Link>
             {party.slug && (
@@ -381,15 +398,20 @@ export const PartyDashboardView = () => {
       </div>
 
       {/* Tabs + Filter row */}
-      <div className="flex items-center justify-between pb-4 border-b border-border mb-5">
-        <div className="flex gap-1.5 flex-wrap">
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-border mb-5">
+        <div
+          role="tablist"
+          className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x min-w-0"
+        >
           {TABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
+              role="tab"
+              aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                "rounded-full border px-4 py-2 text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer",
+                "rounded-full border px-4 py-2 text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer snap-start",
                 activeTab === tab.key
                   ? "border-ink bg-ink text-paper"
                   : "border-border-strong bg-transparent text-ink-2 hover:text-ink",
@@ -401,7 +423,7 @@ export const PartyDashboardView = () => {
         </div>
 
         {showFilter && (
-          <div className="flex gap-1.5 items-center">
+          <div className="flex flex-wrap gap-1.5 items-center justify-end">
             {periodOptions.map((opt) => (
               <button
                 key={opt.key ?? "all"}
@@ -424,11 +446,13 @@ export const PartyDashboardView = () => {
               }
             >
               <SelectTrigger className="font-mono text-[11px] rounded-full border border-border-strong bg-transparent text-ink-2 px-[13px] py-[6px] h-auto gap-1 hover:text-ink transition-colors">
-                <SelectValue placeholder="Select Month" />
+                <SelectValue placeholder={t("dashboardTab.selectMonth")} />
                 <ChevronDownIcon size={10} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__none__">Select Month</SelectItem>
+                <SelectItem value="__none__">
+                  {t("dashboardTab.selectMonth")}
+                </SelectItem>
                 {monthOptions.map((m) => (
                   <SelectItem key={m.value} value={m.value}>
                     {m.label}
@@ -441,7 +465,7 @@ export const PartyDashboardView = () => {
       </div>
 
       {/* Tab Content */}
-      <div>
+      <div aria-live="polite" aria-atomic="true">
         {activeTab === "dashboard" && (
           <PartyDashboardTab
             balance={balance}
