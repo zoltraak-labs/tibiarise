@@ -1,7 +1,7 @@
 "use client";
 
 import { Coins, TrendDown, TrendUp } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { formatTibiaCurrency } from "@/lib/utils";
 
@@ -18,8 +18,11 @@ interface ProfitTickerProps {
 
 export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
   const t = useTranslations("Homepage.Bento.ProfitTicker");
+  const shouldReduceMotion = useReducedMotion();
   // We duplicate the list to ensure seamless looping
-  const tickerItems = [...recentHunts, ...recentHunts];
+  const tickerItems = shouldReduceMotion
+    ? recentHunts
+    : [...recentHunts, ...recentHunts];
 
   // If no hunts, don't render or render placeholder
   if (!recentHunts || recentHunts.length === 0) return null;
@@ -40,7 +43,7 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
           </div>
         </div>
 
-        <div className="mt-4 md:mt-0 bg-paper-2 border border-border-default rounded-[var(--radius-sm)] px-4 py-2 flex items-center gap-3">
+        <div className="mt-4 md:mt-0 bg-paper-2 border border-border-default rounded-md px-4 py-2 flex items-center gap-3">
           <span className="text-sm text-ink font-medium">
             {t("totalProfitLabel")}
           </span>
@@ -56,17 +59,21 @@ export function ProfitTicker({ recentHunts, totalProfit }: ProfitTickerProps) {
         <div className="absolute left-0 top-0 bottom-0 w-32 bg-background z-10 pointer-events-none [mask-image:linear-gradient(to_right,white,transparent)]" />
         <div className="absolute right-0 top-0 bottom-0 w-32 bg-background z-10 pointer-events-none [mask-image:linear-gradient(to_left,white,transparent)]" />
 
-        <div className="flex overflow-hidden">
+        <div
+          className={
+            shouldReduceMotion
+              ? "flex overflow-x-auto pb-2"
+              : "flex overflow-hidden"
+          }
+        >
           <motion.div
             className="flex gap-6 pr-6"
-            animate={{
-              x: ["0%", "-50%"],
-            }}
-            transition={{
-              repeat: Infinity,
-              ease: "linear",
-              duration: 40,
-            }}
+            animate={shouldReduceMotion ? { x: 0 } : { x: ["0%", "-50%"] }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0.1 }
+                : { repeat: Infinity, ease: "linear", duration: 40 }
+            }
             style={{ width: "fit-content" }}
           >
             {tickerItems.map((hunt, index) => (

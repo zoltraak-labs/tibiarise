@@ -26,6 +26,7 @@ import { PartyOverviewTab } from "@/components/party/party-overview-tab";
 import { PartyPublicViewSelect } from "@/components/party/party-public-view-select";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
 import { Link } from "@/i18n/routing";
+import { isPartyOwner } from "@/lib/party-ownership";
 import { cn } from "@/lib/utils";
 import {
   usePartyBalance,
@@ -289,11 +290,9 @@ export const PartyDashboardView = () => {
     );
   }
 
-  const isOwner =
-    party.createdBy === session.data?.user?.id ||
-    party.members.some(
-      (m) => m.userId === session.data?.user?.id && m.isLeader,
-    );
+  // session.user.id is the OAuth provider id; ownership resolves by email,
+  // the only identity shared between the session and the local DB.
+  const isOwner = isPartyOwner(party, session.data?.user?.email);
 
   const TABS: { key: Tab; label: string }[] = [
     { key: "dashboard", label: "Dashboard" },

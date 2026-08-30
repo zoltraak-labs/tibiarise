@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
+import { getLoginCallbackUrl } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { SwitchTheme } from "../utils/switch-theme";
@@ -88,7 +89,7 @@ export function MobileBottomDock() {
       {/* Permanent Floating Dock Capsule */}
       <nav
         className={cn(
-          "fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4 transition-all duration-300",
+          "fixed bottom-5 left-0 right-0 mx-auto w-[90%] max-w-sm h-16 bg-paper-2 rounded-full border border-border/50 z-50 flex items-center justify-around px-4 transition-all duration-300 motion-reduce:transition-none",
           isVisible
             ? "translate-y-0 opacity-100"
             : "translate-y-24 opacity-0 pointer-events-none",
@@ -280,7 +281,7 @@ export function MobileBottomDock() {
                   <Button
                     onClick={() => {
                       setMenuOpen(false);
-                      signInGoogleAction();
+                      signInGoogleAction(getLoginCallbackUrl());
                     }}
                     variant="default"
                     className="w-full flex gap-2 justify-center text-xs"

@@ -299,7 +299,7 @@ export const ExperienceByWorldTable = () => {
                 ?.setFilterValue(v === "all" ? undefined : v)
             }
           >
-            <SelectTrigger className="h-8 text-[12px] bg-paper-2 border border-border-strong rounded-sm w-full sm:w-44 text-ink-2">
+            <SelectTrigger className="h-11 sm:h-8 text-base sm:text-[12px] bg-paper-2 border border-border-strong rounded-md w-full sm:w-44 text-ink-2">
               <SelectValue placeholder={t("filterVocation.placeholder")} />
             </SelectTrigger>
             <SelectContent>

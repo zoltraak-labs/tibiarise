@@ -25,6 +25,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
+import { getLoginCallbackUrl } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { SwitchTheme } from "../utils/switch-theme";
@@ -139,7 +140,7 @@ export function DesktopSidebar() {
               {tSidebar("loginPrompt")}
             </p>
             <Button
-              onClick={() => signInGoogleAction()}
+              onClick={() => signInGoogleAction(getLoginCallbackUrl())}
               variant="default"
               size="sm"
               className="w-full flex gap-2 justify-center text-xs h-8"
@@ -201,7 +202,7 @@ export function DesktopSidebar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-7 h-7 rounded-md hover:bg-destructive/10 hover:text-destructive text-ink/50 transition-colors"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-md hover:bg-destructive/10 hover:text-destructive text-ink/60 transition-colors"
                 onClick={() => signOut()}
                 aria-label="Logout"
               >

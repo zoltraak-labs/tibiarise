@@ -2,7 +2,7 @@
 
 import { Button } from "@tibiarise/ui";
 import { getCookie, setCookie } from "cookies-next/client";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/routing";
@@ -10,6 +10,7 @@ import { CookiePreferencesDialog } from "./cookie-preferences-dialog";
 
 export function CookieConsent() {
   const t = useTranslations("CookieConsent.banner");
+  const shouldReduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState(false);
@@ -75,10 +76,16 @@ export function CookieConsent() {
       <AnimatePresence>
         {visible && (
           <motion.div
-            initial={{ y: 100, opacity: 0 }}
+            initial={
+              shouldReduceMotion ? { opacity: 0 } : { y: 40, opacity: 0 }
+            }
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { y: 24, opacity: 0 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0.12 }
+                : { type: "spring", damping: 25, stiffness: 240 }
+            }
             className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50"
           >
             <div className="relative border border-border/50 bg-card rounded-xl p-6 overflow-hidden flex flex-col gap-4">
