@@ -20,6 +20,11 @@ import {
   Card,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
   Tooltip,
   TooltipContent,
@@ -62,29 +67,17 @@ function CharmDot({ color }: { color: string }) {
   );
 }
 
-const CHARM_COLORS: Record<string, string> = {
-  Carnage: "#A05040",
-  Curse: "#7A6090",
-  "Divine Wrath": "#C4A040",
-  Dodge: "#4A6741",
-  Enflame: "#B05A30",
-  Freeze: "#4A80A0",
-  "Low Blow": "#A05040",
-  Overpower: "#7A6090",
-  Overflux: "#4A6741",
-  Parry: "#6080A0",
-  Poison: "#5A7A40",
-  "Savage Blow": "#A05040",
-  Wound: "#904040",
-  Zap: "#8090C0",
-};
+const CHARM_COLORS: Record<string, string> = Object.fromEntries(
+  CHARMS.map((c) => [c.name, c.color]),
+);
 
-const BATCH_SIZE = 4;
+const BATCH_SIZE = 8;
 
 export default function CharmFinderView() {
   const {
     selectedCharms,
     toggleCharm,
+    setSelectedCharms,
     characterHealth,
     characterMana,
     characterLevel,
@@ -107,16 +100,12 @@ export default function CharmFinderView() {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const handleSelectAll = useCallback(() => {
-    CHARMS.forEach((charm) => {
-      if (!selectedCharms.includes(charm.name)) toggleCharm(charm.name);
-    });
-  }, [selectedCharms, toggleCharm]);
+    setSelectedCharms(CHARMS.map((c) => c.name));
+  }, [setSelectedCharms]);
 
   const handleClearAll = useCallback(() => {
-    CHARMS.forEach((charm) => {
-      if (selectedCharms.includes(charm.name)) toggleCharm(charm.name);
-    });
-  }, [selectedCharms, toggleCharm]);
+    setSelectedCharms([]);
+  }, [setSelectedCharms]);
 
   useEffect(() => {
     if (setups.length > 0 && resultsRef.current) {
@@ -256,11 +245,11 @@ export default function CharmFinderView() {
       {/* Breadcrumb */}
       <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
         <Link href="/" className="text-sage hover:underline">
-          Home
+          {t("General.home")}
         </Link>
         <span>›</span>
         <Link href="/tools" className="text-sage hover:underline">
-          Arsenal TibiaRise
+          {t("General.tools")}
         </Link>
         <span>›</span>
         <span>{t("CharmFinderPage.title")}</span>
@@ -310,29 +299,34 @@ export default function CharmFinderView() {
                 >
                   {t("CharmFinderPage.slotBudget")}
                 </Label>
-                <select
-                  id="charm-slot-budget"
-                  value={slotBudget}
-                  onChange={(e) => {
-                    const val = e.target.value;
+                <Select
+                  value={String(slotBudget)}
+                  onValueChange={(val) => {
                     setSlotBudget(
                       val === "unlimited"
                         ? "unlimited"
                         : (parseInt(val, 10) as 2 | 6),
                     );
                   }}
-                  className="w-full h-11 sm:h-9 px-3 text-base sm:text-[13px] bg-paper border border-border rounded-md outline-none focus:border-sage focus:ring-3 focus:ring-sage-light transition-all duration-200 text-ink cursor-pointer"
                 >
-                  <option value={2}>
-                    {t("CharmFinderPage.budgetOptions.free")}
-                  </option>
-                  <option value={6}>
-                    {t("CharmFinderPage.budgetOptions.premium")}
-                  </option>
-                  <option value="unlimited">
-                    {t("CharmFinderPage.budgetOptions.unlimited")}
-                  </option>
-                </select>
+                  <SelectTrigger
+                    id="charm-slot-budget"
+                    className="w-full h-11 sm:h-9 text-base sm:text-[13px] bg-paper border-border rounded-md"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="2">
+                      {t("CharmFinderPage.budgetOptions.free")}
+                    </SelectItem>
+                    <SelectItem value="6">
+                      {t("CharmFinderPage.budgetOptions.premium")}
+                    </SelectItem>
+                    <SelectItem value="unlimited">
+                      {t("CharmFinderPage.budgetOptions.unlimited")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
