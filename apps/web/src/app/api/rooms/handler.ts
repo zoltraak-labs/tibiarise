@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateBossRoomInviteCode } from "@/domains/boss-room";
 import { prisma } from "@/lib/db";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 type RoomRouteDependencies = {
   db: Pick<typeof prisma, "bossRoom">;
@@ -15,6 +16,19 @@ export function createRoomsPost({
 }: RoomRouteDependencies) {
   return async function POST(request: Request) {
     try {
+      // Endpoint is anonymous (host-token flow), so the limit is keyed by IP.
+      const { allowed } = rateLimit(
+        `rooms-post:${getClientIp(request)}`,
+        20,
+        60000,
+      );
+      if (!allowed) {
+        return NextResponse.json(
+          { error: "Too many requests." },
+          { status: 429 },
+        );
+      }
+
       const body = await request.json();
       const { bossId, bossName, mechanics } = body as {
         bossId?: string;

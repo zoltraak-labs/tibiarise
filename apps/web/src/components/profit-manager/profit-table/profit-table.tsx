@@ -77,11 +77,12 @@ export const ProfitTable = ({ character }: { character: string }) => {
 
   useEffect(() => {
     setFilteredTable({
-      history: history?.filter(
-        (item) =>
-          moment(item.huntDate).isSameOrAfter(dateRange?.from) &&
-          moment(item.huntDate).isSameOrBefore(dateRange?.to),
-      ),
+      history:
+        history?.filter(
+          (item) =>
+            moment(item.huntDate).isSameOrAfter(dateRange?.from) &&
+            moment(item.huntDate).isSameOrBefore(dateRange?.to),
+        ) ?? [],
     });
   }, [dateRange, history, setFilteredTable]);
 
