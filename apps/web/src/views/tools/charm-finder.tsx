@@ -170,8 +170,8 @@ export default function CharmFinderView() {
 
       const candidateCharms = selectedCharms
         .map((name) => CHARMS.find((c) => c.name === name))
-        .filter(Boolean)
-        .map((c) => CHARM_MECHANICS[c?.id])
+        .filter((c) => c !== undefined)
+        .map((c) => CHARM_MECHANICS[c.id])
         .filter(Boolean);
 
       const normalizedCreatures = loadedCreatures

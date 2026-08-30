@@ -75,7 +75,7 @@ Directory layout inside `apps/web/src/`:
 
 Internal component library built on Radix UI primitives + Tailwind CSS. Exports from `src/index.ts`. Components wrap shadcn patterns but live here rather than in the app so they can be shared. Storybook is the development environment for this package.
 
-**Design System**: The canonical design reference is in `ui_kits/tibiarise-app/index.html`. Key tokens: medieval/parchment palette, `30px medium` h1 page titles, `12px mono` subtitles, inline mono breadcrumbs with sage-colored links. Dark mode uses deep ink surfaces (`#16120E`/`#1E1A14`/`#252018`/`#2E2920`) per AD-004.
+**Design System**: See `DESIGN.md` for the canonical design reference. Key tokens: warm parchment palette, DM Sans light/medium, DM Mono for data, sage for actions, terra for errors. Dark mode uses deep ink surfaces.
 
 ### `@tibiarise/database` (packages/database)
 
