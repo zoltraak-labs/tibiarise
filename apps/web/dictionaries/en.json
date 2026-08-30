@@ -36,7 +36,7 @@
     "goToDashboard": "My dashboard"
   },
   "Homepage": {
-    "title": "Your Tibia Journey, Mapped.",
+    "title": "Your character progress, measured.",
     "subtitle": "See where you stand and track your gains over time.",
     "description": "Track your character's daily XP progression.",
     "redirects": {
@@ -76,6 +76,9 @@
         "subtitle": "Recent hunts tracked by community",
         "totalProfitLabel": "Total profit tracked",
         "gold": "{amount} Gold"
+      },
+      "errors": {
+        "loadFailed": "Something went wrong while loading community stats."
       }
     },
     "Features": {
@@ -128,6 +131,10 @@
     },
     "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later.",
     "notTracked": "This character doesn't have any experience records yet. We are tracking your daily progress — come back tomorrow to check.",
+    "untracked": {
+      "description": "This character is not being tracked yet.",
+      "trackButton": "Track this character"
+    },
     "description": "{vocation} from {world}",
     "verifiedAt": "Verified at {date} by a TibiaRise user.",
     "vocationRankLabel": "Top {rank} {vocation} on {world}",
@@ -178,6 +185,8 @@
       },
       "noExperience": "No experience gained yet. Check back tomorrow.",
       "pagination": "Page {page} of {max}",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
       "lvPrefix": "Lv. {n}"
     },
     "progressLog": {
@@ -329,6 +338,15 @@
       "title": "Stat comparison"
     },
     "xpHistoryTitle": "30-day XP history comparison",
+    "overlap": "{matched} overlapping days of {total} total",
+    "limitedOverlap": "Limited overlap - comparison may be misleading",
+    "xpTable": {
+      "label": "Experience comparison table",
+      "date": "Date",
+      "overlapCol": "Overlap",
+      "yes": "Yes",
+      "no": "No"
+    },
     "loading": "Comparing characters...",
     "error": "There was an error comparing characters. Please ensure the names are correct. If you've changed your name recently, try using your old name.",
     "card": {
@@ -642,6 +660,8 @@
       "clear": "Clear",
       "selectedCount": "{n} selected",
       "footerNote": "The progress bar estimates relative efficiency based on session kills. Results may vary depending on historical kills.",
+      "partialWarning": "{total} parsed, {matched} matched, {failed} unavailable",
+      "retryFailed": "Retry unavailable",
       "weaknessLabel": "Weakness",
       "dmgProcLabel": "Dmg/Proc",
       "procChanceLabel": "Proc Chance",
@@ -820,7 +840,8 @@
     "tools": "Tools",
     "menu": "Menu",
     "toolsDrawer": {
-      "title": "TibiaRise tools"
+      "title": "TibiaRise tools",
+      "close": "Close"
     },
     "toolCards": {
       "lootSplit": "Loot split",
@@ -1055,6 +1076,10 @@
       "subtitle": "Manage your team hunts and track shared progress",
       "noPartiesTitle": "No parties yet",
       "noPartiesDescription": "Create your first party to start tracking team hunts, drops, and profits together.",
+      "errors": {
+        "loadFailed": "Could not load your parties.",
+        "retry": "Try again"
+      },
       "createSuccess": "Party created.",
       "createError": "Failed to create party. Try again.",
       "partyNotFound": "Party not found",
@@ -1176,6 +1201,26 @@
         },
         "dateLabel": "Date Obtained"
       },
+      "dashboardTab": {
+        "stats": {
+          "totalLoot": "Total Loot",
+          "totalSupplies": "Total Supplies",
+          "netBalance": "Net Balance",
+          "sessions": "Sessions"
+        },
+        "monthlyBalance": "Monthly Balance",
+        "netGoldPerMonth": "Net gold per month",
+        "noSessionsYet": "No sessions yet",
+        "topSessions": "Top Sessions",
+        "viewAll": "View all",
+        "lootSplit": "Loot Split",
+        "selectMonth": "Select Month",
+        "tabs": {
+          "dashboard": "Dashboard",
+          "dropsRares": "Drops & Rares",
+          "profitSplits": "Profit & Splits"
+        }
+      },
       "balance": {
         "totalLoot": "Total Loot",
         "totalSupplies": "Total Supplies",
@@ -1192,7 +1237,20 @@
         "settlementTitle": "Settlement Transfers",
         "transferFrom": "Pay From",
         "transferTo": "Pay To",
-        "copied": "Transfer details copied to clipboard."
+        "copied": "Transfer details copied to clipboard.",
+        "sessionsCount": "{count, plural, one {# session} other {# sessions}}",
+        "itemsCount": "{count, plural, one {# item} other {# items}}",
+        "fromHunts": "from hunts",
+        "totalPartyProfit": "Total Party Profit",
+        "hunts": "Hunts",
+        "drops": "Drops",
+        "profitPerMember": "Profit per Member",
+        "from": "From",
+        "to": "To",
+        "amount": "Amount",
+        "session": "Session",
+        "date": "Date",
+        "copyTransfer": "Copy transfer"
       },
       "visibility": {
         "public": "Public",

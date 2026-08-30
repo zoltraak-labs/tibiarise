@@ -10,6 +10,12 @@ import {
   FormLabel,
   FormMessage,
   Input,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,6 +24,7 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -130,7 +137,7 @@ function StatRow({
   const tied = a === b;
 
   return (
-    <div className="grid grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border last:border-0">
+    <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border last:border-0">
       {/* A side */}
       <div className="flex items-center gap-2 justify-end">
         <span
@@ -192,7 +199,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 function CompareSkeleton() {
   return (
     <div className="rounded-md border border-border bg-paper-2 overflow-hidden animate-pulse">
-      <div className="grid grid-cols-[1fr_60px_1fr]">
+      <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_60px_1fr]">
         {[0, 1].map((i) => (
           <div key={i} className="flex flex-col items-center gap-3 py-6 px-4">
             <div className="w-14 h-14 rounded-pill bg-paper-3" />
@@ -206,7 +213,7 @@ function CompareSkeleton() {
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="grid grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border"
+          className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border"
         >
           <div className="h-3 bg-paper-3 rounded-sm w-20 ml-auto" />
           <div className="h-3 bg-paper-4 rounded-sm w-16 mx-auto" />
@@ -247,31 +254,38 @@ export default function CompareCharactersView() {
   const char1 = characters?.firstCharacter;
   const char2 = characters?.secondCharacter;
 
-  // Build dual timeline chart data
+  // Build dual timeline chart data, aligned by normalized date (not array position)
   const chartData = (() => {
     if (!char1 || !char2) return [];
-    const first = [...(char1.experienceTable || [])].reverse();
-    const second = [...(char2.experienceTable || [])].reverse();
-    const count = Math.min(30, Math.max(first.length, second.length));
-    const name1 = char1.character.name;
-    const name2 = char2.character.name;
-    return Array.from({ length: count }, (_, i) => {
-      const f = first[first.length - count + i];
-      const s = second[second.length - count + i];
-      const d = f?.date ?? s?.date;
-      const label = d
-        ? new Date(d).toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-          })
-        : `Day ${i + 1}`;
-      return {
-        name: label,
-        [name1]: Math.max(0, f?.experience ?? 0),
-        [name2]: Math.max(0, s?.experience ?? 0),
-      };
-    });
+    const table1 = char1.experienceTable || [];
+    const table2 = char2.experienceTable || [];
+
+    // Build date-keyed maps
+    const map1 = new Map(table1.map((e) => [e.date, e.experience]));
+    const map2 = new Map(table2.map((e) => [e.date, e.experience]));
+
+    // Get all unique dates, sorted chronologically
+    const allDates = [...new Set([...map1.keys(), ...map2.keys()])]
+      .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())
+      .slice(-30); // last 30 days
+
+    return allDates.map((date) => ({
+      name: new Date(date).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      }),
+      [char1.character.name]: map1.get(date) ?? null,
+      [char2.character.name]: map2.get(date) ?? null,
+      _overlap: map1.has(date) && map2.has(date),
+    }));
   })();
+
+  const overlapDays = chartData.filter((d) => d._overlap).length;
+  const totalDays = chartData.length;
+
+  // Real number of observed days, used for honest averages
+  const days1 = char1?.experienceTable?.length || 1;
+  const days2 = char2?.experienceTable?.length || 1;
 
   return (
     <HydrationBoundaryCustom>
@@ -368,7 +382,7 @@ export default function CompareCharactersView() {
             {/* ── Comparison card ── */}
             <div className="rounded-md border border-border bg-paper-2 overflow-hidden">
               {/* Character headers */}
-              <div className="grid grid-cols-[1fr_60px_1fr]">
+              <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_60px_1fr]">
                 <CharHeader char={char1} side="left" />
                 <div className="flex items-center justify-center border-x border-border">
                   <div className="w-8 h-8 rounded-pill border border-border bg-paper-3 flex items-center justify-center">
@@ -404,13 +418,13 @@ export default function CompareCharactersView() {
               />
               <StatRow
                 label="Avg XP/Day"
-                a={Math.round(getMonthXP(char1) / 30)}
-                b={Math.round(getMonthXP(char2) / 30)}
+                a={Math.round(getMonthXP(char1) / days1)}
+                b={Math.round(getMonthXP(char2) / days2)}
               />
               <StatRow
                 label="Avg XP/Week"
-                a={Math.round(getMonthXP(char1) / 4.3)}
-                b={Math.round(getMonthXP(char2) / 4.3)}
+                a={Math.round(getMonthXP(char1) / (days1 / 7))}
+                b={Math.round(getMonthXP(char2) / (days2 / 7))}
               />
 
               {/* Account */}
@@ -432,6 +446,18 @@ export default function CompareCharactersView() {
                     {t("xpHistoryTitle")}
                   </h3>
                 </div>
+                {/* Overlap coverage info */}
+                <p className="font-mono text-[12px] text-ink-3">
+                  {t("overlap", { matched: overlapDays, total: totalDays })}
+                </p>
+                {overlapDays < 5 && (
+                  <p
+                    role="note"
+                    className="rounded-md border border-terra/20 bg-terra-light/10 px-3 py-2 text-xs text-terra"
+                  >
+                    {t("limitedOverlap")}
+                  </p>
+                )}
                 <div className="p-6 rounded-md border border-border bg-paper-2 h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
@@ -474,6 +500,10 @@ export default function CompareCharactersView() {
                           marginBottom: "4px",
                         }}
                       />
+                      <Legend
+                        iconType="plainline"
+                        wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+                      />
                       <Area
                         type="monotone"
                         dataKey={char1.character.name}
@@ -490,6 +520,51 @@ export default function CompareCharactersView() {
                       />
                     </AreaChart>
                   </ResponsiveContainer>
+                </div>
+                {/* Accessible table alternative to the chart (mobile) */}
+                <div className="sm:hidden rounded-md border border-border bg-paper-2 overflow-hidden">
+                  <Table aria-label={t("xpTable.label")}>
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent border-b border-border bg-paper-3">
+                        <TableHead>{t("xpTable.date")}</TableHead>
+                        <TableHead className="text-right">
+                          {char1.character.name}
+                        </TableHead>
+                        <TableHead className="text-right">
+                          {char2.character.name}
+                        </TableHead>
+                        <TableHead className="text-right">
+                          {t("xpTable.overlapCol")}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {[...chartData].reverse().map((d) => (
+                        <TableRow key={d.name}>
+                          <TableCell className="font-mono text-[12px] text-ink-3">
+                            {d.name}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-[12px]">
+                            {d[char1.character.name] != null
+                              ? formatNumberToLocale(
+                                  d[char1.character.name] as number,
+                                )
+                              : "—"}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-[12px]">
+                            {d[char2.character.name] != null
+                              ? formatNumberToLocale(
+                                  d[char2.character.name] as number,
+                                )
+                              : "—"}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-[12px] text-ink-3">
+                            {d._overlap ? t("xpTable.yes") : t("xpTable.no")}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               </div>
             )}
