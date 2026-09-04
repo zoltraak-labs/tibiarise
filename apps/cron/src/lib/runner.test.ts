@@ -84,6 +84,38 @@ describe("cron runner", () => {
     assert.equal(partialFailure.logs.at(-1)?.result, "partial_failure");
   });
 
+  it("enriches the failure event with world stats and the schedule label", async () => {
+    const captures: Array<{
+      event: string;
+      properties: Record<string, unknown>;
+    }> = [];
+    const harness = {
+      ...createHarness({
+        seed: async () => ({
+          success: true,
+          stats: { worldsPartial: 2, worldsFailed: 0, failedPagesCount: 3 },
+        }),
+      }),
+      scheduleLabel: "seed-05:00",
+      posthog: {
+        capture: (event: string, properties: Record<string, unknown>) =>
+          captures.push({ event, properties }),
+        captureException: () => {},
+        flush: async () => {},
+      },
+    };
+
+    assert.equal(await executeCommand("seed", harness), 1);
+    const failure = captures.find((c) => c.event === "cron_job_failed");
+    assert.ok(failure);
+    assert.equal(failure.properties.result, "partial_failure");
+    assert.equal(failure.properties.worldsPartial, 2);
+    assert.equal(failure.properties.failedPagesCount, 3);
+    assert.equal(failure.properties.schedule, "seed-05:00");
+    const started = captures.find((c) => c.event === "cron_job_started");
+    assert.equal(started?.properties.schedule, "seed-05:00");
+  });
+
   it("records thrown exceptions and invalid commands in structured logs", async () => {
     const failure = new Error("job exploded");
     const exceptionHarness = createHarness({

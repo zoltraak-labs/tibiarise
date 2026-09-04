@@ -54,6 +54,92 @@ export function computeXpGained(
   return today - prior;
 }
 
+export interface PagedFetchInput<T> {
+  pageCount: number;
+  pagesPerBatch: number;
+  failedPageRetries: number;
+  fetchPage: (page: number) => Promise<T[] | null>;
+}
+
+export interface PagedFetchResult<T> {
+  items: T[];
+  pageOutcomes: PageOutcome[];
+}
+
+async function fetchPageBatches<T>(
+  pages: number[],
+  pagesPerBatch: number,
+  fetchPage: (page: number) => Promise<T[] | null>,
+  succeeded: Map<number, T[]>,
+): Promise<number[]> {
+  const stillFailed: number[] = [];
+
+  for (let start = 0; start < pages.length; start += pagesPerBatch) {
+    const batch = pages.slice(start, start + pagesPerBatch);
+    const results = await Promise.allSettled(
+      batch.map((page) => fetchPage(page)),
+    );
+
+    results.forEach((result, index) => {
+      const page = batch[index];
+      if (result.status === "fulfilled" && result.value !== null) {
+        succeeded.set(page, result.value);
+      } else {
+        stillFailed.push(page);
+      }
+    });
+  }
+
+  return stillFailed;
+}
+
+/**
+ * Fetches every page in batches, then retries only the pages that failed.
+ * Each retry round re-fetches the pages that still failed, so a transient
+ * error on one page does not turn the whole world into a partial result.
+ */
+export async function fetchPagesWithRetry<T>(
+  input: PagedFetchInput<T>,
+): Promise<PagedFetchResult<T>> {
+  const { pageCount, pagesPerBatch, failedPageRetries, fetchPage } = input;
+  const succeeded = new Map<number, T[]>();
+  const allPages = Array.from({ length: pageCount }, (_, index) => index + 1);
+
+  let failedPages = await fetchPageBatches(
+    allPages,
+    pagesPerBatch,
+    fetchPage,
+    succeeded,
+  );
+
+  for (
+    let round = 0;
+    round < failedPageRetries && failedPages.length > 0;
+    round++
+  ) {
+    failedPages = await fetchPageBatches(
+      failedPages,
+      pagesPerBatch,
+      fetchPage,
+      succeeded,
+    );
+  }
+
+  const items: T[] = [];
+  const pageOutcomes: PageOutcome[] = [];
+  for (const page of allPages) {
+    const value = succeeded.get(page);
+    if (value) {
+      items.push(...value);
+      pageOutcomes.push({ ok: true });
+    } else {
+      pageOutcomes.push({ ok: false });
+    }
+  }
+
+  return { items, pageOutcomes };
+}
+
 /**
  * Classifies the world fetch outcome based on individual page outcomes.
  */
