@@ -303,3 +303,26 @@
     scrollbar-width: none; /* Firefox */
   }
 }
+
+/* ============================================
+   PWA & STANDALONE DISPLAY ENHANCEMENTS
+   ============================================ */
+
+@media (display-mode: standalone) {
+  /* Prevent pull-to-refresh bounce on standalone app shell */
+  html,
+  body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Safe area utilities for notches and gesture bars */
+  .pwa-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pwa-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+

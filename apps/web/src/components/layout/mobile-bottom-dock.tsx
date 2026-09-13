@@ -28,6 +28,7 @@ import { Link } from "@/i18n/routing";
 import { getLoginCallbackUrl } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
+import { PwaInstallButton } from "../pwa/pwa-install-button";
 import { SwitchTheme } from "../utils/switch-theme";
 
 export function MobileBottomDock() {
@@ -380,6 +381,11 @@ export function MobileBottomDock() {
                   </span>
                   <SwitchTheme />
                 </div>
+
+                <PwaInstallButton
+                  variant="outline"
+                  className="w-full justify-center py-3 text-sm rounded-xl"
+                />
               </div>
 
               {/* Log out option */}

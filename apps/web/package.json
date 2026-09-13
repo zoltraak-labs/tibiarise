@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "next build && serwist build serwist.config.mjs",
+    "sw:build": "serwist build serwist.config.mjs",
     "start": "next start",
     "test": "node ../../scripts/run-node-tests.js .test.ts",
     "test:rendering": "node ../../scripts/assert-next-rendering.js",
@@ -31,6 +32,7 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-switch": "^1.2.5",
     "@radix-ui/react-tooltip": "^1.1.8",
+    "@serwist/next": "^9.5.12",
     "@tanstack/react-query": "^5.51.15",
     "@tanstack/react-table": "^8.21.3",
     "@tibiarise/database": "*",
@@ -55,6 +57,7 @@
     "react-dom": "19.0.0",
     "react-hook-form": "^7.52.1",
     "recharts": "^3.7.0",
+    "serwist": "^9.5.12",
     "sonner": "^2.0.1",
     "tailwind-merge": "^2.4.0",
     "tw-animate-css": "^1.3.6",
@@ -64,6 +67,7 @@
     "zustand": "^4.5.7"
   },
   "devDependencies": {
+    "@serwist/cli": "^9.5.12",
     "@tailwindcss/postcss": "^4.0.9",
     "@types/node": "^20",
     "@types/react": "19.0.6",
