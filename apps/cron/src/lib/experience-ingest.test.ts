@@ -4,6 +4,7 @@ import {
   buildSnapshotRows,
   classifyWorldFetch,
   computeXpGained,
+  fetchPagesWithRetry,
   getDayKey,
   type HighscoreSnapshotInput,
 } from "./experience-ingest.js";
@@ -68,6 +69,89 @@ test("classifyWorldFetch handles empty outcomes as failed", () => {
     failedPages: 0,
     totalPages: 0,
   });
+});
+
+test("fetchPagesWithRetry returns items in page order when all pages succeed", async () => {
+  const { items, pageOutcomes } = await fetchPagesWithRetry<number>({
+    pageCount: 3,
+    pagesPerBatch: 2,
+    failedPageRetries: 1,
+    fetchPage: async (page) => [page * 10],
+  });
+
+  assert.deepStrictEqual(items, [10, 20, 30]);
+  assert.deepStrictEqual(pageOutcomes, [
+    { ok: true },
+    { ok: true },
+    { ok: true },
+  ]);
+});
+
+test("fetchPagesWithRetry recovers a page that fails on the first pass", async () => {
+  const attempts = new Map<number, number>();
+  const { items, pageOutcomes } = await fetchPagesWithRetry<number>({
+    pageCount: 3,
+    pagesPerBatch: 5,
+    failedPageRetries: 1,
+    fetchPage: async (page) => {
+      const seen = (attempts.get(page) ?? 0) + 1;
+      attempts.set(page, seen);
+      // Page 2 fails once, then succeeds on the retry pass.
+      if (page === 2 && seen === 1) return null;
+      return [page];
+    },
+  });
+
+  assert.deepStrictEqual(items, [1, 2, 3]);
+  assert.deepStrictEqual(pageOutcomes, [
+    { ok: true },
+    { ok: true },
+    { ok: true },
+  ]);
+  assert.strictEqual(attempts.get(2), 2);
+  // Pages that never failed are not fetched again.
+  assert.strictEqual(attempts.get(1), 1);
+});
+
+test("fetchPagesWithRetry marks a page failed when every retry is exhausted", async () => {
+  let page2Attempts = 0;
+  const { items, pageOutcomes } = await fetchPagesWithRetry<number>({
+    pageCount: 3,
+    pagesPerBatch: 5,
+    failedPageRetries: 2,
+    fetchPage: async (page) => {
+      if (page === 2) {
+        page2Attempts++;
+        throw new Error("boom");
+      }
+      return [page];
+    },
+  });
+
+  assert.deepStrictEqual(items, [1, 3]);
+  assert.deepStrictEqual(pageOutcomes, [
+    { ok: true },
+    { ok: false },
+    { ok: true },
+  ]);
+  // Initial pass plus two retry rounds.
+  assert.strictEqual(page2Attempts, 3);
+});
+
+test("fetchPagesWithRetry does not retry when failedPageRetries is zero", async () => {
+  let page1Attempts = 0;
+  const { pageOutcomes } = await fetchPagesWithRetry<number>({
+    pageCount: 1,
+    pagesPerBatch: 5,
+    failedPageRetries: 0,
+    fetchPage: async () => {
+      page1Attempts++;
+      return null;
+    },
+  });
+
+  assert.deepStrictEqual(pageOutcomes, [{ ok: false }]);
+  assert.strictEqual(page1Attempts, 1);
 });
 
 test("buildSnapshotRows filters out characters already having today's dateKey", () => {

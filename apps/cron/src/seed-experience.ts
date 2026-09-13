@@ -4,6 +4,7 @@ import { nextProgressionStreak, tibiaDataEndpoint } from "@tibiarise/shared";
 import {
   buildSnapshotRows,
   classifyWorldFetch,
+  fetchPagesWithRetry,
   getDayKey,
   type HighscoreSnapshotInput,
 } from "./lib/experience-ingest";
@@ -23,11 +24,24 @@ function positiveInteger(name: string, fallback: number): number {
   return Number.isFinite(configured) && configured > 0 ? configured : fallback;
 }
 
+function nonNegativeInteger(name: string, fallback: number): number {
+  const configured = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isFinite(configured) && configured >= 0 ? configured : fallback;
+}
+
 const DATABASE_INSERT_BATCH_SIZE = positiveInteger(
   "DATABASE_INSERT_BATCH_SIZE",
   500,
 );
 const HIGHSCORE_PAGE_COUNT = positiveInteger("HIGHSCORE_PAGE_COUNT", 20);
+const HIGHSCORE_PAGES_PER_BATCH = positiveInteger(
+  "HIGHSCORE_PAGES_PER_BATCH",
+  5,
+);
+const HIGHSCORE_FAILED_PAGE_RETRIES = nonNegativeInteger(
+  "HIGHSCORE_FAILED_PAGE_RETRIES",
+  1,
+);
 const WORLD_PROCESSING_CONCURRENCY = positiveInteger(
   "WORLD_PROCESSING_CONCURRENCY",
   2,
@@ -249,42 +263,22 @@ async function processWorld(
   try {
     console.log(`[${world}] Starting processing...`);
 
-    // Fetch all pages with rate limiting and delays
-    const results: PromiseSettledResult<HighscoreList[] | null>[] = [];
+    // Fetch all pages in batches, then retry only the pages that failed so a
+    // transient error does not turn the whole world into a partial result.
+    const { items: allHighscores, pageOutcomes } =
+      await fetchPagesWithRetry<HighscoreList>({
+        pageCount: HIGHSCORE_PAGE_COUNT,
+        pagesPerBatch: HIGHSCORE_PAGES_PER_BATCH,
+        failedPageRetries: HIGHSCORE_FAILED_PAGE_RETRIES,
+        fetchPage: (page) => fetchHighscorePage(page, world),
+      });
 
-    // Process in smaller batches with delays to avoid rate limiting
-    const PAGES_PER_BATCH = 5;
-    for (
-      let batchStart = 0;
-      batchStart < HIGHSCORE_PAGE_COUNT;
-      batchStart += PAGES_PER_BATCH
-    ) {
-      const batchEnd = Math.min(
-        batchStart + PAGES_PER_BATCH,
-        HIGHSCORE_PAGE_COUNT,
-      );
-      const batchPromises = Array.from(
-        { length: batchEnd - batchStart },
-        (_, i) => fetchHighscorePage(batchStart + i + 1, world),
-      );
-
-      const batchResults = await Promise.allSettled(batchPromises);
-      results.push(...batchResults);
-    }
-
-    const allHighscores: HighscoreList[] = [];
-    const pageOutcomes = results.map((result, index) => {
-      const ok = result.status === "fulfilled" && result.value !== null;
-      if (ok && result.value) {
-        allHighscores.push(...result.value);
-      } else {
+    pageOutcomes.forEach((outcome, index) => {
+      if (!outcome.ok) {
         console.warn(
-          `[${world}] Failed to fetch page ${index + 1}: ${
-            result.status === "rejected" ? result.reason : "API returned null"
-          }`,
+          `[${world}] Failed to fetch page ${index + 1} after retries`,
         );
       }
-      return { ok };
     });
 
     const classification = classifyWorldFetch(pageOutcomes);

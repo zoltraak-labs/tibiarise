@@ -9,7 +9,11 @@ export type ConcreteJob = "seed" | "cleanup";
 export type Command = ConcreteJob | "all";
 export type JobResult = {
   success: boolean;
-  stats?: { worldsPartial?: number; worldsFailed?: number };
+  stats?: {
+    worldsPartial?: number;
+    worldsFailed?: number;
+    failedPagesCount?: number;
+  };
   [key: string]: unknown;
 };
 
@@ -28,7 +32,18 @@ export type RunnerDependencies = {
   posthog?: CronPostHog;
   now?: () => number;
   createId?: () => string;
+  // Identifies which schedule started this run (e.g. "seed-04:00"). Lets a
+  // PostHog alert group consecutive partial results by schedule.
+  scheduleLabel?: string;
 };
+
+function scheduleProperties(
+  dependencies: RunnerDependencies,
+): Record<string, string> {
+  return dependencies.scheduleLabel
+    ? { schedule: dependencies.scheduleLabel }
+    : {};
+}
 
 function isCommand(command: string): command is Command {
   return command === "seed" || command === "cleanup" || command === "all";
@@ -55,6 +70,7 @@ async function runConcreteJob(
   dependencies.posthog?.capture("cron_job_started", {
     job,
     jobRunId: run.jobRunId,
+    ...scheduleProperties(dependencies),
   });
 
   try {
@@ -62,6 +78,7 @@ async function runConcreteJob(
     const result = classifyResult(details);
     const succeeded = result === "success";
     const durationMs = Math.max(0, now() - run.startedAt);
+    const stats = details.stats ?? {};
 
     dependencies.log({
       ...run,
@@ -78,6 +95,10 @@ async function runConcreteJob(
         jobRunId: run.jobRunId,
         result,
         durationMs,
+        worldsPartial: stats.worldsPartial ?? 0,
+        worldsFailed: stats.worldsFailed ?? 0,
+        failedPagesCount: stats.failedPagesCount ?? 0,
+        ...scheduleProperties(dependencies),
       },
     );
 
@@ -97,6 +118,7 @@ async function runConcreteJob(
       jobRunId: run.jobRunId,
       result: "exception",
       durationMs,
+      ...scheduleProperties(dependencies),
     });
     return 1;
   }
