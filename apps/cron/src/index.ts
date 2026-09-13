@@ -13,6 +13,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
     },
     log,
     posthog,
+    scheduleLabel: process.env.CRON_SCHEDULE_LABEL,
   });
 }
 
