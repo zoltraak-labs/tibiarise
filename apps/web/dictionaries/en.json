@@ -530,7 +530,7 @@
         "removePlayersDescription": "If you need to remove a player from split, you can do so by clicking on the checkbox next to their name.",
         "addExtraExpenses": "Add extra expenses",
         "addExtraExpensesDescription": "You can add additional expenses for each player by entering the number of gold spent by them.",
-        "needsToPay": "{player} owes {to} {amount}.",
+        "needsToPay": "{player} needs to transfer {amount} to {to}",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copy",
         "copied": "Copied to clipboard.",
