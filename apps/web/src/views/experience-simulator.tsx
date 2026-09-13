@@ -9,10 +9,12 @@ import {
 import { Button, Card, Input, Label } from "@tibiarise/ui";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { formatNumberToLocale } from "@/utils/format-number";
 import { levelExperience } from "@/utils/level-formulae";
 
@@ -33,6 +35,13 @@ export default function ExperienceSimulatorView() {
   const [currentXP, setCurrentXP] = useState(0);
   const [goalXP, setGoalXP] = useState(0);
 
+  const resultRef = useRef<HTMLDivElement>(null);
+  const [showResultPulse, setShowResultPulse] = useState(false);
+
+  // Select the whole value so a tap or click lets the user type over it
+  const selectOnFocus = (event: React.FocusEvent<HTMLInputElement>) =>
+    event.currentTarget.select();
+
   const XP_PRESETS = [
     { label: t("presets.casual"), xp: 10000000, hours: 4 },
     { label: t("presets.regular"), xp: 50000000, hours: 8 },
@@ -52,6 +61,13 @@ export default function ExperienceSimulatorView() {
     setRemainingXP(remXP);
     setRemainingDays(days);
   }, [currentLevel, goalLevel, dailyExperience]);
+
+  // Clear the result highlight shortly after the user runs the simulation
+  useEffect(() => {
+    if (!showResultPulse) return;
+    const timeout = setTimeout(() => setShowResultPulse(false), 1000);
+    return () => clearTimeout(timeout);
+  }, [showResultPulse]);
 
   const xpPerHour =
     hoursPerDay > 0 ? Math.round(dailyExperience / hoursPerDay) : 0;
@@ -89,6 +105,10 @@ export default function ExperienceSimulatorView() {
     commitCurrentLevel();
     commitGoalLevel();
     commitDailyXp();
+    // Results update live, so give the click a visible effect: bring the
+    // timeline into view and highlight it for a moment
+    setShowResultPulse(true);
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const applyPreset = (preset: (typeof XP_PRESETS)[0]) => {
@@ -184,6 +204,7 @@ export default function ExperienceSimulatorView() {
                       type="number"
                       value={currentLevelInput}
                       onChange={(e) => setCurrentLevelInput(e.target.value)}
+                      onFocus={selectOnFocus}
                       onBlur={commitCurrentLevel}
                       onKeyDown={(e) =>
                         e.key === "Enter" && commitCurrentLevel()
@@ -213,6 +234,7 @@ export default function ExperienceSimulatorView() {
                       type="number"
                       value={goalLevelInput}
                       onChange={(e) => setGoalLevelInput(e.target.value)}
+                      onFocus={selectOnFocus}
                       onBlur={commitGoalLevel}
                       onKeyDown={(e) => e.key === "Enter" && commitGoalLevel()}
                       className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-sage focus:outline-none"
@@ -269,6 +291,7 @@ export default function ExperienceSimulatorView() {
                           raw ? Number(raw).toLocaleString("en-US") : "",
                         );
                       }}
+                      onFocus={selectOnFocus}
                       onBlur={commitDailyXp}
                       onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
                       className="h-11 sm:h-8 w-36 sm:w-32 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-sage focus:ring-1 focus:ring-sage focus:outline-none"
@@ -297,6 +320,7 @@ export default function ExperienceSimulatorView() {
                       min={1}
                       max={24}
                       value={hoursPerDay}
+                      onFocus={selectOnFocus}
                       onChange={(e) =>
                         setHoursPerDay(
                           Math.max(1, Math.min(24, Number(e.target.value))),
@@ -327,7 +351,14 @@ export default function ExperienceSimulatorView() {
           {/* Results Bento Column */}
           <div className="lg:col-span-5 space-y-6">
             {/* Main Result Card */}
-            <div className="relative group overflow-hidden">
+            <div
+              ref={resultRef}
+              className={cn(
+                "relative overflow-hidden rounded-md transition-shadow duration-500",
+                showResultPulse &&
+                  "ring-2 ring-sage ring-offset-2 ring-offset-paper",
+              )}
+            >
               <Card
                 radius="md"
                 padding="lg"
@@ -417,7 +448,7 @@ export default function ExperienceSimulatorView() {
               {milestones.map((milestone) => (
                 <div
                   key={milestone.percent}
-                  className="p-5 rounded-md border border-border bg-paper-3 hover:border-border-strong hover:bg-paper-2 transition-all relative overflow-hidden"
+                  className="p-5 rounded-md border border-border bg-paper-3 relative overflow-hidden"
                 >
                   <div className="space-y-4">
                     <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-2 border border-border text-[10px] font-medium text-sage uppercase">
