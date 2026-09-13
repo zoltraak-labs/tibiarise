@@ -16,8 +16,6 @@ function fixturesEnabled(): boolean {
 }
 
 async function queryEligibleCharacterCount(): Promise<number> {
-  if (fixturesEnabled()) return 1;
-
   const rows = await prisma.$queryRaw<CountRow[]>`
     SELECT COUNT(*)::bigint AS count
     FROM (
@@ -34,17 +32,6 @@ async function queryEligibleCharacterCount(): Promise<number> {
 }
 
 async function queryEligibleCharacters(page: number): Promise<CharacterRow[]> {
-  if (fixturesEnabled()) {
-    return page === 0
-      ? [
-          {
-            name: "SEO Contract Knight",
-            lastModified: new Date("2026-01-03T00:00:00.000Z"),
-          },
-        ]
-      : [];
-  }
-
   const offset = page * CHARACTER_SITEMAP_PAGE_SIZE;
   return prisma.$queryRaw<CharacterRow[]>`
     SELECT
@@ -62,14 +49,35 @@ async function queryEligibleCharacters(page: number): Promise<CharacterRow[]> {
   `;
 }
 
-export const getEligibleCharacterCount = unstable_cache(
+const getCachedEligibleCharacterCount = unstable_cache(
   queryEligibleCharacterCount,
   ["eligible-character-sitemap-count"],
   { revalidate: 3600 },
 );
 
-export const getEligibleCharacters = unstable_cache(
+const getCachedEligibleCharacters = unstable_cache(
   queryEligibleCharacters,
   ["eligible-character-sitemap-page"],
   { revalidate: 3600 },
 );
+
+export function getEligibleCharacterCount(): Promise<number> {
+  return fixturesEnabled()
+    ? Promise.resolve(1)
+    : getCachedEligibleCharacterCount();
+}
+
+export function getEligibleCharacters(page: number): Promise<CharacterRow[]> {
+  if (!fixturesEnabled()) return getCachedEligibleCharacters(page);
+
+  return Promise.resolve(
+    page === 0
+      ? [
+          {
+            name: "SEO Contract Knight",
+            lastModified: new Date("2026-01-03T00:00:00.000Z"),
+          },
+        ]
+      : [],
+  );
+}
