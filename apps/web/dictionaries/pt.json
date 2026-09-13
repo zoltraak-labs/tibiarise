@@ -530,7 +530,7 @@
         "removePlayersDescription": "Se precisar desconsiderar algum jogador do split, marque a caixa correspondente ao nome dele.",
         "addExtraExpenses": "Adicionar despesas extras",
         "addExtraExpensesDescription": "Caso algum jogador tenha despesas fora do analyzer (ex: Prey Wildcards ou Boosts), insira os valores aqui.",
-        "needsToPay": "{player} deve transferir {amount} para {to}.",
+        "needsToPay": "{player} deve transferir {amount} para {to}",
         "transferMessage": "transfer {amount} to {to}",
         "copy": "Copiar comando",
         "copied": "Copiado para a área de transferência.",
