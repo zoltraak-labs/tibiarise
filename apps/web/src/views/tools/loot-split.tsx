@@ -48,7 +48,7 @@ export default function LootSplitView() {
   const [pasteError, setPasteError] = useState(false);
   const [sessionData, setSessionData] = useState<SessionData>();
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [copiedFull, _setCopiedFull] = useState(false);
+  const [copiedFull, setCopiedFull] = useState(false);
   const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
   const [aggregationEnabled, setAggregationEnabled] = useState(false);
@@ -89,7 +89,7 @@ export default function LootSplitView() {
   function copyText(text: string, setter: (v: any) => void, key: any) {
     navigator.clipboard.writeText(text).catch(() => {});
     setter(key);
-    setTimeout(() => setter(null), 1800);
+    setTimeout(() => setter(typeof key === "boolean" ? false : null), 1800);
   }
 
   function transferCmd(t: Transfer) {
@@ -186,10 +186,14 @@ export default function LootSplitView() {
     const text = transfers.transfers
       .map(
         (tr) =>
-          `${tr.from} needs to pay ${formatNumberToLocaleString(tr.amount, locale)} to ${tr.to}. (transfer ${tr.amount} to ${tr.to})`,
+          `${t("form.result.needsToPay", {
+            player: tr.from,
+            amount: formatNumberToLocaleString(tr.amount, locale),
+            to: tr.to,
+          })} - ${transferCmd(tr)}`,
       )
       .join("\n");
-    navigator.clipboard.writeText(text).catch(() => {});
+    copyText(text, setCopiedFull, true);
     toast(t("form.result.copied"));
   }
 
@@ -692,7 +696,9 @@ export default function LootSplitView() {
                         >
                           {copiedPayer === payer
                             ? `Copied ${payer}!`
-                            : `Copy ${payer} transfers`}
+                            : t("form.result.copyPlayerTransfers", {
+                                player: payer,
+                              }) || `Copy ${payer} transfers`}
                         </Button>
                       ),
                     )}
