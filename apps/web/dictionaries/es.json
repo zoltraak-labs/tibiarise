@@ -621,6 +621,9 @@
       },
       "level": {
         "placeholder": "Ej: 300"
+      },
+      "log": {
+        "placeholder": "Pega aquí los datos de la sesión de tu Hunt Analyzer.\n\nEjemplo:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct..."
       }
     },
     "budgetOptions": {
@@ -657,7 +660,7 @@
       "analyzing": "Analizando hunt...",
       "creatures": "Criaturas",
       "slotsUsed": "Slots usados",
-      "clear": "Limpar",
+      "clear": "Limpiar",
       "selectedCount": "{n} seleccionado(s)",
       "footerNote": "La barra de progreso estima la eficiencia relativa según las bajas de la sesión. Los resultados pueden variar según las bajas anteriores.",
       "partialWarning": "{total} leídas, {matched} encontradas, {failed} no disponibles",
@@ -666,6 +669,16 @@
       "dmgProcLabel": "Daño/Proc",
       "procChanceLabel": "Probabilidad de Proc",
       "critInfoNote": "Low Blow y Savage Blow son charms de golpe crítico cuyo valor depende del daño crítico de tu arma. Son solo informativos y nunca se incluyen en el ranking elemental.",
+      "critInfoTitle": "Sobre los charms críticos",
+      "dmgValue": "~{n} de daño",
+      "resultsSummary": "Análisis completado: {creatures} criaturas leídas, {assigned} charms asignados.",
+      "noResults": {
+        "title": "No se encontró ninguna configuración",
+        "noCreatures": "No se encontraron criaturas en el registro pegado. Copia la lista debajo de \"Killed Monsters:\" de tu sesión de Hunt Analyzer e inténtalo de nuevo.",
+        "noMatches": "Se leyeron {n} criaturas, pero ninguna coincidió con el bestiario. Comprueba la ortografía e inténtalo de nuevo; la búsqueda se realiza por el nombre de la criatura.",
+        "noElemental": "Las criaturas coincidieron, pero no se pudo asignar ningún charm. Selecciona al menos un charm ofensivo en el paso 1 e inténtalo de nuevo.",
+        "retry": "Reintentar"
+      },
       "rationales": {
         "weakness-exploit": "Explota la debilidad elemental para obtener el multiplicador máximo.",
         "highest-damage": "Mayor daño promedio esperado.",

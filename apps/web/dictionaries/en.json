@@ -621,6 +621,9 @@
       },
       "level": {
         "placeholder": "e.g. 300"
+      },
+      "log": {
+        "placeholder": "Paste your Hunt Analyzer session data here.\n\nExample:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct..."
       }
     },
     "budgetOptions": {
@@ -666,6 +669,16 @@
       "dmgProcLabel": "Dmg/Proc",
       "procChanceLabel": "Proc Chance",
       "critInfoNote": "Low Blow and Savage Blow are critical-hit charms whose value depends on your weapon's crit damage. They are informational only and never placed in the elemental ranking.",
+      "critInfoTitle": "Critical charms info",
+      "dmgValue": "~{n} dmg",
+      "resultsSummary": "Analysis complete: {creatures} creatures parsed, {assigned} charms assigned.",
+      "noResults": {
+        "title": "No charm setup found",
+        "noCreatures": "No creatures were found in the pasted log. Copy the list under \"Killed Monsters:\" from your Hunt Analyzer session and try again.",
+        "noMatches": "Parsed {n} creatures, but none matched the bestiary. Check the spelling and try again — matches are looked up by creature name.",
+        "noElemental": "Creatures were matched, but no charm could be placed. Select at least one offensive charm in step 1 and try again.",
+        "retry": "Try again"
+      },
       "rationales": {
         "weakness-exploit": "Exploits elemental weakness for maximum multiplier.",
         "highest-damage": "Highest expected average damage.",
