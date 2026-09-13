@@ -28,6 +28,7 @@ import { Link } from "@/i18n/routing";
 import { getLoginCallbackUrl } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
+import { PwaInstallButton } from "../pwa/pwa-install-button";
 import { SwitchTheme } from "../utils/switch-theme";
 
 export function DesktopSidebar() {
@@ -174,6 +175,13 @@ export function DesktopSidebar() {
 
       {/* Footer: user + controls */}
       <div className="border-t border-border/50">
+        <div className="px-[18px] py-1">
+          <PwaInstallButton
+            variant="subtle"
+            className="w-full justify-center py-2"
+          />
+        </div>
+
         {session && (
           <div className="px-[18px] py-3.5 flex items-center gap-2.5">
             <div className="relative flex-shrink-0">
