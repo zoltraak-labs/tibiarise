@@ -90,6 +90,17 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
     // Listen for Service Worker updates
     if ("serviceWorker" in navigator) {
+      // SerwistProvider has auto-registration disabled, so register the worker
+      // here and catch the rejection. Browsers that block service worker
+      // downloads (for example Chrome on iOS) reject the promise, and an
+      // uncaught rejection files a synthetic error. PWA features stay off for
+      // that visitor either way.
+      if (window.serwist) {
+        window.serwist.register().catch(() => {
+          // Service worker is unavailable in this browser.
+        });
+      }
+
       navigator.serviceWorker.getRegistration().then((reg) => {
         if (!reg) return;
 
@@ -168,6 +179,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     >
       <SerwistProvider
         swUrl="/sw.js"
+        register={false}
         disable={process.env.NODE_ENV === "development"}
       >
         {children}
