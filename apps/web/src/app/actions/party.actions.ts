@@ -105,11 +105,18 @@ export async function deleteParty(partyId: string) {
 
 // ─── Invite Flow ────────────────────────────────────────────────────────────
 
-export async function getInviteLink(partyId: string) {
+// Denials are returned, not thrown: a thrown Server Action error becomes an
+// HTTP 500, and a member asking for a link they are not allowed to generate is
+// an expected outcome, not a server fault.
+export type InviteLinkResult = { inviteCode: string } | { error: "forbidden" };
+
+export async function getInviteLink(
+  partyId: string,
+): Promise<InviteLinkResult> {
   const user = await getAuthenticatedUser();
 
   const party = await prisma.party.findUnique({ where: { id: partyId } });
-  if (!party || party.createdBy !== user.id) throw new Error("Forbidden");
+  if (!party || party.createdBy !== user.id) return { error: "forbidden" };
 
   const token = await signInviteToken(party.id);
   return { inviteCode: token };
