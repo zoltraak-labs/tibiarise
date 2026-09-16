@@ -159,7 +159,11 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
 
   const handleDelete = async (dropId: string) => {
     try {
-      await deleteDrop(dropId);
+      const result = await deleteDrop(dropId);
+      if (!result.ok) {
+        toast.error(t("drops.deleteError"));
+        return;
+      }
       toast.success(t("drops.deleteSuccess"));
       invalidateAll(partyId);
     } catch {
@@ -173,7 +177,7 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
 
     setLoading(true);
     try {
-      await updateDrop(editingDrop.id, {
+      const result = await updateDrop(editingDrop.id, {
         quantity: editingDrop.quantity,
         value: parseInt(editingDrop.value.replace(/,/g, ""), 10) || 0,
         sold: editingDrop.sold,
@@ -181,6 +185,10 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
         currency: editingDrop.currency,
         droppedAt: editDate ? editDate.toISOString() : undefined,
       });
+      if (!result.ok) {
+        toast.error(t("drops.updateError"));
+        return;
+      }
       toast.success(t("drops.updateSuccess"));
       invalidateAll(partyId);
       setEditDialogOpen(false);
@@ -209,7 +217,11 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
 
   const handleToggleSold = async (dropId: string) => {
     try {
-      await toggleDropSold(dropId);
+      const result = await toggleDropSold(dropId);
+      if (!result.ok) {
+        toast.error(t("drops.statusUpdateError"));
+        return;
+      }
       toast.success(t("drops.statusUpdated"));
       invalidateAll(partyId);
     } catch {

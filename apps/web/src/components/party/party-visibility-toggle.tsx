@@ -25,7 +25,11 @@ export function PartyVisibilityToggle({
   const handleToggle = async () => {
     setLoading(true);
     try {
-      await togglePublicProfile(partyId);
+      const result = await togglePublicProfile(partyId);
+      if (!result.ok) {
+        toast.error(t("visibility.error"));
+        return;
+      }
       invalidateAll(partyId);
       toast.success(
         isPublic ? t("visibility.madePrivate") : t("visibility.madePublic"),
