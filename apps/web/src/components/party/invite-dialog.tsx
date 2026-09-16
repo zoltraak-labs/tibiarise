@@ -49,6 +49,10 @@ export function InviteDialog({
         setLoading(true);
         try {
           const result = await getInviteLink(partyId);
+          if ("error" in result) {
+            toast.error(t("inviteError"));
+            return;
+          }
           const link = `${window.location.origin}/${locale}/dashboard/party/invite/${result.inviteCode}`;
           setInviteLink(link);
         } catch {
