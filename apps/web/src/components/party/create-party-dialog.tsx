@@ -49,7 +49,11 @@ export function CreatePartyDialog() {
 
     setLoading(true);
     try {
-      await createParty({ name, description, characterId });
+      const result = await createParty({ name, description, characterId });
+      if (!result.ok) {
+        toast.error(t("createError"));
+        return;
+      }
       toast.success(t("createSuccess"));
       invalidateParties();
       setOpen(false);

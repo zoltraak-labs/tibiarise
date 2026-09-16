@@ -31,7 +31,11 @@ export function PartyPublicViewSelect({
 
     setLoading(true);
     try {
-      await updatePartyPublicView(partyId, value);
+      const result = await updatePartyPublicView(partyId, value);
+      if (!result.ok) {
+        toast.error(t("error"));
+        return;
+      }
       invalidateAll(partyId);
       toast.success(t("updated"));
     } catch {
