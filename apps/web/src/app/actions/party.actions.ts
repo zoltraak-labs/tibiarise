@@ -11,6 +11,7 @@ import {
   HuntSessionValidationError,
   persistHuntSession,
 } from "@/domains/party-tracking/persist-hunt-session";
+import { allocatePublicPartySlug } from "@/domains/party-tracking/public-party-slug";
 import { prisma } from "@/lib/db";
 import { signInviteToken, verifyInviteToken } from "@/lib/jwt";
 import { serializeBigInt } from "@/lib/serialize";
@@ -26,13 +27,39 @@ import {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
+// Two leaders publishing colliding names at the same moment both read a free
+// slug and one of them loses the unique index. Retrying re-reads what the other
+// just took.
+const SLUG_ALLOCATION_ATTEMPTS = 3;
+
+function isUniqueConstraintViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: unknown }).code === "P2002"
+  );
+}
+
+function nextPublicSlug(party: {
+  id: string;
+  name: string;
+  slug: string | null;
+}) {
+  // A party that has been public before keeps its URL, so links already shared
+  // out there stay valid.
+  if (party.slug) return Promise.resolve(party.slug);
+
+  return allocatePublicPartySlug(
+    async (base) => {
+      const rows = await prisma.party.findMany({
+        where: { slug: { startsWith: base } },
+        select: { slug: true },
+      });
+      return rows.flatMap((row) => (row.slug ? [row.slug] : []));
+    },
+    party.name,
+    party.id,
+  );
 }
 
 // Drops are addressed by their own id, so the party has to be resolved from the
@@ -73,7 +100,6 @@ export async function createParty(data: {
       name: data.name,
       description: data.description,
       createdBy: access.userId,
-      slug: slugify(data.name),
       members: {
         create: {
           userId: access.userId,
@@ -98,14 +124,11 @@ export async function updateParty(
   const access = await requirePartyOwner(partyId);
   if (!access.allowed) return denied(access);
 
-  const updateData: Record<string, unknown> = { ...data };
-  if (data.name) {
-    updateData.slug = slugify(data.name);
-  }
-
+  // Renaming deliberately leaves the slug alone: it is the party's public URL,
+  // and a rename should not break links that are already out there.
   const updated = await prisma.party.update({
     where: { id: partyId },
-    data: updateData,
+    data,
   });
 
   revalidatePath("/dashboard/party");
@@ -366,18 +389,30 @@ export async function togglePublicProfile(
   if (!party) return failure("FORBIDDEN");
 
   const newIsPublic = !party.isPublic;
-  const slug = newIsPublic
-    ? party.slug || slugify(party.name) || party.id
-    : party.slug;
 
-  const updated = await prisma.party.update({
-    where: { id: partyId },
-    data: { isPublic: newIsPublic, slug },
-  });
+  for (let attempt = 1; attempt <= SLUG_ALLOCATION_ATTEMPTS; attempt++) {
+    const slug = newIsPublic ? await nextPublicSlug(party) : party.slug;
 
-  revalidatePath(`/dashboard/party/${partyId}`);
-  updateTag("public-party");
-  return succeed(serializeBigInt(updated));
+    try {
+      const updated = await prisma.party.update({
+        where: { id: partyId },
+        data: { isPublic: newIsPublic, slug },
+      });
+
+      revalidatePath(`/dashboard/party/${partyId}`);
+      updateTag("public-party");
+      return succeed(serializeBigInt(updated));
+    } catch (error) {
+      const canRetry =
+        newIsPublic &&
+        !party.slug &&
+        attempt < SLUG_ALLOCATION_ATTEMPTS &&
+        isUniqueConstraintViolation(error);
+      if (!canRetry) throw error;
+    }
+  }
+
+  return failure("CONFLICT");
 }
 
 export async function updatePartyPublicView(

@@ -14,7 +14,8 @@ export type PartyActionErrorCode =
   | "NOT_FOUND"
   | "VALIDATION_ERROR"
   | "INVALID_INVITE"
-  | "ALREADY_MEMBER";
+  | "ALREADY_MEMBER"
+  | "CONFLICT";
 
 export type PartyActionResult<T> =
   | { ok: true; data: T }
