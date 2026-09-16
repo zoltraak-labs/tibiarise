@@ -361,7 +361,7 @@ export const PartyDashboardView = () => {
                 {t("dashboardTab.lootSplit")}
               </button>
             </Link>
-            {party.slug && (
+            {party.isPublic && party.slug && (
               <Link href={`/party/${party.slug}`} target="_blank">
                 <button className="inline-flex items-center gap-1.5 font-sans text-[12px] text-ink-2 bg-transparent border border-border-strong rounded-sm px-3 py-[7px] hover:text-ink transition-colors cursor-pointer">
                   <ExternalLink size={11} />
@@ -369,7 +369,7 @@ export const PartyDashboardView = () => {
                 </button>
               </Link>
             )}
-            {party.slug && (
+            {party.isPublic && party.slug && (
               <span className="font-mono text-[11px] text-ink-3 px-1">
                 /party/{party.slug}
               </span>

@@ -1,6 +1,16 @@
 import { parseSessionData } from "@/services/loot-split/parse-players-data";
 import { validatePartyPlayerMappings } from "./player-mapping";
 
+// Mapping input comes from the client, so callers need to tell an invalid
+// payload apart from a genuine failure and answer with a validation error
+// instead of a 500.
+export class HuntSessionValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "HuntSessionValidationError";
+  }
+}
+
 export interface AddHuntSessionInput {
   huntName: string;
   huntDate?: string;
@@ -36,13 +46,21 @@ export async function persistHuntSession(
   if (input.playerMappings) {
     const parsedSession = parseSessionData(input.rawSessionData ?? "");
     if (typeof parsedSession === "string") {
-      throw new Error("Player mappings require valid session data");
+      throw new HuntSessionValidationError(
+        "Player mappings require valid session data",
+      );
     }
-    playerMappings = validatePartyPlayerMappings(
-      parsedSession.players,
-      partyMemberNames,
-      input.playerMappings,
-    );
+    try {
+      playerMappings = validatePartyPlayerMappings(
+        parsedSession.players,
+        partyMemberNames,
+        input.playerMappings,
+      );
+    } catch (error) {
+      throw new HuntSessionValidationError(
+        error instanceof Error ? error.message : "Invalid player mappings",
+      );
+    }
   }
 
   return create({

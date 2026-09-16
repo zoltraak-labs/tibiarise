@@ -49,18 +49,19 @@ export const PartyInviteView = ({
     if (!characterId) return;
     setLoading(true);
     try {
-      await acceptInvite(inviteCode, characterId);
+      const result = await acceptInvite(inviteCode, characterId);
+      if (!result.ok) {
+        toast.error(
+          result.code === "ALREADY_MEMBER"
+            ? t("invite.alreadyMember")
+            : t("invite.error"),
+        );
+        return;
+      }
       toast.success(t("invite.success"));
       router.push(`/dashboard/party/${party.id}`);
-    } catch (err) {
-      if (
-        err instanceof Error &&
-        err.message === "Already a member of this party"
-      ) {
-        toast.error(t("invite.alreadyMember"));
-      } else {
-        toast.error(t("invite.error"));
-      }
+    } catch {
+      toast.error(t("invite.error"));
     } finally {
       setLoading(false);
     }
