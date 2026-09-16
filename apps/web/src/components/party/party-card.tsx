@@ -1,10 +1,12 @@
 "use client";
 
 import { Button, Skeleton } from "@tibiarise/ui";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { InviteDialog } from "@/components/party/invite-dialog";
 import { Link } from "@/i18n/routing";
+import { isPartyOwner } from "@/lib/party-ownership";
 import type { Party } from "@/queries/party.queries";
 
 export function PartyCardSkeleton() {
@@ -37,7 +39,12 @@ interface PartyCardProps {
 
 export function PartyCard({ party }: PartyCardProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
+  const session = useSession();
   const [showInvite, setShowInvite] = useState(false);
+
+  // Only the leader can generate invite links, so members who merely joined the
+  // party never see a button that the server action would reject.
+  const isOwner = isPartyOwner(party, session.data?.user?.email);
 
   return (
     <div className="bg-paper-2 border border-border rounded-md p-5 hover:border-border-strong transition-colors">
@@ -93,28 +100,30 @@ export function PartyCard({ party }: PartyCardProps) {
             {t("buttons.viewParty")}
           </Button>
         </Link>
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            setShowInvite(true);
-          }}
-          className="border border-border-strong rounded-sm px-3.5 flex items-center gap-1.5 font-sans text-[12px] text-ink-2 hover:bg-paper-3 transition-colors"
-        >
-          <svg
-            width="12"
-            height="12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            viewBox="0 0 24 24"
+        {isOwner && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              setShowInvite(true);
+            }}
+            className="border border-border-strong rounded-sm px-3.5 flex items-center gap-1.5 font-sans text-[12px] text-ink-2 hover:bg-paper-3 transition-colors"
           >
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
-          {t("buttons.invite")}
-        </button>
+            <svg
+              width="12"
+              height="12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            {t("buttons.invite")}
+          </button>
+        )}
       </div>
-      {showInvite && (
+      {isOwner && showInvite && (
         <InviteDialog
           partyId={party.id}
           partyName={party.name}
