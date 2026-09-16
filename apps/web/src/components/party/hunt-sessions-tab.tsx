@@ -182,7 +182,11 @@ export function HuntSessionsTab({
         };
       }
 
-      await addHuntSession(partyId, data);
+      const result = await addHuntSession(partyId, data);
+      if (!result.ok) {
+        toast.error(t("sessions.addError"));
+        return;
+      }
       toast.success(t("sessions.addSuccess"));
       invalidateAll(partyId);
       setDialogOpen(false);
@@ -199,7 +203,11 @@ export function HuntSessionsTab({
 
   const handleDelete = async (sessionId: string) => {
     try {
-      await deleteHuntSession(sessionId);
+      const result = await deleteHuntSession(sessionId);
+      if (!result.ok) {
+        toast.error(t("sessions.deleteError"));
+        return;
+      }
       toast.success(t("sessions.deleteSuccess"));
       invalidateAll(partyId);
     } catch {
