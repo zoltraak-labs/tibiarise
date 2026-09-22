@@ -18,7 +18,7 @@
     "@tibiarise/shared": "*",
     "dotenv": "^17.2.3",
     "pg": "^8.17.2",
-    "posthog-node": "^5.50.0"
+    "posthog-node": "^5.52.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
