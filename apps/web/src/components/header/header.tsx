@@ -4,9 +4,8 @@ import { Button } from "@tibiarise/ui";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
-import { getLoginCallbackUrl } from "@/lib/safe-redirect";
+import { signInWithGoogle } from "@/lib/sign-in";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { Ribbon } from "../ribbon/ribbon";
 import { SwitchTheme } from "../utils/switch-theme";
@@ -99,7 +98,7 @@ export const Header = () => {
               <ProfileActions />
             ) : (
               <Button
-                onClick={() => signInGoogleAction(getLoginCallbackUrl())}
+                onClick={signInWithGoogle}
                 variant="default"
                 size="sm"
                 className=""

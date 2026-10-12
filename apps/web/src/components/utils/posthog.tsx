@@ -3,13 +3,30 @@
 
 import { getCookie } from "cookies-next/client";
 import { usePathname, useSearchParams } from "next/navigation";
-import posthog from "posthog-js";
+import posthog, { type CaptureResult } from "posthog-js";
 import { PostHogProvider as PHProvider, usePostHog } from "posthog-js/react";
 import { Suspense, useEffect } from "react";
 import {
   ANALYTICS_CONSENT_COOKIE,
   hasAnalyticsConsent,
 } from "@/lib/analytics-consent";
+
+// redirect() and notFound() throw these values as Next.js control flow, not as
+// bugs, so they must not reach error tracking.
+const NEXT_CONTROL_FLOW_PREFIXES = [
+  "NEXT_REDIRECT",
+  "NEXT_HTTP_ERROR_FALLBACK",
+];
+
+function isNextControlFlowException(event: CaptureResult | null): boolean {
+  const exceptions = event?.properties?.$exception_list;
+  if (!Array.isArray(exceptions)) return false;
+  return exceptions.some(
+    ({ value }: { value?: unknown }) =>
+      typeof value === "string" &&
+      NEXT_CONTROL_FLOW_PREFIXES.some((prefix) => value.startsWith(prefix)),
+  );
+}
 
 export function capturePostHogException(
   error: unknown,
@@ -43,6 +60,8 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         capture_unhandled_rejections: true,
         capture_console_errors: false,
       },
+      before_send: (event) =>
+        isNextControlFlowException(event) ? null : event,
     });
 
     if (!hasConsent) {

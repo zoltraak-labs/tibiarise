@@ -23,9 +23,8 @@ import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
-import { signInGoogleAction } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
-import { getLoginCallbackUrl } from "@/lib/safe-redirect";
+import { signInWithGoogle } from "@/lib/sign-in";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { PwaInstallButton } from "../pwa/pwa-install-button";
@@ -283,7 +282,7 @@ export function MobileBottomDock() {
                   <Button
                     onClick={() => {
                       setMenuOpen(false);
-                      signInGoogleAction(getLoginCallbackUrl());
+                      signInWithGoogle();
                     }}
                     variant="default"
                     className="w-full flex gap-2 justify-center text-xs"
