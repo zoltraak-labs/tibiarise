@@ -431,7 +431,8 @@
         "hint": "Horas de hunt por día"
       },
       "submit": {
-        "label": "Simular progreso"
+        "label": "Simular progreso",
+        "done": "Simulación actualizada"
       }
     },
     "result": {

@@ -2,6 +2,7 @@
 import {
   MedalIcon as Award,
   CalendarIcon as Calendar,
+  CheckIcon as Check,
   TargetIcon as Target,
   TrendUpIcon as TrendingUp,
   LightningIcon as Zap,
@@ -36,6 +37,7 @@ export default function ExperienceSimulatorView() {
   const [goalXP, setGoalXP] = useState(0);
 
   const resultRef = useRef<HTMLDivElement>(null);
+  const [simulationRun, setSimulationRun] = useState(0);
   const [showResultPulse, setShowResultPulse] = useState(false);
 
   // Select the whole value so a tap or click lets the user type over it
@@ -62,12 +64,13 @@ export default function ExperienceSimulatorView() {
     setRemainingDays(days);
   }, [currentLevel, goalLevel, dailyExperience]);
 
-  // Clear the result highlight shortly after the user runs the simulation
+  // Restart the result highlight on every run, then clear it shortly after
   useEffect(() => {
-    if (!showResultPulse) return;
-    const timeout = setTimeout(() => setShowResultPulse(false), 1000);
+    if (simulationRun === 0) return;
+    setShowResultPulse(true);
+    const timeout = setTimeout(() => setShowResultPulse(false), 1500);
     return () => clearTimeout(timeout);
-  }, [showResultPulse]);
+  }, [simulationRun]);
 
   const xpPerHour =
     hoursPerDay > 0 ? Math.round(dailyExperience / hoursPerDay) : 0;
@@ -105,9 +108,9 @@ export default function ExperienceSimulatorView() {
     commitCurrentLevel();
     commitGoalLevel();
     commitDailyXp();
-    // Results update live, so give the click a visible effect: bring the
-    // timeline into view and highlight it for a moment
-    setShowResultPulse(true);
+    // Results update live, so give every click a visible effect: replay the
+    // results animation, confirm on the button, and bring the timeline into view
+    setSimulationRun((run) => run + 1);
     resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
@@ -342,8 +345,16 @@ export default function ExperienceSimulatorView() {
                 onClick={handleCalculate}
                 className="w-full mt-2 flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-3 text-sm font-medium text-paper hover:opacity-90 active:scale-[0.98] transition-all border-none"
               >
-                <Zap className="h-4 w-4" />
-                {t("form.submit.label")}
+                {showResultPulse ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Zap className="h-4 w-4" />
+                )}
+                <span aria-live="polite">
+                  {showResultPulse
+                    ? t("form.submit.done")
+                    : t("form.submit.label")}
+                </span>
               </Button>
             </Card>
           </div>
@@ -360,9 +371,14 @@ export default function ExperienceSimulatorView() {
               )}
             >
               <Card
+                key={simulationRun}
                 radius="md"
                 padding="lg"
-                className="w-full text-center space-y-6 relative overflow-hidden"
+                className={cn(
+                  "w-full text-center space-y-6 relative overflow-hidden",
+                  simulationRun > 0 &&
+                    "animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none",
+                )}
               >
                 <div className="space-y-1">
                   <span className="text-xs font-medium uppercase tracking-wider text-ink-3">
@@ -399,7 +415,14 @@ export default function ExperienceSimulatorView() {
             </div>
 
             {/* Experience Ledger Grid */}
-            <div className="grid grid-cols-2 gap-4">
+            <div
+              key={simulationRun}
+              className={cn(
+                "grid grid-cols-2 gap-4",
+                simulationRun > 0 &&
+                  "animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none",
+              )}
+            >
               <div className="p-4 rounded-md border border-border bg-paper-3">
                 <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
                   {t("result.remainingXp")}

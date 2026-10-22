@@ -431,7 +431,8 @@
         "hint": "Hunting hours per day"
       },
       "submit": {
-        "label": "Simulate progress"
+        "label": "Simulate progress",
+        "done": "Simulation updated"
       }
     },
     "result": {
