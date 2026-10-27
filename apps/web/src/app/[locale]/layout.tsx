@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, DM_Sans } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
@@ -7,21 +7,25 @@ import { ThemeProvider } from "@/components/utils/providers/theme-provider";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const dmSans = DM_Sans({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-dm-sans",
+  variable: "--font-geist",
 });
-const dmMono = DM_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-dm-mono",
+  variable: "--font-geist-mono",
+});
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  axes: ["SOFT", "opsz"],
+  variable: "--font-fraunces",
 });
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#16120e" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f4f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e10" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f2ef" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -83,7 +87,7 @@ export default async function LocaleLayout({
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body
-        className={`${dmSans.variable} ${dmMono.variable} font-sans antialiased text-foreground bg-background`}
+        className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} font-sans antialiased text-foreground bg-background`}
       >
         <ThemeProvider
           attribute="class"

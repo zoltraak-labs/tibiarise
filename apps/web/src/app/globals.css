@@ -10,8 +10,24 @@
      rendering in light mode (and vice-versa). */
   color-scheme: light;
 
-  /* Keep secondary copy readable on both paper surfaces in the app bundle. */
-  --ink-3: #6b675f;
+  /* Redesign tokens (light). Old names are kept as aliases so existing
+     screens pick up the new palette without a rewrite. */
+  --paper: #f2f2ef; /* bg */
+  --paper-2: #ffffff; /* surface */
+  --paper-3: #f2f2ef; /* soft */
+  --paper-4: #e6e6e0; /* soft-2 */
+  --ink: #15161a;
+  --ink-2: #6b6e76; /* muted */
+  --ink-3: #6b6e76; /* muted */
+  --ink-4: #dadad4; /* faint */
+  --border: #ecebe6;
+  --border-strong: #e6e6e0;
+  --brand: #8c8dff;
+  --brand-text: #4b4cd6;
+  --brand-tint: #ececff;
+  --gold-text: #8a5a08;
+  --gold-tint: #fbf1d6;
+  --danger: #b3261e;
 
   /* Badge tier accent colors (Novato/Caçador/Veterano/Mestre + "rare"
      rarity). Light-mode values are pale tinted backgrounds with dark text;
@@ -40,8 +56,8 @@
   --popover: var(--paper-2);
   --popover-foreground: var(--ink-2);
 
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
+  --primary: var(--brand);
+  --primary-foreground: #0d0e10;
 
   --secondary: var(--paper-3);
   --secondary-foreground: var(--ink-2);
@@ -58,8 +74,6 @@
   --accent: var(--paper-2);
   --accent-foreground: var(--ink);
 
-  --border: rgba(22, 18, 14, 0.1);
-  --border-strong: rgba(22, 18, 14, 0.18);
   --input: var(--border-strong);
   --ring: var(--sage-mid);
 
@@ -104,21 +118,25 @@
   --badge-sapphire-color: #7fa8d6;
   --badge-sapphire-border: rgba(127, 168, 214, 0.32);
 
-  /* Dark Mode - Warm Medieval Theme (based on @tibiarise/ui variables) */
-  --background: #24211a;
+  /* Redesign tokens (dark) */
+  --background: #0d0e10;
   --foreground: var(--ink);
 
-  /* Override UI package paper/border tokens for dark mode */
-  --paper: #24211a;
-  --paper-2: #2d2a22;
-  --paper-3: #363228;
-  --paper-4: #403d35;
-  --ink: #f0ede8;
-  --ink-2: #aaa59c;
-  --ink-3: #bebebe;
-  --ink-4: #8f8e8d;
-  --border: rgba(240, 237, 232, 0.1);
-  --border-strong: rgba(240, 237, 232, 0.18);
+  --paper: #0d0e10; /* bg */
+  --paper-2: #16171a; /* surface */
+  --paper-3: #202227; /* soft */
+  --paper-4: #2a2c31; /* soft-2 */
+  --ink: #f2f2ef;
+  --ink-2: #9a9da5; /* muted */
+  --ink-3: #9a9da5; /* muted */
+  --ink-4: #34363c; /* faint */
+  --border: #26282d;
+  --border-strong: #2a2c31;
+  --brand-text: #a9aaff;
+  --brand-tint: #1e1f38;
+  --gold-text: #f6d365;
+  --gold-tint: #2a2414;
+  --danger: #ff8a80;
   --sage: #7aad6e;
   --sage-light: rgba(74, 103, 65, 0.28);
   --sage-mid: #7aad6e;
@@ -243,8 +261,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-dm-sans);
-  --font-mono: var(--font-dm-mono);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
 }
 
 @layer base {

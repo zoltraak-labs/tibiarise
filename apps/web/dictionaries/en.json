@@ -1,4 +1,20 @@
 {
+  "TopNav": {
+    "nav": {
+      "explore": "Explore",
+      "rankings": "Rankings",
+      "arsenal": "Arsenal",
+      "account": "My account"
+    },
+    "searchPlaceholder": "Search character",
+    "login": "Log in",
+    "palette": {
+      "title": "Go to",
+      "placeholder": "Type a character name or page…",
+      "openCharacter": "Open character {name}",
+      "hint": "↑↓ to move · Enter to open"
+    }
+  },
   "General": {
     "home": "Home",
     "tools": "Tools",
