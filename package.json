@@ -27,7 +27,7 @@
     "db:generate": "turbo run db:generate --filter=@tibiarise/database",
     "db:migrate": "turbo run db:migrate --filter=@tibiarise/database",
     "db:push": "turbo run db:push --filter=@tibiarise/database",
-    "deploy:web": "node scripts/copy-public.js && if [ -f .env ]; then dotenv -e .env -- sh -c 'npm run db:generate && npm run db:migrate && turbo run build --filter=@tibiarise/web'; else npm run db:generate && npm run db:migrate && turbo run build --filter=@tibiarise/web; fi"
+    "deploy:web": "node scripts/copy-public.js && if [ -f .env ]; then dotenv -e .env -- sh -c 'npm run db:generate && npm run db:migrate && turbo run build --filter=@tibiarise/web'; else npm run db:generate && npm run db:migrate && turbo run build --filter=@tibiarise/web; fi && node scripts/copy-public.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",
