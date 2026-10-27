@@ -4,12 +4,12 @@ import * as React from "react";
 import { cn } from "../utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 items-center justify-center whitespace-nowrap font-sans text-[13px] rounded-md select-none transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sage-light focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
+  "inline-flex min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 items-center justify-center whitespace-nowrap font-sans text-[13px] rounded-full select-none transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sage-light focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-ink text-paper font-medium tracking-[-0.01em] hover:bg-ink-2",
+          "bg-brand text-[#0d0e10] font-medium tracking-[-0.01em] hover:brightness-110",
         destructive: "bg-terra text-white font-medium hover:bg-terra/90",
         outline:
           "bg-transparent text-ink-2 font-normal border border-border-strong hover:bg-paper-2 hover:text-ink hover:border-ink-3",
@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "bg-sage text-white font-medium tracking-[-0.01em] hover:bg-sage-dark",
       },
       size: {
-        default: "px-5 py-[10px]",
+        default: "h-11 px-5",
         sm: "px-3 py-1.5 text-xs",
         lg: "px-6 py-3 text-sm",
         icon: "h-11 w-11 sm:h-10 sm:w-10 p-0",

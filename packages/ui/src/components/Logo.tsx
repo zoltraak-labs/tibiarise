@@ -7,83 +7,69 @@ interface LogoProps {
   className?: string;
 }
 
+/**
+ * The TibiaRise mark: an indigo rounded square with an "R" stroke and a
+ * four-point spark. Spec viewBox is 24; the square is drawn in the same space.
+ */
 export const LogoIcon: React.FC<{
-  variant?: "light" | "dark";
   size?: number;
   className?: string;
-}> = ({ variant = "light", size = 24, className }) => {
-  const isLight = variant === "light";
-  const stemColor = isLight ? "#16120E" : "#F6F4F0";
-  const arrowColor = isLight ? "#4A6741" : "#7AAD6E";
-  const echoOpacity = isLight ? "0.22" : "0.18";
-
+}> = ({ size = 36, className }) => {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 52 52"
+      viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      aria-hidden="true"
     >
-      {/* Stem */}
+      <rect x="0" y="0" width="24" height="24" rx="7.3" fill="#8C8DFF" />
       <path
-        d="M26 40 L26 12"
-        stroke={stemColor}
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      {/* Upward Chevron (Rise Arrow) */}
-      <path
-        d="M17 20 L26 12 L35 20"
-        stroke={arrowColor}
-        strokeWidth="2.5"
+        d="M6.5 20.5V4.5h5.8a4 4 0 0 1 0 8H6.5 M11.8 12.5l4.4 8"
+        fill="none"
+        stroke="#0D0E10"
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Downward Chevron (Echo) */}
       <path
-        d="M20 34 L26 40 L32 34"
-        stroke={stemColor}
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={echoOpacity}
+        d="M19.5 1.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"
+        fill="#0D0E10"
       />
     </svg>
   );
 };
 
+/**
+ * Brand lockup: the mark plus the "TibiaRise" wordmark in Fraunces 600.
+ * `icon` renders only the mark.
+ */
 export const Logo: React.FC<LogoProps> = ({
   variant = "light",
   size = 36,
   className,
 }) => {
   const isIconOnly = variant === "icon";
-  const actualVariant = variant === "dark" ? "dark" : "light";
-  const isLight = actualVariant === "light";
 
   return (
     <div
       className={clsx(
-        "flex items-center gap-3 font-sans tracking-tight select-none",
-        isLight ? "text-ink" : "text-paper",
+        "flex items-center gap-2.5 select-none text-ink",
         className,
       )}
     >
-      <LogoIcon variant={actualVariant} size={size} />
+      <LogoIcon size={size} />
       {!isIconOnly && (
         <span
-          className="text-[0.618em] font-light leading-none"
-          style={{ fontSize: `${size * 0.6}px` }}
+          className="font-display font-semibold leading-none tracking-tight"
+          style={{
+            fontSize: `${Math.round(size * 0.55)}px`,
+            fontVariationSettings: "'SOFT' 100, 'opsz' 144",
+          }}
         >
-          tibia
-          <strong
-            className="font-medium"
-            style={{ color: isLight ? "#4A6741" : "#7AAD6E" }}
-          >
-            rise
-          </strong>
+          TibiaRise
         </span>
       )}
     </div>

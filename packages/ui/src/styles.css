@@ -19,6 +19,12 @@
   --sage-dark: #324728;
   --terra: #a05040;
   --terra-light: #f0e8e4;
+  --brand: #8c8dff;
+  --brand-text: #4b4cd6;
+  --brand-tint: #ececff;
+  --gold-text: #8a5a08;
+  --gold-tint: #fbf1d6;
+  --danger: #b3261e;
   --border: rgba(22, 18, 14, 0.1);
   --border-strong: rgba(22, 18, 14, 0.18);
   --background: var(--paper);
@@ -57,6 +63,12 @@
   --color-sage-dark: var(--sage-dark);
   --color-terra: var(--terra);
   --color-terra-light: var(--terra-light);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-tint: var(--brand-tint);
+  --color-gold-text: var(--gold-text);
+  --color-gold-tint: var(--gold-tint);
+  --color-danger: var(--danger);
 
   --color-border-default: var(--border);
   --color-border-strong: var(--border-strong);
