@@ -183,16 +183,7 @@ export default function LootSplitView() {
 
   function copyAllMessages() {
     if (!transfers) return;
-    const text = transfers.transfers
-      .map(
-        (tr) =>
-          `${t("form.result.needsToPay", {
-            player: tr.from,
-            amount: formatNumberToLocaleString(tr.amount, locale),
-            to: tr.to,
-          })} - ${transferCmd(tr)}`,
-      )
-      .join("\n");
+    const text = transfers.transfers.map(transferCmd).join("\n");
     copyText(text, setCopiedFull, true);
     toast(t("form.result.copied"));
   }
