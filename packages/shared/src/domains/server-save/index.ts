@@ -98,6 +98,11 @@ export function serverSaveAt(day: string): Date {
   return new Date(guess - offset);
 }
 
+/** The Berlin wall-clock hour (0-23) at `at`. */
+export function berlinHour(at: Date): number {
+  return zonedParts(at.getTime()).hour;
+}
+
 /** Berlin date of the latest server save at or before `at`. */
 export function lastServerSaveDay(at: Date): string {
   const local = zonedParts(at.getTime());

@@ -1,3 +1,4 @@
+import { berlinHour } from "@tibiarise/shared";
 import {
   type CronResult,
   createJobRun,
@@ -41,7 +42,31 @@ export type RunnerDependencies = {
   // Identifies which schedule started this run (e.g. "seed-04:00"). Lets a
   // PostHog alert group consecutive partial results by schedule.
   scheduleLabel?: string;
+  // Berlin hours (0-23) this run may start in. Coolify fires schedules in the
+  // server's time zone, which does not move with Berlin's daylight saving, so
+  // a task is scheduled every hour and this keeps only the hour that matters.
+  berlinHours?: number[];
 };
+
+const BERLIN_HOURS_FLAG = "--berlin-hours=";
+
+/** Reads `--berlin-hours=1,4,7` from the arguments after the command. */
+export function parseBerlinHours(args: string[]): number[] | undefined {
+  const flag = args.find((arg) => arg.startsWith(BERLIN_HOURS_FLAG));
+  if (!flag) return undefined;
+  const values = flag
+    .slice(BERLIN_HOURS_FLAG.length)
+    .split(",")
+    .map((value) => value.trim());
+  const hours = values.map(Number);
+  if (
+    values.some((value) => value === "") ||
+    hours.some((hour) => !Number.isInteger(hour) || hour < 0 || hour > 23)
+  ) {
+    throw new Error(`Invalid ${flag}, expected hours 0-23 like 1,4,7`);
+  }
+  return hours;
+}
 
 function scheduleProperties(
   dependencies: RunnerDependencies,
@@ -137,6 +162,23 @@ async function runConcreteJob(
   }
 }
 
+function skippedRun(
+  command: Command,
+  hour: number,
+  dependencies: RunnerDependencies,
+): number {
+  const now = dependencies.now ?? Date.now;
+  const run = createJobRun(command, now, dependencies.createId);
+  dependencies.log({
+    ...run,
+    level: "info",
+    event: "cron.job.skipped",
+    result: "skipped",
+    details: { berlinHour: hour, berlinHours: dependencies.berlinHours },
+  });
+  return 0;
+}
+
 function invalidCommand(
   command: string,
   dependencies: RunnerDependencies,
@@ -168,9 +210,15 @@ export async function executeCommand(
   dependencies: RunnerDependencies,
 ): Promise<number> {
   let exitCode: number;
+  const now = dependencies.now ?? Date.now;
+  const hour = dependencies.berlinHours
+    ? berlinHour(new Date(now()))
+    : undefined;
 
   if (!isCommand(command)) {
     exitCode = invalidCommand(command, dependencies);
+  } else if (hour !== undefined && !dependencies.berlinHours?.includes(hour)) {
+    exitCode = skippedRun(command, hour, dependencies);
   } else if (command === "all") {
     const results = [
       await runConcreteJob("seed", dependencies),

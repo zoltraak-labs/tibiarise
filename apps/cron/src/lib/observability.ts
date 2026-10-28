@@ -7,7 +7,8 @@ export type CronResult =
   | "returned_failure"
   | "partial_failure"
   | "exception"
-  | "invalid_command";
+  | "invalid_command"
+  | "skipped";
 
 export type JobRun = {
   job: string;
