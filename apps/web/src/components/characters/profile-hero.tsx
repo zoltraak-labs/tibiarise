@@ -24,7 +24,11 @@ import {
 } from "@/utils/calculate-badges";
 import { levelExperience } from "@/utils/level-formulae";
 import { HeroShowcase } from "./achievements-section";
-import { CharacterImageControls } from "./character-image-controls";
+import { AvatarSlot, BannerSlot, ImageFooter } from "./character-image-slots";
+import {
+  CharacterImageUploadProvider,
+  useCharacterImageUpload,
+} from "./character-image-upload";
 
 const TIER_ORDER: BadgeTier[] = [
   "none",
@@ -107,11 +111,24 @@ function ShareMenu({ name }: { name: string }) {
 /**
  * Character header: frame, name, chips, level ring, actions and the showcase
  * band. Every value comes from the character API; nothing is estimated here.
+ * Verified profiles get the photo and banner upload around it.
  */
 export function ProfileHero() {
+  const { data } = useGetCharacterData();
+  if (!data) return null;
+  if (!data.character.isVerified) return <HeroBody />;
+  return (
+    <CharacterImageUploadProvider name={data.character.name}>
+      <HeroBody />
+    </CharacterImageUploadProvider>
+  );
+}
+
+function HeroBody() {
   const t = useTranslations("CharacterPage.header");
   const locale = useLocale() as AppLocale;
   const { data } = useGetCharacterData();
+  const upload = useCharacterImageUpload();
 
   if (!data) return null;
 
@@ -123,8 +140,11 @@ export function ProfileHero() {
     "--voc-tint": "var(--brand-tint)",
     ...vocationCssVars(character.vocation),
   } as React.CSSProperties;
-  const bannerUrl = character.images?.bannerUrl ?? null;
-  const avatarUrl = character.images?.avatarUrl ?? null;
+  const savedBanner = character.images?.bannerUrl ?? null;
+  // A file being uploaded shows right away, before the server answers.
+  const bannerUrl = upload?.preview.banner ?? savedBanner;
+  const avatarUrl =
+    upload?.preview.avatar ?? character.images?.avatarUrl ?? null;
   const reportTargetId =
     character.images?.bannerId ?? character.images?.avatarId ?? null;
   const badges = calculateBadges(data);
@@ -174,46 +194,11 @@ export function ProfileHero() {
         }}
       />
 
-      {bannerUrl && (
-        <div className="relative h-40 sm:h-60">
-          {/* biome-ignore lint/performance/noImgElement: user banners come from a dynamic origin */}
-          <img src={bannerUrl} alt="" className="h-full w-full object-cover" />
-          <div className="absolute right-4 top-4 flex gap-2">
-            {character.isVerified && (
-              <span className="inline-flex h-[34px] items-center gap-1.5 rounded-full bg-[rgba(13,14,16,0.7)] px-3.5 text-[13px] text-[#F2F2EF]">
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={CHECK} />
-                </svg>
-                {t("verifiedProfile")}
-              </span>
-            )}
-            {character.isVerified && (
-              <CharacterImageControls
-                slot="banner"
-                name={character.name}
-                hasBanner
-                hasAvatar={Boolean(avatarUrl)}
-                canReport={false}
-                reportTargetId={null}
-              />
-            )}
-          </div>
-        </div>
-      )}
+      <BannerSlot bannerUrl={savedBanner} verified={character.isVerified} />
 
       <div
         className={`relative flex flex-wrap gap-7 px-6 sm:px-8 ${
-          bannerUrl ? "items-end pb-8" : "items-center py-8"
+          bannerUrl ? "items-start pt-6 pb-8" : "items-center py-8"
         }`}
       >
         <div
@@ -222,24 +207,29 @@ export function ProfileHero() {
           }`}
         >
           <div
-            className={`shrink-0 self-start sm:self-auto ${
+            className={`shrink-0 self-start ${
               bannerUrl
-                ? "-mt-[72px] rounded-full shadow-[0_0_0_6px_var(--paper-2)]"
-                : ""
+                ? // Rises 72px over the banner (spec §5); start-aligned so the
+                  // negative margin isn't swallowed by the row's end alignment.
+                  // 72px over the banner plus the row's 24px top padding.
+                  "-mt-[96px] rounded-full shadow-[0_0_0_6px_var(--paper-2)]"
+                : "sm:self-auto"
             }`}
           >
-            <ProfileFrame
-              tier={frameTier}
-              size={bannerUrl ? 168 : 140}
-              tag={top ? t(`tiers.${top.tier}`) : undefined}
-            >
-              <VocationAvatar
-                vocation={character.vocation}
-                name={character.name}
-                photoUrl={avatarUrl}
-                size="fill"
-              />
-            </ProfileFrame>
+            <AvatarSlot hasAvatar={Boolean(avatarUrl)}>
+              <ProfileFrame
+                tier={frameTier}
+                size={bannerUrl ? 168 : 140}
+                tag={top ? t(`tiers.${top.tier}`) : undefined}
+              >
+                <VocationAvatar
+                  vocation={character.vocation}
+                  name={character.name}
+                  photoUrl={avatarUrl}
+                  size="fill"
+                />
+              </ProfileFrame>
+            </AvatarSlot>
           </div>
 
           <div className="flex min-w-0 flex-col gap-2.5">
@@ -404,17 +394,10 @@ export function ProfileHero() {
 
       <HeroShowcase />
 
-      {character.isVerified && (
-        <div className="relative hidden px-6 pb-6 has-[button]:block sm:px-8">
-          <CharacterImageControls
-            name={character.name}
-            hasBanner={Boolean(bannerUrl)}
-            hasAvatar={Boolean(avatarUrl)}
-            canReport={Boolean(reportTargetId)}
-            reportTargetId={reportTargetId}
-          />
-        </div>
-      )}
+      <ImageFooter
+        hasAvatar={Boolean(avatarUrl)}
+        reportTargetId={reportTargetId}
+      />
     </section>
   );
 }
