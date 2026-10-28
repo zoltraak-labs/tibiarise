@@ -36,12 +36,19 @@ model Character {
     verificationAccountCreated String?
     /// Last time the ownership cron re-checked this character on TibiaData.
     ownershipCheckedAt         DateTime?
-    /// Owner whose verification lapsed because a sale was detected. If that
-    /// same user verifies again, their profit history is kept.
+    /// Owner whose verification lapsed because a sale was detected.
     lapsedOwnerId              String?
+    /// Who owned the character before the current owner claimed it. Their
+    /// photos, parties and profit history stay until the current owner
+    /// clears them from the dashboard, which also clears this field.
+    previousOwnerId            String?
+    /// Last time the rename sweep asked TibiaData whether this character,
+    /// absent from the latest highscores, now goes by another name.
+    renameCheckedAt            DateTime?
 
     @@index([world])
     @@index([userId])
+    @@index([formerNames], type: Gin)
 }
 
 enum CharacterImageKind {

@@ -1403,7 +1403,18 @@
         "streak": "Sequência",
         "streakDays": "{days}d",
         "viewProfile": "Ver perfil",
-        "add": "Adicionar personagem"
+        "add": "Adicionar personagem",
+        "previousOwner": {
+          "title": "Dados do dono anterior",
+          "body": "Este personagem já teve outro dono no TibiaRise. Fotos, parties e registros de profit dele continuam aqui. O histórico de XP é do personagem e fica.",
+          "button": "Apagar dados do dono anterior",
+          "confirmTitle": "Apagar dados do dono anterior?",
+          "confirmBody": "Saem as fotos, as participações em parties, o overlay e os registros de profit de antes da sua verificação. O que você adicionou depois fica. Não dá para desfazer.",
+          "confirm": "Apagar",
+          "cancel": "Cancelar",
+          "done": "Dados do dono anterior apagados.",
+          "failed": "Não deu para apagar agora. Tente de novo."
+        }
       }
     },
     "VerifyCharacterPage": {

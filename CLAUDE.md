@@ -36,7 +36,7 @@ cd apps/web && npx shadcn@latest add <component>
 # Tests (node:test through tsx, per workspace)
 npm test
 
-# Cron commands (apps/cron): seed, cleanup, ownership, backfill
+# Cron commands (apps/cron): seed, cleanup, ownership, renames, backfill
 npm run seed --workspace=@tibiarise/cron
 ```
 

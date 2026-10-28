@@ -6,7 +6,12 @@ import {
 } from "./observability";
 
 /** `backfill` is manual: it is never part of `all` and is not scheduled. */
-export type ConcreteJob = "seed" | "cleanup" | "ownership" | "backfill";
+export type ConcreteJob =
+  | "seed"
+  | "cleanup"
+  | "ownership"
+  | "renames"
+  | "backfill";
 export type Command = ConcreteJob | "all";
 export type JobResult = {
   success: boolean;
@@ -51,6 +56,7 @@ function isCommand(command: string): command is Command {
     command === "seed" ||
     command === "cleanup" ||
     command === "ownership" ||
+    command === "renames" ||
     command === "backfill" ||
     command === "all"
   );
@@ -138,7 +144,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, cleanup, ownership, backfill, all`,
+    `Unknown job: ${command}. Available jobs: seed, cleanup, ownership, renames, backfill, all`,
   );
 
   dependencies.log({

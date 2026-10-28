@@ -6,11 +6,6 @@ import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import type { TibiaDataCharacter } from "@/models/tibia-data.model";
 import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
-import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
-import {
-  clearOwnerData,
-  deleteStoredImages,
-} from "@/services/character-ownership/clear-owner-data";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
 
@@ -171,10 +166,26 @@ export async function PUT(
     // TibiaData's spelling is canonical; the typed name may differ in case
     // or carry stray spaces.
     const canonicalName = characterData.name;
-    const characterExists = await prisma.character.findFirst({
+    const byName = await prisma.character.findFirst({
       where: { name: { equals: canonicalName, mode: "insensitive" } },
       include: { _count: { select: { dailyExperience: true } } },
     });
+    // A renamed character the highscores cron has not caught up with yet
+    // still sits under an old name. Claim that row instead of starting an
+    // empty one, preferring the current world since old names are reusable.
+    const formerNames = characterData.former_names ?? [];
+    const byFormerName =
+      byName || formerNames.length === 0
+        ? []
+        : await prisma.character.findMany({
+            where: { name: { in: formerNames } },
+            include: { _count: { select: { dailyExperience: true } } },
+          });
+    const characterExists =
+      byName ??
+      byFormerName.find((row) => row.world === characterData.world) ??
+      byFormerName[0] ??
+      null;
 
     // Baseline for the ownership cron, which watches for a later sale.
     const ownershipBaseline = {
@@ -187,24 +198,24 @@ export async function PUT(
       lapsedOwnerId: null,
     };
 
-    let blobKeys: string[] = [];
     try {
       const updatedCharacter = await prisma.$transaction(async (tx) => {
         let character: { name: string } | null = null;
         if (characterExists) {
-          // A different owner (or none) means the character changed hands:
-          // the previous owner's photos, overlay, party memberships and
-          // profit history must not carry over. A user re-verifying a
-          // character that lapsed from them keeps their profit history.
-          if (characterExists.userId !== user.id) {
-            blobKeys = await clearOwnerData(tx, [characterExists.id], {
-              keepProfitEntries:
-                characterExists.userId === null &&
-                characterExists.lapsedOwnerId === user.id,
-            });
-          }
+          // Someone else owned it before: a Char Bazaar sale, usually. Their
+          // photos, parties and profit history stay until this owner clears
+          // them from the dashboard.
+          const priorOwner =
+            characterExists.userId ?? characterExists.lapsedOwnerId;
+          const previousOwnerId =
+            priorOwner && priorOwner !== user.id
+              ? priorOwner
+              : priorOwner === user.id
+                ? null
+                : characterExists.previousOwnerId;
+          const renamed = characterExists.name !== canonicalName;
           // Experience, level and world belong to the highscores cron;
-          // verification only claims ownership.
+          // verification only claims ownership (and follows a rename).
           character = await tx.character.update({
             where: { id: characterExists.id },
             data: {
@@ -212,7 +223,19 @@ export async function PUT(
               verifiedAt: new Date(),
               userId: user.id,
               vocation: characterData.vocation,
+              previousOwnerId,
               ...ownershipBaseline,
+              ...(renamed
+                ? {
+                    name: canonicalName,
+                    formerNames: [
+                      ...new Set([
+                        ...characterExists.formerNames,
+                        ...formerNames,
+                      ]),
+                    ],
+                  }
+                : {}),
             },
             select: { name: true },
           });
@@ -266,12 +289,7 @@ export async function PUT(
       throw error;
     }
 
-    // Only after the commit: a rolled-back transfer keeps its files.
-    if (blobKeys.length > 0) {
-      revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-      revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
-      after(() => deleteStoredImages(blobKeys));
-    }
+    revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
 
     return NextResponse.json({
       message: "Verification code accepted. Character verified.",

@@ -36,6 +36,50 @@ export async function clearOwnerData(
     .filter((key): key is string => Boolean(key));
 }
 
+/**
+ * Removes what earlier owners left on a character the current owner claimed:
+ * photos and profit entries created before the current verification, and
+ * party memberships and overlay configs of other users. The current owner's
+ * own data stays. Clears `previousOwnerId`.
+ *
+ * Runs inside the caller's transaction and returns the storage keys of the
+ * deleted photos, like `clearOwnerData`.
+ */
+export async function clearPreviousOwnerData(
+  tx: Prisma.TransactionClient,
+  character: { id: string; userId: string | null; verifiedAt: Date | null },
+): Promise<string[]> {
+  const characterId = character.id;
+  // Without a current owner nothing on the character is theirs.
+  const claimedAt = character.verifiedAt ?? new Date();
+  const notOwner = character.userId ? { not: character.userId } : undefined;
+
+  const images = await tx.characterImage.findMany({
+    where: { characterId, createdAt: { lt: claimedAt } },
+    select: { storageKey: true },
+  });
+  await tx.characterImage.deleteMany({
+    where: { characterId, createdAt: { lt: claimedAt } },
+  });
+  await tx.profitEntry.deleteMany({
+    where: { characterId, createdAt: { lt: claimedAt } },
+  });
+  await tx.partyMember.deleteMany({
+    where: { characterId, ...(notOwner ? { userId: notOwner } : {}) },
+  });
+  await tx.overlayConfig.deleteMany({
+    where: { characterId, ...(notOwner ? { userId: notOwner } : {}) },
+  });
+  await tx.character.update({
+    where: { id: characterId },
+    data: { previousOwnerId: null },
+  });
+
+  return images
+    .map((image) => image.storageKey)
+    .filter((key): key is string => Boolean(key));
+}
+
 /** Best-effort deletion of stored photo files. A failure only leaves an orphan. */
 export async function deleteStoredImages(keys: string[]): Promise<void> {
   const store = getCharacterImageStore();

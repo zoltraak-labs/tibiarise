@@ -5,6 +5,7 @@ import { cleanup } from "./cleanup";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
 import { executeCommand } from "./lib/runner";
+import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { seedPlayersExperience } from "./seed-experience";
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
@@ -13,6 +14,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       seed: seedPlayersExperience,
       cleanup,
       ownership: checkCharacterOwnership,
+      renames: mergeRenamedCharacters,
       backfill: backfillSnapshots,
     },
     log,

@@ -8,10 +8,10 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed": "tsx src/index.ts seed",
-    "deduplicate": "tsx src/deduplicate-characters.ts",
     "cleanup": "tsx src/index.ts cleanup",
     "test": "node ../../scripts/run-node-tests.js .test.ts",
     "ownership": "tsx src/index.ts ownership",
+    "renames": "tsx src/index.ts renames",
     "backfill": "tsx src/index.ts backfill"
   },
   "dependencies": {

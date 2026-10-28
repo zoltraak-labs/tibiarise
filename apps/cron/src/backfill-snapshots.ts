@@ -48,22 +48,16 @@ async function characterIdsToBackfill(now: Date): Promise<string[]> {
   return rows.map((row) => row.characterId);
 }
 
-export async function backfillSnapshots(): Promise<{
-  success: boolean;
-  message: string;
-  charactersProcessed: number;
-  rowsFixed: number;
-  streaksChanged: number;
-  executionTime: number;
-}> {
-  const startTime = Date.now();
-  const now = new Date();
-  const ids = await characterIdsToBackfill(now);
-  console.log(`Backfilling snapshots for ${ids.length} characters`);
-
+/**
+ * Recomputes the derived snapshot columns and Character.streak for the
+ * given characters. Only rows whose values differ are written.
+ */
+export async function recomputeHistory(
+  ids: string[],
+  now: Date,
+): Promise<{ rowsFixed: number; streaksChanged: number }> {
   let rowsFixed = 0;
   let streaksChanged = 0;
-  let processed = 0;
 
   for (let start = 0; start < ids.length; start += CHARACTER_BATCH_SIZE) {
     const batch = ids.slice(start, start + CHARACTER_BATCH_SIZE);
@@ -134,12 +128,31 @@ export async function backfillSnapshots(): Promise<{
       `;
     }
 
-    processed += batch.length;
-    console.log(
-      `Backfilled ${processed}/${ids.length} characters, ${rowsFixed} rows fixed`,
-    );
+    if (ids.length > CHARACTER_BATCH_SIZE) {
+      console.log(
+        `Recomputed ${Math.min(start + batch.length, ids.length)}/${ids.length} characters, ${rowsFixed} rows fixed`,
+      );
+    }
   }
 
+  return { rowsFixed, streaksChanged };
+}
+
+export async function backfillSnapshots(): Promise<{
+  success: boolean;
+  message: string;
+  charactersProcessed: number;
+  rowsFixed: number;
+  streaksChanged: number;
+  executionTime: number;
+}> {
+  const startTime = Date.now();
+  const now = new Date();
+  const ids = await characterIdsToBackfill(now);
+  console.log(`Backfilling snapshots for ${ids.length} characters`);
+
+  const { rowsFixed, streaksChanged } = await recomputeHistory(ids, now);
+  const processed = ids.length;
   const cleared = await clearBrokenStreaks(now);
   const executionTime = (Date.now() - startTime) / 1000;
   const message = `Backfilled ${processed} characters: ${rowsFixed} snapshot rows fixed, ${streaksChanged} streaks changed, ${cleared} broken streaks cleared in ${executionTime.toFixed(1)}s`;

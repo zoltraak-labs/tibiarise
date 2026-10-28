@@ -151,6 +151,13 @@ async function fetchCharacterProfile(
       where: { name: { equals: name, mode: "insensitive" } },
     });
   }
+  if (!character) {
+    // An old name: the page redirects to the current one.
+    character = await prisma.character.findFirst({
+      where: { formerNames: { has: name } },
+      orderBy: { updatedAt: "desc" },
+    });
+  }
   if (!character) return null;
 
   const skip = (page - 1) * PAGE_SIZE;

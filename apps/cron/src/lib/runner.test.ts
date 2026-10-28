@@ -15,6 +15,7 @@ function createHarness(
       seed: async () => ({ success: true }),
       cleanup: async () => ({ success: true }),
       ownership: async () => ({ success: true }),
+      renames: async () => ({ success: true }),
       backfill: async () => ({ success: true }),
       ...jobs,
     },
