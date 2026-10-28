@@ -68,8 +68,18 @@ export type UiState = {
 
 export type HuntOffer = {
   raw: string | null;
+  kind: "party" | "solo" | null;
   parties: Party[];
+  characters: string[];
   lastPartyId: string | null;
+  lastCharacter: string | null;
+};
+
+export type ProfitInput = {
+  character: string;
+  huntName: string | null;
+  preyWildcards: number;
+  boostTibiaCoins: number;
 };
 
 export const commands = {
@@ -85,6 +95,7 @@ export const commands = {
     invoke<UiState>("answer_backfill", { import: doImport }),
   getHunt: () => invoke<HuntOffer>("get_hunt"),
   saveHunt: (partyId: string) => invoke<string>("save_hunt", { partyId }),
+  saveProfit: (input: ProfitInput) => invoke<string>("save_profit", input),
   dismissHunt: () => invoke<void>("dismiss_hunt"),
   openSite: (path: string) => invoke<void>("open_site", { path }),
   openFolder: () => invoke<void>("open_folder"),

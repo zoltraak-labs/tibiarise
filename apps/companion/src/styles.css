@@ -307,7 +307,8 @@ main {
 .button:focus-visible,
 .link:focus-visible,
 .switch:focus-visible,
-select:focus-visible {
+select:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
@@ -600,11 +601,38 @@ select:focus-visible {
   gap: 6px;
 }
 
-.field select {
+.field select,
+.field input {
+  width: 100%;
   padding: 9px 10px;
   border: 1px solid var(--paper-4);
   border-radius: 10px;
   background: var(--paper-2);
+  user-select: text;
+}
+
+.field input::placeholder {
+  color: var(--ink-2);
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-grid p {
+  margin: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.totals.single {
+  grid-template-columns: 1fr;
 }
 
 .popup .actions {
