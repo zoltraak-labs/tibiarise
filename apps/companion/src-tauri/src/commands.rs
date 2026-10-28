@@ -8,7 +8,8 @@ use tauri::{AppHandle, State};
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_dialog::DialogExt as _;
 use tauri_plugin_opener::OpenerExt as _;
-use tibiarise_companion_core::api::Party;
+use tibiarise_companion_core::api::{Party, ProfitInput};
+use tibiarise_companion_core::clipboard::SessionKind;
 
 use crate::runtime::Companion;
 use crate::state::UiState;
@@ -80,21 +81,26 @@ pub fn answer_backfill(app: App, import: bool) -> UiState {
 #[serde(rename_all = "camelCase")]
 pub struct HuntOffer {
     raw: Option<String>,
+    kind: Option<SessionKind>,
     parties: Vec<Party>,
+    characters: Vec<String>,
     last_party_id: Option<String>,
+    last_character: Option<String>,
 }
 
 #[tauri::command]
 pub fn get_hunt(app: App) -> HuntOffer {
     let inner = app.lock();
+    let account = inner.account.as_ref();
     HuntOffer {
-        raw: inner.pending_hunt.clone(),
-        parties: inner
-            .account
-            .as_ref()
-            .map(|account| account.parties.clone())
+        raw: inner.pending_hunt.as_ref().map(|(raw, _)| raw.clone()),
+        kind: inner.pending_hunt.as_ref().map(|(_, kind)| *kind),
+        parties: account.map(|account| account.parties.clone()).unwrap_or_default(),
+        characters: account
+            .map(|account| account.characters.iter().map(|c| c.name.clone()).collect())
             .unwrap_or_default(),
         last_party_id: inner.settings.last_party_id.clone(),
+        last_character: inner.settings.last_character.clone(),
     }
 }
 
@@ -102,6 +108,29 @@ pub fn get_hunt(app: App) -> HuntOffer {
 pub async fn save_hunt(app: App<'_>, handle: AppHandle, party_id: String) -> Result<String, String> {
     let companion = app.inner().clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || companion.save_hunt(&party_id))
+        .await
+        .map_err(|_| "offline".to_string())??;
+    crate::windows::close_hunt_popup(&handle);
+    Ok(outcome.to_string())
+}
+
+#[tauri::command]
+pub async fn save_profit(
+    app: App<'_>,
+    handle: AppHandle,
+    character: String,
+    hunt_name: Option<String>,
+    prey_wildcards: u32,
+    boost_tibia_coins: u32,
+) -> Result<String, String> {
+    let companion = app.inner().clone();
+    let input = ProfitInput {
+        character_name: character,
+        hunt_name: hunt_name.filter(|name| !name.trim().is_empty()),
+        prey_wildcards,
+        boost_tibia_coins,
+    };
+    let outcome = tauri::async_runtime::spawn_blocking(move || companion.save_profit(&input))
         .await
         .map_err(|_| "offline".to_string())??;
     crate::windows::close_hunt_popup(&handle);

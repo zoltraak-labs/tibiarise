@@ -18,6 +18,8 @@ pub struct Settings {
     /// player can turn it off, and it is never turned back on.
     pub autostart_initialized: bool,
     pub last_party_id: Option<String>,
+    /// The character a solo hunt was last saved to.
+    pub last_character: Option<String>,
     /// Only changed for development against a local server.
     pub server_url: Option<String>,
 }
@@ -31,6 +33,7 @@ impl Default for Settings {
             backfill_offered: false,
             autostart_initialized: false,
             last_party_id: None,
+            last_character: None,
             server_url: None,
         }
     }

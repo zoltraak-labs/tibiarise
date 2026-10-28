@@ -8,6 +8,7 @@ use chrono::{DateTime, Utc};
 use serde::Serialize;
 use tibiarise_companion_core::api::{Account, PairingStart};
 use tibiarise_companion_core::backfill::CharacterCount;
+use tibiarise_companion_core::clipboard::SessionKind;
 use tibiarise_companion_core::filename::{EventType, ScreenshotEvent};
 use tibiarise_companion_core::settings::Settings;
 
@@ -53,7 +54,8 @@ pub struct Inner {
     pub backfill_events: Vec<(PathBuf, ScreenshotEvent)>,
     pub backfill_progress: Option<(usize, usize)>,
     pub unverified: Vec<String>,
-    pub pending_hunt: Option<String>,
+    /// A copied analyser waiting for Save or Ignore in the popup.
+    pub pending_hunt: Option<(String, SessionKind)>,
 }
 
 impl Inner {

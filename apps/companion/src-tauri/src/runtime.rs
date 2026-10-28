@@ -10,9 +10,9 @@ use std::time::{Duration, Instant};
 
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Emitter, Manager};
-use tibiarise_companion_core::api::{Api, ApiError};
+use tibiarise_companion_core::api::{Api, ApiError, HuntSaveResult, ProfitInput};
 use tibiarise_companion_core::backfill;
-use tibiarise_companion_core::clipboard;
+use tibiarise_companion_core::clipboard::{self, SessionKind};
 use tibiarise_companion_core::credentials::Credentials;
 use tibiarise_companion_core::filename::{self, ScreenshotEvent};
 use tibiarise_companion_core::ocr::{self, OcrEngine, OcrsEngine};
@@ -109,8 +109,8 @@ impl Companion {
         thread::spawn(move || sync.sync_loop(wake_rx));
 
         let listener = companion.clone();
-        clipboard::listen(companion.clipboard_enabled.clone(), move |text| {
-            listener.offer_hunt(text)
+        clipboard::listen(companion.clipboard_enabled.clone(), move |text, kind| {
+            listener.offer_hunt(text, kind)
         });
 
         if companion.lock().token.is_some() {
@@ -464,11 +464,11 @@ impl Companion {
 
     // --- hunts ---------------------------------------------------------------
 
-    fn offer_hunt(self: &Arc<Self>, text: String) {
+    fn offer_hunt(self: &Arc<Self>, text: String, kind: SessionKind) {
         if self.lock().token.is_none() {
             return;
         }
-        self.lock().pending_hunt = Some(text);
+        self.lock().pending_hunt = Some((text, kind));
         let me = self.clone();
         let _ = self.handle.run_on_main_thread(move || {
             crate::windows::show_hunt_popup(&me.handle);
@@ -476,30 +476,57 @@ impl Companion {
         self.changed();
     }
 
-    pub fn save_hunt(self: &Arc<Self>, party_id: &str) -> Result<&'static str, String> {
-        let raw = self.lock().pending_hunt.clone().ok_or("noHunt")?;
-        let result = self.api().save_hunt(party_id, &raw);
-        match result {
-            Ok(outcome) => {
-                let mut inner = self.lock();
-                inner.pending_hunt = None;
-                inner.settings.last_party_id = Some(party_id.to_string());
-                drop(inner);
-                self.save_settings();
-                Ok(match outcome {
-                    tibiarise_companion_core::api::HuntSaveResult::Saved => "saved",
-                    tibiarise_companion_core::api::HuntSaveResult::Duplicate => "duplicate",
-                })
-            }
-            Err(ApiError::Status(403)) => Err("forbidden".into()),
-            Err(ApiError::Status(400)) => Err("invalid".into()),
-            Err(ApiError::Unauthorized) => {
-                // Revoked on the site: back to the pairing code (PAIR-04).
+    fn pending(&self, kind: SessionKind) -> Result<String, String> {
+        match self.lock().pending_hunt.clone() {
+            Some((raw, pending_kind)) if pending_kind == kind => Ok(raw),
+            _ => Err("noHunt".into()),
+        }
+    }
+
+    /// The popup's error code for a failed save. A 401 means the device was
+    /// revoked on the site, so the app goes back to the pairing code (PAIR-04).
+    fn save_error(self: &Arc<Self>, error: ApiError) -> String {
+        match error {
+            ApiError::Status(403) => "forbidden".into(),
+            ApiError::Status(400) => "invalid".into(),
+            ApiError::Status(503) => "priceUnavailable".into(),
+            ApiError::Unauthorized => {
                 self.lock().pending_hunt = None;
                 self.unpaired();
-                Err("unauthorized".into())
+                "unauthorized".into()
             }
-            Err(_) => Err("offline".into()),
+            _ => "offline".into(),
         }
+    }
+
+    fn saved(outcome: HuntSaveResult) -> &'static str {
+        match outcome {
+            HuntSaveResult::Saved => "saved",
+            HuntSaveResult::Duplicate => "duplicate",
+        }
+    }
+
+    pub fn save_hunt(self: &Arc<Self>, party_id: &str) -> Result<&'static str, String> {
+        let raw = self.pending(SessionKind::Party)?;
+        let outcome = self.api().save_hunt(party_id, &raw).map_err(|error| self.save_error(error))?;
+        {
+            let mut inner = self.lock();
+            inner.pending_hunt = None;
+            inner.settings.last_party_id = Some(party_id.to_string());
+        }
+        self.save_settings();
+        Ok(Self::saved(outcome))
+    }
+
+    pub fn save_profit(self: &Arc<Self>, input: &ProfitInput) -> Result<&'static str, String> {
+        let raw = self.pending(SessionKind::Solo)?;
+        let outcome = self.api().save_profit(input, &raw).map_err(|error| self.save_error(error))?;
+        {
+            let mut inner = self.lock();
+            inner.pending_hunt = None;
+            inner.settings.last_character = Some(input.character_name.clone());
+        }
+        self.save_settings();
+        Ok(Self::saved(outcome))
     }
 }

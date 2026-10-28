@@ -136,6 +136,7 @@ pub fn run() {
             commands::answer_backfill,
             commands::get_hunt,
             commands::save_hunt,
+            commands::save_profit,
             commands::dismiss_hunt,
             commands::open_site,
             commands::open_folder,
