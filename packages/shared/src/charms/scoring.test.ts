@@ -1,7 +1,13 @@
 import assert from "node:assert";
 import { test } from "node:test";
 import { CHARM_MECHANICS } from "./mechanics.js";
-import { assign, buildSetups, pairScore } from "./scoring.js";
+import {
+  AVG_ATTACK_DAMAGE,
+  assign,
+  buildSetups,
+  estimateAvgAttackDamage,
+  pairScore,
+} from "./scoring.js";
 import type { CharacterStats, NormalizedCreature } from "./types.js";
 
 const dummyCreature = (
@@ -49,8 +55,8 @@ test("Carnage's higher proc beats equal perProc elemental charm", () => {
   const stats = dummyStats();
   const _creature = dummyCreature("Monster", 10000, 100);
 
-  // Wound (elemental physical): proc = 0.11, perProcDamage = 500 (5% of 10000 capped at 600)
-  // Carnage (aoe physical): proc = 0.22, perProcDamage = 500 (if we set HP such that carnage dmg matches, say maxHp = 3333 so 15% is 500)
+  // Wound (elemental physical): proc = 0.11, perProcDamage = 166.65 (5% of 3333, under the 600 cap)
+  // Carnage (aoe physical): proc = 0.22, perProcDamage = 500 (15% of 3333, under the 1800 cap)
   const monsterHp = 3333; // Wound base = 166.65; Carnage base = 500
   const smallMonster = dummyCreature("Small", monsterHp, 100);
 
@@ -158,4 +164,120 @@ test("empty inputs return empty assignments and setups", () => {
   assert.strictEqual(setups[0].assignments.length, 0);
   assert.strictEqual(setups[0].totalScore, 0);
   assert.strictEqual(setups[0].efficiency, 100);
+});
+
+test("max-damage is optimal where greedy assignment is not", () => {
+  const stats = dummyStats();
+  // Greedy takes A:carnage first (highest single pair) and leaves B with
+  // wound. Giving B carnage and A zap is better, and weakness-exploit used to
+  // find it and report more than 100% efficiency.
+  const creatureA = dummyCreature("Creature A", 3000, 1000, { energy: 1.5 });
+  const creatureB = dummyCreature("Creature B", 3000, 900, { physical: 1.05 });
+  const charms = [
+    CHARM_MECHANICS.carnage,
+    CHARM_MECHANICS.wound,
+    CHARM_MECHANICS.zap,
+  ];
+
+  const setups = buildSetups(charms, [creatureA, creatureB], stats, 2);
+  const maxDmg = setups.find((s) => s.strategy === "max-damage")!;
+  const weakness = setups.find((s) => s.strategy === "weakness-exploit")!;
+
+  const byCreature = Object.fromEntries(
+    maxDmg.assignments.map((a) => [a.creatureName, a.charmId]),
+  );
+  assert.deepStrictEqual(byCreature, {
+    "Creature A": "zap",
+    "Creature B": "carnage",
+  });
+  assert.ok(maxDmg.totalScore >= weakness.totalScore);
+  assert.ok(weakness.efficiency <= 100);
+});
+
+test("assign matches a brute-force optimum on random inputs", () => {
+  const stats = dummyStats();
+  const elements = [
+    "physical",
+    "fire",
+    "earth",
+    "ice",
+    "energy",
+    "death",
+    "holy",
+  ];
+  const charms = Object.values(CHARM_MECHANICS);
+  // Deterministic LCG so failures are reproducible.
+  let seed = 42;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) % 2 ** 32;
+    return seed / 2 ** 32;
+  };
+
+  for (let round = 0; round < 40; round++) {
+    const creatures = Array.from(
+      { length: 1 + Math.floor(random() * 4) },
+      (_, i) =>
+        dummyCreature(
+          `Creature ${i}`,
+          500 + Math.floor(random() * 40000),
+          1 + Math.floor(random() * 1000),
+          Object.fromEntries(
+            elements.map((e) => [e, Math.round(random() * 20) / 10]),
+          ),
+        ),
+    );
+    const budget = 1 + Math.floor(random() * 4);
+
+    const scores = creatures.map((creature) =>
+      charms.map((charm) =>
+        charm.offensive ? pairScore(charm, creature, stats) : 0,
+      ),
+    );
+    const bruteForce = (index: number, used: Set<number>): number => {
+      if (index === creatures.length || used.size >= budget) return 0;
+      let best = bruteForce(index + 1, used);
+      for (let c = 0; c < charms.length; c++) {
+        if (used.has(c) || scores[index][c] <= 0) continue;
+        used.add(c);
+        best = Math.max(best, scores[index][c] + bruteForce(index + 1, used));
+        used.delete(c);
+      }
+      return best;
+    };
+
+    const result = assign(charms, creatures, stats, { budget });
+    const total = result.reduce((sum, a) => sum + a.score, 0);
+    const optimum = bruteForce(0, new Set());
+    assert.ok(Math.abs(total - optimum) <= 1e-6 * Math.max(1, optimum));
+    assert.ok(result.length <= budget);
+    assert.strictEqual(
+      new Set(result.map((a) => a.charmId)).size,
+      result.length,
+    );
+  }
+});
+
+test("estimateAvgAttackDamage scales with level around the level 300 reference", () => {
+  assert.strictEqual(estimateAvgAttackDamage(300), AVG_ATTACK_DAMAGE);
+  assert.ok(estimateAvgAttackDamage(1000) > estimateAvgAttackDamage(300));
+  assert.strictEqual(estimateAvgAttackDamage(8), 50);
+  assert.strictEqual(estimateAvgAttackDamage(0), AVG_ATTACK_DAMAGE);
+
+  // A higher average hit means fewer elemental procs per kill, so Carnage's
+  // relative score grows with level.
+  const creature = dummyCreature("Monster", 3000, 100);
+  const ratio = (level: number) => {
+    const s = { ...stats(level) };
+    return (
+      pairScore(CHARM_MECHANICS.carnage, creature, s) /
+      pairScore(CHARM_MECHANICS.wound, creature, s)
+    );
+  };
+  assert.ok(ratio(1000) > ratio(300));
+});
+
+const stats = (level: number): CharacterStats => ({
+  level,
+  hp: 4000,
+  mana: 2000,
 });

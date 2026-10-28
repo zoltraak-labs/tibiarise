@@ -5,10 +5,16 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
+import {
+  BOSS_ROOM_MAX_MECHANICS,
+  createBossRoomSchema,
+  MECHANIC_MAX_INTERVAL_SECONDS,
+} from "@/domains/boss-room";
 import { useRouter } from "@/i18n/routing";
 
 interface DraftMechanic {
   name: string;
+  /** NaN while the input is empty; the schema rejects it on submit. */
   intervalSeconds: number;
   voiceAlert: string;
   preAlertSeconds?: number;
@@ -40,6 +46,7 @@ export default function BossCompanionView() {
   const [joinCode, setJoinCode] = useState("");
 
   const handleAddMechanic = () => {
+    if (mechanics.length >= BOSS_ROOM_MAX_MECHANICS) return;
     const number = mechanics.length + 1;
     setMechanics([
       ...mechanics,
@@ -73,12 +80,20 @@ export default function BossCompanionView() {
       toast.error(tl("nameRequired"));
       return;
     }
+    // Same schema the server enforces, so a bad timing never reaches it.
+    const parsed = createBossRoomSchema.safeParse({ bossName, mechanics });
+    if (!parsed.success) {
+      toast.error(
+        tl("invalidMechanics", { max: MECHANIC_MAX_INTERVAL_SECONDS }),
+      );
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch("/api/rooms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bossName, mechanics }),
+        body: JSON.stringify(parsed.data),
       });
       if (!response.ok) throw new Error("create-room-failed");
 
@@ -257,13 +272,17 @@ export default function BossCompanionView() {
                 <input
                   type="number"
                   min={1}
+                  max={MECHANIC_MAX_INTERVAL_SECONDS}
+                  step={1}
                   aria-label={tl("intervalSecondsNumbered", {
                     number: index + 1,
                   })}
-                  value={mec.intervalSeconds}
+                  value={
+                    Number.isNaN(mec.intervalSeconds) ? "" : mec.intervalSeconds
+                  }
                   onChange={(e) =>
                     handleMechanicChange(index, {
-                      intervalSeconds: Number.parseInt(e.target.value, 10) || 0,
+                      intervalSeconds: Number.parseInt(e.target.value, 10),
                     })
                   }
                   className="w-full min-w-0 bg-transparent outline-none"
