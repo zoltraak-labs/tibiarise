@@ -22,6 +22,7 @@ const levelUp = {
 function setup() {
   const created: unknown[] = [];
   const deviceUpdates: unknown[] = [];
+  const logs: Record<string, unknown>[] = [];
   let characterQuery: unknown;
   const post = createEventsPost({
     db: {
@@ -47,8 +48,9 @@ function setup() {
     now: () => NOW,
     authenticate: async () => device,
     limit: allow,
+    log: (line) => logs.push(line),
   });
-  return { post, created, deviceUpdates, query: () => characterQuery };
+  return { post, created, deviceUpdates, logs, query: () => characterQuery };
 }
 
 test("events require a paired device", async () => {
@@ -112,6 +114,28 @@ test("a batch updates when the device was last seen and its version", async () =
     {
       where: { id: "device-1" },
       data: { lastSeenAt: new Date(NOW), appVersion: "0.1.0" },
+    },
+  ]);
+});
+
+test("each batch logs what was accepted and rejected for the device", async () => {
+  const { post, logs } = setup();
+  await post(
+    request({
+      events: [
+        levelUp,
+        { ...levelUp, characterName: "Someone Else" },
+        { ...levelUp, type: "HOTKEY" },
+      ],
+    }),
+  );
+  assert.deepEqual(logs, [
+    {
+      event: "companion.events",
+      deviceId: "device-1",
+      accepted: 1,
+      duplicate: 0,
+      rejected: { not_verified: 1, unknown_type: 1 },
     },
   ]);
 });

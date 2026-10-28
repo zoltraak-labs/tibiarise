@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   type AcceptEventsContext,
   acceptEventBatch,
+  type EventResult,
   MAX_EVENTS_PER_BATCH,
 } from "@/domains/companion";
 import {
@@ -29,7 +30,21 @@ type EventsRouteDependencies = {
   now: () => number;
   authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
   limit: (key: string) => Promise<RateLimitResult>;
+  /** One structured line per batch, so support can see what a device sent. */
+  log?: (line: Record<string, unknown>) => void;
 };
+
+function batchSummary(deviceId: string, results: EventResult[]) {
+  const rejected: Record<string, number> = {};
+  let accepted = 0;
+  let duplicate = 0;
+  for (const result of results) {
+    if (result.status === "accepted") accepted += 1;
+    else if (result.status === "duplicate") duplicate += 1;
+    else rejected[result.reason] = (rejected[result.reason] ?? 0) + 1;
+  }
+  return { event: "companion.events", deviceId, accepted, duplicate, rejected };
+}
 
 /** Receives the events the companion read from the player's screenshots. */
 export function createEventsPost({
@@ -37,6 +52,7 @@ export function createEventsPost({
   now,
   authenticate,
   limit,
+  log = (line) => console.info(JSON.stringify(line)),
 }: EventsRouteDependencies) {
   return async function POST(request: Request) {
     const device = await authenticate(request);
@@ -71,6 +87,7 @@ export function createEventsPost({
       now: now(),
       create,
     });
+    log(batchSummary(device.id, results));
 
     await db.companionDevice.update({
       where: { id: device.id },
