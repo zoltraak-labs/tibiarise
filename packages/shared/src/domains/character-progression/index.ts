@@ -120,3 +120,86 @@ export function progressionDays(
     })
     .reverse();
 }
+
+// ─── History recompute ───────────────────────────────────────────────────────
+
+export type HistoryRow = {
+  id: string;
+  characterId: string;
+  dateKey: string;
+  value: bigint;
+  xpGained: bigint;
+  spanDays: number;
+  streak: number | null;
+};
+
+export type RowFix = {
+  id: string;
+  xpGained: bigint;
+  spanDays: number;
+  streak: number;
+};
+
+/**
+ * Recomputes xpGained, spanDays and streak along a character's history with
+ * the rules `planSnapshot` applies one cycle at a time, and the streak to
+ * show for the character. When the history is `truncated` the oldest row is
+ * only a baseline: its own gain depends on rows that were not loaded.
+ */
+export function planHistoryFixes(
+  rowsOldestFirst: HistoryRow[],
+  now: Date,
+  options: { truncated?: boolean } = {},
+): { fixes: RowFix[]; characterStreak: number } {
+  const fixes: RowFix[] = [];
+  let previous: HistoryRow | undefined;
+  let previousStreak = 0;
+  let latest: { gain: bigint; spanDays: number; streak: number } | undefined;
+  let streakBeforeLatest = 0;
+  let rows = rowsOldestFirst;
+
+  if (options.truncated && rows.length > 0) {
+    previous = rows[0];
+    previousStreak = rows[0].streak ?? 0;
+    rows = rows.slice(1);
+  }
+
+  for (const row of rows) {
+    const gain = previous ? xpGain(row.value, previous.value) : BigInt(0);
+    const spanDays = previous
+      ? Math.max(1, daysBetween(previous.dateKey, row.dateKey))
+      : 1;
+    const streak = snapshotStreak({
+      priorStreak: previousStreak,
+      hasPrior: previous !== undefined,
+      gain,
+      spanDays,
+    });
+
+    if (
+      row.xpGained !== gain ||
+      row.spanDays !== spanDays ||
+      row.streak !== streak
+    ) {
+      fixes.push({ id: row.id, xpGained: gain, spanDays, streak });
+    }
+
+    streakBeforeLatest = previousStreak;
+    latest = { gain, spanDays, streak };
+    previous = row;
+    previousStreak = streak;
+  }
+
+  const characterStreak =
+    latest && previous
+      ? displayStreak({
+          snapshotStreak: latest.streak,
+          priorStreak: streakBeforeLatest,
+          gain: latest.gain,
+          spanDays: latest.spanDays,
+          provisional: isProvisionalSnapshot(previous.dateKey, now),
+        })
+      : 0;
+
+  return { fixes, characterStreak };
+}

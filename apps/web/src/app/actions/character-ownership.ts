@@ -7,16 +7,19 @@ import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profil
 import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
 import {
   clearPreviousOwnerData,
+  clearPreviousOwnerHistory,
   deleteStoredImages,
 } from "@/services/character-ownership/clear-owner-data";
 
 /**
  * Lets the owner of a character bought on the Char Bazaar remove what the
- * seller left on it: photos, parties, overlays and profit history. Never
- * runs on its own; the owner decides from the dashboard.
+ * seller left on it: photos, parties, overlays and profit history, and with
+ * `history` also the experience history from before their verification.
+ * Never runs on its own; the owner decides from the dashboard.
  */
 export async function clearPreviousOwnerDataAction(
   characterId: string,
+  options: { history?: boolean } = {},
 ): Promise<{ ok: boolean }> {
   const userId = await getSessionUserId();
   if (!userId) return { ok: false };
@@ -32,6 +35,7 @@ export async function clearPreviousOwnerDataAction(
       select: { id: true, userId: true, verifiedAt: true },
     });
     if (!character) return null;
+    if (options.history) await clearPreviousOwnerHistory(tx, character);
     return clearPreviousOwnerData(tx, character);
   });
   if (keys === null) return { ok: false };

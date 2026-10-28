@@ -1,4 +1,9 @@
 import type { Prisma } from "@tibiarise/database";
+import {
+  addDays,
+  lastServerSaveDay,
+  planHistoryFixes,
+} from "@tibiarise/shared";
 import { getCharacterImageStore } from "@/services/character-images/storage";
 
 /**
@@ -78,6 +83,81 @@ export async function clearPreviousOwnerData(
   return images
     .map((image) => image.storageKey)
     .filter((key): key is string => Boolean(key));
+}
+
+/**
+ * Deletes the experience history from before the current owner's
+ * verification, so streak, records and averages start over with them. The
+ * cycle that was open at the verification mixes both owners' play: it stays
+ * as the baseline the new history counts from, with no gain of its own.
+ * Then the remaining rows and Character.streak are recomputed with the
+ * highscores cron's rules.
+ *
+ * Runs inside the caller's transaction. Returns the number of rows deleted.
+ */
+export async function clearPreviousOwnerHistory(
+  tx: Prisma.TransactionClient,
+  character: { id: string; verifiedAt: Date | null },
+  now: Date = new Date(),
+): Promise<number> {
+  const characterId = character.id;
+  const claimedAt = character.verifiedAt ?? now;
+  const firstKey = addDays(lastServerSaveDay(claimedAt), 1);
+
+  const { count } = await tx.dailyExperience.deleteMany({
+    where: {
+      characterId,
+      OR: [
+        { dateKey: { lt: firstKey } },
+        // Legacy rows have no cycle key, only their run timestamp.
+        { dateKey: null, date: { lt: claimedAt.toISOString() } },
+      ],
+    },
+  });
+
+  const rows = await tx.dailyExperience.findMany({
+    where: { characterId },
+    select: {
+      id: true,
+      characterId: true,
+      dateKey: true,
+      date: true,
+      value: true,
+      xpGained: true,
+      spanDays: true,
+      streak: true,
+    },
+  });
+  const history = rows
+    .map(({ date, ...row }) => ({
+      ...row,
+      dateKey: row.dateKey ?? date.slice(0, 10),
+    }))
+    .sort(
+      (left, right) =>
+        left.dateKey.localeCompare(right.dateKey) ||
+        left.id.localeCompare(right.id),
+    );
+  const plan = planHistoryFixes(history, now);
+
+  if (plan.fixes.length > 0) {
+    await tx.$executeRaw`
+      UPDATE "DailyExperience" AS de SET
+        "xpGained" = v.gain, "spanDays" = v.span, streak = v.streak
+      FROM unnest(
+        ${plan.fixes.map((fix) => fix.id)}::text[],
+        ${plan.fixes.map((fix) => fix.xpGained.toString())}::bigint[],
+        ${plan.fixes.map((fix) => fix.spanDays)}::int[],
+        ${plan.fixes.map((fix) => fix.streak)}::int[]
+      ) AS v(id, gain, span, streak)
+      WHERE de.id = v.id
+    `;
+  }
+  await tx.character.update({
+    where: { id: characterId },
+    data: { streak: plan.characterStreak },
+  });
+  return count;
 }
 
 /** Best-effort deletion of stored photo files. A failure only leaves an orphan. */
