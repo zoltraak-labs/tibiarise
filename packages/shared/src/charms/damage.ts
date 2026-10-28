@@ -41,7 +41,9 @@ export function perProcDamage(
       }
       const baseDmg = 0.05 * creature.maxHp;
       const cap = CAP_MULT * char.level;
-      return Math.min(baseDmg, cap) * mod;
+      // A negative modifier means the creature absorbs the element: the charm
+      // deals nothing, so it must never show as negative damage.
+      return Math.max(0, Math.min(baseDmg, cap) * mod);
     }
 
     case "aoe-onkill": {
@@ -51,7 +53,7 @@ export function perProcDamage(
       }
       const baseDmg = 0.15 * creature.maxHp;
       const cap = CARNAGE_CAP_MULT * char.level;
-      return Math.min(baseDmg, cap) * mod;
+      return Math.max(0, Math.min(baseDmg, cap) * mod);
     }
 
     case "self-health": {

@@ -21,7 +21,8 @@
     "loading": "Fetching your data...",
     "error": "Something went wrong. Please try again.",
     "noData": "No data found for this character.",
-    "exploreAllTools": "Explore all TibiaRise tools →"
+    "exploreAllTools": "Explore all TibiaRise tools →",
+    "breadcrumbLabel": "Breadcrumb"
   },
   "ErrorStates": {
     "boundary": {
