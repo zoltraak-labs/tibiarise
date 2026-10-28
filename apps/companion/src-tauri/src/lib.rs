@@ -1,0 +1,137 @@
+//! TibiaRise Companion: a tray app that sends the events the Tibia client
+//! captures in its auto screenshots to the player's TibiaRise profile.
+
+mod commands;
+mod runtime;
+mod state;
+mod windows;
+
+use std::sync::Arc;
+
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{Manager, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_opener::OpenerExt as _;
+
+use runtime::Companion;
+
+const MINIMIZED_ARG: &str = "--minimized";
+
+fn build_tray(app: &tauri::App) -> tauri::Result<()> {
+    let open = MenuItem::with_id(app, "open", "Abrir Companion", true, None::<&str>)?;
+    let pause = MenuItem::with_id(app, "pause", "Pausar / retomar", true, None::<&str>)?;
+    let profile = MenuItem::with_id(app, "profile", "Abrir meu perfil", true, None::<&str>)?;
+    let folder = MenuItem::with_id(app, "folder", "Abrir pasta de screenshots", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
+    let menu = Menu::with_items(
+        app,
+        &[&open, &pause, &profile, &folder, &PredefinedMenuItem::separator(app)?, &quit],
+    )?;
+
+    let mut tray = TrayIconBuilder::with_id("main")
+        .tooltip("TibiaRise Companion")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| {
+            let companion = app.state::<Arc<Companion>>().inner().clone();
+            match event.id.as_ref() {
+                "open" => windows::show_main(app),
+                "pause" => {
+                    let paused = !companion.lock().settings.paused;
+                    companion.lock().settings.paused = paused;
+                    companion.save_settings();
+                    companion.changed();
+                }
+                "profile" => {
+                    let _ = app.opener().open_url(
+                        format!("{}/dashboard/companion", companion.site_url()),
+                        None::<&str>,
+                    );
+                }
+                "folder" => {
+                    if let Some(folder) = companion.lock().folder.clone() {
+                        let _ = app
+                            .opener()
+                            .open_path(folder.display().to_string(), None::<&str>);
+                    }
+                }
+                "quit" => app.exit(0),
+                _ => {}
+            }
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                windows::show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        // Must be the first plugin: a second launch only focuses the first.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            windows::show_main(app);
+        }))
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .max_file_size(2_000_000)
+                .build(),
+        )
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec![MINIMIZED_ARG]),
+        ))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let companion = Companion::start(app.handle().clone());
+            let paired = companion.lock().token.is_some();
+            app.manage(companion);
+            build_tray(app)?;
+
+            let started_hidden = std::env::args().any(|arg| arg == MINIMIZED_ARG);
+            if !(paired && started_hidden) {
+                windows::show_main(app.handle());
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            // Closing the main window keeps the app running in the tray.
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::get_state,
+            commands::choose_folder,
+            commands::set_clipboard,
+            commands::set_paused,
+            commands::get_autostart,
+            commands::set_autostart,
+            commands::answer_backfill,
+            commands::get_hunt,
+            commands::save_hunt,
+            commands::dismiss_hunt,
+            commands::open_site,
+            commands::open_folder,
+            commands::disconnect,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running TibiaRise Companion");
+}
