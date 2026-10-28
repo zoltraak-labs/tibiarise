@@ -407,7 +407,9 @@
         "xp": "XP ganha",
         "level": "Level",
         "total": "XP total"
-      }
+      },
+      "today": "Hoje (parcial)",
+      "spanDays": "{n} dias"
     },
     "partyHunt": {
       "title": "Última hunt em party",
@@ -481,7 +483,8 @@
         "invalidKind": "Espaço de imagem inválido.",
         "missingFile": "Escolha uma imagem primeiro.",
         "tooSmallAvatar": "A foto precisa ter pelo menos 400×400 pixels.",
-        "tooSmallBanner": "O banner precisa ter pelo menos 1000 pixels de largura."
+        "tooSmallBanner": "O banner precisa ter pelo menos 1000 pixels de largura.",
+        "imageHidden": "Esta imagem foi ocultada após denúncias. Por enquanto, ela não pode ser trocada nem removida."
       },
       "bannerHint": "Clique ou arraste aqui · 1500×400, JPG, PNG ou WebP até 5 MB",
       "uploading": "Enviando imagem…",
@@ -1297,7 +1300,8 @@
       "nameRequired": "Digite o nome do boss.",
       "minOneMechanic": "O boss precisa de pelo menos uma mecânica.",
       "defaultMechanicName": "Mecânica {number}",
-      "defaultVoiceAlert": "Mecânica {number} em cinco segundos!"
+      "defaultVoiceAlert": "Mecânica {number} em cinco segundos!",
+      "invalidMechanics": "Confira as mecânicas: cada uma precisa de nome e aviso (até 100 caracteres), intervalo em segundos inteiros de 1 a {max} e um aviso antes menor que o intervalo."
     },
     "roomMeta": {
       "title": "Sala temporária do Boss Companion | TibiaRise",
@@ -1468,7 +1472,11 @@
         "verificationFailed": "A validação falhou. Aguarde alguns minutos e verifique se o código exclusivo está salvo corretamente nos comentários do personagem no site do Tibia.",
         "requestCodeFailed": "Falha ao obter o código de verificação. Tente novamente.",
         "loadFailed": "Não foi possível carregar seus personagens. Tente novamente.",
-        "nameRequired": "Digite o nome do personagem."
+        "nameRequired": "Digite o nome do personagem.",
+        "codeExpired": "Este código expirou. Solicite um novo.",
+        "tooManyCodes": "Você tem códigos abertos demais. Conclua um ou espere ele expirar.",
+        "rateLimited": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+        "conflict": "Algo mudou durante a verificação. Tente de novo."
       },
       "buttons": {
         "requestingCode": "Gerando código...",
@@ -1499,7 +1507,8 @@
         "selectCharacter": "Selecione um personagem.",
         "invalidSession": "Não reconhecemos esse texto. Cole a saída completa do Session Analyzer.",
         "addFailed": "Falha ao adicionar o registro de profit. Tente novamente.",
-        "deleteFailed": "Falha ao apagar o registro de profit. Tente novamente."
+        "deleteFailed": "Falha ao apagar o registro de profit. Tente novamente.",
+        "tcPriceUnavailable": "Não foi possível obter o preço da Tibia Coin do seu mundo agora. Tente de novo em alguns minutos ou salve a hunt sem wildcards e boosts."
       },
       "form": {
         "characterSelect": {
@@ -1902,7 +1911,9 @@
         "alreadyMember": "Você já é integrante desta party.",
         "noCharacters": "Nenhum personagem verificado encontrado. Valide seu char primeiro nas configurações.",
         "success": "Bem-vindo ao time.",
-        "error": "Erro ao tentar ingressar no grupo. Tente novamente."
+        "error": "Erro ao tentar ingressar no grupo. Tente novamente.",
+        "partyFull": "Esta party está cheia.",
+        "expired": "Este link de convite expirou ou foi substituído. Peça um novo ao líder da party."
       },
       "inviteError": "Falha ao gerar link de convite.",
       "inviteCopied": "Link de convite copiado.",
@@ -2370,7 +2381,9 @@
     "syncError": "Não deu pra sincronizar com a sala.",
     "roomUpdated": "O líder atualizou a sala.",
     "newMechanicName": "Nova mecânica",
-    "newMechanicVoice": "Aviso em cinco segundos"
+    "newMechanicVoice": "Aviso em cinco segundos",
+    "invalidMechanics": "Confira as mecânicas: cada uma precisa de nome e aviso (até 100 caracteres), intervalo em segundos inteiros de 1 a {max} e um aviso antes menor que o intervalo.",
+    "roomClosed": "Esta sala expirou. Crie uma nova no lobby."
   },
   "bosses": {
     "bakragore": {

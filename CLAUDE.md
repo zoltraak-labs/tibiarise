@@ -32,9 +32,15 @@ npm run db:push        # push schema directly (dev only)
 
 # Add a shadcn component to the web app
 cd apps/web && npx shadcn@latest add <component>
+
+# Tests (node:test through tsx, per workspace)
+npm test
+
+# Cron commands (apps/cron): seed, cleanup, ownership, backfill
+npm run seed --workspace=@tibiarise/cron
 ```
 
-There are no automated tests in this project.
+Experience snapshots and streaks follow `packages/shared/src/domains/server-save` and `character-progression`. Read the module comments before changing how XP is collected or ranked.
 
 ## Architecture
 
