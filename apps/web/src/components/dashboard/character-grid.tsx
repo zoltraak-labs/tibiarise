@@ -1,7 +1,9 @@
 "use client";
 
-import { Skeleton } from "@tibiarise/ui";
+import { ProfileFrame, Skeleton, VocationAvatar } from "@tibiarise/ui";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
+import { type AppLocale, formatNumber } from "@/lib/format";
 
 export interface Character {
   id: string;
@@ -24,50 +26,28 @@ interface CharacterGridProps {
   onAdd?: () => void;
 }
 
-function getVocationShort(vocation?: string | null) {
-  if (!vocation) return "?";
-  const v = vocation.toLowerCase();
-  if (v.includes("knight")) return "EK";
-  if (v.includes("paladin")) return "RP";
-  if (v.includes("sorcerer")) return "MS";
-  if (v.includes("druid")) return "ED";
-  return vocation.charAt(0).toUpperCase();
-}
-
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
-
+/** One card per tracked character: frame, level, streak and a link to the profile. */
 export function CharacterGrid({
   characters,
   loading,
   onAdd,
 }: CharacterGridProps) {
+  const t = useTranslations("Dashboard.Home.card");
+  const locale = useLocale() as AppLocale;
+
   if (loading) {
     return (
-      <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            key={i}
-            className="bg-paper-2 border border-border rounded-md p-5 space-y-3"
-          >
-            <div className="flex items-center gap-3">
-              <Skeleton className="w-10 h-10 rounded-full" />
-              <div className="space-y-1.5 flex-1">
-                <Skeleton className="h-3.5 w-1/2" />
+          <div key={i} className="space-y-4 rounded-[28px] bg-paper-2 p-6">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-[72px] w-[72px] rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="h-3 w-2/3" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-[10px]">
-              <Skeleton className="h-14 rounded-sm" />
-              <Skeleton className="h-14 rounded-sm" />
-            </div>
-            <Skeleton className="h-4 w-1/3 mt-1" />
+            <Skeleton className="h-16 w-full rounded-[20px]" />
           </div>
         ))}
       </div>
@@ -75,86 +55,68 @@ export function CharacterGrid({
   }
 
   return (
-    <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {characters.map((character) => (
         <Link
           key={character.id}
-          href={`/character/${character.name}`}
-          className="block group"
+          href={`/character/${encodeURIComponent(character.name)}`}
+          className="group block rounded-[28px] bg-paper-2 p-6 transition-transform hover:-translate-y-0.5 motion-reduce:transform-none"
         >
-          <div className="bg-paper-2 border border-border rounded-md p-5 hover:border-border-strong transition-colors h-full">
-            {/* Header: avatar + name + world */}
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-sage-light border-2 border-sage-mid flex items-center justify-center font-mono text-[13px] font-medium text-sage flex-shrink-0">
-                {getInitials(character.name)}
+          <div className="flex items-center gap-4">
+            <ProfileFrame tier="none" size={72}>
+              <VocationAvatar
+                vocation={character.vocation}
+                name={character.name}
+                size="fill"
+              />
+            </ProfileFrame>
+            <div className="min-w-0">
+              <div
+                className="truncate font-display text-[22px] font-medium text-ink group-hover:underline"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
+                {character.name}
               </div>
-              <div className="min-w-0">
-                <div className="text-[14px] font-medium text-ink truncate group-hover:text-sage transition-colors">
-                  {character.name}
-                </div>
-                <div className="font-mono text-[11px] text-ink-3 truncate">
-                  {character.vocation || "Unknown"} · {character.world}
-                </div>
+              <div className="truncate font-mono text-[12px] text-ink-3">
+                {character.vocation || t("unknownVocation")} · {character.world}
               </div>
             </div>
+          </div>
 
-            {/* Metrics row */}
-            <div className="grid grid-cols-2 gap-[10px]">
-              <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
-                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">
-                  Level
-                </div>
-                <div className="text-[24px] font-medium text-ink tracking-[-0.03em] leading-none">
-                  {character.level}
-                </div>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="rounded-[20px] bg-paper-3 px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
+                {t("level")}
               </div>
-              <div className="bg-paper-3 border border-border rounded-sm px-3 py-2">
-                <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3 mb-1">
-                  Streak
-                </div>
-                <div className="font-mono text-[18px] font-medium text-sage tracking-[-0.02em] leading-none">
-                  {character.streak ?? 0}d
-                </div>
+              <div className="mt-1 font-display text-[28px] font-medium leading-none text-ink">
+                {formatNumber(character.level, locale)}
               </div>
             </div>
+            <div className="rounded-[20px] bg-paper-3 px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
+                {t("streak")}
+              </div>
+              <div className="mt-1 font-display text-[28px] font-medium leading-none text-ink">
+                {t("streakDays", { days: character.streak ?? 0 })}
+              </div>
+            </div>
+          </div>
 
-            {/* Vocation badge */}
-            <div className="mt-3 pt-3 border-t border-border flex items-center gap-2">
-              <span className="font-mono text-[10px] font-medium bg-paper-3 border border-border text-ink-2 px-2 py-1 rounded-full">
-                {getVocationShort(character.vocation)}
-              </span>
-              <span className="font-mono text-[10px] text-ink-3">
-                View profile →
-              </span>
-            </div>
+          <div className="mt-4 font-mono text-[12px] text-brand-text">
+            {t("viewProfile")} →
           </div>
         </Link>
       ))}
 
       {onAdd && (
-        <div
+        <button
+          type="button"
           onClick={onAdd}
-          className="bg-transparent border border-dashed border-border rounded-md p-5 flex flex-col items-center justify-center gap-2.5 cursor-pointer min-h-[160px] hover:border-border-strong hover:bg-paper-2 transition-colors"
+          className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[28px] border border-dashed border-border-strong text-[14px] text-ink-2 transition-colors hover:bg-paper-2"
         >
-          <div className="w-9 h-9 rounded-full bg-paper-2 border border-border flex items-center justify-center">
-            <svg
-              width="14"
-              height="14"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </div>
-          <span className="font-sans text-[13px] text-ink-3 text-center leading-snug">
-            Adicionar
-            <br />
-            personagem
-          </span>
-        </div>
+          <span className="text-[24px] leading-none">+</span>
+          {t("add")}
+        </button>
       )}
     </div>
   );

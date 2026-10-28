@@ -117,7 +117,7 @@ export function SettingsView({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success(t("gdpr.export.success") || "Data exported successfully!");
+      toast.success(t("gdpr.export.success"));
     } catch {
       toast.error("Failed to export data. Please try again.");
     } finally {
@@ -129,9 +129,7 @@ export function SettingsView({
     setDeleting(true);
     try {
       await deleteUserAccountAction();
-      toast.success(
-        t("gdpr.delete.success") || "Your account has been deleted.",
-      );
+      toast.success(t("gdpr.delete.success"));
       setDeleteOpen(false);
       await signOut({ callbackUrl: "/" });
     } catch {
@@ -148,13 +146,13 @@ export function SettingsView({
           Home
         </Link>
         <span>›</span>
-        <span>{t("title") || "Settings"}</span>
+        <span>{t("title")}</span>
       </div>
 
       {/* Header */}
       <div className="pb-6 mb-6 border-b border-border">
         <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
-          {t("title") || "Settings"}
+          {t("title")}
         </h1>
         <p className="font-mono text-[12px] text-ink-3">
           Manage your account preferences.
@@ -163,13 +161,10 @@ export function SettingsView({
 
       <div className="flex flex-col gap-4">
         {/* Privacy */}
-        <Section label={t("privacy.title") || "Privacy"}>
+        <Section label={t("privacy.title")}>
           <SettingRow
-            title={t("profitVisibility.label") || "Show profits on homepage"}
-            description={
-              t("profitVisibility.description") ||
-              "Allow your recent hunt profits to appear in the live ticker on the homepage."
-            }
+            title={t("profitVisibility.label")}
+            description={t("profitVisibility.description")}
             action={
               <Switch
                 id="show-profit"
@@ -196,13 +191,10 @@ export function SettingsView({
         </Section>
 
         {/* Personal data */}
-        <Section label={t("gdpr.title") || "Personal Data"}>
+        <Section label={t("gdpr.title")}>
           <SettingRow
-            title={t("gdpr.export.label") || "Export my data"}
-            description={
-              t("gdpr.export.description") ||
-              "Download all your data in JSON format."
-            }
+            title={t("gdpr.export.label")}
+            description={t("gdpr.export.description")}
             action={
               <Button
                 onClick={handleExportData}
@@ -211,27 +203,22 @@ export function SettingsView({
                 className="h-8 px-4 text-[12px] gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {exporting
-                  ? t("gdpr.export.loading") || "…"
-                  : t("gdpr.export.button") || "Export JSON"}
+                {exporting ? t("gdpr.export.loading") : t("gdpr.export.button")}
               </Button>
             }
           />
           <SettingRow
-            title={t("gdpr.delete.label") || "Delete my account"}
-            description={
-              t("gdpr.delete.description") ||
-              "Permanently erase all your data. This cannot be undone."
-            }
+            title={t("gdpr.delete.label")}
+            description={t("gdpr.delete.description")}
             action={
               <Button
                 onClick={() => setDeleteOpen(true)}
                 disabled={deleting || loading}
                 variant="destructive"
-                className="h-8 px-4 text-[12px] gap-1.5"
+                className="h-8 gap-1.5 bg-danger px-4 text-[12px] text-white hover:brightness-110"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                {t("gdpr.delete.button") || "Delete account"}
+                {t("gdpr.delete.button")}
               </Button>
             }
           />
@@ -244,11 +231,10 @@ export function SettingsView({
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-[18px] font-medium text-terra flex items-center gap-2">
               <ShieldAlert className="w-5 h-5" />
-              {t("gdpr.delete.dialog.title") || "Delete Account"}
+              {t("gdpr.delete.dialog.title")}
             </DialogTitle>
             <DialogDescription className="text-[13px] text-ink-3 leading-relaxed">
-              {t("gdpr.delete.dialog.description") ||
-                "This action is irreversible. All your data, linked characters, and hunt histories will be permanently deleted."}
+              {t("gdpr.delete.dialog.description")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
@@ -258,7 +244,7 @@ export function SettingsView({
               onClick={() => setDeleteOpen(false)}
               className="h-9 px-5 text-[13px]"
             >
-              {t("gdpr.delete.dialog.cancel") || "Cancel"}
+              {t("gdpr.delete.dialog.cancel")}
             </Button>
             <Button
               disabled={deleting}
@@ -266,9 +252,7 @@ export function SettingsView({
               variant="destructive"
               className="h-9 px-5 text-[13px]"
             >
-              {deleting
-                ? "…"
-                : t("gdpr.delete.dialog.confirm") || "Permanently delete"}
+              {deleting ? "…" : t("gdpr.delete.dialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

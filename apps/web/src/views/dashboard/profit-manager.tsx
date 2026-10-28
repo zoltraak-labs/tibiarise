@@ -31,6 +31,7 @@ import { useGetUserCharacters } from "@/queries/user-data.query";
 export const ProfitManagerView: React.FC = () => {
   const session = useSession();
   const t = useTranslations("Dashboard.ProfitManagerPage");
+  const tGeneral = useTranslations("General");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { data: characters, isLoading: isLoadingCharacters } =
     useGetUserCharacters(session.data?.user?.email || "");
@@ -54,8 +55,8 @@ export const ProfitManagerView: React.FC = () => {
     <div className="px-8 py-6 pb-12 min-h-dvh">
       {/* Breadcrumb */}
       <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          Home
+        <Link href="/" className="hover:text-ink hover:underline">
+          {tGeneral("home")}
         </Link>
         <span>›</span>
         <span>{t("title")}</span>
@@ -109,7 +110,7 @@ export const ProfitManagerView: React.FC = () => {
           {/* New entry dialog */}
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="h-9 px-4 rounded-sm bg-ink text-paper hover:bg-ink/90 text-[13px] font-medium gap-2">
+              <Button className="h-11 gap-2 rounded-full bg-brand px-5 text-[13px] font-medium text-[#0d0e10] hover:brightness-110">
                 <Plus size={14} weight="bold" />
                 {t("buttons.newProfit")}
               </Button>
@@ -153,22 +154,34 @@ export const ProfitManagerView: React.FC = () => {
           </div>
         </div>
       ) : !history || history?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-3 border border-dashed border-border rounded-md bg-paper-2">
-          <div className="w-12 h-12 rounded-full bg-paper-3 border border-border flex items-center justify-center">
-            <Coins className="h-5 w-5 text-ink-3" />
+        <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+          <div className="flex flex-col gap-5 rounded-[28px] bg-paper-2 p-7">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-tint text-brand-text">
+              <Coins className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-[20px] font-medium tracking-[-0.02em] text-ink">
+                {t("empty.title")}
+              </h2>
+              <p className="mt-1 text-[14px] text-ink-2">
+                {t("noEntriesTitle")}
+              </p>
+            </div>
+            <ol className="flex flex-col gap-2 text-[14px] text-ink-2">
+              <li>1. {t("empty.step1")}</li>
+              <li>2. {t("empty.step2")}</li>
+              <li>3. {t("empty.step3")}</li>
+            </ol>
+            <p className="rounded-[20px] bg-gold-tint px-4 py-3 text-[13px] text-gold-text">
+              {t("empty.hook")}
+            </p>
           </div>
-          <p className="text-[14px] font-medium text-ink">
-            {t("noEntriesTitle")}
-          </p>
-          <p className="text-[13px] text-ink-3 text-center max-w-sm">
-            {t("noProfitEntries")}
-          </p>
-          <Button
-            onClick={() => setIsDialogOpen(true)}
-            className="mt-2 h-9 px-5 rounded-sm bg-ink text-paper hover:bg-ink/90 text-[13px]"
-          >
-            {t("buttons.addFirstHunt")}
-          </Button>
+          <div className="rounded-[28px] bg-paper-2 p-7">
+            <AddProfitEntry
+              character={String(selectedCharacter)}
+              setIsDialogOpen={setIsDialogOpen}
+            />
+          </div>
         </div>
       ) : (
         <div className="space-y-6">
