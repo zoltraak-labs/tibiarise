@@ -2114,7 +2114,16 @@
         "alreadyUsed": "Ese código ya se usó.",
         "rateLimited": "Demasiados intentos. Espera unos minutos.",
         "failed": "Algo salió mal. Inténtalo de nuevo."
-      }
+      },
+      "timelineTitle": "Línea de tiempo en el perfil",
+      "timelineHint": "Lo que ven los visitantes en tu perfil",
+      "character": "Personaje",
+      "noCharacters": "Verifica un personaje para mostrar su línea de tiempo.",
+      "alertsTitle": "Alertas en el stream",
+      "alertsHint": "Aparecen arriba en tu overlay del stream",
+      "alertsEnabled": "Mostrar alertas en el stream",
+      "goToOverlay": "Overlay del stream",
+      "noOverlay": "Crea primero el enlace de tu overlay, en Para Streamers."
     }
   },
   "Badges": {
@@ -2662,6 +2671,19 @@
       "open": "Abrir RiseCard",
       "recap": "Descargar resumen",
       "signature": "Firma"
+    }
+  },
+  "CompanionEvents": {
+    "types": {
+      "ACHIEVEMENT": "Logros",
+      "BESTIARY_UNLOCKED": "Bestiario desbloqueado",
+      "BESTIARY_COMPLETED": "Bestiario completo",
+      "BOSS_DEFEATED": "Bosses derrotados",
+      "LEVEL_UP": "Subida de nivel",
+      "SKILL_UP": "Subida de skill",
+      "TREASURE_FOUND": "Tesoros",
+      "DEATH_PVE": "Muertes (PvE)",
+      "DEATH_PVP": "Muertes (PvP)"
     }
   }
 }
