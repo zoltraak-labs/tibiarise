@@ -1859,6 +1859,13 @@
     "goal": "Próxima meta: level {level}",
     "goalDays": "cerca de {days} dias",
     "achievement": "Última conquista: {tier}",
-    "record": "Recorde pessoal: {xp} XP"
+    "record": "Recorde pessoal: {xp} XP",
+    "tiers": {
+      "novato": "Novato",
+      "cacador": "Caçador",
+      "veterano": "Veterano",
+      "mestre": "Mestre",
+      "lendario": "Lendário"
+    }
   }
 }

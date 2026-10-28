@@ -1859,6 +1859,13 @@
     "goal": "Next: level {level}",
     "goalDays": "about {days} days",
     "achievement": "Latest achievement: {tier}",
-    "record": "Personal record: {xp} XP"
+    "record": "Personal record: {xp} XP",
+    "tiers": {
+      "novato": "Novice",
+      "cacador": "Hunter",
+      "veterano": "Veteran",
+      "mestre": "Master",
+      "lendario": "Legendary"
+    }
   }
 }
