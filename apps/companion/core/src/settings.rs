@@ -14,6 +14,9 @@ pub struct Settings {
     pub paused: bool,
     /// Set once the history import was offered, whatever the answer.
     pub backfill_offered: bool,
+    /// Set once start-with-Windows was turned on for the first run. The
+    /// player can turn it off, and it is never turned back on.
+    pub autostart_initialized: bool,
     pub last_party_id: Option<String>,
     /// Only changed for development against a local server.
     pub server_url: Option<String>,
@@ -26,6 +29,7 @@ impl Default for Settings {
             clipboard_enabled: true,
             paused: false,
             backfill_offered: false,
+            autostart_initialized: false,
             last_party_id: None,
             server_url: None,
         }
@@ -38,6 +42,12 @@ impl Settings {
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default()
+    }
+
+    /// Autostart is on by default (opt-out): true only the first time, so a
+    /// player who turned it off keeps it off. Save the settings after it.
+    pub fn take_first_run_autostart(&mut self) -> bool {
+        !std::mem::replace(&mut self.autostart_initialized, true)
     }
 
     pub fn save(&self, path: &Path) -> anyhow::Result<()> {
@@ -80,5 +90,16 @@ mod tests {
         let partial = Settings::load(&path);
         assert!(partial.paused);
         assert!(partial.clipboard_enabled);
+    }
+
+    #[test]
+    fn autostart_is_turned_on_only_on_the_first_run() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("settings.json");
+        let mut settings = Settings::load(&file);
+        assert!(settings.take_first_run_autostart());
+        assert!(!settings.take_first_run_autostart());
+        settings.save(&file).unwrap();
+        assert!(!Settings::load(&file).take_first_run_autostart());
     }
 }

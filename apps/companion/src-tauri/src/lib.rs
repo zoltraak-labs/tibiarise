@@ -98,6 +98,15 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let companion = Companion::start(app.handle().clone());
+            // Start with Windows is opt-out. Debug builds skip it so a dev
+            // run never registers the debug binary at login.
+            if !cfg!(debug_assertions) && companion.lock().settings.take_first_run_autostart() {
+                use tauri_plugin_autostart::ManagerExt as _;
+                if let Err(error) = app.autolaunch().enable() {
+                    log::warn!("could not turn on autostart: {error}");
+                }
+                companion.save_settings();
+            }
             let paired = companion.lock().token.is_some();
             app.manage(companion);
             build_tray(app)?;
