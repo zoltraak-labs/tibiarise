@@ -397,6 +397,18 @@
       "description": "Daily experience rankings and top XP gainers for every Tibia world.",
       "rankingTitle": "{world} XP Ranking — {period} | TibiaRise",
       "rankingDescription": "See the {world} Tibia XP ranking for {period}, including top gainers, methodology, cutoff and data freshness."
+    },
+    "methodologyButton": "How we calculate",
+    "vocationFilter": {
+      "label": "Filter by vocation",
+      "options": {
+        "all": "All",
+        "knight": "Knight",
+        "paladin": "Paladin",
+        "sorcerer": "Sorcerer",
+        "druid": "Druid",
+        "monk": "Monk"
+      }
     }
   },
   "SupportPage": {
@@ -503,6 +515,24 @@
           "answer": "Level, vocation, world, and experience gained over time, along with best days and achievement highlights for each character."
         }
       ]
+    },
+    "stats": {
+      "levelChip": "Lv {level}",
+      "swap": "Swap characters",
+      "sectionProgress": "Level & progress",
+      "sectionAccount": "Account",
+      "level": "Level",
+      "totalXp": "Total XP",
+      "xp30": "XP (30 days)",
+      "levels30": "Levels (30 days)",
+      "avgDay": "Average XP/day",
+      "avgWeek": "Average XP/week",
+      "streak": "Streak"
+    },
+    "duel": {
+      "title": "Achievements, one by one",
+      "none": "Locked",
+      "score": "{left} to {right}"
     }
   },
   "ExperienceSimulatorPage": {

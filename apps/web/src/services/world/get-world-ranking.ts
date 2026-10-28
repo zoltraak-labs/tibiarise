@@ -120,3 +120,22 @@ export async function getWorldRanking(
     endDate.toISOString(),
   );
 }
+
+const cachedDefaultWorld = unstable_cache(
+  async (): Promise<string | null> => {
+    const [top] = await prisma.character.groupBy({
+      by: ["world"],
+      _count: { _all: true },
+      orderBy: { _count: { world: "desc" } },
+      take: 1,
+    });
+    return top?.world ?? null;
+  },
+  ["default-ranking-world"],
+  { revalidate: 3600 },
+);
+
+/** World shown when the URL does not pick one: the one with most tracked characters. */
+export async function getDefaultRankingWorld(): Promise<string | null> {
+  return cachedDefaultWorld();
+}
