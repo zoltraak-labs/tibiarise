@@ -469,7 +469,6 @@
       "terms": "Only images you own. No nudity, offensive content or third-party logos. Images can be hidden after a report.",
       "report": "Report image",
       "reported": "Thanks, the image was sent for review.",
-      "saved": "Image saved.",
       "errors": {
         "failed": "Something went wrong. Try again.",
         "unauthorized": "Sign in to change images.",
@@ -480,8 +479,19 @@
         "unreadable": "We could not read this image.",
         "rateLimited": "Too many attempts. Wait a minute.",
         "invalidKind": "Invalid image slot.",
-        "missingFile": "Choose an image first."
-      }
+        "missingFile": "Choose an image first.",
+        "tooSmallAvatar": "The photo must be at least 400×400 pixels.",
+        "tooSmallBanner": "The banner must be at least 1000 pixels wide."
+      },
+      "bannerHint": "Click or drop here · 1500×400, JPG, PNG or WebP up to 5 MB",
+      "uploading": "Uploading image…",
+      "removeBanner": "Remove banner",
+      "removeAvatar": "Remove photo",
+      "savedAvatar": "Photo updated.",
+      "savedBanner": "Banner updated.",
+      "removedAvatar": "Photo removed.",
+      "removedBanner": "Banner removed.",
+      "ownerHint": "Click the camera or drop an image on the photo or the banner."
     }
   },
   "ExperienceByWorldPage": {
