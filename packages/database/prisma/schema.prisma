@@ -153,8 +153,12 @@ model ProfitEntry {
     createdAt      DateTime  @default(now())
     updatedAt      DateTime  @updatedAt
     huntDuration   Int?
+    /// Identifies a solo Hunt Analyser session the companion saved, so the
+    /// same copy saves once. Null for entries made on the site.
+    sessionKey     String?
     character      Character @relation(fields: [characterId], references: [id])
 
+    @@unique([characterId, sessionKey])
     @@index([characterId])
     @@index([createdAt])
 }
