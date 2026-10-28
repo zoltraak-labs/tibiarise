@@ -6,7 +6,8 @@ type AccountSection =
   | "parties"
   | "settings"
   | "characters"
-  | "overlay";
+  | "overlay"
+  | "companion";
 
 /**
  * Page title for the account area: "<page> · Minha conta · TibiaRise".
