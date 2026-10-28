@@ -134,6 +134,22 @@ test("a copied solo session becomes a profit entry like the site's form", async 
   assert.deepEqual(priceLookups, []);
 });
 
+test("the body the companion sends with an empty hunt name is accepted", async () => {
+  const { post, created } = setup();
+  // Exactly what api.rs sends when the name field is left empty.
+  const response = await post(
+    request({
+      characterName: "Local Knight",
+      rawSessionData: solo,
+      huntName: null,
+      preyWildcards: 0,
+      boostTibiaCoins: 0,
+    }),
+  );
+  assert.equal(response.status, 201);
+  assert.equal(created[0].data.huntName, "Hunt 2026-07-16");
+});
+
 test("wildcards and boosts are charged at the character's world price", async () => {
   const { post, created, priceLookups } = setup();
   const response = await post(

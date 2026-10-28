@@ -19,7 +19,7 @@ import { getTibiaCoinPrice } from "@/utils/profit-manager/tibia-coin-price";
 const bodySchema = z.object({
   characterName: z.string().trim().min(1).max(64),
   rawSessionData: z.string().min(1).max(100_000),
-  huntName: z.string().trim().max(255).optional(),
+  huntName: z.string().trim().max(255).nullish(),
   preyWildcards: z.number().int().min(0).max(1_000).default(0),
   boostTibiaCoins: z.number().int().min(0).max(100_000).default(0),
 });

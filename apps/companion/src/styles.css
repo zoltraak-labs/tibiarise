@@ -537,7 +537,11 @@ input:focus-visible {
 /* --- hunt popup ------------------------------------------------------------ */
 
 .popup {
-  gap: 14px;
+  gap: 12px;
+  height: 100vh;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow-y: auto;
 }
 
 .hunt-summary {
@@ -635,6 +639,11 @@ input:focus-visible {
   grid-template-columns: 1fr;
 }
 
+/* Save and Ignore stay visible when a long form scrolls. */
 .popup .actions {
+  position: sticky;
+  bottom: 0;
   margin-top: auto;
+  padding: 12px 0 18px;
+  background: var(--paper);
 }
