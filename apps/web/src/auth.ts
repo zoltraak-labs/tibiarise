@@ -1,8 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import Discord from "next-auth/providers/discord";
-import Google from "next-auth/providers/google";
 import { z } from "zod";
+import { authConfig } from "@/auth.config";
 
 /**
  * Local-only test login. Exists only when NODE_ENV is "development", so the
@@ -49,35 +48,6 @@ const emailCodeProvider = Credentials({
 });
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [
-    Google({
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
-    }),
-    Discord({
-      clientId: process.env.AUTH_DISCORD_ID,
-      clientSecret: process.env.AUTH_DISCORD_SECRET,
-    }),
-    emailCodeProvider,
-    ...devLoginProviders,
-  ],
-  callbacks: {
-    signIn({ account, profile }) {
-      // Identity is the email, so only accept provider emails that are verified.
-      if (account?.provider === "discord") {
-        return profile?.verified === true && Boolean(profile.email);
-      }
-      return true;
-    },
-    jwt({ token, user }) {
-      if (user) {
-        token.id = user.id;
-      }
-      return token;
-    },
-    session({ session, token }) {
-      session.user.id = token.id as string;
-      return session;
-    },
-  },
+  ...authConfig,
+  providers: [...authConfig.providers, emailCodeProvider, ...devLoginProviders],
 });
