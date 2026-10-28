@@ -99,7 +99,9 @@ export function OverlayPanel({ token }: { token: string }) {
 
         {data.blocks.latestAchievement && data.latestAchievement && (
           <div className="font-mono text-[15px] opacity-90">
-            {t("achievement", { tier: data.latestAchievement.tier })}
+            {t("achievement", {
+              tier: t(`tiers.${data.latestAchievement.tier}`),
+            })}
           </div>
         )}
 
