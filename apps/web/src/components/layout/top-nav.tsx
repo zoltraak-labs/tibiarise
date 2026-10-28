@@ -13,9 +13,8 @@ import {
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { signInGoogleAction } from "@/app/actions/auth.action";
-import { Link, usePathname } from "@/i18n/routing";
-import { getLoginCallbackUrl } from "@/lib/safe-redirect";
+import { Link, usePathname, useRouter } from "@/i18n/routing";
+import { getLoginHref } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import type { CharacterData } from "@/models/character-data.model";
 import { getCharacterData } from "@/queries/character-data.queries";
@@ -117,6 +116,7 @@ export function TopNav() {
   const t = useTranslations("TopNav");
   const { data: session } = useSession();
   const pathname = usePathname();
+  const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const shortcut = useShortcutLabel();
 
@@ -212,7 +212,7 @@ export function TopNav() {
                 <AccountAvatar email={session.user.email} />
               ) : null
             ) : (
-              <Button onClick={() => signInGoogleAction(getLoginCallbackUrl())}>
+              <Button onClick={() => router.push(getLoginHref())}>
                 {t("login")}
               </Button>
             )}

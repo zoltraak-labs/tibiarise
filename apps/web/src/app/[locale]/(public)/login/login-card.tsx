@@ -1,9 +1,14 @@
 "use client";
 
 import { LogoIcon } from "@tibiarise/ui";
-import { useTranslations } from "next-intl";
-import { useTransition } from "react";
-import { signInGoogleAction } from "@/app/actions/auth.action";
+import { useLocale, useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import {
+  requestLoginCodeAction,
+  signInDiscordAction,
+  signInGoogleAction,
+  verifyLoginCodeAction,
+} from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
 
 const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
@@ -30,6 +35,110 @@ function GoogleMark() {
         d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.6 11.6 0 0 0 12 0 12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"
       />
     </svg>
+  );
+}
+
+function DiscordMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-5 fill-[#5865F2]"
+    >
+      <path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18.4 18.4 0 0 0-6.4 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.5.3 18a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.1 0l.5.4c-.6.4-1.300.7-2 1l1.300 2.100a19.8 19.8 0 0 0 6-3c.4-5.200-.7-9.700-3.700-13.600zM8.300 15.200c-1.200 0-2.100-1.100-2.100-2.400s.9-2.400 2.100-2.400 2.100 1.100 2.100 2.400-.9 2.400-2.100 2.400zm7.400 0c-1.200 0-2.100-1.100-2.100-2.400s.9-2.400 2.100-2.400 2.100 1.100 2.100 2.400-.9 2.400-2.100 2.400z" />
+    </svg>
+  );
+}
+
+const FIELD =
+  "h-12 w-full rounded-full bg-paper-3 px-5 text-[16px] text-ink outline-none placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-[var(--brand)]";
+const PROVIDER_BUTTON =
+  "press relative inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-paper-3 px-6 text-[16px] font-semibold text-ink transition-[filter,transform] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] disabled:cursor-wait disabled:opacity-70";
+
+/** Passwordless sign-in: ask for the email, then the 6-digit code mailed to it. */
+function EmailCodeForm({ callbackUrl }: { callbackUrl: string }) {
+  const t = useTranslations("LoginPage");
+  const locale = useLocale();
+  const [pending, startTransition] = useTransition();
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [error, setError] = useState<string | null>(null);
+
+  const sendCode = () =>
+    startTransition(async () => {
+      setError(null);
+      const { ok } = await requestLoginCodeAction(email, locale);
+      if (ok) setStep("code");
+      else setError(t("emailError"));
+    });
+
+  const verify = () =>
+    startTransition(async () => {
+      setError(null);
+      const { ok } = await verifyLoginCodeAction(email, code, callbackUrl);
+      if (!ok) setError(t("codeError"));
+    });
+
+  return (
+    <form
+      className="relative flex w-full flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (step === "email") sendCode();
+        else verify();
+      }}
+    >
+      {step === "email" ? (
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t("emailPlaceholder")}
+          aria-label={t("emailPlaceholder")}
+          className={FIELD}
+        />
+      ) : (
+        <>
+          <p className="text-[14px] text-ink-2">{t("codeSent", { email })}</p>
+          <input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            maxLength={6}
+            pattern="\d{6}"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            placeholder="000000"
+            aria-label={t("codeLabel")}
+            className={`${FIELD} text-center font-mono tracking-[0.4em]`}
+          />
+        </>
+      )}
+      {error && (
+        <p role="alert" className="text-[13px] text-red-500">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={pending} className={PROVIDER_BUTTON}>
+        {step === "email" ? t("sendCode") : t("verifyCode")}
+      </button>
+      {step === "code" && (
+        <button
+          type="button"
+          onClick={() => {
+            setStep("email");
+            setCode("");
+            setError(null);
+          }}
+          className="text-[13px] text-ink-2 hover:text-ink"
+        >
+          {t("changeEmail")}
+        </button>
+      )}
+    </form>
   );
 }
 
@@ -118,6 +227,28 @@ export function LoginCard({ callbackUrl }: { callbackUrl: string }) {
           </span>
           {t("google")}
         </button>
+
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            startTransition(() => signInDiscordAction(callbackUrl))
+          }
+          className={PROVIDER_BUTTON}
+        >
+          <span className="flex size-7 items-center justify-center rounded-full bg-white">
+            <DiscordMark />
+          </span>
+          {t("discord")}
+        </button>
+
+        <div className="relative flex w-full items-center gap-3 text-[13px] text-ink-2">
+          <span className="h-px flex-1 bg-paper-3" />
+          {t("or")}
+          <span className="h-px flex-1 bg-paper-3" />
+        </div>
+
+        <EmailCodeForm callbackUrl={callbackUrl} />
 
         <p className="relative text-[13px] text-ink-2">
           {t.rich("legal", {

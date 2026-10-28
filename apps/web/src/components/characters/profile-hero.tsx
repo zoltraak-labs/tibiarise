@@ -108,6 +108,11 @@ function ShareMenu({ name }: { name: string }) {
             {t("downloadImage")}
           </a>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11">
+          <Link href={`/card/${encodeURIComponent(name)}`}>
+            {t("riseCard")}
+          </Link>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

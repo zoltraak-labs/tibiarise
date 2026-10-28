@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
+import { z } from "zod";
+import { authConfig } from "@/auth.config";
 
 /**
  * Local-only test login. Exists only when NODE_ENV is "development", so the
@@ -26,16 +27,32 @@ const devLoginProviders =
       ]
     : [];
 
+/** Passwordless login: the 6-digit code mailed by requestLoginCodeAction. */
+const emailCodeProvider = Credentials({
+  id: "email-code",
+  name: "Email code",
+  credentials: { email: {}, code: {} },
+  async authorize(credentials) {
+    const parsed = z
+      .object({ email: z.string().email(), code: z.string().regex(/^\d{6}$/) })
+      .safeParse(credentials);
+    if (!parsed.success) return null;
+
+    const { consumeLoginCode, normalizeEmail } = await import(
+      "@/lib/login-code"
+    );
+    const email = normalizeEmail(parsed.data.email);
+    if (!(await consumeLoginCode(email, parsed.data.code))) return null;
+    return { id: email, email };
+  },
+});
+
+// No id on session.user on purpose. Without an adapter it would be the
+// provider's account id (or the email, for email-code) in production but the
+// database id under dev-login, and users may sign in before their User row
+// exists. Server code resolves the database id by email with
+// getSessionUserId() (src/lib/session-user.ts).
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [
-    Google({
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
-    }),
-    ...devLoginProviders,
-  ],
-  // No id on session.user on purpose. Without an adapter it would be the
-  // Google account id in production but the database id under dev-login, and
-  // users may sign in before their User row exists. Server code resolves the
-  // database id by email with getSessionUserId() (src/lib/session-user.ts).
+  ...authConfig,
+  providers: [...authConfig.providers, emailCodeProvider, ...devLoginProviders],
 });
