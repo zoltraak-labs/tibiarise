@@ -46,13 +46,20 @@ must not: every readiness request consumes a database connection and query.
 
 Configure Coolify Scheduled Tasks with the following canonical jobs:
 
-| Job | Command | Schedule | Timezone |
-| --- | --- | --- | --- |
-| Seed experience | `node dist/index.js seed` | `50 1,4,7,10,13,16,19,22 * * *` | `Europe/Berlin` |
-| Seed fallback after server save | `node dist/index.js seed` | `5 11 * * *` | `Europe/Berlin` |
-| Housekeeping | `node dist/index.js cleanup` | `30 4 * * *` | `Europe/Berlin` |
-| Ownership check | `node dist/index.js ownership` | `30 2 * * *` | `Europe/Berlin` |
-| Rename merge | `node dist/index.js renames` | `15 3 * * *` | `Europe/Berlin` |
+| Job | Command | Schedule |
+| --- | --- | --- |
+| Seed experience | `node dist/index.js seed --berlin-hours=1,4,7,10,13,16,19,22` | `50 * * * *` |
+| Seed fallback after server save | `node dist/index.js seed --berlin-hours=11` | `5 * * * *` |
+| Housekeeping | `node dist/index.js cleanup --berlin-hours=4` | `30 * * * *` |
+| Ownership check | `node dist/index.js ownership --berlin-hours=2` | `30 * * * *` |
+| Rename merge | `node dist/index.js renames --berlin-hours=3` | `15 * * * *` |
+
+Coolify fires schedules in the server's time zone and has no per-task time
+zone. Server save follows Berlin's daylight saving, so no fixed schedule in
+another zone is right all year. Each task fires hourly and `--berlin-hours`
+lets it run only in the listed Berlin hours. Other runs log `cron.job.skipped`
+and exit 0, with no PostHog event. This works on any server zone with a
+whole-hour offset.
 
 Why these times: tibia.com refreshes the highscores once an hour (around :40,
 observed on 2026-10-28), not at server save, and a character's value only
@@ -63,8 +70,8 @@ observation by when its data was produced (TibiaData's fetch time minus
 `highscore_age`) and assigns that first post-save refresh to the cycle the
 server save closed. The 10:50 run must catch it before the 11:40 refresh
 replaces it, so 11:05 is its fallback. The other runs keep "today, as of last
-logout" current. Keep the timezone on `Europe/Berlin` so daylight saving moves
-the schedule with server save.
+logout" current. The hours above are Berlin hours, so they move with server
+save when daylight saving changes.
 
 `ownership`, `renames` and `seed` all call TibiaData, so keep them apart.
 `renames` asks TibiaData about characters missing from the latest closed
@@ -105,7 +112,7 @@ and this repository remain synchronized.
 ## Deployment checklist
 
 - Check `/api/health` externally and `/api/ready` against the deployment database.
-- Confirm the three Coolify schedules, the `Europe/Berlin` timezone, and commands.
+- Confirm the five Coolify schedules and their `--berlin-hours` flags.
 - Confirm alert recipients and test delivery for every route.
 - Search the committed diff for tokens, cookies, passwords, DSNs, and private keys.
 - Confirm analytics consent is unchanged.
