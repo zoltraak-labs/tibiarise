@@ -21,10 +21,12 @@ import {
   OverlayScene,
   overlayAccent,
 } from "@/components/overlay/overlay-scene";
+import { StreamKit } from "@/components/rise-card/stream-kit";
+import type { RiseCardData } from "@/domains/rise-card";
 import { cn } from "@/lib/utils";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 
-const STYLES = ["glass", "solid", "minimal"] as const;
+const STYLES = ["glass", "solid", "minimal", "card", "banner"] as const;
 const COLORS = ["vocation", "brand", "gold", "green"] as const;
 const BLOCKS = [
   "characterBar",
@@ -128,11 +130,15 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     queryKey: ["overlay-preview", characterId],
     enabled: Boolean(characterId),
     staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<OverlayPayload | null> => {
+    queryFn: async (): Promise<
+      (OverlayPayload & { card?: RiseCardData }) | null
+    > => {
       const response = await fetch(
         `/api/overlay/preview?characterId=${encodeURIComponent(characterId)}`,
       );
-      return response.ok ? ((await response.json()) as OverlayPayload) : null;
+      return response.ok
+        ? ((await response.json()) as OverlayPayload & { card?: RiseCardData })
+        : null;
     },
   });
 
@@ -147,7 +153,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     ? `${linkBase.replace(/^https?:\/\//, "")}${token ?? t("linkPlaceholder")}`
     : "";
 
-  const save = async () => {
+  const save = async (options: { creatingLink?: boolean } = {}) => {
     setSaving(true);
     try {
       const response = await fetch("/api/overlay", {
@@ -161,7 +167,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
       }
       const body = (await response.json()) as { config: SavedConfig };
       setToken(body.config.token);
-      toast.success(t("saved"));
+      toast.success(t(options.creatingLink ? "linkCreated" : "saved"));
     } finally {
       setSaving(false);
     }
@@ -185,6 +191,8 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     : null;
 
   const vocationName = character?.vocation ?? "";
+  // The RiseCard styles carry their own frame and data: no colour or blocks.
+  const riseStyle = style === "card" || style === "banner";
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
@@ -264,7 +272,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
             )}
           </div>
 
-          <div>
+          <div hidden={riseStyle}>
             <div className="mb-1 text-[13px] text-ink-3">{t("blocks")}</div>
             {BLOCKS.map((block) => (
               <label
@@ -315,9 +323,14 @@ export function OverlayView({ characters }: { characters: Character[] }) {
                 </button>
               ))}
             </div>
+            {riseStyle && (
+              <p className="mt-2 text-[12px] text-ink-3">
+                {t("riseStyleHint")}
+              </p>
+            )}
           </div>
 
-          <div>
+          <div hidden={riseStyle}>
             <div className="mb-2 text-[13px] text-ink-3">{t("color")}</div>
             <div className="flex gap-2.5">
               {COLORS.map((value) => (
@@ -344,7 +357,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
 
           <button
             type="button"
-            onClick={save}
+            onClick={() => void save()}
             disabled={saving || !characterId}
             className="h-11 self-start rounded-full bg-brand px-6 text-[14px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
           >
@@ -400,19 +413,33 @@ export function OverlayView({ characters }: { characters: Character[] }) {
               <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-3">
                 {shownLink}
               </code>
-              <button
-                type="button"
-                disabled={!link}
-                onClick={() => {
-                  if (!link) return;
-                  void navigator.clipboard?.writeText(link);
-                  toast.success(t("copied"));
-                }}
-                className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
-              >
-                {t("copy")}
-              </button>
+              {link ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(link);
+                    toast.success(t("copied"));
+                  }}
+                  className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] cursor-pointer"
+                >
+                  {t("copy")}
+                </button>
+              ) : (
+                // The secret link is created with the first save. Offer that
+                // save right here, where people look for the link.
+                <button
+                  type="button"
+                  onClick={() => void save({ creatingLink: true })}
+                  disabled={saving || !characterId}
+                  className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
+                >
+                  {t("generateLink")}
+                </button>
+              )}
             </div>
+            {!token && characterId && (
+              <p className="text-[13px] text-ink-3">{t("generateHint")}</p>
+            )}
             <ol className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {(["step1", "step2", "step3"] as const).map((step, i) => (
                 <li
@@ -439,6 +466,8 @@ export function OverlayView({ characters }: { characters: Character[] }) {
           </section>
         </div>
       </div>
+
+      {character && <StreamKit name={character.name} />}
     </div>
   );
 }

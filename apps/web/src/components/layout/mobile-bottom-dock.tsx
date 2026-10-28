@@ -22,9 +22,8 @@ import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
-import { signInGoogleAction } from "@/app/actions/auth.action";
-import { Link, usePathname } from "@/i18n/routing";
-import { getLoginCallbackUrl } from "@/lib/safe-redirect";
+import { Link, usePathname, useRouter } from "@/i18n/routing";
+import { getLoginHref } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { PwaInstallButton } from "../pwa/pwa-install-button";
@@ -61,6 +60,7 @@ const DRAWER_CONTENT =
 export function MobileBottomDock() {
   const { data: session } = useSession();
   const pathname = usePathname();
+  const router = useRouter();
   const t = useTranslations("MobileNav");
   const tNav = useTranslations("TopNav");
   const tTools = useTranslations("ToolsPage");
@@ -250,7 +250,7 @@ export function MobileBottomDock() {
                   <Button
                     onClick={() => {
                       setMenuOpen(false);
-                      signInGoogleAction(getLoginCallbackUrl());
+                      router.push(getLoginHref());
                     }}
                     className="w-full gap-2"
                   >

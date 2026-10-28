@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { buildRiseCard } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import { getSessionUserId } from "@/lib/session-user";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
@@ -22,5 +23,8 @@ export async function GET(request: NextRequest) {
   if (!profile)
     return NextResponse.json({ error: "notFound" }, { status: 404 });
 
-  return NextResponse.json(buildOverlayPayload(profile));
+  return NextResponse.json({
+    ...buildOverlayPayload(profile),
+    card: buildRiseCard(profile),
+  });
 }

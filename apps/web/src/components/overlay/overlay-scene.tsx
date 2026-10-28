@@ -8,13 +8,15 @@ import {
   VocationAvatar,
 } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
+import type { RiseCardData } from "@/domains/rise-card";
 import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 import { BADGE_GLYPHS } from "@/utils/badge-glyphs";
 import type { BadgeId } from "@/utils/calculate-badges";
+import { RiseCardScene } from "./rise-card-scene";
 
 export type OverlayColor = "vocation" | "brand" | "gold" | "green";
-export type OverlayStyle = "glass" | "solid" | "minimal";
+export type OverlayStyle = "glass" | "solid" | "minimal" | "card" | "banner";
 export type OverlayBlock =
   | "characterBar"
   | "goal"
@@ -22,6 +24,8 @@ export type OverlayBlock =
   | "personalRecord";
 
 export type OverlayData = OverlayPayload & {
+  /** RiseCard numbers, for the card and banner styles. */
+  card?: RiseCardData;
   style: OverlayStyle;
   color: OverlayColor;
   blocks: Partial<Record<OverlayBlock, boolean>>;
@@ -58,6 +62,17 @@ export function OverlayScene({ data }: { data: OverlayData }) {
   const t = useTranslations("Overlay");
   const badges = useTranslations("CharacterPage.header.badges");
   const locale = useLocale() as AppLocale;
+
+  if ((data.style === "card" || data.style === "banner") && data.card) {
+    return (
+      <div
+        className="dark relative overflow-hidden text-[#F2F2EF]"
+        style={{ width: OVERLAY_WIDTH, height: OVERLAY_HEIGHT }}
+      >
+        <RiseCardScene card={data.card} layout={data.style} />
+      </div>
+    );
+  }
 
   const accent = overlayAccent(data.color, data.vocation);
   const surface =

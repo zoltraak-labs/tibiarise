@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { buildRiseCard } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
@@ -37,6 +38,7 @@ export async function GET(
   return NextResponse.json(
     {
       ...buildOverlayPayload(profile),
+      card: buildRiseCard(profile),
       style: config.style,
       color: config.color,
       blocks: config.blocks,

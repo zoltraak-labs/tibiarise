@@ -364,7 +364,8 @@
         "copyLink": "Copiar enlace",
         "downloadImage": "Descargar imagen",
         "copied": "Enlace copiado",
-        "copyFailed": "No se pudo copiar el enlace"
+        "copyFailed": "No se pudo copiar el enlace",
+        "riseCard": "Abrir RiseCard"
       },
       "tiers": {
         "novato": "Novato",
@@ -1981,11 +1982,11 @@
       "profit": "Profit",
       "parties": "Parties",
       "settings": "Configuración",
-      "overlay": "Overlay en vivo"
+      "overlay": "Para streamers"
     },
     "Overlay": {
-      "title": "Overlay en vivo",
-      "intro": "Muestra nivel, meta y logros en pantalla mientras juegas. Los números se actualizan en cada server save.",
+      "title": "Para streamers",
+      "intro": "Todo lo de tu stream: el overlay con level, meta y logros, la carta holográfica y el banner, y las imágenes listas para OBS y Discord.",
       "character": "Personaje",
       "style": "Estilo",
       "color": "Color",
@@ -1999,7 +2000,9 @@
       "styles": {
         "glass": "Cristal",
         "solid": "Sólido",
-        "minimal": "Mínimo"
+        "minimal": "Mínimo",
+        "card": "Carta",
+        "banner": "Banner"
       },
       "colors": {
         "vocation": "Color de la vocación",
@@ -2019,7 +2022,7 @@
       "copied": "Enlace copiado.",
       "regenerated": "Nuevo enlace creado. El anterior dejó de funcionar.",
       "saveError": "No se pudo guardar el overlay.",
-      "forStreamers": "Para streamers",
+      "forStreamers": "Twitch y OBS",
       "config": "Configuración",
       "blockDescs": {
         "characterBar": "Nivel, progreso y XP del último día",
@@ -2037,7 +2040,39 @@
       "noCharacters": "Verifica un personaje para configurar el overlay.",
       "characterMeta": "{vocation} · {level}",
       "pickCharacter": "Elegir personaje",
-      "styleLabel": "Estilo"
+      "styleLabel": "Estilo",
+      "riseStyleHint": "La carta y el banner usan el marco de tu mayor logro, brillan solos y celebran cuando aparece un level nuevo.",
+      "kit": {
+        "title": "Kit de stream",
+        "intro": "Imágenes que se rehacen en cada actualización del highscore. Úsalas como Fuente de imagen en OBS, panel de Twitch o post en Discord.",
+        "openCard": "Abrir RiseCard",
+        "download": "Descargar",
+        "copyUrl": "Copiar URL",
+        "copied": "URL copiada.",
+        "copyFailed": "No se pudo copiar. Cópiala de la barra de direcciones.",
+        "hint": "El XP solo cambia en el highscore cuando el personaje sale del juego. Durante el stream, los números muestran el último logout.",
+        "assets": {
+          "card": {
+            "name": "Carta",
+            "use": "panel y post"
+          },
+          "banner": {
+            "name": "Banner",
+            "use": "parte inferior del stream y bio"
+          },
+          "forum": {
+            "name": "Franja de foro",
+            "use": "firma"
+          },
+          "recap": {
+            "name": "Resumen de la semana",
+            "use": "story y Discord"
+          }
+        }
+      },
+      "generateLink": "Crear enlace",
+      "generateHint": "El enlace se crea con las opciones de al lado. Puedes cambiar el estilo después y el enlace sigue igual.",
+      "linkCreated": "Enlace creado. Cópialo en OBS."
     }
   },
   "Badges": {
@@ -2481,7 +2516,7 @@
     "latestAchievement": "Logro más reciente",
     "achievementName": "{name} · {tier}",
     "pageTitle": "Overlay de {name} · TibiaRise",
-    "builderTitle": "Overlay en vivo · TibiaRise",
+    "builderTitle": "Para streamers · TibiaRise",
     "previewEmpty": "Elige un personaje con historial para ver la vista previa con sus datos."
   },
   "LoginPage": {
@@ -2492,11 +2527,94 @@
     "perks": {
       "profit": "Profit Manager con el profit real de cada hunt",
       "parties": "Parties con reparto de loot y saldo del grupo",
-      "overlay": "Overlay del stream para OBS",
+      "overlay": "Kit de stream con overlay para OBS",
       "verify": "Personajes verificados con foto y banner"
     },
     "google": "Entrar con Google",
+    "discord": "Entrar con Discord",
+    "or": "o con tu correo",
+    "emailPlaceholder": "tu@correo.com",
+    "sendCode": "Enviar código",
+    "verifyCode": "Entrar",
+    "codeSent": "Enviamos un código de 6 dígitos a {email}. Expira en 10 minutos.",
+    "codeLabel": "Código de 6 dígitos",
+    "changeEmail": "Usar otro correo",
+    "emailError": "No se pudo enviar el código. Revisa el correo e inténtalo de nuevo en unos minutos.",
+    "codeError": "Código inválido o expirado.",
     "legal": "Al entrar aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>.",
     "back": "Volver al inicio"
+  },
+  "RiseCard": {
+    "aria": "RiseCard de {name}, level {level}, rareza {tier}",
+    "tiers": {
+      "none": "Inicial",
+      "novato": "Novato",
+      "cacador": "Cazador",
+      "veterano": "Veterano",
+      "mestre": "Maestro",
+      "lendario": "Legendario"
+    },
+    "yesterday": "Ayer",
+    "streakShort": "Racha",
+    "record": "Récord personal",
+    "recordNote": "El {day}",
+    "noRecord": "Aún sin récord",
+    "average": "Media de 30 días",
+    "averageNote": "Subió en {active} de {observed} server saves",
+    "streak": "racha",
+    "days": "{n, plural, one {# día} other {# días}}",
+    "nextLevel": "próximo level",
+    "flavor": "{days, plural, one {# server save seguido} other {# server saves seguidos}} en TibiaRise"
+  },
+  "RiseCardPage": {
+    "title": "RiseCard de {name}",
+    "intro": "Tus logros en una carta, lista para publicar. Descarga la imagen, envíala desde el móvil o copia el enlace.",
+    "backToProfile": "Ver perfil",
+    "rarityHint": "El marco sigue el mayor logro del personaje, de Novato a Legendario.",
+    "meta": {
+      "title": "RiseCard de {name} | TibiaRise",
+      "description": "Level, récord y racha de {name} en una carta holográfica para compartir."
+    },
+    "actions": {
+      "download": "Descargar imagen",
+      "share": "Compartir",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado.",
+      "copyFailed": "No se pudo copiar. Cópialo de la barra de direcciones.",
+      "shareFailed": "No se pudo compartir. Descarga la imagen y envíala por donde quieras."
+    },
+    "embed": {
+      "bbcode": "Foro (BBCode)",
+      "markdown": "Markdown",
+      "html": "HTML",
+      "url": "Solo la imagen",
+      "copy": "Copiar",
+      "copied": "Código copiado.",
+      "copyFailed": "No se pudo copiar. Selecciona el código y cópialo."
+    },
+    "recap": {
+      "title": "Resumen de la semana",
+      "alt": "Resumen de la semana de {name}",
+      "empty": "El resumen aparece después de algunos server saves seguidos.",
+      "intro": "Levels, XP y el mejor día de los últimos siete server saves, en formato story.",
+      "summary": "Del {from} al {to}: {levels, plural, =0 {ningún level nuevo} one {# level nuevo} other {# levels nuevos}}. La imagen tiene formato de story.",
+      "hint": "El resumen se rehace en cada server save."
+    },
+    "signature": {
+      "title": "Firma viva",
+      "intro": "Una imagen que se actualiza sola. Pega el código en un foro, tu bio o Discord una vez y acompaña al personaje.",
+      "size": "Tamaño de la firma",
+      "banner": "Banner 1200×300",
+      "forum": "Foro 468×60",
+      "alt": "Firma TibiaRise de {name}",
+      "hint": "La imagen se rehace en cada actualización del highscore, más o menos una vez por hora."
+    },
+    "profile": {
+      "title": "Comparte tus logros",
+      "intro": "La carta holográfica con el level, el récord y la racha de este personaje, además del resumen de la semana y una firma que se actualiza sola.",
+      "open": "Abrir RiseCard",
+      "recap": "Descargar resumen",
+      "signature": "Firma"
+    }
   }
 }

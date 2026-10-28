@@ -43,6 +43,14 @@ export function getLoginCallbackUrl(): string | undefined {
   );
 }
 
+/** Login page href (locale-less) that carries the pending callbackUrl, if any. */
+export function getLoginHref(): string {
+  const callbackUrl = getLoginCallbackUrl();
+  return callbackUrl
+    ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/login";
+}
+
 // Removes only the login notice flag, keeping callbackUrl (and any other
 // param) in the URL until the user actually logs in.
 export function stripLoginRequiredParam(query: string): string {

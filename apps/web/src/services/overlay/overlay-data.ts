@@ -1,4 +1,4 @@
-import type { CharacterProfileData } from "@/models/character-data.model";
+import type { CharacterData } from "@/models/character-data.model";
 import { type BadgeTier, calculateBadges } from "@/utils/calculate-badges";
 import { levelExperience } from "@/utils/level-formulae";
 
@@ -35,9 +35,7 @@ const TIER_ORDER: BadgeTier[] = [
 ];
 
 /** Builds the overlay numbers from the public character profile. Nothing is estimated beyond the goal's day count. */
-export function buildOverlayPayload(
-  profile: CharacterProfileData,
-): OverlayPayload {
+export function buildOverlayPayload(profile: CharacterData): OverlayPayload {
   const { character, experienceTable, bestDayEver } = profile;
   const latest = experienceTable[0];
   const current = levelExperience(character.level);
