@@ -125,7 +125,8 @@ export function ProfileHero() {
   } as React.CSSProperties;
   const bannerUrl = character.images?.bannerUrl ?? null;
   const avatarUrl = character.images?.avatarUrl ?? null;
-  const reportTargetId = (bannerUrl ?? avatarUrl)?.split("/").pop() ?? null;
+  const reportTargetId =
+    character.images?.bannerId ?? character.images?.avatarId ?? null;
   const badges = calculateBadges(data);
   const top = topBadge(badges);
   const frameTier: FrameTier = top?.tier ?? "none";

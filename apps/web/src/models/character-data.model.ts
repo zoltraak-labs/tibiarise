@@ -61,6 +61,9 @@ type CharacterInfo = {
   images?: {
     avatarUrl: string | null;
     bannerUrl: string | null;
+    /** Row ids, used to report an image. */
+    avatarId?: string | null;
+    bannerId?: string | null;
   };
 };
 

@@ -15,17 +15,17 @@ import type {
   LastPartyHunt,
 } from "@/models/character-data.model";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
+import { characterImageUrl } from "@/services/character-images/storage";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 const PAGE_SIZE = 30;
 
-function imageUrl(
-  rows: { id: string; kind: "avatar" | "banner" }[],
-  kind: "avatar" | "banner",
-): string | null {
+type ImageRow = { id: string; kind: "avatar" | "banner"; url: string | null };
+
+function imageOf(rows: ImageRow[], kind: "avatar" | "banner") {
   const row = rows.find((image) => image.kind === kind);
-  return row ? `/api/character-image/${row.id}` : null;
+  return row ? { id: row.id, url: characterImageUrl(row) } : null;
 }
 
 /**
@@ -166,7 +166,7 @@ async function fetchCharacterProfile(
     }),
     prisma.characterImage.findMany({
       where: { characterId: character.id, status: "visible" },
-      select: { id: true, kind: true },
+      select: { id: true, kind: true, url: true },
     }),
     page === 1
       ? fetchLastPartyHunt(character.id).catch(() => null)
@@ -204,8 +204,10 @@ async function fetchCharacterProfile(
         rank: live?.guild?.rank ?? "",
       },
       images: {
-        avatarUrl: imageUrl(imageRows, "avatar"),
-        bannerUrl: imageUrl(imageRows, "banner"),
+        avatarUrl: imageOf(imageRows, "avatar")?.url ?? null,
+        bannerUrl: imageOf(imageRows, "banner")?.url ?? null,
+        avatarId: imageOf(imageRows, "avatar")?.id ?? null,
+        bannerId: imageOf(imageRows, "banner")?.id ?? null,
       },
     },
     experienceTable,

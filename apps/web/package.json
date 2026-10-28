@@ -10,6 +10,7 @@
     "test": "node ../../scripts/run-node-tests.js .test.ts",
     "test:rendering": "node ../../scripts/assert-next-rendering.js",
     "test:seo": "node ../../scripts/run-seo-contract-tests.js",
+    "images:migrate": "tsx scripts/migrate-character-images-to-blob.ts",
     "test:integration": "node ../../scripts/run-node-tests.js .integration.test.ts",
     "ui:add": "npx shadcn@latest add",
     "deploy:web": "cd ../.. && npm run deploy:web"
@@ -38,6 +39,7 @@
     "@tibiarise/database": "*",
     "@tibiarise/shared": "*",
     "@tibiarise/ui": "*",
+    "@vercel/blob": "^2.8.2",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "cookies-next": "^5.1.0",
