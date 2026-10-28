@@ -482,9 +482,17 @@ export function CardImage({
                 color: "rgba(242,242,239,0.72)",
               }}
             >
-              <span style={{ color: FOIL[data.tier][3] }}>
-                {"★".repeat(Math.max(1, data.stars))}
-              </span>
+              {/* Geist has no ★ glyph: rarity stars are drawn as sparks. */}
+              <div style={{ display: "flex", gap: 6 }}>
+                {Array.from({ length: Math.max(1, data.stars) }, (_, index) => (
+                  <Spark
+                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed rarity marks
+                    key={index}
+                    size={20}
+                    color={FOIL[data.tier][3]}
+                  />
+                ))}
+              </div>
               <span>{l.flavor(data.trackedDays)}</span>
             </div>
           </div>
@@ -501,11 +509,11 @@ export function CardImage({
           }}
         />
         {[
-          [0.16, 0.08, 34],
-          [0.82, 0.16, 22],
-          [0.66, 0.05, 16],
-          [0.1, 0.42, 18],
-          [0.9, 0.48, 26],
+          [0.12, 0.24, 30],
+          [0.84, 0.2, 22],
+          [0.7, 0.3, 16],
+          [0.1, 0.48, 18],
+          [0.9, 0.5, 26],
         ].map(([x, y, size]) => (
           <div
             key={`${x}-${y}`}
@@ -622,7 +630,7 @@ export function SignatureImage({
               style={{
                 ...DISPLAY,
                 fontWeight: 600,
-                fontSize: forum ? 16 : 62,
+                fontSize: forum ? 16 : data.name.length > 16 ? 46 : 62,
                 letterSpacing: "-0.02em",
               }}
             >
@@ -737,7 +745,7 @@ export function RecapImage({
     [
       l.bestDay,
       recap.best
-        ? `${weekday.format(new Date(`${recap.best.day}T12:00:00Z`))} · +${shareCompact(recap.best.xp, locale)}`
+        ? `${weekday.format(new Date(`${recap.best.day}T12:00:00Z`)).replace(".", "")} · +${shareCompact(recap.best.xp, locale)}`
         : l.none,
     ],
     [l.activeDays, `${recap.activeDays}/${recap.days.length}`],
@@ -819,7 +827,9 @@ export function RecapImage({
           >
             {recap.levelsGained > 0
               ? l.levels(recap.levelsGained)
-              : `${recap.xp >= 0 ? "+" : ""}${shareCompact(recap.xp, locale)}`}
+              : // A "+" loses its vertical stroke under the clipped gradient
+                // and reads as a minus, so gains carry no sign here.
+                `${recap.xp < 0 ? "−" : ""}${shareCompact(Math.abs(recap.xp), locale)}`}
           </span>
           <span style={{ marginTop: 20, fontSize: 36, color: MUTED }}>
             {recap.levelsGained > 0
@@ -897,11 +907,12 @@ export function RecapImage({
           </div>
           <div style={{ display: "flex", gap: 22 }}>
             {recap.days.map((day) => (
-              <span
+              <div
                 key={day.day}
                 style={{
                   flex: 1,
-                  textAlign: "center",
+                  display: "flex",
+                  justifyContent: "center",
                   fontSize: 26,
                   color: MUTED,
                 }}
@@ -909,7 +920,7 @@ export function RecapImage({
                 {weekday
                   .format(new Date(`${day.day}T12:00:00Z`))
                   .replace(".", "")}
-              </span>
+              </div>
             ))}
           </div>
         </div>
