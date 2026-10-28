@@ -470,10 +470,18 @@ impl Companion {
         }
         self.lock().pending_hunt = Some((text, kind));
         let me = self.clone();
-        let _ = self.handle.run_on_main_thread(move || {
-            crate::windows::show_hunt_popup(&me.handle);
+        thread::spawn(move || {
+            // The popup lists the account's characters and parties. If they
+            // failed to load (offline at startup), try again first.
+            if me.lock().account.is_none() {
+                me.refresh_account();
+            }
+            let shown = me.clone();
+            let _ = me.handle.run_on_main_thread(move || {
+                crate::windows::show_hunt_popup(&shown.handle);
+            });
+            me.changed();
         });
-        self.changed();
     }
 
     fn pending(&self, kind: SessionKind) -> Result<String, String> {
