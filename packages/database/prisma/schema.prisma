@@ -25,9 +25,65 @@ model Character {
     profitHistory   ProfitEntry[]
     formerNames     String[]          @default([])
     formerWorlds    String[]          @default([])
+    images          CharacterImage[]
 
     @@index([world])
     @@index([userId])
+}
+
+enum CharacterImageKind {
+    avatar
+    banner
+}
+
+enum CharacterImageStatus {
+    visible
+    hidden
+}
+
+model CharacterImage {
+    id          String               @id @default(uuid())
+    characterId String
+    kind        CharacterImageKind
+    status      CharacterImageStatus @default(visible)
+    contentType String               @default("image/webp")
+    width       Int
+    height      Int
+    /// Legacy and local-dev storage. Null once the file lives in object storage.
+    data        Bytes?
+    /// Public URL in object storage (Vercel Blob today). Null for legacy rows.
+    url         String?
+    /// Object storage key, used to delete or migrate the file.
+    storageKey  String?
+    createdAt   DateTime             @default(now())
+    updatedAt   DateTime             @updatedAt
+    character   Character            @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    reports     CharacterImageReport[]
+
+    @@unique([characterId, kind])
+}
+
+model OverlayConfig {
+    id          String    @id @default(uuid())
+    userId      String    @unique
+    characterId String
+    token       String    @unique
+    style       String    @default("glass")
+    color       String    @default("vocation")
+    blocks      Json      @default("{}")
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CharacterImageReport {
+    id        String          @id @default(uuid())
+    imageId   String
+    reason    String?
+    createdAt DateTime        @default(now())
+    image     CharacterImage  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+    @@index([imageId])
 }
 
 model User {
@@ -37,6 +93,7 @@ model User {
     characters       Character[]
     createdParties   Party[]       @relation("CreatedParties")
     partyMembership  PartyMember[]
+    overlayConfig    OverlayConfig?
 }
 
 model ProfitEntry {

@@ -1,56 +1,47 @@
 "use client";
-import {
-  CaretLeft,
-  CaretRight,
-  ClockCounterClockwise,
-} from "@phosphor-icons/react";
-import {
-  Button,
-  Card,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@tibiarise/ui";
-import moment from "moment";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { useGetCharacterData } from "@/queries/character-data.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
 
+import { ClockCounterClockwise } from "@phosphor-icons/react";
+import { Card, Skeleton } from "@tibiarise/ui";
+import moment from "moment";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
+import { useGetCharacterData } from "@/queries/character-data.queries";
+import { useCharacterHistory } from "./use-character-history";
+
+const COLLAPSED_ROWS = 8;
+const PAGE_ROWS = 30;
+
+const headerClass =
+  "px-3.5 py-1.5 text-[12px] font-medium text-ink-3 first:text-left";
+
+/** Daily XP log: the latest days first, expandable to the full history. */
 export const ExperienceTable = () => {
   const t = useTranslations("CharacterPage");
-  const [page, setPage] = useState(1);
-  const { data, isLoading } = useGetCharacterData(page);
-  const characterTable = data?.experienceTable;
-  const pagination = data?.pagination;
+  const locale = useLocale() as AppLocale;
+  const { data, isLoading } = useGetCharacterData();
+  const [visible, setVisible] = useState(COLLAPSED_ROWS);
+  const history = useCharacterHistory(visible);
 
   if (isLoading) {
     return (
-      <Card radius="md" padding="none" className="overflow-hidden">
-        <div className="p-5 border-b border-border">
-          <Skeleton className="h-4 w-40" />
-        </div>
-        <div className="p-4 space-y-2">
-          {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
-          ))}
-        </div>
+      <Card radius="lg" padding="md" className="space-y-2">
+        <Skeleton className="h-6 w-40" />
+        {Array.from({ length: 5 }, (_, index) => (
+          <Skeleton key={index} className="h-10 w-full" />
+        ))}
       </Card>
     );
   }
 
-  if (!characterTable || characterTable.length === 0) {
+  if (!data || data.experienceTable.length === 0) {
     return (
       <Card
-        radius="md"
+        radius="lg"
         padding="lg"
         className="flex flex-col items-center gap-2 text-center"
       >
-        <ClockCounterClockwise className="w-8 h-8 text-ink-4" />
+        <ClockCounterClockwise className="h-8 w-8 text-ink-4" />
         <span className="text-[13px] text-ink-3">
           {t("experienceTable.noExperience")}
         </span>
@@ -58,95 +49,128 @@ export const ExperienceTable = () => {
     );
   }
 
+  const total = data.pagination.total;
+  const rows = history.rows;
+  const expanded = visible > COLLAPSED_ROWS;
+  const canLoadMore = expanded && rows.length >= visible && visible < total;
+
   return (
-    <Card radius="md" padding="none" className="overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-border">
-        <div className="text-[15px] font-medium text-ink">
-          {t("experienceTable.title", { defaultMessage: "Experience History" })}
-        </div>
+    <section
+      data-reveal=""
+      aria-labelledby="xp-diary"
+      className="rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id="xp-diary"
+          className="font-display text-[24px] font-semibold tracking-[-0.015em] text-ink"
+          style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+        >
+          {t("diary.title")}
+        </h2>
+        {total > COLLAPSED_ROWS && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setVisible(expanded ? COLLAPSED_ROWS : PAGE_ROWS)}
+            className="min-h-11 rounded-full bg-paper-3 px-3.5 text-[13px] text-ink"
+          >
+            {expanded
+              ? t("diary.showLess")
+              : t("diary.viewAll", { n: formatNumber(total, locale) })}
+          </button>
+        )}
       </div>
 
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-b border-border bg-paper-3">
-              {["date", "xpGain", "level", "totalExperience"].map((h) => (
-                <TableHead
-                  key={h}
-                  className="font-mono text-[9px] uppercase tracking-[0.07em] text-ink-3 font-medium py-3 px-4 first:pl-5 last:pr-5 last:text-right"
-                >
-                  {t(`experienceTable.headers.${h}`)}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {characterTable.map((day, index) => {
-              const isPositive = day.experience > 0;
-              const isNegative = day.experience < 0;
-              const isAlt = index % 2 === 1;
+      <div className="mt-3.5 overflow-x-auto">
+        <table className="w-full min-w-[520px] border-separate border-spacing-y-1 text-[14px] [font-variant-numeric:tabular-nums]">
+          <thead>
+            <tr>
+              <th scope="col" className={`${headerClass} text-left`}>
+                {t("diary.headers.date")}
+              </th>
+              <th scope="col" className={`${headerClass} text-right`}>
+                {t("diary.headers.xp")}
+              </th>
+              <th scope="col" className={`${headerClass} text-right`}>
+                {t("diary.headers.level")}
+              </th>
+              <th scope="col" className={`${headerClass} text-right`}>
+                {t("diary.headers.total")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((day, index) => {
+              const older = rows[index + 1];
+              const leveledUp = older !== undefined && day.level > older.level;
+              const stripe = index % 2 === 0 ? "bg-paper-3" : "";
               return (
-                <TableRow
-                  key={day.date}
-                  className={`border-b border-border last:border-0 hover:bg-paper-4 transition-colors ${isAlt ? "bg-paper-3" : ""}`}
-                >
-                  <TableCell className="py-[11px] px-4 pl-5 font-mono text-[12px] text-ink-3">
-                    {moment(day.date).subtract(1, "day").format("DD/MM/YYYY")}
-                  </TableCell>
-                  <TableCell className="py-[11px] px-4">
+                <tr key={day.date}>
+                  <td className={`${stripe} rounded-l-xl px-3.5 py-[11px]`}>
+                    {formatDate(
+                      moment(day.date).subtract(1, "day").toDate(),
+                      locale,
+                      {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                      },
+                    )}
+                  </td>
+                  <td
+                    className={`${stripe} px-3.5 py-[11px] text-right font-medium ${
+                      day.experience > 0
+                        ? "text-[var(--voc-text)]"
+                        : "text-ink-3"
+                    }`}
+                  >
+                    {day.experience > 0
+                      ? `+${formatNumber(day.experience, locale)}`
+                      : "—"}
+                  </td>
+                  <td className={`${stripe} px-3.5 py-[11px] text-right`}>
                     <span
-                      className={`font-mono text-[12px] font-medium ${isPositive ? "text-sage" : isNegative ? "text-terra" : "text-ink-3"}`}
+                      className={`rounded-full px-[9px] py-0.5 text-[13px] ${
+                        leveledUp ? "" : "text-ink"
+                      }`}
+                      style={
+                        leveledUp
+                          ? {
+                              background: "var(--voc-tint)",
+                              color: "var(--voc-text)",
+                            }
+                          : undefined
+                      }
                     >
-                      {isPositive
-                        ? `+${formatNumberToLocale(day.experience)}`
-                        : formatNumberToLocale(day.experience)}
+                      {leveledUp ? "↑ " : ""}
+                      {formatNumber(day.level, locale)}
                     </span>
-                  </TableCell>
-                  <TableCell className="py-[11px] px-4 font-mono text-[12px] text-ink-3">
-                    {t("experienceTable.lvPrefix", { n: day.level })}
-                  </TableCell>
-                  <TableCell className="py-[11px] px-4 pr-5 font-mono text-[12px] text-ink-3 text-right">
-                    {formatNumberToLocale(day.totalExperience)}
-                  </TableCell>
-                </TableRow>
+                  </td>
+                  <td
+                    className={`${stripe} rounded-r-xl px-3.5 py-[11px] text-right text-ink-3`}
+                  >
+                    {formatNumber(day.totalExperience, locale)}
+                  </td>
+                </tr>
               );
             })}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
 
-      {pagination && pagination.total > pagination.pageSize && (
-        <div className="flex items-center justify-between px-5 py-3 border-t border-border">
-          <span className="font-mono text-[10px] text-ink-3">
-            {t("experienceTable.pagination", {
-              page,
-              max: Math.ceil(pagination.total / pagination.pageSize),
-            })}
-          </span>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              aria-label={t("experienceTable.previousPage")}
-              className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30"
-            >
-              <CaretLeft className="w-3.5 h-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!pagination.hasMore}
-              onClick={() => setPage((p) => p + 1)}
-              aria-label={t("experienceTable.nextPage")}
-              className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30"
-            >
-              <CaretRight className="w-3.5 h-3.5" />
-            </Button>
-          </div>
+      {canLoadMore && (
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            disabled={history.isLoadingMore}
+            onClick={() => setVisible((value) => value + PAGE_ROWS)}
+            className="min-h-11 rounded-full bg-paper-3 px-5 text-[14px] text-ink disabled:opacity-60"
+          >
+            {t("diary.loadMore")}
+          </button>
         </div>
       )}
-    </Card>
+    </section>
   );
 };

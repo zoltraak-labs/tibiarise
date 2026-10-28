@@ -1,11 +1,14 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface RemoveRestoreButtonProps {
   removed: boolean;
   onClick: () => void;
   className?: string;
-  /** Player name, used to build a specific accessible name (e.g. "Remove Gandalf from split"). */
-  playerName?: string;
+  /** Player name, used to build a specific accessible name. */
+  playerName: string;
 }
 
 export function RemoveRestoreButton({
@@ -14,13 +17,8 @@ export function RemoveRestoreButton({
   className,
   playerName,
 }: RemoveRestoreButtonProps) {
-  const label = removed
-    ? playerName
-      ? `Restore ${playerName} to split`
-      : "Restore player"
-    : playerName
-      ? `Remove ${playerName} from split`
-      : "Remove player";
+  const t = useTranslations("LootSplitPage.form.result.breakdown");
+  const label = t(removed ? "restore" : "remove", { name: playerName });
 
   return (
     <button
@@ -29,22 +27,21 @@ export function RemoveRestoreButton({
       aria-label={label}
       title={label}
       className={cn(
-        "w-6 h-6 rounded-full flex items-center justify-center border transition-colors cursor-pointer",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-mid focus-visible:ring-offset-1",
+        "inline-flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]",
         removed
-          ? "bg-sage-light border-sage-mid/40 text-sage hover:bg-sage-mid/20"
-          : "bg-paper-3 border-border text-ink-4 hover:text-terra hover:bg-terra-light hover:border-terra-light",
+          ? "bg-brand-tint text-brand-text hover:opacity-85"
+          : "text-ink-3 hover:bg-paper-4 hover:text-danger",
         className,
       )}
     >
       {removed ? (
-        // Restore icon (↺)
         <svg
-          width="12"
-          height="12"
+          width="16"
+          height="16"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="2"
           viewBox="0 0 24 24"
           aria-hidden="true"
         >
@@ -55,13 +52,12 @@ export function RemoveRestoreButton({
           />
         </svg>
       ) : (
-        // Cross icon (×)
         <svg
-          width="10"
-          height="10"
+          width="12"
+          height="12"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="2"
           viewBox="0 0 12 12"
           aria-hidden="true"
         >

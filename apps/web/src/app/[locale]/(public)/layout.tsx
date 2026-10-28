@@ -10,7 +10,6 @@ import { UnifiedShell } from "@/components/layout/unified-shell";
 import { WebsiteJsonLd } from "@/components/seo/website-json-ld";
 import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/conditional-google-analytics";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
-import PageTransition from "@/components/utils/page-transition";
 import Providers from "@/components/utils/providers/providers";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 
@@ -52,7 +51,7 @@ export default async function PublicLayout({
       <WebsiteJsonLd />
       <Providers>
         <UnifiedShell>
-          <PageTransition>{children}</PageTransition>
+          {children}
           <Toaster />
           <CookieConsent />
         </UnifiedShell>

@@ -1,32 +1,22 @@
+"use client";
+
+import { CaretRightIcon, TrashIcon } from "@phosphor-icons/react";
 import {
-  ArrowsDownUpIcon as ArrowUpDown,
-  TrashIcon,
-} from "@phosphor-icons/react";
-import {
-  type ColumnDef,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type SortingState,
-  useReactTable,
-} from "@tanstack/react-table";
-import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Input,
 } from "@tibiarise/ui";
-import { useCookiesNext } from "cookies-next/client";
-import { useAtom } from "jotai";
-import moment from "moment";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import type { DateRange } from "react-day-picker";
-import { DataTable } from "@/components/general/data-table";
+import { useSetAtom } from "jotai";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
+import {
+  formatDuration,
+  formatShortDate,
+} from "@/components/party/party-format";
+import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   type ProfitEntry,
@@ -34,366 +24,329 @@ import {
   useProfitHistory,
 } from "@/queries/profit-manager.queries";
 import { profitHistoryStore } from "@/stores/profit-history.store";
-import { convertMinutesToHoursAndMinutes } from "@/utils/format-number";
 
+type Period = "week" | "month" | "year" | "all";
+
+const PERIOD_DAYS: Record<Period, number | null> = {
+  week: 7,
+  month: 30,
+  year: 365,
+  all: null,
+};
+
+const PAGE_SIZE = 15;
+
+function inPeriod(entry: ProfitEntry, period: Period) {
+  const days = PERIOD_DAYS[period];
+  if (days === null) return true;
+  const from = Date.now() - days * 24 * 60 * 60 * 1000;
+  return new Date(entry.huntDate).getTime() >= from;
+}
+
+/**
+ * Hunts of the selected character: only the main columns, newest first.
+ * A click on a row opens the full detail (TC price, Prey, boost, delete).
+ */
 export const ProfitTable = ({ character }: { character: string }) => {
   const t = useTranslations("Dashboard.ProfitManagerPage");
-
+  const locale = useLocale() as AppLocale;
   const { data: history, refetch: refetchHistory } =
     useProfitHistory(character);
-  const locale = useCookiesNext().getCookie("NEXT_LOCALE") || "en-US";
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [entryId, setEntryId] = useState<string | null>(null);
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const setFiltered = useSetAtom(profitHistoryStore);
+  const deleteEntry = useDeleteProfitEntry();
 
-  // Default to last 30 days
-  const getLastMonth = () => {
-    const now = new Date();
-    const from = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - 30,
-    );
-    return { from, to: now };
-  };
+  const [period, setPeriod] = useState<Period>("month");
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [selected, setSelected] = useState<ProfitEntry | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const getLastWeek = () => {
-    const now = new Date();
-    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
-    return { from, to: now };
-  };
-
-  const getLastYear = () => {
-    const now = new Date();
-    const from = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-    return { from, to: now };
-  };
-
-  const baseDate = getLastMonth();
-
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(baseDate);
-
-  const [filteredTable, setFilteredTable] = useAtom(profitHistoryStore);
+  const rows = useMemo(
+    () =>
+      (history ?? [])
+        .filter((entry) => inPeriod(entry, period))
+        .sort(
+          (a, b) =>
+            new Date(b.huntDate).getTime() - new Date(a.huntDate).getTime(),
+        ),
+    [history, period],
+  );
 
   useEffect(() => {
-    setFilteredTable({
-      history:
-        history?.filter(
-          (item) =>
-            moment(item.huntDate).isSameOrAfter(dateRange?.from) &&
-            moment(item.huntDate).isSameOrBefore(dateRange?.to),
-        ) ?? [],
-    });
-  }, [dateRange, history, setFilteredTable]);
+    setFiltered({ history: rows });
+  }, [rows, setFiltered]);
 
-  const deleteEntryProfitMutation = useDeleteProfitEntry();
-  const DeleteDialog = () => {
-    const handleDelete = async () => {
-      try {
-        const response = await deleteEntryProfitMutation.mutateAsync(
-          String(entryId),
-        );
-        if (response.success) {
-          refetchHistory();
-          setDeleteDialogOpen(false);
-        }
-      } catch {
-        // Surfaced to the user via useDeleteProfitEntry's onError toast.
-      }
-    };
-
-    return (
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="mb-4">
-              {t("table.deleteModal.title")}
-            </DialogTitle>
-            <DialogDescription>
-              {t("table.deleteModal.description")}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
-            >
-              {t("table.deleteModal.cancel")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              className="ml-2"
-            >
-              {t("table.deleteModal.confirm")}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
+  const closeDetail = () => {
+    setSelected(null);
+    setConfirmDelete(false);
   };
-  const columns: ColumnDef<ProfitEntry>[] = [
-    {
-      accessorKey: "huntName",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.name")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => row.original.huntName,
-    },
-    {
-      accessorKey: "huntDate",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.date")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => (
-        <span>{moment(row.original.huntDate).utc().format("DD/MM/YYYY")}</span>
-      ),
-    },
-    {
-      accessorKey: "huntDuration",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.duration")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) =>
-        convertMinutesToHoursAndMinutes(row.original.huntDuration),
-    },
-    {
-      accessorKey: "profit",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.grossProfit")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => Number(row.original.profit).toLocaleString(locale),
-    },
-    {
-      accessorKey: "tibiaCoinValue",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.tibiaCoinValue")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) =>
-        Number(row.original.tibiaCoinValue).toLocaleString(locale),
-    },
-    {
-      accessorKey: "preyCardsUsed",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.preyCardValue")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) =>
-        Number(row.original.preyCardsUsed).toLocaleString(locale),
-    },
-    {
-      accessorKey: "boostsValue",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.boostValue")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) =>
-        Number(row.original.boostsValue).toLocaleString(locale),
-    },
-    {
-      accessorKey: "netProfit",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          >
-            {t("table.headers.netProfit")}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => (
-        <span
-          className={cn(
-            "font-medium font-mono",
-            Number(row.original.netProfit) < 0
-              ? "text-destructive"
-              : "text-success",
-          )}
-        >
-          {Number(row.original.netProfit).toLocaleString(locale)}
-        </span>
-      ),
-    },
-    {
-      id: "actions",
-      header: t("table.headers.actions"),
-      cell: ({ row }) => (
-        <Button
-          variant="destructive"
-          size="sm"
-          onClick={() => {
-            setEntryId(row.original.id);
-            setDeleteDialogOpen(true);
-          }}
-        >
-          <TrashIcon />
-        </Button>
-      ),
-    },
+
+  const handleDelete = async () => {
+    if (!selected) return;
+    try {
+      const response = await deleteEntry.mutateAsync(selected.id);
+      if (response.success) {
+        refetchHistory();
+        closeDetail();
+      }
+    } catch {
+      // Surfaced to the user via useDeleteProfitEntry's onError toast.
+    }
+  };
+
+  const periods: { key: Period; label: string }[] = [
+    { key: "week", label: t("periods.week") },
+    { key: "month", label: t("periods.month") },
+    { key: "year", label: t("periods.year") },
+    { key: "all", label: t("periods.all") },
   ];
 
-  const table = useReactTable({
-    data: filteredTable.history || [],
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    state: {
-      sorting,
-    },
-    initialState: {
-      pagination: {
-        pageSize: 15,
-      },
-      sorting: [{ id: "huntDate", desc: true }],
-    },
-  });
-
-  const _resetDateFields = () => {
-    const fields =
-      document.querySelectorAll<HTMLInputElement>('input[type="date"]');
-    fields.forEach((field) => {
-      field.value = "";
-    });
-  };
+  const detailRows = selected
+    ? [
+        {
+          label: t("detail.date"),
+          value: formatShortDate(selected.huntDate, locale),
+        },
+        {
+          label: t("detail.duration"),
+          value: selected.huntDuration
+            ? formatDuration(selected.huntDuration)
+            : "—",
+        },
+        {
+          label: t("detail.gross"),
+          value: `${formatNumber(Number(selected.profit), locale)} gp`,
+        },
+        {
+          label: t("detail.preyCards"),
+          value: formatNumber(Number(selected.preyCardsUsed), locale),
+        },
+        {
+          label: t("detail.boost"),
+          value: formatNumber(Number(selected.boostsValue), locale),
+        },
+        {
+          label: t("detail.tcPrice"),
+          value: `${formatNumber(Number(selected.tibiaCoinValue), locale)} gp`,
+        },
+      ]
+    : [];
 
   return (
-    <div className="space-y-4">
-      {/* Filters row */}
-      <div className="flex flex-col md:flex-row items-end justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink">
-            {t("labels.quickFilters")}
-          </span>
-          <div className="flex items-center gap-1.5">
-            {[
-              { label: t("buttons.lastWeek"), fn: getLastWeek },
-              { label: t("buttons.lastMonth"), fn: getLastMonth },
-              { label: t("buttons.lastYear"), fn: getLastYear },
-            ].map(({ label, fn }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setDateRange(fn())}
-                className="font-sans text-[12px] px-3.5 py-[6px] border border-border rounded-[var(--radius-sm)] text-ink bg-transparent hover:bg-muted/30 hover:text-foreground transition-colors cursor-pointer"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-3">
-          {[
-            {
-              label: t("labels.startDateFilter"),
-              value: dateRange?.from
-                ? moment(dateRange.from).format("YYYY-MM-DD")
-                : "",
-              onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-                setDateRange({
-                  from: new Date(e.target.value),
-                  to: dateRange?.to,
-                }),
-            },
-            {
-              label: t("labels.endDateFilter"),
-              value: dateRange?.to
-                ? moment(dateRange.to).format("YYYY-MM-DD")
-                : "",
-              onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-                setDateRange({
-                  from: dateRange?.from,
-                  to: new Date(e.target.value),
-                }),
-            },
-          ].map(({ label, value, onChange }) => (
-            <div key={label} className="flex flex-col gap-1">
-              <span className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink">
-                {label}
-              </span>
-              <Input
-                type="date"
-                value={value}
-                onChange={onChange}
-                max={moment().format("YYYY-MM-DD")}
-                className="h-9 text-[12px] font-mono bg-card border-border/70 rounded-[var(--radius-sm)] w-[150px]"
-              />
-            </div>
+    <section
+      data-reveal=""
+      aria-labelledby="profit-hunts"
+      className="rounded-[32px] bg-paper-2 p-4 shadow-[var(--shadow)] sm:p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <h2
+          id="profit-hunts"
+          className="text-[18px] font-semibold tracking-[-0.02em] text-ink"
+        >
+          {t("table.title")}
+        </h2>
+        <fieldset className="flex flex-wrap gap-0.5 rounded-full bg-paper-3 p-1">
+          <legend className="sr-only">{t("periods.label")}</legend>
+          {periods.map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={period === option.key}
+              onClick={() => {
+                setPeriod(option.key);
+                setVisible(PAGE_SIZE);
+              }}
+              className={cn(
+                "h-11 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-brand sm:h-[34px]",
+                period === option.key
+                  ? "bg-paper-2 font-medium text-ink"
+                  : "text-ink-2 hover:text-ink",
+              )}
+            >
+              {option.label}
+            </button>
           ))}
-          <button
-            type="button"
-            onClick={() => setDateRange(baseDate)}
-            className="font-sans text-[12px] h-9 px-3.5 border border-border rounded-[var(--radius-sm)] text-ink bg-transparent hover:text-foreground transition-colors cursor-pointer"
-          >
-            {t("buttons.resetFilter")}
-          </button>
-        </div>
+        </fieldset>
       </div>
 
-      {/* Table */}
-      <div className="border border-border/60 rounded-[var(--radius-md)] overflow-hidden bg-card">
-        <DataTable table={table} />
-      </div>
-      <DeleteDialog />
-    </div>
+      {rows.length === 0 ? (
+        <p className="py-10 text-center text-[14px] text-ink-2">
+          {t("table.emptyPeriod")}
+        </p>
+      ) : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full border-separate border-spacing-0 text-[14px]">
+            <caption className="sr-only">{t("table.caption")}</caption>
+            <thead>
+              <tr className="text-left text-[12px] text-ink-2">
+                <th scope="col" className="px-3.5 pb-2 font-medium">
+                  {t("table.headers.name")}
+                </th>
+                <th scope="col" className="px-3.5 pb-2 font-medium">
+                  {t("table.headers.date")}
+                </th>
+                <th
+                  scope="col"
+                  className="hidden px-3.5 pb-2 font-medium sm:table-cell"
+                >
+                  {t("table.headers.duration")}
+                </th>
+                <th scope="col" className="px-3.5 pb-2 text-right font-medium">
+                  {t("table.headers.netProfit")}
+                </th>
+                <th scope="col" className="w-8 pb-2">
+                  <span className="sr-only">{t("table.headers.actions")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, visible).map((entry, index) => {
+                const net = Number(entry.netProfit);
+                return (
+                  <tr
+                    key={entry.id}
+                    className={cn(
+                      "relative transition-colors hover:bg-paper-4 [&>td:first-child]:rounded-l-[14px] [&>td:last-child]:rounded-r-[14px]",
+                      index % 2 === 0 && "bg-paper-3",
+                    )}
+                  >
+                    <td className="max-w-[220px] px-3.5 py-3 font-medium text-ink">
+                      <button
+                        type="button"
+                        onClick={() => setSelected(entry)}
+                        aria-label={t("table.open", {
+                          hunt: entry.huntName || t("table.untitled"),
+                        })}
+                        className="block w-full cursor-pointer truncate text-left after:absolute after:inset-0 after:rounded-[14px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand"
+                      >
+                        {entry.huntName || t("table.untitled")}
+                      </button>
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-3 text-ink-2">
+                      {formatShortDate(entry.huntDate, locale)}
+                    </td>
+                    <td className="hidden whitespace-nowrap px-3.5 py-3 text-ink-2 sm:table-cell">
+                      {entry.huntDuration
+                        ? formatDuration(entry.huntDuration)
+                        : "—"}
+                    </td>
+                    <td
+                      className={cn(
+                        "whitespace-nowrap px-3.5 py-3 text-right font-semibold [font-variant-numeric:tabular-nums]",
+                        net < 0 ? "text-danger" : "text-brand-text",
+                      )}
+                    >
+                      {formatGoldKk(net, locale)}
+                    </td>
+                    <td className="py-3 pr-3 text-ink-2">
+                      <CaretRightIcon size={14} aria-hidden="true" />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {rows.length > visible && (
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                className="h-11 cursor-pointer rounded-full bg-paper-3 px-4 text-[13px] text-ink transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-brand"
+              >
+                {t("table.showMore", { count: rows.length - visible })}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <Dialog
+        open={selected !== null}
+        onOpenChange={(open) => !open && closeDetail()}
+      >
+        <DialogContent className="rounded-[28px] sm:max-w-[440px]">
+          {selected && (
+            <>
+              <DialogHeader>
+                <DialogTitle
+                  className="font-display text-[26px] font-semibold tracking-[-0.015em] text-ink"
+                  style={DISPLAY_FONT}
+                >
+                  {selected.huntName || t("table.untitled")}
+                </DialogTitle>
+                <DialogDescription className="text-[14px] text-ink-2">
+                  {t("detail.description")}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="rounded-[20px] bg-paper-3 p-4">
+                <div className="text-[13px] text-ink-2">{t("detail.net")}</div>
+                <div
+                  className={cn(
+                    "font-display text-[34px] font-semibold leading-tight [font-variant-numeric:lining-nums]",
+                    Number(selected.netProfit) < 0
+                      ? "text-danger"
+                      : "text-brand-text",
+                  )}
+                  style={DISPLAY_FONT}
+                >
+                  {formatGoldKk(Number(selected.netProfit), locale)}
+                </div>
+                <div className="text-[13px] text-ink-2 [font-variant-numeric:tabular-nums]">
+                  {formatNumber(Number(selected.netProfit), locale)} gp
+                </div>
+              </div>
+
+              <dl className="flex flex-col gap-1">
+                {detailRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-4 rounded-[14px] px-4 py-2.5 text-[14px] odd:bg-paper-3"
+                  >
+                    <dt className="text-ink-2">{row.label}</dt>
+                    <dd className="font-medium text-ink [font-variant-numeric:tabular-nums]">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              {confirmDelete ? (
+                <div className="flex flex-col gap-3 rounded-[20px] bg-paper-3 p-4">
+                  <p className="text-[13px] text-ink">
+                    {t("table.deleteModal.description")}
+                  </p>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="h-11 cursor-pointer rounded-full bg-paper-2 px-4 text-[14px] text-ink focus-visible:outline-2 focus-visible:outline-brand"
+                    >
+                      {t("table.deleteModal.cancel")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDelete}
+                      disabled={deleteEntry.isPending}
+                      className="h-11 cursor-pointer rounded-full bg-danger px-4 text-[14px] font-semibold text-paper focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
+                    >
+                      {t("table.deleteModal.confirm")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 self-start rounded-full border-[1.5px] border-danger px-4 text-[14px] text-danger transition-colors hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-brand"
+                >
+                  <TrashIcon size={14} aria-hidden="true" />
+                  {t("detail.delete")}
+                </button>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 };

@@ -45,20 +45,20 @@ export function PartyVisibilityToggle({
     <button
       onClick={handleToggle}
       disabled={loading}
-      className={`inline-flex items-center gap-1.5 font-sans text-[12px] rounded-sm px-3 py-[7px] border transition-colors cursor-pointer disabled:opacity-50 ${
+      className={`inline-flex h-[42px] items-center gap-2 rounded-full px-4 text-[14px] transition-colors cursor-pointer disabled:opacity-50 ${
         isPublic
-          ? "bg-sage-light border-sage-mid text-sage-dark hover:opacity-90"
-          : "bg-paper-2 border-border-strong text-ink-3 hover:text-ink"
+          ? "bg-brand-tint text-brand-text hover:opacity-90"
+          : "bg-paper-3 text-ink hover:bg-paper-4"
       }`}
     >
       {isPublic ? (
         <>
-          <GlobeIcon size={11} />
+          <GlobeIcon size={14} />
           {t("visibility.public")}
         </>
       ) : (
         <>
-          <LockIcon size={11} />
+          <LockIcon size={14} />
           {t("visibility.private")}
         </>
       )}

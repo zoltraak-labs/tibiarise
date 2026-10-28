@@ -14,11 +14,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         id={id}
         className={cn(
-          "flex w-full bg-background border rounded-md px-[14px] py-[10px] text-base sm:text-[13px] text-foreground transition-all duration-200 outline-none placeholder:text-muted-foreground",
+          "flex h-11 w-full rounded-full border-0 bg-paper-3 px-4 text-base text-ink transition-colors duration-200 outline-none placeholder:text-ink-2 hover:bg-paper-4 focus-visible:bg-paper-4 sm:text-[14px]",
           error
-            ? "border-terra focus:border-terra focus:ring-3 focus:ring-terra-light/50"
-            : "border-border-strong focus:border-sage focus:ring-3 focus:ring-sage-light",
-          "disabled:opacity-50 disabled:bg-paper-2 disabled:cursor-not-allowed",
+            ? "ring-2 ring-danger"
+            : "focus-visible:ring-2 focus-visible:ring-brand",
+          "disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         ref={ref}
@@ -39,7 +39,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           {inputEl}
           {error && (
-            <span className="text-[11px] text-terra mt-0.5">{error}</span>
+            <span className="text-[11px] text-danger mt-0.5">{error}</span>
           )}
         </div>
       );

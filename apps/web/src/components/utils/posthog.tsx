@@ -23,12 +23,27 @@ export function capturePostHogException(
   posthog.captureException(error, properties);
 }
 
+/** True when the consent cookie holds a readable choice (banner hidden). */
+function isConsentDecided(value: unknown): boolean {
+  if (typeof value !== "string" || value.length === 0) return false;
+  try {
+    JSON.parse(decodeURIComponent(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
     if (!key) return;
 
-    const hasConsent = hasAnalyticsConsent(getCookie(ANALYTICS_CONSENT_COOKIE));
+    const consentCookie = getCookie(ANALYTICS_CONSENT_COOKIE);
+    const hasConsent = hasAnalyticsConsent(consentCookie);
+    // The cookie banner shows until the visitor decides. Keep PostHog
+    // surveys from popping up on top of it: only one prompt at a time.
+    const consentDecided = isConsentDecided(consentCookie);
 
     posthog.init(key, {
       api_host:
@@ -38,6 +53,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       capture_heatmaps: hasConsent,
       capture_pageleave: hasConsent,
       capture_performance: hasConsent,
+      disable_surveys_automatic_display: !consentDecided,
       capture_exceptions: {
         capture_unhandled_errors: true,
         capture_unhandled_rejections: true,
@@ -53,6 +69,8 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     const handleConsentUpdate = (event: Event) => {
       const customEvent = event as CustomEvent;
       const consentActive = !!customEvent.detail?.analytics;
+      // The banner is gone now; surveys may show from here on.
+      posthog.set_config({ disable_surveys_automatic_display: false });
       if (consentActive) {
         posthog.opt_in_capturing();
       } else {

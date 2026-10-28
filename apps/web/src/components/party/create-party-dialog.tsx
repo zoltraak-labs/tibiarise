@@ -2,7 +2,6 @@
 
 import { PlusIcon } from "@phosphor-icons/react";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -10,7 +9,6 @@ import {
   DialogTitle,
   DialogTrigger,
   Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -25,6 +23,10 @@ import { createParty } from "@/app/actions/party.actions";
 import { Link } from "@/i18n/routing";
 import { useInvalidatePartyData } from "@/queries/party.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
+
+const FIELD_LABEL = "text-[13px] text-ink-2";
+const SECONDARY_ON_SOFT =
+  "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-paper-2 px-4 text-[14px] text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function CreatePartyDialog() {
   const t = useTranslations("Dashboard.PartyTrackerPage");
@@ -70,23 +72,26 @@ export function CreatePartyDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-lg px-6 py-5 transition-all">
-          <PlusIcon size={18} className="mr-2" />
+        <button
+          type="button"
+          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <PlusIcon size={14} aria-hidden="true" />
           {t("buttons.createParty")}
-        </Button>
+        </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader className="mb-4 mt-4">
-          <DialogTitle className="text-2xl font-sans font-medium">
+      <DialogContent className="sm:max-w-[460px]">
+        <DialogHeader className="pr-10">
+          <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
             {t("form.create.title")}
           </DialogTitle>
-          <DialogDescription className="text-ink-3">
+          <DialogDescription className="text-[14px] text-ink-2">
             {t("form.create.description")}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="partyName">{t("form.create.nameLabel")}</Label>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <label htmlFor="partyName" className="flex flex-col gap-1.5">
+            <span className={FIELD_LABEL}>{t("form.create.nameLabel")}</span>
             <Input
               id="partyName"
               placeholder={t("form.create.namePlaceholder")}
@@ -94,59 +99,60 @@ export function CreatePartyDialog() {
               onChange={(e) => setName(e.target.value)}
               required
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="partyDescription">
+          </label>
+          <label htmlFor="partyDescription" className="flex flex-col gap-1.5">
+            <span className={FIELD_LABEL}>
               {t("form.create.descriptionLabel")}
-            </Label>
+            </span>
             <Input
               id="partyDescription"
               placeholder={t("form.create.descriptionPlaceholder")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-          </div>
-          <div className="space-y-2">
-            <Label>{t("form.create.characterLabel")}</Label>
+          </label>
+          <div className="flex flex-col gap-1.5">
+            <span id="partyCharacterLabel" className={FIELD_LABEL}>
+              {t("form.create.characterLabel")}
+            </span>
             {loadingCharacters ? (
               <p
                 role="status"
-                className="font-mono text-[11px] text-ink-3 py-2"
+                className="flex h-11 items-center rounded-full bg-paper-3 px-4 text-[14px] text-ink-2"
               >
                 {t("form.create.loadingCharacters")}
               </p>
             ) : charactersError ? (
               <div
                 role="alert"
-                className="rounded-md border border-terra/30 bg-terra/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="flex flex-col justify-between gap-3 rounded-[20px] bg-paper-3 p-4 sm:flex-row sm:items-center"
               >
-                <p className="text-[12px] text-terra">
+                <p className="text-[14px] text-danger">
                   {t("form.create.loadCharactersFailed")}
                 </p>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0"
+                  className={SECONDARY_ON_SOFT}
                   onClick={() => refetchCharacters()}
                 >
                   {t("form.create.retry")}
-                </Button>
+                </button>
               </div>
             ) : characters?.length === 0 ? (
-              <div className="rounded-md border border-dashed border-border bg-paper-2 p-4 text-center space-y-3">
-                <p className="font-mono text-[11px] text-ink-3">
+              <div className="flex flex-col items-start gap-3 rounded-[20px] bg-paper-3 p-4">
+                <p className="text-[14px] text-ink-2">
                   {t("form.create.noCharacters")}
                 </p>
-                <Button asChild type="button" variant="outline" size="sm">
-                  <Link href="/dashboard/characters">
-                    {t("form.create.verifyCharacter")}
-                  </Link>
-                </Button>
+                <Link
+                  href="/dashboard/characters"
+                  className={SECONDARY_ON_SOFT}
+                >
+                  {t("form.create.verifyCharacter")}
+                </Link>
               </div>
             ) : (
               <Select value={characterId} onValueChange={setCharacterId}>
-                <SelectTrigger>
+                <SelectTrigger aria-labelledby="partyCharacterLabel">
                   <SelectValue
                     placeholder={t("form.create.characterPlaceholder")}
                   />
@@ -161,13 +167,13 @@ export function CreatePartyDialog() {
               </Select>
             )}
           </div>
-          <Button
+          <button
             type="submit"
             disabled={loading || !name || !characterId}
-            className="w-full rounded-lg py-5"
+            className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-brand px-5 text-[15px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? t("form.create.loading") : t("buttons.createParty")}
-          </Button>
+          </button>
         </form>
       </DialogContent>
     </Dialog>

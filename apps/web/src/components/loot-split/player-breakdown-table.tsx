@@ -1,10 +1,18 @@
 "use client";
 
-import { Input } from "@tibiarise/ui";
+import {
+  Chip,
+  SoftTable,
+  SoftTableBody,
+  SoftTableCell,
+  SoftTableHead,
+  SoftTableHeaderCell,
+  SoftTableRow,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
-import { formatNumberToLocaleString } from "@/utils/format-number";
 import { RemoveRestoreButton } from "./remove-restore-button";
 
 interface PlayerBreakdownTableProps {
@@ -24,225 +32,138 @@ export function PlayerBreakdownTable({
   onToggleRemove,
   onExpenseChange,
 }: PlayerBreakdownTableProps) {
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const t = useTranslations("LootSplitPage.form.result.breakdown");
+  const rows = [
+    ...activePlayers.map((p) => ({ p, removed: false })),
+    ...removedPlayers.map((p) => ({ p, removed: true })),
+  ];
 
-  function getInitials(name: string) {
-    if (!name?.trim()) return "??";
-    return name
-      .split(" ")
-      .filter((w) => w.length > 0)
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+  if (rows.length === 0) {
+    return (
+      <p className="rounded-[16px] bg-paper-3 px-4 py-6 text-center text-[14px] text-ink-2">
+        {t("empty")}
+      </p>
+    );
   }
 
-  const renderRow = (
-    p: PlayerData,
-    isRemoved: boolean,
-    _index: number,
-    isLast: boolean,
-  ) => {
-    const balance = p.balance ?? 0;
-    const diff = balance - fairShare;
-    const isPos = diff > 1;
-    const isNeg = diff < -1;
-
-    return (
-      <div
-        key={p.name}
-        role="row"
-        className={cn(
-          "grid grid-cols-[minmax(140px,1fr)_80px_80px_80px_90px_90px_100px_40px] items-center gap-2 px-[14px] py-[11px] transition-opacity duration-200",
-          isRemoved && "opacity-40",
-          !isLast && "border-b border-border",
-        )}
-      >
-        {/* Player Name */}
-        <div role="cell" className="flex items-center gap-2 min-w-0">
-          <div
-            className="w-6 h-6 rounded-full bg-sage-light border border-sage-mid/40 flex items-center justify-center font-mono text-[8px] font-medium text-sage flex-shrink-0"
-            aria-hidden="true"
-          >
-            {getInitials(p.name)}
-          </div>
-          <div
-            className={cn(
-              "text-[12px] font-medium text-ink truncate",
-              isRemoved && "line-through",
-            )}
-          >
-            {p.name}
-            {isRemoved && (
-              <span className="sr-only"> (excluded from split)</span>
-            )}
-          </div>
-        </div>
-
-        {/* Loot */}
-        <div
-          role="cell"
-          className="font-mono text-[11px] text-ink-2 text-right"
-        >
-          {formatNumberToLocaleString(p.loot ?? 0, locale)}
-        </div>
-
-        {/* Supplies */}
-        <div
-          role="cell"
-          className="font-mono text-[11px] text-ink-2 text-right"
-        >
-          {formatNumberToLocaleString(p.supplies ?? 0, locale)}
-        </div>
-
-        {/* Balance */}
-        <div
-          role="cell"
-          className="text-right font-mono text-[11px] font-medium text-ink tabular-nums"
-        >
-          {formatNumberToLocaleString(balance, locale)}
-        </div>
-
-        {/* Final Profit */}
-        <div
-          role="cell"
-          className="text-right font-mono text-[11px] font-medium text-sage tabular-nums"
-        >
-          {isRemoved ? "—" : formatNumberToLocaleString(fairShare, locale)}
-        </div>
-
-        {/* Extra Expenses */}
-        <div role="cell" className="relative justify-self-end w-[80px]">
-          <label className="sr-only" htmlFor={`extra-expense-${p.name}`}>
-            Extra expense for {p.name}
-          </label>
-          <Input
-            id={`extra-expense-${p.name}`}
-            type="number"
-            min="0"
-            value={
-              expenses[p.name] !== undefined
-                ? expenses[p.name] === 0
-                  ? ""
-                  : expenses[p.name]
-                : ""
-            }
-            onChange={(e) => {
-              const val = parseInt(e.target.value, 10);
-              onExpenseChange(p.name, Number.isNaN(val) ? 0 : Math.max(0, val));
-            }}
-            placeholder="0"
-            className="w-full bg-paper border border-border rounded-[var(--radius-sm)] px-2 py-1 pr-6 font-mono text-[11px] text-ink outline-none focus:border-sage-mid/60 focus-visible:ring-2 focus-visible:ring-sage-light text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-          />
-          <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[9px] text-ink-4 pointer-events-none">
-            gp
-          </span>
-        </div>
-
-        {/* Adjustment Badge */}
-        <div role="cell" className="text-right">
-          {!isRemoved ? (
-            <span
-              className={cn(
-                "font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border",
-                isPos && "text-terra bg-terra-light border-terra-light",
-                isNeg && "text-sage bg-sage-light border-sage-light/30",
-                !isPos && !isNeg && "text-ink-3 bg-paper-3 border-border",
-              )}
-            >
-              {isPos
-                ? `−${formatNumberToLocaleString(Math.abs(diff), locale)}`
-                : isNeg
-                  ? `+${formatNumberToLocaleString(Math.abs(diff), locale)}`
-                  : "Even"}
-            </span>
-          ) : (
-            <span className="font-mono text-[10px] font-medium px-2 py-0.5 rounded-full border text-ink-3 bg-paper-3 border-border">
-              Excluded
-            </span>
-          )}
-        </div>
-
-        {/* Remove/Restore Button */}
-        <div role="cell" className="flex justify-center">
-          <RemoveRestoreButton
-            removed={isRemoved}
-            playerName={p.name}
-            onClick={() => onToggleRemove(p.name)}
-          />
-        </div>
-      </div>
-    );
-  };
-
-  const totalRowsCount = activePlayers.length + removedPlayers.length;
-
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-sm)] border border-border bg-paper">
-      <div role="table" aria-label="Player breakdown" className="min-w-[820px]">
-        {/* Table Headers */}
-        <div role="rowgroup">
-          <div
-            role="row"
-            className="grid grid-cols-[minmax(140px,1fr)_80px_80px_80px_90px_90px_100px_40px] gap-2 border-b border-border bg-paper-3 px-[14px] py-[9px]"
-          >
-            {(
-              [
-                ["Player", "text-left"],
-                ["Loot", "text-right"],
-                ["Supplies", "text-right"],
-                ["Balance", "text-right"],
-                [t("finalProfit"), "text-right"],
-                ["Extra Exp.", "text-right"],
-                ["Adjustment", "text-right"],
-                ["Actions", "text-center"],
-              ] as [string, string][]
-            ).map(([h, align], i) => (
-              <div
-                key={i}
-                role="columnheader"
-                className={cn(
-                  "font-mono text-[9px] text-ink-4 uppercase tracking-[0.09em]",
-                  align,
-                  h === "Actions" && "sr-only",
+    <SoftTable aria-label={t("tableLabel")} minWidth={760}>
+      <SoftTableHead>
+        <tr>
+          <SoftTableHeaderCell>{t("player")}</SoftTableHeaderCell>
+          <SoftTableHeaderCell align="right">{t("loot")}</SoftTableHeaderCell>
+          <SoftTableHeaderCell align="right">
+            {t("supplies")}
+          </SoftTableHeaderCell>
+          <SoftTableHeaderCell align="right">
+            {t("balance")}
+          </SoftTableHeaderCell>
+          <SoftTableHeaderCell align="right">
+            {t("finalProfit")}
+          </SoftTableHeaderCell>
+          <SoftTableHeaderCell align="right">
+            {t("extraExpense")}
+          </SoftTableHeaderCell>
+          <SoftTableHeaderCell align="right">
+            {t("adjustment")}
+          </SoftTableHeaderCell>
+          <SoftTableHeaderCell>
+            <span className="sr-only">{t("actions")}</span>
+          </SoftTableHeaderCell>
+        </tr>
+      </SoftTableHead>
+      <SoftTableBody>
+        {rows.map(({ p, removed }) => {
+          const balance = p.balance ?? 0;
+          const diff = balance - fairShare;
+          const pays = diff > 1;
+          const receives = diff < -1;
+          const inputId = `extra-expense-${p.name}`;
+
+          return (
+            <SoftTableRow key={p.name} className={cn(removed && "opacity-60")}>
+              <SoftTableCell className="font-medium">
+                <span className={cn(removed && "line-through")}>{p.name}</span>
+              </SoftTableCell>
+              <SoftTableCell align="right" className="text-ink-2">
+                {formatNumber(p.loot ?? 0, locale)}
+              </SoftTableCell>
+              <SoftTableCell align="right" className="text-ink-2">
+                {formatNumber(p.supplies ?? 0, locale)}
+              </SoftTableCell>
+              <SoftTableCell align="right" className="font-medium">
+                {formatNumber(balance, locale)}
+              </SoftTableCell>
+              <SoftTableCell
+                align="right"
+                className="font-medium text-brand-text"
+              >
+                {removed ? "—" : formatNumber(fairShare, locale)}
+              </SoftTableCell>
+              <SoftTableCell align="right">
+                <label className="sr-only" htmlFor={inputId}>
+                  {t("extraExpenseFor", { name: p.name })}
+                </label>
+                <span className="relative inline-flex">
+                  <input
+                    id={inputId}
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    value={expenses[p.name] ? expenses[p.name] : ""}
+                    onChange={(e) => {
+                      const val = Number.parseInt(e.target.value, 10);
+                      onExpenseChange(
+                        p.name,
+                        Number.isNaN(val) ? 0 : Math.max(0, val),
+                      );
+                    }}
+                    placeholder="0"
+                    className="h-11 w-28 rounded-full bg-paper-2 pr-9 pl-4 text-right font-mono text-[13px] text-ink outline-none focus-visible:outline-2 focus-visible:outline-[var(--brand)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 font-mono text-[11px] text-ink-2"
+                  >
+                    gp
+                  </span>
+                </span>
+              </SoftTableCell>
+              <SoftTableCell align="right">
+                {removed ? (
+                  <Chip tone="muted" size="sm">
+                    {t("excluded")}
+                  </Chip>
+                ) : pays ? (
+                  <Chip tone="danger" size="sm">
+                    {t("pays", {
+                      amount: formatNumber(Math.abs(diff), locale),
+                    })}
+                  </Chip>
+                ) : receives ? (
+                  <Chip tone="brand" size="sm">
+                    {t("receives", {
+                      amount: formatNumber(Math.abs(diff), locale),
+                    })}
+                  </Chip>
+                ) : (
+                  <Chip tone="muted" size="sm">
+                    {t("even")}
+                  </Chip>
                 )}
-              >
-                {h}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Rows */}
-        <div role="rowgroup">
-          {/* Active Rows */}
-          {activePlayers.map((p, idx) =>
-            renderRow(p, false, idx, idx === totalRowsCount - 1),
-          )}
-
-          {/* Removed Rows */}
-          {removedPlayers.map((p, idx) =>
-            renderRow(
-              p,
-              true,
-              idx,
-              activePlayers.length + idx === totalRowsCount - 1,
-            ),
-          )}
-
-          {totalRowsCount === 0 && (
-            <div role="row">
-              <div
-                role="cell"
-                className="text-center py-6 font-mono text-[11px] text-ink-4"
-              >
-                No players in session
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+              </SoftTableCell>
+              <SoftTableCell align="center" className="py-1">
+                <RemoveRestoreButton
+                  removed={removed}
+                  playerName={p.name}
+                  onClick={() => onToggleRemove(p.name)}
+                />
+              </SoftTableCell>
+            </SoftTableRow>
+          );
+        })}
+      </SoftTableBody>
+    </SoftTable>
   );
 }

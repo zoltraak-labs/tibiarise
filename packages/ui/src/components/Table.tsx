@@ -9,7 +9,7 @@ export const TableContainer: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={cn(
-        "border border-border-default rounded-md overflow-hidden bg-white w-full",
+        "w-full overflow-x-auto rounded-[22px] bg-paper-2 shadow-[var(--shadow)]",
         className,
       )}
       {...props}

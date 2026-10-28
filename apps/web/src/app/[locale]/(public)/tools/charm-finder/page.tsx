@@ -14,7 +14,7 @@ export async function generateMetadata({
   return buildLocalizedMetadata({
     locale,
     path: "/tools/charm-finder",
-    title: t("charmFinder.title"),
+    title: `${t("charmFinder.title")} | TibiaRise`,
     description: t("charmFinder.description"),
   });
 }

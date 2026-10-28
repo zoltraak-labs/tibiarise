@@ -383,7 +383,7 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     assert.equal(response.status, 307);
     assert.equal(
       response.headers.get("location"),
-      "/?loginRequired=true&callbackUrl=%2Fen%2Fdashboard",
+      "/en/login?callbackUrl=%2Fen%2Fdashboard",
     );
   });
 

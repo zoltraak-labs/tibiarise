@@ -45,7 +45,8 @@ async function _getHomeStats() {
                 c.id,
                 c.name as "characterName", 
                 de."xpGained" as "value",
-                de.level
+                de.level,
+                c.vocation as "vocation"
             FROM "DailyExperience" de
             JOIN "Character" c ON de."characterId" = c.id
             WHERE de.date >= ${latestDay} AND de.date < ${latestDayNext}
@@ -99,19 +100,20 @@ async function _getHomeStats() {
         characterName: g.characterName,
         value: Number(g.value),
         level: g.level,
+        vocation: (g.vocation as string | null) ?? null,
       })),
       topLevel: topLevelChar
         ? {
             characterName: topLevelChar.name,
             level: topLevelChar.level,
-            vocation: topLevelChar.vocation || "Unknown",
+            vocation: topLevelChar.vocation || null,
           }
         : null,
       totalCharacters,
       recentHunts: recentHunts.map((hunt) => ({
         id: hunt.id,
         characterName: hunt.character.name,
-        huntName: hunt.huntName || "Unknown Hunt",
+        huntName: hunt.huntName?.trim() || null,
         profit: Number(hunt.netProfit),
         timeAgo: hunt.createdAt, // We will handle formatting in the frontend or here
       })),
@@ -119,7 +121,26 @@ async function _getHomeStats() {
       error: false,
     };
   } catch (error) {
+    // Rethrow so the failure is not cached as real zeros for 10 minutes.
     console.error("Error fetching home stats:", error);
+    throw error;
+  }
+}
+
+const getCachedHomeStats = unstable_cache(
+  async () => {
+    return _getHomeStats();
+  },
+  ["home-stats-daily"],
+  {
+    revalidate: 600, // Keep cached for 10 minutes
+  },
+);
+
+export async function getHomeStats() {
+  try {
+    return await getCachedHomeStats();
+  } catch {
     return {
       topGainers: [],
       topLevel: null,
@@ -130,13 +151,3 @@ async function _getHomeStats() {
     };
   }
 }
-
-export const getHomeStats = unstable_cache(
-  async () => {
-    return _getHomeStats();
-  },
-  ["home-stats-daily"],
-  {
-    revalidate: 600, // Keep cached for 10 minutes
-  },
-);

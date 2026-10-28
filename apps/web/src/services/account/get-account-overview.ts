@@ -1,0 +1,157 @@
+import { auth } from "@/auth";
+import { prisma } from "@/lib/db";
+import { getCharacterProfile } from "@/services/character/get-character-profile";
+import { buildOverlayPayload } from "@/services/overlay/overlay-data";
+import {
+  type BadgeId,
+  type BadgeTier,
+  calculateBadges,
+} from "@/utils/calculate-badges";
+
+const TIER_ORDER: BadgeTier[] = [
+  "none",
+  "novato",
+  "cacador",
+  "veterano",
+  "mestre",
+  "lendario",
+];
+
+const SHOWCASE_SIZE = 3;
+
+export interface OverviewCharacter {
+  id: string;
+  name: string;
+  world: string;
+  vocation: string | null;
+  level: number;
+  streak: number;
+  avatarUrl: string | null;
+  /** Highest tier held in any achievement; drives the profile frame. */
+  tier: BadgeTier;
+  /** XP gained on the latest snapshot day, null when there is no history. */
+  lastDayXp: number | null;
+  /** Next level and the days left at the 30-day average (null if unknown). */
+  goal: { level: number; days: number | null } | null;
+  showcase: { id: BadgeId; tier: BadgeTier }[];
+}
+
+export interface OverviewParty {
+  id: string;
+  name: string;
+  memberCount: number;
+  /** Sum of the balance of every hunt session, in gold. */
+  netBalance: number;
+}
+
+export interface AccountOverview {
+  characters: OverviewCharacter[];
+  profit: { entries: number; totalNet: number };
+  parties: OverviewParty[];
+}
+
+const EMPTY_OVERVIEW: AccountOverview = {
+  characters: [],
+  profit: { entries: 0, totalNet: 0 },
+  parties: [],
+};
+
+/**
+ * Everything the "Minha conta" overview shows, for the signed-in user.
+ * Character numbers come from the same cached profile the public page uses.
+ */
+export async function getAccountOverview(): Promise<AccountOverview> {
+  const session = await auth();
+  if (!session?.user?.email) return EMPTY_OVERVIEW;
+
+  const user = await prisma.user.findUnique({
+    where: { email: session.user.email },
+    select: { id: true },
+  });
+  if (!user) return EMPTY_OVERVIEW;
+
+  const [characters, profit, parties] = await Promise.all([
+    prisma.character.findMany({
+      where: { userId: user.id },
+      orderBy: { updatedAt: "desc" },
+    }),
+    prisma.profitEntry.aggregate({
+      where: { character: { userId: user.id } },
+      _count: true,
+      _sum: { netProfit: true },
+    }),
+    prisma.party.findMany({
+      where: { isActive: true, members: { some: { userId: user.id } } },
+      select: { id: true, name: true, _count: { select: { members: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+
+  const balances = parties.length
+    ? await prisma.huntSession.groupBy({
+        by: ["partyId"],
+        where: { partyId: { in: parties.map((party) => party.id) } },
+        _sum: { balance: true },
+      })
+    : [];
+  const balanceByParty = new Map(
+    balances.map((row) => [row.partyId, Number(row._sum.balance ?? 0)]),
+  );
+
+  const overviewCharacters = await Promise.all(
+    characters.map(async (character): Promise<OverviewCharacter> => {
+      const base = {
+        id: character.id,
+        name: character.name,
+        world: character.world,
+        vocation: character.vocation,
+        level: character.level,
+        streak: character.streak,
+        avatarUrl: null,
+        tier: "none" as BadgeTier,
+        lastDayXp: null,
+        goal: null,
+        showcase: [],
+      };
+
+      const profile = await getCharacterProfile(character.name).catch(
+        () => null,
+      );
+      if (!profile) return base;
+
+      const badges = calculateBadges(profile)
+        .filter((badge) => badge.tier !== "none")
+        .sort(
+          (a, b) => TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier),
+        );
+      const overlay = buildOverlayPayload(profile);
+
+      return {
+        ...base,
+        level: profile.character.level,
+        streak: profile.character.streak,
+        avatarUrl: profile.character.images?.avatarUrl ?? null,
+        tier: badges[0]?.tier ?? "none",
+        lastDayXp: overlay.lastDayXp,
+        goal: profile.experienceTable.length > 0 ? overlay.goal : null,
+        showcase: badges
+          .slice(0, SHOWCASE_SIZE)
+          .map((badge) => ({ id: badge.id, tier: badge.tier })),
+      };
+    }),
+  );
+
+  return {
+    characters: overviewCharacters,
+    profit: {
+      entries: profit._count,
+      totalNet: Number(profit._sum.netProfit ?? 0),
+    },
+    parties: parties.map((party) => ({
+      id: party.id,
+      name: party.name,
+      memberCount: party._count.members,
+      netBalance: balanceByParty.get(party.id) ?? 0,
+    })),
+  };
+}
