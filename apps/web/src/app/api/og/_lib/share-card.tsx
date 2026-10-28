@@ -141,7 +141,8 @@ const VOCATIONS: Record<string, VocationColors & { paths: string[] }> = {
   },
 };
 
-function vocationKey(vocation?: string | null) {
+/** "Master Sorcerer" → "sorcerer"; null for no vocation or an unknown one. */
+export function vocationKey(vocation?: string | null) {
   const value = vocation?.toLowerCase() ?? "";
   return Object.keys(VOCATIONS).find((key) => value.includes(key)) ?? null;
 }

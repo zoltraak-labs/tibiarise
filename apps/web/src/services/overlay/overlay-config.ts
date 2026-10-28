@@ -1,7 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db";
 
-export const OVERLAY_STYLES = ["glass", "solid", "minimal"] as const;
+/** glass, solid and minimal style the block layout; card and banner swap it for the RiseCard. */
+export const OVERLAY_STYLES = [
+  "glass",
+  "solid",
+  "minimal",
+  "card",
+  "banner",
+] as const;
 export const OVERLAY_COLORS = ["vocation", "brand", "gold", "green"] as const;
 export const OVERLAY_BLOCKS = [
   "characterBar",
