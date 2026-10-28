@@ -1,6 +1,11 @@
-import { Badge } from "@tibiarise/ui";
-import { InitialAvatar } from "./primitives";
+import { Chip, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
+const CRUMB_LINK =
+  "inline-flex min-h-11 items-center rounded-full text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-h-8";
+
+/** Breadcrumb plus the hero card of a public party (read-only). */
 export function PartyHeader({
   name,
   kindLabel,
@@ -8,7 +13,7 @@ export function PartyHeader({
   slug,
   createdLabel,
   description,
-  memberNames,
+  members,
   meta,
 }: {
   name: string;
@@ -17,42 +22,92 @@ export function PartyHeader({
   slug: string;
   createdLabel: string;
   description: string | null;
-  memberNames: string[];
+  members: { name: string; vocation: string | null }[];
   meta: string;
 }) {
+  const general = useTranslations("General");
+  const visible = members.slice(0, 6);
+  const hidden = members.length - visible.length;
+
   return (
-    <div className="flex flex-wrap items-start gap-[18px] pt-7 pb-6 border-b border-border">
-      <div className="w-[68px] h-[68px] rounded-md bg-paper-2 border border-border-strong flex items-center justify-center text-[30px] font-light tracking-[-0.03em] text-ink flex-shrink-0">
-        {name.charAt(0).toUpperCase()}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center flex-wrap gap-2.5 mb-1.5">
-          <h1 className="m-0 text-[26px] font-medium tracking-[-0.03em] text-ink">
+    <>
+      <nav aria-label={general("breadcrumbLabel")} className="px-1 pt-4">
+        <ol className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-2">
+          <li className="flex items-center gap-x-1.5">
+            <Link href="/" className={CRUMB_LINK}>
+              {general("home")}
+            </Link>
+            <span aria-hidden="true">›</span>
+          </li>
+          <li aria-current="page" className="min-w-0 truncate text-ink">
             {name}
-          </h1>
-          <Badge variant="neutral">{kindLabel}</Badge>
-        </div>
-        <div className="font-mono text-[11px] text-ink-3 mb-2.5">
-          {world} · /party/{slug} · {createdLabel}
-        </div>
-        {description ? (
-          <p className="m-0 max-w-[560px] text-sm leading-[1.7] text-ink-2 text-pretty">
-            {description}
-          </p>
-        ) : null}
-      </div>
+          </li>
+        </ol>
+      </nav>
 
-      <div className="ml-auto flex flex-col gap-2.5 items-end flex-shrink-0">
-        <div className="flex gap-1.5">
-          {memberNames.map((memberName) => (
-            <InitialAvatar key={memberName} name={memberName} />
-          ))}
+      <section
+        aria-labelledby="public-party-title"
+        className="flex flex-wrap items-end justify-between gap-5 rounded-[36px] bg-paper-2 p-5 shadow-[var(--shadow)] sm:p-7"
+        style={{
+          backgroundImage:
+            "radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 60%)",
+        }}
+      >
+        <div className="min-w-0 flex-[1_1_420px]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1
+              id="public-party-title"
+              className="min-w-0 break-words font-display text-[clamp(30px,5vw,40px)] font-semibold leading-[1.1] tracking-[-0.015em] text-ink"
+              style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+            >
+              {name}
+            </h1>
+            <Chip tone="brand" size="sm">
+              {kindLabel}
+            </Chip>
+          </div>
+          <p className="mt-1 text-[13px] text-ink-2">
+            {world} · {createdLabel} · tibiarise.app/party/{slug}
+          </p>
+          {description ? (
+            <p className="mt-3 max-w-[560px] text-[15px] leading-[1.6] text-ink-2 text-pretty">
+              {description}
+            </p>
+          ) : null}
         </div>
-        <div className="font-mono text-[11px] text-ink-3 text-right">
-          {meta}
+
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <ul className="flex">
+            {visible.map((member, index) => (
+              <li
+                key={member.name}
+                title={member.name}
+                className={index > 0 ? "-ml-2.5" : undefined}
+              >
+                <span className="block rounded-full bg-paper-2 p-[3px]">
+                  <ProfileFrame tier="none" size={40}>
+                    <VocationAvatar
+                      vocation={member.vocation}
+                      name={member.name}
+                      size="fill"
+                    />
+                  </ProfileFrame>
+                </span>
+              </li>
+            ))}
+            {hidden > 0 ? (
+              <li className="-ml-2.5">
+                <span className="block rounded-full bg-paper-2 p-[3px]">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-paper-3 text-[13px] font-medium text-ink-2">
+                    +{hidden}
+                  </span>
+                </span>
+              </li>
+            ) : null}
+          </ul>
+          <span className="text-[13px] text-ink-2">{meta}</span>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

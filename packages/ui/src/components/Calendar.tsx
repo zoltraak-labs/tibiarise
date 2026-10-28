@@ -39,7 +39,7 @@ export function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "bg-popover text-popover-foreground border border-border-default rounded-md p-3 group/calendar font-sans [--cell-size:32px]",
+        "bg-popover text-popover-foreground rounded-[22px] p-3 shadow-[var(--shadow-lg)] group/calendar font-sans [--cell-size:32px]",
         className,
       )}
       captionLayout={captionLayout}
@@ -208,10 +208,10 @@ export function CalendarDayButton({
       data-range-middle={modifiers.range_middle}
       className={cn(
         "hover:bg-paper-2 rounded-sm text-ink-2",
-        "data-[selected-single=true]:bg-sage data-[selected-single=true]:text-white data-[selected-single=true]:font-medium",
+        "data-[selected-single=true]:bg-brand data-[selected-single=true]:text-[#0d0e10] data-[selected-single=true]:font-medium",
         "data-[range-middle=true]:bg-sage-light data-[range-middle=true]:text-sage-dark",
-        "data-[range-start=true]:bg-sage data-[range-start=true]:text-white data-[range-start=true]:font-medium",
-        "data-[range-end=true]:bg-sage data-[range-end=true]:text-white data-[range-end=true]:font-medium",
+        "data-[range-start=true]:bg-brand data-[range-start=true]:text-[#0d0e10] data-[range-start=true]:font-medium",
+        "data-[range-end=true]:bg-brand data-[range-end=true]:text-[#0d0e10] data-[range-end=true]:font-medium",
         "group-data-[focused=true]/day:border-sage group-data-[focused=true]/day:ring-sage-light",
         "flex aspect-square size-auto w-full min-w-[var(--cell-size)] flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] rounded-sm [&>span]:text-xs [&>span]:opacity-70",
         defaultClassNames.day,

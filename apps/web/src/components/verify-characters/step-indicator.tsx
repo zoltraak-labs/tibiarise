@@ -1,8 +1,11 @@
 "use client";
 
-import { Badge, Separator } from "@tibiarise/ui";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import { Fragment } from "react";
 import { cn } from "@/lib/utils";
+
+const STEPS = ["firstStep", "secondStep", "thirdStep"] as const;
 
 export const StepIndicator = ({
   verificationState,
@@ -10,51 +13,54 @@ export const StepIndicator = ({
   verificationState: { currentStep: number };
 }) => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");
+  const current = verificationState.currentStep;
+
   return (
-    <div className="flex justify-between mb-8">
-      <div className="flex flex-col items-center">
-        <Badge
-          variant={verificationState.currentStep >= 0 ? "default" : "outline"}
-          className="mb-2"
-        >
-          1
-        </Badge>
-        <span className="text-xs text-ink">{t("stepsLabels.firstStep")}</span>
-      </div>
-      <div className="grow mx-2 flex items-center">
-        <Separator
-          className={cn(
-            "h-0.5",
-            verificationState.currentStep >= 1 ? "bg-primary" : "bg-border",
-          )}
-        />
-      </div>
-      <div className="flex flex-col items-center">
-        <Badge
-          variant={verificationState.currentStep >= 1 ? "default" : "outline"}
-          className="mb-2"
-        >
-          2
-        </Badge>
-        <span className="text-xs text-ink">{t("stepsLabels.secondStep")}</span>
-      </div>
-      <div className="grow mx-2 flex items-center">
-        <Separator
-          className={cn(
-            "h-0.5",
-            verificationState.currentStep >= 2 ? "bg-primary" : "bg-border",
-          )}
-        />
-      </div>
-      <div className="flex flex-col items-center">
-        <Badge
-          variant={verificationState.currentStep >= 2 ? "default" : "outline"}
-          className="mb-2"
-        >
-          3
-        </Badge>
-        <span className="text-xs text-ink">{t("stepsLabels.thirdStep")}</span>
-      </div>
-    </div>
+    <ol className="flex items-center gap-2">
+      {STEPS.map((step, index) => {
+        const done = index < current;
+        const active = index === current;
+        return (
+          <Fragment key={step}>
+            {index > 0 && (
+              <li
+                aria-hidden="true"
+                className={cn(
+                  "h-1 min-w-4 flex-1 rounded-full",
+                  index <= current ? "bg-brand" : "bg-paper-4",
+                )}
+              />
+            )}
+            <li
+              aria-current={active ? "step" : undefined}
+              className="flex shrink-0 items-center gap-2"
+            >
+              <span
+                className={cn(
+                  "inline-flex size-7 items-center justify-center rounded-full text-[13px] font-semibold",
+                  done || active
+                    ? "bg-brand text-[#0d0e10]"
+                    : "bg-paper-3 text-ink-2",
+                )}
+              >
+                {done ? (
+                  <CheckIcon size={14} weight="bold" aria-hidden="true" />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span
+                className={cn(
+                  "sr-only text-[13px] min-[420px]:not-sr-only",
+                  active ? "font-medium text-ink" : "text-ink-2",
+                )}
+              >
+                {t(`stepsLabels.${step}`)}
+              </span>
+            </li>
+          </Fragment>
+        );
+      })}
+    </ol>
   );
 };

@@ -1,22 +1,8 @@
 "use client";
 
+import { SpeakerHighIcon, SpeakerXIcon } from "@phosphor-icons/react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
-  MedalIcon as Award,
-  ClockIcon as Clock,
-  CopyIcon as Copy,
-  PauseIcon as Pause,
-  PlayIcon as Play,
-  PlusIcon as Plus,
-  ArrowCounterClockwiseIcon as RotateCcw,
-  GearIcon as Settings,
-  SparkleIcon as Sparkles,
-  TrashIcon as Trash2,
-  UsersIcon as Users,
-  SpeakerHighIcon as Volume2,
-  SpeakerXIcon as VolumeX,
-} from "@phosphor-icons/react";
-import {
-  Button,
   Input,
   Label,
   Select,
@@ -25,11 +11,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@tibiarise/ui";
-import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Link } from "@/i18n/routing";
+import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
+import { useGetUserCharacters } from "@/queries/user-data.query";
+
+const MECHANIC_COLORS = ["#FF8FC4", "#8C8DFF", "#F6D365"] as const;
+const PERSON_COLORS = ["#FFD25E", "#8C8DFF", "#6BE3A2", "#FFA676", "#FF8FC4"];
+
+interface Participant {
+  id: string;
+  name: string;
+  audio: boolean;
+}
+
+/** Random id for this tab, so the room can tell who is connected. */
+function getParticipantId() {
+  const key = "rise-room-participant";
+  try {
+    const stored = sessionStorage.getItem(key);
+    if (stored) return stored;
+    const id = crypto.randomUUID();
+    sessionStorage.setItem(key, id);
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
 
 interface Mechanic {
   id: string;
@@ -53,12 +63,17 @@ interface BossRoomViewProps {
 }
 
 export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
-  const _router = useRouter();
-  const params = useParams();
   const t = useTranslations("BossRoom");
+  const tPage = useTranslations("BossCompanionPage");
+  const tLobby = useTranslations("BossCompanionPage.lobby");
   const tBosses = useTranslations("bosses");
-  const _locale = params?.locale || "pt";
   const inviteCode = initialRoom.inviteCode;
+  const { data: session } = useSession();
+  const { data: myCharacters } = useGetUserCharacters(
+    session?.user?.email ?? "",
+  );
+  const [participantId, setParticipantId] = useState<string | null>(null);
+  const [participants, setParticipants] = useState<Participant[]>([]);
 
   const translateText = useCallback(
     (text: string) => {
@@ -136,19 +151,27 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
   // Connect to SSE Endpoint to receive real-time sync packets
   useEffect(() => {
-    const eventSource = new EventSource(`/api/rooms/${inviteCode}/events`);
+    const pid = getParticipantId();
+    setParticipantId(pid);
+    const eventSource = new EventSource(
+      `/api/rooms/${inviteCode}/events?pid=${encodeURIComponent(pid)}`,
+    );
 
-    eventSource.addEventListener("room-sync", (event: any) => {
+    eventSource.addEventListener("room-sync", (event: MessageEvent) => {
       const data = JSON.parse(event.data);
       setRoom(data);
       setEditMechanics(data.mechanics);
     });
 
-    eventSource.addEventListener("room-update", (event: any) => {
+    eventSource.addEventListener("room-update", (event: MessageEvent) => {
       const data = JSON.parse(event.data);
       setRoom(data);
       setEditMechanics(data.mechanics);
-      toast.info(`Sala atualizada pelo Líder! Status: ${data.status}`);
+      toast.info(t("roomUpdated"));
+    });
+
+    eventSource.addEventListener("room-presence", (event: MessageEvent) => {
+      setParticipants(JSON.parse(event.data));
     });
 
     eventSource.onerror = (err) => {
@@ -158,7 +181,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     return () => {
       eventSource.close();
     };
-  }, [inviteCode]);
+  }, [inviteCode, t]);
 
   // High-precision clock countdown loop
   useEffect(() => {
@@ -189,6 +212,23 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [room.status, room.startedAt, room.elapsedMs]);
+
+  // Tell the room who this is and whether the voice alerts are on.
+  const displayName = myCharacters?.[0]?.name ?? "";
+  const voiceOn = audioUnlocked && audioEnabled;
+  const isConnected = participants.some((p) => p.id === participantId);
+  useEffect(() => {
+    if (!participantId || !isConnected) return;
+    fetch(`/api/rooms/${inviteCode}/presence`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        pid: participantId,
+        name: displayName,
+        audio: voiceOn,
+      }),
+    }).catch(() => {});
+  }, [participantId, isConnected, inviteCode, displayName, voiceOn]);
 
   // Browser Speak engine trigger
   const speakAlert = useCallback(
@@ -271,11 +311,11 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       });
 
       if (!response.ok) {
-        throw new Error("Falha ao propagar comando de sincronização.");
+        throw new Error("room-action-failed");
       }
     } catch (err) {
       console.error(err);
-      toast.error("Erro de sincronização com o servidor.");
+      toast.error(t("syncError"));
     }
   };
 
@@ -290,7 +330,7 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   const copyInvite = () => {
     if (typeof window === "undefined") return;
     navigator.clipboard.writeText(window.location.href);
-    toast.success("Link da sala copiado! Compartilhe com seu time.");
+    toast.success(t("copied"));
   };
 
   // Live Mechanics adjustments dialog handlers
@@ -299,9 +339,9 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       ...editMechanics,
       {
         id: Math.random().toString(36).substring(2),
-        name: `Nova Mecânica`,
+        name: t("newMechanicName"),
         intervalSeconds: 60,
-        voiceAlert: "Aviso de voz em cinco segundos",
+        voiceAlert: t("newMechanicVoice"),
         preAlertSeconds: 5,
       },
     ]);
@@ -309,13 +349,17 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
 
   const handleRemoveEditMechanic = (id: string) => {
     if (editMechanics.length <= 1) {
-      toast.error("O boss deve conter pelo menos uma mecânica.");
+      toast.error(t("minOneMechanic"));
       return;
     }
     setEditMechanics(editMechanics.filter((m) => m.id !== id));
   };
 
-  const handleEditMechanicChange = (id: string, field: string, value: any) => {
+  const handleEditMechanicChange = (
+    id: string,
+    field: keyof Mechanic,
+    value: string | number,
+  ) => {
     setEditMechanics(
       editMechanics.map((m) => (m.id === id ? { ...m, [field]: value } : m)),
     );
@@ -324,247 +368,347 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   const saveLiveMechanics = async () => {
     await sendRoomAction("UPDATE_MECHANICS", editMechanics);
     setIsSettingsOpen(false);
-    toast.success("Mecânicas da sala atualizadas com sucesso!");
+    toast.success(t("mechanicsUpdated"));
   };
 
+  const timerCircumference = 2 * Math.PI * 104;
+  const timerFraction = (elapsed % 60000) / 60000;
+  const mechCircumference = 2 * Math.PI * 30;
+  const isRunning = room.status === "RUNNING";
+  const statusLabel =
+    room.status === "RUNNING"
+      ? t("statusRunning")
+      : room.status === "PAUSED"
+        ? t("statusPaused")
+        : t("statusIdle");
+  const upcoming = room.mechanics
+    .map((mec, index) => {
+      const intervalMs = Math.max(1, mec.intervalSeconds) * 1000;
+      const remainingMs =
+        (Math.floor(elapsed / intervalMs) + 1) * intervalMs - elapsed;
+      return {
+        mec,
+        color: MECHANIC_COLORS[index % MECHANIC_COLORS.length],
+        remainingSec: Math.max(0, Math.ceil(remainingMs / 1000)),
+        fraction: Math.max(0, Math.min(1, remainingMs / intervalMs)),
+      };
+    })
+    .sort((a, b) => a.remainingSec - b.remainingSec);
+
+  const surface = "rounded-[28px] bg-paper-2 shadow-[var(--shadow)]";
+  const pillButton =
+    "press inline-flex items-center justify-center rounded-full font-medium disabled:opacity-60";
+
   return (
-    <div className="w-full mx-auto px-4 py-8 relative">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-ink-3 hover:text-ink hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <Link
-          href="/tools"
-          className="text-ink-3 hover:text-ink hover:underline"
-        >
-          Arsenal TibiaRise
-        </Link>
-        <span>›</span>
-        <Link
-          href="/tools/boss-companion"
-          className="text-ink-3 hover:text-ink hover:underline"
-        >
-          Boss Companion
-        </Link>
-        <span>›</span>
-        <span>{translateText(room.bossName)}</span>
-      </div>
+    <div className={TOOL_PAGE_CLASS}>
+      <ToolHeader
+        backLabel={tLobby("arsenal")}
+        title={translateText(room.bossName)}
+        trail={[{ label: tPage("title"), href: "/tools/boss-companion" }]}
+        showTitle={false}
+      />
 
-      {/* Header */}
-      <div className="pb-6 mb-6 border-b border-border">
-        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-          {translateText(room.bossName)}
-        </h1>
-        <p className="font-mono text-[12px] text-ink-3">
-          Sala de Batalha de Boss Sincronizada
-        </p>
-      </div>
-
-      {/* Browser Speech Unlock Banner */}
-      {!audioUnlocked && (
-        <div className="mt-8 p-4 rounded-md border border-border bg-paper-2 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-pill bg-paper-3 flex items-center justify-center text-ink">
-              <Volume2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-medium text-ink text-sm">
-                {t.has("title") ? t("title") : "Voice Alerts Muted"}
-              </h4>
-              <p className="text-xs text-ink-3">
-                {t.has("interactWarning")
-                  ? t("interactWarning")
-                  : "Browsers require you to interact with the page before playing spoken audio alerts."}
-              </p>
-            </div>
+      <div className="flex flex-col gap-4">
+        {!audioUnlocked && (
+          <div className="flex flex-wrap items-center gap-3 rounded-full bg-brand-tint py-2 pl-5 pr-2 text-brand-text">
+            <SpeakerHighIcon size={18} aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-sm">{t("voiceBanner")}</p>
+            <button
+              type="button"
+              onClick={unlockAudio}
+              className={`${pillButton} h-11 bg-brand px-[18px] text-sm font-semibold text-[#0d0e10] sm:h-[38px]`}
+            >
+              {t("voiceButton")}
+            </button>
           </div>
-          <Button
-            onClick={unlockAudio}
-            className="bg-sage hover:bg-sage-dark text-paper font-medium px-6 rounded-md"
+        )}
+
+        <div className="flex flex-wrap items-stretch gap-4">
+          <section
+            aria-labelledby="boss-room-title"
+            className="flex min-w-0 flex-[1_1_360px] flex-col items-center gap-[18px] rounded-[36px] bg-paper-2 p-7 shadow-[var(--shadow)]"
           >
-            {t("button")}
-          </Button>
-        </div>
-      )}
-
-      {/* Main room title */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        {/* ROOM CORE STATUS & STOPWATCH (4 cols) */}
-        <div className="md:col-span-4 space-y-6">
-          <div className="p-6 rounded-md border border-border bg-paper-2 text-center space-y-6">
-            <div>
-              <span className="px-2 py-0.5 rounded-sm bg-paper-3 border border-border text-[10px] font-medium text-ink-3 uppercase tracking-widest">
-                SALA DE BATALHA
-              </span>
-              <h2 className="text-xl font-medium text-ink mt-1.5">
-                {translateText(room.bossName)}
-              </h2>
-            </div>
-
-            {/* Glowing Digital Chronometer */}
-            <div className="py-8 rounded-md bg-paper-3 border border-border relative overflow-hidden group">
-              <div className="absolute top-2 right-2 flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-paper-2 border border-border text-[9px] text-ink-3">
-                <Clock className="w-2.5 h-2.5" /> CRONÔMETRO
+            <div className="flex items-center justify-between gap-3 self-stretch">
+              <div>
+                <div className="text-xs text-ink-2">{t("roomLabel")}</div>
+                <h1
+                  id="boss-room-title"
+                  className="font-display text-[26px] font-semibold tracking-[-0.015em] text-ink"
+                  style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+                >
+                  {translateText(room.bossName)}
+                </h1>
               </div>
-
-              <span className="text-5xl font-medium font-mono tracking-widest text-ink">
-                {formatStopwatch(elapsed)}
-              </span>
-
-              <div className="mt-4 flex items-center justify-center gap-2">
-                <span
-                  className={`h-2 w-2 rounded-pill ${
-                    room.status === "RUNNING"
-                      ? "bg-sage animate-ping"
-                      : room.status === "PAUSED"
-                        ? "bg-terra"
-                        : "bg-ink-4"
-                  }`}
-                />
-                <span className="text-[10px] font-medium tracking-wider text-ink-3 uppercase">
-                  {room.status === "RUNNING"
-                    ? "Batalha Ativa"
-                    : room.status === "PAUSED"
-                      ? "Pausado"
-                      : "Aguardando Início"}
-                </span>
-              </div>
-            </div>
-
-            {/* Sharing Block */}
-            <div className="p-4 rounded-md border border-border bg-paper-3 flex items-center justify-between gap-3">
-              <div className="text-left">
-                <span className="text-[9px] text-ink-3 uppercase block font-medium">
-                  CÓDIGO DE ACESSO
-                </span>
-                <span className="text-sm font-medium text-ink font-mono">
-                  {inviteCode}
-                </span>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
+              <button
+                type="button"
                 onClick={copyInvite}
-                className="border-border hover:bg-paper-4 text-xs text-ink gap-1.5 h-8 rounded-md"
+                className={`${pillButton} h-11 bg-paper-3 px-3.5 font-mono text-[13px] text-ink sm:h-9`}
               >
-                Copiar Link <Copy className="w-3 h-3" />
-              </Button>
+                {t("copyCode", { code: inviteCode })}
+              </button>
             </div>
 
-            {/* Host Dashboard Controllers */}
+            <div
+              role="timer"
+              aria-label={t("timerLabel", { time: formatStopwatch(elapsed) })}
+              className="relative size-[240px]"
+            >
+              <svg
+                width="240"
+                height="240"
+                viewBox="0 0 240 240"
+                aria-hidden="true"
+                className="-rotate-90"
+              >
+                <circle
+                  cx="120"
+                  cy="120"
+                  r="104"
+                  fill="none"
+                  stroke="var(--paper-3)"
+                  strokeWidth="14"
+                />
+                <circle
+                  cx="120"
+                  cy="120"
+                  r="104"
+                  fill="none"
+                  stroke="var(--brand)"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(timerCircumference * timerFraction).toFixed(1)} ${timerCircumference.toFixed(1)}`}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-mono text-[52px] font-medium tracking-[-0.02em] text-ink">
+                  {formatStopwatch(elapsed)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-text">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 rounded-full ${isRunning ? "bg-brand" : "bg-ink-4"}`}
+                  />
+                  {statusLabel}
+                </span>
+              </div>
+            </div>
+
             {isHost ? (
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-1.5 px-2 text-[10px] text-sage font-medium uppercase tracking-wider justify-center">
-                  <Award className="w-3.5 h-3.5" /> Painel de Controle do Líder
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {room.status !== "RUNNING" ? (
-                    <Button
-                      onClick={() => sendRoomAction("START")}
-                      className="bg-sage hover:bg-sage-dark text-paper font-medium col-span-2 gap-2 h-11 rounded-md"
-                    >
-                      <Play className="w-4 h-4 fill-current" /> Iniciar Combate
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={() => sendRoomAction("PAUSE")}
-                      className="bg-terra hover:bg-terra-light text-paper font-medium col-span-2 gap-2 h-11 rounded-md"
-                    >
-                      <Pause className="w-4 h-4 fill-current" /> Pausar Combate
-                    </Button>
-                  )}
-
-                  <Button
-                    variant="outline"
-                    onClick={() => sendRoomAction("RESET")}
-                    className="border-border hover:bg-paper-3 text-ink gap-1.5 h-10 rounded-md"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" /> Reiniciar
-                  </Button>
-
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsSettingsOpen(true)}
-                    className="border-border hover:bg-paper-3 text-ink gap-1.5 h-10 rounded-md"
-                  >
-                    <Settings className="w-3.5 h-3.5" /> Ajustar Tempos
-                  </Button>
-                </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => sendRoomAction(isRunning ? "PAUSE" : "START")}
+                  className={`${pillButton} h-12 bg-ink px-[26px] text-paper`}
+                >
+                  {isRunning ? t("pause") : t("start")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendRoomAction("RESET")}
+                  className={`${pillButton} h-12 bg-paper-3 px-5 text-ink`}
+                >
+                  {t("reset")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSettingsOpen(true)}
+                  className={`${pillButton} h-12 bg-paper-3 px-5 text-ink`}
+                >
+                  {t("adjust")}
+                </button>
               </div>
             ) : (
-              <div className="p-4 rounded-md border border-border bg-paper-3 text-xs text-ink-3 flex items-center justify-center gap-2">
-                <Users className="w-4 h-4 text-sage" /> Aguardando sincronização
-                do líder...
+              <p className="rounded-full bg-paper-3 px-4 py-2 text-[13px] text-ink-2">
+                {t("waitingHost")}
+              </p>
+            )}
+
+            {participants.length > 0 && (
+              <div className="self-stretch border-t border-border pt-4">
+                <h2
+                  id="boss-room-people"
+                  className="mb-2.5 text-xs font-normal text-ink-2"
+                >
+                  {t("inRoom", { count: participants.length })}
+                </h2>
+                <ul
+                  aria-labelledby="boss-room-people"
+                  className="flex flex-wrap gap-1.5"
+                >
+                  {participants.map((person, index) => {
+                    const isMe = person.id === participantId;
+                    const name = person.name || t("guest", { n: index + 1 });
+                    return (
+                      <li
+                        key={person.id}
+                        className="inline-flex items-center gap-2 rounded-full bg-paper-3 py-1 pl-1 pr-3 text-[13px] text-ink"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex size-[26px] items-center justify-center rounded-full text-xs font-semibold text-[#0d0e10]"
+                          style={{
+                            background:
+                              PERSON_COLORS[index % PERSON_COLORS.length],
+                          }}
+                        >
+                          {name.charAt(0).toUpperCase()}
+                        </span>
+                        {isMe ? t("you", { name }) : name}
+                        <span
+                          aria-hidden="true"
+                          title={person.audio ? t("voiceOn") : t("voiceOff")}
+                          className={`size-2 rounded-full ${person.audio ? "bg-[#167A43] dark:bg-[#6BE3A2]" : "bg-ink-3"}`}
+                        />
+                        <span className="sr-only">
+                          {person.audio ? t("voiceOn") : t("voiceOff")}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Individual Client TTS Config sliders */}
-          <div className="p-6 rounded-md border border-border bg-paper-2 space-y-4">
-            <h3 className="font-medium text-ink text-sm flex items-center justify-between">
-              <span>🔊 Configurações da Sua Voz</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setAudioEnabled(!audioEnabled)}
-                className={`h-7 w-7 rounded-md ${audioEnabled ? "text-sage" : "text-ink-3"}`}
-              >
-                {audioEnabled ? (
-                  <Volume2 className="w-4 h-4" />
-                ) : (
-                  <VolumeX className="w-4 h-4" />
-                )}
-              </Button>
-            </h3>
+          <section
+            aria-labelledby="boss-room-mechanics"
+            className="flex min-w-0 flex-[1.4_1_480px] flex-col gap-3"
+          >
+            <h2
+              id="boss-room-mechanics"
+              className="mx-1 mt-1 text-[15px] font-semibold text-ink"
+            >
+              {t("upcoming")}
+            </h2>
 
-            <div className="space-y-3.5">
+            {upcoming.map(({ mec, color, remainingSec, fraction }) => {
+              const soon = isRunning && remainingSec <= mec.preAlertSeconds;
+              return (
+                <div
+                  key={mec.id}
+                  className={`${surface} flex items-center gap-[18px] px-[22px] py-[18px] ${soon ? "!bg-[#FFF0F6] dark:!bg-[#2A1A24]" : ""}`}
+                >
+                  <div className="relative size-[72px] flex-none">
+                    <svg
+                      width="72"
+                      height="72"
+                      viewBox="0 0 72 72"
+                      aria-hidden="true"
+                      className="-rotate-90"
+                    >
+                      <circle
+                        cx="36"
+                        cy="36"
+                        r="30"
+                        fill="none"
+                        stroke="var(--paper-3)"
+                        strokeWidth="7"
+                      />
+                      <circle
+                        cx="36"
+                        cy="36"
+                        r="30"
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="7"
+                        strokeLinecap="round"
+                        strokeDasharray={`${(mechCircumference * (1 - fraction)).toFixed(1)} ${mechCircumference.toFixed(1)}`}
+                      />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center font-mono text-lg font-medium text-ink">
+                      {remainingSec}s
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[17px] font-semibold text-ink">
+                      {translateText(mec.name)}
+                    </div>
+                    <div className="text-[13px] text-ink-2">
+                      {t("every", {
+                        seconds: mec.intervalSeconds,
+                        say: translateText(mec.voiceAlert),
+                      })}
+                    </div>
+                  </div>
+                  {soon && (
+                    <span
+                      className="rounded-full px-3 py-1 text-xs font-semibold text-[#0d0e10]"
+                      style={{ background: color }}
+                    >
+                      {t("now")}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+
+            <div
+              className={`${surface} grid grid-cols-1 gap-4 px-[22px] py-[18px] text-[13px] sm:grid-cols-3`}
+            >
               <div>
-                <div className="flex justify-between text-xs text-ink-3 mb-1">
-                  <span>Volume da Voz ({Math.round(speechVolume * 100)}%)</span>
+                <div className="flex items-center justify-between text-ink-2">
+                  <label htmlFor="boss-volume">{t("volume")}</label>
+                  <button
+                    type="button"
+                    aria-pressed={!audioEnabled}
+                    aria-label={
+                      audioEnabled ? t("muteVoice") : t("unmuteVoice")
+                    }
+                    onClick={() => setAudioEnabled(!audioEnabled)}
+                    className="press -my-2 flex size-11 items-center justify-center rounded-full text-ink hover:bg-paper-3"
+                  >
+                    {audioEnabled ? (
+                      <SpeakerHighIcon size={16} aria-hidden="true" />
+                    ) : (
+                      <SpeakerXIcon size={16} aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
                 <input
+                  id="boss-volume"
                   type="range"
                   min="0"
                   max="1"
                   step="0.1"
                   value={speechVolume}
-                  onChange={(e) => setSpeechVolume(parseFloat(e.target.value))}
-                  className="w-full h-1 bg-paper-3 rounded-pill appearance-none cursor-pointer accent-sage"
+                  onChange={(e) =>
+                    setSpeechVolume(Number.parseFloat(e.target.value))
+                  }
+                  className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-paper-3 accent-[var(--ink)]"
                 />
               </div>
-
               <div>
-                <div className="flex justify-between text-xs text-ink-3 mb-1">
-                  <span>Velocidade ({speechRate}x)</span>
-                </div>
+                <label htmlFor="boss-speed" className="block text-ink-2">
+                  {t("speed")}
+                </label>
                 <input
+                  id="boss-speed"
                   type="range"
                   min="0.5"
                   max="2"
                   step="0.1"
                   value={speechRate}
-                  onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-                  className="w-full h-1 bg-paper-3 rounded-pill appearance-none cursor-pointer accent-sage"
+                  onChange={(e) =>
+                    setSpeechRate(Number.parseFloat(e.target.value))
+                  }
+                  className="mt-3.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-paper-3 accent-[var(--ink)]"
                 />
               </div>
-
               <div>
-                <Label className="text-[10px] text-ink-3 uppercase block mb-1">
-                  Sintetizador de Voz
-                </Label>
+                <Label className="block text-ink-2">{t("voice")}</Label>
                 <Select
                   value={selectedVoiceName}
                   onValueChange={setSelectedVoiceName}
                 >
-                  <SelectTrigger className="w-full bg-paper-3 border border-border rounded-md text-xs h-9 px-2 text-ink outline-none focus:border-sage">
-                    <SelectValue placeholder="Select voice" />
+                  <SelectTrigger
+                    aria-label={t("voice")}
+                    className="mt-1 h-11 w-full rounded-full border-0 bg-paper-3 px-3 text-[13px] text-ink"
+                  >
+                    <SelectValue placeholder={t("voicePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {availableVoices.map((voice, i) => (
-                      <SelectItem key={i} value={voice.name}>
+                    {availableVoices.map((voice) => (
+                      <SelectItem key={voice.voiceURI} value={voice.name}>
                         {voice.name} ({voice.lang})
                       </SelectItem>
                     ))}
@@ -572,168 +716,84 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                 </Select>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* TIMERS VISUAL DECKS - DYNAMIC RING METERS (8 cols) */}
-        <div className="md:col-span-8 space-y-6">
-          <div className="p-6 rounded-md border border-border bg-paper-2">
-            <h2 className="text-xl font-medium text-ink mb-6 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-sage" /> Mecânicas Ativas
-            </h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {room.mechanics.map((mec) => {
-                const intervalMs = mec.intervalSeconds * 1000;
-                const currentCycle = Math.floor(elapsed / intervalMs);
-                const nextTrigger = (currentCycle + 1) * intervalMs;
-                const remainingMs = nextTrigger - elapsed;
-                const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
-
-                // Progress calculations for circles
-                const progressFraction = remainingMs / intervalMs;
-                const progressPercentage = Math.max(
-                  0,
-                  Math.min(100, progressFraction * 100),
-                );
-
-                const isWarning = remainingSec <= mec.preAlertSeconds;
-
-                return (
-                  <div
-                    key={mec.id}
-                    className={`p-5 rounded-md border transition-all duration-300 relative overflow-hidden flex items-center justify-between ${
-                      isWarning && room.status === "RUNNING"
-                        ? "border-terra/40 bg-terra-light/10 animate-pulse"
-                        : "border-border bg-paper-3"
-                    }`}
-                  >
-                    <div className="space-y-2 max-w-[70%]">
-                      <h3 className="font-medium text-ink text-base leading-snug">
-                        {translateText(mec.name)}
-                      </h3>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-xs text-ink-3 flex items-center gap-1">
-                          Ciclo: {mec.intervalSeconds}s
-                        </span>
-                        <span className="text-[10px] text-ink-3 italic flex items-center gap-1.5 h-6">
-                          <Volume2 className="w-3.5 h-3.5 text-sage" /> &quot;
-                          {mec.voiceAlert}&quot;
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Circular dial meter countdown */}
-                    <div className="relative h-20 w-20 flex items-center justify-center">
-                      <svg className="absolute transform -rotate-90 w-full h-full">
-                        <circle
-                          cx="40"
-                          cy="40"
-                          r="34"
-                          stroke="var(--border)"
-                          strokeWidth="6"
-                          fill="transparent"
-                        />
-                        <circle
-                          cx="40"
-                          cy="40"
-                          r="34"
-                          stroke={
-                            isWarning && room.status === "RUNNING"
-                              ? "var(--terra)"
-                              : "var(--sage)"
-                          }
-                          strokeWidth="6"
-                          fill="transparent"
-                          strokeDasharray={2 * Math.PI * 34}
-                          strokeDashoffset={
-                            2 * Math.PI * 34 * (1 - progressPercentage / 100)
-                          }
-                          className="transition-all duration-100 ease-linear"
-                        />
-                      </svg>
-
-                      <div className="flex flex-col items-center">
-                        <span
-                          className={`text-xl font-medium font-mono leading-none ${
-                            isWarning && room.status === "RUNNING"
-                              ? "text-terra"
-                              : "text-ink"
-                          }`}
-                        >
-                          {remainingSec}
-                        </span>
-                        <span className="text-[8px] text-ink-3 font-medium uppercase mt-0.5">
-                          SEGUNDOS
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          </section>
         </div>
       </div>
 
-      {/* Adjust mechanics live dialog drawer overlay */}
-      {isSettingsOpen && (
-        <div className="fixed inset-0 bg-paper/85 z-50 flex items-center justify-center p-4">
-          <div className="p-6 rounded-md border border-border bg-paper-2 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6">
+      <DialogPrimitive.Root
+        open={isSettingsOpen}
+        onOpenChange={(open) => {
+          if (!open) setEditMechanics(room.mechanics);
+          setIsSettingsOpen(open);
+        }}
+      >
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-paper/85" />
+          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 space-y-6 overflow-y-auto rounded-[28px] bg-paper-2 p-6 shadow-[var(--shadow-lg)] focus:outline-none">
             <div>
-              <h2 className="text-xl font-medium text-ink">
-                ⚙️ Ajustar Tempos das Mecânicas
-              </h2>
-              <p className="text-xs text-ink-3 mt-1">
-                Ajuste os tempos, modifique alertas de voz ou adicione
-                mecânicas. As mudanças serão propagadas em tempo real para todos
-                na sala.
-              </p>
+              <DialogPrimitive.Title
+                className="font-display text-2xl font-semibold text-ink"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
+                {t("settingsTitle")}
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Description className="mt-1 text-[13px] text-ink-2">
+                {t("settingsDescription")}
+              </DialogPrimitive.Description>
             </div>
 
-            <div className="space-y-4">
-              {editMechanics.map((mec, _index) => (
+            <div className="space-y-3">
+              {editMechanics.map((mec) => (
                 <div
                   key={mec.id}
-                  className="p-4 rounded-md border border-border bg-paper-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                  className="grid grid-cols-1 items-end gap-3 rounded-[20px] bg-paper-3 p-4 md:grid-cols-12"
                 >
                   <div className="md:col-span-4">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      MECÂNICA
-                    </span>
+                    <Label
+                      htmlFor={`${mec.id}-name`}
+                      className="mb-1 block text-xs text-ink-2"
+                    >
+                      {t("mechanicName")}
+                    </Label>
                     <Input
-                      placeholder="Ex: Pisar nos pisos"
+                      id={`${mec.id}-name`}
                       value={mec.name}
                       onChange={(e) =>
                         handleEditMechanicChange(mec.id, "name", e.target.value)
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-full border-0 bg-paper-2 text-ink"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      INTERVALO (SEG)
-                    </span>
+                    <Label
+                      htmlFor={`${mec.id}-interval`}
+                      className="mb-1 block text-xs text-ink-2"
+                    >
+                      {t("interval")}
+                    </Label>
                     <Input
+                      id={`${mec.id}-interval`}
                       type="number"
-                      placeholder="60"
                       value={mec.intervalSeconds}
                       onChange={(e) =>
                         handleEditMechanicChange(
                           mec.id,
                           "intervalSeconds",
-                          parseInt(e.target.value, 10) || 0,
+                          Number.parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-full border-0 bg-paper-2 text-ink"
                     />
                   </div>
-                  <div className="md:col-span-4">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      VOZ DE ALERTA
-                    </span>
+                  <div className="md:col-span-3">
+                    <Label
+                      htmlFor={`${mec.id}-voice`}
+                      className="mb-1 block text-xs text-ink-2"
+                    >
+                      {t("voiceAlert")}
+                    </Label>
                     <Input
-                      placeholder="Fale isto"
+                      id={`${mec.id}-voice`}
                       value={mec.voiceAlert}
                       onChange={(e) =>
                         handleEditMechanicChange(
@@ -742,72 +802,74 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                           e.target.value,
                         )
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-full border-0 bg-paper-2 text-ink"
                     />
                   </div>
-                  <div className="md:col-span-1">
-                    <span className="text-[10px] text-ink-3 block mb-1">
-                      PRÉ (SEG)
-                    </span>
+                  <div className="md:col-span-2">
+                    <Label
+                      htmlFor={`${mec.id}-pre`}
+                      className="mb-1 block text-xs text-ink-2"
+                    >
+                      {t("preAlert")}
+                    </Label>
                     <Input
+                      id={`${mec.id}-pre`}
                       type="number"
-                      placeholder="5"
                       value={mec.preAlertSeconds}
                       onChange={(e) =>
                         handleEditMechanicChange(
                           mec.id,
                           "preAlertSeconds",
-                          parseInt(e.target.value, 10) || 0,
+                          Number.parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="bg-paper border-border text-xs h-8 text-ink rounded-sm"
+                      className="h-11 rounded-full border-0 bg-paper-2 text-ink"
                     />
                   </div>
-                  <div className="md:col-span-1 flex justify-center pb-0.5">
-                    <Button
+                  <div className="flex justify-center md:col-span-1">
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="icon"
+                      aria-label={t("removeMechanicNamed", { name: mec.name })}
                       onClick={() => handleRemoveEditMechanic(mec.id)}
-                      className="h-8 w-8 text-ink-3 hover:text-terra hover:bg-paper-4 rounded-md"
+                      className="press size-11 rounded-full text-ink-2 hover:bg-paper-2 hover:text-ink"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                      ×
+                    </button>
                   </div>
                 </div>
               ))}
 
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 onClick={handleAddEditMechanic}
-                className="w-full border-dashed border-border hover:bg-paper-3 text-ink text-xs h-9 gap-1.5 rounded-md"
+                className="press flex h-11 w-full items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-4 text-sm text-ink-2 hover:text-ink"
               >
-                <Plus className="w-4 h-4" /> Adicionar Nova Mecânica
-              </Button>
+                + {t("addMechanic")}
+              </button>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <Button
-                variant="ghost"
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
                 onClick={() => {
                   setEditMechanics(room.mechanics);
                   setIsSettingsOpen(false);
                 }}
-                className="hover:bg-paper-3 text-ink-2 rounded-md"
+                className={`${pillButton} h-11 bg-paper-3 px-5 text-ink`}
               >
-                Cancelar
-              </Button>
-              <Button
+                {t("cancel")}
+              </button>
+              <button
+                type="button"
                 onClick={saveLiveMechanics}
-                className="bg-sage hover:bg-sage-dark text-paper rounded-md"
+                className={`${pillButton} h-11 bg-brand px-5 font-semibold text-[#0d0e10]`}
               >
-                Salvar e Sincronizar Sala 💾
-              </Button>
+                {t("save")}
+              </button>
             </div>
-          </div>
-        </div>
-      )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </div>
   );
 }

@@ -3,19 +3,19 @@ import * as React from "react";
 import { cn } from "../utils/cn";
 
 const cardVariants = cva(
-  "bg-white border border-border-default font-sans overflow-hidden",
+  "bg-paper-2 font-sans overflow-hidden shadow-[var(--shadow)]",
   {
     variants: {
       background: {
-        white: "bg-white",
+        white: "bg-paper-2",
         paper2: "bg-paper-2",
         paper: "bg-paper",
       },
       radius: {
-        sm: "rounded-sm", // 6px
-        md: "rounded-md", // 10px
-        lg: "rounded-lg", // 14px
-        xl: "rounded-xl", // 20px
+        sm: "rounded-[14px]",
+        md: "rounded-[22px]",
+        lg: "rounded-[28px]",
+        xl: "rounded-[36px]",
       },
       padding: {
         none: "p-0",

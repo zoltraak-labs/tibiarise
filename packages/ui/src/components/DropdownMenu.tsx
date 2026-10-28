@@ -23,7 +23,7 @@ export const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default select-none items-center rounded-sm px-3 py-[10px] text-[13px] text-ink-2 outline-none focus:bg-paper-2 focus:text-ink data-[state=open]:bg-paper-2 data-[state=open]:text-ink",
+      "flex cursor-default select-none items-center min-h-11 rounded-[12px] px-3 py-[10px] text-[13px] text-ink-2 outline-none focus:bg-paper-3 focus:text-ink data-[state=open]:bg-paper-3 data-[state=open]:text-ink",
       inset && "pl-8",
       className,
     )}
@@ -43,7 +43,7 @@ export const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      "z-50 min-w-[8rem] overflow-hidden bg-paper border border-border-default rounded-md p-1 shadow-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none",
+      "z-50 min-w-[8rem] overflow-hidden rounded-[18px] border-0 bg-paper-2 p-1.5 text-ink shadow-[var(--shadow-lg,var(--shadow))] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none",
       className,
     )}
     {...props}
@@ -61,7 +61,7 @@ export const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden bg-paper border border-border-default rounded-md p-1 shadow-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none",
+        "z-50 min-w-[8rem] overflow-hidden rounded-[18px] border-0 bg-paper-2 p-1.5 text-ink shadow-[var(--shadow-lg,var(--shadow))] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none",
         className,
       )}
       {...props}
@@ -80,11 +80,11 @@ export const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm px-3 py-[10px] text-[13px] text-ink-2 outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center min-h-11 rounded-[12px] px-3 py-[10px] text-[13px] text-ink-2 outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
-      variant === "default" && "focus:bg-paper-2 focus:text-ink",
+      variant === "default" && "focus:bg-paper-3 focus:text-ink",
       variant === "destructive" &&
-        "text-terra focus:bg-terra-light focus:text-terra",
+        "text-danger focus:bg-paper-3 focus:text-danger",
       className,
     )}
     {...props}
@@ -99,7 +99,7 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm py-[10px] pl-8 pr-3 text-[13px] text-ink-2 outline-none transition-colors focus:bg-paper-2 focus:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center min-h-11 rounded-[12px] py-[10px] pl-8 pr-3 text-[13px] text-ink-2 outline-none transition-colors focus:bg-paper-3 focus:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
@@ -107,7 +107,7 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <Check className="h-4 w-4 text-sage" />
+        <Check className="h-4 w-4 text-brand-text" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}
@@ -123,14 +123,14 @@ export const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm py-[10px] pl-8 pr-3 text-[13px] text-ink-2 outline-none transition-colors focus:bg-paper-2 focus:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center min-h-11 rounded-[12px] py-[10px] pl-8 pr-3 text-[13px] text-ink-2 outline-none transition-colors focus:bg-paper-3 focus:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <Circle className="h-2 w-2 fill-sage text-sage" />
+        <Circle className="h-2 w-2 fill-brand text-brand" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}

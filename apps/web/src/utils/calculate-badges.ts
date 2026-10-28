@@ -5,7 +5,9 @@ export type BadgeId =
   | "presenca"
   | "ascensao"
   | "a_grande_conta"
-  | "predador";
+  | "predador"
+  | "cacador_de_ouro"
+  | "forca_do_grupo";
 
 export type BadgeRarity = "common" | "rare" | "epic" | "legendary";
 export type BadgeTier =
@@ -25,6 +27,15 @@ export type Badge = {
   progress: number;
   unlocked: boolean;
 };
+
+/** Party sessions per Força do Grupo tier, shared with the party panel. */
+export const FORCA_DO_GRUPO_TIERS = {
+  novato: 1,
+  cacador: 25,
+  veterano: 75,
+  mestre: 150,
+  lendario: 300,
+} as const;
 
 export function calculateBadges(data: CharacterData): Badge[] {
   const table = data.experienceTable || [];
@@ -107,7 +118,48 @@ export function calculateBadges(data: CharacterData): Badge[] {
   };
   const hunterInfo = getTierInfo(hunterRatio, hunterTiers, "epic", "predador");
 
-  return [streakInfo, daysInfo, ascensaoInfo, grandAccountInfo, hunterInfo];
+  const badges = [
+    streakInfo,
+    daysInfo,
+    ascensaoInfo,
+    grandAccountInfo,
+    hunterInfo,
+  ];
+  const stats = data.achievementStats;
+
+  // Caçador de Ouro (net profit in the Profit Manager) - Rare.
+  // Only when the owner shares profit publicly; otherwise it stays hidden.
+  if (stats && stats.profitTotal !== null) {
+    badges.push(
+      getTierInfo(
+        Math.max(0, stats.profitTotal),
+        {
+          novato: 1_000_000,
+          cacador: 10_000_000,
+          veterano: 50_000_000,
+          mestre: 200_000_000,
+          lendario: 1_000_000_000,
+        },
+        "rare",
+        "cacador_de_ouro",
+      ),
+    );
+  }
+
+  // Força do Grupo (hunt sessions in the Party Tracker) - Common
+  if (stats) {
+    badges.push(
+      getTierInfo(
+        stats.partySessions,
+        FORCA_DO_GRUPO_TIERS,
+        "common",
+        "forca_do_grupo",
+      ),
+    );
+  }
+
+  // Elite (XP per hour) is left out: hunt logs don't store XP yet.
+  return badges;
 }
 
 function getTierInfo(

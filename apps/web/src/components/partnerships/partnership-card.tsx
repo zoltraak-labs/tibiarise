@@ -28,6 +28,9 @@ function trackPartnershipEvent(
   });
 }
 
+const LINK_CLASS =
+  "lift block rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
 export function PartnershipCard({
   placement,
   className = "",
@@ -47,8 +50,8 @@ export function PartnershipCard({
   }, [campaign, placement]);
 
   const content = (
-    <div className="group flex flex-col gap-4 rounded-md border border-border bg-paper-2 p-4 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:p-5">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-sage-mid bg-sage-light text-sage">
+    <div className="group flex flex-col gap-4 rounded-[24px] border-[1.5px] border-dashed border-ink-4 p-4 transition-colors hover:border-ink-3 sm:flex-row sm:items-center sm:px-[22px] sm:py-[18px]">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-paper-4 text-ink-2">
         {campaign ? (
           <Image
             src={campaign.logoSrc}
@@ -63,7 +66,7 @@ export function PartnershipCard({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="mb-1 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink-3">
+        <div className="mb-1 inline-block rounded-full bg-paper-4 px-2 py-[3px] text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">
           {campaign ? t("sponsoredLabel") : t("availableLabel")}
         </div>
         <div className="text-[15px] font-medium tracking-[-0.015em] text-ink">
@@ -74,7 +77,7 @@ export function PartnershipCard({
         </p>
       </div>
 
-      <span className="inline-flex min-h-11 sm:min-h-0 shrink-0 items-center gap-1.5 self-start rounded-md border border-border-strong px-3 py-2 text-[12px] font-medium text-ink transition-colors group-hover:bg-ink group-hover:text-paper sm:self-center">
+      <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-full bg-paper-4 px-4 py-2 text-[13px] font-medium text-ink transition-colors group-hover:bg-ink group-hover:text-paper sm:self-center">
         {campaign?.cta ?? t("houseCta")}
         <ArrowSquareOut size={14} aria-hidden="true" />
       </span>
@@ -92,6 +95,7 @@ export function PartnershipCard({
           )}
           target="_blank"
           rel="noopener noreferrer"
+          className={LINK_CLASS}
           onClick={() =>
             trackPartnershipEvent("partnership_click", campaign.id, placement)
           }
@@ -100,7 +104,11 @@ export function PartnershipCard({
           {content}
         </a>
       ) : (
-        <Link href="/partners" aria-label={t("houseCta")}>
+        <Link
+          href="/partners"
+          aria-label={t("houseCta")}
+          className={LINK_CLASS}
+        >
           {content}
         </Link>
       )}

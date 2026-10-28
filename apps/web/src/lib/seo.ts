@@ -33,6 +33,8 @@ export interface LocalizedMetadataContract {
   index?: boolean;
   follow?: boolean;
   openGraphType?: "website" | "profile";
+  /** Absolute or root-relative 1200×630 share image (e.g. /api/og/...). */
+  image?: string;
 }
 
 /**
@@ -48,6 +50,7 @@ export function buildLocalizedMetadata({
   index = true,
   follow = true,
   openGraphType = "website",
+  image,
 }: LocalizedMetadataContract): Metadata {
   const alternates = buildAlternates(locale, path);
 
@@ -61,7 +64,18 @@ export function buildLocalizedMetadata({
       url: alternates.canonical,
       title,
       description,
+      ...(image && {
+        images: [{ url: image, width: 1200, height: 630, alt: title }],
+      }),
     },
+    ...(image && {
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [image],
+      },
+    }),
   };
 }
 

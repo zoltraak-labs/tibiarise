@@ -16,6 +16,14 @@ export interface PartyMember {
     level: number;
     vocation: string | null;
   };
+  /** Highest achievement tier of the character (party detail only). */
+  frameTier?:
+    | "none"
+    | "novato"
+    | "cacador"
+    | "veterano"
+    | "mestre"
+    | "lendario";
   user: {
     id: string;
     email: string;
@@ -40,6 +48,10 @@ export interface Party {
     id: string;
     email: string;
   };
+  /** Number of hunt sessions (party list only). */
+  sessionCount?: number;
+  /** Sum of every hunt session balance, in gold (party list only). */
+  netBalance?: string;
 }
 
 export interface HuntSession {

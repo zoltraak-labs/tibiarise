@@ -1,9 +1,11 @@
 "use client";
 
-import { CrownIcon as Crown } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { CountUp } from "@/components/shared/count-up";
+import type { AppLocale } from "@/lib/format";
 import type { Party } from "@/queries/party.queries";
-import { InviteDialog } from "./invite-dialog";
+import { formatShortDate } from "./party-format";
+import { PartyMembersCard } from "./party-members-card";
 
 interface PartyOverviewTabProps {
   party: Party;
@@ -16,82 +18,56 @@ export function PartyOverviewTab({
   isOwner,
   sessionCount,
 }: PartyOverviewTabProps) {
-  const t = useTranslations("Dashboard.PartyTrackerPage");
-
-  const world = party.members[0]?.character.world ?? "—";
+  const t = useTranslations("Dashboard.PartyTrackerPage.panel");
+  const locale = useLocale() as AppLocale;
 
   const stats = [
-    { label: t("overview.members"), value: String(party.members.length) },
     {
-      label: "Sessions",
-      value: sessionCount != null ? String(sessionCount) : "—",
+      label: t("stats.members"),
+      value: String(party.members.length),
+      amount: party.members.length,
     },
-    { label: "World", value: world },
     {
-      label: t("overview.createdAt"),
-      value: new Date(party.createdAt).toLocaleDateString(),
+      label: t("stats.sessions"),
+      value: sessionCount != null ? String(sessionCount) : "—",
+      amount: sessionCount ?? undefined,
+    },
+    {
+      label: t("stats.world"),
+      value: party.members[0]?.character.world ?? "—",
+      amount: undefined,
+    },
+    {
+      label: t("stats.created"),
+      value: formatShortDate(party.createdAt, locale),
+      amount: undefined,
     },
   ];
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <>
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <div
             key={s.label}
-            className="bg-paper-2 border border-border rounded-md p-4"
+            data-reveal=""
+            className="rounded-[24px] bg-paper-2 px-[22px] py-5 shadow-[var(--shadow)]"
           >
-            <div className="font-mono text-[9px] uppercase tracking-[0.09em] text-ink-3 mb-2">
-              {s.label}
-            </div>
-            <div className="text-[22px] font-medium tracking-[-0.025em] text-ink">
-              {s.value}
+            <div className="text-[13px] text-ink-3">{s.label}</div>
+            <div
+              className="mt-1 font-display text-[30px] font-semibold leading-tight tracking-[-0.015em] text-ink"
+              style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+            >
+              {s.amount !== undefined ? (
+                <CountUp value={s.amount} format={String} />
+              ) : (
+                s.value
+              )}
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Members list */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <div className="text-[14px] font-medium text-ink">
-            {t("overview.memberList")}
-          </div>
-          {isOwner && (
-            <InviteDialog partyId={party.id} partyName={party.name} />
-          )}
-        </div>
-        <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
-          {party.members.map((member, _i) => (
-            <div
-              key={member.id}
-              className="flex items-center gap-3.5 px-5 py-3.5 border-b border-border last:border-0"
-            >
-              <div className="w-8 h-8 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[11px] font-medium text-sage flex-shrink-0">
-                {member.character.name.charAt(0).toUpperCase()}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-ink">
-                    {member.character.name}
-                  </span>
-                  {member.isLeader && (
-                    <Crown size={13} className="text-sage flex-shrink-0" />
-                  )}
-                </div>
-                <div className="font-mono text-[11px] text-ink-3 mt-0.5">
-                  {member.character.vocation ?? "Unknown"} · Level{" "}
-                  {member.character.level} · {member.character.world}
-                </div>
-              </div>
-              <span className="font-mono text-[10px] text-ink-4">
-                {new Date(member.joinedAt).toLocaleDateString()}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      </section>
+      <PartyMembersCard party={party} isOwner={isOwner} />
+    </>
   );
 }

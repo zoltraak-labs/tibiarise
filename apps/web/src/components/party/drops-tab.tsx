@@ -10,35 +10,33 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import {
-  Button,
   Calendar,
   Checkbox,
+  Chip,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  EmptyState,
   Input,
-  Label,
   Popover,
   PopoverContent,
   PopoverTrigger,
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Skeleton,
+  SoftTable,
+  SoftTableBody,
+  SoftTableCell,
+  SoftTableHead,
+  SoftTableHeaderCell,
+  SoftTableRow,
 } from "@tibiarise/ui";
-import { format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -47,6 +45,7 @@ import {
   toggleDropSold,
   updateDrop,
 } from "@/app/actions/party.actions";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   createPartyDrop,
@@ -56,6 +55,13 @@ import {
   usePartyDrops,
   useSearchItems,
 } from "@/queries/party.queries";
+import { formatShortDate } from "./party-format";
+
+const FIELD_LABEL = "text-[13px] text-ink-2";
+const PRIMARY_BUTTON =
+  "inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60";
+const ICON_BUTTON =
+  "inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-paper-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 type AddDropError = "validation" | "unauthorized" | "forbidden" | "internal";
 
@@ -67,7 +73,7 @@ interface DropsTabProps {
 
 export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const { data: drops, isLoading } = usePartyDrops(partyId, period);
   const { invalidateAll } = useInvalidatePartyData();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -232,19 +238,129 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
   const formatGold = (value: string) => {
     const num = parseInt(value, 10);
     if (Number.isNaN(num)) return "0";
-    return num.toLocaleString(locale);
+    return formatNumber(num, locale);
   };
+
+  const currencyField = (
+    current: "GOLD" | "TIBIA_COIN",
+    onChange: (value: "GOLD" | "TIBIA_COIN") => void,
+    id: string,
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      <span id={id} className={FIELD_LABEL}>
+        {t("drops.currencyLabel")}
+      </span>
+      <Select
+        value={current}
+        onValueChange={(v) => onChange(v as "GOLD" | "TIBIA_COIN")}
+      >
+        <SelectTrigger aria-labelledby={id}>
+          <SelectValue placeholder={t("drops.currencyLabel")} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="GOLD">{t("drops.gold")}</SelectItem>
+          <SelectItem value="TIBIA_COIN">{t("drops.tibiaCoin")}</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+
+  const sourceField = (
+    current: string,
+    onChange: (value: string) => void,
+    id: string,
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {t("drops.sourceLabel")}
+      </label>
+      <div className="relative">
+        <MapPinIcon
+          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-2"
+          size={16}
+          aria-hidden="true"
+        />
+        <Input
+          id={id}
+          value={current}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={t("drops.sourcePlaceholder")}
+          className="pl-10"
+        />
+      </div>
+    </div>
+  );
+
+  const soldField = (
+    checked: boolean,
+    onChange: (value: boolean) => void,
+    id: string,
+  ) => (
+    <label
+      htmlFor={id}
+      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-full bg-paper-3 px-4 text-[14px] text-ink"
+    >
+      <Checkbox
+        id={id}
+        checked={checked}
+        onCheckedChange={(value) => onChange(value as boolean)}
+      />
+      {t("drops.sold")}
+    </label>
+  );
+
+  const dateField = (
+    current: Date | undefined,
+    onChange: (value: Date | undefined) => void,
+    id: string,
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      <span id={id} className={FIELD_LABEL}>
+        {t("drops.dateLabel")}
+      </span>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-labelledby={id}
+            aria-describedby={`${id}-value`}
+            className={cn(
+              "flex h-11 w-full cursor-pointer items-center gap-2 rounded-full bg-paper-3 px-4 text-left text-[14px] transition-colors hover:bg-paper-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+              current ? "text-ink" : "text-ink-2",
+            )}
+          >
+            <CalendarIcon className="size-4 text-ink-2" aria-hidden="true" />
+            <span id={`${id}-value`}>
+              {current ? formatShortDate(current, locale) : t("drops.pickDate")}
+            </span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <Calendar
+            mode="single"
+            selected={current}
+            onSelect={onChange}
+            initialFocus
+            disabled={(date) =>
+              date > new Date() || date < new Date("1900-01-01")
+            }
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-12">
-        <div className="animate-spin h-8 w-8 border-2 border-ink border-t-transparent rounded-full" />
+      <div aria-busy="true" className="flex flex-col gap-4">
+        <Skeleton className="ml-auto h-11 w-48 rounded-full" />
+        <Skeleton className="h-[320px] rounded-[28px]" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Dialog
           open={dialogOpen}
@@ -254,24 +370,27 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
           }}
         >
           <DialogTrigger asChild>
-            <button className="inline-flex items-center gap-1.5 bg-ink text-paper font-sans text-[13px] font-medium rounded-sm px-4 py-2 cursor-pointer transition-opacity hover:opacity-90">
-              <PlusIcon size={14} />
+            <button type="button" className={PRIMARY_BUTTON}>
+              <PlusIcon size={14} aria-hidden="true" />
               {t("drops.addButton")}
             </button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader className="mb-4 mt-4">
-              <DialogTitle className="text-2xl font-sans font-medium">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[460px]">
+            <DialogHeader className="pr-10">
+              <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
                 {t("drops.addTitle")}
               </DialogTitle>
-              <DialogDescription className="text-ink-3">
+              <DialogDescription className="text-[14px] text-ink-2">
                 {t("drops.addDescription")}
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleAdd} className="space-y-4">
-              <div className="space-y-2 relative">
-                <Label>{t("drops.itemLabel")}</Label>
+            <form onSubmit={handleAdd} className="flex flex-col gap-3">
+              <div className="relative flex flex-col gap-1.5">
+                <label htmlFor="drop-item" className={FIELD_LABEL}>
+                  {t("drops.itemLabel")}
+                </label>
                 <Input
+                  id="drop-item"
                   value={itemSearch}
                   onChange={(e) => {
                     setItemSearch(e.target.value);
@@ -280,79 +399,73 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={t("drops.itemPlaceholder")}
+                  autoComplete="off"
                   required
                 />
                 {showSuggestions &&
                   searchResults &&
                   searchResults.length > 0 && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-paper-2 border border-border rounded-lg max-h-48 overflow-y-auto">
+                    <div className="absolute top-full right-0 left-0 z-50 mt-1 flex max-h-56 flex-col overflow-y-auto rounded-[18px] bg-paper-2 p-1.5 shadow-[var(--shadow-lg)]">
                       {searchResults.map((item) => (
-                        <Button
+                        <button
                           key={item.name}
                           type="button"
                           onClick={() => handleSelectItem(item)}
-                          className="w-full text-left px-3 py-2 hover:bg-accent/50 text-sm transition-colors"
+                          className="flex min-h-11 w-full cursor-pointer items-center rounded-[12px] px-3 text-left text-[14px] text-ink transition-colors hover:bg-paper-3 focus-visible:bg-paper-3 focus-visible:outline-none"
                         >
                           {item.name}
-                        </Button>
+                        </button>
                       ))}
                     </div>
                   )}
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>{t("drops.quantityLabel")}</Label>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="drop-quantity" className={FIELD_LABEL}>
+                    {t("drops.quantityLabel")}
+                  </label>
                   <Input
+                    id="drop-quantity"
                     type="number"
                     min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("drops.valueLabel")}</Label>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="drop-value" className={FIELD_LABEL}>
+                    {t("drops.valueLabel")}
+                  </label>
                   <Input
+                    id="drop-value"
+                    inputMode="numeric"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
                   />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label>{t("drops.currencyLabel")}</Label>
-                <Select
-                  value={currency}
-                  onValueChange={(v) => setCurrency(v as "GOLD" | "TIBIA_COIN")}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select currency" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectLabel>Currency</SelectLabel>
-                      <SelectItem value="GOLD">Gold</SelectItem>
-                      <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
+              {currencyField(currency, setCurrency, "drop-currency")}
               {members.length > 0 && (
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-1.5">
-                    <UserIcon size={13} className="text-ink-3" />
-                    Dropped by
-                  </Label>
+                <div className="flex flex-col gap-1.5">
+                  <span id="drop-character" className={FIELD_LABEL}>
+                    {t("drops.droppedBy")}
+                  </span>
                   <Select
                     value={characterName || "__none__"}
                     onValueChange={(v) =>
                       setCharacterName(v === "__none__" ? "" : v)
                     }
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select character (optional)" />
+                    <SelectTrigger aria-labelledby="drop-character">
+                      <SelectValue
+                        placeholder={t("drops.droppedByPlaceholder")}
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">— None —</SelectItem>
+                      <SelectItem value="__none__">
+                        {t("drops.nobody")}
+                      </SelectItem>
                       {members.map((m) => (
                         <SelectItem key={m.id} value={m.character.name}>
                           {m.character.name}
@@ -362,102 +475,57 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                   </Select>
                 </div>
               )}
-              <div className="space-y-2">
-                <Label>{t("drops.sourceLabel")}</Label>
-                <div className="relative">
-                  <MapPinIcon
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3"
-                    size={16}
-                  />
-                  <Input
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    placeholder={t("drops.sourcePlaceholder")}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="sold"
-                  checked={sold}
-                  onCheckedChange={(checked) => setSold(checked as boolean)}
-                />
-                <Label htmlFor="sold" className="cursor-pointer">
-                  {t("drops.sold")}
-                </Label>
-              </div>
-              <div className="space-y-2">
-                <Label>{t("drops.dateLabel")}</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !date && "text-ink-3",
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {date ? format(date, "PPP") : <span>Pick a date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={date}
-                      onSelect={setDate}
-                      initialFocus
-                      disabled={(date) =>
-                        date > new Date() || date < new Date("1900-01-01")
-                      }
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
+              {sourceField(source, setSource, "drop-source")}
+              {soldField(sold, setSold, "sold")}
+              {dateField(date, setDate, "drop-date")}
               {addError && (
                 <div
                   role="alert"
-                  className="rounded-sm border border-terra/30 bg-terra-light px-3 py-2 text-[12px] text-terra"
+                  className="rounded-[16px] bg-paper-3 px-4 py-3 text-[14px] text-danger"
                 >
                   {t(`drops.addErrors.${addError}`)}
                 </div>
               )}
-              <Button
+              <button
                 type="submit"
                 disabled={loading || (!selectedItem && !itemSearch)}
-                className="w-full rounded-lg py-5"
+                className={cn(PRIMARY_BUTTON, "mt-2 w-full")}
               >
                 {loading ? t("drops.adding") : t("drops.addButton")}
-              </Button>
+              </button>
             </form>
           </DialogContent>
         </Dialog>
 
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader className="mb-4 mt-4">
-              <DialogTitle className="text-2xl font-sans font-medium">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[460px]">
+            <DialogHeader className="pr-10">
+              <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
                 {t("drops.editTitle")}
               </DialogTitle>
-              <DialogDescription className="text-ink-3">
+              <DialogDescription className="text-[14px] text-ink-2">
                 {t("drops.editDescription")}
               </DialogDescription>
             </DialogHeader>
             {editingDrop && (
-              <form onSubmit={handleUpdate} className="space-y-4">
-                <div className="space-y-2">
-                  <Label>{t("drops.itemLabel")}</Label>
+              <form onSubmit={handleUpdate} className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="edit-drop-item" className={FIELD_LABEL}>
+                    {t("drops.itemLabel")}
+                  </label>
                   <Input
+                    id="edit-drop-item"
                     value={editingDrop.itemName}
                     disabled
-                    className="opacity-70"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>{t("drops.quantityLabel")}</Label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="edit-drop-quantity" className={FIELD_LABEL}>
+                      {t("drops.quantityLabel")}
+                    </label>
                     <Input
+                      id="edit-drop-quantity"
                       type="number"
                       min="1"
                       value={editingDrop.quantity}
@@ -469,9 +537,13 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                       }
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>{t("drops.valueLabel")}</Label>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="edit-drop-value" className={FIELD_LABEL}>
+                      {t("drops.valueLabel")}
+                    </label>
                     <Input
+                      id="edit-drop-value"
+                      inputMode="numeric"
                       value={editingDrop.value}
                       onChange={(e) =>
                         setEditingDrop({
@@ -482,103 +554,29 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("drops.currencyLabel")}</Label>
-                  <Select
-                    value={editingDrop.currency}
-                    onValueChange={(v) =>
-                      setEditingDrop({
-                        ...editingDrop,
-                        currency: v as "GOLD" | "TIBIA_COIN",
-                      })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select currency" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectLabel>Currency</SelectLabel>
-                        <SelectItem value="GOLD">Gold</SelectItem>
-                        <SelectItem value="TIBIA_COIN">Tibia Coin</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("drops.sourceLabel")}</Label>
-                  <div className="relative">
-                    <MapPinIcon
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3"
-                      size={16}
-                    />
-                    <Input
-                      value={editingDrop.source}
-                      onChange={(e) =>
-                        setEditingDrop({
-                          ...editingDrop,
-                          source: e.target.value,
-                        })
-                      }
-                      placeholder={t("drops.sourcePlaceholder")}
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="edit-sold"
-                    checked={editingDrop.sold}
-                    onCheckedChange={(checked) =>
-                      setEditingDrop({
-                        ...editingDrop,
-                        sold: checked as boolean,
-                      })
-                    }
-                  />
-                  <Label htmlFor="edit-sold" className="cursor-pointer">
-                    {t("drops.sold")}
-                  </Label>
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("drops.dateLabel")}</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !editDate && "text-ink-3",
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {editDate ? (
-                          format(editDate, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={editDate}
-                        onSelect={setEditDate}
-                        initialFocus
-                        disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
-                        }
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-                <Button
+                {currencyField(
+                  editingDrop.currency,
+                  (currency) => setEditingDrop({ ...editingDrop, currency }),
+                  "edit-drop-currency",
+                )}
+                {sourceField(
+                  editingDrop.source,
+                  (source) => setEditingDrop({ ...editingDrop, source }),
+                  "edit-drop-source",
+                )}
+                {soldField(
+                  editingDrop.sold,
+                  (sold) => setEditingDrop({ ...editingDrop, sold }),
+                  "edit-sold",
+                )}
+                {dateField(editDate, setEditDate, "edit-drop-date")}
+                <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-lg py-5"
+                  className={cn(PRIMARY_BUTTON, "mt-2 w-full")}
                 >
                   {loading ? t("drops.updating") : t("drops.updateButton")}
-                </Button>
+                </button>
               </form>
             )}
           </DialogContent>
@@ -586,117 +584,144 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
       </div>
 
       {!drops || drops.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-md bg-paper-2">
-          <GemIcon className="h-8 w-8 text-ink-4 mb-3" />
-          <p className="font-mono text-[12px] text-ink-3">
-            {t("drops.noDrops")}
-          </p>
-        </div>
+        <EmptyState
+          tone="surface"
+          className="rounded-[28px]"
+          icon={<GemIcon size={32} />}
+          title={t("drops.noDrops")}
+          description={t("drops.addDescription")}
+        />
       ) : (
-        <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table className="w-full text-sm">
-              <TableHeader>
-                <TableRow className="bg-paper-3 border-b border-border">
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("drops.table.item")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 text-right">
-                    {t("drops.table.quantity")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 text-right">
-                    {t("drops.table.value")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4 text-right">
-                    {t("drops.table.total")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    Dropped by
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("drops.table.status")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("drops.table.date")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5 w-[56px]" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {drops.map((d) => (
-                  <TableRow
-                    key={d.id}
-                    className={`border-b border-border hover:bg-paper-3 transition-colors ${d.sold ? "opacity-60" : ""}`}
-                  >
-                    <TableCell className="px-4 py-3">
+        <div
+          data-reveal=""
+          className="rounded-[28px] bg-paper-2 p-3 shadow-[var(--shadow)] sm:p-4"
+        >
+          <SoftTable minWidth={820}>
+            <SoftTableHead>
+              <tr>
+                <SoftTableHeaderCell>
+                  {t("drops.table.item")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("drops.table.quantity")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("drops.table.value")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("drops.table.total")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell>
+                  {t("drops.droppedBy")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell>
+                  {t("drops.table.status")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell>
+                  {t("drops.table.date")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell className="w-[100px]">
+                  <span className="sr-only">{t("drops.table.actions")}</span>
+                </SoftTableHeaderCell>
+              </tr>
+            </SoftTableHead>
+            <SoftTableBody>
+              {drops.map((d) => {
+                const tc = d.currency === "TIBIA_COIN" ? " TC" : "";
+                const total = BigInt(d.quantity) * BigInt(d.value);
+                return (
+                  <SoftTableRow key={d.id}>
+                    <SoftTableCell className="text-[14px]">
                       <div
-                        className={`text-[13px] font-medium text-ink ${d.sold ? "line-through" : ""}`}
+                        className={cn(
+                          "font-medium",
+                          d.sold ? "text-ink-2 line-through" : "text-ink",
+                        )}
                       >
                         {d.itemName}
                       </div>
                       {d.source && (
-                        <div className="flex items-center gap-1 font-mono text-[10px] text-ink-4 mt-0.5">
-                          <MapPinIcon size={9} />
+                        <div className="mt-0.5 flex items-center gap-1 text-[12px] text-ink-2">
+                          <MapPinIcon size={12} aria-hidden="true" />
                           {d.source}
                         </div>
                       )}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-3">
-                      {d.quantity}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-2">
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className="text-[14px] text-ink-2"
+                    >
+                      {formatNumber(d.quantity, locale)}
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className="whitespace-nowrap text-[14px] text-ink-2"
+                    >
                       {formatGold(d.value)}
-                      {d.currency === "TIBIA_COIN" ? " TC" : ""}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] font-medium text-ink">
-                      {(BigInt(d.quantity) * BigInt(d.value)).toLocaleString(
-                        locale,
-                      )}
-                      {d.currency === "TIBIA_COIN" ? " TC" : ""}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 font-mono text-[12px] text-ink-4">
+                      {tc}
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className="whitespace-nowrap text-[14px] font-semibold text-ink"
+                    >
+                      {formatNumber(total, locale)}
+                      {tc}
+                    </SoftTableCell>
+                    <SoftTableCell className="text-[14px] text-ink-2">
                       {d.characterName ? (
-                        <span className="flex items-center gap-1">
-                          <UserIcon size={11} className="flex-shrink-0" />
+                        <span className="flex items-center gap-1.5">
+                          <UserIcon
+                            size={13}
+                            className="shrink-0"
+                            aria-hidden="true"
+                          />
                           {d.characterName}
                         </span>
                       ) : (
                         <span>—</span>
                       )}
-                    </TableCell>
-                    <TableCell className="px-4 py-3">
-                      <button
-                        type="button"
+                    </SoftTableCell>
+                    <SoftTableCell>
+                      <Chip
+                        size="sm"
+                        tone={d.sold ? "brand" : "surface"}
                         onClick={() => handleToggleSold(d.id)}
-                        className="font-mono text-[10px] font-medium bg-paper-3 text-ink-3 border border-border px-[9px] py-[3px] rounded-full hover:border-border-strong transition-colors cursor-pointer"
                       >
                         {d.sold ? t("drops.sold") : t("drops.unsold")}
-                      </button>
-                    </TableCell>
-                    <TableCell className="px-4 py-3 font-mono text-[11px] text-ink-3">
-                      {new Date(d.droppedAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
+                      </Chip>
+                    </SoftTableCell>
+                    <SoftTableCell className="whitespace-nowrap text-[14px] text-ink-2">
+                      {formatShortDate(d.droppedAt, locale)}
+                    </SoftTableCell>
+                    <SoftTableCell align="right" className="py-0.5 pr-1">
+                      <div className="flex items-center justify-end">
                         <button
+                          type="button"
                           onClick={() => handleEditClick(d)}
-                          className="text-ink-4 hover:text-ink-2 transition-colors p-1 cursor-pointer"
+                          aria-label={t("drops.editLabel", {
+                            item: d.itemName,
+                          })}
+                          className={ICON_BUTTON}
                         >
-                          <PencilIcon size={13} />
+                          <PencilIcon size={16} aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(d.id)}
-                          className="text-ink-4 hover:text-ink-2 transition-colors p-1 cursor-pointer"
+                          aria-label={t("drops.deleteLabel", {
+                            item: d.itemName,
+                          })}
+                          className={ICON_BUTTON}
                         >
-                          <Trash2Icon size={13} />
+                          <Trash2Icon size={16} aria-hidden="true" />
                         </button>
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                    </SoftTableCell>
+                  </SoftTableRow>
+                );
+              })}
+            </SoftTableBody>
+          </SoftTable>
         </div>
       )}
     </div>

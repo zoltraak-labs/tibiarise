@@ -60,3 +60,6 @@ apps/web/public/swe-worker*
 
 # Specs
 .specs
+
+# Vercel CLI link
+.vercel

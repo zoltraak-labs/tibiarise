@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "../utils/cn";
 
 const alertVariants = cva(
-  "relative w-full rounded-sm border px-4 py-3 text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current [&>svg]:shrink-0",
+  "relative w-full rounded-[18px] border-0 px-4 py-3 text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current [&>svg]:shrink-0",
   {
     variants: {
       variant: {

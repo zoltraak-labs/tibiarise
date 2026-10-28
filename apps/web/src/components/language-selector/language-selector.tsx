@@ -26,21 +26,30 @@ export const LanguageSelector = () => {
     <Select onValueChange={onClick} defaultValue={locale}>
       <SelectTrigger
         aria-label={t("language")}
-        className="w-11 h-11 sm:w-9 sm:h-9 p-0 border-0 shadow-none bg-transparent text-foreground/60 hover:text-foreground [&>svg:last-child]:hidden"
+        className="h-11 w-11 justify-center rounded-full border-0 bg-transparent p-0 text-ink-3 shadow-none hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] [&>svg:last-child]:hidden"
       >
-        <GlobeIcon size={13} />
+        <GlobeIcon size={18} aria-hidden="true" />
       </SelectTrigger>
       <SelectContent className="min-w-0">
         <SelectGroup>
-          <SelectLabel className="pl-2 pr-2">Language</SelectLabel>
+          <SelectLabel className="px-2">{t("language")}</SelectLabel>
           <SelectItem value="en">
-            <US title="United States" className="h-4" />
+            <span lang="en" className="flex items-center gap-2">
+              <US aria-hidden="true" className="h-4" />
+              English
+            </span>
           </SelectItem>
           <SelectItem value="pt">
-            <BR title="Brazil" className="h-4" />
+            <span lang="pt" className="flex items-center gap-2">
+              <BR aria-hidden="true" className="h-4" />
+              Português
+            </span>
           </SelectItem>
           <SelectItem value="es">
-            <ES title="Spain" className="h-4" />
+            <span lang="es" className="flex items-center gap-2">
+              <ES aria-hidden="true" className="h-4" />
+              Español
+            </span>
           </SelectItem>
         </SelectGroup>
       </SelectContent>

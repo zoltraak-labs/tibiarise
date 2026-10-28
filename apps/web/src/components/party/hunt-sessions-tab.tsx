@@ -7,26 +7,26 @@ import {
   TrashIcon as Trash2Icon,
 } from "@phosphor-icons/react";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  EmptyState,
   Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Skeleton,
+  SoftTable,
+  SoftTableBody,
+  SoftTableCell,
+  SoftTableHead,
+  SoftTableHeaderCell,
+  SoftTableRow,
   Textarea,
 } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
@@ -38,12 +38,21 @@ import {
   getPlayerMappingOptions,
   UNASSIGNED_PLAYER_MAPPING,
 } from "@/domains/party-tracking/player-mapping";
+import { type AppLocale, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   useInvalidatePartyData,
   usePartyHuntSessions,
   useSearchHuntingPlaces,
 } from "@/queries/party.queries";
 import { parseSessionData } from "@/services/loot-split/parse-players-data";
+import { formatDuration, formatShortDate } from "./party-format";
+
+const FIELD_LABEL = "text-[13px] text-ink-2";
+const PRIMARY_BUTTON =
+  "inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60";
+const ICON_BUTTON =
+  "inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-paper-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 interface HuntSessionsTabProps {
   partyId: string;
@@ -125,7 +134,7 @@ export function HuntSessionsTab({
   members = [],
 }: HuntSessionsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const { data: sessions, isLoading } = usePartyHuntSessions(partyId, period);
   const { invalidateAll } = useInvalidatePartyData();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -218,41 +227,42 @@ export function HuntSessionsTab({
   const formatGold = (value: string) => {
     const num = parseInt(value, 10);
     if (Number.isNaN(num)) return "0";
-    return num.toLocaleString(locale);
+    return formatNumber(num, locale);
   };
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-12">
-        <div className="animate-spin h-8 w-8 border-2 border-ink border-t-transparent rounded-full" />
+      <div aria-busy="true" className="flex flex-col gap-4">
+        <Skeleton className="ml-auto h-11 w-40 rounded-full" />
+        <Skeleton className="h-[320px] rounded-[28px]" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <button className="inline-flex items-center gap-1.5 bg-ink text-paper font-sans text-[13px] font-medium rounded-sm px-4 py-2 cursor-pointer transition-opacity hover:opacity-90">
-              <PlusIcon size={14} />
+            <button type="button" className={PRIMARY_BUTTON}>
+              <PlusIcon size={14} aria-hidden="true" />
               {t("sessions.addButton")}
             </button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader className="mb-4 mt-4">
-              <DialogTitle className="text-2xl font-sans font-medium">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[520px]">
+            <DialogHeader className="pr-10">
+              <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
                 {t("sessions.addTitle")}
               </DialogTitle>
-              <DialogDescription className="text-ink-3">
+              <DialogDescription className="text-[14px] text-ink-2">
                 {t("sessions.addDescription")}
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleAdd} className="space-y-4">
-              <div className="space-y-2 relative">
-                <Label htmlFor="hunt-session-name">
+            <form onSubmit={handleAdd} className="flex flex-col gap-3">
+              <div className="relative flex flex-col gap-1.5">
+                <label htmlFor="hunt-session-name" className={FIELD_LABEL}>
                   {t("sessions.huntNameLabel")}
-                </Label>
+                </label>
                 <Input
                   id="hunt-session-name"
                   value={huntName}
@@ -262,32 +272,36 @@ export function HuntSessionsTab({
                     setShowSuggestions(true);
                   }}
                   onFocus={() => setShowSuggestions(true)}
-                  // onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                   placeholder={t("sessions.huntNamePlaceholder")}
+                  autoComplete="off"
                 />
                 {showSuggestions &&
                   searchResults &&
                   searchResults.length > 0 &&
                   !selectedHunt && (
-                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-paper-2 border border-border rounded-md max-h-48 overflow-y-auto">
+                    <div className="absolute top-full right-0 left-0 z-50 mt-1 flex max-h-56 flex-col overflow-y-auto rounded-[18px] bg-paper-2 p-1.5 shadow-[var(--shadow-lg)]">
                       {searchResults.map((place) => (
-                        <Button
+                        <button
                           key={place.name}
                           type="button"
                           onClick={() => handleSelectHunt(place.name)}
-                          className="w-full text-left px-3 py-2 hover:bg-accent/50 text-sm transition-colors flex items-center gap-2"
+                          className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[12px] px-3 text-left text-[14px] text-ink transition-colors hover:bg-paper-3 focus-visible:bg-paper-3 focus-visible:outline-none"
                         >
-                          <MapPinIcon size={14} className="text-ink-3" />
+                          <MapPinIcon
+                            size={14}
+                            className="shrink-0 text-ink-2"
+                            aria-hidden="true"
+                          />
                           {place.name}
-                        </Button>
+                        </button>
                       ))}
                     </div>
                   )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="hunt-session-data">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="hunt-session-data" className={FIELD_LABEL}>
                   {t("sessions.sessionDataLabel")}
-                </Label>
+                </label>
                 <Textarea
                   id="hunt-session-data"
                   value={rawData}
@@ -323,30 +337,30 @@ export function HuntSessionsTab({
                     }
                   }}
                   placeholder={t("sessions.sessionDataPlaceholder")}
-                  className="h-40 font-mono text-sm"
+                  className="h-40 font-mono text-[12px] sm:text-[12px]"
                 />
               </div>
 
               {unrecognizedPlayers.length > 0 && (
-                <div className="p-4 rounded-md bg-accent/50 border border-border space-y-3">
+                <div className="flex flex-col gap-3 rounded-[20px] bg-paper-3 p-4">
                   <div>
-                    <h4 className="text-sm font-medium text-ink">
+                    <h4 className="text-[15px] font-semibold text-ink">
                       {t("sessions.playerMappings.title")}
                     </h4>
                     <p
                       id="guest-mapping-description"
-                      className="mt-1 text-xs text-ink-3"
+                      className="mt-1 text-[13px] text-ink-2"
                     >
                       {t("sessions.playerMappings.description")}
                     </p>
                   </div>
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     {unrecognizedPlayers.map((name) => (
                       <div
                         key={name}
-                        className="flex items-center justify-between gap-4 text-sm"
+                        className="flex items-center justify-between gap-3 text-[14px]"
                       >
-                        <span className="font-mono text-ink-3 truncate max-w-[150px]">
+                        <span className="max-w-[150px] truncate font-medium text-ink">
                           {name}
                         </span>
                         <Select
@@ -368,7 +382,8 @@ export function HuntSessionsTab({
                               name,
                             })}
                             aria-describedby="guest-mapping-description"
-                            className="px-2 py-1 text-sm"
+                            size="sm"
+                            className="w-auto min-w-0 flex-1 bg-paper-2 sm:max-w-[240px]"
                           >
                             <SelectValue
                               placeholder={t(
@@ -395,93 +410,112 @@ export function HuntSessionsTab({
                   </div>
                 </div>
               )}
-              <Button
+              <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg py-5"
+                className={cn(PRIMARY_BUTTON, "mt-2 w-full")}
               >
                 {loading ? t("sessions.adding") : t("sessions.addButton")}
-              </Button>
+              </button>
             </form>
           </DialogContent>
         </Dialog>
       </div>
 
       {!sessions || sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-md bg-paper-2">
-          <SwordsIcon className="h-8 w-8 text-ink-4 mb-3" />
-          <p className="font-mono text-[12px] text-ink-3">
-            {t("sessions.noSessions")}
-          </p>
-        </div>
+        <EmptyState
+          tone="surface"
+          className="rounded-[28px]"
+          icon={<SwordsIcon size={32} />}
+          title={t("sessions.noSessions")}
+          description={t("sessions.addDescription")}
+        />
       ) : (
-        <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table className="w-full text-sm">
-              <TableHeader>
-                <TableRow className="border-b border-border bg-paper-3">
-                  <TableHead className="text-left px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("sessions.table.name")}
-                  </TableHead>
-                  <TableHead className="text-left px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("sessions.table.date")}
-                  </TableHead>
-                  <TableHead className="text-right px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("sessions.table.loot")}
-                  </TableHead>
-                  <TableHead className="text-right px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("sessions.table.supplies")}
-                  </TableHead>
-                  <TableHead className="text-right px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("sessions.table.balance")}
-                  </TableHead>
-                  <TableHead className="text-right px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-ink-4">
-                    {t("sessions.table.duration")}
-                  </TableHead>
-                  <TableHead className="px-4 py-2.5" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sessions.map((s) => (
-                  <TableRow
-                    key={s.id}
-                    className="border-b border-border hover:bg-paper-3 transition-colors"
-                  >
-                    <TableCell className="px-4 py-3 text-[13px] font-medium text-ink">
+        <div
+          data-reveal=""
+          className="rounded-[28px] bg-paper-2 p-3 shadow-[var(--shadow)] sm:p-4"
+        >
+          <SoftTable minWidth={640}>
+            <SoftTableHead>
+              <tr>
+                <SoftTableHeaderCell>
+                  {t("sessions.table.name")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell>
+                  {t("sessions.table.date")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("sessions.table.loot")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("sessions.table.supplies")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("sessions.table.balance")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell align="right">
+                  {t("sessions.table.duration")}
+                </SoftTableHeaderCell>
+                <SoftTableHeaderCell className="w-14">
+                  <span className="sr-only">{t("sessions.table.actions")}</span>
+                </SoftTableHeaderCell>
+              </tr>
+            </SoftTableHead>
+            <SoftTableBody>
+              {sessions.map((s) => {
+                const positive = parseInt(s.balance, 10) >= 0;
+                return (
+                  <SoftTableRow key={s.id}>
+                    <SoftTableCell className="text-[14px] font-medium">
                       {s.huntName}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 font-mono text-[12px] text-ink-3">
-                      {new Date(s.huntDate).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-2">
+                    </SoftTableCell>
+                    <SoftTableCell className="whitespace-nowrap text-[14px] text-ink-2">
+                      {formatShortDate(s.huntDate, locale)}
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className="whitespace-nowrap text-[14px] text-ink-2"
+                    >
                       {formatGold(s.loot)}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-terra">
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className="whitespace-nowrap text-[14px] text-ink-2"
+                    >
                       {formatGold(s.supplies)}
-                    </TableCell>
-                    <TableCell
-                      className={`px-4 py-3 text-right font-mono text-[12px] ${parseInt(s.balance, 10) >= 0 ? "text-ink" : "text-terra"}`}
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className={cn(
+                        "whitespace-nowrap text-[14px] font-semibold",
+                        positive ? "text-brand-text" : "text-danger",
+                      )}
                     >
                       {formatGold(s.balance)}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right font-mono text-[12px] text-ink-2">
-                      {s.duration
-                        ? `${Math.floor(s.duration / 60)}h ${s.duration % 60}m`
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="px-4 py-3 text-right">
+                    </SoftTableCell>
+                    <SoftTableCell
+                      align="right"
+                      className="whitespace-nowrap text-[14px] text-ink-2"
+                    >
+                      {s.duration ? formatDuration(s.duration) : "—"}
+                    </SoftTableCell>
+                    <SoftTableCell align="right" className="py-0.5 pr-1">
                       <button
+                        type="button"
                         onClick={() => handleDelete(s.id)}
-                        className="text-ink-4 hover:text-ink-2 transition-colors p-1 cursor-pointer"
+                        aria-label={t("sessions.deleteLabel", {
+                          hunt: s.huntName,
+                        })}
+                        className={ICON_BUTTON}
                       >
-                        <Trash2Icon size={14} />
+                        <Trash2Icon size={16} aria-hidden="true" />
                       </button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                    </SoftTableCell>
+                  </SoftTableRow>
+                );
+              })}
+            </SoftTableBody>
+          </SoftTable>
         </div>
       )}
     </div>
