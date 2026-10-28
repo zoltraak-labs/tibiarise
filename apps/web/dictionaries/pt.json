@@ -140,7 +140,7 @@
   },
   "CharacterPage": {
     "hero": {
-      "xpThisMonth": "XP este mês",
+      "xpThisMonth": "XP em 30 dias",
       "dayStreak": "dias seguidos",
       "avgDay": "média / dia",
       "bestDay": "melhor dia"
@@ -226,7 +226,18 @@
     "lastTrack": "Último rastreamento",
     "streakMilestones": "Marcos de sequência",
     "daysTracked": "Dias rastreados",
-    "achievements": "Conquistas",
+    "achievements": {
+      "title": "Conquistas",
+      "nextTier": "Faltam {n} para {tier}",
+      "complete": "Completa",
+      "items": {
+        "sem_intervalo": "Dias seguidos com XP",
+        "presenca": "Total de dias rastreados",
+        "ascensao": "Levels ganhos nos últimos 7 dias",
+        "a_grande_conta": "XP total acumulado",
+        "predador": "Melhor dia comparado à média de 30 dias"
+      }
+    },
     "last30Days": "Últimos 30 dias",
     "breadcrumb": "Buscar Personagem",
     "meta": {
@@ -235,6 +246,48 @@
       "description": "{name} é um {vocation} level {level} no mundo {world}. Acompanhe experiência diária, progresso de level e estatísticas de hunt no TibiaRise.",
       "descriptionFallback": "Consulte estatísticas, experiência diária e progresso de level de personagens de Tibia no TibiaRise.",
       "notFoundTitle": "Personagem Não Encontrado | TibiaRise"
+    },
+    "header": {
+      "verified": "Verificado",
+      "titleChip": "{tier} da {badge}",
+      "levelUp": "Upou · {from} → {to}",
+      "guildRank": "{rank} · {guild}",
+      "actions": {
+        "follow": "Acompanhar",
+        "compare": "Comparar",
+        "share": "Compartilhar"
+      },
+      "tiers": {
+        "novato": "Novato",
+        "cacador": "Caçador",
+        "veterano": "Veterano",
+        "mestre": "Mestre",
+        "lendario": "Lendário"
+      },
+      "badges": {
+        "sem_intervalo": "Sem Intervalo",
+        "presenca": "Presença",
+        "ascensao": "Ascensão",
+        "a_grande_conta": "A Grande Conta",
+        "predador": "Predador"
+      },
+      "levelLabel": "Level"
+    },
+    "kpis": {
+      "title": "Últimos 30 dias",
+      "xp30": "XP em 30 dias",
+      "avgDay": "Média por dia",
+      "bestDay": "Melhor dia",
+      "activeDays": "Dias ativos",
+      "ofDays": "de {n}"
+    },
+    "notFoundState": {
+      "title": "Personagem não encontrado",
+      "description": "O TibiaRise rastreia jogadores do top 1000 dos highscores do seu mundo. Se o personagem está abaixo dessa faixa, continue upando e busque de novo depois.",
+      "searchLabel": "Pesquisar outro personagem",
+      "searchPlaceholder": "Nome do personagem",
+      "search": "Buscar",
+      "track": "Adicionar {name} ao rastreamento"
     }
   },
   "ExperienceByWorldPage": {

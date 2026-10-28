@@ -140,7 +140,7 @@
   },
   "CharacterPage": {
     "hero": {
-      "xpThisMonth": "XP this month",
+      "xpThisMonth": "XP in 30 days",
       "dayStreak": "day streak",
       "avgDay": "avg / day",
       "bestDay": "best day"
@@ -226,7 +226,18 @@
     "lastTrack": "Last track",
     "streakMilestones": "Streak milestones",
     "daysTracked": "Days tracked",
-    "achievements": "Achievements",
+    "achievements": {
+      "title": "Achievements",
+      "nextTier": "{n} to {tier}",
+      "complete": "Complete",
+      "items": {
+        "sem_intervalo": "Consecutive days with XP",
+        "presenca": "Total days tracked",
+        "ascensao": "Levels gained in the last 7 days",
+        "a_grande_conta": "Total accumulated XP",
+        "predador": "Best day compared to the 30-day average"
+      }
+    },
     "last30Days": "Last 30 days",
     "breadcrumb": "Search Character",
     "meta": {
@@ -235,6 +246,48 @@
       "description": "{name} is a level {level} {vocation} on {world}. Track daily experience, level progress and hunting stats on TibiaRise.",
       "descriptionFallback": "Look up Tibia character stats, daily experience and level progress on TibiaRise.",
       "notFoundTitle": "Character Not Found | TibiaRise"
+    },
+    "header": {
+      "verified": "Verified",
+      "titleChip": "{tier} of {badge}",
+      "levelUp": "Leveled up · {from} → {to}",
+      "guildRank": "{rank} · {guild}",
+      "actions": {
+        "follow": "Follow",
+        "compare": "Compare",
+        "share": "Share"
+      },
+      "tiers": {
+        "novato": "Novice",
+        "cacador": "Hunter",
+        "veterano": "Veteran",
+        "mestre": "Master",
+        "lendario": "Legendary"
+      },
+      "badges": {
+        "sem_intervalo": "Nonstop",
+        "presenca": "Presence",
+        "ascensao": "Ascension",
+        "a_grande_conta": "The Big Account",
+        "predador": "Predator"
+      },
+      "levelLabel": "Level"
+    },
+    "kpis": {
+      "title": "Last 30 days",
+      "xp30": "XP in 30 days",
+      "avgDay": "Average per day",
+      "bestDay": "Best day",
+      "activeDays": "Active days",
+      "ofDays": "of {n}"
+    },
+    "notFoundState": {
+      "title": "Character not found",
+      "description": "TibiaRise tracks players in the top 1000 of their world's highscores. If this character is below that range, keep hunting and search again later.",
+      "searchLabel": "Search another character",
+      "searchPlaceholder": "Character name",
+      "search": "Search",
+      "track": "Add {name} to tracking"
     }
   },
   "ExperienceByWorldPage": {
