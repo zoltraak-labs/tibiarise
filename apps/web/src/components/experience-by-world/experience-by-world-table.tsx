@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
   Skeleton,
+  VocationAvatar,
 } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -34,6 +35,7 @@ const getVocationLabel = (vocation: string) => {
   if (v.includes("paladin")) return "Paladin";
   if (v.includes("sorcerer")) return "Sorcerer";
   if (v.includes("druid")) return "Druid";
+  if (v.includes("monk")) return "Monk";
   return vocation;
 };
 
@@ -42,6 +44,20 @@ export const ExperienceByWorldTable = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const { data, isLoading } = useGetExperienceByWorld();
+  const [vocationFilter, setVocationFilter] = useState("all");
+  const vocationOptions = [
+    "all",
+    "knight",
+    "paladin",
+    "sorcerer",
+    "druid",
+    "monk",
+  ];
+  const filteredRows = (data?.topGainers ?? []).filter(
+    (row) =>
+      vocationFilter === "all" ||
+      getVocationLabel(row.vocation).toLowerCase() === vocationFilter,
+  );
 
   const columns: ColumnDef<PlayerExperienceByWorld>[] = [
     {
@@ -138,7 +154,7 @@ export const ExperienceByWorldTable = () => {
   ];
 
   const table = useReactTable({
-    data: data?.topGainers || [],
+    data: filteredRows,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -192,6 +208,29 @@ export const ExperienceByWorldTable = () => {
         </div>
       </Card>
 
+      {/* Vocation filter */}
+      <div
+        role="group"
+        aria-label={t("vocationFilter.label")}
+        className="flex flex-wrap gap-2"
+      >
+        {vocationOptions.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={vocationFilter === option}
+            onClick={() => setVocationFilter(option)}
+            className={`h-9 rounded-full px-4 text-[13px] transition-colors ${
+              vocationFilter === option
+                ? "bg-brand text-[#0d0e10]"
+                : "bg-paper-3 text-ink-2 hover:text-ink"
+            }`}
+          >
+            {t(`vocationFilter.options.${option}`)}
+          </button>
+        ))}
+      </div>
+
       {/* Podium */}
       {top3.length > 0 && (
         <Card
@@ -235,20 +274,29 @@ export const ExperienceByWorldTable = () => {
             )}
             {/* 1st */}
             {first && (
-              <div className="order-1 sm:order-2 flex-1 w-full bg-sage text-paper rounded-md p-5 text-center border border-sage-mid flex flex-col justify-center">
-                <div className="font-mono text-[20px] font-medium text-paper/60 mb-2">
+              <div
+                className="order-1 sm:order-2 flex-1 w-full rounded-[24px] p-5 text-center flex flex-col justify-center items-center gap-1"
+                style={{
+                  background: "var(--gold-tint)",
+                  boxShadow:
+                    "0 0 32px color-mix(in srgb, var(--gold-text) 22%, transparent)",
+                }}
+              >
+                <div className="font-display text-[20px] font-medium text-gold-text mb-1">
                   1
                 </div>
-                <div className="w-8 h-8 rounded-full bg-paper/20 border border-paper/30 flex items-center justify-center font-mono text-[11px] font-medium text-paper mx-auto mb-2">
-                  {first.characterName[0]}
-                </div>
-                <div className="text-[13px] font-medium text-paper mb-0.5 truncate">
+                <VocationAvatar
+                  vocation={first.vocation}
+                  name={first.characterName}
+                  size={40}
+                />
+                <div className="text-[13px] font-medium text-ink mb-0.5 truncate">
                   {first.characterName}
                 </div>
-                <div className="font-mono text-[10px] text-paper/70 mb-1.5">
+                <div className="font-mono text-[10px] text-ink-3 mb-1.5">
                   lv. {first.level}
                 </div>
-                <div className="font-mono text-[11px] font-medium text-paper">
+                <div className="font-mono text-[11px] font-medium text-gold-text">
                   {formatNumberToLocale(first.experienceGained)}
                 </div>
               </div>

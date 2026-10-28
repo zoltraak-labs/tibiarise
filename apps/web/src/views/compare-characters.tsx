@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CrownIcon, Sword, TrendUp } from "@phosphor-icons/react";
+import { ArrowsLeftRight, CrownIcon, TrendUp } from "@phosphor-icons/react";
 import {
   Button,
   Form,
@@ -9,13 +9,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  type FrameTier,
   Input,
+  ProfileFrame,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  VocationAvatar,
 } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -37,6 +40,11 @@ import { Link } from "@/i18n/routing";
 import { type AppLocale, formatDate } from "@/lib/format";
 import type { CharacterData } from "@/models/character-data.model";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
+import {
+  type BadgeId,
+  type BadgeTier,
+  calculateBadges,
+} from "@/utils/calculate-badges";
 import { formatNumberToLocale } from "@/utils/format-number";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -79,39 +87,45 @@ function CharHeader({
   char: CharacterData;
   side: "left" | "right";
 }) {
+  const t = useTranslations("CompareCharactersPage");
   const info = char.character;
   const isLeft = side === "left";
+  const top = calculateBadges(char).reduce<BadgeTier>((best, badge) => {
+    const order: BadgeTier[] = [
+      "none",
+      "novato",
+      "cacador",
+      "veterano",
+      "mestre",
+      "lendario",
+    ];
+    return order.indexOf(badge.tier) > order.indexOf(best) ? badge.tier : best;
+  }, "none");
 
   return (
     <div
-      className={`flex flex-col items-center gap-3 py-6 px-4 ${isLeft ? "border-r border-border" : ""}`}
+      className={`flex flex-col items-center gap-3 px-4 py-6 ${isLeft ? "border-r border-border" : ""}`}
     >
-      <div className="relative">
-        <div
-          className={`w-14 h-14 rounded-pill flex items-center justify-center font-sans text-lg font-medium border
-          ${isLeft ? "bg-sage-light border-sage text-sage-dark" : "bg-paper-3 border-border text-ink-2"}`}
-        >
-          {initials(info.name)}
-        </div>
-      </div>
+      <ProfileFrame tier={top as FrameTier} size={88}>
+        <VocationAvatar vocation={info.vocation} name={info.name} size="fill" />
+      </ProfileFrame>
       <div className="text-center space-y-1">
-        <div className="text-base font-medium text-ink">{info.name}</div>
-        <div className="text-xs text-ink-3 font-mono">
+        <div className="font-display text-[22px] font-medium text-ink">
+          {info.name}
+        </div>
+        <div className="font-mono text-xs text-ink-3">
           {info.vocation} · {info.world}
         </div>
         {info.guild?.name && (
-          <div
-            className={`text-[11px] font-medium ${isLeft ? "text-sage" : "text-ink-2"}`}
-          >
+          <div className="text-[11px] font-medium text-ink-2">
+            {info.guild.rank ? `${info.guild.rank} · ` : ""}
             {info.guild.name}
           </div>
         )}
       </div>
-      <div className="flex gap-2">
-        <span className="font-mono text-[10px] bg-paper-3 border border-border rounded-pill px-3 py-1 text-ink-3">
-          Lv {info.level}
-        </span>
-      </div>
+      <span className="rounded-full bg-paper-3 px-3 py-1 font-mono text-[11px] text-ink-2">
+        {t("stats.levelChip", { level: info.level })}
+      </span>
     </div>
   );
 }
@@ -227,9 +241,94 @@ function CompareSkeleton() {
 
 // ── Main view ─────────────────────────────────────────────────────────────────
 
+const DUEL_ORDER: BadgeId[] = [
+  "sem_intervalo",
+  "presenca",
+  "ascensao",
+  "a_grande_conta",
+  "predador",
+];
+
+const TIER_RANK: Record<BadgeTier, number> = {
+  none: 0,
+  novato: 1,
+  cacador: 2,
+  veterano: 3,
+  mestre: 4,
+  lendario: 5,
+};
+
+/** Achievements side by side, with a score of how many each character wins. */
+function AchievementDuel({ a, b }: { a: CharacterData; b: CharacterData }) {
+  const t = useTranslations("CompareCharactersPage");
+  const tHeader = useTranslations("CharacterPage.header");
+  const badgesA = calculateBadges(a);
+  const badgesB = calculateBadges(b);
+
+  const rows = DUEL_ORDER.map((id) => {
+    const left = badgesA.find((badge) => badge.id === id);
+    const right = badgesB.find((badge) => badge.id === id);
+    return {
+      id,
+      leftTier: left?.tier ?? "none",
+      rightTier: right?.tier ?? "none",
+    };
+  });
+  const winsLeft = rows.filter(
+    (r) => TIER_RANK[r.leftTier] > TIER_RANK[r.rightTier],
+  ).length;
+  const winsRight = rows.filter(
+    (r) => TIER_RANK[r.rightTier] > TIER_RANK[r.leftTier],
+  ).length;
+  const tierLabel = (tier: BadgeTier) =>
+    tier === "none" ? t("duel.none") : tHeader(`tiers.${tier}`);
+
+  return (
+    <section aria-labelledby="duel-title" className="space-y-4">
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <h3
+          id="duel-title"
+          className="text-xl font-medium tracking-tight text-ink"
+        >
+          {t("duel.title")}
+        </h3>
+        <p
+          className="font-display text-[28px] font-medium text-ink"
+          title={t("duel.score", { left: winsLeft, right: winsRight })}
+        >
+          {winsLeft} × {winsRight}
+        </p>
+      </div>
+      <ul className="divide-y divide-border rounded-[24px] bg-paper-2 px-5">
+        {rows.map((row) => (
+          <li
+            key={row.id}
+            className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-3"
+          >
+            <span
+              className={`text-right text-[14px] ${TIER_RANK[row.leftTier] > TIER_RANK[row.rightTier] ? "font-medium text-ink" : "text-ink-3"}`}
+            >
+              {tierLabel(row.leftTier)}
+            </span>
+            <span className="text-center font-mono text-[12px] text-ink-2">
+              {tHeader(`badges.${row.id}`)}
+            </span>
+            <span
+              className={`text-[14px] ${TIER_RANK[row.rightTier] > TIER_RANK[row.leftTier] ? "font-medium text-ink" : "text-ink-3"}`}
+            >
+              {tierLabel(row.rightTier)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function CompareCharactersView() {
   const [firstCharacter, setFirstCharacter] = useState("");
   const [secondCharacter, setSecondCharacter] = useState("");
+  const [swapped, setSwapped] = useState(false);
 
   const {
     data: characters,
@@ -253,8 +352,10 @@ export default function CompareCharactersView() {
   const t = useTranslations("CompareCharactersPage");
   const locale = useLocale() as AppLocale;
 
-  const char1 = characters?.firstCharacter;
-  const char2 = characters?.secondCharacter;
+  const first = characters?.firstCharacter;
+  const second = characters?.secondCharacter;
+  const char1 = swapped ? second : first;
+  const char2 = swapped ? first : second;
 
   // Build dual timeline chart data, aligned by normalized date (not array position)
   const chartData = (() => {
@@ -290,7 +391,7 @@ export default function CompareCharactersView() {
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 py-6">
+      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 px-6 py-6 sm:px-8">
         {/* Breadcrumb */}
         <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
           <Link href="/" className="text-sage hover:underline">
@@ -338,7 +439,7 @@ export default function CompareCharactersView() {
                 />
                 <div className="flex justify-center">
                   <div className="h-10 w-10 rounded-pill border border-border bg-paper-3 flex items-center justify-center text-ink-3">
-                    <Sword className="h-5 w-5 text-ink-3" />
+                    <ArrowsLeftRight className="h-5 w-5 text-ink-3" />
                   </div>
                 </div>
                 <FormField
@@ -386,57 +487,65 @@ export default function CompareCharactersView() {
               <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_60px_1fr]">
                 <CharHeader char={char1} side="left" />
                 <div className="flex items-center justify-center border-x border-border">
-                  <div className="w-8 h-8 rounded-pill border border-border bg-paper-3 flex items-center justify-center">
-                    <Sword className="w-4 h-4 text-ink-3" />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSwapped((value) => !value)}
+                    aria-label={t("stats.swap")}
+                    title={t("stats.swap")}
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-3 text-ink-2 transition-colors hover:text-ink"
+                  >
+                    <ArrowsLeftRight className="h-4 w-4" />
+                  </button>
                 </div>
                 <CharHeader char={char2} side="right" />
               </div>
 
               {/* Level & Progress */}
-              <SectionLabel>Level &amp; Progress</SectionLabel>
+              <SectionLabel>{t("stats.sectionProgress")}</SectionLabel>
               <StatRow
-                label="Level"
+                label={t("stats.level")}
                 a={Number(char1.character.level)}
                 b={Number(char2.character.level)}
                 fmtFn={(v) => String(v)}
               />
               <StatRow
-                label="Total XP"
+                label={t("stats.totalXp")}
                 a={char1.experienceTable[0]?.totalExperience ?? 0}
                 b={char2.experienceTable[0]?.totalExperience ?? 0}
               />
               <StatRow
-                label="XP (30d)"
+                label={t("stats.xp30")}
                 a={getMonthXP(char1)}
                 b={getMonthXP(char2)}
               />
               <StatRow
-                label="Levels (30d)"
+                label={t("stats.levels30")}
                 a={getMonthLevels(char1)}
                 b={getMonthLevels(char2)}
                 fmtFn={(v) => String(v)}
               />
               <StatRow
-                label="Avg XP/Day"
+                label={t("stats.avgDay")}
                 a={Math.round(getMonthXP(char1) / days1)}
                 b={Math.round(getMonthXP(char2) / days2)}
               />
               <StatRow
-                label="Avg XP/Week"
+                label={t("stats.avgWeek")}
                 a={Math.round(getMonthXP(char1) / (days1 / 7))}
                 b={Math.round(getMonthXP(char2) / (days2 / 7))}
               />
 
               {/* Account */}
-              <SectionLabel>Account</SectionLabel>
+              <SectionLabel>{t("stats.sectionAccount")}</SectionLabel>
               <StatRow
-                label="Streak"
+                label={t("stats.streak")}
                 a={char1.character.streak ?? 0}
                 b={char2.character.streak ?? 0}
                 fmtFn={(v) => `${v}d`}
               />
             </div>
+
+            <AchievementDuel a={char1} b={char2} />
 
             {/* ── XP Timeline chart ── */}
             {chartData.length > 1 && (

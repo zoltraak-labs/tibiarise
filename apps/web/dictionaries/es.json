@@ -397,6 +397,18 @@
       "description": "Ranking diario de experiencia y los personajes que más XP ganaron en cada mundo de Tibia.",
       "rankingTitle": "Ranking de XP de {world} — {period} | TibiaRise",
       "rankingDescription": "Consulta el ranking de XP del mundo {world} durante {period}, con mayores ganancias, metodología, corte y actualización de datos."
+    },
+    "methodologyButton": "Cómo calculamos",
+    "vocationFilter": {
+      "label": "Filtrar por vocación",
+      "options": {
+        "all": "Todas",
+        "knight": "Knight",
+        "paladin": "Paladin",
+        "sorcerer": "Sorcerer",
+        "druid": "Druid",
+        "monk": "Monk"
+      }
     }
   },
   "SupportPage": {
@@ -503,6 +515,24 @@
           "answer": "Nivel, vocación, mundo y experiencia ganada con el tiempo, además de los mejores días y logros destacados de cada personaje."
         }
       ]
+    },
+    "stats": {
+      "levelChip": "Lv {level}",
+      "swap": "Intercambiar personajes",
+      "sectionProgress": "Nivel y progreso",
+      "sectionAccount": "Cuenta",
+      "level": "Nivel",
+      "totalXp": "XP total",
+      "xp30": "XP (30 días)",
+      "levels30": "Levels (30 días)",
+      "avgDay": "Promedio XP/día",
+      "avgWeek": "Promedio XP/semana",
+      "streak": "Racha"
+    },
+    "duel": {
+      "title": "Logros, uno por uno",
+      "none": "Bloqueado",
+      "score": "{left} a {right}"
     }
   },
   "ExperienceSimulatorPage": {

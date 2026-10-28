@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { ExperienceByWorldTable } from "@/components/experience-by-world/experience-by-world-table";
@@ -78,39 +86,55 @@ export default function ExperienceByWorld({
                   ),
                 })}
               </p>
-              <dl className="grid gap-3 sm:grid-cols-2 text-sm">
-                <div>
-                  <dt className="font-medium text-ink">
-                    {t("methodologyTitle")}
-                  </dt>
-                  <dd className="text-ink-3">{t("methodology")}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium text-ink">{t("cutoffTitle")}</dt>
-                  <dd className="text-ink-3">
-                    {t("cutoff", {
-                      start: formatDate(ranking.period.startDate),
-                      end: formatDate(ranking.period.endDate),
-                    })}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-medium text-ink">
-                    {t("freshnessTitle")}
-                  </dt>
-                  <dd className="text-ink-3">
-                    {ranking.updatedAt
-                      ? t("freshness", { date: formatDate(ranking.updatedAt) })
-                      : t("freshnessUnknown")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-medium text-ink">
-                    {t("limitationsTitle")}
-                  </dt>
-                  <dd className="text-ink-3">{t("limitations")}</dd>
-                </div>
-              </dl>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="secondary" size="sm">
+                    {t("methodologyButton")}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>{t("methodologyTitle")}</DialogTitle>
+                  </DialogHeader>
+                  <dl className="grid gap-3 sm:grid-cols-2 text-sm">
+                    <div>
+                      <dt className="font-medium text-ink">
+                        {t("methodologyTitle")}
+                      </dt>
+                      <dd className="text-ink-3">{t("methodology")}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-ink">
+                        {t("cutoffTitle")}
+                      </dt>
+                      <dd className="text-ink-3">
+                        {t("cutoff", {
+                          start: formatDate(ranking.period.startDate),
+                          end: formatDate(ranking.period.endDate),
+                        })}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-ink">
+                        {t("freshnessTitle")}
+                      </dt>
+                      <dd className="text-ink-3">
+                        {ranking.updatedAt
+                          ? t("freshness", {
+                              date: formatDate(ranking.updatedAt),
+                            })
+                          : t("freshnessUnknown")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-ink">
+                        {t("limitationsTitle")}
+                      </dt>
+                      <dd className="text-ink-3">{t("limitations")}</dd>
+                    </div>
+                  </dl>
+                </DialogContent>
+              </Dialog>
             </section>
           )}
 

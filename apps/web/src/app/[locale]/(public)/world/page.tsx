@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import {
+  getDefaultRankingWorld,
   getWorldRanking,
   isRankingPeriod,
 } from "@/services/world/get-world-ranking";
@@ -14,11 +15,13 @@ interface WorldPageProps {
 
 async function rankingState(searchParams: WorldPageProps["searchParams"]) {
   const query = await searchParams;
-  const world = query.world?.trim() ?? "";
-  const period = query.filter ?? "";
+  const explicit = Boolean(query.world || query.filter);
+  // Open with data: the URL's world, else the most-tracked one; daily by default.
+  const world = query.world?.trim() || (await getDefaultRankingWorld()) || "";
+  const period = query.filter || "daily";
   const valid = world.length >= 2 && isRankingPeriod(period);
   const ranking = valid ? await getWorldRanking(world, period) : null;
-  return { world, period, valid, ranking };
+  return { world, period, valid, ranking, explicit };
 }
 
 export async function generateMetadata({
@@ -69,7 +72,7 @@ export default async function WorldPage({
       world={state.world}
       period={state.period}
       ranking={state.ranking}
-      invalid={Boolean(state.world || state.period) && !state.valid}
+      invalid={state.explicit && !state.valid}
     />
   );
 }
