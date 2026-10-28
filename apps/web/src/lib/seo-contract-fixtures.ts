@@ -74,12 +74,20 @@ export function getSeoContractCharacterProfile(name: string) {
     : [
         {
           date: "2026-01-03",
+          dateKey: "2026-01-03",
+          day: "2026-01-02",
+          spanDays: 1,
+          provisional: false,
           experience: 1_250_000,
           totalExperience: 9_876_543_210,
           level: character.level,
         },
         {
           date: "2026-01-02",
+          dateKey: "2026-01-02",
+          day: "2026-01-01",
+          spanDays: 1,
+          provisional: false,
           experience: 750_000,
           totalExperience: 9_875_293_210,
           level: character.level,
@@ -100,7 +108,7 @@ export function getSeoContractCharacterProfile(name: string) {
     },
     experienceTable,
     bestDayEver: experienceTable.length
-      ? { xp: 1_250_000, date: "2026-01-03" }
+      ? { xp: 1_250_000, date: "2026-01-02" }
       : null,
     pagination: {
       page: 1,
@@ -180,6 +188,7 @@ export function getSeoContractBossRoom(inviteCode: string) {
     startedAt: null,
     pausedAt: null,
     elapsedMs: 0,
+    version: 0,
     createdAt,
     updatedAt: createdAt,
     mechanics: [

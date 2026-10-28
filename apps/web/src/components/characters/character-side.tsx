@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/routing";
 import {
   type AppLocale,
+  calendarDay,
   formatCompact,
   formatDate,
   formatNumber,
@@ -51,7 +52,7 @@ function StreakDots() {
       <ol className="mt-[18px] grid grid-cols-7 gap-2">
         {days.map((day, index) => {
           const active = day.experience > 0;
-          const date = moment(day.date).subtract(1, "day").toDate();
+          const date = calendarDay(day.day);
           const weekday = new Intl.DateTimeFormat(locale, {
             weekday: "narrow",
           }).format(date);
@@ -257,7 +258,7 @@ function PersonalRecord() {
       </div>
       <div className="text-[13px] text-ink-3">
         {t("subtitle", {
-          date: formatDate(record.date, locale, {
+          date: formatDate(calendarDay(record.date), locale, {
             day: "numeric",
             month: "short",
             year: "numeric",

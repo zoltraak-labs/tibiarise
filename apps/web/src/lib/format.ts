@@ -60,3 +60,13 @@ export function formatDate(
     new Date(date),
   );
 }
+
+/**
+ * A YYYY-MM-DD calendar day as a Date that formats to that same day in any
+ * viewer time zone from UTC-11 to UTC+11. Snapshot days (`day` on the
+ * experience table) are zone-free; parsing them as midnight UTC would show
+ * the previous day to everyone west of Greenwich.
+ */
+export function calendarDay(day: string): Date {
+  return new Date(`${day.slice(0, 10)}T12:00:00Z`);
+}
