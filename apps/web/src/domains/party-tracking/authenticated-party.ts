@@ -25,8 +25,10 @@ export async function requirePartyMembership(
   const access = await currentPartyUser();
   if (!access.allowed) return access;
 
+  // A deleted party is soft-deleted (isActive false): it keeps its rows but
+  // nobody can act on it any more.
   const membership = await prisma.partyMember.findFirst({
-    where: { partyId, userId: access.userId },
+    where: { partyId, userId: access.userId, party: { isActive: true } },
     select: { id: true },
   });
   if (!membership) return { allowed: false, status: 403, error: "Forbidden" };
@@ -40,7 +42,7 @@ export async function requirePartyOwner(
   if (!access.allowed) return access;
 
   const party = await prisma.party.findFirst({
-    where: { id: partyId, createdBy: access.userId },
+    where: { id: partyId, createdBy: access.userId, isActive: true },
     select: { id: true },
   });
   if (!party) return { allowed: false, status: 403, error: "Forbidden" };

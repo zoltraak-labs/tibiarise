@@ -1,6 +1,5 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -8,7 +7,6 @@ import {
   useAddProfitEntry,
   useProfitHistory,
 } from "@/queries/profit-manager.queries";
-import { useGetUserCharacters } from "@/queries/user-data.query";
 import { extractSessionData } from "@/utils/profit-manager/hunt-analyser";
 
 interface HuntEntry {
@@ -39,11 +37,7 @@ export const AddProfitEntry = ({
 }: AddProfitEntryParams) => {
   const t = useTranslations("Dashboard.ProfitManagerPage");
   const id = useId();
-  const session = useSession();
   const { refetch: refetchHistory } = useProfitHistory(character || "");
-  const { data: characters } = useGetUserCharacters(
-    session.data?.user?.email || "",
-  );
   const [form, setForm] = useState<HuntEntry>(EMPTY_FORM);
   const addProfitEntryMutation = useAddProfitEntry();
 
@@ -70,12 +64,11 @@ export const AddProfitEntry = ({
     addProfitEntryMutation.mutate(
       {
         boostsValue: form.boostsValue || "0",
-        huntDate: extracted.date.toISOString(),
+        huntDate: extracted.date,
         huntName: form.huntName,
         huntDuration: extracted.duration,
         preyCardsUsed: form.preyCardsUsed || "0",
         profit: extracted.grossProfit,
-        world: characters?.find((char) => char.id === character)?.world || "",
         characterId: character,
       },
       {

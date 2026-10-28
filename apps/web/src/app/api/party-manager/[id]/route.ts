@@ -1,23 +1,23 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   requirePartyMembership,
   requirePartyOwner,
 } from "@/domains/party-tracking/authenticated-party";
+import {
+  partyUpdateData,
+  updatePartySchema,
+} from "@/domains/party-tracking/party-input";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
-import {
-  AVATAR_PHOTO_SELECT,
-  withAvatarPhoto,
-} from "@/services/character-images/avatar-photo";
+import { withAvatarPhoto } from "@/services/character-images/avatar-photo";
 import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
-
-const updatePartySchema = z.object({
-  name: z.string().min(1).optional(),
-  description: z.string().optional(),
-  isActive: z.boolean().optional(),
-  maxMembers: z.number().min(2).max(10).optional(),
-});
+import {
+  PARTY_MEMBER_VIEW_SELECT,
+  PARTY_VIEW_SELECT,
+  viewerIsOwner,
+} from "@/services/party/party-view";
 
 // GET - Get a single party
 export async function GET(
@@ -37,14 +37,9 @@ export async function GET(
 
     const party = await prisma.party.findUnique({
       where: { id },
-      include: {
-        members: {
-          include: {
-            character: { include: { images: AVATAR_PHOTO_SELECT } },
-            user: true,
-          },
-        },
-        creator: true,
+      select: {
+        ...PARTY_VIEW_SELECT,
+        members: { select: PARTY_MEMBER_VIEW_SELECT },
       },
     });
 
@@ -61,7 +56,13 @@ export async function GET(
       frameTier: tiers.get(member.character.name) ?? "none",
     }));
 
-    return NextResponse.json(serializeBigInt({ ...party, members }));
+    return NextResponse.json(
+      serializeBigInt({
+        ...party,
+        viewerIsOwner: viewerIsOwner(party, access.userId),
+        members,
+      }),
+    );
   } catch (error) {
     console.error("Error fetching party:", error);
     return NextResponse.json(
@@ -87,18 +88,19 @@ export async function PATCH(
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => undefined);
     const updateData = updatePartySchema.parse(body);
 
+    // Same schema and field whitelist as the updateParty server action.
+    // Deletion has its own route, so isActive is not writable here.
     const party = await prisma.party.update({
       where: { id },
-      data: updateData,
-      include: {
-        members: true,
-        creator: true,
-      },
+      data: partyUpdateData(updateData),
+      select: PARTY_VIEW_SELECT,
     });
 
+    revalidatePath("/dashboard/party");
+    revalidateTag("public-party", { expire: 0 });
     return NextResponse.json(serializeBigInt(party));
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -131,10 +133,15 @@ export async function DELETE(
       );
     }
 
-    await prisma.party.delete({
+    // Soft delete, the same as the deleteParty server action: hunt history
+    // is kept and every access check treats an inactive party as gone.
+    await prisma.party.update({
       where: { id },
+      data: { isActive: false },
     });
 
+    revalidatePath("/dashboard/party");
+    revalidateTag("public-party", { expire: 0 });
     return NextResponse.json({ message: "Party deleted" });
   } catch (error) {
     console.error("Error deleting party:", error);

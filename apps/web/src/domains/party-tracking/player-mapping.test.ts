@@ -190,3 +190,82 @@ test("uses the same persisted mapping for aggregate and session history", () => 
   assert.equal(restored.activePlayers[0].balance, 700);
   assert.deepEqual(restored.removedPlayers, []);
 });
+
+test("folds a log written under a former name into the renamed member", () => {
+  const roster = [
+    { characterId: "char-gui", name: "Gui Renamed", formerNames: ["Gui"] },
+    { characterId: "char-teus", name: "Teus", formerNames: [] },
+  ];
+  const prepared = prepareMappedHuntSessions(
+    [
+      { rawSessionData: rawSession, playerMappings: null },
+      {
+        rawSessionData: rawSession.replace(/^Gui$/m, "Gui Renamed"),
+        playerMappings: null,
+      },
+    ],
+    roster,
+  );
+
+  assert.equal(prepared.sessions[0].players[0].name, "Gui Renamed");
+  const gui = prepared.aggregatePlayers.find(
+    (entry) => entry.name === "Gui Renamed",
+  );
+  assert.equal(gui?.balance, 600);
+  assert.equal(
+    findUnrecognizedPlayerNames([player("Gui", 1)], roster).length,
+    0,
+  );
+});
+
+test("resolves id-based and legacy name mappings to the current name", () => {
+  const roster = [
+    { characterId: "char-teus", name: "Teus Novo", formerNames: ["Teus"] },
+  ];
+  const byId = prepareMappedHuntSessions(
+    [
+      {
+        rawSessionData: rawSession,
+        playerMappings: {
+          Boleight: { characterId: "char-teus", name: "Teus" },
+        },
+      },
+    ],
+    roster,
+  );
+  const byLegacyName = prepareMappedHuntSessions(
+    [{ rawSessionData: rawSession, playerMappings: { Boleight: "Teus" } }],
+    roster,
+  );
+  const withoutRoster = prepareMappedHuntSessions([
+    {
+      rawSessionData: rawSession,
+      playerMappings: { Boleight: { characterId: "char-teus", name: "Teus" } },
+    },
+  ]);
+
+  for (const prepared of [byId, byLegacyName]) {
+    assert.deepEqual(
+      prepared.sessions[0].players.map((entry) => entry.name),
+      ["Gui", "Teus Novo"],
+    );
+  }
+  assert.deepEqual(
+    withoutRoster.sessions[0].players.map((entry) => entry.name),
+    ["Gui", "Teus"],
+  );
+});
+
+test("validates destinations by character id and offers ids as options", () => {
+  const roster = [{ characterId: "char-teus", name: "Teus" }];
+  assert.deepEqual(
+    validatePartyPlayerMappings([player("Boleight", 1)], roster, {
+      Boleight: "char-teus",
+    }),
+    { Boleight: { characterId: "char-teus", name: "Teus" } },
+  );
+  assert.deepEqual(getPlayerMappingOptions(roster, "Guest"), [
+    { value: UNASSIGNED_PLAYER_MAPPING, label: "Guest" },
+    { value: "char-teus", label: "Teus" },
+  ]);
+});

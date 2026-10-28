@@ -161,10 +161,45 @@ async function mergeCharacters(masterId: string, duplicateId: string) {
     data: { characterId: masterId },
   });
 
-  // Move PartyMember
-  await prisma.partyMember.updateMany({
-    where: { characterId: duplicateId },
-    data: { characterId: masterId },
+  // Move PartyMember. A party can hold a character once (unique
+  // [partyId, characterId]), so where the master is already a member the
+  // duplicate's row is dropped instead of repointed, keeping its leader flag.
+  await prisma.$transaction(async (tx) => {
+    const [masterMemberships, duplicateMemberships] = await Promise.all([
+      tx.partyMember.findMany({
+        where: { characterId: masterId },
+        select: { id: true, partyId: true },
+      }),
+      tx.partyMember.findMany({
+        where: { characterId: duplicateId },
+        select: { id: true, partyId: true, isLeader: true },
+      }),
+    ]);
+    const masterByParty = new Map(
+      masterMemberships.map((member) => [member.partyId, member.id]),
+    );
+    const overlapping = duplicateMemberships.filter((member) =>
+      masterByParty.has(member.partyId),
+    );
+
+    for (const member of overlapping) {
+      if (member.isLeader) {
+        await tx.partyMember.update({
+          where: { id: masterByParty.get(member.partyId) },
+          data: { isLeader: true },
+        });
+      }
+    }
+    if (overlapping.length > 0) {
+      await tx.partyMember.deleteMany({
+        where: { id: { in: overlapping.map((member) => member.id) } },
+      });
+    }
+
+    await tx.partyMember.updateMany({
+      where: { characterId: duplicateId },
+      data: { characterId: masterId },
+    });
   });
 
   // Update Master Streak
