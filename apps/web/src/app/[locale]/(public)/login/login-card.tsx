@@ -1,7 +1,7 @@
 "use client";
 
 import { LogoIcon } from "@tibiarise/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   requestLoginCodeAction,
@@ -58,6 +58,7 @@ const PROVIDER_BUTTON =
 /** Passwordless sign-in: ask for the email, then the 6-digit code mailed to it. */
 function EmailCodeForm({ callbackUrl }: { callbackUrl: string }) {
   const t = useTranslations("LoginPage");
+  const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -67,7 +68,7 @@ function EmailCodeForm({ callbackUrl }: { callbackUrl: string }) {
   const sendCode = () =>
     startTransition(async () => {
       setError(null);
-      const { ok } = await requestLoginCodeAction(email);
+      const { ok } = await requestLoginCodeAction(email, locale);
       if (ok) setStep("code");
       else setError(t("emailError"));
     });
