@@ -1470,7 +1470,45 @@
       "overview": "Resumen",
       "profit": "Profit",
       "parties": "Parties",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "overlay": "Overlay en vivo"
+    },
+    "Overlay": {
+      "title": "Overlay en vivo",
+      "intro": "Muestra tu progreso en el directo. El overlay cambia cuando el servidor guarda, no en tiempo real.",
+      "character": "Personaje",
+      "style": "Estilo",
+      "color": "Color",
+      "blocks": "Bloques",
+      "blockLabels": {
+        "characterBar": "Barra del personaje",
+        "goal": "Meta del directo",
+        "latestAchievement": "Logro más reciente",
+        "personalRecord": "Récord personal"
+      },
+      "styles": {
+        "glass": "Cristal",
+        "solid": "Sólido",
+        "minimal": "Mínimo"
+      },
+      "colors": {
+        "vocation": "Vocación",
+        "brand": "Índigo",
+        "gold": "Oro",
+        "green": "Verde"
+      },
+      "save": "Guardar",
+      "copy": "Copiar enlace de OBS",
+      "regenerate": "Generar nuevo enlace",
+      "steps": "Cómo agregarlo en OBS",
+      "step1": "En OBS, agrega una fuente de Navegador.",
+      "step2": "Pega el enlace y usa 1920×1080.",
+      "step3": "Marca \"Apagar fuente cuando no sea visible\" para ahorrar recursos.",
+      "warning": "Quien tenga este enlace verá el overlay. Genera uno nuevo para revocar el acceso.",
+      "saved": "Overlay guardado.",
+      "copied": "Enlace copiado.",
+      "regenerated": "Nuevo enlace creado. El anterior dejó de funcionar.",
+      "saveError": "No se pudo guardar el overlay."
     }
   },
   "Badges": {
@@ -1814,5 +1852,13 @@
       "formatDescription": "Los colaboradores proporcionan un logo aprobado, un mensaje breve y objetivo y un destino seguro. TibiaRise gestiona el diseño adaptable y la localización en inglés, portugués y español.",
       "contactCta": "Hablar sobre colaboración"
     }
+  },
+  "Overlay": {
+    "level": "Nivel {level}",
+    "lastDay": "Último día: +{xp} XP",
+    "goal": "Próxima meta: nivel {level}",
+    "goalDays": "unos {days} días",
+    "achievement": "Último logro: {tier}",
+    "record": "Récord personal: {xp} XP"
   }
 }

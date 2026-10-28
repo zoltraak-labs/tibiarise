@@ -58,6 +58,19 @@ model CharacterImage {
     @@unique([characterId, kind])
 }
 
+model OverlayConfig {
+    id          String    @id @default(uuid())
+    userId      String    @unique
+    characterId String
+    token       String    @unique
+    style       String    @default("glass")
+    color       String    @default("vocation")
+    blocks      Json      @default("{}")
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model CharacterImageReport {
     id        String          @id @default(uuid())
     imageId   String
@@ -75,6 +88,7 @@ model User {
     characters       Character[]
     createdParties   Party[]       @relation("CreatedParties")
     partyMembership  PartyMember[]
+    overlayConfig    OverlayConfig?
 }
 
 model ProfitEntry {
