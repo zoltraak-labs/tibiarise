@@ -303,7 +303,7 @@
       "title": "Logros",
       "nextTier": "Siguiente: {tier} · {target}",
       "unlocksAt": "Se desbloquea con {target}",
-      "complete": "Tier máximo alcanzado",
+      "complete": "Tier máximo alcanzado · {target}",
       "summary": "{n} de {total} desbloqueados · el marco sigue tu tier más alto",
       "currentFrame": "Marco actual · {tier}",
       "howTo": "Cómo obtener",

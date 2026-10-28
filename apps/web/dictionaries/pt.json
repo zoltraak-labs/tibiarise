@@ -302,7 +302,7 @@
       "title": "Conquistas",
       "nextTier": "Próximo: {tier} · {target}",
       "unlocksAt": "Libera com {target}",
-      "complete": "Tier máximo alcançado",
+      "complete": "Tier máximo alcançado · {target}",
       "summary": "{n} de {total} desbloqueadas · a moldura acompanha seu maior tier",
       "currentFrame": "Moldura atual · {tier}",
       "howTo": "Como obter",
