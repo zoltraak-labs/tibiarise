@@ -496,6 +496,22 @@
       "removedAvatar": "Foto removida.",
       "removedBanner": "Banner removido.",
       "ownerHint": "Clique na câmera ou arraste uma imagem para a foto ou o banner."
+    },
+    "timeline": {
+      "title": "Linha do tempo",
+      "subtitle": "O que aconteceu no jogo, na hora em que aconteceu",
+      "filterLabel": "Filtrar a linha do tempo",
+      "filters": {
+        "all": "Tudo",
+        "achievements": "Achievements",
+        "bestiary": "Bestiary",
+        "bosses": "Bosses",
+        "progress": "Level e skills"
+      },
+      "emptyFilter": "Nada desse tipo ainda.",
+      "noName": "Nome não lido na screenshot",
+      "source": "Enviado pelo TibiaRise Companion",
+      "more": "Ver mais"
     }
   },
   "ExperienceByWorldPage": {
