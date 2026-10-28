@@ -27,28 +27,35 @@ async function resend(method: string, path: string, body?: unknown) {
   return { status: res.status, json: await res.json().catch(() => ({})) };
 }
 
-for (const locale of EMAIL_LOCALES) {
-  const alias = loginCodeTemplateAlias(locale);
-  const payload = {
-    name: alias,
-    alias,
-    from,
-    subject: loginCodeSubject[locale],
-    html: renderLoginCodeHtml(locale),
-    variables: [{ key: "CODE", type: "string", fallback_value: "000000" }],
-  };
+async function main() {
+  for (const locale of EMAIL_LOCALES) {
+    const alias = loginCodeTemplateAlias(locale);
+    const payload = {
+      name: alias,
+      alias,
+      from,
+      subject: loginCodeSubject[locale],
+      html: renderLoginCodeHtml(locale),
+      variables: [{ key: "CODE", type: "string", fallback_value: "000000" }],
+    };
 
-  let res = await resend("PATCH", `/templates/${alias}`, payload);
-  if (res.status === 404) res = await resend("POST", "/templates", payload);
-  if (res.status >= 300) {
-    throw new Error(`${alias}: ${res.status} ${JSON.stringify(res.json)}`);
-  }
+    let res = await resend("PATCH", `/templates/${alias}`, payload);
+    if (res.status === 404) res = await resend("POST", "/templates", payload);
+    if (res.status >= 300) {
+      throw new Error(`${alias}: ${res.status} ${JSON.stringify(res.json)}`);
+    }
 
-  const published = await resend("POST", `/templates/${alias}/publish`);
-  if (published.status >= 300) {
-    throw new Error(
-      `${alias} publish: ${published.status} ${JSON.stringify(published.json)}`,
-    );
+    const published = await resend("POST", `/templates/${alias}/publish`);
+    if (published.status >= 300) {
+      throw new Error(
+        `${alias} publish: ${published.status} ${JSON.stringify(published.json)}`,
+      );
+    }
+    console.info(`synced ${alias}`);
   }
-  console.info(`synced ${alias}`);
 }
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
