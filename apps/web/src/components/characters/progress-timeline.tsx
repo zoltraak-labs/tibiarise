@@ -2,7 +2,8 @@
 
 import { Card } from "@tibiarise/ui";
 import moment from "moment";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -12,115 +13,150 @@ import {
   Tooltip,
   XAxis,
 } from "recharts";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 
-type TooltipPayloadItem = {
-  value: number;
-  payload: { date: string; level: number };
-};
-type CustomTooltipProps = { active?: boolean; payload?: TooltipPayloadItem[] };
+const RANGES = [7, 30] as const;
+type Range = (typeof RANGES)[number];
 
-function CustomTooltip({ active, payload }: CustomTooltipProps) {
-  if (!active || !payload?.length) return null;
-  const item = payload[0];
-  return (
-    <div className="bg-paper-2 border border-border rounded-sm px-3 py-2 text-[12px]">
-      <p className="font-mono font-medium text-ink mb-0.5">
-        {moment(item.payload.date).format("DD MMM")}
-      </p>
-      <p className="font-mono text-sage">
-        {new Intl.NumberFormat().format(item.value)} XP
-      </p>
-      {item.payload.level > 0 && (
-        <p className="font-mono text-ink-3 text-[10px] mt-0.5">
-          lv. {item.payload.level} ↑
-        </p>
-      )}
-    </div>
-  );
+type ChartPoint = {
+  date: string;
+  xp: number;
+  level: number;
+  isBest: boolean;
+};
+
+/** Bars for the last N days, oldest first, with the best day flagged. */
+function buildPoints(
+  table: { date: string; experience: number; level: number }[],
+  range: Range,
+): ChartPoint[] {
+  const slice = table.slice(0, range).reverse();
+  const max = Math.max(...slice.map((day) => day.experience), 0);
+  return slice.map((day) => ({
+    date: moment(day.date).subtract(1, "day").toISOString(),
+    xp: day.experience,
+    level: day.level,
+    isBest: max > 0 && day.experience === max,
+  }));
 }
 
 export function ProgressTimeline() {
+  const t = useTranslations("CharacterPage.chart");
+  const locale = useLocale() as AppLocale;
   const { data, isLoading } = useGetCharacterData();
-  const t = useTranslations("CharacterPage");
+  const [range, setRange] = useState<Range>(30);
 
-  if (isLoading || !data) return null;
-
-  const last30 = data.experienceTable.slice(0, 30).reverse();
-  const maxXP = Math.max(
-    ...last30.map((e: { experience: number }) => e.experience),
+  const points = useMemo(
+    () => (data ? buildPoints(data.experienceTable, range) : []),
+    [data, range],
   );
 
-  const chartData = last30.map(
-    (entry: { date: string; experience: number; level: number }) => ({
-      date: moment(entry.date).subtract(1, "day").toISOString(),
-      xp: entry.experience,
-      level: entry.level,
-      isZero: entry.experience === 0,
-      isNegative: entry.experience < 0,
-      isBest: entry.experience === maxXP && maxXP > 0,
-    }),
-  );
+  if (isLoading || !data || points.length === 0) return null;
+
+  const average =
+    points.reduce((sum, point) => sum + point.xp, 0) / points.length;
 
   return (
     <Card radius="md" padding="md">
-      <div className="text-[15px] font-medium text-ink mb-4">
-        {t("last30Days")}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[17px] font-medium text-ink">{t("title")}</h2>
+        <div
+          role="group"
+          aria-label={t("rangeLabel")}
+          className="flex gap-1 rounded-full bg-paper-3 p-1"
+        >
+          {RANGES.map((value) => {
+            const available = data.experienceTable.length >= value;
+            return (
+              <button
+                key={value}
+                type="button"
+                disabled={!available}
+                aria-pressed={range === value}
+                onClick={() => setRange(value)}
+                className={`h-8 rounded-full px-3 font-mono text-[12px] transition-colors disabled:opacity-40 ${
+                  range === value ? "bg-paper-2 text-ink" : "text-ink-3"
+                }`}
+              >
+                {t("rangeOption", { days: value })}
+              </button>
+            );
+          })}
+        </div>
       </div>
+
       <div className="overflow-x-auto">
         <div style={{ minWidth: 560 }}>
-          <ResponsiveContainer width="100%" height={120}>
+          <ResponsiveContainer width="100%" height={180}>
             <BarChart
-              data={chartData}
-              barSize={14}
-              margin={{ top: 4, right: 2, left: 2, bottom: 4 }}
+              data={points}
+              barSize={range === 7 ? 28 : 14}
+              margin={{ top: 16, right: 8, left: 8, bottom: 4 }}
             >
               <XAxis
                 dataKey="date"
-                tickFormatter={(d: string) => moment(d).format("DD")}
+                tickFormatter={(value: string) =>
+                  new Intl.DateTimeFormat(locale, { day: "2-digit" }).format(
+                    new Date(value),
+                  )
+                }
                 tick={{
-                  fontSize: 9,
+                  fontSize: 10,
                   fontFamily: "var(--font-mono)",
-                  fill: "var(--color-ink-4, #888)",
+                  fill: "var(--ink-3)",
                 }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
-                content={<CustomTooltip />}
-                cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                cursor={{
+                  fill: "color-mix(in srgb, var(--ink) 4%, transparent)",
+                }}
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  const point = payload[0].payload as ChartPoint;
+                  return (
+                    <div className="rounded-[14px] bg-paper-2 px-3 py-2 text-[12px] shadow-[var(--shadow)]">
+                      <p className="font-mono text-ink">
+                        {new Intl.DateTimeFormat(locale, {
+                          day: "2-digit",
+                          month: "short",
+                        }).format(new Date(point.date))}
+                      </p>
+                      <p className="font-mono text-ink-2">
+                        {formatNumber(point.xp, locale)} XP
+                      </p>
+                    </div>
+                  );
+                }}
               />
-              <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1} />
-              <Bar dataKey="xp" radius={[2, 2, 0, 0]}>
-                {chartData.map(
-                  (
-                    entry: {
-                      isZero: boolean;
-                      isNegative: boolean;
-                      isBest: boolean;
-                    },
-                    index: number,
-                  ) => (
-                    <Cell
-                      key={index}
-                      fill={
-                        entry.isZero
-                          ? "var(--color-paper-3, #e8e5e0)"
-                          : entry.isNegative
-                            ? "var(--color-terra, #a05040)"
-                            : entry.isBest
-                              ? "var(--color-sage, #4A6741)"
-                              : "var(--color-sage-mid, #7AAD6E)"
-                      }
-                      opacity={entry.isZero ? 0.4 : 1}
-                    />
-                  ),
-                )}
+              <ReferenceLine
+                y={average}
+                stroke="var(--ink-3)"
+                strokeDasharray="4 4"
+              />
+              <Bar dataKey="xp" radius={[8, 8, 0, 0]}>
+                {points.map((point) => (
+                  <Cell
+                    key={point.date}
+                    fill={
+                      point.isBest
+                        ? "var(--brand)"
+                        : point.xp > 0
+                          ? "var(--voc, var(--brand-text))"
+                          : "var(--paper-4)"
+                    }
+                  />
+                ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
+      <p className="mt-2 font-mono text-[11px] text-ink-3">
+        {t("averageLine", { value: formatNumber(Math.round(average), locale) })}
+      </p>
     </Card>
   );
 }

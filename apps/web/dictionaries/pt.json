@@ -161,7 +161,9 @@
     },
     "streak": {
       "label": "dias de sequência",
-      "description": "Este personagem está ganhando XP há {days} dias seguidos."
+      "description": "Este personagem está ganhando XP há {days} dias seguidos.",
+      "title": "Sequência",
+      "days": "{days} dias seguidos"
     },
     "goal": {
       "cta": {
@@ -288,6 +290,27 @@
       "searchPlaceholder": "Nome do personagem",
       "search": "Buscar",
       "track": "Adicionar {name} ao rastreamento"
+    },
+    "chart": {
+      "title": "Quanto upou por dia",
+      "rangeLabel": "Período",
+      "rangeOption": "{days}D",
+      "averageLine": "Linha tracejada: média de {value} XP por dia"
+    },
+    "nextGoal": {
+      "title": "Próxima meta",
+      "level": "Rumo ao {level}",
+      "days": "cerca de {days} dias",
+      "date": "previsão para {date}"
+    },
+    "record": {
+      "title": "Recorde pessoal",
+      "xp": "{xp} XP",
+      "date": "em {date}"
+    },
+    "nextAchievement": {
+      "title": "Próxima conquista",
+      "progress": "{current} de {target}"
     }
   },
   "ExperienceByWorldPage": {

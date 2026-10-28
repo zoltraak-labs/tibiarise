@@ -17,6 +17,7 @@ import {
   type BadgeTier,
   calculateBadges,
 } from "@/utils/calculate-badges";
+import { levelExperience } from "@/utils/level-formulae";
 
 const TIER_ORDER: BadgeTier[] = [
   "none",
@@ -26,11 +27,6 @@ const TIER_ORDER: BadgeTier[] = [
   "mestre",
   "lendario",
 ];
-
-/** Total XP needed to reach a level (the formula Tibia uses). */
-function experienceForLevel(level: number): number {
-  return (50 / 3) * (level ** 3 - 6 * level ** 2 + 17 * level - 12);
-}
 
 /** Highest achievement the character holds, or null if none unlocked. */
 function topBadge(badges: Badge[]): Badge | null {
@@ -68,8 +64,8 @@ export function ProfileHero() {
   const leveledUp =
     latest && previous && latest.level > previous.level ? previous : null;
 
-  const currentLevelXp = experienceForLevel(character.level);
-  const nextLevelXp = experienceForLevel(character.level + 1);
+  const currentLevelXp = levelExperience(character.level);
+  const nextLevelXp = levelExperience(character.level + 1);
   const totalXp = latest?.totalExperience ?? 0;
   const levelProgress =
     nextLevelXp > currentLevelXp
