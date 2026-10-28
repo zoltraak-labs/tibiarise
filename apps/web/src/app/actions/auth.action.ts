@@ -6,6 +6,7 @@ import { issueLoginCode, normalizeEmail } from "@/lib/login-code";
 import { rateLimit } from "@/lib/rate-limit";
 import { sanitizeCallbackUrl } from "@/lib/safe-redirect";
 import { sendLoginCodeEmail } from "@/lib/send-login-email";
+import { EMAIL_LOCALES } from "../../../emails/login-code";
 
 export const signInGoogleAction = async (callbackUrl?: string) => {
   // Authoritative sanitization: only internal relative paths reach signIn,
@@ -22,6 +23,7 @@ export const signInDiscordAction = async (callbackUrl?: string) => {
 /** Mails a sign-in code. Always reports success so emails can't be probed. */
 export const requestLoginCodeAction = async (
   rawEmail: string,
+  locale?: string,
 ): Promise<{ ok: boolean }> => {
   const parsed = z.string().email().safeParse(rawEmail.trim());
   if (!parsed.success) return { ok: false };
@@ -31,7 +33,8 @@ export const requestLoginCodeAction = async (
     return { ok: false };
   }
   try {
-    await sendLoginCodeEmail(email, await issueLoginCode(email));
+    const emailLocale = EMAIL_LOCALES.find((l) => l === locale) ?? "en";
+    await sendLoginCodeEmail(email, await issueLoginCode(email), emailLocale);
     return { ok: true };
   } catch (error) {
     console.error("Failed to send login code:", error);
