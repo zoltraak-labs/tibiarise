@@ -1,44 +1,62 @@
-//! Notices when the player copies the Party Hunt Analyser.
+//! Notices when the player copies the Hunt Analyser or the Party Hunt
+//! Analyser.
 //!
-//! Only text that looks like a party session is kept; anything else is
-//! dropped at once, never stored or sent.
+//! Only text that looks like a session is kept; anything else is dropped at
+//! once, never stored or sent.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
 
 use clipboard_master::{CallbackResult, ClipboardHandler, Master};
+use serde::Serialize;
 
-/// True for a Party Hunt Analyser copy: it starts with "Session data" and
-/// names a party leader. The solo Hunt Analyser has no leader line; saving
-/// solo sessions is out of scope for now.
-pub fn is_party_session(text: &str) -> bool {
-    let mut lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
-    let Some(first) = lines.next() else {
-        return false;
-    };
-    first.starts_with("Session data") && lines.any(|line| line.ends_with("(Leader)"))
+/// Which analyser a copied session came from. A party session goes to a
+/// party; a solo one goes to a character's profit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SessionKind {
+    Party,
+    Solo,
 }
 
-struct Handler<F: Fn(String) + Send + 'static> {
+/// The kind of a copied analyser text, or None for anything else. Both start
+/// with "Session data"; only the Party Hunt Analyser names a leader.
+pub fn classify(text: &str) -> Option<SessionKind> {
+    let mut lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
+    if !lines.next()?.starts_with("Session data") {
+        return None;
+    }
+    if lines.any(|line| line.ends_with("(Leader)")) {
+        Some(SessionKind::Party)
+    } else {
+        Some(SessionKind::Solo)
+    }
+}
+
+struct Handler<F: Fn(String, SessionKind) + Send + 'static> {
     enabled: Arc<AtomicBool>,
     on_session: F,
 }
 
 /// One clipboard change. While capture is off the clipboard is not read at
-/// all (CLIP-05); text that is not a party session is dropped here.
-fn on_change(enabled: &AtomicBool, read: impl FnOnce() -> Option<String>, on_session: impl Fn(String)) {
+/// all (CLIP-05); text that is not a session is dropped here.
+fn on_change(
+    enabled: &AtomicBool,
+    read: impl FnOnce() -> Option<String>,
+    on_session: impl Fn(String, SessionKind),
+) {
     if !enabled.load(Ordering::Relaxed) {
         return;
     }
     if let Some(text) = read() {
-        if is_party_session(&text) {
-            on_session(text);
+        if let Some(kind) = classify(&text) {
+            on_session(text, kind);
         }
     }
 }
 
-impl<F: Fn(String) + Send + 'static> ClipboardHandler for Handler<F> {
+impl<F: Fn(String, SessionKind) + Send + 'static> ClipboardHandler for Handler<F> {
     fn on_clipboard_change(&mut self) -> CallbackResult {
         on_change(
             &self.enabled,
@@ -53,7 +71,7 @@ impl<F: Fn(String) + Send + 'static> ClipboardHandler for Handler<F> {
 /// false the clipboard is not read at all.
 pub fn listen<F>(enabled: Arc<AtomicBool>, on_session: F)
 where
-    F: Fn(String) + Send + 'static,
+    F: Fn(String, SessionKind) + Send + 'static,
 {
     thread::spawn(move || {
         let handler = Handler {
@@ -84,24 +102,36 @@ Balance: 2,316,190
 Gui (Leader)
 	Loot: 4,218,300";
 
+    const SOLO: &str = "Session data: From 2026-10-28, 19:58:02 to 2026-10-28, 21:40:11
+Session: 01:42h
+Raw XP Gain: 1,000,000
+XP Gain: 1,500,000
+Loot: 500,000
+Supplies: 200,000
+Balance: 300,000";
+
     #[test]
     fn a_party_session_is_recognised() {
-        assert!(is_party_session(PARTY));
+        assert_eq!(classify(PARTY), Some(SessionKind::Party));
+    }
+
+    #[test]
+    fn a_solo_session_is_recognised() {
+        assert_eq!(classify(SOLO), Some(SessionKind::Solo));
     }
 
     #[test]
     fn leading_blank_lines_do_not_matter() {
-        assert!(is_party_session(&format!("\n\n  \n{PARTY}")));
+        assert_eq!(classify(&format!("\n\n  \n{PARTY}")), Some(SessionKind::Party));
+        assert_eq!(classify(&format!("\n \n{SOLO}")), Some(SessionKind::Solo));
     }
 
     #[test]
-    fn a_solo_session_or_other_text_is_ignored() {
-        assert!(!is_party_session(
-            "Session data: From 2026-10-28, 19:58:02 to 2026-10-28, 21:40:11\nSession: 01:42h\nRaw XP Gain: 1"
-        ));
-        assert!(!is_party_session("my password is hunter2"));
-        assert!(!is_party_session(""));
-        assert!(!is_party_session("Gui (Leader)\nSession data:"));
+    fn other_text_is_ignored() {
+        assert_eq!(classify("my password is hunter2"), None);
+        assert_eq!(classify(""), None);
+        assert_eq!(classify("  \n\n"), None);
+        assert_eq!(classify("Gui (Leader)\nSession data:"), None);
     }
 
     #[test]
@@ -115,11 +145,11 @@ Gui (Leader)
             reads.set(reads.get() + 1);
             Some(PARTY.to_string())
         };
-        let save = |text: String| sessions.borrow_mut().push(text);
+        let save = |text: String, kind: SessionKind| sessions.borrow_mut().push((text, kind));
 
         on_change(&enabled, read, save);
         assert_eq!(reads.get(), 1);
-        assert_eq!(sessions.borrow().as_slice(), [PARTY.to_string()]);
+        assert_eq!(sessions.borrow().as_slice(), [(PARTY.to_string(), SessionKind::Party)]);
 
         enabled.store(false, Ordering::Relaxed);
         on_change(&enabled, read, save);

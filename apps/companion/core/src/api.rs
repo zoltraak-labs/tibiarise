@@ -176,6 +176,40 @@ impl Api {
     }
 }
 
+/// What the player filled in the popup for a solo session.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProfitInput {
+    pub character_name: String,
+    pub hunt_name: Option<String>,
+    pub prey_wildcards: u32,
+    pub boost_tibia_coins: u32,
+}
+
+impl Api {
+    /// Saves a solo Hunt Analyser session to a character's profit.
+    pub fn save_profit(&self, input: &ProfitInput, raw_session: &str) -> Result<HuntSaveResult, ApiError> {
+        let response = self
+            .authed(self.client.post(self.url("/api/companion/profit-entries")))
+            .json(&json!({
+                "characterName": input.character_name,
+                "rawSessionData": raw_session,
+                "huntName": input.hunt_name,
+                "preyWildcards": input.prey_wildcards,
+                "boostTibiaCoins": input.boost_tibia_coins,
+            }))
+            .send()?;
+        let response = Self::check(response)?;
+        #[derive(Deserialize)]
+        struct Body {
+            status: String,
+        }
+        Ok(match response.json::<Body>()?.status.as_str() {
+            "duplicate" => HuntSaveResult::Duplicate,
+            _ => HuntSaveResult::Saved,
+        })
+    }
+}
+
 impl EventSender for Api {
     fn send(&self, batch: &[QueuedEvent]) -> Result<Vec<EventStatus>, SendError> {
         #[derive(Deserialize)]
@@ -333,5 +367,27 @@ mod tests {
             api(201, r#"{"status":"accepted","id":"h1"}"#).save_hunt("p1", "x").unwrap(),
             HuntSaveResult::Saved
         );
+    }
+
+    #[test]
+    fn a_solo_profit_save_maps_every_answer() {
+        let input = ProfitInput {
+            character_name: "Local Knight".into(),
+            hunt_name: None,
+            prey_wildcards: 0,
+            boost_tibia_coins: 0,
+        };
+        assert_eq!(
+            api(201, r#"{"status":"accepted","id":"pe1"}"#).save_profit(&input, "x").unwrap(),
+            HuntSaveResult::Saved
+        );
+        assert_eq!(
+            api(200, r#"{"status":"duplicate"}"#).save_profit(&input, "x").unwrap(),
+            HuntSaveResult::Duplicate
+        );
+        assert!(matches!(api(401, "{}").save_profit(&input, "x"), Err(ApiError::Unauthorized)));
+        assert!(matches!(api(403, "{}").save_profit(&input, "x"), Err(ApiError::Status(403))));
+        assert!(matches!(api(400, "{}").save_profit(&input, "x"), Err(ApiError::Status(400))));
+        assert!(matches!(api(503, "{}").save_profit(&input, "x"), Err(ApiError::Status(503))));
     }
 }
