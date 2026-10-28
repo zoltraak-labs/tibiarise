@@ -1406,10 +1406,12 @@
         "add": "Add character",
         "previousOwner": {
           "title": "Previous owner's data",
-          "body": "This character had another owner on TibiaRise. Their photos, parties and profit records are still here. The XP history belongs to the character and stays.",
+          "body": "This character had another owner on TibiaRise. Their photos, parties, profit records and XP history are still here.",
           "button": "Delete previous owner's data",
           "confirmTitle": "Delete the previous owner's data?",
           "confirmBody": "This removes the photos, party memberships, overlay and profit records from before your verification. Anything you added since stays. This can't be undone.",
+          "historyLabel": "Also delete the XP history",
+          "historyHint": "Streak, record and averages start over from your verification. Current XP doesn't change.",
           "confirm": "Delete",
           "cancel": "Cancel",
           "done": "Previous owner's data deleted.",

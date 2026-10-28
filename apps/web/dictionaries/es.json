@@ -1406,10 +1406,12 @@
         "add": "Agregar personaje",
         "previousOwner": {
           "title": "Datos del dueño anterior",
-          "body": "Este personaje tuvo otro dueño en TibiaRise. Sus fotos, parties y registros de profit siguen aquí. El historial de XP es del personaje y se queda.",
+          "body": "Este personaje tuvo otro dueño en TibiaRise. Sus fotos, parties, registros de profit e historial de XP siguen aquí.",
           "button": "Borrar datos del dueño anterior",
           "confirmTitle": "¿Borrar los datos del dueño anterior?",
           "confirmBody": "Se borran las fotos, las participaciones en parties, el overlay y los registros de profit de antes de tu verificación. Lo que agregaste después se queda. No se puede deshacer.",
+          "historyLabel": "Borrar también el historial de XP",
+          "historyHint": "Racha, récord y promedios empiezan de nuevo desde tu verificación. El XP actual no cambia.",
           "confirm": "Borrar",
           "cancel": "Cancelar",
           "done": "Datos del dueño anterior borrados.",

@@ -3,6 +3,7 @@
 import { PlusIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -162,13 +163,14 @@ function PreviousOwnerNotice({ characterId }: { characterId: string }) {
   const t = useTranslations("Dashboard.Home.card.previousOwner");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [history, setHistory] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const clear = () =>
     startTransition(async () => {
-      const result = await clearPreviousOwnerDataAction(characterId).catch(
-        () => ({ ok: false }),
-      );
+      const result = await clearPreviousOwnerDataAction(characterId, {
+        history,
+      }).catch(() => ({ ok: false }));
       if (!result.ok) {
         toast.error(t("failed"));
         return;
@@ -201,6 +203,26 @@ function PreviousOwnerNotice({ characterId }: { characterId: string }) {
               {t("confirmBody")}
             </DialogDescription>
           </DialogHeader>
+          <label
+            htmlFor={`clear-history-${characterId}`}
+            className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-paper-3 px-4 py-3"
+          >
+            <Checkbox
+              id={`clear-history-${characterId}`}
+              checked={history}
+              onCheckedChange={(value) => setHistory(value === true)}
+              disabled={pending}
+              className="mt-0.5"
+            />
+            <span>
+              <span className="block text-[14px] font-medium text-ink">
+                {t("historyLabel")}
+              </span>
+              <span className="mt-0.5 block text-[13px] text-ink-2">
+                {t("historyHint")}
+              </span>
+            </span>
+          </label>
           <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
