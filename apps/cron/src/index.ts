@@ -1,5 +1,7 @@
 import "dotenv/config";
-import { deleteOldExperience } from "./delete-old-experience";
+import { backfillSnapshots } from "./backfill-snapshots";
+import { checkCharacterOwnership } from "./check-character-ownership";
+import { cleanup } from "./cleanup";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
 import { executeCommand } from "./lib/runner";
@@ -9,7 +11,9 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
   return executeCommand(args[0] ?? "seed", {
     jobs: {
       seed: seedPlayersExperience,
-      cleanup: deleteOldExperience,
+      cleanup,
+      ownership: checkCharacterOwnership,
+      backfill: backfillSnapshots,
     },
     log,
     posthog,

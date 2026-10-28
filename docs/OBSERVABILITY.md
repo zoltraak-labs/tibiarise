@@ -48,8 +48,24 @@ Configure Coolify Scheduled Tasks with the following canonical jobs:
 
 | Job | Command | Schedule | Timezone |
 | --- | --- | --- | --- |
-| Seed experience | `node dist/index.js seed` | `0 */6 * * *` | `America/Sao_Paulo` |
-| Cleanup old data | `node dist/index.js cleanup` | `0 3 * * 0` | `America/Sao_Paulo` |
+| Seed experience | `node dist/index.js seed` | `50 0,3,6,8,9,12,15,18,21 * * *` | `Europe/Berlin` |
+| Housekeeping | `node dist/index.js cleanup` | `30 4 * * *` | `Europe/Berlin` |
+| Ownership check | `node dist/index.js ownership` | `30 2 * * *` | `Europe/Berlin` |
+
+Why the seed runs at :50 in Berlin time: tibia.com refreshes the highscores
+about once an hour, around :40 (observed on 2026-10-28), not at server save.
+The seed stores each observation in the server-save cycle its data belongs to
+(TibiaData's fetch time minus `highscore_age`) and keeps refreshing the open
+cycle's row, so a cycle's final value is the last observation before 10:00
+Berlin. The 09:50 run captures the 09:40 refresh, and the 08:50 run is its
+fallback. Runs in between keep "today so far" current. Keep the timezone on
+`Europe/Berlin` so daylight saving moves the schedule with server save.
+
+`ownership` and `seed` both call TibiaData, so keep them apart. `backfill`
+is manual: run it once after deploying the snapshot-cycle migration
+(`node dist/index.js backfill`, add `BACKFILL_ALL=1` to rewrite all history).
+`SEED_WORLDS=Antica,Secura` limits a seed run to some worlds, for re-running
+a failed world by hand.
 
 Do not schedule `all`; it is for controlled manual execution. JSON logs carry
 `timestamp`, `level`, `service`, `environment`, `release`, `event`, `job`,
@@ -78,7 +94,7 @@ and this repository remain synchronized.
 ## Deployment checklist
 
 - Check `/api/health` externally and `/api/ready` against the deployment database.
-- Confirm both Coolify schedules, timezone, and commands.
+- Confirm the three Coolify schedules, the `Europe/Berlin` timezone, and commands.
 - Confirm alert recipients and test delivery for every route.
 - Search the committed diff for tokens, cookies, passwords, DSNs, and private keys.
 - Confirm analytics consent is unchanged.
