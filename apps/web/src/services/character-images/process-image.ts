@@ -1,12 +1,8 @@
 import sharp, { type Metadata } from "sharp";
 
-export const CHARACTER_IMAGE_LIMITS = {
-  maxBytes: 5 * 1024 * 1024,
-  avatar: { minSide: 400, size: 512 },
-  banner: { minWidth: 1000, width: 1500, height: 400 },
-} as const;
+import { CHARACTER_IMAGE_LIMITS, type CharacterImageKind } from "./limits";
 
-export type CharacterImageKind = "avatar" | "banner";
+export { CHARACTER_IMAGE_LIMITS, type CharacterImageKind };
 
 export class CharacterImageError extends Error {
   constructor(

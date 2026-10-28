@@ -469,7 +469,6 @@
       "terms": "Solo imágenes tuyas. Sin desnudez, contenido ofensivo ni logos de terceros. Las imágenes pueden ocultarse tras una denuncia.",
       "report": "Denunciar imagen",
       "reported": "Gracias, la imagen se envió a revisión.",
-      "saved": "Imagen guardada.",
       "errors": {
         "failed": "Algo salió mal. Inténtalo de nuevo.",
         "unauthorized": "Inicia sesión para cambiar las imágenes.",
@@ -480,8 +479,19 @@
         "unreadable": "No pudimos leer esta imagen.",
         "rateLimited": "Demasiados intentos. Espera un minuto.",
         "invalidKind": "Espacio de imagen no válido.",
-        "missingFile": "Elige una imagen primero."
-      }
+        "missingFile": "Elige una imagen primero.",
+        "tooSmallAvatar": "La foto debe tener al menos 400×400 píxeles.",
+        "tooSmallBanner": "El banner debe tener al menos 1000 píxeles de ancho."
+      },
+      "bannerHint": "Haz clic o arrastra aquí · 1500×400, JPG, PNG o WebP hasta 5 MB",
+      "uploading": "Subiendo imagen…",
+      "removeBanner": "Quitar banner",
+      "removeAvatar": "Quitar foto",
+      "savedAvatar": "Foto actualizada.",
+      "savedBanner": "Banner actualizado.",
+      "removedAvatar": "Foto quitada.",
+      "removedBanner": "Banner quitado.",
+      "ownerHint": "Haz clic en la cámara o arrastra una imagen a la foto o al banner."
     }
   },
   "ExperienceByWorldPage": {
