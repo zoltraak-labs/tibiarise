@@ -2058,7 +2058,10 @@
             "use": "story e Discord"
           }
         }
-      }
+      },
+      "generateLink": "Gerar link",
+      "generateHint": "O link é criado com as opções escolhidas ao lado. Você pode mudar o estilo depois: o link continua o mesmo.",
+      "linkCreated": "Link criado. Copie e cole no OBS."
     }
   },
   "Badges": {
