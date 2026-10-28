@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSessionUserId } from "@/lib/session-user";
 import {
   OVERLAY_COLORS,
   OVERLAY_STYLES,
@@ -10,14 +10,9 @@ import {
   saveOverlayConfig,
 } from "@/services/overlay/overlay-config";
 
-async function currentUserId() {
-  const session = await auth();
-  return session?.user?.id ?? null;
-}
-
 /** The signed-in user's overlay settings. */
 export async function GET() {
-  const userId = await currentUserId();
+  const userId = await getSessionUserId();
   if (!userId)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
@@ -36,7 +31,7 @@ export async function GET() {
 
 /** Saves settings for a character the user owns, or regenerates the token. */
 export async function POST(request: NextRequest) {
-  const userId = await currentUserId();
+  const userId = await getSessionUserId();
   if (!userId)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 

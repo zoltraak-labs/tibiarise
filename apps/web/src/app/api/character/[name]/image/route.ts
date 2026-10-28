@@ -1,8 +1,8 @@
 import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { getSessionUserId } from "@/lib/session-user";
 import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
 import {
   CharacterImageError,
@@ -17,8 +17,7 @@ import {
 const KINDS: CharacterImageKind[] = ["avatar", "banner"];
 
 async function ownedVerifiedCharacter(name: string) {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await getSessionUserId();
   if (!userId) return { error: "unauthorized" as const };
 
   const character = await prisma.character.findFirst({

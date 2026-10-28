@@ -1,13 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getSessionUserId } from "@/lib/session-user";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
 
 /** Overlay numbers for a character the signed-in user owns, used by the settings preview. */
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await getSessionUserId();
   if (!userId)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
