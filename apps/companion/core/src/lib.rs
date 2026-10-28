@@ -4,3 +4,4 @@
 //! saves and text the player copies, and talks to TibiaRise.
 
 pub mod filename;
+pub mod watcher;
