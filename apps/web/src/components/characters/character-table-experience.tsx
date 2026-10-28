@@ -27,6 +27,9 @@ export const ExperienceTable = () => {
   const { data, isLoading } = useGetCharacterData(page);
   const characterTable = data?.experienceTable;
   const pagination = data?.pagination;
+  // The table is titled "last 30 days", so pagination stops at 30 rows.
+  const visibleDays = Math.min(pagination?.total ?? 0, 30);
+  const pageCount = Math.ceil(visibleDays / (pagination?.pageSize || 1));
 
   if (isLoading) {
     return (
@@ -115,12 +118,12 @@ export const ExperienceTable = () => {
         </Table>
       </div>
 
-      {pagination && pagination.total > pagination.pageSize && (
+      {pagination && visibleDays > pagination.pageSize && (
         <div className="flex items-center justify-between px-5 py-3 border-t border-border">
           <span className="font-mono text-[10px] text-ink-3">
             {t("experienceTable.pagination", {
               page,
-              max: Math.ceil(pagination.total / pagination.pageSize),
+              max: pageCount,
             })}
           </span>
           <div className="flex items-center gap-1">
@@ -137,7 +140,7 @@ export const ExperienceTable = () => {
             <Button
               variant="ghost"
               size="sm"
-              disabled={!pagination.hasMore}
+              disabled={page >= pageCount}
               onClick={() => setPage((p) => p + 1)}
               aria-label={t("experienceTable.nextPage")}
               className="h-7 w-7 p-0 text-ink-3 hover:text-ink disabled:opacity-30"

@@ -50,6 +50,56 @@ const NEXT_TIER: Record<BadgeTier, BadgeTier | null> = {
   lendario: null,
 };
 
+/** The achievement closest to its next tier, excluding the maxed ones. */
+function NextAchievement({
+  badges,
+}: {
+  badges: ReturnType<typeof calculateBadges>;
+}) {
+  const t = useTranslations("CharacterPage");
+  const locale = useLocale() as AppLocale;
+  const candidates = badges
+    .filter((badge) => badge.tier !== "lendario")
+    .sort((a, b) => b.progress - a.progress);
+  const next = candidates[0];
+  if (!next) return null;
+
+  const name = t(`header.badges.${next.id}`);
+  const target = next.threshold;
+  return (
+    <div
+      className="mb-6 rounded-[24px] p-5"
+      style={{ background: "var(--paper-2)" }}
+    >
+      <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
+        {t("nextAchievement.title")}
+      </div>
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <span className="font-medium text-ink">{name}</span>
+        <span className="font-mono text-[12px] text-ink-2">
+          {t("nextAchievement.progress", {
+            current: formatNumber(next.current, locale),
+            target: formatNumber(target, locale),
+          })}
+        </span>
+      </div>
+      <div
+        className="h-2 w-full overflow-hidden rounded-full bg-paper-3"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(next.progress * 100)}
+        aria-label={name}
+      >
+        <div
+          className="h-full rounded-full bg-brand"
+          style={{ width: `${Math.min(next.progress, 1) * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function AchievementsSection() {
   const t = useTranslations("CharacterPage");
   const locale = useLocale() as AppLocale;
@@ -61,6 +111,7 @@ export function AchievementsSection() {
 
   return (
     <section aria-labelledby="achievements-title" className="px-6 sm:px-8">
+      <NextAchievement badges={badges} />
       <h2
         id="achievements-title"
         className="mb-4 font-display text-[28px] font-medium tracking-[-0.01em] text-ink"

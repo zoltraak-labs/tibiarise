@@ -161,7 +161,9 @@
     },
     "streak": {
       "label": "days streak",
-      "description": "This character has been making XP for {days} days in a row."
+      "description": "This character has been making XP for {days} days in a row.",
+      "title": "Streak",
+      "days": "{days} days in a row"
     },
     "goal": {
       "cta": {
@@ -288,6 +290,27 @@
       "searchPlaceholder": "Character name",
       "search": "Search",
       "track": "Add {name} to tracking"
+    },
+    "chart": {
+      "title": "XP per day",
+      "rangeLabel": "Period",
+      "rangeOption": "{days}D",
+      "averageLine": "Dashed line: average of {value} XP per day"
+    },
+    "nextGoal": {
+      "title": "Next goal",
+      "level": "Level {level}",
+      "days": "about {days} days",
+      "date": "estimated for {date}"
+    },
+    "record": {
+      "title": "Personal record",
+      "xp": "{xp} XP",
+      "date": "on {date}"
+    },
+    "nextAchievement": {
+      "title": "Next achievement",
+      "progress": "{current} of {target}"
     }
   },
   "ExperienceByWorldPage": {
