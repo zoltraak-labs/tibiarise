@@ -7,6 +7,7 @@ import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profil
 import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
 import {
   clearOwnerData,
+  clearPreviousOwnerData,
   deleteStoredImages,
 } from "@/services/character-ownership/clear-owner-data";
 
@@ -232,13 +233,33 @@ export async function deleteUserAccountAction() {
         lastTradedFlag: null,
         verificationAccountCreated: null,
         lapsedOwnerId: null,
+        previousOwnerId: null,
       },
     });
-    // Lapsed verifications point at this user too; drop the reference.
+    // Characters this user sold keep what they attached until the buyer
+    // clears it. The account is going, so that data goes now: all of it on
+    // characters nobody claimed yet, only theirs on claimed ones.
+    const lapsed = await tx.character.findMany({
+      where: { lapsedOwnerId: userId },
+      select: { id: true },
+    });
+    keys.push(
+      ...(await clearOwnerData(
+        tx,
+        lapsed.map((c) => c.id),
+      )),
+    );
     await tx.character.updateMany({
       where: { lapsedOwnerId: userId },
       data: { lapsedOwnerId: null },
     });
+    const sold = await tx.character.findMany({
+      where: { previousOwnerId: userId },
+      select: { id: true, userId: true, verifiedAt: true },
+    });
+    for (const character of sold) {
+      keys.push(...(await clearPreviousOwnerData(tx, character)));
+    }
 
     // G. Delete character verification codes (VerifyCharacter.userId holds
     // the email)

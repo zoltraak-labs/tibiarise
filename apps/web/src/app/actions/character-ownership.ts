@@ -1,0 +1,43 @@
+"use server";
+
+import { revalidateTag } from "next/cache";
+import { prisma } from "@/lib/db";
+import { getSessionUserId } from "@/lib/session-user";
+import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
+import {
+  clearPreviousOwnerData,
+  deleteStoredImages,
+} from "@/services/character-ownership/clear-owner-data";
+
+/**
+ * Lets the owner of a character bought on the Char Bazaar remove what the
+ * seller left on it: photos, parties, overlays and profit history. Never
+ * runs on its own; the owner decides from the dashboard.
+ */
+export async function clearPreviousOwnerDataAction(
+  characterId: string,
+): Promise<{ ok: boolean }> {
+  const userId = await getSessionUserId();
+  if (!userId) return { ok: false };
+
+  const keys = await prisma.$transaction(async (tx) => {
+    const character = await tx.character.findFirst({
+      where: {
+        id: characterId,
+        userId,
+        verified: true,
+        previousOwnerId: { not: null },
+      },
+      select: { id: true, userId: true, verifiedAt: true },
+    });
+    if (!character) return null;
+    return clearPreviousOwnerData(tx, character);
+  });
+  if (keys === null) return { ok: false };
+
+  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+  await deleteStoredImages(keys);
+  return { ok: true };
+}

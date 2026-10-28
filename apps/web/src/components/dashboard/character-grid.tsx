@@ -1,11 +1,25 @@
 "use client";
 
-import { PlusIcon } from "@phosphor-icons/react";
-import { ProfileFrame, Skeleton, VocationAvatar } from "@tibiarise/ui";
+import { PlusIcon, SpinnerGapIcon } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  ProfileFrame,
+  Skeleton,
+  VocationAvatar,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { clearPreviousOwnerDataAction } from "@/app/actions/character-ownership";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export interface Character {
   id: string;
@@ -22,6 +36,8 @@ export interface Character {
   userId?: string | null;
   verified?: boolean | null;
   verifiedAt?: string | null;
+  /** An earlier owner's photos, parties or profit are still on it. */
+  hasPreviousOwnerData?: boolean;
 }
 
 interface CharacterGridProps {
@@ -55,7 +71,7 @@ export function CharacterGrid({
   return (
     <div className={GRID}>
       {characters.map((character) => (
-        <div key={character.id} data-reveal="" className="flex">
+        <div key={character.id} data-reveal="" className="flex flex-col gap-2">
           <Link
             href={`/character/${encodeURIComponent(character.name)}`}
             className="group lift flex flex-1 flex-col gap-[18px] rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -108,6 +124,9 @@ export function CharacterGrid({
               {t("viewProfile")} →
             </span>
           </Link>
+          {character.hasPreviousOwnerData && (
+            <PreviousOwnerNotice characterId={character.id} />
+          )}
         </div>
       ))}
 
@@ -126,6 +145,88 @@ export function CharacterGrid({
           {t("add")}
         </button>
       )}
+    </div>
+  );
+}
+
+const DANGER_BUTTON =
+  "inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-danger px-5 text-[14px] font-semibold text-paper transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-60";
+const SECONDARY_BUTTON =
+  "inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-paper-3 px-4 text-[14px] text-ink transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60";
+
+/**
+ * Shown when a character came with an earlier owner's data (a Char Bazaar
+ * purchase). Nothing is removed until the owner confirms here.
+ */
+function PreviousOwnerNotice({ characterId }: { characterId: string }) {
+  const t = useTranslations("Dashboard.Home.card.previousOwner");
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  const clear = () =>
+    startTransition(async () => {
+      const result = await clearPreviousOwnerDataAction(characterId).catch(
+        () => ({ ok: false }),
+      );
+      if (!result.ok) {
+        toast.error(t("failed"));
+        return;
+      }
+      toast.success(t("done"));
+      setOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["user"] });
+    });
+
+  return (
+    <div className="flex flex-col gap-3 rounded-[24px] bg-paper-3 px-5 py-4">
+      <div>
+        <p className="text-[14px] font-medium text-ink">{t("title")}</p>
+        <p className="mt-0.5 text-[13px] text-ink-2">{t("body")}</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={cn(SECONDARY_BUTTON, "self-start bg-paper-2")}
+      >
+        {t("button")}
+      </button>
+      <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+              {t("confirmTitle")}
+            </DialogTitle>
+            <DialogDescription className="text-[14px] text-ink-2">
+              {t("confirmBody")}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              disabled={pending}
+              className={SECONDARY_BUTTON}
+            >
+              {t("cancel")}
+            </button>
+            <button
+              type="button"
+              onClick={clear}
+              disabled={pending}
+              className={DANGER_BUTTON}
+            >
+              {pending && (
+                <SpinnerGapIcon
+                  className="size-4 animate-spin"
+                  aria-hidden="true"
+                />
+              )}
+              {t("confirm")}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

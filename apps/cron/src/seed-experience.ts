@@ -102,11 +102,15 @@ interface WorldsApiResponse {
   };
 }
 
+// The /character response nests the character one level down:
+// { character: { character: { name, former_names, ... } } }.
 interface TibiaDataCharacterResponse {
   character: {
-    name: string;
-    former_names?: string[];
-    former_worlds?: string[];
+    character: {
+      name: string;
+      former_names?: string[];
+      former_worlds?: string[];
+    };
   };
 }
 
@@ -346,7 +350,9 @@ async function resolveCharacters(
 
   const formerNames = [
     ...new Set(
-      details.flatMap(({ details }) => details?.character.former_names ?? []),
+      details.flatMap(
+        ({ details }) => details?.character.character.former_names ?? [],
+      ),
     ),
   ];
   const formerMatches =
@@ -358,9 +364,17 @@ async function resolveCharacters(
       : [];
   const byFormerName = new Map(formerMatches.map((c) => [c.name, c]));
 
+  let deferred = 0;
   const unknown: HighscoreEntry[] = [];
   for (const { entry, details: detail } of details) {
-    const candidates = (detail?.character.former_names ?? [])
+    // Without the details there is no telling a rename from a new
+    // character. Creating a row now would split the history in two, so try
+    // again next run.
+    if (!detail) {
+      deferred++;
+      continue;
+    }
+    const candidates = (detail.character.character.former_names ?? [])
       .map((name) => byFormerName.get(name))
       .filter(
         (c): c is CharacterRecord => c !== undefined && !claimed.has(c.id),
@@ -380,6 +394,11 @@ async function resolveCharacters(
     }
   }
 
+  if (deferred > 0) {
+    console.warn(
+      `[${world}] ${deferred} new characters deferred: TibiaData details unavailable`,
+    );
+  }
   return { resolved, unknown };
 }
 

@@ -1,129 +1,37 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
-import { type TibiaDataCharacter, tibiaDataEndpoint } from "@tibiarise/shared";
 import {
   decideOwnership,
   normalizeAccountCreated,
 } from "./lib/ownership-check";
-import {
-  HttpResponseError,
-  isRetryableRequestError,
-  RequestScheduler,
-  retryDelayMilliseconds,
-} from "./lib/request-policy";
-
-const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
-
-function positiveInteger(name: string, fallback: number): number {
-  const configured = Number.parseInt(process.env[name] ?? "", 10);
-  return Number.isFinite(configured) && configured > 0 ? configured : fallback;
-}
+import { fetchCharacter, positiveInteger } from "./lib/tibiadata-character";
 
 // One run checks the characters checked longest ago, so a daily run covers
 // every verified character once per (verified count / batch size) days.
 const BATCH_SIZE = positiveInteger("OWNERSHIP_CHECK_BATCH_SIZE", 500);
-const REQUEST_CONCURRENCY = positiveInteger("OWNERSHIP_CHECK_CONCURRENCY", 1);
-const MIN_REQUEST_INTERVAL_MS = positiveInteger(
-  "OWNERSHIP_CHECK_INTERVAL_MS",
-  1000,
-);
-const REQUEST_TIMEOUT_MS = positiveInteger("API_REQUEST_TIMEOUT_MS", 15_000);
-const MAX_RETRIES = positiveInteger("API_MAX_RETRIES", 3);
-const RETRY_BASE_DELAY_MS = positiveInteger("API_RETRY_BASE_DELAY_MS", 1000);
-const RETRY_MAX_DELAY_MS = positiveInteger("API_RETRY_MAX_DELAY_MS", 30_000);
-
-// The /character response as TibiaData sends it: account_information sits
-// next to the character, inside the top-level `character` object.
-type UpstreamCharacter = {
-  character: TibiaDataCharacter["character"];
-  account_information?: { created?: string } | null;
-};
-
-const scheduler = new RequestScheduler(
-  REQUEST_CONCURRENCY,
-  MIN_REQUEST_INTERVAL_MS,
-);
-
-/** The character on TibiaData, null when it doesn't exist, or "failed". */
-async function fetchCharacter(
-  name: string,
-): Promise<UpstreamCharacter | null | "failed"> {
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      const response = await scheduler.run(() =>
-        fetch(tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL), {
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        }),
-      );
-      if (response.status === 404) return null;
-      if (!response.ok) {
-        throw new HttpResponseError({
-          status: response.status,
-          statusText: response.statusText,
-          retryAfter: response.headers.get("retry-after"),
-        });
-      }
-      const body = (await response.json()) as {
-        character?: Partial<UpstreamCharacter>;
-      };
-      const upstream = body.character;
-      return upstream?.character?.name ? (upstream as UpstreamCharacter) : null;
-    } catch (error) {
-      if (attempt === MAX_RETRIES || !isRetryableRequestError(error)) {
-        console.error(
-          `Ownership check for ${name} failed:`,
-          error instanceof Error ? error.message : error,
-        );
-        return "failed";
-      }
-      const delay = retryDelayMilliseconds({
-        attempt,
-        baseDelayMs: RETRY_BASE_DELAY_MS,
-        maxDelayMs: RETRY_MAX_DELAY_MS,
-        retryAfter:
-          error instanceof HttpResponseError ? error.retryAfter : undefined,
-      });
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
-  }
-  return "failed";
-}
 
 /**
- * Ends the verification of a sold character. Ownership goes, and with it
- * what only the owner should see or publish: overlay configs (a public OBS
- * link), party memberships and photos (hidden here; their files are deleted
- * when someone verifies the character, or by a moderator, because this
- * service has no access to object storage). Profit entries stay until the
- * next verification, which keeps them only if the same user verifies again.
+ * Ends the verification of a sold character, so the seller no longer
+ * controls its page. Nothing else is removed: photos, parties, overlays and
+ * profit history stay until whoever claims the character next decides to
+ * clear them from the dashboard.
  */
 async function lapseOwnership(characterId: string, ownerId: string) {
-  return prisma.$transaction(async (tx) => {
-    // Conditional on the owner, so a verification that landed during the
-    // TibiaData request is never undone.
-    const { count } = await tx.character.updateMany({
-      where: { id: characterId, userId: ownerId, verified: true },
-      data: {
-        userId: null,
-        verified: false,
-        verifiedAt: null,
-        lapsedOwnerId: ownerId,
-        lastTradedFlag: null,
-        verificationAccountCreated: null,
-        ownershipCheckedAt: new Date(),
-      },
-    });
-    if (count === 0) return false;
-
-    await tx.overlayConfig.deleteMany({ where: { characterId } });
-    await tx.partyMember.deleteMany({ where: { characterId } });
-    await tx.characterImage.updateMany({
-      where: { characterId, status: "visible" },
-      data: { status: "hidden", moderatedAt: new Date() },
-    });
-    return true;
+  // Conditional on the owner, so a verification that landed during the
+  // TibiaData request is never undone.
+  const { count } = await prisma.character.updateMany({
+    where: { id: characterId, userId: ownerId, verified: true },
+    data: {
+      userId: null,
+      verified: false,
+      verifiedAt: null,
+      lapsedOwnerId: ownerId,
+      lastTradedFlag: null,
+      verificationAccountCreated: null,
+      ownershipCheckedAt: new Date(),
+    },
   });
+  return count > 0;
 }
 
 export async function checkCharacterOwnership(): Promise<{

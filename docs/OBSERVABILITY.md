@@ -52,6 +52,7 @@ Configure Coolify Scheduled Tasks with the following canonical jobs:
 | Seed fallback after server save | `node dist/index.js seed` | `5 11 * * *` | `Europe/Berlin` |
 | Housekeeping | `node dist/index.js cleanup` | `30 4 * * *` | `Europe/Berlin` |
 | Ownership check | `node dist/index.js ownership` | `30 2 * * *` | `Europe/Berlin` |
+| Rename merge | `node dist/index.js renames` | `15 3 * * *` | `Europe/Berlin` |
 
 Why these times: tibia.com refreshes the highscores once an hour (around :40,
 observed on 2026-10-28), not at server save, and a character's value only
@@ -65,7 +66,13 @@ replaces it, so 11:05 is its fallback. The other runs keep "today, as of last
 logout" current. Keep the timezone on `Europe/Berlin` so daylight saving moves
 the schedule with server save.
 
-`ownership` and `seed` both call TibiaData, so keep them apart. `backfill`
+`ownership`, `renames` and `seed` all call TibiaData, so keep them apart.
+`renames` asks TibiaData about characters missing from the latest closed
+cycle and joins a renamed character's old row into its new one (history,
+parties, profit, photos). It checks `RENAME_CHECK_LIMIT` characters per run
+(300). After deploying it, run it once by hand with a higher limit to work
+through renames that piled up before (`RENAME_CHECK_LIMIT=5000 node
+dist/index.js renames`, about one request per second). `backfill`
 is manual: run it once after deploying the snapshot-cycle migration
 (`node dist/index.js backfill`, add `BACKFILL_ALL=1` to rewrite all history).
 `SEED_WORLDS=Antica,Secura` limits a seed run to some worlds, for re-running

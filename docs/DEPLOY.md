@@ -182,6 +182,11 @@ No Coolify, você pode configurar o container para rodar como cron:
    Command: node dist/index.js ownership
    Cron Expression: 30 2 * * *
    Timezone: Europe/Berlin
+
+   Name: Rename Merge
+   Command: node dist/index.js renames
+   Cron Expression: 15 3 * * *
+   Timezone: Europe/Berlin
    ```
 
    O porquê dos horários está em `docs/OBSERVABILITY.md` (seção Cron
@@ -199,6 +204,7 @@ RUN echo "50 1,4,7,10,13,16,19,22 * * * cd /app/apps/cron && node dist/index.js 
 RUN echo "5 11 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 RUN echo "30 4 * * * cd /app/apps/cron && node dist/index.js cleanup >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 RUN echo "30 2 * * * cd /app/apps/cron && node dist/index.js ownership >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "15 3 * * * cd /app/apps/cron && node dist/index.js renames >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 
 CMD ["crond", "-f", "-d", "8"]
 ```
