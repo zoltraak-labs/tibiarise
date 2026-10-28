@@ -24,13 +24,19 @@ export function calculateTransfers(players: PlayerData[]): CalculatorTransfer {
     0,
   );
 
-  const profitEach = Math.ceil(totalProfit / playersToProcess.length);
+  // Whole gold only: the base share is rounded down and the remainder goes
+  // one gold at a time to the first players, so the shares add up exactly to
+  // the party balance (rounding each share up made 14,000,000 read as 14,000,001).
+  const count = playersToProcess.length;
+  const profitEach = Math.floor(totalProfit / count);
+  const remainder = totalProfit - profitEach * count;
 
   const creditors: { name: string; amount: number }[] = [];
   const debtors: { name: string; amount: number }[] = [];
 
-  playersToProcess.forEach((player) => {
-    const diff = player.balance - profitEach;
+  playersToProcess.forEach((player, index) => {
+    const share = profitEach + (index < remainder ? 1 : 0);
+    const diff = player.balance - share;
     if (diff > 0) {
       creditors.push({ name: player.name, amount: diff });
     } else if (diff < 0) {

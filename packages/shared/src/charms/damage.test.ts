@@ -221,3 +221,14 @@ test("non-offensive charms yield 0 damage", () => {
   assert.strictEqual(perProcDamage(lowBlow, creature, stats), 0);
   assert.strictEqual(perProcDamage(savageBlow, creature, stats), 0);
 });
+
+test("absorbed elements never produce negative damage", () => {
+  const creature = dummyCreature({
+    mods: { ...dummyCreature().mods, fire: -0.5 },
+  });
+  const fire = Object.values(CHARM_MECHANICS).find(
+    (c) => c.element === "fire" && c.offensive,
+  );
+  assert.ok(fire);
+  assert.equal(perProcDamage(fire, creature, dummyStats()), 0);
+});

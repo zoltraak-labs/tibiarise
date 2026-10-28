@@ -858,7 +858,7 @@ export default function CharmFinderView() {
                 </div>
 
                 {/* Strategy Tabs */}
-                <div className="flex border-b border-border mb-4 overflow-x-auto">
+                <div className="flex flex-wrap border-b border-border mb-4">
                   {setups.map((setup) => {
                     const isActive = activeStrategy === setup.strategy;
                     return (
@@ -867,7 +867,7 @@ export default function CharmFinderView() {
                         type="button"
                         onClick={() => setActiveStrategy(setup.strategy)}
                         className={cn(
-                          "min-h-11 px-4 py-2.5 font-sans text-[12px] font-medium border-b-2 -mb-[2px] whitespace-nowrap transition-colors cursor-pointer",
+                          "min-h-11 px-4 py-2.5 font-sans text-[12px] font-medium border-b-2 -mb-[2px] transition-colors cursor-pointer",
                           isActive
                             ? "border-sage text-sage font-semibold"
                             : "border-transparent text-ink-3 hover:text-ink-2",

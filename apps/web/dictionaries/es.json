@@ -21,7 +21,8 @@
     "loading": "Cargando tus datos...",
     "error": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "noData": "No se encontraron datos para este personaje.",
-    "exploreAllTools": "Explora todas las herramientas de TibiaRise →"
+    "exploreAllTools": "Explora todas las herramientas de TibiaRise →",
+    "breadcrumbLabel": "Ruta de navegación"
   },
   "ErrorStates": {
     "boundary": {
