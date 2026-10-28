@@ -321,6 +321,28 @@
     "nextAchievement": {
       "title": "Próximo logro",
       "progress": "{current} de {target}"
+    },
+    "images": {
+      "addBanner": "Agregar banner",
+      "changeBanner": "Cambiar banner",
+      "addAvatar": "Agregar foto",
+      "changeAvatar": "Cambiar foto",
+      "terms": "Solo imágenes tuyas. Sin desnudez, contenido ofensivo ni logos de terceros. Las imágenes pueden ocultarse tras una denuncia.",
+      "report": "Denunciar imagen",
+      "reported": "Gracias, la imagen se envió a revisión.",
+      "saved": "Imagen guardada.",
+      "errors": {
+        "failed": "Algo salió mal. Inténtalo de nuevo.",
+        "unauthorized": "Inicia sesión para cambiar las imágenes.",
+        "forbidden": "Solo el dueño de un personaje verificado puede cambiar las imágenes.",
+        "tooLarge": "La imagen supera 5 MB.",
+        "tooSmall": "La imagen es demasiado pequeña para este espacio.",
+        "unsupportedFormat": "Usa una imagen JPG, PNG o WebP.",
+        "unreadable": "No pudimos leer esta imagen.",
+        "rateLimited": "Demasiados intentos. Espera un minuto.",
+        "invalidKind": "Espacio de imagen no válido.",
+        "missingFile": "Elige una imagen primero."
+      }
     }
   },
   "ExperienceByWorldPage": {

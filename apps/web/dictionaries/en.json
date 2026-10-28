@@ -321,6 +321,28 @@
     "nextAchievement": {
       "title": "Next achievement",
       "progress": "{current} of {target}"
+    },
+    "images": {
+      "addBanner": "Add banner",
+      "changeBanner": "Change banner",
+      "addAvatar": "Add photo",
+      "changeAvatar": "Change photo",
+      "terms": "Only images you own. No nudity, offensive content or third-party logos. Images can be hidden after a report.",
+      "report": "Report image",
+      "reported": "Thanks, the image was sent for review.",
+      "saved": "Image saved.",
+      "errors": {
+        "failed": "Something went wrong. Try again.",
+        "unauthorized": "Sign in to change images.",
+        "forbidden": "Only the owner of a verified character can change images.",
+        "tooLarge": "The image is larger than 5 MB.",
+        "tooSmall": "The image is too small for this slot.",
+        "unsupportedFormat": "Use a JPG, PNG or WebP image.",
+        "unreadable": "We could not read this image.",
+        "rateLimited": "Too many attempts. Wait a minute.",
+        "invalidKind": "Invalid image slot.",
+        "missingFile": "Choose an image first."
+      }
     }
   },
   "ExperienceByWorldPage": {

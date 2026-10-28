@@ -17,6 +17,14 @@ const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 const PAGE_SIZE = 30;
 
+function imageUrl(
+  rows: { id: string; kind: "avatar" | "banner" }[],
+  kind: "avatar" | "banner",
+): string | null {
+  const row = rows.find((image) => image.kind === kind);
+  return row ? `/api/character-image/${row.id}` : null;
+}
+
 function mapExperienceTable(rows: DailyExperience[]): ExperienceTableValue[] {
   return progressionDays(rows);
 }
@@ -37,7 +45,7 @@ async function fetchCharacterProfile(
   if (!character) return null;
 
   const skip = (page - 1) * PAGE_SIZE;
-  const [rawRows, total, bestDayRow, tibiaResponse, streakRows] =
+  const [rawRows, total, bestDayRow, tibiaResponse, streakRows, imageRows] =
     await Promise.all([
       prisma.dailyExperience.findMany({
         where: { characterId: character.id },
@@ -59,6 +67,10 @@ async function fetchCharacterProfile(
         orderBy: { date: "desc" },
         select: { value: true, date: true },
         take: 365,
+      }),
+      prisma.characterImage.findMany({
+        where: { characterId: character.id, status: "visible" },
+        select: { id: true, kind: true },
       }),
     ]);
 
@@ -88,6 +100,10 @@ async function fetchCharacterProfile(
         name: live?.guild?.name ?? "",
         rank: live?.guild?.rank ?? "",
       },
+      images: {
+        avatarUrl: imageUrl(imageRows, "avatar"),
+        bannerUrl: imageUrl(imageRows, "banner"),
+      },
     },
     experienceTable,
     bestDayEver,
@@ -96,8 +112,10 @@ async function fetchCharacterProfile(
   };
 }
 
+export const CHARACTER_PROFILE_TAG = "character-profile";
+
 export const getCharacterProfile = unstable_cache(
   fetchCharacterProfile,
   ["character-profile"],
-  { revalidate: 300 },
+  { revalidate: 300, tags: [CHARACTER_PROFILE_TAG] },
 );
