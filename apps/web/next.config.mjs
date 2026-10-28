@@ -8,6 +8,12 @@ const nextConfig = {
   // Immutable static assets cannot be patched, so keep them disabled until
   // the platform supports both features together.
   supportsImmutableAssets: false,
+  experimental: {
+    // Off until the Turbopack build cache stops mixing stale CSS: Vercel
+    // restores .next/cache between deploys, and a cached chunk brought back
+    // the old dark palette after the redesign shipped (Oct 2026).
+    turbopackFileSystemCacheForBuild: false,
+  },
   transpilePackages: [
     "@tibiarise/database",
     "@tibiarise/shared",
