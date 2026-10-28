@@ -22,12 +22,27 @@ const request = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
-function setup({ member = true, existing = false } = {}) {
+// user-1 is a member of the active party p1. The fake answers like the
+// database would for that query, so a membership check that forgets the
+// user or the party lets the wrong device through and the tests catch it.
+function setup({ member = true, existing = false, userId = "user-1" } = {}) {
   const created: { data: Record<string, unknown> }[] = [];
   const post = createHuntSessionsPost({
     db: {
       partyMember: {
-        findFirst: async () => (member ? { id: "m1" } : null),
+        findFirst: async (args: {
+          where: {
+            partyId?: string;
+            userId?: string;
+            party?: { isActive?: boolean };
+          };
+        }) =>
+          member &&
+          args.where.partyId === "p1" &&
+          args.where.userId === "user-1" &&
+          args.where.party?.isActive === true
+            ? { id: "m1" }
+            : null,
         findMany: async () => [
           { character: { id: "c1", name: "Gui", formerNames: [] } },
         ],
@@ -42,7 +57,7 @@ function setup({ member = true, existing = false } = {}) {
         },
       },
     } as never,
-    authenticate: async () => ({ id: "device-1", userId: "user-1" }),
+    authenticate: async () => ({ id: "device-1", userId }),
   });
   return { post, created };
 }
@@ -66,6 +81,15 @@ test("text that is not a session is rejected", async () => {
 
 test("only members of an active party can save to it", async () => {
   const { post, created } = setup({ member: false });
+  const response = await post(
+    request({ partyId: "p1", rawSessionData: session }),
+  );
+  assert.equal(response.status, 403);
+  assert.equal(created.length, 0);
+});
+
+test("a device of another account cannot save to someone else's party", async () => {
+  const { post, created } = setup({ userId: "user-2" });
   const response = await post(
     request({ partyId: "p1", rawSessionData: session }),
   );

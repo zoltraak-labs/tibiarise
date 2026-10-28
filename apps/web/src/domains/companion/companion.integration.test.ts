@@ -39,6 +39,9 @@ test("companion events, hunt sessions and alerts against PostgreSQL", {
   const { huntSessionKey } = await import(
     "@/domains/party-tracking/session-key"
   );
+  const { getCharacterTimeline } = await import(
+    "@/services/character/get-character-timeline"
+  );
 
   const suffix = randomUUID().slice(0, 8);
   const user = await prisma.user.create({
@@ -141,6 +144,66 @@ test("companion events, hunt sessions and alerts against PostgreSQL", {
           ["BOSS_DEFEATED", "ACHIEVEMENT"],
         );
         assert.equal(body.cursor, now.toISOString());
+      },
+    );
+
+    await t.test(
+      "the cursor moves to the newest event received, so nothing replays",
+      async () => {
+        const overlay = await prisma.overlayConfig.findFirstOrThrow({
+          where: { userId: user.id },
+        });
+        const latest = await prisma.characterEvent.findFirst({
+          where: { characterId: character.id },
+          orderBy: { receivedAt: "desc" },
+          select: { receivedAt: true },
+        });
+        const start = new Date((latest?.receivedAt.getTime() ?? 0) + 1000);
+        const received = [0, 1000, 2000].map(
+          (offset) => new Date(start.getTime() + offset),
+        );
+        await prisma.characterEvent.createMany({
+          data: received.map((receivedAt, index) => ({
+            characterId: character.id,
+            type: "ACHIEVEMENT" as const,
+            name: `Cursor ${index}`,
+            occurredAt: receivedAt,
+            receivedAt,
+          })),
+        });
+
+        const get = createAlertsGet({
+          db: prisma,
+          now: () => received[2].getTime(),
+        });
+        const response = await get(
+          new Request(
+            `http://test/api/overlay/${overlay.token}/alerts?after=${new Date(start.getTime() - 1).toISOString()}`,
+          ),
+          { params: Promise.resolve({ token: overlay.token }) },
+        );
+        const body = await response.json();
+        assert.deepEqual(
+          body.alerts.map((a: { name: string }) => a.name),
+          ["Cursor 0", "Cursor 1", "Cursor 2"],
+        );
+        assert.equal(body.cursor, received[2].toISOString());
+      },
+    );
+
+    await t.test(
+      "the profile timeline lists the newest event first",
+      async () => {
+        const page = await getCharacterTimeline(character.name, {}, prisma);
+        const times = (page?.events ?? []).map((event) =>
+          Date.parse(event.occurredAt),
+        );
+        assert.ok(times.length >= 3);
+        assert.deepEqual(
+          times,
+          [...times].sort((a, b) => b - a),
+        );
+        assert.equal(page?.events[0].name, "Cursor 2");
       },
     );
 
