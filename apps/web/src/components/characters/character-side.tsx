@@ -29,7 +29,7 @@ function StreakDots() {
           {t("days", { days: streak })}
         </span>
       </div>
-      <ol className="flex gap-1.5">
+      <ol className="grid grid-cols-7 gap-x-1 gap-y-2">
         {days.map((day) => {
           const active = day.experience > 0;
           const weekday = new Intl.DateTimeFormat(locale, {
@@ -38,7 +38,7 @@ function StreakDots() {
           return (
             <li
               key={day.date}
-              className="flex flex-1 flex-col items-center gap-1"
+              className="flex min-w-0 flex-col items-center gap-1"
             >
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] ${
