@@ -134,9 +134,13 @@ mod tests {
         });
         let started = Instant::now();
         assert!(wait_until_stable(&path, 3, Duration::from_millis(50), 20));
+        // Measured when the watcher says "ready", before the writer is joined:
+        // a reader at this point must already see the whole file.
+        let size_when_ready = fs::metadata(&path).unwrap().len();
+        let waited = started.elapsed();
         writer.join().unwrap();
-        assert!(started.elapsed() >= Duration::from_millis(250));
-        assert_eq!(fs::metadata(&path).unwrap().len(), 5 * 1024);
+        assert_eq!(size_when_ready, 5 * 1024);
+        assert!(waited >= Duration::from_millis(250));
     }
 
     #[test]
