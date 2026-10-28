@@ -1470,7 +1470,45 @@
       "overview": "Visão geral",
       "profit": "Profit",
       "parties": "Parties",
-      "settings": "Configurações"
+      "settings": "Configurações",
+      "overlay": "Overlay da live"
+    },
+    "Overlay": {
+      "title": "Overlay da live",
+      "intro": "Mostre seu progresso na transmissão. O overlay muda quando o servidor salva, não em tempo real.",
+      "character": "Personagem",
+      "style": "Estilo",
+      "color": "Cor",
+      "blocks": "Blocos",
+      "blockLabels": {
+        "characterBar": "Barra do personagem",
+        "goal": "Meta da live",
+        "latestAchievement": "Conquista mais recente",
+        "personalRecord": "Recorde pessoal"
+      },
+      "styles": {
+        "glass": "Vidro",
+        "solid": "Sólido",
+        "minimal": "Mínimo"
+      },
+      "colors": {
+        "vocation": "Vocação",
+        "brand": "Índigo",
+        "gold": "Ouro",
+        "green": "Verde"
+      },
+      "save": "Salvar",
+      "copy": "Copiar link do OBS",
+      "regenerate": "Gerar novo link",
+      "steps": "Como colocar no OBS",
+      "step1": "No OBS, adicione uma fonte de Navegador.",
+      "step2": "Cole o link e use 1920×1080.",
+      "step3": "Marque \"Desligar fonte quando não estiver visível\" para economizar recursos.",
+      "warning": "Quem tiver este link vê o overlay. Gere um novo para revogar o acesso.",
+      "saved": "Overlay salvo.",
+      "copied": "Link copiado.",
+      "regenerated": "Novo link criado. O anterior deixou de funcionar.",
+      "saveError": "Não foi possível salvar o overlay."
     }
   },
   "Badges": {
@@ -1814,5 +1852,13 @@
       "formatDescription": "Parceiros fornecem uma logo aprovada, uma mensagem curta e objetiva e um destino seguro. O TibiaRise cuida do layout responsivo e da localização em inglês, português e espanhol.",
       "contactCta": "Conversar sobre parceria"
     }
+  },
+  "Overlay": {
+    "level": "Level {level}",
+    "lastDay": "Último dia: +{xp} XP",
+    "goal": "Próxima meta: level {level}",
+    "goalDays": "cerca de {days} dias",
+    "achievement": "Última conquista: {tier}",
+    "record": "Recorde pessoal: {xp} XP"
   }
 }

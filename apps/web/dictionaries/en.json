@@ -1470,7 +1470,45 @@
       "overview": "Overview",
       "profit": "Profit",
       "parties": "Parties",
-      "settings": "Settings"
+      "settings": "Settings",
+      "overlay": "Overlay"
+    },
+    "Overlay": {
+      "title": "Live overlay",
+      "intro": "Show your progress on stream. The overlay updates when the server saves, not in real time.",
+      "character": "Character",
+      "style": "Style",
+      "color": "Color",
+      "blocks": "Blocks",
+      "blockLabels": {
+        "characterBar": "Character bar",
+        "goal": "Goal",
+        "latestAchievement": "Latest achievement",
+        "personalRecord": "Personal record"
+      },
+      "styles": {
+        "glass": "Glass",
+        "solid": "Solid",
+        "minimal": "Minimal"
+      },
+      "colors": {
+        "vocation": "Vocation",
+        "brand": "Indigo",
+        "gold": "Gold",
+        "green": "Green"
+      },
+      "save": "Save",
+      "copy": "Copy OBS link",
+      "regenerate": "Regenerate link",
+      "steps": "How to add in OBS",
+      "step1": "In OBS, add a Browser source.",
+      "step2": "Paste the link and set 1920×1080.",
+      "step3": "Tick \"Shutdown source when not visible\" to save resources.",
+      "warning": "Anyone with this link can see the overlay. Regenerate it to revoke access.",
+      "saved": "Overlay saved.",
+      "copied": "Link copied.",
+      "regenerated": "New link created. The old one stopped working.",
+      "saveError": "Could not save the overlay."
     }
   },
   "Badges": {
@@ -1814,5 +1852,13 @@
       "formatDescription": "Partners provide an approved logo, a short factual message, and a secure destination. TibiaRise handles the responsive layout and localization across English, Portuguese, and Spanish.",
       "contactCta": "Discuss a partnership"
     }
+  },
+  "Overlay": {
+    "level": "Level {level}",
+    "lastDay": "Last day: +{xp} XP",
+    "goal": "Next: level {level}",
+    "goalDays": "about {days} days",
+    "achievement": "Latest achievement: {tier}",
+    "record": "Personal record: {xp} XP"
   }
 }
