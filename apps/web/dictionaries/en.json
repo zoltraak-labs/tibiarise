@@ -302,7 +302,7 @@
       "title": "Achievements",
       "nextTier": "Next: {tier} · {target}",
       "unlocksAt": "Unlocks at {target}",
-      "complete": "Top tier reached",
+      "complete": "Top tier reached · {target}",
       "summary": "{n} of {total} unlocked · your frame follows your highest tier",
       "currentFrame": "Current frame · {tier}",
       "howTo": "How to earn",

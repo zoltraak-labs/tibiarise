@@ -1,6 +1,12 @@
 "use client";
 
-import { AchievementBadge, type AchievementTier } from "@tibiarise/ui";
+import {
+  AchievementBadge,
+  type AchievementTier,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -92,6 +98,19 @@ function tierPillClass(tier: BadgeTier): string {
   return "bg-paper-2 text-ink";
 }
 
+/** Where the badge stands: the next tier, what unlocks it, or the top tier reached. */
+function badgeStatus(t: Translate, badge: Badge, locale: AppLocale): string {
+  const next = NEXT_TIER[badge.tier];
+  const target = badgeAmount(t, badge.id, badge.threshold, locale);
+  if (next === null) return t("achievements.complete", { target });
+  if (!badge.unlocked) return t("achievements.unlocksAt", { target });
+  return t("achievements.nextTier", {
+    tier: t(`header.tiers.${next}`),
+    target,
+  });
+}
+
+/** The badge art, with its meaning and status on hover or focus. */
 function BadgeGlyph({
   badge,
   size,
@@ -101,14 +120,32 @@ function BadgeGlyph({
   size: number;
   label: string;
 }) {
+  const t = useTranslations("CharacterPage");
+  const locale = useLocale() as AppLocale;
+  const tier = badge.unlocked
+    ? t(`header.tiers.${badge.tier}`)
+    : t("achievements.locked");
   return (
-    <AchievementBadge
-      glyph={GLYPHS[badge.id]}
-      tier={badge.tier as AchievementTier}
-      locked={!badge.unlocked}
-      size={size}
-      label={label}
-    />
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button type="button" className="shrink-0 cursor-help rounded-full">
+          <AchievementBadge
+            glyph={GLYPHS[badge.id]}
+            tier={badge.tier as AchievementTier}
+            locked={!badge.unlocked}
+            size={size}
+            label={label}
+          />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-64 rounded-[14px] px-3 py-2 text-[12px]">
+        <div className="font-semibold">
+          {label} · {tier}
+        </div>
+        <div className="opacity-80">{t(`achievements.items.${badge.id}`)}</div>
+        <div className="mt-0.5">{badgeStatus(t, badge, locale)}</div>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -284,8 +321,6 @@ export function AchievementsSection() {
       )}
       <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
         {badges.map((badge) => {
-          const next = NEXT_TIER[badge.tier];
-          const target = badgeAmount(t, badge.id, badge.threshold, locale);
           const name = t(`header.badges.${badge.id}`);
           const lockedTier: BadgeTier = badge.unlocked ? badge.tier : "none";
           return (
@@ -313,14 +348,7 @@ export function AchievementsSection() {
                   {t(`achievements.items.${badge.id}`)}
                 </div>
                 <div className="mt-1.5 text-[12px] text-ink">
-                  {next === null
-                    ? t("achievements.complete")
-                    : badge.unlocked
-                      ? t("achievements.nextTier", {
-                          tier: t(`header.tiers.${next}`),
-                          target,
-                        })
-                      : t("achievements.unlocksAt", { target })}
+                  {badgeStatus(t, badge, locale)}
                 </div>
               </div>
             </li>
