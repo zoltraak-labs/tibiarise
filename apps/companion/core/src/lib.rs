@@ -6,3 +6,4 @@
 pub mod filename;
 pub mod watcher;
 pub mod ocr;
+pub mod queue;
