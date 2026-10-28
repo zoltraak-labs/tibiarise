@@ -9,6 +9,10 @@ import {
   type CharacterImageKind,
   processCharacterImage,
 } from "@/services/character-images/process-image";
+import {
+  characterImageUrl,
+  getCharacterImageStore,
+} from "@/services/character-images/storage";
 
 const KINDS: CharacterImageKind[] = ["avatar", "banner"];
 
@@ -70,40 +74,68 @@ export async function POST(
     return NextResponse.json({ error: "missingFile" }, { status: 400 });
   }
 
+  const store = getCharacterImageStore();
+  const characterId = owned.character.id;
+  let uploadedKey: string | null = null;
+
   try {
     const input = Buffer.from(await file.arrayBuffer());
     const image = await processCharacterImage(
       input,
       kind as CharacterImageKind,
     );
+    const previous = await prisma.characterImage.findUnique({
+      where: {
+        characterId_kind: { characterId, kind: kind as CharacterImageKind },
+      },
+      select: { storageKey: true },
+    });
+
+    // Object storage when configured; otherwise the bytes stay in Postgres.
+    const stored = store
+      ? await store.put({
+          characterId,
+          kind: kind as CharacterImageKind,
+          data: image.data,
+          contentType: "image/webp",
+        })
+      : null;
+    uploadedKey = stored?.key ?? null;
+
+    const fields = {
+      width: image.width,
+      height: image.height,
+      data: stored ? null : new Uint8Array(image.data),
+      url: stored?.url ?? null,
+      storageKey: stored?.key ?? null,
+    };
     const saved = await prisma.characterImage.upsert({
       where: {
-        characterId_kind: {
-          characterId: owned.character.id,
-          kind: kind as CharacterImageKind,
-        },
+        characterId_kind: { characterId, kind: kind as CharacterImageKind },
       },
-      create: {
-        characterId: owned.character.id,
-        kind: kind as CharacterImageKind,
-        width: image.width,
-        height: image.height,
-        data: new Uint8Array(image.data),
-      },
-      update: {
-        width: image.width,
-        height: image.height,
-        data: new Uint8Array(image.data),
-        status: "visible",
-      },
-      select: { id: true },
+      create: { characterId, kind: kind as CharacterImageKind, ...fields },
+      update: { ...fields, status: "visible" },
+      select: { id: true, url: true },
     });
-    revalidateTag(CHARACTER_PROFILE_TAG, "max");
-    return NextResponse.json({
-      id: saved.id,
-      url: `/api/character-image/${saved.id}`,
-    });
+    uploadedKey = null;
+
+    // The old file is no longer referenced; a failed cleanup only leaves an
+    // orphan behind, so it must not fail the upload.
+    if (store && previous?.storageKey) {
+      await store.delete(previous.storageKey).catch((error) => {
+        console.error("Old character image cleanup failed:", error);
+      });
+    }
+
+    // Expire now: the old file is already gone, so a stale profile would
+    // point at a broken image.
+    revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+    return NextResponse.json({ id: saved.id, url: characterImageUrl(saved) });
   } catch (error) {
+    // Stored but not saved: remove the file so it doesn't linger.
+    if (store && uploadedKey) {
+      await store.delete(uploadedKey).catch(() => {});
+    }
     if (error instanceof CharacterImageError) {
       return NextResponse.json({ error: error.code }, { status: 400 });
     }
@@ -131,12 +163,24 @@ export async function DELETE(
     return NextResponse.json({ error: "invalidKind" }, { status: 400 });
   }
 
-  await prisma.characterImage.deleteMany({
-    where: {
-      characterId: owned.character.id,
-      kind: kind as CharacterImageKind,
-    },
+  const where = {
+    characterId: owned.character.id,
+    kind: kind as CharacterImageKind,
+  };
+  const existing = await prisma.characterImage.findMany({
+    where,
+    select: { storageKey: true },
   });
-  revalidateTag(CHARACTER_PROFILE_TAG, "max");
+  await prisma.characterImage.deleteMany({ where });
+  const store = getCharacterImageStore();
+  if (store) {
+    for (const { storageKey } of existing) {
+      if (!storageKey) continue;
+      await store.delete(storageKey).catch((error) => {
+        console.error("Character image delete failed:", error);
+      });
+    }
+  }
+  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
   return NextResponse.json({ ok: true });
 }
