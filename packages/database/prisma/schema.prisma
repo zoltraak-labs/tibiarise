@@ -25,9 +25,47 @@ model Character {
     profitHistory   ProfitEntry[]
     formerNames     String[]          @default([])
     formerWorlds    String[]          @default([])
+    images          CharacterImage[]
 
     @@index([world])
     @@index([userId])
+}
+
+enum CharacterImageKind {
+    avatar
+    banner
+}
+
+enum CharacterImageStatus {
+    visible
+    hidden
+}
+
+model CharacterImage {
+    id          String               @id @default(uuid())
+    characterId String
+    kind        CharacterImageKind
+    status      CharacterImageStatus @default(visible)
+    contentType String               @default("image/webp")
+    width       Int
+    height      Int
+    data        Bytes
+    createdAt   DateTime             @default(now())
+    updatedAt   DateTime             @updatedAt
+    character   Character            @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    reports     CharacterImageReport[]
+
+    @@unique([characterId, kind])
+}
+
+model CharacterImageReport {
+    id        String          @id @default(uuid())
+    imageId   String
+    reason    String?
+    createdAt DateTime        @default(now())
+    image     CharacterImage  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+    @@index([imageId])
 }
 
 model User {

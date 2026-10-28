@@ -321,6 +321,28 @@
     "nextAchievement": {
       "title": "Próxima conquista",
       "progress": "{current} de {target}"
+    },
+    "images": {
+      "addBanner": "Adicionar banner",
+      "changeBanner": "Trocar banner",
+      "addAvatar": "Adicionar foto",
+      "changeAvatar": "Trocar foto",
+      "terms": "Só imagens suas. Sem nudez, conteúdo ofensivo ou logos de terceiros. Imagens podem ser ocultadas após denúncia.",
+      "report": "Denunciar imagem",
+      "reported": "Obrigado, a imagem foi enviada para revisão.",
+      "saved": "Imagem salva.",
+      "errors": {
+        "failed": "Algo deu errado. Tente de novo.",
+        "unauthorized": "Entre na sua conta para trocar as imagens.",
+        "forbidden": "Só o dono de um personagem verificado pode trocar as imagens.",
+        "tooLarge": "A imagem passa de 5 MB.",
+        "tooSmall": "A imagem é pequena demais para este espaço.",
+        "unsupportedFormat": "Use uma imagem JPG, PNG ou WebP.",
+        "unreadable": "Não conseguimos ler esta imagem.",
+        "rateLimited": "Muitas tentativas. Espere um minuto.",
+        "invalidKind": "Espaço de imagem inválido.",
+        "missingFile": "Escolha uma imagem primeiro."
+      }
     }
   },
   "ExperienceByWorldPage": {

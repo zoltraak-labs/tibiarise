@@ -30,6 +30,10 @@ type CharacterInfo = {
     name: string;
     rank: string;
   };
+  images?: {
+    avatarUrl: string | null;
+    bannerUrl: string | null;
+  };
 };
 
 export type CharacterProfileData = CharacterData & {

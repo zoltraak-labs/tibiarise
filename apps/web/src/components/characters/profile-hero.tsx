@@ -18,6 +18,7 @@ import {
   calculateBadges,
 } from "@/utils/calculate-badges";
 import { levelExperience } from "@/utils/level-formulae";
+import { CharacterImageControls } from "./character-image-controls";
 
 const TIER_ORDER: BadgeTier[] = [
   "none",
@@ -55,6 +56,9 @@ export function ProfileHero() {
 
   const { character, experienceTable } = data;
   const accent = getVocationFill(character.vocation) ?? "var(--brand)";
+  const bannerUrl = character.images?.bannerUrl ?? null;
+  const avatarUrl = character.images?.avatarUrl ?? null;
+  const reportTargetId = (bannerUrl ?? avatarUrl)?.split("/").pop() ?? null;
   const badges = calculateBadges(data);
   const top = topBadge(badges);
   const frameTier: FrameTier = top?.tier ?? "none";
@@ -74,9 +78,19 @@ export function ProfileHero() {
 
   return (
     <section
-      className="relative overflow-hidden border-b border-border px-6 pb-10 pt-10 sm:px-8"
+      className="relative overflow-hidden border-b border-border px-6 pb-10 sm:px-8"
       style={{ "--voc": accent } as React.CSSProperties}
     >
+      {bannerUrl && (
+        <div className="relative -mx-6 mb-0 h-44 overflow-hidden sm:-mx-8 sm:h-56">
+          {/* biome-ignore lint/performance/noImgElement: user banners come from a dynamic origin */}
+          <img src={bannerUrl} alt="" className="h-full w-full object-cover" />
+          <span className="absolute right-4 top-4 rounded-full bg-paper-2/90 px-3 py-1 font-sans text-[12px] font-medium text-brand-text">
+            {t("verified")}
+          </span>
+        </div>
+      )}
+      <div className={bannerUrl ? "pt-0" : "pt-10"} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-70"
@@ -95,11 +109,18 @@ export function ProfileHero() {
       />
 
       <div className="relative flex flex-wrap items-end gap-8">
-        <div className="-mb-16 sm:-mb-20">
-          <ProfileFrame tier={frameTier} size={140}>
+        <div
+          className={
+            bannerUrl
+              ? "-mt-[72px] shrink-0 -mb-16 sm:-mb-20"
+              : "-mb-16 sm:-mb-20"
+          }
+        >
+          <ProfileFrame tier={frameTier} size={bannerUrl ? 168 : 140}>
             <VocationAvatar
               vocation={character.vocation}
               name={character.name}
+              photoUrl={avatarUrl}
               size="fill"
             />
           </ProfileFrame>
@@ -206,6 +227,17 @@ export function ProfileHero() {
           </div>
         </div>
       </div>
+      {character.isVerified && (
+        <div className="relative mt-6">
+          <CharacterImageControls
+            name={character.name}
+            hasBanner={Boolean(bannerUrl)}
+            hasAvatar={Boolean(avatarUrl)}
+            canReport={Boolean(reportTargetId)}
+            reportTargetId={reportTargetId}
+          />
+        </div>
+      )}
     </section>
   );
 }
