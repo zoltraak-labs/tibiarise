@@ -1025,6 +1025,14 @@
         "step1": "Confirma que el personaje es tuyo",
         "step2": "El XP diario se registra automáticamente",
         "step3": "Compara el progreso y divide hunts de party"
+      },
+      "card": {
+        "unknownVocation": "Desconocida",
+        "level": "Nivel",
+        "streak": "Racha",
+        "streakDays": "{days}d",
+        "viewProfile": "Ver perfil",
+        "add": "Agregar personaje"
       }
     },
     "VerifyCharacterPage": {
@@ -1180,6 +1188,13 @@
           "confirm": "Eliminar",
           "cancel": "Cancelar"
         }
+      },
+      "empty": {
+        "title": "Aún no hay profit registrado",
+        "step1": "Abre el Session Analyzer en tu cliente.",
+        "step2": "Copia el log de la sesión.",
+        "step3": "Pégalo en el formulario de al lado.",
+        "hook": "¿Cazando mucho oro? El logro Cazador de Oro cuenta lo que registras aquí."
       }
     },
     "SettingsPage": {
@@ -1427,6 +1442,13 @@
       },
       "inviteError": "Error al generar link de invitación.",
       "inviteCopied": "Link de invitación copiado."
+    },
+    "Account": {
+      "label": "Áreas de la cuenta",
+      "overview": "Resumen",
+      "profit": "Profit",
+      "parties": "Parties",
+      "settings": "Configuración"
     }
   },
   "Badges": {

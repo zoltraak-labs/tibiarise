@@ -1025,6 +1025,14 @@
         "step1": "Confirm that you own the character",
         "step2": "Daily XP is tracked automatically",
         "step3": "Compare progress and settle party hunts"
+      },
+      "card": {
+        "unknownVocation": "Unknown",
+        "level": "Level",
+        "streak": "Streak",
+        "streakDays": "{days}d",
+        "viewProfile": "View profile",
+        "add": "Add character"
       }
     },
     "VerifyCharacterPage": {
@@ -1180,6 +1188,13 @@
           "confirm": "Delete",
           "cancel": "Cancel"
         }
+      },
+      "empty": {
+        "title": "No profit tracked yet",
+        "step1": "Open the Session Analyzer in your client.",
+        "step2": "Copy the session log.",
+        "step3": "Paste it into the form next to this text.",
+        "hook": "Hunting all these gold? The Gold Hunter achievement counts the gold you track here."
       }
     },
     "SettingsPage": {
@@ -1427,6 +1442,13 @@
       },
       "inviteError": "Failed to generate invite link.",
       "inviteCopied": "Link copied to clipboard."
+    },
+    "Account": {
+      "label": "Account areas",
+      "overview": "Overview",
+      "profit": "Profit",
+      "parties": "Parties",
+      "settings": "Settings"
     }
   },
   "Badges": {

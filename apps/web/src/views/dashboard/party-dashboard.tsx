@@ -398,10 +398,10 @@ export const PartyDashboardView = () => {
       </div>
 
       {/* Tabs + Filter row */}
-      <div className="flex items-center justify-between gap-4 pb-4 border-b border-border mb-5">
+      <div className="mb-5 flex flex-col gap-3 border-b border-border pb-4 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
-          className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x min-w-0"
+          className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-paper-3 p-1 scrollbar-none"
         >
           {TABS.map((tab) => (
             <button
@@ -411,10 +411,10 @@ export const PartyDashboardView = () => {
               aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                "rounded-full border px-4 py-2 text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer snap-start",
+                "h-9 rounded-full px-4 text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer",
                 activeTab === tab.key
-                  ? "border-ink bg-ink text-paper"
-                  : "border-border-strong bg-transparent text-ink-2 hover:text-ink",
+                  ? "bg-paper-2 text-ink"
+                  : "text-ink-2 hover:text-ink",
               )}
             >
               {tab.label}
@@ -423,7 +423,7 @@ export const PartyDashboardView = () => {
         </div>
 
         {showFilter && (
-          <div className="flex flex-wrap gap-1.5 items-center justify-end">
+          <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
             {periodOptions.map((opt) => (
               <button
                 key={opt.key ?? "all"}
