@@ -56,18 +56,6 @@ export const CharacterInformation = () => {
     .toUpperCase();
 
   const currentLvl = Number(data?.character.level) || 1;
-  // HP / Mana derived from level + vocation (standard Tibia formulae, base 185 HP / 90 Mana at level 8)
-  const hpAndMana = (() => {
-    const steps = currentLvl - 8;
-    const lower = (data?.character.vocation || "").toLowerCase();
-    if (lower.includes("knight"))
-      return { hp: 185 + steps * 15, mana: 90 + steps * 5 };
-    if (lower.includes("paladin"))
-      return { hp: 185 + steps * 10, mana: 90 + steps * 15 };
-    if (lower.includes("sorcerer") || lower.includes("druid"))
-      return { hp: 185 + steps * 5, mana: 90 + steps * 30 };
-    return { hp: 185 + steps * 5, mana: 90 + steps * 5 };
-  })();
 
   const share = {
     lower: Math.ceil(currentLvl / 1.5),
@@ -165,29 +153,6 @@ export const CharacterInformation = () => {
           </div>
         </div>
       </div>
-
-      {/* HP / Mana bars */}
-      {[
-        { label: t("health"), value: hpAndMana.hp, color: "#B85050" },
-        { label: t("mana"), value: hpAndMana.mana, color: "#4A7AAD" },
-      ].map((bar) => (
-        <div key={bar.label}>
-          <div className="flex justify-between mb-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3">
-              {bar.label}
-            </span>
-            <span className="font-mono text-[10px] text-ink-3">
-              {formatNumberToLocale(bar.value)}
-            </span>
-          </div>
-          <div className="h-1.5 bg-paper-3 rounded-[3px] overflow-hidden">
-            <div
-              className="h-full w-full rounded-[3px]"
-              style={{ background: bar.color }}
-            />
-          </div>
-        </div>
-      ))}
 
       {/* 3 stat chips */}
       <div className="flex gap-2">
