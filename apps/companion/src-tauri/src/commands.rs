@@ -84,23 +84,27 @@ pub struct HuntOffer {
     kind: Option<SessionKind>,
     parties: Vec<Party>,
     characters: Vec<String>,
-    last_party_id: Option<String>,
-    last_character: Option<String>,
+    /// Selected first: the last party or character used, if still there.
+    default_party_id: Option<String>,
+    default_character: Option<String>,
 }
 
 #[tauri::command]
 pub fn get_hunt(app: App) -> HuntOffer {
     let inner = app.lock();
     let account = inner.account.as_ref();
+    let parties: Vec<Party> = account.map(|account| account.parties.clone()).unwrap_or_default();
+    let characters: Vec<String> = account
+        .map(|account| account.characters.iter().map(|c| c.name.clone()).collect())
+        .unwrap_or_default();
+    let party_ids: Vec<String> = parties.iter().map(|party| party.id.clone()).collect();
     HuntOffer {
         raw: inner.pending_hunt.as_ref().map(|(raw, _)| raw.clone()),
         kind: inner.pending_hunt.as_ref().map(|(_, kind)| *kind),
-        parties: account.map(|account| account.parties.clone()).unwrap_or_default(),
-        characters: account
-            .map(|account| account.characters.iter().map(|c| c.name.clone()).collect())
-            .unwrap_or_default(),
-        last_party_id: inner.settings.last_party_id.clone(),
-        last_character: inner.settings.last_character.clone(),
+        default_party_id: inner.settings.default_party(&party_ids),
+        default_character: inner.settings.default_character(&characters),
+        parties,
+        characters,
     }
 }
 

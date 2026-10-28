@@ -62,6 +62,44 @@ pub enum ApiError {
     Network(#[from] reqwest::Error),
 }
 
+/// Why a save from the hunt popup failed, named the way the popup shows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SaveFailure {
+    /// Not a member of the party, or not a verified character of the account.
+    Forbidden,
+    /// The server did not accept the text or the numbers.
+    Invalid,
+    /// Wildcards or boosts were set and the Tibia Coin price is unavailable.
+    PriceUnavailable,
+    /// The device was revoked on the site: back to the pairing code (PAIR-04).
+    Unpaired,
+    /// Anything else: try again later.
+    Offline,
+}
+
+impl SaveFailure {
+    pub fn from_error(error: &ApiError) -> Self {
+        match error {
+            ApiError::Unauthorized => Self::Unpaired,
+            ApiError::Status(403) => Self::Forbidden,
+            ApiError::Status(400) => Self::Invalid,
+            ApiError::Status(503) => Self::PriceUnavailable,
+            _ => Self::Offline,
+        }
+    }
+
+    /// The code the popup turns into a message.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Forbidden => "forbidden",
+            Self::Invalid => "invalid",
+            Self::PriceUnavailable => "priceUnavailable",
+            Self::Unpaired => "unauthorized",
+            Self::Offline => "offline",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HuntSaveResult {
     Saved,
@@ -279,15 +317,38 @@ mod tests {
     }
 
     /// Answers one request with `status` and `body`, like the real server
-    /// would, and gives the base URL to point the client at.
-    fn server(status: u16, body: &'static str) -> String {
+    /// would, and hands back the request it got, so tests can check what the
+    /// app sends and not only how it reads the answer.
+    fn capturing_server(status: u16, body: &'static str) -> (String, std::sync::mpsc::Receiver<String>) {
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             if let Ok((mut stream, _)) = listener.accept() {
-                let mut request = [0u8; 16 * 1024];
-                let _ = stream.read(&mut request);
+                let mut request = Vec::new();
+                let mut chunk = [0u8; 4096];
+                while let Ok(read) = stream.read(&mut chunk) {
+                    if read == 0 {
+                        break;
+                    }
+                    request.extend_from_slice(&chunk[..read]);
+                    let text = String::from_utf8_lossy(&request).to_string();
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let length = text[..end]
+                            .lines()
+                            .find_map(|line| {
+                                let (name, value) = line.split_once(':')?;
+                                name.eq_ignore_ascii_case("content-length")
+                                    .then(|| value.trim().parse::<usize>().ok())?
+                            })
+                            .unwrap_or(0);
+                        if request.len() >= end + 4 + length {
+                            break;
+                        }
+                    }
+                }
+                let _ = tx.send(String::from_utf8_lossy(&request).to_string());
                 let response = format!(
                     "HTTP/1.1 {status} Test\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
                     body.len()
@@ -295,11 +356,28 @@ mod tests {
                 let _ = stream.write_all(response.as_bytes());
             }
         });
-        base
+        (base, rx)
+    }
+
+    fn server(status: u16, body: &'static str) -> String {
+        capturing_server(status, body).0
     }
 
     fn api(status: u16, body: &'static str) -> Api {
         Api::new(&server(status, body), "0.1.0").with_token(Some("token".into()))
+    }
+
+    /// The request line, the headers (lowercased) and the JSON body sent.
+    fn sent(rx: std::sync::mpsc::Receiver<String>) -> (String, String, serde_json::Value) {
+        let request = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        let (head, body) = request.split_once("\r\n\r\n").unwrap();
+        let line = head.lines().next().unwrap().to_string();
+        let json = if body.is_empty() {
+            serde_json::Value::Null
+        } else {
+            serde_json::from_str(body).unwrap()
+        };
+        (line, head.to_lowercase(), json)
     }
 
     fn one_event() -> Vec<QueuedEvent> {
@@ -389,5 +467,90 @@ mod tests {
         assert!(matches!(api(403, "{}").save_profit(&input, "x"), Err(ApiError::Status(403))));
         assert!(matches!(api(400, "{}").save_profit(&input, "x"), Err(ApiError::Status(400))));
         assert!(matches!(api(503, "{}").save_profit(&input, "x"), Err(ApiError::Status(503))));
+    }
+
+    #[test]
+    fn a_solo_profit_save_sends_what_the_route_reads() {
+        let (base, rx) = capturing_server(201, r#"{"status":"accepted","id":"pe1"}"#);
+        let input = ProfitInput {
+            character_name: "Local Knight".into(),
+            hunt_name: None,
+            prey_wildcards: 2,
+            boost_tibia_coins: 100,
+        };
+        Api::new(&base, "0.1.0")
+            .with_token(Some("device-token".into()))
+            .save_profit(&input, "Session data: solo")
+            .unwrap();
+        let (line, head, body) = sent(rx);
+        assert!(line.starts_with("POST /api/companion/profit-entries "));
+        assert!(head.contains("authorization: bearer device-token"));
+        assert!(head.contains("x-companion-version: 0.1.0"));
+        assert_eq!(
+            body,
+            serde_json::json!({
+                "characterName": "Local Knight",
+                "rawSessionData": "Session data: solo",
+                "huntName": null,
+                "preyWildcards": 2,
+                "boostTibiaCoins": 100,
+            })
+        );
+    }
+
+    #[test]
+    fn a_party_hunt_save_sends_what_the_route_reads() {
+        let (base, rx) = capturing_server(201, r#"{"status":"accepted","id":"h1"}"#);
+        Api::new(&base, "0.1.0")
+            .with_token(Some("device-token".into()))
+            .save_hunt("p1", "Session data: party")
+            .unwrap();
+        let (line, head, body) = sent(rx);
+        assert!(line.starts_with("POST /api/companion/hunt-sessions "));
+        assert!(head.contains("authorization: bearer device-token"));
+        assert_eq!(
+            body,
+            serde_json::json!({ "partyId": "p1", "rawSessionData": "Session data: party" })
+        );
+    }
+
+    #[test]
+    fn events_and_claims_send_what_the_routes_read() {
+        let (base, rx) = capturing_server(200, r#"{"results":[{"status":"accepted"}]}"#);
+        let batch = one_event();
+        Api::new(&base, "0.1.0")
+            .with_token(Some("device-token".into()))
+            .send(&batch)
+            .unwrap();
+        let (line, head, body) = sent(rx);
+        assert!(line.starts_with("POST /api/companion/events "));
+        assert!(head.contains("authorization: bearer device-token"));
+        let event = &body["events"][0];
+        assert_eq!(event["characterName"], "Gui");
+        assert_eq!(event["type"], "LEVEL_UP");
+        assert!(event["occurredAt"].as_str().is_some_and(|time| time.ends_with('Z')));
+
+        let (base, rx) = capturing_server(202, "{}");
+        Api::new(&base, "0.1.0").claim("device-1", "secret-1").unwrap();
+        let (line, head, body) = sent(rx);
+        assert!(line.starts_with("POST /api/companion/pair/claim "));
+        assert!(!head.contains("authorization:"));
+        assert_eq!(body, serde_json::json!({ "deviceId": "device-1", "claimSecret": "secret-1" }));
+    }
+
+    #[test]
+    fn each_failed_save_maps_to_the_message_the_popup_shows() {
+        let cases = [
+            (ApiError::Status(403), SaveFailure::Forbidden, "forbidden"),
+            (ApiError::Status(400), SaveFailure::Invalid, "invalid"),
+            (ApiError::Status(503), SaveFailure::PriceUnavailable, "priceUnavailable"),
+            (ApiError::Unauthorized, SaveFailure::Unpaired, "unauthorized"),
+            (ApiError::Status(500), SaveFailure::Offline, "offline"),
+            (ApiError::Status(429), SaveFailure::Offline, "offline"),
+        ];
+        for (error, failure, code) in cases {
+            assert_eq!(SaveFailure::from_error(&error), failure, "{error}");
+            assert_eq!(failure.code(), code);
+        }
     }
 }

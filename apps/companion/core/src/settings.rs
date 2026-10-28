@@ -53,6 +53,25 @@ impl Settings {
         !std::mem::replace(&mut self.autostart_initialized, true)
     }
 
+    /// The character the solo popup selects first: the last one saved to, if
+    /// it is still verified, else the first one.
+    pub fn default_character(&self, characters: &[String]) -> Option<String> {
+        self.last_character
+            .as_ref()
+            .filter(|last| characters.contains(last))
+            .or_else(|| characters.first())
+            .cloned()
+    }
+
+    /// The party the party popup selects first, chosen the same way.
+    pub fn default_party(&self, party_ids: &[String]) -> Option<String> {
+        self.last_party_id
+            .as_ref()
+            .filter(|last| party_ids.contains(last))
+            .or_else(|| party_ids.first())
+            .cloned()
+    }
+
     pub fn save(&self, path: &Path) -> anyhow::Result<()> {
         if let Some(dir) = path.parent() {
             fs::create_dir_all(dir)?;
@@ -104,5 +123,25 @@ mod tests {
         assert!(!settings.take_first_run_autostart());
         settings.save(&file).unwrap();
         assert!(!Settings::load(&file).take_first_run_autostart());
+    }
+
+    #[test]
+    fn the_popup_selects_the_last_character_and_party_used() {
+        let names = vec!["Gui".to_string(), "Local Knight".to_string()];
+        let mut settings = Settings::default();
+        assert_eq!(settings.default_character(&names).as_deref(), Some("Gui"));
+        settings.last_character = Some("Local Knight".into());
+        assert_eq!(settings.default_character(&names).as_deref(), Some("Local Knight"));
+        // A character that is no longer verified is not offered.
+        settings.last_character = Some("Sold Char".into());
+        assert_eq!(settings.default_character(&names).as_deref(), Some("Gui"));
+        assert_eq!(settings.default_character(&[]), None);
+
+        let parties = vec!["p1".to_string(), "p2".to_string()];
+        assert_eq!(settings.default_party(&parties).as_deref(), Some("p1"));
+        settings.last_party_id = Some("p2".into());
+        assert_eq!(settings.default_party(&parties).as_deref(), Some("p2"));
+        settings.last_party_id = Some("left".into());
+        assert_eq!(settings.default_party(&parties).as_deref(), Some("p1"));
     }
 }

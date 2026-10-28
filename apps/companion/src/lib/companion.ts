@@ -71,8 +71,9 @@ export type HuntOffer = {
   kind: "party" | "solo" | null;
   parties: Party[];
   characters: string[];
-  lastPartyId: string | null;
-  lastCharacter: string | null;
+  /** Picked by the app: the last party or character used, if still there. */
+  defaultPartyId: string | null;
+  defaultCharacter: string | null;
 };
 
 export type ProfitInput = {
