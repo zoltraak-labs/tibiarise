@@ -4,9 +4,8 @@ import { prisma } from "@/lib/db";
 /**
  * The signed-in user's database id, or null when signed out.
  *
- * session.user.id carries the OAuth provider id (no adapter is configured),
- * so it never matches Character.userId or OverlayConfig.userId. Email is the
- * identity both sides share, so resolve the local user through it.
+ * The session carries no database id (see src/auth.ts): email is the
+ * identity the session and the database share, so resolve the user by it.
  */
 export async function getSessionUserId(): Promise<string | null> {
   const session = await auth();

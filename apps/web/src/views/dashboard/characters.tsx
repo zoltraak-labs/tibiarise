@@ -36,6 +36,7 @@ import {
   useCheckVerificationCode,
   useCreateVerificationCode,
   useUpdateVerificationCode,
+  verificationErrorKey,
 } from "@/queries/verify-character.queries";
 
 const PRIMARY_BUTTON =
@@ -155,10 +156,12 @@ export const CharactersView: React.FC = () => {
               });
               setShowVerificationForm(true);
             },
-            onError: () => {
+            onError: (error) => {
               setVerificationState({
                 ...verificationState,
-                error: t("errors.requestCodeFailed"),
+                error: t(
+                  `errors.${verificationErrorKey(error, "requestCodeFailed")}`,
+                ),
                 isCodeRequesting: false,
               });
             },
@@ -211,10 +214,12 @@ export const CharactersView: React.FC = () => {
           });
           setShowVerificationForm(true);
         },
-        onError: () => {
+        onError: (error) => {
           setVerificationState({
             ...verificationState,
-            error: t("errors.requestCodeFailed"),
+            error: t(
+              `errors.${verificationErrorKey(error, "requestCodeFailed")}`,
+            ),
             isCodeRequesting: false,
           });
         },
@@ -249,11 +254,13 @@ export const CharactersView: React.FC = () => {
           queryKey: ["user", session.data?.user?.email || "", "characters"],
         });
       },
-      onError: (_error) => {
+      onError: (error) => {
         setVerificationState({
           ...verificationState,
           isVerifying: false,
-          error: t("errors.verificationFailed"),
+          error: t(
+            `errors.${verificationErrorKey(error, "verificationFailed")}`,
+          ),
         });
       },
     });

@@ -40,8 +40,11 @@ export async function POST(request: NextRequest) {
     unknown
   > | null;
   if (body?.action === "regenerate") {
-    const { token } = await regenerateOverlayToken(userId);
-    return NextResponse.json({ token });
+    const regenerated = await regenerateOverlayToken(userId);
+    if (!regenerated) {
+      return NextResponse.json({ error: "notFound" }, { status: 404 });
+    }
+    return NextResponse.json({ token: regenerated.token });
   }
 
   const characterId =

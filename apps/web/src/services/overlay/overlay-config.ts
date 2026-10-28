@@ -61,11 +61,17 @@ export async function saveOverlayConfig(
   });
 }
 
-/** Replaces the token; the old OBS link stops working. */
-export async function regenerateOverlayToken(userId: string) {
-  return prisma.overlayConfig.update({
+/**
+ * Replaces the token; the old OBS link stops working. Null when the user has
+ * no overlay saved yet.
+ */
+export async function regenerateOverlayToken(
+  userId: string,
+): Promise<{ token: string } | null> {
+  const token = newOverlayToken();
+  const { count } = await prisma.overlayConfig.updateMany({
     where: { userId },
-    data: { token: newOverlayToken() },
-    select: { token: true },
+    data: { token },
   });
+  return count > 0 ? { token } : null;
 }
