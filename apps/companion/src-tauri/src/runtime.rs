@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Emitter, Manager};
-use tibiarise_companion_core::api::{Api, ApiError, HuntSaveResult, ProfitInput};
+use tibiarise_companion_core::api::{Api, ApiError, HuntSaveResult, ProfitInput, SaveFailure};
 use tibiarise_companion_core::backfill;
 use tibiarise_companion_core::clipboard::{self, SessionKind};
 use tibiarise_companion_core::credentials::Credentials;
@@ -491,20 +491,15 @@ impl Companion {
         }
     }
 
-    /// The popup's error code for a failed save. A 401 means the device was
-    /// revoked on the site, so the app goes back to the pairing code (PAIR-04).
+    /// The popup's error code for a failed save (decided in core). A revoked
+    /// device goes back to the pairing code.
     fn save_error(self: &Arc<Self>, error: ApiError) -> String {
-        match error {
-            ApiError::Status(403) => "forbidden".into(),
-            ApiError::Status(400) => "invalid".into(),
-            ApiError::Status(503) => "priceUnavailable".into(),
-            ApiError::Unauthorized => {
-                self.lock().pending_hunt = None;
-                self.unpaired();
-                "unauthorized".into()
-            }
-            _ => "offline".into(),
+        let failure = SaveFailure::from_error(&error);
+        if failure == SaveFailure::Unpaired {
+            self.lock().pending_hunt = None;
+            self.unpaired();
         }
+        failure.code().into()
     }
 
     fn saved(outcome: HuntSaveResult) -> &'static str {

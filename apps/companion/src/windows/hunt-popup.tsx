@@ -78,9 +78,7 @@ function PartyForm({
   offer: HuntOffer;
   session: SessionData;
 }) {
-  const [partyId, setPartyId] = useState(
-    () => offer.lastPartyId || offer.parties[0]?.id || "",
-  );
+  const [partyId, setPartyId] = useState(offer.defaultPartyId ?? "");
   const { saving, error, run } = useSaving(partyErrors);
 
   return (
@@ -159,9 +157,13 @@ function PartyForm({
   );
 }
 
-function countValue(text: string) {
+// Same bounds as the site's profit form and the route.
+const MAX_WILDCARDS = 1_000;
+const MAX_BOOST_COINS = 100_000;
+
+function countValue(text: string, max: number) {
   const value = Number(text);
-  return Number.isInteger(value) && value >= 0 ? value : null;
+  return Number.isInteger(value) && value >= 0 && value <= max ? value : null;
 }
 
 function SoloForm({
@@ -171,18 +173,14 @@ function SoloForm({
   offer: HuntOffer;
   session: SoloSession;
 }) {
-  const [character, setCharacter] = useState(() =>
-    offer.lastCharacter && offer.characters.includes(offer.lastCharacter)
-      ? offer.lastCharacter
-      : (offer.characters[0] ?? ""),
-  );
+  const [character, setCharacter] = useState(offer.defaultCharacter ?? "");
   const [huntName, setHuntName] = useState("");
   const [wildcards, setWildcards] = useState("0");
   const [boosts, setBoosts] = useState("0");
   const { saving, error, run } = useSaving(soloErrors);
 
-  const preyWildcards = countValue(wildcards);
-  const boostTibiaCoins = countValue(boosts);
+  const preyWildcards = countValue(wildcards, MAX_WILDCARDS);
+  const boostTibiaCoins = countValue(boosts, MAX_BOOST_COINS);
   const balance = Number(session.grossProfit);
   const hours = Math.floor(session.duration / 60);
   const minutes = String(session.duration % 60).padStart(2, "0");
@@ -244,7 +242,7 @@ function SoloForm({
               <input
                 type="number"
                 min={0}
-                max={1000}
+                max={MAX_WILDCARDS}
                 step={1}
                 inputMode="numeric"
                 value={wildcards}
@@ -256,7 +254,7 @@ function SoloForm({
               <input
                 type="number"
                 min={0}
-                max={100000}
+                max={MAX_BOOST_COINS}
                 step={1}
                 inputMode="numeric"
                 value={boosts}
