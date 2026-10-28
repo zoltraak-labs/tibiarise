@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "variable",
   axes: ["SOFT", "opsz"],
   variable: "--font-fraunces",
 });
