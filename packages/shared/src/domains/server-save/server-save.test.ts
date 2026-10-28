@@ -4,6 +4,7 @@ import {
   addDays,
   closedSnapshotDateKey,
   daysBetween,
+  isFinalObservation,
   isProvisionalSnapshot,
   lastServerSaveDay,
   nextServerSave,
@@ -113,5 +114,35 @@ test("snapshotKeyOf falls back to the legacy UTC date", () => {
   assert.equal(
     snapshotKeyOf({ dateKey: null, date: "2026-10-29T03:01:02.000Z" }),
     "2026-10-29",
+  );
+});
+
+test("the first refresh after server save closes the cycle", () => {
+  // Winter: server save at 09:00 UTC. Refreshes observed at :40.
+  // 08:40 UTC is the last refresh before it, 09:40 UTC the first after.
+  assert.equal(isFinalObservation(new Date("2026-10-28T08:40:00Z")), false);
+  assert.equal(isFinalObservation(new Date("2026-10-28T09:40:00Z")), true);
+  assert.equal(isFinalObservation(new Date("2026-10-28T10:40:00Z")), false);
+  // Everyone was logged out at server save, so 09:40 holds the values the
+  // 28th's server save closed, like the refresh before it.
+  assert.equal(snapshotDateKey(new Date("2026-10-28T08:40:00Z")), "2026-10-28");
+  assert.equal(snapshotDateKey(new Date("2026-10-28T09:40:00Z")), "2026-10-28");
+  assert.equal(snapshotDateKey(new Date("2026-10-28T10:40:00Z")), "2026-10-29");
+  // The window is exactly one refresh period, whatever minute it runs on.
+  assert.equal(snapshotDateKey(new Date("2026-10-28T09:59:59Z")), "2026-10-28");
+  assert.equal(snapshotDateKey(new Date("2026-10-28T10:00:00Z")), "2026-10-29");
+  // Summer: server save at 08:00 UTC.
+  assert.equal(snapshotDateKey(new Date("2026-07-15T08:40:00Z")), "2026-07-15");
+  assert.equal(snapshotDateKey(new Date("2026-07-15T09:40:00Z")), "2026-07-16");
+});
+
+test("a cycle counts as closed once its final refresh can exist", () => {
+  assert.equal(
+    closedSnapshotDateKey(new Date("2026-10-28T09:30:00Z")),
+    "2026-10-27",
+  );
+  assert.equal(
+    closedSnapshotDateKey(new Date("2026-10-28T10:00:00Z")),
+    "2026-10-28",
   );
 });

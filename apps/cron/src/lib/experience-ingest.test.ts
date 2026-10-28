@@ -203,7 +203,6 @@ test("planSnapshot creates the first row of a cycle from the previous cycle", ()
     observation: observation(1_500n, "2026-10-28T11:40:00Z"),
     recent: [stored({ dateKey: "2026-10-28", value: 1_000n, streak: 3 })],
     world: WORLD,
-    now: new Date("2026-10-28T12:00:00Z"),
   });
   assert.strictEqual(plan.kind, "create");
   if (plan.kind !== "create") return;
@@ -231,7 +230,6 @@ test("planSnapshot re-run in the same cycle is idempotent", () => {
       observation: observation(1_500n, "2026-10-28T11:40:00Z"),
       recent,
       world: WORLD,
-      now: new Date("2026-10-28T18:00:00Z"),
     }),
     { kind: "skip", reason: "stale" },
   );
@@ -240,7 +238,6 @@ test("planSnapshot re-run in the same cycle is idempotent", () => {
       observation: observation(1_500n, "2026-10-28T17:40:00Z"),
       recent,
       world: WORLD,
-      now: new Date("2026-10-28T18:00:00Z"),
     }),
     { kind: "skip", reason: "unchanged" },
   );
@@ -259,7 +256,6 @@ test("planSnapshot updates an open cycle with a newer observation", () => {
       stored({ dateKey: "2026-10-28", value: 1_000n, streak: 3 }),
     ],
     world: WORLD,
-    now: new Date("2026-10-28T18:00:00Z"),
   });
   assert.strictEqual(plan.kind, "update");
   if (plan.kind !== "update") return;
@@ -282,7 +278,6 @@ test("planSnapshot ignores data older than the newest stored cycle", () => {
       observation: observation(1_000n, "2026-10-28T08:30:00Z"),
       recent: [stored({ dateKey: "2026-10-29", value: 1_500n })],
       world: WORLD,
-      now: new Date("2026-10-28T12:00:00Z"),
     }),
     { kind: "skip", reason: "stale" },
   );
@@ -293,7 +288,6 @@ test("planSnapshot keeps the streak while an open cycle has no gain yet", () => 
     observation: observation(1_000n, "2026-10-28T11:40:00Z"),
     recent: [stored({ dateKey: "2026-10-28", value: 1_000n, streak: 6 })],
     world: WORLD,
-    now: new Date("2026-10-28T12:00:00Z"),
   });
   assert.strictEqual(plan.kind, "create");
   if (plan.kind !== "create") return;
@@ -312,7 +306,6 @@ test("planSnapshot breaks the streak once a zero cycle has closed", () => {
       stored({ dateKey: "2026-10-28", value: 1_000n, streak: 6 }),
     ],
     world: WORLD,
-    now: new Date("2026-10-29T12:00:00Z"),
   });
   assert.strictEqual(plan.kind, "create");
   if (plan.kind !== "create") return;
@@ -321,16 +314,54 @@ test("planSnapshot breaks the streak once a zero cycle has closed", () => {
 });
 
 test("planSnapshot records signed deaths", () => {
+  // 09:40 UTC is the first refresh after the 28th's server save: final.
   const plan = planSnapshot({
-    observation: observation(900n, "2026-10-28T11:40:00Z"),
-    recent: [stored({ dateKey: "2026-10-28", value: 1_000n, streak: 2 })],
+    observation: observation(900n, "2026-10-28T09:40:00Z"),
+    recent: [stored({ dateKey: "2026-10-27", value: 1_000n, streak: 2 })],
     world: WORLD,
-    now: new Date("2026-10-29T12:00:00Z"),
   });
   assert.strictEqual(plan.kind, "create");
   if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.dateKey, "2026-10-28");
   assert.strictEqual(plan.fields.xpGained, -100n);
   assert.strictEqual(plan.fields.streak, 0);
+  assert.strictEqual(plan.characterStreak, 0);
+});
+
+test("planSnapshot closes a cycle with the first refresh after server save", () => {
+  // A player hunted all morning without logging out. The 08:40 refresh
+  // (last before server save) still showed the morning's starting XP. Server
+  // save logged them out, and the 09:40 refresh finally shows the session.
+  const plan = planSnapshot({
+    observation: observation(1_900n, "2026-10-28T09:40:00Z"),
+    recent: [
+      stored({
+        dateKey: "2026-10-28",
+        value: 1_000n,
+        streak: 0,
+        observedAt: new Date("2026-10-28T08:40:00Z"),
+      }),
+      stored({ dateKey: "2026-10-27", value: 1_000n, streak: 3 }),
+    ],
+    world: WORLD,
+  });
+  assert.strictEqual(plan.kind, "update");
+  if (plan.kind !== "update") return;
+  // The session lands on the cycle that server save closed, not the next one.
+  assert.strictEqual(plan.fields.dateKey, "2026-10-28");
+  assert.strictEqual(plan.fields.xpGained, 900n);
+  assert.strictEqual(plan.fields.streak, 4);
+  assert.strictEqual(plan.characterStreak, 4);
+});
+
+test("planSnapshot treats a final zero refresh as a real break", () => {
+  const plan = planSnapshot({
+    observation: observation(1_000n, "2026-10-28T09:40:00Z"),
+    recent: [stored({ dateKey: "2026-10-27", value: 1_000n, streak: 6 })],
+    world: WORLD,
+  });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
   assert.strictEqual(plan.characterStreak, 0);
 });
 
@@ -339,7 +370,6 @@ test("planSnapshot spreads a gap over spanDays instead of hiding it", () => {
     observation: observation(4_000n, "2026-10-28T11:40:00Z"),
     recent: [stored({ dateKey: "2026-10-26", value: 1_000n, streak: 5 })],
     world: WORLD,
-    now: new Date("2026-10-28T12:00:00Z"),
   });
   assert.strictEqual(plan.kind, "create");
   if (plan.kind !== "create") return;
@@ -354,7 +384,6 @@ test("planSnapshot starts a new character at zero", () => {
     observation: observation(1_000n, "2026-10-28T11:40:00Z"),
     recent: [],
     world: WORLD,
-    now: new Date("2026-10-28T12:00:00Z"),
   });
   assert.strictEqual(plan.kind, "create");
   if (plan.kind !== "create") return;
@@ -387,7 +416,6 @@ test("planSnapshot fills a legacy row of the same cycle and uses the recovered s
     observation: obs,
     recent: [legacy, legacyPrior],
     world: WORLD,
-    now: new Date("2026-10-29T06:00:00Z"),
     priorStreak: 9,
   });
   assert.strictEqual(plan.kind, "update");

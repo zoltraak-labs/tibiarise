@@ -408,7 +408,7 @@
         "level": "Level",
         "total": "Total XP"
       },
-      "today": "Today (so far)",
+      "today": "Today, as of last logout",
       "spanDays": "{n} days"
     },
     "partyHunt": {
