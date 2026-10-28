@@ -92,7 +92,7 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     yesterday: "ontem",
     flavor: (n) => `${n} server saves acompanhados no TibiaRise`,
     recapTitle: "Recap da semana",
-    levels: (n) => `+${n} ${n === 1 ? "level" : "levels"}`,
+    levels: (n) => `${n} ${n === 1 ? "level" : "levels"}`,
     weekXp: (xp) => `${xp} de XP na semana`,
     weekXpOnly: (level) => `de XP na semana · level ${level}`,
     bestDay: "Melhor dia",
@@ -120,7 +120,7 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     yesterday: "yesterday",
     flavor: (n) => `${n} server saves tracked on TibiaRise`,
     recapTitle: "Weekly recap",
-    levels: (n) => `+${n} ${n === 1 ? "level" : "levels"}`,
+    levels: (n) => `${n} ${n === 1 ? "level" : "levels"}`,
     weekXp: (xp) => `${xp} XP this week`,
     weekXpOnly: (level) => `XP this week · level ${level}`,
     bestDay: "Best day",
@@ -148,7 +148,7 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     yesterday: "ayer",
     flavor: (n) => `${n} server saves seguidos en TibiaRise`,
     recapTitle: "Resumen de la semana",
-    levels: (n) => `+${n} ${n === 1 ? "level" : "levels"}`,
+    levels: (n) => `${n} ${n === 1 ? "level" : "levels"}`,
     weekXp: (xp) => `${xp} de XP en la semana`,
     weekXpOnly: (level) => `de XP en la semana · level ${level}`,
     bestDay: "Mejor día",
@@ -164,16 +164,58 @@ export function absoluteImage(url: string | null, origin: string) {
   return url.startsWith("/") ? `${origin}${url}` : url;
 }
 
-function artFor(data: RiseCardData, origin: string, square = false) {
-  return (
-    absoluteImage(data.avatarUrl, origin) ??
-    riseCardArtUri(
-      data.vocationKey,
-      square
-        ? { width: 300, height: 300, centerY: 0.5, scale: 0.32, mist: false }
-        : undefined,
-    )
-  );
+export type RiseCardArt = { card: string; square: string };
+
+const PHOTO_SIZE = {
+  card: { width: 760, height: 1060 },
+  square: { width: 360, height: 360 },
+} as const;
+
+/**
+ * The art for the share images, as data URIs. Satori cannot decode WebP,
+ * which is how character photos are stored, so a photo is fetched and
+ * re-encoded to PNG at the size it is drawn. Without a photo, or when the
+ * photo can't be loaded, the vocation art stands in.
+ */
+export async function resolveRiseCardArt(
+  data: RiseCardData,
+  origin: string,
+): Promise<RiseCardArt> {
+  const fallback: RiseCardArt = {
+    card: riseCardArtUri(data.vocationKey),
+    square: riseCardArtUri(data.vocationKey, {
+      width: 300,
+      height: 300,
+      centerY: 0.5,
+      scale: 0.32,
+      mist: false,
+    }),
+  };
+  const url = absoluteImage(data.avatarUrl, origin);
+  if (!url) return fallback;
+
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+    if (!response.ok) return fallback;
+    const source = Buffer.from(await response.arrayBuffer());
+    const { default: sharp } = await import("sharp");
+    const [card, square] = await Promise.all(
+      (["card", "square"] as const).map(async (variant) => {
+        const png = await sharp(source)
+          .resize({
+            ...PHOTO_SIZE[variant],
+            fit: "cover",
+            position: "attention",
+          })
+          .png()
+          .toBuffer();
+        return `data:image/png;base64,${png.toString("base64")}`;
+      }),
+    );
+    return { card, square };
+  } catch {
+    return fallback;
+  }
 }
 
 function Energy({
@@ -295,11 +337,11 @@ function Stage({
 export function CardImage({
   data,
   locale,
-  origin,
+  art,
 }: {
   data: RiseCardData;
   locale: ShareLocale;
-  origin: string;
+  art: RiseCardArt;
 }) {
   const l = RISE_CARD_LABELS[locale];
   const color = vocationGlow(data.vocationKey);
@@ -340,7 +382,7 @@ export function CardImage({
         >
           {/* biome-ignore lint/performance/noImgElement: Satori renders plain img */}
           <img
-            src={artFor(data, origin)}
+            src={art.card}
             width={innerW}
             height={innerH}
             style={{
@@ -485,12 +527,7 @@ export function CardImage({
               {/* Geist has no ★ glyph: rarity stars are drawn as sparks. */}
               <div style={{ display: "flex", gap: 6 }}>
                 {Array.from({ length: Math.max(1, data.stars) }, (_, index) => (
-                  <Spark
-                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed rarity marks
-                    key={index}
-                    size={20}
-                    color={FOIL[data.tier][3]}
-                  />
+                  <Spark key={index} size={20} color={FOIL[data.tier][3]} />
                 ))}
               </div>
               <span>{l.flavor(data.trackedDays)}</span>
@@ -548,12 +585,12 @@ export function CardImage({
 export function SignatureImage({
   data,
   locale,
-  origin,
+  art,
   size,
 }: {
   data: RiseCardData;
   locale: ShareLocale;
-  origin: string;
+  art: RiseCardArt;
   size: keyof typeof SIGNATURE_IMAGE;
 }) {
   const l = RISE_CARD_LABELS[locale];
@@ -604,7 +641,7 @@ export function SignatureImage({
         >
           {/* biome-ignore lint/performance/noImgElement: Satori renders plain img */}
           <img
-            src={artFor(data, origin, true)}
+            src={art.square}
             width={forum ? 36 : 180}
             height={forum ? 36 : 180}
             style={{ objectFit: "cover" }}
@@ -723,12 +760,12 @@ export function RecapImage({
   data,
   recap,
   locale,
-  origin,
+  art,
 }: {
   data: RiseCardData;
   recap: WeeklyRecap;
   locale: ShareLocale;
-  origin: string;
+  art: RiseCardArt;
 }) {
   const l = RISE_CARD_LABELS[locale];
   const color = vocationGlow(data.vocationKey);
@@ -777,7 +814,7 @@ export function RecapImage({
           >
             {/* biome-ignore lint/performance/noImgElement: Satori renders plain img */}
             <img
-              src={artFor(data, origin, true)}
+              src={art.square}
               width={110}
               height={110}
               style={{ objectFit: "cover" }}
@@ -812,25 +849,54 @@ export function RecapImage({
         <div
           style={{ display: "flex", flexDirection: "column", marginTop: 30 }}
         >
-          <span
-            style={{
-              ...DISPLAY,
-              fontWeight: 600,
-              fontSize: 200,
-              lineHeight: 0.9,
-              letterSpacing: "-0.04em",
-              backgroundImage:
-                "linear-gradient(100deg, #fff1b8, #f6d365 30%, #ffd1f0 55%, #b8d8ff 80%, #fff1b8)",
-              backgroundClip: "text",
-              color: "transparent",
-            }}
-          >
-            {recap.levelsGained > 0
-              ? l.levels(recap.levelsGained)
-              : // A "+" loses its vertical stroke under the clipped gradient
-                // and reads as a minus, so gains carry no sign here.
-                `${recap.xp < 0 ? "−" : ""}${shareCompact(Math.abs(recap.xp), locale)}`}
-          </span>
+          {/* Under the clipped gradient Fraunces' "+" loses its vertical
+              stroke and reads as a minus, so the sign is drawn on its own,
+              in solid gold and in Geist. */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {(recap.levelsGained > 0 || recap.xp > 0) && (
+              <span
+                style={{
+                  fontFamily: "Geist",
+                  fontWeight: 600,
+                  fontSize: 150,
+                  lineHeight: 1,
+                  color: GOLD,
+                }}
+              >
+                +
+              </span>
+            )}
+            {recap.levelsGained === 0 && recap.xp < 0 && (
+              <span
+                style={{
+                  fontFamily: "Geist",
+                  fontWeight: 600,
+                  fontSize: 150,
+                  lineHeight: 1,
+                  color: "#ff8a7a",
+                }}
+              >
+                −
+              </span>
+            )}
+            <span
+              style={{
+                ...DISPLAY,
+                fontWeight: 600,
+                fontSize: 200,
+                lineHeight: 0.9,
+                letterSpacing: "-0.04em",
+                backgroundImage:
+                  "linear-gradient(100deg, #fff1b8, #f6d365 30%, #ffd1f0 55%, #b8d8ff 80%, #fff1b8)",
+                backgroundClip: "text",
+                color: "transparent",
+              }}
+            >
+              {recap.levelsGained > 0
+                ? l.levels(recap.levelsGained)
+                : shareCompact(Math.abs(recap.xp), locale)}
+            </span>
+          </div>
           <span style={{ marginTop: 20, fontSize: 36, color: MUTED }}>
             {recap.levelsGained > 0
               ? `${recap.levelFrom} → ${recap.levelTo} · ${l.weekXp(shareCompact(recap.xp, locale))}`

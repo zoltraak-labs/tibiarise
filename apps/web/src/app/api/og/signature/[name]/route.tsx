@@ -1,7 +1,11 @@
 import { ImageResponse } from "next/og";
 import { nameFromRiseCardSlug } from "@/domains/rise-card";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
-import { SIGNATURE_IMAGE, SignatureImage } from "../../_lib/rise-card-images";
+import {
+  resolveRiseCardArt,
+  SIGNATURE_IMAGE,
+  SignatureImage,
+} from "../../_lib/rise-card-images";
 import { loadShareFonts, resolveShareLocale } from "../../_lib/share-card";
 
 /**
@@ -25,14 +29,13 @@ export async function GET(
     loadShareFonts(),
   ]);
   if (!bundle) return new Response("Not found", { status: 404 });
+  const art = await resolveRiseCardArt(
+    bundle.card,
+    new URL(request.url).origin,
+  );
 
   return new ImageResponse(
-    <SignatureImage
-      data={bundle.card}
-      locale={locale}
-      origin={new URL(request.url).origin}
-      size={size}
-    />,
+    <SignatureImage data={bundle.card} locale={locale} art={art} size={size} />,
     {
       ...SIGNATURE_IMAGE[size],
       fonts: fonts.length ? fonts : undefined,
