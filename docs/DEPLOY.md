@@ -161,37 +161,37 @@ No Coolify, você pode configurar o container para rodar como cron:
 
    ```
    Name: Seed Experience
-   Command: node dist/index.js seed
-   Cron Expression: 50 1,4,7,10,13,16,19,22 * * *
-   Timezone: Europe/Berlin
+   Command: node dist/index.js seed --berlin-hours=1,4,7,10,13,16,19,22
+   Cron Expression: 50 * * * *
 
    Name: Seed Experience (fallback pós server save)
-   Command: node dist/index.js seed
-   Cron Expression: 5 11 * * *
-   Timezone: Europe/Berlin
+   Command: node dist/index.js seed --berlin-hours=11
+   Cron Expression: 5 * * * *
    ```
 
 3. Adicione as tarefas de manutenção:
    ```
    Name: Housekeeping
-   Command: node dist/index.js cleanup
-   Cron Expression: 30 4 * * *
-   Timezone: Europe/Berlin
+   Command: node dist/index.js cleanup --berlin-hours=4
+   Cron Expression: 30 * * * *
 
    Name: Ownership Check
-   Command: node dist/index.js ownership
-   Cron Expression: 30 2 * * *
-   Timezone: Europe/Berlin
+   Command: node dist/index.js ownership --berlin-hours=2
+   Cron Expression: 30 * * * *
 
    Name: Rename Merge
-   Command: node dist/index.js renames
-   Cron Expression: 15 3 * * *
-   Timezone: Europe/Berlin
+   Command: node dist/index.js renames --berlin-hours=3
+   Cron Expression: 15 * * * *
    ```
 
-   O porquê dos horários está em `docs/OBSERVABILITY.md` (seção Cron
-   monitoring). O fuso precisa ser `Europe/Berlin` para acompanhar o horário
-   de verão junto com o server save.
+   O Coolify roda as tarefas no fuso do servidor e não tem fuso por tarefa.
+   Como o server save segue o horário de verão de Berlim, nenhum horário fixo
+   em outro fuso acerta o ano todo. Por isso cada tarefa dispara de hora em
+   hora e o `--berlin-hours` deixa rodar só nas horas de Berlim listadas. Nas
+   outras ela loga `cron.job.skipped` e sai com 0. Isso funciona com qualquer
+   fuso de servidor com offset de hora cheia (UTC, America/Sao_Paulo). O
+   porquê dos horários está em `docs/OBSERVABILITY.md` (seção Cron
+   monitoring).
 
 **Opção B: Crontab no Container**
 
