@@ -267,6 +267,7 @@ function Podium({
               <VocationAvatar
                 vocation={player.vocation}
                 name={player.characterName}
+                photoUrl={player.photoUrl}
                 size="fill"
               />
             </ProfileFrame>
@@ -448,6 +449,7 @@ export const ExperienceByWorldTable = () => {
                               <VocationAvatar
                                 vocation={row.vocation}
                                 name={row.characterName}
+                                photoUrl={row.photoUrl}
                                 size={30}
                               />
                               {row.characterName}

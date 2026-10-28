@@ -51,6 +51,7 @@ export function MyCharactersCard() {
               <VocationAvatar
                 vocation={character.vocation}
                 name={character.name}
+                photoUrl={character.photoUrl}
                 size="fill"
               />
             </ProfileFrame>

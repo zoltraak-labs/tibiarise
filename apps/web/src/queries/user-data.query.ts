@@ -6,6 +6,8 @@ interface UserCharacter {
   world: string;
   level: number;
   vocation: string | null;
+  /** Owner-uploaded profile photo, when visible. */
+  photoUrl?: string | null;
 }
 
 export const getUserCharacters = async (email: string) => {

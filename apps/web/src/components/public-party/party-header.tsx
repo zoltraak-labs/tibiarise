@@ -22,7 +22,11 @@ export function PartyHeader({
   slug: string;
   createdLabel: string;
   description: string | null;
-  members: { name: string; vocation: string | null }[];
+  members: {
+    name: string;
+    vocation: string | null;
+    photoUrl?: string | null;
+  }[];
   meta: string;
 }) {
   const general = useTranslations("General");
@@ -89,6 +93,7 @@ export function PartyHeader({
                     <VocationAvatar
                       vocation={member.vocation}
                       name={member.name}
+                      photoUrl={member.photoUrl}
                       size="fill"
                     />
                   </ProfileFrame>

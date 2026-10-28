@@ -2,6 +2,10 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
+import {
+  AVATAR_PHOTO_SELECT,
+  withAvatarPhoto,
+} from "@/services/character-images/avatar-photo";
 
 export async function GET(
   _request: NextRequest,
@@ -25,9 +29,10 @@ export async function GET(
           email: id,
         },
       },
+      include: { images: AVATAR_PHOTO_SELECT },
     });
 
-    return NextResponse.json(serializeBigInt(characters));
+    return NextResponse.json(serializeBigInt(characters.map(withAvatarPhoto)));
   } catch (error) {
     console.error("Error fetching user characters:", error);
     return NextResponse.json(

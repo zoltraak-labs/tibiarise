@@ -4,6 +4,10 @@ import { auth } from "@/auth";
 import type { Character } from "@/components/dashboard/character-grid";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
+import {
+  AVATAR_PHOTO_SELECT,
+  withAvatarPhoto,
+} from "@/services/character-images/avatar-photo";
 
 export async function getUserCharacters(): Promise<Character[]> {
   const session = await auth();
@@ -29,7 +33,10 @@ export async function getUserCharacters(): Promise<Character[]> {
     orderBy: {
       updatedAt: "desc",
     },
+    include: { images: AVATAR_PHOTO_SELECT },
   });
 
-  return serializeBigInt(characters) as unknown as Character[];
+  return serializeBigInt(
+    characters.map(withAvatarPhoto),
+  ) as unknown as Character[];
 }
