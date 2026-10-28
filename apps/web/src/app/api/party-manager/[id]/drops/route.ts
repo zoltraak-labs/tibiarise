@@ -30,6 +30,8 @@ export async function GET(
         ...(filterRange ? { droppedAt: filterRange } : {}),
       },
       orderBy: { droppedAt: "desc" },
+      // Bounded like the public page; a period filter narrows it further.
+      take: 500,
     });
 
     return NextResponse.json(serializeBigInt(drops));

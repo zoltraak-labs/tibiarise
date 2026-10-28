@@ -1902,7 +1902,7 @@
         "title": "Convidar para a party",
         "copyLink": "Copiar link de convite",
         "description": "Compartilhe este link com seu time para que eles entrem em {name}.",
-        "instructions": "Qualquer jogador com este link pode ingressar na party de forma vitalícia.",
+        "instructions": "Qualquer jogador com este link pode ingressar por 24 horas. Remover um membro invalida todos os links enviados antes.",
         "inviteCopied": "Link de convite copiado.",
         "joinTitle": "Ingressar em {partyName}",
         "selectCharacter": "Escolha seu personagem",

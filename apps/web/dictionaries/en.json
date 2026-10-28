@@ -1902,7 +1902,7 @@
         "title": "Invite to party",
         "copyLink": "Copy invite link",
         "description": "Share this link with friends so they can join {name}.",
-        "instructions": "Anyone with this link can join. The link does not expire.",
+        "instructions": "Anyone with this link can join for 24 hours. Removing a member invalidates every link sent before.",
         "inviteCopied": "Invite link copied.",
         "joinTitle": "Join {partyName}",
         "selectCharacter": "Select character",

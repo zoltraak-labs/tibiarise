@@ -3,9 +3,9 @@ export interface PartyOwnershipParty {
   viewerIsOwner?: boolean | null;
 }
 
-// session.user.id carries the OAuth provider id (no adapter is configured),
-// while Party.createdBy stores the local DB UUID. The API resolves the session
-// to the local user and compares there, so the browser no longer needs (or
+// The session carries no database id (see src/auth.ts), while
+// Party.createdBy stores the local DB UUID. The API resolves the session to
+// the local user and compares there, so the browser no longer needs (or
 // receives) member emails to tell whether the viewer owns the party.
 export function isPartyOwner(party: PartyOwnershipParty): boolean {
   return party.viewerIsOwner === true;

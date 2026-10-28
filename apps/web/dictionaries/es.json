@@ -1902,7 +1902,7 @@
         "title": "Invitar a la Party",
         "copyLink": "Copiar link de invitación",
         "description": "Comparte este link con tu time para que se unan a {name}.",
-        "instructions": "Cualquier jugador con este link puede unirse a tu party permanentemente.",
+        "instructions": "Cualquier jugador con este link puede unirse durante 24 horas. Quitar a un miembro invalida todos los links enviados antes.",
         "inviteCopied": "Link de invitación copiado.",
         "joinTitle": "Unirse a {partyName}",
         "selectCharacter": "Elige tu personaje",
