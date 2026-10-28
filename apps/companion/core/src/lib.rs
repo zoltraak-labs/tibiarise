@@ -7,3 +7,6 @@ pub mod filename;
 pub mod watcher;
 pub mod ocr;
 pub mod queue;
+pub mod api;
+pub mod credentials;
+pub mod pairing;
