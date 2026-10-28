@@ -64,6 +64,7 @@ type Labels = {
   recapTitle: string;
   levels: (n: number) => string;
   weekXp: (xp: string) => string;
+  weekXpOnly: (level: number) => string;
   bestDay: string;
   losses: string;
   activeDays: string;
@@ -93,6 +94,7 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     recapTitle: "Recap da semana",
     levels: (n) => `+${n} ${n === 1 ? "level" : "levels"}`,
     weekXp: (xp) => `${xp} de XP na semana`,
+    weekXpOnly: (level) => `de XP na semana · level ${level}`,
     bestDay: "Melhor dia",
     losses: "Dias com morte",
     activeDays: "Dias com hunt",
@@ -120,6 +122,7 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     recapTitle: "Weekly recap",
     levels: (n) => `+${n} ${n === 1 ? "level" : "levels"}`,
     weekXp: (xp) => `${xp} XP this week`,
+    weekXpOnly: (level) => `XP this week · level ${level}`,
     bestDay: "Best day",
     losses: "Days with a death",
     activeDays: "Days hunted",
@@ -147,6 +150,7 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     recapTitle: "Resumen de la semana",
     levels: (n) => `+${n} ${n === 1 ? "level" : "levels"}`,
     weekXp: (xp) => `${xp} de XP en la semana`,
+    weekXpOnly: (level) => `de XP en la semana · level ${level}`,
     bestDay: "Mejor día",
     losses: "Días con muerte",
     activeDays: "Días de hunt",
@@ -813,10 +817,14 @@ export function RecapImage({
               color: "transparent",
             }}
           >
-            {l.levels(recap.levelsGained)}
+            {recap.levelsGained > 0
+              ? l.levels(recap.levelsGained)
+              : `${recap.xp >= 0 ? "+" : ""}${shareCompact(recap.xp, locale)}`}
           </span>
           <span style={{ marginTop: 20, fontSize: 36, color: MUTED }}>
-            {`${recap.levelFrom} → ${recap.levelTo} · ${l.weekXp(shareCompact(recap.xp, locale))}`}
+            {recap.levelsGained > 0
+              ? `${recap.levelFrom} → ${recap.levelTo} · ${l.weekXp(shareCompact(recap.xp, locale))}`
+              : l.weekXpOnly(recap.levelTo)}
           </span>
         </div>
 

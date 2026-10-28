@@ -260,8 +260,17 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Long names wrap to a second line instead of losing their end. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.nameLong {
+  font-size: 5.2cqi;
+}
+.nameLonger {
+  font-size: 4.4cqi;
 }
 .level {
   display: flex;
