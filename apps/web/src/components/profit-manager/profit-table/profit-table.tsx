@@ -100,6 +100,13 @@ export const ProfitTable = ({ character }: { character: string }) => {
     { key: "all", label: t("periods.all") },
   ];
 
+  const withGoldCost = (count: number | null, goldCost: string) => {
+    const gold = `${formatNumber(Number(goldCost), locale)} gp`;
+    return count === null || count === undefined
+      ? gold
+      : `${formatNumber(count, locale)} · ${gold}`;
+  };
+
   const detailRows = selected
     ? [
         {
@@ -116,17 +123,22 @@ export const ProfitTable = ({ character }: { character: string }) => {
           label: t("detail.gross"),
           value: `${formatNumber(Number(selected.profit), locale)} gp`,
         },
+        // preyCardsUsed / boostsValue hold the gold cost. The counts were
+        // only stored later, so older entries show the cost alone.
         {
           label: t("detail.preyCards"),
-          value: formatNumber(Number(selected.preyCardsUsed), locale),
+          value: withGoldCost(selected.preyWildcards, selected.preyCardsUsed),
         },
         {
           label: t("detail.boost"),
-          value: formatNumber(Number(selected.boostsValue), locale),
+          value: withGoldCost(selected.boostTibiaCoins, selected.boostsValue),
         },
         {
           label: t("detail.tcPrice"),
-          value: `${formatNumber(Number(selected.tibiaCoinValue), locale)} gp`,
+          value:
+            Number(selected.tibiaCoinValue) > 0
+              ? `${formatNumber(Number(selected.tibiaCoinValue), locale)} gp`
+              : "—",
         },
       ]
     : [];

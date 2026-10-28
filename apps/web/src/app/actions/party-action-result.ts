@@ -15,6 +15,7 @@ export type PartyActionErrorCode =
   | "VALIDATION_ERROR"
   | "INVALID_INVITE"
   | "ALREADY_MEMBER"
+  | "PARTY_FULL"
   | "CONFLICT";
 
 export type PartyActionResult<T> =

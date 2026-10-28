@@ -57,7 +57,11 @@ export const PartyInviteView = ({
         toast.error(
           result.code === "ALREADY_MEMBER"
             ? t("invite.alreadyMember")
-            : t("invite.error"),
+            : result.code === "PARTY_FULL"
+              ? t("invite.partyFull")
+              : result.code === "INVALID_INVITE"
+                ? t("invite.expired")
+                : t("invite.error"),
         );
         return;
       }

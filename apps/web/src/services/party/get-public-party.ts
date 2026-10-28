@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import {
   applyPartyPlayerMappings,
   prepareMappedHuntSessions,
+  type StoredPlayerMappings,
 } from "@/domains/party-tracking/player-mapping";
 import { type PartyKind, selectedPartyKind } from "@/domains/public-party";
 import { prisma } from "@/lib/db";
@@ -14,6 +15,8 @@ import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
 
 /** How far back the public page aggregates hunts, bosses and loot split. */
 export const PUBLIC_PARTY_SESSION_LIMIT = 200;
+/** Newest drops the public page aggregates (unique drops, boss ranking). */
+export const PUBLIC_PARTY_DROP_LIMIT = 500;
 
 export interface PublicPartyData {
   party: {
@@ -32,6 +35,7 @@ export interface PublicPartyData {
         photoUrl: string | null;
         dailyExperience: Array<{
           date: string;
+          dateKey: string | null;
           value: string;
           level: number;
         }>;
@@ -74,13 +78,16 @@ interface ProjectableParty {
   members: Array<{
     isLeader: boolean;
     character: {
+      id?: string;
       name: string;
+      formerNames?: string[];
       world: string;
       level: number;
       vocation: string | null;
       images?: Array<{ id: string; url: string | null }>;
       dailyExperience: Array<{
         date: string;
+        dateKey?: string | null;
         value: bigint | number | string;
         level: number;
       }>;
@@ -119,6 +126,7 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
       photoUrl: avatarPhotoUrl(member.character.images),
       dailyExperience: member.character.dailyExperience.map((day) => ({
         date: day.date,
+        dateKey: day.dateKey ?? null,
         value: String(day.value),
         level: day.level,
       })),
@@ -127,16 +135,25 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
   const description = record.description?.trim() || null;
 
   // Raw hunt logs stay server-side; only the participant count and the
-  // per-member balance they yield are published.
+  // per-member balance they yield are published. The roster folds logs
+  // written under a former name into the member's current name.
+  const roster = record.members.map((member) => ({
+    characterId: member.character.id,
+    name: member.character.name,
+    formerNames: member.character.formerNames,
+  }));
   const sessionPlayers = record.recentSessions.map(
     (session) =>
-      prepareMappedHuntSessions([
-        {
-          rawSessionData: session.rawSessionData ?? null,
-          playerMappings:
-            (session.playerMappings as Record<string, string> | null) ?? null,
-        },
-      ]).sessions[0]?.players ?? null,
+      prepareMappedHuntSessions(
+        [
+          {
+            rawSessionData: session.rawSessionData ?? null,
+            playerMappings:
+              (session.playerMappings as StoredPlayerMappings | null) ?? null,
+          },
+        ],
+        roster,
+      ).sessions[0]?.players ?? null,
   );
 
   const recentSessions = record.recentSessions.map((session, index) => ({
@@ -204,7 +221,9 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
           isLeader: true,
           character: {
             select: {
+              id: true,
               name: true,
+              formerNames: true,
               world: true,
               level: true,
               vocation: true,
@@ -212,7 +231,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
               dailyExperience: {
                 orderBy: { date: "desc" },
                 take: 30,
-                select: { date: true, value: true, level: true },
+                select: { date: true, dateKey: true, value: true, level: true },
               },
             },
           },
@@ -242,6 +261,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
     prisma.partyDrop.findMany({
       where: { partyId: party.id },
       orderBy: { droppedAt: "desc" },
+      take: PUBLIC_PARTY_DROP_LIMIT,
       select: {
         itemName: true,
         itemId: true,

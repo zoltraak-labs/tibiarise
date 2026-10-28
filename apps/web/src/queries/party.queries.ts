@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { StoredPlayerMappings } from "@/domains/party-tracking/player-mapping";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 export interface PartyMember {
   id: string;
   partyId: string;
-  userId: string;
   characterId: string;
   isLeader: boolean;
   joinedAt: string;
@@ -15,6 +15,8 @@ export interface PartyMember {
     world: string;
     level: number;
     vocation: string | null;
+    /** Names the character had before; old hunt logs may still use them. */
+    formerNames: string[];
     /** Owner-uploaded profile photo, when visible. */
     photoUrl?: string | null;
   };
@@ -26,10 +28,6 @@ export interface PartyMember {
     | "veterano"
     | "mestre"
     | "lendario";
-  user: {
-    id: string;
-    email: string;
-  };
 }
 
 export interface Party {
@@ -39,17 +37,14 @@ export interface Party {
   slug: string | null;
   isPublic: boolean;
   publicView: "XP" | "PROFIT";
-  inviteCode: string;
   isActive: boolean;
   maxMembers: number;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
   members: PartyMember[];
-  creator: {
-    id: string;
-    email: string;
-  };
+  /** Whether the signed-in user created this party (resolved server-side). */
+  viewerIsOwner: boolean;
   /** Number of hunt sessions (party list only). */
   sessionCount?: number;
   /** Sum of every hunt session balance, in gold (party list only). */
@@ -66,7 +61,7 @@ export interface HuntSession {
   supplies: string;
   balance: string;
   rawSessionData: string | null;
-  playerMappings: Record<string, string> | null;
+  playerMappings: StoredPlayerMappings | null;
   createdAt: string;
   updatedAt: string;
 }
