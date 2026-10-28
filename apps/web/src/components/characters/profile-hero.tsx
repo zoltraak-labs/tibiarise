@@ -108,13 +108,9 @@ export function ProfileHero() {
         }}
       />
 
-      <div className="relative flex flex-wrap items-end gap-8">
+      <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:gap-8">
         <div
-          className={
-            bannerUrl
-              ? "-mt-[72px] shrink-0 -mb-16 sm:-mb-20"
-              : "-mb-16 sm:-mb-20"
-          }
+          className={bannerUrl ? "-mt-[72px] shrink-0 sm:-mb-20" : "sm:-mb-20"}
         >
           <ProfileFrame tier={frameTier} size={bannerUrl ? 168 : 140}>
             <VocationAvatar
@@ -126,7 +122,7 @@ export function ProfileHero() {
           </ProfileFrame>
         </div>
 
-        <div className="min-w-0 flex-1 pt-6">
+        <div className="min-w-0 w-full flex-1 pt-0 sm:pt-6">
           <div className="mb-3 flex flex-wrap gap-2">
             {top && (
               <span className="rounded-full bg-gold-tint px-3 py-1 text-[12px] font-medium text-gold-text">
