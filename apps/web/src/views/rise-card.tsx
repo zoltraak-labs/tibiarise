@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { HoloBanner } from "@/components/rise-card/holo-banner";
 import { HoloCard } from "@/components/rise-card/holo-card";
 import {
@@ -11,12 +11,48 @@ import {
   SECONDARY_BUTTON,
 } from "@/components/rise-card/share-kit";
 import type { RiseCardData, WeeklyRecap } from "@/domains/rise-card";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { type AppLocale, calendarDay, formatDate } from "@/lib/format";
 
 const PANEL = "rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)] sm:p-8";
 const HEADING =
   "font-display font-semibold tracking-[-0.015em] text-ink [font-variation-settings:'SOFT'_100,'opsz'_144]";
+
+/** Name box that opens the RiseCard of any character. */
+function GenerateCard() {
+  const t = useTranslations("RiseCardPage");
+  const router = useRouter();
+  const [name, setName] = useState("");
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (trimmed) router.push(`/card/${encodeURIComponent(trimmed)}`);
+  };
+
+  return (
+    <form
+      onSubmit={submit}
+      className="flex w-full max-w-[460px] flex-col gap-2 sm:flex-row"
+    >
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder={t("generate.placeholder")}
+        aria-label={t("generate.placeholder")}
+        autoComplete="off"
+        className="h-12 min-w-0 flex-1 rounded-full bg-paper-3 px-5 text-[16px] text-ink outline-none placeholder:text-ink-2 focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
+      />
+      <button
+        type="submit"
+        disabled={!name.trim()}
+        className="press inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-brand px-6 text-[15px] font-semibold text-[#0d0e10] transition-[filter,transform] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {t("generate.button")}
+      </button>
+    </form>
+  );
+}
 
 /**
  * The share page: the interactive card first, then the weekly recap and the
@@ -68,6 +104,12 @@ export default function RiseCardView({
             </Link>
           </div>
           <p className="text-[13px] text-ink-3">{t("rarityHint")}</p>
+          <div className="flex flex-col gap-2 border-t border-paper-4 pt-4">
+            <span className="text-[14px] font-medium text-ink">
+              {t("generate.title")}
+            </span>
+            <GenerateCard />
+          </div>
         </div>
       </section>
 
