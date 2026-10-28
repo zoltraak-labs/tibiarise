@@ -12,6 +12,8 @@ export interface Character {
   name: string;
   world: string;
   vocation?: string | null;
+  /** Owner-uploaded profile photo, when visible. */
+  photoUrl?: string | null;
   level: number;
   experience?: string;
   streak?: number;
@@ -63,6 +65,7 @@ export function CharacterGrid({
                 <VocationAvatar
                   vocation={character.vocation}
                   name={character.name}
+                  photoUrl={character.photoUrl}
                   size="fill"
                 />
               </ProfileFrame>

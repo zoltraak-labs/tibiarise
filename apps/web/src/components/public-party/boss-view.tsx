@@ -74,6 +74,7 @@ export function PublicPartyBossView({ data }: { data: PublicPartyData }) {
         members={party.members.map((member) => ({
           name: member.character.name,
           vocation: member.character.vocation,
+          photoUrl: member.character.photoUrl,
         }))}
         meta={`${t("header.members", { count: party.members.length })} · ${t(
           "boss.bossesTracked",

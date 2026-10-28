@@ -25,7 +25,21 @@ test("party manager scopes active parties to the current member", async () => {
       party: {
         findMany: async (input: any) => {
           query = input;
-          return [{ id: "party-1", total: BigInt(10) }];
+          return [
+            {
+              id: "party-1",
+              total: BigInt(10),
+              members: [
+                {
+                  isLeader: true,
+                  character: {
+                    name: "Knight",
+                    images: [{ id: "img-1", url: "https://blob.test/a.webp" }],
+                  },
+                },
+              ],
+            },
+          ];
         },
       },
     } as never,
@@ -36,7 +50,22 @@ test("party manager scopes active parties to the current member", async () => {
   assert.equal(query.where.isActive, true);
   assert.equal(query.where.members.some.userId, "user-1");
   assert.equal(query.include.huntSessions.select.balance, true);
+  assert.equal(
+    query.include.members.include.character.include.images.where.status,
+    "visible",
+  );
   assert.deepEqual(await response.json(), [
-    { id: "party-1", total: "10", sessionCount: 0, netBalance: "0" },
+    {
+      id: "party-1",
+      total: "10",
+      members: [
+        {
+          isLeader: true,
+          character: { name: "Knight", photoUrl: "https://blob.test/a.webp" },
+        },
+      ],
+      sessionCount: 0,
+      netBalance: "0",
+    },
   ]);
 });

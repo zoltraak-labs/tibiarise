@@ -2,6 +2,10 @@
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import {
+  CHARACTER_IMAGES_TAG,
+  characterImageUrl,
+} from "@/services/character-images/storage";
 
 async function _getHomeStats() {
   try {
@@ -46,9 +50,15 @@ async function _getHomeStats() {
                 c.name as "characterName", 
                 de."xpGained" as "value",
                 de.level,
-                c.vocation as "vocation"
+                c.vocation as "vocation",
+                ci.id as "photoId",
+                ci.url as "photoUrl"
             FROM "DailyExperience" de
             JOIN "Character" c ON de."characterId" = c.id
+            LEFT JOIN "CharacterImage" ci
+                ON ci."characterId" = c.id
+                AND ci.kind = 'avatar'
+                AND ci.status = 'visible'
             WHERE de.date >= ${latestDay} AND de.date < ${latestDayNext}
             ORDER BY de."xpGained" DESC
             LIMIT 3;
@@ -101,6 +111,9 @@ async function _getHomeStats() {
         value: Number(g.value),
         level: g.level,
         vocation: (g.vocation as string | null) ?? null,
+        photoUrl: g.photoId
+          ? characterImageUrl({ id: g.photoId, url: g.photoUrl })
+          : null,
       })),
       topLevel: topLevelChar
         ? {
@@ -134,6 +147,7 @@ const getCachedHomeStats = unstable_cache(
   ["home-stats-daily"],
   {
     revalidate: 600, // Keep cached for 10 minutes
+    tags: [CHARACTER_IMAGES_TAG],
   },
 );
 

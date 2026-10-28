@@ -89,6 +89,7 @@ export const ProfitManagerView = () => {
                       <VocationAvatar
                         vocation={current.vocation}
                         name={current.name}
+                        photoUrl={current.photoUrl}
                         size={32}
                       />
                       {current.name}

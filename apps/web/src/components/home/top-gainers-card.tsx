@@ -10,6 +10,7 @@ interface Gainer {
   value: number;
   level: number;
   vocation: string | null;
+  photoUrl?: string | null;
 }
 
 /** "Quem mais upou ontem": top XP gainers of the latest day, names link to the profile. */
@@ -67,6 +68,7 @@ export async function TopGainersCard({ gainers }: { gainers: Gainer[] }) {
                   <VocationAvatar
                     vocation={gainer.vocation}
                     name={gainer.characterName}
+                    photoUrl={gainer.photoUrl}
                     size="fill"
                   />
                 </ProfileFrame>

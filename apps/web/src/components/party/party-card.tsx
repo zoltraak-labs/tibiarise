@@ -105,6 +105,7 @@ export function PartyCard({ party }: PartyCardProps) {
             <VocationAvatar
               vocation={member.character.vocation}
               name={member.character.name}
+              photoUrl={member.character.photoUrl}
               size={40}
               label={member.character.name}
             />

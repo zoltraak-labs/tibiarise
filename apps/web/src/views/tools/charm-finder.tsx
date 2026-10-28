@@ -387,6 +387,7 @@ export default function CharmFinderView() {
                   <VocationAvatar
                     vocation={accountCharacter.vocation}
                     name={accountCharacter.name}
+                    photoUrl={accountCharacter.photoUrl}
                     size="fill"
                   />
                 </ProfileFrame>
