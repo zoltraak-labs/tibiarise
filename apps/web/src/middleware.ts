@@ -1,7 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
+import NextAuth from "next-auth";
 import createMiddleware from "next-intl/middleware";
-import { auth } from "@/auth";
+import { authConfig } from "@/auth.config";
 import { routing } from "./i18n/routing";
+
+// Edge runtime: build auth from the Node-free config only.
+const { auth } = NextAuth(authConfig);
 
 const PROTECTED_ROUTES = ["/dashboard", "/settings"];
 

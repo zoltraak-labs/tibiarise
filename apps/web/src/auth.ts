@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
+import { z } from "zod";
+import { authConfig } from "@/auth.config";
 
 /**
  * Local-only test login. Exists only when NODE_ENV is "development", so the
@@ -26,24 +27,27 @@ const devLoginProviders =
       ]
     : [];
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [
-    Google({
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
-    }),
-    ...devLoginProviders,
-  ],
-  callbacks: {
-    jwt({ token, user }) {
-      if (user) {
-        token.id = user.id;
-      }
-      return token;
-    },
-    session({ session, token }) {
-      session.user.id = token.id as string;
-      return session;
-    },
+/** Passwordless login: the 6-digit code mailed by requestLoginCodeAction. */
+const emailCodeProvider = Credentials({
+  id: "email-code",
+  name: "Email code",
+  credentials: { email: {}, code: {} },
+  async authorize(credentials) {
+    const parsed = z
+      .object({ email: z.string().email(), code: z.string().regex(/^\d{6}$/) })
+      .safeParse(credentials);
+    if (!parsed.success) return null;
+
+    const { consumeLoginCode, normalizeEmail } = await import(
+      "@/lib/login-code"
+    );
+    const email = normalizeEmail(parsed.data.email);
+    if (!(await consumeLoginCode(email, parsed.data.code))) return null;
+    return { id: email, email };
   },
+});
+
+export const { handlers, signIn, signOut, auth } = NextAuth({
+  ...authConfig,
+  providers: [...authConfig.providers, emailCodeProvider, ...devLoginProviders],
 });
