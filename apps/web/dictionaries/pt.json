@@ -2584,7 +2584,22 @@
     "achievementName": "{name} · {tier}",
     "pageTitle": "Overlay de {name} · TibiaRise",
     "builderTitle": "Para Streamers · TibiaRise",
-    "previewEmpty": "Escolha um personagem com histórico para ver a prévia com os dados dele."
+    "previewEmpty": "Escolha um personagem com histórico para ver a prévia com os dados dele.",
+    "alerts": {
+      "heading": {
+        "ACHIEVEMENT": "Achievement desbloqueado agora",
+        "BESTIARY_UNLOCKED": "Bestiary desbloqueado",
+        "BESTIARY_COMPLETED": "Bestiary completo",
+        "BOSS_DEFEATED": "Boss derrotado",
+        "LEVEL_UP": "Subiu de level!",
+        "SKILL_UP": "Subiu de skill",
+        "TREASURE_FOUND": "Tesouro encontrado",
+        "DEATH_PVE": "Morreu",
+        "DEATH_PVP": "Morreu no PvP"
+      },
+      "source": "via TibiaRise Companion",
+      "queued": "+{count} na fila"
+    }
   },
   "LoginPage": {
     "metaTitle": "Entrar · TibiaRise",

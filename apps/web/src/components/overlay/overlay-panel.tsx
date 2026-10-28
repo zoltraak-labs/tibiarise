@@ -1,7 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { type OverlayData, OverlayScene } from "./overlay-scene";
+import { AlertLayer } from "./alert-layer";
+import {
+  OVERLAY_HEIGHT,
+  OVERLAY_WIDTH,
+  type OverlayData,
+  OverlayScene,
+} from "./overlay-scene";
 
 async function fetchOverlay(token: string): Promise<OverlayData> {
   const response = await fetch(`/api/overlay/${encodeURIComponent(token)}`);
@@ -9,7 +15,10 @@ async function fetchOverlay(token: string): Promise<OverlayData> {
   return response.json() as Promise<OverlayData>;
 }
 
-/** Overlay for OBS. Transparent page, polled every 5 minutes; values only change on a server save. */
+/**
+ * Overlay for OBS. Transparent page. The scene is polled every 5 minutes
+ * (values only change on a server save); live companion alerts sit on top.
+ */
 export function OverlayPanel({ token }: { token: string }) {
   const { data } = useQuery({
     queryKey: ["overlay", token],
@@ -21,5 +30,13 @@ export function OverlayPanel({ token }: { token: string }) {
 
   if (!data) return null;
 
-  return <OverlayScene data={data} />;
+  return (
+    <div
+      className="relative"
+      style={{ width: OVERLAY_WIDTH, height: OVERLAY_HEIGHT }}
+    >
+      <OverlayScene data={data} />
+      <AlertLayer token={token} />
+    </div>
+  );
 }

@@ -2584,7 +2584,22 @@
     "achievementName": "{name} · {tier}",
     "pageTitle": "{name}'s overlay · TibiaRise",
     "builderTitle": "For streamers · TibiaRise",
-    "previewEmpty": "Pick a character with tracked history to preview it with real data."
+    "previewEmpty": "Pick a character with tracked history to preview it with real data.",
+    "alerts": {
+      "heading": {
+        "ACHIEVEMENT": "Achievement unlocked",
+        "BESTIARY_UNLOCKED": "Bestiary unlocked",
+        "BESTIARY_COMPLETED": "Bestiary completed",
+        "BOSS_DEFEATED": "Boss defeated",
+        "LEVEL_UP": "Level up!",
+        "SKILL_UP": "Skill up",
+        "TREASURE_FOUND": "Treasure found",
+        "DEATH_PVE": "Died",
+        "DEATH_PVP": "Died in PvP"
+      },
+      "source": "via TibiaRise Companion",
+      "queued": "+{count} queued"
+    }
   },
   "LoginPage": {
     "metaTitle": "Sign in · TibiaRise",
