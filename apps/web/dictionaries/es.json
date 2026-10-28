@@ -2515,6 +2515,16 @@
       "verify": "Personajes verificados con foto y banner"
     },
     "google": "Entrar con Google",
+    "discord": "Entrar con Discord",
+    "or": "o con tu correo",
+    "emailPlaceholder": "tu@correo.com",
+    "sendCode": "Enviar código",
+    "verifyCode": "Entrar",
+    "codeSent": "Enviamos un código de 6 dígitos a {email}. Expira en 10 minutos.",
+    "codeLabel": "Código de 6 dígitos",
+    "changeEmail": "Usar otro correo",
+    "emailError": "No se pudo enviar el código. Revisa el correo e inténtalo de nuevo en unos minutos.",
+    "codeError": "Código inválido o expirado.",
     "legal": "Al entrar aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>.",
     "back": "Volver al inicio"
   },

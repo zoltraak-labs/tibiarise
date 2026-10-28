@@ -2515,6 +2515,16 @@
       "verify": "Verified characters with photo and banner"
     },
     "google": "Sign in with Google",
+    "discord": "Sign in with Discord",
+    "or": "or with your email",
+    "emailPlaceholder": "you@email.com",
+    "sendCode": "Send me a code",
+    "verifyCode": "Sign in",
+    "codeSent": "We sent a 6-digit code to {email}. It expires in 10 minutes.",
+    "codeLabel": "6-digit code",
+    "changeEmail": "Use another email",
+    "emailError": "Couldn't send the code. Check the email and try again in a few minutes.",
+    "codeError": "Invalid or expired code.",
     "legal": "By signing in you agree to the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
     "back": "Back to home"
   },
