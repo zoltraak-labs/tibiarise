@@ -42,6 +42,7 @@ export function PartyMembersCard({ party, isOwner }: PartyMembersCardProps) {
                 <VocationAvatar
                   vocation={member.character.vocation}
                   name={member.character.name}
+                  photoUrl={member.character.photoUrl}
                   size="fill"
                 />
               </ProfileFrame>

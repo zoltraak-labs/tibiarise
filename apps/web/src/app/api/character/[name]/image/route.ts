@@ -10,6 +10,7 @@ import {
   processCharacterImage,
 } from "@/services/character-images/process-image";
 import {
+  CHARACTER_IMAGES_TAG,
   characterImageUrl,
   getCharacterImageStore,
 } from "@/services/character-images/storage";
@@ -129,6 +130,7 @@ export async function POST(
     // Expire now: the old file is already gone, so a stale profile would
     // point at a broken image.
     revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+    revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
     return NextResponse.json({ id: saved.id, url: characterImageUrl(saved) });
   } catch (error) {
     // Stored but not saved: remove the file so it doesn't linger.
@@ -181,5 +183,6 @@ export async function DELETE(
     }
   }
   revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
   return NextResponse.json({ ok: true });
 }

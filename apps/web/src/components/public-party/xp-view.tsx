@@ -74,6 +74,16 @@ export function PublicPartyXpView({
       hunts: huntUsage(recentSessions),
     };
   }, [party.members, recentSessions]);
+  const photoByName = useMemo(
+    () =>
+      new Map(
+        party.members.map((member) => [
+          member.character.name,
+          member.character.photoUrl,
+        ]),
+      ),
+    [party.members],
+  );
 
   const {
     daily,
@@ -118,6 +128,7 @@ export function PublicPartyXpView({
         members={party.members.map((member) => ({
           name: member.character.name,
           vocation: member.character.vocation,
+          photoUrl: member.character.photoUrl,
         }))}
         meta={`${t("header.members", { count: party.members.length })} · ${t(
           "header.sessions",
@@ -274,6 +285,7 @@ export function PublicPartyXpView({
                     <VocationAvatar
                       vocation={member.vocation}
                       name={member.name}
+                      photoUrl={photoByName.get(member.name)}
                       size={40}
                     />
                     <div className="min-w-0 flex-1">

@@ -15,6 +15,8 @@ export interface PartyMember {
     world: string;
     level: number;
     vocation: string | null;
+    /** Owner-uploaded profile photo, when visible. */
+    photoUrl?: string | null;
   };
   /** Highest achievement tier of the character (party detail only). */
   frameTier?:
