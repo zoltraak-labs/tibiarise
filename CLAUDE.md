@@ -35,6 +35,12 @@ cd apps/web && npx shadcn@latest add <component>
 
 # Tests (node:test through tsx, per workspace)
 npm test
+npm run test:ci        # unit + integration (integration needs TEST_DATABASE_URL)
+
+# Companion desktop app (apps/companion, needs Rust stable)
+npm run models --workspace=@tibiarise/companion        # download the OCR models once
+npm run tauri dev --workspace=@tibiarise/companion     # run the app (TIBIARISE_SERVER_URL=http://localhost:3000 for a local site)
+cd apps/companion && cargo test --workspace            # Rust tests
 
 # Cron commands (apps/cron): seed, cleanup, ownership, renames, backfill
 npm run seed --workspace=@tibiarise/cron
@@ -44,12 +50,13 @@ Experience snapshots and streaks follow `packages/shared/src/domains/server-save
 
 ## Architecture
 
-Turborepo monorepo with NPM workspaces. Node 20 required.
+Turborepo monorepo with NPM workspaces. Node 24 required.
 
 ```
 apps/
   web/          # Next.js 15 frontend (deployed to Vercel)
   cron/         # Cron job service (deployed to Coolify/VPS)
+  companion/    # Windows tray app (Tauri v2: Rust core + React UI), released by GitHub Actions
 packages/
   database/     # Shared Prisma client (PostgreSQL)
   shared/       # Shared TypeScript models and utility functions
@@ -81,7 +88,7 @@ Directory layout inside `apps/web/src/`:
 
 Internal component library built on Radix UI primitives + Tailwind CSS. Exports from `src/index.ts`. Components wrap shadcn patterns but live here rather than in the app so they can be shared. Storybook is the development environment for this package.
 
-**Design System**: See `DESIGN.md` for the canonical design reference. Key tokens: warm parchment palette, DM Sans light/medium, DM Mono for data, sage for actions, terra for errors. Dark mode uses deep ink surfaces.
+**Design System**: See `DESIGN.md` for the canonical design reference. Key tokens: neutral paper and ink surfaces, indigo brand (`--brand` #8C8DFF), Geist for UI, Geist Mono for data, Fraunces for display headings. Dark mode uses deep ink surfaces (#0D0E10).
 
 ### `@tibiarise/database` (packages/database)
 
@@ -90,6 +97,14 @@ Prisma client singleton shared across apps. Schema in `prisma/schema.prisma`. Ke
 ### `@tibiarise/shared` (packages/shared)
 
 Pure TypeScript — models and utility functions (formatting, calculations). No framework dependencies.
+
+### `@tibiarise/companion` (apps/companion)
+
+A Tauri v2 tray app. It reads the Tibia client's auto screenshots and copied Party Hunt Analyser text, never the game process. See `apps/companion/README.md`.
+- `core/` — the Rust logic without the desktop shell (filename parser, folder watcher, local OCR, durable queue, API client, pairing, backfill, clipboard). Unit tests live next to the code.
+- `src-tauri/` — the shell: tray, windows, commands, and the background runtime.
+- `src/` — the React windows (pairing, status, hunt popup). Plain CSS with the Redesign's dark tokens.
+- It talks to `apps/web` through `/api/companion/*` with a device token from the pairing flow.
 
 ## Key Conventions
 

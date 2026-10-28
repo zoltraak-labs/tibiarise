@@ -2,19 +2,37 @@
 
 ## Visual Identity
 
-- **Palette**: Warm parchment (paper, paper-2, paper-3), ink hierarchy (ink, ink-2, ink-3, ink-4), sage (action/gain), terra (error/loss)
-- **Typography**: DM Sans (light/medium) for UI, DM Mono (11-12px) for data
-- **Shape**: Medium radius on controls, hairlines for borders, cards without shadows
-- **Iconography**: Low icon density, monograms preferred
+- **Palette**: Neutral paper surfaces (paper, paper-2, paper-3, paper-4), ink hierarchy (ink, ink-2, ink-3, ink-4), indigo brand, gold for highlights, danger red for errors and losses
+- **Typography**: Geist for UI, Geist Mono (11-12px) for data, Fraunces (500) for display headings
+- **Shape**: Medium radius on controls, hairlines for borders, cards without shadows in dark mode
+- **Iconography**: Low icon density, monograms preferred. The brand mark is the "R" with a spark (`apps/web/public/mark.svg`)
 
 ## Design Tokens
 
-Defined in `packages/ui/src/styles.css` and `apps/web/src/app/globals.css`:
-- `--paper`, `--paper-2`, `--paper-3`: background hierarchy
-- `--ink`, `--ink-2`, `--ink-3`, `--ink-4`: text hierarchy (ink-4 decorative only)
-- `--sage`, `--sage-light`, `--sage-mid`: action/gain color
-- `--terra`, `--terra-light`: error/loss color
-- `--border`, `--border-strong`: border colors
+Defined in `apps/web/src/app/globals.css` (light on `:root`, dark on `.dark`):
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--paper` | #F2F2EF | #0D0E10 | page background |
+| `--paper-2` | #FFFFFF | #16171A | cards and surfaces |
+| `--paper-3` | #F2F2EF | #202227 | soft fills |
+| `--paper-4` | #E6E6E0 | #2A2C31 | stronger fills, control borders |
+| `--ink` | #15161A | #F2F2EF | primary text |
+| `--ink-2`, `--ink-3` | #6B6E76 | #9A9DA5 | muted text |
+| `--ink-4` | #DADAD4 | #34363C | decorative only |
+| `--line`, `--border` | #ECEBE6 | #26282D | hairlines |
+| `--brand` | #8C8DFF | #8C8DFF | actions, focus ring, primary buttons (text on it is #0D0E10) |
+| `--brand-text` | #4B4CD6 | #A9AAFF | brand-colored text |
+| `--brand-tint` | #ECECFF | #1E1F38 | brand-tinted backgrounds |
+| `--gold-text`, `--gold-tint` | #8A5A08, #FBF1D6 | #F6D365, #2A2414 | highlights and warnings |
+| `--danger` | #B3261E | #FF8A80 | errors and losses |
+
+- `--sage*` and `--terra*` are legacy aliases. They point to the brand and danger tokens.
+- Vocation colors: `--voc-knight`, `--voc-paladin`, `--voc-sorcerer`, `--voc-druid`, `--voc-monk`, each with `-text` and `-tint`.
+- Radius: `--radius-sm` 6px, `--radius-md` 10px, `--radius-lg` 14px, `--radius-xl` 20px, `--radius-pill`.
+- Fonts: `--font-sans` (Geist), `--font-mono` (Geist Mono), `--font-display` (Fraunces), loaded with `next/font` in `apps/web/src/app/[locale]/layout.tsx`.
+
+The companion app (`apps/companion/src/styles.css`) copies the dark tokens, since it has no Tailwind build.
 
 ## Component Library
 
@@ -43,7 +61,7 @@ Internal UI components in `packages/ui/src/components/`:
 - `role="status"` / `role="alert"` for dynamic content
 - `aria-label` on icon-only buttons
 - `aria-live="polite"` on result containers
-- Focus-visible ring (sage) on all interactive elements
+- Focus-visible ring (brand) on all interactive elements
 - Keyboard navigation with tab order
 
 ## Voice & Copy
