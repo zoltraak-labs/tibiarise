@@ -233,12 +233,46 @@ test("companion events, hunt sessions and alerts against PostgreSQL", {
         );
       },
     );
+
+    await t.test(
+      "a solo session key is stored once per character, site entries are not limited",
+      async () => {
+        const entry = (sessionKey: string | null) =>
+          prisma.profitEntry.create({
+            data: {
+              characterId: character.id,
+              profit: BigInt(300000),
+              netProfit: BigInt(300000),
+              preyCardsUsed: 0,
+              boostsValue: 0,
+              tibiaCoinValue: BigInt(0),
+              sessionKey,
+            },
+          });
+        await entry("solo-key");
+        await assert.rejects(entry("solo-key"), (error: { code?: string }) => {
+          assert.equal(error.code, "P2002");
+          return true;
+        });
+        await entry(null);
+        await entry(null);
+        assert.equal(
+          await prisma.profitEntry.count({
+            where: { characterId: character.id },
+          }),
+          3,
+        );
+      },
+    );
   } finally {
     await prisma.huntSession.deleteMany({
       where: { party: { createdBy: user.id } },
     });
     await prisma.party.deleteMany({ where: { createdBy: user.id } });
     await prisma.overlayConfig.deleteMany({ where: { userId: user.id } });
+    await prisma.profitEntry.deleteMany({
+      where: { characterId: character.id },
+    });
     await prisma.character.delete({ where: { id: character.id } });
     await prisma.user.delete({ where: { id: user.id } });
     await prisma.$disconnect();
