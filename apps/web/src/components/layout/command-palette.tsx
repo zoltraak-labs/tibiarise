@@ -2,7 +2,7 @@
 
 import { Dialog, DialogContent, DialogTitle, Input } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useId, useState } from "react";
 import { useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const listId = useId();
 
   const trimmed = query.trim();
 
@@ -74,11 +75,21 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         onOpenChange(next);
       }}
     >
-      <DialogContent className="top-[20%] translate-y-0 p-0 gap-0 overflow-hidden rounded-[24px] border-0 bg-card">
+      <DialogContent
+        hideClose
+        className="top-[16%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-lg"
+      >
         <DialogTitle className="sr-only">{t("palette.title")}</DialogTitle>
         <div className="p-3">
           <Input
             autoFocus
+            role="combobox"
+            aria-expanded={items.length > 0}
+            aria-controls={listId}
+            aria-activedescendant={
+              items[active] ? `${listId}-${active}` : undefined
+            }
+            aria-autocomplete="list"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -87,27 +98,37 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             onKeyDown={handleKeyDown}
             placeholder={t("palette.placeholder")}
             aria-label={t("palette.placeholder")}
-            className="h-11 rounded-full border-0 bg-paper-3 px-5"
+            className="h-12 rounded-full border-0 bg-paper-3 px-5 text-[15px]"
           />
         </div>
-        <ul className="max-h-72 overflow-y-auto px-2 pb-2">
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={t("palette.pages")}
+          className="max-h-72 overflow-y-auto px-2 pb-2"
+        >
           {items.map((item, index) => (
-            <li key={item.href}>
-              <button
-                type="button"
-                onMouseEnter={() => setActive(index)}
-                onClick={() => go(item)}
-                className={cn(
-                  "w-full min-h-11 rounded-full px-4 text-left text-sm text-ink transition-colors",
-                  index === active ? "bg-paper-3" : "hover:bg-paper-3",
-                )}
-              >
-                {item.label}
-              </button>
-            </li>
+            <div
+              key={item.href}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === active}
+              tabIndex={-1}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => go(item)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") go(item);
+              }}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm text-ink transition-colors",
+                index === active ? "bg-paper-3" : "hover:bg-paper-3",
+              )}
+            >
+              {item.label}
+            </div>
           ))}
-        </ul>
-        <p className="px-5 pb-4 font-mono text-[11px] text-ink-3">
+        </div>
+        <p className="px-5 pb-4 font-mono text-[11px] text-ink-2">
           {t("palette.hint")}
         </p>
       </DialogContent>

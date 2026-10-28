@@ -1,53 +1,69 @@
-/** Tibia shorthand: 4_500_000_000 → "4.50kkk", 48_600_000 → "48.6kk". */
-export function formatShort(value: number): string {
-  const sign = value < 0 ? "−" : "";
-  const abs = Math.abs(value);
+import { formatShortDate } from "@/components/party/party-format";
+import {
+  type AppLocale,
+  formatCompact,
+  formatGoldKk,
+  formatNumber,
+} from "@/lib/format";
 
-  if (abs >= 1_000_000_000)
-    return `${sign}${(abs / 1_000_000_000).toFixed(2).replace(/\.?0+$/, "")}kkk`;
-  if (abs >= 1_000_000)
-    return `${sign}${(abs / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}kk`;
-  if (abs >= 1_000)
-    return `${sign}${(abs / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
-  return `${sign}${abs}`;
+export { formatDuration, splitUnit } from "@/components/party/party-format";
+
+const INTL_LOCALE: Record<AppLocale, string> = {
+  en: "en-US",
+  pt: "pt-BR",
+  es: "es-ES",
+};
+
+/** XP in the locale's short form: "1,09 bi" (pt), "48.6 M" (en). */
+export function formatXp(value: number, locale: AppLocale): string {
+  return formatCompact(Math.round(value), locale);
 }
 
-/** Same as `formatShort` but keeps an explicit sign for balance figures. */
-export function formatSigned(value: number): string {
-  return value > 0 ? `+${formatShort(value)}` : formatShort(value);
+/** Gold in kk, the same unit the account party panel uses. */
+export function formatGold(value: number, locale: AppLocale): string {
+  return formatGoldKk(value, locale);
 }
 
-export function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes}m`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+/** Gold with an explicit sign for balances: "+12,5 kk", "−3 kk". */
+export function formatGoldSigned(value: number, locale: AppLocale): string {
+  const formatted = formatGoldKk(Math.abs(value), locale);
+  if (value > 0) return `+${formatted}`;
+  if (value < 0) return `−${formatted}`;
+  return formatted;
 }
 
-export function formatDay(date: string, locale: string): string {
-  return new Date(date).toLocaleDateString(locale, {
+export function formatCount(value: number, locale: AppLocale): string {
+  return formatNumber(value, locale);
+}
+
+/** "26 out": day and short month, no trailing dot. */
+export function formatDay(date: string, locale: AppLocale): string {
+  const parts = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "short",
-  });
+  }).formatToParts(new Date(date));
+  const get = (type: string) =>
+    parts.find((p) => p.type === type)?.value.replace(/\.$/, "") ?? "";
+  return `${get("day")} ${get("month")}`;
 }
 
-export function formatDate(date: string, locale: string): string {
-  return new Date(date).toLocaleDateString(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+/** "26 out 2026". */
+export function formatDate(date: string, locale: AppLocale): string {
+  return formatShortDate(date, locale);
 }
 
-export function formatDateTime(date: string, locale: string): string {
-  const parsed = new Date(date);
-  return `${parsed.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "short",
-  })} ${parsed.toLocaleTimeString(locale, {
+/** "26 out, 14:05". */
+export function formatDateTime(date: string, locale: AppLocale): string {
+  const time = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     hour: "2-digit",
     minute: "2-digit",
-  })}`;
+  }).format(new Date(date));
+  return `${formatDay(date, locale)}, ${time}`;
 }
 
-export function percent(fraction: number): string {
-  return `${(fraction * 100).toFixed(1)}%`;
+export function percent(fraction: number, locale: AppLocale): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(fraction);
 }

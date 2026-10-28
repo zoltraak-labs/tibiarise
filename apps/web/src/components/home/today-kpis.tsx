@@ -1,7 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { type AppLocale, formatNumber } from "@/lib/format";
+import { useEffect, useState } from "react";
+import { CountUp } from "@/components/shared/count-up";
+import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 
 /** Tibia runs server save at 10:00 in Central European time. */
 const SERVER_SAVE_ZONE = "Europe/Berlin";
@@ -56,10 +58,16 @@ export function nextServerSave(now: Date = new Date()): Date {
   return new Date(target);
 }
 
+interface Highlight {
+  name: string;
+  detail: string | number | null;
+}
+
 interface TodayKpisProps {
-  trackedCharacters: number;
-  topLevel: number | null;
-  topGain: number | null;
+  /** Null when the stats could not be loaded. */
+  trackedCharacters: number | null;
+  topLevel: (Highlight & { level: number }) | null;
+  topGain: { name: string; detail: number; xp: number } | null;
 }
 
 /** Four headline numbers for the home page. Values come from the stats action. */
@@ -70,52 +78,97 @@ export function TodayKpis({
 }: TodayKpisProps) {
   const t = useTranslations("Homepage.today");
   const locale = useLocale() as AppLocale;
-  const saveAt = nextServerSave();
-  const saveLabel = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(saveAt);
+  const [saveAt, setSaveAt] = useState<Date | null>(null);
+
+  // The server has no viewer time zone: render UTC first, then switch to local.
+  useEffect(() => {
+    setSaveAt(nextServerSave());
+  }, []);
+
+  const save = saveAt ?? nextServerSave();
+  const clock = (timeZone: string | undefined) =>
+    new Intl.DateTimeFormat(locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone,
+    }).format(save);
 
   const items = [
-    { label: t("tracked"), value: formatNumber(trackedCharacters, locale) },
+    {
+      label: t("tracked"),
+      value:
+        trackedCharacters === null ? (
+          "—"
+        ) : (
+          <CountUp
+            value={trackedCharacters}
+            format={(v) => formatNumber(v, locale)}
+          />
+        ),
+      sub: trackedCharacters === null ? null : t("trackedSub"),
+    },
     {
       label: t("topLevel"),
-      value: topLevel === null ? "—" : formatNumber(topLevel, locale),
+      value: topLevel ? (
+        <CountUp
+          value={topLevel.level}
+          format={(v) => formatNumber(v, locale)}
+        />
+      ) : (
+        "—"
+      ),
+      sub: topLevel
+        ? [topLevel.name, topLevel.detail].filter(Boolean).join(" · ")
+        : null,
     },
     {
       label: t("topGain"),
-      value: topGain === null ? "—" : formatNumber(topGain, locale),
+      value: topGain ? (
+        <CountUp
+          value={topGain.xp}
+          format={(v) => `+${formatCompact(v, locale)}`}
+        />
+      ) : (
+        "—"
+      ),
+      sub: topGain
+        ? t("topGainSub", { name: topGain.name, level: topGain.detail })
+        : null,
     },
-    { label: t("nextSave"), value: saveLabel },
+    {
+      label: t("nextSave"),
+      value: saveAt ? clock(undefined) : clock("UTC"),
+      sub: t("nextSaveSub", { utc: clock("UTC") }),
+    },
   ];
 
   return (
     <section
       aria-label={t("title")}
-      className="mx-auto w-full max-w-[1200px] px-6 sm:px-8"
+      data-reveal=""
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
     >
-      <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
-        {t("title")}
-      </h2>
-      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {items.map((item) => (
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="rounded-[24px] bg-paper-2 px-[22px] py-5 shadow-[var(--shadow)]"
+        >
+          <div className="text-[13px] text-ink-2">{item.label}</div>
           <div
-            key={item.label}
-            className="rounded-[24px] p-5"
-            style={{ background: "var(--paper-2)" }}
+            className="mt-1.5 font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink xl:text-[38px]"
+            style={{
+              fontVariationSettings: "'SOFT' 100, 'opsz' 144",
+              fontVariantNumeric: "lining-nums",
+            }}
           >
-            <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">
-              {item.label}
-            </dt>
-            <dd
-              className="mt-2 font-display text-[32px] font-medium leading-none text-ink tabular-nums sm:text-[40px]"
-              style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
-            >
-              {item.value}
-            </dd>
+            {item.value}
           </div>
-        ))}
-      </dl>
+          {item.sub && (
+            <div className="truncate text-[13px] text-ink-2">{item.sub}</div>
+          )}
+        </div>
+      ))}
     </section>
   );
 }

@@ -1,34 +1,37 @@
 "use client";
 
-import { Button, Skeleton } from "@tibiarise/ui";
+import { Skeleton, VocationAvatar } from "@tibiarise/ui";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { InviteDialog } from "@/components/party/invite-dialog";
 import { Link } from "@/i18n/routing";
+import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
 import { isPartyOwner } from "@/lib/party-ownership";
+import { cn } from "@/lib/utils";
 import type { Party } from "@/queries/party.queries";
+import { formatShortDate } from "./party-format";
+
+const MAX_AVATARS = 5;
+
+const BRAND_GLOW =
+  "radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 55%)";
 
 export function PartyCardSkeleton() {
   return (
-    <div className="bg-paper-2 border border-border rounded-md p-5 space-y-3">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-[18px] w-1/3 rounded-sm" />
-        <Skeleton className="h-5 w-14 rounded-full" />
-      </div>
-      <Skeleton className="h-[11px] w-2/3 rounded-sm" />
-      <div className="flex -space-x-2 py-1">
-        {Array.from({ length: 4 }).map((_, idx) => (
-          <Skeleton
-            key={idx}
-            className="w-7 h-7 rounded-full ring-2 ring-paper-3"
-          />
+    <div className="flex flex-col gap-[18px] rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]">
+      <Skeleton className="h-7 w-2/3 rounded-full" />
+      <div className="flex">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <Skeleton key={idx} className="-mr-2.5 size-10 rounded-full" />
         ))}
       </div>
-      <div className="flex gap-2">
-        <Skeleton className="h-10 flex-1 rounded-sm" />
-        <Skeleton className="h-10 w-20 rounded-sm" />
+      <div className="grid grid-cols-2 gap-2">
+        <Skeleton className="h-[68px] rounded-[18px]" />
+        <Skeleton className="h-[68px] rounded-[18px]" />
       </div>
+      <Skeleton className="h-11 rounded-full" />
     </div>
   );
 }
@@ -39,87 +42,122 @@ interface PartyCardProps {
 
 export function PartyCard({ party }: PartyCardProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
+  const p = useTranslations("Dashboard.PartyTrackerPage.panel");
+  const locale = useLocale() as AppLocale;
   const session = useSession();
   const [showInvite, setShowInvite] = useState(false);
 
   // Only the leader can generate invite links, so members who merely joined the
   // party never see a button that the server action would reject.
   const isOwner = isPartyOwner(party, session.data?.user?.email);
+  const world = party.members[0]?.character.world;
+  const net = party.netBalance !== undefined ? Number(party.netBalance) : null;
+  const positive = net !== null && net > 0;
+  const extra = party.members.length - MAX_AVATARS;
 
   return (
-    <div className="bg-paper-2 border border-border rounded-md p-5 hover:border-border-strong transition-colors">
-      {/* Name + public badge */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="text-[17px] font-medium tracking-[-0.015em] text-ink">
-          {party.name}
+    <article
+      data-reveal=""
+      aria-labelledby={`party-${party.id}`}
+      className="flex min-w-0 flex-col gap-[18px] rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
+      style={positive ? { backgroundImage: BRAND_GLOW } : undefined}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2
+            id={`party-${party.id}`}
+            className="font-display text-[24px] font-semibold leading-tight tracking-[-0.015em] text-ink"
+            style={DISPLAY_FONT}
+          >
+            {party.name}
+          </h2>
+          <p className="text-[13px] text-ink-3">
+            {world
+              ? p("listMeta", {
+                  world,
+                  date: formatShortDate(party.createdAt, locale),
+                })
+              : t("memberCount", { count: party.members.length })}
+          </p>
         </div>
-        {party.isPublic && (
-          <span className="font-mono text-[10px] bg-sage-light text-sage border border-sage-mid px-2.5 py-1 rounded-full font-medium tracking-[0.06em]">
-            {t("publicBadge")}
-          </span>
-        )}
-      </div>
-
-      {/* Metadata */}
-      <div className="font-mono text-[11px] text-ink-3 mb-3 flex items-center gap-3">
-        <span>
-          {party.members.length}{" "}
-          {party.members.length === 1 ? "member" : "members"}
+        <span
+          className={cn(
+            "shrink-0 rounded-full px-2.5 py-1 text-[12px]",
+            party.isPublic
+              ? "bg-brand-tint text-brand-text"
+              : "bg-paper-3 text-ink-3",
+          )}
+        >
+          {party.isPublic ? t("publicBadge") : p("private")}
         </span>
       </div>
 
-      {/* Avatar stack */}
-      <div className="flex mb-4">
-        {party.members.slice(0, 5).map((member, i) => (
-          <div
+      <ul
+        aria-label={t("memberCount", { count: party.members.length })}
+        className="flex"
+      >
+        {party.members.slice(0, MAX_AVATARS).map((member) => (
+          <li
             key={member.id}
             title={member.character.name}
-            className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[10px] font-medium text-sage relative"
-            style={{
-              marginLeft: i === 0 ? 0 : -8,
-              zIndex: party.members.length - i,
-            }}
+            className="-mr-2.5 rounded-full border-[3px] border-paper-2 bg-paper-2"
           >
-            {member.character.name.charAt(0).toUpperCase()}
-          </div>
+            <VocationAvatar
+              vocation={member.character.vocation}
+              name={member.character.name}
+              size={40}
+              label={member.character.name}
+            />
+          </li>
         ))}
-        {party.members.length > 5 && (
-          <div
-            className="w-7 h-7 rounded-full bg-paper-3 border border-border flex items-center justify-center font-mono text-[9px] text-ink-3"
-            style={{ marginLeft: -8 }}
-          >
-            +{party.members.length - 5}
-          </div>
+        {extra > 0 && (
+          <li className="-mr-2.5 flex size-[46px] items-center justify-center rounded-full border-[3px] border-paper-2 bg-paper-3 text-[13px] font-semibold text-ink-3">
+            +{extra}
+          </li>
         )}
-      </div>
+      </ul>
 
-      {/* Buttons */}
-      <div className="flex gap-2 mt-4">
-        <Link href={`/dashboard/party/${party.id}`} className="flex-1">
-          <Button className="w-full font-sans text-[13px] font-medium bg-ink text-paper rounded-sm py-2.5 cursor-pointer hover:bg-ink/90 transition-colors">
-            {t("buttons.viewParty")}
-          </Button>
+      {net !== null && (
+        <dl className="grid grid-cols-2 gap-2">
+          <div className="rounded-[18px] bg-paper-3 px-3.5 py-3">
+            <dt className="text-[12px] text-ink-3">{p("balance")}</dt>
+            <dd
+              className={cn(
+                "text-[18px] font-semibold [font-variant-numeric:tabular-nums]",
+                positive
+                  ? "text-brand-text"
+                  : net < 0
+                    ? "text-danger"
+                    : "text-ink",
+              )}
+            >
+              {positive ? "+" : ""}
+              {formatGoldKk(net, locale)}
+            </dd>
+          </div>
+          <div className="rounded-[18px] bg-paper-3 px-3.5 py-3">
+            <dt className="text-[12px] text-ink-3">{p("stats.sessions")}</dt>
+            <dd className="text-[18px] font-semibold text-ink">
+              {formatNumber(party.sessionCount ?? 0, locale)}
+            </dd>
+          </div>
+        </dl>
+      )}
+
+      <div className="mt-auto flex gap-2">
+        <Link
+          href={`/dashboard/party/${party.id}`}
+          className="flex h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          {p("openPanel")}
         </Link>
         {isOwner && (
           <button
-            onClick={(e) => {
-              e.preventDefault();
-              setShowInvite(true);
-            }}
-            className="border border-border-strong rounded-sm px-3.5 flex items-center gap-1.5 font-sans text-[12px] text-ink-2 hover:bg-paper-3 transition-colors"
+            type="button"
+            onClick={() => setShowInvite(true)}
+            className="h-11 cursor-pointer rounded-full bg-paper-3 px-4 text-[14px] text-ink transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            <svg
-              width="12"
-              height="12"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-            </svg>
-            {t("buttons.invite")}
+            {p("invite")}
           </button>
         )}
       </div>
@@ -131,6 +169,6 @@ export function PartyCard({ party }: PartyCardProps) {
           onOpenChange={setShowInvite}
         />
       )}
-    </div>
+    </article>
   );
 }

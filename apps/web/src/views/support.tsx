@@ -1,102 +1,134 @@
 "use client";
 
-import {
-  ArrowRightIcon as ArrowRight,
-  HeartIcon as Heart,
-  ChatCircleIcon as MessageSquare,
-} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
 
 const KOFI_URL = "https://ko-fi.com/gitlherme";
 const DISCORD_URL = "https://discord.gg/BAZDE29Eyf";
 
+const HEART =
+  "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
+
 export default function SupportView() {
-  const t = useTranslations("SupportPage");
+  const t = useTranslations("SupportPage.page");
+
+  const ways = [
+    {
+      key: "kofi",
+      name: t("kofiName"),
+      desc: t("kofiDesc"),
+      cta: t("kofiCta"),
+      href: KOFI_URL,
+      icon: "M5 8h11v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3v2 M11 3v2",
+      tone: "bg-[#FFEDE3] text-[#B94A14] dark:bg-[#2E1D14] dark:text-[#FFA676]",
+    },
+    {
+      key: "letter",
+      name: t("letterName"),
+      desc: t("letterDesc"),
+      cta: null,
+      href: null,
+      icon: "M4 6h16v12H4z M4 7l8 6 8-6",
+      tone: "bg-gold-tint text-gold-text",
+    },
+    {
+      key: "discord",
+      name: t("discordName"),
+      desc: t("discordDesc"),
+      cta: t("discordCta"),
+      href: DISCORD_URL,
+      icon: "M7 17l-2 3V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8z M9 10h.01 M15 10h.01",
+      tone: "bg-brand-tint text-brand-text",
+    },
+  ];
 
   return (
-    <div className="px-8 py-[60px] min-h-dvh">
-      <div className="max-w-[520px] mx-auto text-center">
-        {/* Heading */}
-        <h1 className="text-[34px] font-light tracking-[-0.03em] text-ink mb-5">
-          {t.rich("title", {
-            brand: (chunks) => (
-              <strong className="font-medium">{chunks}</strong>
-            ),
-          })}
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1000px] flex-col gap-4 px-4 pb-16 pt-2 sm:px-8">
+      <section
+        className="flex flex-col items-center gap-3.5 rounded-[36px] bg-paper-2 px-6 py-14 text-center shadow-[var(--shadow)] sm:px-10"
+        style={{
+          backgroundImage:
+            "radial-gradient(60% 90% at 50% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%)",
+        }}
+      >
+        <span className="flex size-16 items-center justify-center rounded-[20px] bg-brand">
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="#0D0E10"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={HEART} />
+          </svg>
+        </span>
+        <h1
+          className="font-display text-[clamp(38px,6vw,54px)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink"
+          style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+        >
+          {t("heading")}
         </h1>
+        <p className="max-w-[520px] text-[17px] text-ink-3">{t("intro")}</p>
+      </section>
 
-        {/* Intro */}
-        <p className="text-[14px] text-ink-2 leading-[1.7] mb-3">
-          {t.rich("message1", {
-            kofi: (chunks) => (
-              <Link
-                href={KOFI_URL}
-                target="_blank"
-                className="text-sage font-medium hover:underline"
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+        {ways.map((w) => {
+          const body = (
+            <>
+              <span
+                className={`flex size-12 items-center justify-center rounded-2xl ${w.tone}`}
               >
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-        <p className="text-[14px] text-ink-2 leading-[1.7] mb-7">
-          {t("message2")}
-        </p>
-
-        {/* Action cards */}
-        <div className="flex flex-col gap-3">
-          <Link
-            href={KOFI_URL}
-            target="_blank"
-            className="group flex items-center gap-3.5 text-left bg-paper-2 border border-border rounded-md px-6 py-5 hover:border-border-strong transition-colors"
-          >
-            <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-md bg-sage-light">
-              <Heart
-                className="w-[18px] h-[18px] text-sage"
-                strokeWidth={1.5}
-              />
-            </div>
-            <div>
-              <div className="text-[14px] font-medium text-ink mb-[3px]">
-                {t("kofiCardTitle")}
-              </div>
-              <div className="text-[13px] text-ink-3">
-                {t("kofiCardDescription")}
-              </div>
-            </div>
-            <ArrowRight
-              className="ml-auto w-3.5 h-3.5 text-ink/30 transition-transform group-hover:translate-x-0.5"
-              strokeWidth={1.5}
-            />
-          </Link>
-
-          <Link
-            href={DISCORD_URL}
-            target="_blank"
-            className="group flex items-center gap-3.5 text-left bg-paper-2 border border-border rounded-md px-6 py-5 hover:border-border-strong transition-colors"
-          >
-            <div className="flex items-center justify-center shrink-0 w-10 h-10 rounded-md bg-sage-light">
-              <MessageSquare
-                className="w-[18px] h-[18px] text-sage"
-                strokeWidth={1.5}
-              />
-            </div>
-            <div>
-              <div className="text-[14px] font-medium text-ink mb-[3px]">
-                {t("discordCardTitle")}
-              </div>
-              <div className="text-[13px] text-ink-3">
-                {t("discordCardDescription")}
-              </div>
-            </div>
-            <ArrowRight
-              className="ml-auto w-3.5 h-3.5 text-ink/30 transition-transform group-hover:translate-x-0.5"
-              strokeWidth={1.5}
-            />
-          </Link>
-        </div>
-      </div>
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={w.icon} />
+                </svg>
+              </span>
+              <span
+                className="font-display text-[24px] font-semibold tracking-[-0.015em]"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
+                {w.name}
+              </span>
+              <span className="text-[14px] text-ink-3">{w.desc}</span>
+              {w.cta && (
+                <span className="mt-auto inline-flex h-11 items-center self-start rounded-full bg-paper-3 px-4 text-[14px]">
+                  {w.cta} →
+                </span>
+              )}
+            </>
+          );
+          const card =
+            "flex h-full flex-col gap-3 rounded-[32px] bg-paper-2 p-[26px] text-ink shadow-[var(--shadow)]";
+          return (
+            <li key={w.key}>
+              {w.href ? (
+                <a
+                  href={w.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${card} lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
+                >
+                  {body}
+                </a>
+              ) : (
+                <div className={card}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

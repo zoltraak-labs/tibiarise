@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buildLocalizedMetadata } from "@/lib/seo";
+import { RANKING_WORLD_COOKIE } from "@/models/experience-by-world.model";
 import {
   getDefaultRankingWorld,
   getWorldRanking,
@@ -13,14 +15,45 @@ interface WorldPageProps {
   searchParams: Promise<{ world?: string; filter?: string }>;
 }
 
+function readRememberedWorld(value: string | undefined): string {
+  if (!value) return "";
+  try {
+    return decodeURIComponent(value).trim();
+  } catch {
+    return "";
+  }
+}
+
 async function rankingState(searchParams: WorldPageProps["searchParams"]) {
   const query = await searchParams;
   const explicit = Boolean(query.world || query.filter);
-  // Open with data: the URL's world, else the most-tracked one; daily by default.
-  const world = query.world?.trim() || (await getDefaultRankingWorld()) || "";
   const period = query.filter || "daily";
-  const valid = world.length >= 2 && isRankingPeriod(period);
-  const ranking = valid ? await getWorldRanking(world, period) : null;
+  const periodValid = isRankingPeriod(period);
+  const load = (name: string) =>
+    name.length >= 2 && isRankingPeriod(period)
+      ? getWorldRanking(name, period)
+      : Promise.resolve(null);
+
+  // Open with data: the URL's world, else the last world this browser viewed,
+  // else the most-tracked one; daily by default.
+  let world = query.world?.trim() ?? "";
+  let ranking: Awaited<ReturnType<typeof getWorldRanking>> = null;
+  if (world) {
+    ranking = await load(world);
+  } else {
+    const remembered = readRememberedWorld(
+      (await cookies()).get(RANKING_WORLD_COOKIE)?.value,
+    );
+    if (remembered) {
+      ranking = await load(remembered);
+      if (ranking?.topGainers.length) world = remembered;
+    }
+    if (!world) {
+      world = (await getDefaultRankingWorld()) || "";
+      ranking = await load(world);
+    }
+  }
+  const valid = world.length >= 2 && periodValid;
   return { world, period, valid, ranking, explicit };
 }
 

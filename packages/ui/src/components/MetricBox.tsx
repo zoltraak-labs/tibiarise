@@ -22,7 +22,7 @@ export const MetricBox: React.FC<MetricBoxProps> = ({
   return (
     <div
       className={cn(
-        "bg-paper-2 border border-border-default rounded-md p-4 font-sans select-none",
+        "rounded-[24px] bg-paper-2 p-5 font-sans shadow-[var(--shadow)] select-none",
         className,
       )}
       {...props}

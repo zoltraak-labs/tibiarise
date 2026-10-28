@@ -1,13 +1,19 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { getHomeStats } from "@/app/actions/home";
-import { FeaturesSection } from "@/components/home/features-section";
-import { HomeDashboard } from "@/components/home/home-dashboard";
+import { ArsenalShortcuts } from "@/components/home/arsenal-shortcuts";
+import { CommunityHunts } from "@/components/home/community-hunts";
 import { HomeSearch } from "@/components/home/home-search";
+import { MyCharactersCard } from "@/components/home/my-characters-card";
 import { TodayKpis } from "@/components/home/today-kpis";
+import { TopGainersCard } from "@/components/home/top-gainers-card";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { type AppLocale, formatNumber } from "@/lib/format";
 
 export const revalidate = 600;
+
+const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
+const GRID_MASK = "radial-gradient(60% 90% at 50% 0%, #000, transparent 75%)";
 
 export default async function Home({
   params,
@@ -18,40 +24,99 @@ export default async function Home({
   setRequestLocale(locale);
   const t = await getTranslations("Homepage");
   const stats = await getHomeStats();
+  const leader = stats.topGainers[0];
 
   return (
-    <main className="w-full min-h-dvh flex flex-col">
-      {/* Hero */}
-      <section className="px-8 md:px-12 py-16 md:py-[72px] text-center border-b border-border/50">
-        <h1 className="text-[clamp(40px,5vw,72px)] font-light tracking-[-0.035em] leading-[1.05] text-foreground mb-4">
-          {t("title") || "Your Tibia Journey, Mapped."}
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
+      <section className="relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[36px] bg-paper-2 px-4 pb-[60px] pt-20 text-center shadow-[var(--shadow)] sm:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 80% at 50% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(var(--map-grid) 1px, transparent 1px), linear-gradient(90deg, var(--map-grid) 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+            backgroundPosition: "center top",
+            maskImage: GRID_MASK,
+            WebkitMaskImage: GRID_MASK,
+          }}
+        />
+        <svg
+          aria-hidden="true"
+          width="40"
+          height="40"
+          viewBox="0 0 12 12"
+          className="relative fill-brand"
+        >
+          <path d={SPARK} />
+        </svg>
+        {stats.totalCharacters > 0 && (
+          <span className="relative rounded-full bg-paper-3 px-3 py-1.5 text-[13px] text-ink-2">
+            {t("hero.badge", {
+              count: formatNumber(stats.totalCharacters, locale as AppLocale),
+            })}
+          </span>
+        )}
+        <h1
+          className="relative font-display text-[clamp(44px,6.5vw,84px)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink"
+          style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+        >
+          {t("title")}
         </h1>
-        <p className="text-[15px] text-ink leading-relaxed max-w-[440px] mx-auto mb-8">
-          {t("description") ||
-            "Comece agora a monitorar o progresso diário de XP do seu personagem."}
+        <p className="relative max-w-[520px] text-[17px] text-ink-2">
+          {t("description")}
         </p>
-        <div className="max-w-[480px] mx-auto">
-          <Suspense fallback={<div className="h-12" aria-hidden="true" />}>
-            <HomeSearch locale={locale} />
+        <div className="relative w-full">
+          <Suspense fallback={<div className="h-16" aria-hidden="true" />}>
+            <HomeSearch />
           </Suspense>
         </div>
       </section>
 
-      <div className="py-10">
-        <TodayKpis
-          trackedCharacters={stats.totalCharacters}
-          topLevel={stats.topLevel?.level ?? null}
-          topGain={stats.topGainers[0]?.value ?? null}
-        />
+      <h2 className="sr-only">{t("today.title")}</h2>
+      <TodayKpis
+        trackedCharacters={stats.error ? null : stats.totalCharacters}
+        topLevel={
+          stats.topLevel
+            ? {
+                name: stats.topLevel.characterName,
+                detail: stats.topLevel.vocation,
+                level: stats.topLevel.level,
+              }
+            : null
+        }
+        topGain={
+          leader
+            ? {
+                name: leader.characterName,
+                detail: leader.level,
+                xp: leader.value,
+              }
+            : null
+        }
+      />
+
+      <div className="flex flex-wrap items-stretch gap-4">
+        <TopGainersCard gainers={stats.topGainers} />
+        <MyCharactersCard />
       </div>
 
-      {/* Dashboard cards */}
-      <HomeDashboard stats={stats} />
+      <CommunityHunts
+        hunts={stats.recentHunts}
+        totalProfit={stats.totalProfit}
+      />
 
-      <PartnershipCard placement="home-feed" className="px-8 pb-7" />
+      <ArsenalShortcuts />
 
-      {/* Features */}
-      <FeaturesSection />
-    </main>
+      <PartnershipCard placement="home-feed" />
+    </div>
   );
 }

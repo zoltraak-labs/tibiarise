@@ -55,6 +55,7 @@ export async function generateMetadata({
     description,
     index: profile.indexEligible,
     openGraphType: "profile",
+    image: `/api/og/levelup/${encodeURIComponent(character.name)}?locale=${locale}`,
   });
 }
 

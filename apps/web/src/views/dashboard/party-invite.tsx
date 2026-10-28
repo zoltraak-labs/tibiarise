@@ -6,7 +6,7 @@ import {
   UsersIcon as Users2Icon,
 } from "@phosphor-icons/react";
 import {
-  Button,
+  Chip,
   Label,
   Select,
   SelectContent,
@@ -15,11 +15,13 @@ import {
   SelectValue,
 } from "@tibiarise/ui";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { acceptInvite } from "@/app/actions/party.actions";
-import { useRouter } from "@/i18n/routing";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
+import { Link, useRouter } from "@/i18n/routing";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 
 interface PartyInviteViewProps {
@@ -39,6 +41,7 @@ export const PartyInviteView = ({
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const session = useSession();
   const router = useRouter();
+  const locale = useLocale() as AppLocale;
   const [loading, setLoading] = useState(false);
   const [characterId, setCharacterId] = useState("");
 
@@ -68,72 +71,92 @@ export const PartyInviteView = ({
   };
 
   return (
-    <div className="container mx-auto py-12 px-4 min-h-dvh flex items-center justify-center">
-      <div className="w-full max-w-md bg-paper-2 border border-border rounded-md p-8 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
-        <div className="text-center mb-8">
-          <div className="h-20 w-20 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center mx-auto mb-6">
-            <ShieldIcon className="h-10 w-10 text-sage" />
-          </div>
-          <h1 className="text-2xl font-medium tracking-[-0.02em] text-ink mb-2">
+    <div className="mx-auto flex min-h-[60dvh] w-full max-w-[1200px] items-start justify-center px-4 pb-16 sm:px-8">
+      <section
+        aria-labelledby="party-invite-title"
+        className="w-full max-w-[480px] rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)] animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none sm:p-8"
+      >
+        <div className="flex flex-col items-center gap-3 text-center">
+          <span className="inline-flex size-16 items-center justify-center rounded-full bg-brand-tint">
+            <ShieldIcon className="size-8 text-brand-text" aria-hidden="true" />
+          </span>
+          <h1
+            id="party-invite-title"
+            className="font-display text-[clamp(28px,5vw,34px)] font-semibold leading-[1.15] tracking-[-0.015em] text-ink"
+            style={DISPLAY_FONT}
+          >
             {t("invite.joinTitle", { partyName: party.name })}
           </h1>
           {party.description && (
-            <p className="text-ink-3 mb-4">{party.description}</p>
+            <p className="text-[15px] text-ink-2">{party.description}</p>
           )}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-3 border border-border text-xs font-medium text-ink-3">
-            <Users2Icon size={12} />
+          <Chip tone="muted" icon={<Users2Icon size={14} aria-hidden="true" />}>
             {t("memberCount", { count: party.members.length })}
-          </div>
+          </Chip>
         </div>
 
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-sm font-medium leading-none text-ink-2 ml-1">
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label
+              id="party-invite-character"
+              className="text-[13px] font-normal text-ink-2"
+            >
               {t("invite.selectCharacter")}
             </Label>
-            <Select value={characterId} onValueChange={setCharacterId}>
-              <SelectTrigger className="w-full h-12 rounded-sm bg-paper-3 border border-border text-ink">
-                <SelectValue
-                  placeholder={t("invite.selectCharacterPlaceholder")}
-                />
-              </SelectTrigger>
-              <SelectContent className="bg-paper-2 border border-border text-ink">
-                {isLoadingCharacters ? (
-                  <div className="flex items-center justify-center p-4">
-                    <Loader2Icon className="h-4 w-4 animate-spin text-ink-3" />
-                  </div>
-                ) : characters?.length === 0 ? (
-                  <div className="p-2 text-sm text-ink-3 text-center">
-                    {t("invite.noCharacters")}
-                  </div>
-                ) : (
-                  characters?.map((char) => (
-                    <SelectItem
-                      key={char.id}
-                      value={char.id}
-                      className="focus:bg-paper-3 focus:text-ink"
-                    >
-                      {char.name} ({char.level} {char.vocation})
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
+            {!isLoadingCharacters && characters?.length === 0 ? (
+              <div className="flex flex-col items-start gap-3 rounded-[20px] bg-paper-3 p-4">
+                <p className="text-[14px] text-ink-2">
+                  {t("invite.noCharacters")}
+                </p>
+                <Link
+                  href="/dashboard/characters"
+                  className="inline-flex h-11 items-center rounded-full bg-paper-2 px-4 text-[14px] text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  {t("form.create.verifyCharacter")}
+                </Link>
+              </div>
+            ) : (
+              <Select value={characterId} onValueChange={setCharacterId}>
+                <SelectTrigger aria-labelledby="party-invite-character">
+                  <SelectValue
+                    placeholder={t("invite.selectCharacterPlaceholder")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {isLoadingCharacters ? (
+                    <div className="flex items-center justify-center p-4">
+                      <Loader2Icon
+                        className="size-4 animate-spin text-ink-2"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  ) : (
+                    characters?.map((char) => (
+                      <SelectItem key={char.id} value={char.id}>
+                        {char.name} ({formatNumber(char.level, locale)}{" "}
+                        {char.vocation})
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
-          <Button
-            className="w-full h-12 rounded-sm bg-ink text-paper hover:bg-ink/90 text-base font-medium"
+          <button
+            type="button"
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-5 text-[15px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
             onClick={handleJoin}
             disabled={loading || !characterId}
           >
             {loading ? (
-              <Loader2Icon className="mr-2 h-4 w-4 animate-spin text-paper" />
+              <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
             ) : (
               t("invite.joinButton")
             )}
-          </Button>
+          </button>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

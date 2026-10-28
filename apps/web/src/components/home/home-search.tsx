@@ -1,42 +1,58 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
-import {
-  Button,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  Input,
-} from "@tibiarise/ui";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type { z } from "zod";
-import { searchBarSchema } from "@/app/schemas/search-bar";
-import { usePathname, useRouter } from "@/i18n/routing";
+import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { stripLoginRequiredParam } from "@/lib/safe-redirect";
 
-const formSchema = searchBarSchema;
+const RECENT_KEY = "tibiarise:recent-searches";
+const RECENT_MAX = 3;
 
-export function HomeSearch({ locale }: { locale: string }) {
+function readRecent(): string[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((n): n is string => typeof n === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecent(name: string) {
+  try {
+    const next = [name, ...readRecent().filter((n) => n !== name)].slice(
+      0,
+      RECENT_MAX,
+    );
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Storage can be blocked; recents are a convenience only.
+  }
+}
+
+/** Large pill search plus the last characters this browser looked up. */
+export function HomeSearch() {
   const t = useTranslations("Homepage");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isSearching, setIsSearching] = useState(false);
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
+
+  useEffect(() => {
+    setRecent(readRecent());
+  }, []);
 
   useEffect(() => {
     if (searchParams.get("loginRequired") === "true") {
-      toast.error(
-        t("redirects.loginRequired") ||
-          "Authentication required. Please log in.",
-      );
+      // Fixed id: the effect can run more than once before the URL updates.
+      toast.error(t("redirects.loginRequired"), { id: "login-required" });
       // Clear only the login notice flag; the preserved callbackUrl stays in
       // the URL so the login button can return the user to their intent.
       router.replace(
@@ -44,57 +60,65 @@ export function HomeSearch({ locale }: { locale: string }) {
       );
     }
   }, [searchParams, t, router, pathname]);
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-    },
-  });
 
-  const onSubmit = (data: any) => {
-    setIsSearching(true);
-    router.push(`/character/${data.name}`);
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (trimmed.length < 2) {
+      setError(t("form.name.error"));
+      return;
+    }
+    setError(null);
+    writeRecent(trimmed);
+    router.push(`/character/${encodeURIComponent(trimmed)}`);
   };
 
   return (
-    <Form {...form}>
+    <div className="flex w-full flex-col items-center gap-3">
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col gap-2 relative z-10"
+        onSubmit={onSubmit}
+        className="mt-2.5 flex h-16 w-full max-w-[600px] items-center gap-3 rounded-full bg-paper-2 pl-6 pr-2 shadow-[var(--shadow-lg)]"
       >
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem className="space-y-0">
-              <FormLabel className="sr-only">{t("form.name.label")}</FormLabel>
-              <div className="relative flex items-center rounded-lg border border-border/80 bg-card p-1 focus-within:border-primary/60 focus-within:ring-3 focus-within:ring-primary/15 transition-[border-color,box-shadow] duration-200">
-                <FormControl>
-                  <Input
-                    className="h-12 min-h-0 border-0 bg-transparent pl-4 pr-14 text-base sm:text-[14px] placeholder:text-ink-3 focus:border-transparent focus:ring-0"
-                    placeholder={t("form.name.placeholder") || "Ex: Kharsek"}
-                    {...field}
-                  />
-                </FormControl>
-                <Button
-                  type="submit"
-                  size="icon"
-                  disabled={isSearching}
-                  aria-label={t("form.submit.label")}
-                  className="absolute right-1 size-11 min-h-0 rounded-md bg-foreground text-background hover:bg-foreground/90 transition-colors"
-                >
-                  {isSearching ? (
-                    <CircleNotch className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <MagnifyingGlass className="w-4 h-4" weight="bold" />
-                  )}
-                </Button>
-              </div>
-              <FormMessage className="ml-4 pt-2 font-medium text-destructive" />
-            </FormItem>
-          )}
+        <MagnifyingGlass
+          size={20}
+          aria-hidden="true"
+          className="shrink-0 text-ink-2"
         />
+        <input
+          type="search"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          aria-label={t("form.name.label")}
+          aria-invalid={error ? true : undefined}
+          placeholder={t("form.name.placeholder")}
+          className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
+        />
+        <button
+          type="submit"
+          className="flex h-12 shrink-0 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-[#0d0e10]"
+        >
+          {t("form.submit.label")}
+        </button>
       </form>
-    </Form>
+      {error && (
+        <p role="alert" className="text-[13px] text-danger">
+          {error}
+        </p>
+      )}
+      {recent.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-1.5 text-[13px]">
+          <span className="px-1 py-1.5 text-ink-2">{t("recent")}</span>
+          {recent.map((item) => (
+            <Link
+              key={item}
+              href={`/character/${encodeURIComponent(item)}`}
+              className="inline-flex min-h-9 items-center rounded-full bg-paper-3 px-3 text-ink"
+            >
+              {item}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

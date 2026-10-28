@@ -9,6 +9,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { DropSummary } from "@/domains/public-party";
+import type { AppLocale } from "@/lib/format";
 import { formatDate } from "./format";
 
 const MINOR_WORDS = ["of", "the", "and", "in", "on", "at", "to", "for"];
@@ -31,7 +32,7 @@ function formatWikiName(name: string): string {
 
 export function DropItem({ drop }: { drop: DropSummary }) {
   const t = useTranslations("PublicParty");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
 
   const imageUrl = drop.itemId
     ? `https://static.tibia.com/images/charactertrade/objects/${drop.itemId}.gif`
@@ -50,16 +51,22 @@ export function DropItem({ drop }: { drop: DropSummary }) {
   return (
     <UITooltip delayDuration={0}>
       <TooltipTrigger asChild>
-        <div className="aspect-square bg-paper-3 border border-border rounded-sm flex items-center justify-center relative overflow-hidden cursor-help hover:bg-paper-2 hover:border-border-strong transition-colors">
+        <button
+          type="button"
+          aria-label={
+            drop.count > 1 ? `${drop.itemName} · ${drop.count}x` : drop.itemName
+          }
+          className="relative flex aspect-square min-h-11 w-full cursor-help items-center justify-center overflow-hidden rounded-[16px] bg-paper-3 transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-brand"
+        >
           {drop.count > 1 && (
-            <div className="absolute top-1 right-1 font-mono text-[9px] font-medium bg-paper-2 text-ink-3 border border-border px-1 rounded">
+            <span className="absolute right-1 top-1 rounded-full bg-paper-2 px-1.5 text-[11px] font-medium text-ink-2">
               {drop.count}x
-            </div>
+            </span>
           )}
-          <div className="p-1.5">
+          <span className="p-1.5">
             <Image
               src={resolvedImageUrl}
-              alt={drop.itemName}
+              alt=""
               width={32}
               height={32}
               unoptimized
@@ -82,12 +89,15 @@ export function DropItem({ drop }: { drop: DropSummary }) {
                 setShowBrokenStyle(true);
               }}
             />
-          </div>
-        </div>
+          </span>
+        </button>
       </TooltipTrigger>
-      <TooltipContent side="bottom" className="text-xs p-3 max-w-[200px]">
-        <p className="font-medium mb-1">{drop.itemName}</p>
-        <div className="space-y-1 text-ink-3">
+      <TooltipContent
+        side="bottom"
+        className="max-w-[220px] rounded-[14px] p-3 text-[13px]"
+      >
+        <p className="mb-1 font-semibold">{drop.itemName}</p>
+        <div className="space-y-1 text-ink-2">
           <div className="flex items-center justify-between gap-4">
             <span>{t("drops.tooltip.date")}</span>
             <span className="text-ink">

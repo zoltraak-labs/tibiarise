@@ -84,14 +84,13 @@ export function InviteDialog({
     <Dialog open={open} onOpenChange={handleOpen}>
       {showTrigger && (
         <DialogTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-lg border-primary/20 hover:bg-primary/5 hover:text-primary"
+          <button
+            type="button"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-paper-3 px-3.5 text-[13px] text-ink transition-colors hover:bg-paper-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand sm:h-9"
           >
-            <LinkIcon size={14} className="mr-2" />
-            {t("buttons.invite")}
-          </Button>
+            <LinkIcon size={14} />
+            {t("panel.invite")}
+          </button>
         </DialogTrigger>
       )}
       <DialogContent className="sm:max-w-[425px]">
@@ -111,9 +110,15 @@ export function InviteDialog({
         ) : (
           <div className="space-y-4">
             <div className="flex gap-2">
-              <Input value={inviteLink} readOnly className="text-sm" />
+              <Input
+                value={inviteLink}
+                readOnly
+                aria-label={t("invite.title")}
+                className="text-sm"
+              />
               <Button
                 onClick={handleCopy}
+                aria-label={t("invite.copyLink")}
                 variant="outline"
                 size="icon"
                 className="shrink-0 rounded-lg"

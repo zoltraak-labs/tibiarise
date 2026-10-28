@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import CompareCharactersView from "@/views/compare-characters";
@@ -40,27 +41,32 @@ export default async function CompareCharacters({
 
   return (
     <>
-      <CompareCharactersView />
-      <ToolSeoContent
-        intro={t("seo.intro")}
-        details={t.raw("seo.details")}
-        faqTitle={t("seo.faqTitle")}
-        faq={t.raw("seo.faq")}
-        application={{
-          name: meta("title"),
-          description: meta("description"),
-          url: `${SITE_URL}/${locale}/tools/compare-characters`,
-        }}
-        breadcrumb={[
-          { name: general("home"), url: `${SITE_URL}/${locale}` },
-          { name: general("tools"), url: `${SITE_URL}/${locale}/tools` },
-          {
-            name: t("title"),
+      {/* The view reads ?a=&b= from the URL, which needs a Suspense boundary. */}
+      <Suspense>
+        <CompareCharactersView />
+      </Suspense>
+      <div className="mx-auto w-full max-w-[1200px]">
+        <ToolSeoContent
+          intro={t("seo.intro")}
+          details={t.raw("seo.details")}
+          faqTitle={t("seo.faqTitle")}
+          faq={t.raw("seo.faq")}
+          application={{
+            name: meta("title"),
+            description: meta("description"),
             url: `${SITE_URL}/${locale}/tools/compare-characters`,
-          },
-        ]}
-        exploreToolsLabel={general("exploreAllTools")}
-      />
+          }}
+          breadcrumb={[
+            { name: general("home"), url: `${SITE_URL}/${locale}` },
+            { name: general("tools"), url: `${SITE_URL}/${locale}/tools` },
+            {
+              name: t("title"),
+              url: `${SITE_URL}/${locale}/tools/compare-characters`,
+            },
+          ]}
+          exploreToolsLabel={general("exploreAllTools")}
+        />
+      </div>
     </>
   );
 }

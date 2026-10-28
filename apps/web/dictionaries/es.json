@@ -12,7 +12,18 @@
       "title": "Ir a",
       "placeholder": "Escribe un nombre de personaje o página…",
       "openCharacter": "Abrir personaje {name}",
-      "hint": "↑↓ para moverte · Enter para abrir"
+      "hint": "↑↓ para moverte · Enter para abrir",
+      "pages": "Páginas"
+    },
+    "navLabel": "Principal",
+    "homeLabel": "TibiaRise, página de inicio",
+    "skipToContent": "Saltar al contenido",
+    "language": "Idioma",
+    "theme": {
+      "label": "Tema",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema"
     }
   },
   "General": {
@@ -29,13 +40,16 @@
       "title": "Algo salió mal",
       "description": "Ocurrió un error inesperado al cargar esta página. Puedes intentarlo de nuevo o volver a tu panel.",
       "retry": "Intentar de nuevo",
-      "goToDashboard": "Ir al panel"
+      "goToDashboard": "Ir al panel",
+      "descriptionPublic": "Algo falló al cargar esta página. Inténtalo de nuevo o vuelve al inicio.",
+      "goHome": "Volver al inicio"
     },
     "notFound": {
       "title": "Página no encontrada",
       "description": "La página que buscas no existe o puede haber sido movida.",
       "goHome": "Volver al inicio",
-      "goToDashboard": "Ir al panel"
+      "goToDashboard": "Ir al panel",
+      "browseRankings": "Ver rankings"
     }
   },
   "Ribbon": {
@@ -55,17 +69,18 @@
   "Homepage": {
     "title": "Tu progreso en Tibia, hunt tras hunt.",
     "subtitle": "Mira dónde estás y rastrea tus ganancias a lo largo del tiempo.",
-    "description": "Rastrea el progreso diario de XP de tu personaje.",
+    "description": "Cuánto subiste, cuándo llegas al próximo nivel y qué ya conquistaste. Y las herramientas que tu party usa después de la hunt.",
     "redirects": {
       "loginRequired": "Autenticación requerida: inicie sesión con Google para acceder al administrador de ganancias y a las funciones del panel."
     },
     "form": {
       "name": {
         "label": "Nombre del personaje",
-        "placeholder": "Ej. Kharsek"
+        "placeholder": "Nombre del personaje",
+        "error": "Escribe al menos 2 caracteres."
       },
       "submit": {
-        "label": "Trackear progreso"
+        "label": "Ver progreso"
       }
     },
     "examples": "Mira a los mejores jugadores de tu servidor y sus últimas hazañas.",
@@ -73,7 +88,7 @@
     "Bento": {
       "risingStars": {
         "title": "Quién más subió ayer",
-        "subtitle": "Mayores ganancias de XP ayer",
+        "subtitle": "Todos los mundos · entre server saves",
         "cta": "Ver rankings",
         "level": "Level {level}",
         "empty": "Sin datos todavía."
@@ -145,7 +160,49 @@
       "tracked": "Personajes rastreados",
       "topLevel": "Mayor level rastreado",
       "topGain": "Mayor ganancia de ayer",
-      "nextSave": "Próximo server save"
+      "nextSave": "Próximo server save",
+      "trackedSub": "en todos los mundos",
+      "topGainSub": "{name} · nivel {level}",
+      "nextSaveSub": "hora local · {utc} UTC"
+    },
+    "hero": {
+      "badge": "{count} personajes seguidos en cada server save"
+    },
+    "recent": "Recientes",
+    "mine": {
+      "title": "Tus personajes",
+      "manage": "Gestionar",
+      "add": "+ Añadir personaje",
+      "level": "Nv {level}",
+      "streak": "{count, plural, one {# día seguido} other {# días seguidos}}"
+    },
+    "hunts": {
+      "title": "Hunts de la comunidad",
+      "subtitle": "Registradas en Profit Manager por quienes eligieron compartir",
+      "total": "{amount} registrados",
+      "untitled": "Hunt sin nombre"
+    },
+    "shortcuts": {
+      "lootSplit": {
+        "name": "Loot Split",
+        "desc": "Divide el loot de la party en segundos"
+      },
+      "charmFinder": {
+        "name": "Charm Finder",
+        "desc": "El mejor charm para cada criatura"
+      },
+      "compare": {
+        "name": "Comparar",
+        "desc": "Dos personajes lado a lado"
+      },
+      "simulator": {
+        "name": "Simulador",
+        "desc": "Cuándo llegas al nivel X"
+      },
+      "boss": {
+        "name": "Boss Companion",
+        "desc": "Temporizadores con voz para la party"
+      }
     }
   },
   "CharacterPage": {
@@ -175,7 +232,10 @@
       "label": "días seguidos",
       "description": "Este personaje lleva haciendo XP durante {days} días seguidos.",
       "title": "Racha",
-      "days": "{days} días seguidos"
+      "days": "{days} días seguidos",
+      "value": "{days, plural, one {# día} other {# días}}",
+      "noHunt": "sin hunt",
+      "summary": "{active} de los últimos {total} días con hunt."
     },
     "goal": {
       "cta": {
@@ -241,14 +301,31 @@
     },
     "achievements": {
       "title": "Logros",
-      "nextTier": "Faltan {n} para {tier}",
-      "complete": "Completo",
+      "nextTier": "Siguiente: {tier} · {target}",
+      "unlocksAt": "Se desbloquea con {target}",
+      "complete": "Tier máximo alcanzado",
+      "summary": "{n} de {total} desbloqueados · el marco sigue tu tier más alto",
+      "currentFrame": "Marco actual · {tier}",
+      "howTo": "Cómo obtener",
+      "howToText": "Cada logro tiene cinco tiers: Novato, Cazador, Veterano, Maestro y Legendario. Suben solos con el historial de XP que rastreamos después de cada server save. El marco del perfil sigue el tier más alto que tengas.",
+      "locked": "Bloqueado",
+      "units": {
+        "sem_intervalo": "{n, plural, one {# día seguido} other {# días seguidos}}",
+        "presenca": "{n, plural, one {# día rastreado} other {# días rastreados}}",
+        "ascensao": "{n, plural, one {# level en 7 días} other {# levels en 7 días}}",
+        "a_grande_conta": "{n} de XP",
+        "predador": "{n}× el promedio",
+        "cacador_de_ouro": "{n} de profit",
+        "forca_do_grupo": "{n, plural, one {# sesión en party} other {# sesiones en party}}"
+      },
       "items": {
         "sem_intervalo": "Días seguidos con XP",
         "presenca": "Total de días rastreados",
         "ascensao": "Levels ganados en los últimos 7 días",
         "a_grande_conta": "XP total acumulado",
-        "predador": "Mejor día comparado con el promedio de 30 días"
+        "predador": "Mejor día comparado con el promedio de 30 días",
+        "cacador_de_ouro": "Profit en el Profit Manager",
+        "forca_do_grupo": "Sesiones en el Party Tracker"
       }
     },
     "last30Days": "Últimos 30 días",
@@ -257,17 +334,37 @@
       "titleFallback": "{name} — Personaje de Tibia | TibiaRise",
       "description": "{name} es un {vocation} de nivel {level} en {world}. Sigue la experiencia diaria, el progreso de nivel y las estadísticas de hunt en TibiaRise.",
       "descriptionFallback": "Consulta estadísticas, experiencia diaria y progreso de nivel de personajes de Tibia en TibiaRise.",
-      "notFoundTitle": "Personaje No Encontrado | TibiaRise"
+      "notFoundTitle": "Personaje no encontrado | TibiaRise"
     },
     "header": {
-      "verified": "Verificado",
+      "verified": "Personaje verificado",
+      "verifiedProfile": "Perfil verificado",
       "titleChip": "{tier} de {badge}",
-      "levelUp": "Subió · {from} → {to}",
+      "titles": {
+        "sem_intervalo": "{tier} Sin pausa",
+        "presenca": "{tier} de la Presencia",
+        "ascensao": "{tier} del Ascenso",
+        "a_grande_conta": "{tier} de la Gran cuenta",
+        "predador": "{tier} Depredador",
+        "cacador_de_ouro": "{tier} del Oro",
+        "forca_do_grupo": "{tier} de la Fuerza del Grupo"
+      },
+      "levelUp": "Subió ayer · {from} → {to}",
+      "levelUpOn": "Subió el {date} · {from} → {to}",
       "guildRank": "{rank} · {guild}",
+      "trackedFor": "{days, plural, one {Rastreado hace # día} other {Rastreado hace # días}}",
+      "shareRange": "Comparte XP con levels {min}–{max}",
+      "levelProgress": "Level {level}, {percent}% del camino hasta el level {next}",
+      "ringToNext": "{percent}% → {next}",
+      "showcase": "Vitrina",
       "actions": {
         "follow": "Seguir",
         "compare": "Comparar",
-        "share": "Compartir"
+        "share": "Compartir",
+        "copyLink": "Copiar enlace",
+        "downloadImage": "Descargar imagen",
+        "copied": "Enlace copiado",
+        "copyFailed": "No se pudo copiar el enlace"
       },
       "tiers": {
         "novato": "Novato",
@@ -281,7 +378,9 @@
         "presenca": "Presencia",
         "ascensao": "Ascenso",
         "a_grande_conta": "La Gran Cuenta",
-        "predador": "Depredador"
+        "predador": "Depredador",
+        "cacador_de_ouro": "Cazador de Oro",
+        "forca_do_grupo": "Fuerza del Grupo"
       },
       "levelLabel": "Nivel"
     },
@@ -291,36 +390,76 @@
       "avgDay": "Promedio por día",
       "bestDay": "Mejor día",
       "activeDays": "Días activos",
-      "ofDays": "de {n}"
+      "ofDays": "de {n}",
+      "levelsChip": "{n, plural, one {+# lvl} other {+# lvls}}",
+      "avgChip": "30d",
+      "topChip": "tope",
+      "ofPeriod": "{pct}% del período",
+      "streakChip": "{n, plural, one {# seguido} other {# seguidos}}"
+    },
+    "diary": {
+      "title": "Diario de XP",
+      "viewAll": "Ver {n} días",
+      "showLess": "Mostrar menos",
+      "loadMore": "Cargar 30 días más",
+      "headers": {
+        "date": "Fecha",
+        "xp": "XP ganada",
+        "level": "Level",
+        "total": "XP total"
+      }
+    },
+    "partyHunt": {
+      "title": "Última hunt en party",
+      "untitled": "Hunt sin nombre",
+      "loot": "Loot",
+      "supplies": "Supplies",
+      "balance": "Saldo",
+      "perMember": "{gp} gp para cada uno de los {n} miembros."
     },
     "notFoundState": {
-      "title": "Personaje no encontrado",
-      "description": "TibiaRise rastrea jugadores del top 1000 de los highscores de su mundo. Si el personaje está por debajo, sigue cazando y busca de nuevo más adelante.",
-      "searchLabel": "Buscar otro personaje",
+      "title": "No encontramos este personaje",
+      "description": "El nombre puede tener otra grafía, el personaje pudo haber sido renombrado o aún no está en nuestro rastreo.",
+      "searchLabel": "Buscar personaje",
       "searchPlaceholder": "Nombre del personaje",
       "search": "Buscar",
-      "track": "Agregar {name} al seguimiento"
+      "track": "Añadir “{name}” al rastreo",
+      "titleNamed": "No encontramos “{name}”",
+      "badgeLabel": "Personaje no encontrado",
+      "didYouMean": "Quisiste decir"
     },
     "chart": {
       "title": "XP por día",
       "rangeLabel": "Período",
       "rangeOption": "{days}D",
-      "averageLine": "Línea punteada: promedio de {value} XP por día"
+      "averageLine": "Línea punteada: promedio de {value} XP por día",
+      "closes": "{start} – {end} · cierra en el server save",
+      "rangeYear": "1A",
+      "ariaLabel": "Barras con la XP diaria de los últimos {days} días; {active} días con hunt; mejor día {best}",
+      "averageLabel": "promedio {value}",
+      "noHunt": "sin hunt"
     },
     "nextGoal": {
       "title": "Próxima meta",
       "level": "Hacia el {level}",
       "days": "unos {days} días",
-      "date": "previsión para {date}"
+      "date": "previsión para {date}",
+      "edit": "Editar",
+      "remaining": "{n, plural, one {falta # level} other {faltan # levels}}",
+      "estimated": "Tiempo estimado",
+      "daysValue": "{n, plural, one {# día} other {# días}}",
+      "forecast": "Previsión"
     },
     "record": {
       "title": "Récord personal",
       "xp": "{xp} XP",
-      "date": "el {date}"
+      "date": "el {date}",
+      "subtitle": "de XP en un solo día · {date}"
     },
     "nextAchievement": {
       "title": "Próximo logro",
-      "progress": "{current} de {target}"
+      "progress": "{current} de {target}",
+      "remaining": "Faltan {target}"
     },
     "images": {
       "addBanner": "Agregar banner",
@@ -346,8 +485,8 @@
     }
   },
   "ExperienceByWorldPage": {
-    "title": "Ranking de XP por mundo",
-    "subtitle": "Monitorea a los mayores ganadores de XP en todos los servidores de Tibia.",
+    "title": "Rankings de XP",
+    "subtitle": "Quién ganó más XP entre dos server saves.",
     "periods": {
       "daily": "el último día entre server saves",
       "weekly": "los últimos 7 días entre server saves",
@@ -368,14 +507,17 @@
     "form": {
       "world": {
         "label": "Seleccionar mundo",
-        "placeholder": "Selecciona un mundo"
+        "placeholder": "Selecciona un mundo",
+        "short": "Mundo",
+        "search": "Buscar mundo",
+        "loading": "Cargando…"
       },
       "filter": {
         "label": "Filtrar por período",
         "options": {
           "yesterday": "Ayer",
-          "week": "Última semana",
-          "month": "Último mes"
+          "week": "7 días",
+          "month": "30 días"
         }
       },
       "submit": {
@@ -386,7 +528,7 @@
       "headers": {
         "rank": "Rank",
         "level": "Level",
-        "name": "Jugador",
+        "name": "Personaje",
         "vocation": "Vocación",
         "levelAtBeggining": "Level inicial",
         "xpGain": "XP ganada"
@@ -397,7 +539,7 @@
     },
     "noResults": {
       "title": "No se encontraron rankings",
-      "description": "Selecciona un mundo y período arriba, luego haz clic en Buscar para ver el ranking."
+      "description": "Ningún personaje rastreado ganó XP con estos filtros. Cambia el mundo, el período o la vocación arriba."
     },
     "serverRankings": "Rankings del servidor activo",
     "topGainers": {
@@ -405,10 +547,15 @@
       "title": "Top Gainers de {world}"
     },
     "podium": {
+      "label": "Podio",
       "first": "Primer lugar",
       "second": "Segundo lugar",
-      "third": "Tercer lugar"
+      "third": "Tercer lugar",
+      "firstShort": "1º",
+      "secondShort": "2º",
+      "thirdShort": "3º"
     },
+    "methodologyClose": "Cerrar",
     "filterVocation": {
       "label": "Filtrar por vocación",
       "placeholder": "Seleccionar vocación",
@@ -432,7 +579,13 @@
         "druid": "Druid",
         "monk": "Monk"
       }
-    }
+    },
+    "filtersLabel": "Filtros",
+    "breadcrumbLabel": "Ruta de navegación",
+    "breadcrumbHome": "Inicio",
+    "tableTitle": "{world} · {period}",
+    "tableMeta": "{count} personajes · actualizado {date}",
+    "showMore": "Mostrar {n} más"
   },
   "SupportPage": {
     "title": "Apoya a <brand>TibiaRise</brand>",
@@ -446,12 +599,24 @@
     "recognition": "Los colaboradores recibirán reconocimiento y badges exclusivos en el sitio.",
     "successStories": "Comparte tu experiencia si alcanzaste tu level goal usando el simulador de TibiaRise.",
     "meta": {
-      "title": "Apoya a TibiaRise | TibiaRise",
+      "title": "Apoya a TibiaRise",
       "description": "Apoya el desarrollo de TibiaRise y únete a la comunidad en Discord."
+    },
+    "page": {
+      "heading": "Apoya a TibiaRise",
+      "intro": "TibiaRise es gratuito y lo mantiene un solo desarrollador. Cada apoyo ayuda a mantener los servidores y el seguimiento diario en pie.",
+      "kofiName": "Ko-fi",
+      "kofiDesc": "Una donación única o mensual.",
+      "kofiCta": "Apoyar en Ko-fi",
+      "letterName": "Carta en el juego",
+      "letterDesc": "Las cartas in-game siempre son bienvenidas: tu opinión define lo que viene.",
+      "discordName": "Discord",
+      "discordDesc": "Ideas, bugs y lo que viene.",
+      "discordCta": "Entrar en Discord"
     }
   },
   "CompareCharactersPage": {
-    "title": "Comparador de personajes",
+    "title": "Comparar personajes",
     "description": "Escribe los nombres a continuación para comparar las estadísticas de dos personajes cara a cara.",
     "form": {
       "name": {
@@ -546,39 +711,65 @@
       "sectionAccount": "Cuenta",
       "level": "Nivel",
       "totalXp": "XP total",
-      "xp30": "XP (30 días)",
+      "xp30": "XP en 30 días",
       "levels30": "Levels (30 días)",
-      "avgDay": "Promedio XP/día",
+      "avgDay": "Promedio por día",
       "avgWeek": "Promedio XP/semana",
-      "streak": "Racha"
+      "streak": "Racha",
+      "bestDay": "Mejor día",
+      "activeDays": "Días activos"
     },
     "duel": {
-      "title": "Logros, uno por uno",
+      "title": "Logros",
       "none": "Bloqueado",
-      "score": "{left} a {right}"
-    }
+      "score": "{left} a {right}",
+      "summary": "{left} {wl} × {wr} {right} · {ties, plural, =0 {sin empates} one {# empate} other {# empates}}"
+    },
+    "metricsTitle": "Números · últimos 30 días",
+    "periodNote": "Comparación hecha con snapshots del mismo período para los dos personajes · {from} – {to}",
+    "formRequired": "Escribe el nombre de los dos personajes."
   },
   "ExperienceSimulatorPage": {
+    "pace": {
+      "manual": "Manual",
+      "daily": "Todos los días",
+      "history": "Mi historial",
+      "label": "Ritmo"
+    },
+    "account": {
+      "swap": "Cambiar",
+      "noHistory": "Aún sin historial: escribe tu XP por día",
+      "fromHistory": "Datos tomados de tu historial"
+    },
+    "units": {
+      "xp": "xp",
+      "level": "lv"
+    },
+    "tagline": "Cuándo llegas al level que quieres, a tu ritmo real.",
     "title": "Simulador de level",
     "description": "Simula cuántos días de hunt necesitas para alcanzar tu level deseado.",
     "form": {
-      "panelTitle": "Parámetros del simulador",
+      "panelTitle": "Parámetros",
       "performance": "Ritmo de caza",
       "currentLevel": {
-        "label": "Tu level actual",
+        "progress": "{pct}% del camino hasta el {next}",
+        "label": "Level actual",
         "placeholder": "Escribe tu level actual",
         "hint": "Como mínimo, level 1"
       },
       "goalLevel": {
+        "remaining": "{count, plural, one {Falta # level} other {Faltan # levels}}",
         "label": "Level deseado",
         "placeholder": "Escribe tu level objetivo",
         "error": "El level deseado debe ser mayor que tu level actual.",
         "hint": "Mayor que tu level actual"
       },
       "dailyExperience": {
-        "label": "XP diaria promedio",
+        "hintDaily": "Promedio solo de los días en que subiste",
+        "hintHistory": "Promedio de los últimos 30 días, contando días sin hunt",
+        "label": "XP por día",
         "placeholder": "Escribe tu promedio de XP por día",
-        "hint": "XP por día"
+        "hint": "Cuánto subes en un día normal"
       },
       "hoursPerDay": {
         "label": "Horas por día",
@@ -589,20 +780,30 @@
       }
     },
     "result": {
+      "inDays": "{count, plural, =0 {hoy} one {en # día} other {en # días}}",
+      "goalMark": "{count, plural, =0 {Meta · hoy} one {Meta · # día} other {Meta · # días}}",
+      "historyPace": "Al ritmo de tu historial",
+      "everyDay": "Si subes todos los días",
+      "levels": "Levels",
+      "around": "alrededor del {date}",
+      "daysUnit": "{count, plural, one {día} other {días}}",
+      "noPace": "Escribe cuánta XP haces por día para ver la previsión.",
+      "reachIn": "Llegas al level {goal} en",
       "message": "Haciendo <dailyExperienceHighlight>{dailyExperience}</dailyExperienceHighlight> de XP al día, alcanzarás el level <goalLevelHighlight>{goalLevel}</goalLevelHighlight> en <daysHighlight>{days}</daysHighlight> días.",
       "estimatedDate": "Previsión para alcanzar el level",
       "timelineLabel": "Tiempo estimado",
       "days": "{count, plural, one {# día} other {# días}}",
       "summary": "Con <highlight>{xp}</highlight> XP por día, avanzarás del level <level>{current}</level> al level <level>{goal}</level>.",
-      "remainingXp": "XP restante",
+      "remainingXp": "XP que falta",
       "totalGoalXp": "XP total del objetivo",
       "xpPerHour": "XP por hora",
       "weeksRequired": "Semanas necesarias",
-      "milestonesTitle": "Hitos de progreso del objetivo",
+      "milestonesTitle": "Hitos en el camino",
       "milestone": "Hito",
       "targetLevel": "Level objetivo",
       "daysRemaining": "Días restantes",
-      "date": "Fecha"
+      "date": "Fecha",
+      "tooSlow": "A este ritmo tarda más de 100 años. Sube la XP por día para ver la estimación."
     },
     "presets": {
       "casual": "Casual",
@@ -654,10 +855,15 @@
     }
   },
   "LootSplitPage": {
+    "tagline": "Pega el Party Hunt Analyzer y mira quién le paga a quién.",
     "title": "Loot Split",
     "description": "Facilita el cálculo y la división justa de loot entre los miembros de tu party.",
     "form": {
       "session": {
+        "clear": "Limpiar",
+        "logLabel": "Log del Party Hunt Analyzer",
+        "read": "Leído · {n, plural, one {# jugador} other {# jugadores}}",
+        "title": "Party Hunt Analyzer",
         "label": "Pega los datos del Party Hunt Analyzer",
         "placeholder": "Pega el texto del Party Hunt de tu hunt...",
         "error": "Los datos del Party Hunt son inválidos. Asegúrate de copiar el log correcto del juego.",
@@ -666,39 +872,71 @@
         "step2": "2. Pega el log aquí o haz clic en el botón de pegar"
       },
       "advanced": {
-        "title": "Configuración avanzada",
-        "aggregationLabel": "Agrupar personajes",
-        "description": "Combina personajes de la misma persona para que cuenten como una sola participación en el split.",
-        "mappingLabel": "Contabilizar {name} en",
-        "ownCharacter": "Propio (separado)",
-        "awaitingSession": "Pega un Party Hunt válido para configurar los personajes.",
-        "summary": "{count, plural, one {# agrupación aplicada} other {# agrupaciones aplicadas}}"
+        "title": "Ajustes"
       },
       "result": {
+        "restoreFor": "Volver a poner a {name} en el reparto",
+        "restore": "Volver",
+        "removeFor": "Quitar a {name} del reparto",
+        "remove": "Quitar",
+        "even": "a mano",
+        "receives": "recibe {v}",
+        "pays": "paga {v}",
+        "extraFor": "Gasto extra de {name}",
+        "huntBalance": "Saldo en la hunt {v}",
+        "excluded": "Fuera del reparto",
+        "byPlayer": "Por jugador",
+        "chatLine": "{from}: {command}",
+        "chatHeader": "Loot split: {v} gp para cada uno",
+        "copiedShort": "Copiado",
+        "copyCommandFor": "Copiar comando {command}",
+        "chips": {
+          "duration": "{v} de hunt",
+          "supplies": "Supplies {v}",
+          "loot": "Loot {v}",
+          "balance": "Saldo {v}"
+        },
+        "eachGets": "Cada jugador se queda con",
         "title": "Loot Split Analyzer",
         "description": "Pega los datos del Party Hunt Analyzer y la división exacta aparecerá aquí.",
         "totalBalance": "Profit de tu party: <balance>{balance}</balance>",
         "profitEach": "Profit individual: <profit>{profit}</profit>",
-        "transfers": "Pagos",
+        "transfers": "Transferencias",
         "removePlayers": "Descartar jugadores",
         "removePlayersDescription": "Si necesitas excluir a algún jugador del split, marca la casilla correspondiente al lado de su nombre.",
-        "addExtraExpenses": "Añadir gastos extras",
-        "addExtraExpensesDescription": "Si algún jugador tuvo gastos fuera del analyzer (ej. Prey Wildcards o Boosts), introduce los valores aquí.",
+        "addExtraExpenses": "Descontar gastos extra",
+        "addExtraExpensesDescription": "Prey Wildcards, boosts y otros costos de la hunt",
         "needsToPay": "{player} debe transferir {amount} a {to}",
         "transferMessage": "transfer {amount} to {to}",
-        "copy": "Copiar comando",
+        "copy": "Copiar",
         "copied": "Copiado al portapapeles.",
-        "awaitingLogs": "A la espera de logs del Party Hunt Analyzer",
-        "balanced": "El split está perfectamente equilibrado. No se necesitan transferencias.",
+        "awaitingLogs": "Pega el log para ver el reparto",
+        "balanced": "Todo en orden: nadie tiene que transferir nada.",
         "recommendedTransfers": "Transferencias recomendadas",
-        "copyFull": "Copiar mensaje completo del portapapeles",
+        "copyFull": "Copiar mensaje para el chat de la party",
         "copyPlayerTransfers": "Copiar transferencias de {player}",
-        "pasteClipboard": "Pegar desde el portapapeles",
+        "pasteClipboard": "Pegar del portapapeles",
         "clipboardBlocked": "Acceso al portapapeles bloqueado. Utiliza Ctrl+V (o Cmd+V) para pegar directamente.",
         "transfersText": "transfiere",
         "toText": "a",
         "breakdown": {
-          "finalProfit": "Profit final"
+          "finalProfit": "Profit final",
+          "tableLabel": "División por jugador",
+          "player": "Jugador",
+          "loot": "Loot",
+          "supplies": "Supplies",
+          "balance": "Saldo",
+          "extraExpense": "Gasto extra",
+          "extraExpenseFor": "Gasto extra de {name}",
+          "adjustment": "Ajuste",
+          "actions": "Acciones",
+          "even": "Al día",
+          "pays": "paga {amount}",
+          "receives": "recibe {amount}",
+          "excluded": "Fuera del reparto",
+          "empty": "No hay jugadores en esta hunt.",
+          "remove": "Quitar a {name} del reparto",
+          "restore": "Volver a sumar a {name} al reparto"
         }
       }
     },
@@ -756,15 +994,33 @@
     }
   },
   "CharmFinderPage": {
+    "elements": {
+      "holy": "Sagrado",
+      "death": "Muerte",
+      "energy": "Energía",
+      "ice": "Hielo",
+      "earth": "Tierra",
+      "fire": "Fuego",
+      "physical": "Físico"
+    },
+    "criteria": "Criterio",
+    "useExample": "Usar ejemplo",
+    "charmsCount": "{n} de {total}",
+    "step0": {
+      "swap": "Cambiar",
+      "fromAccount": "Completado desde tu cuenta · {slots}",
+      "character": "{name} · Lv {level}",
+      "title": "Tu personaje"
+    },
     "title": "Buscador de charms",
-    "subtitle": "Pega el registro de Hunt Analyzer para encontrar la configuración óptima de charms.",
+    "subtitle": "Pega el Hunt Analyzer y descubre dónde rinde más cada charm.",
     "description": "Pega el registro de tu Hunt Analyzer para encontrar la configuración óptima de charms para tu hunt.",
     "badge": "Buscador de charms",
     "selectAll": "Seleccionar todo",
     "clearAll": "Limpiar selección",
     "characterHP": "Vida del personaje",
     "characterMana": "Maná del personaje",
-    "characterLevel": "Nivel del personaje",
+    "characterLevel": "Level del personaje",
     "slotBudget": "Límite de slots activos",
     "form": {
       "hp": {
@@ -781,24 +1037,36 @@
       }
     },
     "budgetOptions": {
-      "free": "2 (Gratis)",
-      "premium": "6 (Premium)",
-      "unlimited": "Ilimitado (Expansión)"
+      "free": "2 slots (Gratis)",
+      "premium": "6 slots (Premium)",
+      "unlimited": "Slots ilimitados (Expansión)"
     },
     "step1": {
-      "title": "Charms desbloqueados",
+      "title": "Charms que tienes",
       "description": "Selecciona todos los charms que posees actualmente."
     },
     "step2": {
-      "title": "Pegar registro de hunt",
+      "title": "Log del Hunt Analyzer",
       "description": "Copia los datos de tu sesión de Hunt Analyzer en Tibia y pégalos abajo.",
       "hint": "Presiona Ctrl+Enter para analizar"
     },
     "analyzeButton": {
       "loading": "Analizando...",
-      "idle": "Buscar configuración óptima"
+      "idle": "Encontrar charms"
     },
     "results": {
+      "configCopied": "Configuración copiada.",
+      "copyConfig": "Copiar configuración",
+      "neutral": "Sin debilidad",
+      "noCharmChip": "Sin charm",
+      "unmatched": "no la encontramos en el bestiario",
+      "noCharmReason": "ninguno de tus charms tiene ventaja aquí",
+      "bestEarner": "la que más rinde",
+      "killsCount": "{n} kills",
+      "slotsUnlimited": "{used} slots usados · sin límite",
+      "slotsLine": "{used} de {total} slots usados · {free, plural, =0 {ninguno libre} one {el otro queda libre para charms menores} other {los otros # quedan libres para charms menores}}",
+      "free": "libre",
+      "summary": "{creatures, plural, one {# criatura leída} other {# criaturas leídas}} · {assigned} con charm · {kills} kills",
       "optimalTitle": "Configuración óptima",
       "optimalDescription": "Asignaciones globales calculadas para el máximo DPS.",
       "efficiency": "{pct}% de Eficiencia",
@@ -816,12 +1084,12 @@
       "slotsUsed": "Slots usados",
       "clear": "Limpiar",
       "selectedCount": "{n} seleccionado(s)",
-      "footerNote": "La barra de progreso estima la eficiencia relativa según las bajas de la sesión. Los resultados pueden variar según las bajas anteriores.",
+      "footerNote": "Estimación basada en las kills de esta hunt. Los números cambian de una hunt a otra.",
       "partialWarning": "{total} leídas, {matched} encontradas, {failed} no disponibles",
       "retryFailed": "Reintentar",
       "weaknessLabel": "Debilidad",
-      "dmgProcLabel": "Daño/Proc",
-      "procChanceLabel": "Probabilidad de Proc",
+      "dmgProcLabel": "Daño por proc",
+      "procChanceLabel": "Probabilidad",
       "critInfoNote": "Low Blow y Savage Blow son charms de golpe crítico cuyo valor depende del daño crítico de tu arma. Son solo informativos y nunca se incluyen en el ranking elemental.",
       "critInfoTitle": "Sobre los charms críticos",
       "dmgValue": "~{n} de daño",
@@ -843,15 +1111,15 @@
     },
     "strategies": {
       "max-damage": {
-        "title": "Daño Máximo",
+        "title": "Más daño",
         "description": "Configuración para el pico de daño absoluto ignorando el límite de slots."
       },
       "slot-budget": {
-        "title": "Óptimo por Slots",
+        "title": "Cabe en tus slots",
         "description": "Asignación óptima respetando tu límite de slots activos."
       },
       "weakness-exploit": {
-        "title": "Explotar Debilidades",
+        "title": "Solo debilidades",
         "description": "Solo asigna charms a monstruos con debilidades elementales (modificador > 100%)."
       }
     },
@@ -859,7 +1127,7 @@
       "title": "Configuración recomendada",
       "description": "Los resultados del algoritmo se mostrarán aquí.",
       "noAnalysis": "Ningún análisis aún",
-      "instruction": "Selecciona tus charms desbloqueados, pega tu registro de Hunt Analyzer de Tibia y haz clic en \"Buscar configuración óptima\" para ejecutar el solucionador."
+      "instruction": "Elige tus charms, pega el log del Hunt Analyzer y toca \"Encontrar charms\"."
     },
     "tips": {
       "title": "Consejos de expertos",
@@ -915,28 +1183,30 @@
     }
   },
   "ToolsPage": {
+    "tagline": "Herramientas gratuitas para antes, durante y después de la hunt.",
+    "heading": "Arsenal",
     "title": "Herramientas",
     "description": "Un conjunto enfocado de herramientas para analizar tu gameplay — de eficiencia de hunt y profit a planificación de Bestiary.",
     "tools": {
       "lootSplit": {
-        "title": "Loot Splitter",
-        "description": "Calcula y divide el loot de tu party de forma rápida, simple y justa."
+        "title": "Loot Split",
+        "description": "Pega el Party Hunt Analyzer y mira quién le paga a quién."
       },
       "compareCharacters": {
-        "title": "Comparar personajes",
-        "description": "Compara la evolución, XP diaria y consistencia de dos jugadores en paralelo."
+        "title": "Comparar",
+        "description": "Dos personajes, mismo período."
       },
       "experienceSimulator": {
         "title": "Simulador de level",
-        "description": "Mira cuántas horas o días de hunt te faltan para tu próximo level goal."
+        "description": "Cuándo llegas al level que quieres."
       },
       "charmFinder": {
         "title": "Charm Finder",
-        "description": "Encuentra las mejores opciones del Bestiary para sumar puntos y desbloquear charms velozmente."
+        "description": "El charm correcto para cada criatura de tu ruta."
       },
       "bossCompanion": {
         "title": "Boss Companion",
-        "description": "Salas sincronizadas en tiempo real con alertas de voz para coordinar mecánicas de bosses con tu equipo."
+        "description": "Timers sincronizados con alertas de voz."
       }
     },
     "openTool": "Abrir herramienta",
@@ -983,6 +1253,42 @@
         "description": "Los tiempos personalizados provienen del host. Confírmalos con las mecánicas actuales de Tibia antes de luchar; esta explicación se revisó en julio de 2026."
       }
     },
+    "lobby": {
+      "spokenTextNumbered": "Aviso hablado de la mecánica {number}",
+      "intervalSecondsNumbered": "Intervalo de la mecánica {number}, en segundos",
+      "mechanicNameNumbered": "Nombre de la mecánica {number}",
+      "removeMechanicNamed": "Quitar mecánica {name}",
+      "arsenal": "Arsenal",
+      "subtitle": "Temporizadores sincronizados con alerta de voz para toda la party.",
+      "joinTitle": "Entrar a una sala",
+      "joinDescription": "¿Tu líder ya la creó? Escribe el código que te envió.",
+      "joinInputLabel": "Código de la sala",
+      "joinPlaceholder": "DDM7ZO",
+      "joinButton": "Entrar",
+      "joinError": "Escribe el código de la sala.",
+      "step1": "El líder crea la sala y envía el código",
+      "step2": "Cada uno activa el audio al entrar",
+      "step3": "El líder da inicio y todos escuchan juntos",
+      "createTitle": "Crear sala",
+      "bossNameLabel": "Nombre del boss",
+      "bossNamePlaceholder": "Ej.: Ferumbras",
+      "mechanicsLabel": "Mecánicas",
+      "addMechanic": "+ Añadir",
+      "mechanicName": "Nombre de la mecánica",
+      "intervalSeconds": "Intervalo en segundos",
+      "spokenText": "Aviso hablado",
+      "removeMechanic": "Quitar mecánica",
+      "hint": "Los tiempos son tuyos: revisa las mecánicas actuales del boss antes de entrar.",
+      "createButton": "Crear sala y copiar enlace",
+      "creating": "Creando sala...",
+      "created": "¡Sala creada! Enlace copiado, solo envíalo a tu party.",
+      "createdNoCopy": "¡Sala creada! Abriendo la sala...",
+      "createError": "No se pudo crear la sala. Inténtalo de nuevo.",
+      "nameRequired": "Escribe el nombre del boss.",
+      "minOneMechanic": "El boss necesita al menos una mecánica.",
+      "defaultMechanicName": "Mecánica {number}",
+      "defaultVoiceAlert": "¡Mecánica {number} en cinco segundos!"
+    },
     "roomMeta": {
       "title": "Sala temporal de Boss Companion | TibiaRise",
       "description": "Sala temporal privada por enlace de Boss Companion con alertas sincronizadas de mecánicas."
@@ -1027,8 +1333,10 @@
       "welcomeDescription": "Inicia sesión para personalizar ajustes y gestionar tus hunts privadas en el panel.",
       "signIn": "Iniciar sesión con Google",
       "preferences": "Preferencias",
-      "language": "Idioma activo",
-      "theme": "Tema estético",
+      "language": "Idioma",
+      "theme": "Tema",
+      "account": "Mi cuenta",
+      "legal": "Términos y privacidad",
       "light": "Claro",
       "dark": "Oscuro",
       "system": "Sistema",
@@ -1040,6 +1348,32 @@
       "title": "Panel",
       "subtitle": "Gestiona todos tus personajes de Tibia en un solo lugar.",
       "addCharacter": "Añadir personaje",
+      "accountTitle": "Mi cuenta",
+      "charactersTitle": "Tus personajes",
+      "lastDay": "Último día",
+      "streak": "Racha",
+      "streakDays": "{days, plural, one {# día} other {# días}}",
+      "goal": "Meta",
+      "goalLevel": "Lv {level}",
+      "goalDays": "~{days, plural, one {# día} other {# días}}",
+      "showcase": "Vitrina",
+      "openProfile": "Abrir perfil",
+      "noValue": "—",
+      "profit": {
+        "title": "Profit Manager",
+        "open": "Abrir",
+        "empty": "Aún no hay hunts registradas. Registra la primera para desbloquear el logro Cazador de Oro.",
+        "goldHunter": "Cazador de Oro · 1 kk de profit",
+        "register": "Registrar hunt",
+        "total": "Profit real acumulado",
+        "entries": "{count, plural, one {# hunt registrada} other {# hunts registradas}}"
+      },
+      "parties": {
+        "title": "Tus parties",
+        "viewAll": "Ver todas",
+        "empty": "Aún no estás en ninguna party. Crea la primera para dividir el loot y seguir el resultado del equipo.",
+        "members": "{count, plural, one {# miembro} other {# miembros}}"
+      },
       "empty": {
         "title": "Sigue a tu primer personaje",
         "description": "Verifica un personaje tuyo para empezar a medir XP diario y desbloquear herramientas de party.",
@@ -1068,7 +1402,9 @@
         "verifyFirstCharacter": "Verificar primer personaje",
         "manageCharacters": "Gestiona tus personajes verificados",
         "characterName": "Nombre del personaje",
-        "verifiedDate": "Verificado el"
+        "verifiedDate": "Verificado el",
+        "verifiedCount": "{count, plural, =0 {Ningún personaje verificado} one {# personaje verificado} other {# personajes verificados}}",
+        "add": "Agregar personaje"
       },
       "loading": "Buscando personajes...",
       "title": "Verifica tu personaje",
@@ -1095,7 +1431,8 @@
           "inputLabel": "Código generado",
           "inputPlaceholder": "Código de validación...",
           "buttonLabel": "Concluir verificación",
-          "backButton": "Volver"
+          "backButton": "Volver",
+          "copyLabel": "Copiar código de verificación"
         },
         "thirdStep": {
           "title": "Todo listo.",
@@ -1120,7 +1457,8 @@
       "errors": {
         "verificationFailed": "La validación falló. Espera unos minutos y asegúrate de que el código figure de manera exacta en la sección de comentarios de tu personaje en la web de Tibia.",
         "requestCodeFailed": "No se pudo obtener el código de verificación. Inténtalo de nuevo.",
-        "loadFailed": "No pudimos cargar tus personajes. Inténtalo de nuevo."
+        "loadFailed": "No pudimos cargar tus personajes. Inténtalo de nuevo.",
+        "nameRequired": "Escribe el nombre del personaje."
       },
       "buttons": {
         "requestingCode": "Generando código...",
@@ -1135,16 +1473,21 @@
       "confirmCharacterDialog": {
         "title": "Confirmar Personaje",
         "description": "¿Seguro que deseas enviar este personaje para su verificación?",
-        "confirm": "Verificar"
+        "confirm": "Verificar",
+        "name": "Nombre",
+        "vocation": "Vocación",
+        "level": "Nivel",
+        "world": "Mundo"
       }
     },
     "ProfitManagerPage": {
       "title": "Profit Manager",
-      "subtitle": "Monitorea tus hunts y analiza tus ganancias",
+      "subtitle": "Cuánto rindió realmente cada hunt, descontando TCs de boost y Prey.",
       "description": "Monitorea el profit de tus hunts y planifica tus futuras metas.",
       "noEntriesTitle": "Ningún registro de hunt guardado",
       "errors": {
         "selectCharacter": "Selecciona un personaje.",
+        "invalidSession": "No reconocimos ese texto. Pega la salida completa del Session Analyzer.",
         "addFailed": "No se pudo agregar el registro de profit. Inténtalo de nuevo.",
         "deleteFailed": "No se pudo eliminar el registro de profit. Inténtalo de nuevo."
       },
@@ -1158,17 +1501,17 @@
           "description": "Guarda los resultados de una hunt para el personaje seleccionado.",
           "huntName": "Localización / Respawn",
           "huntNamePlaceholder": "Ej. Werelions, Ingol, Roshamuul",
-          "huntSession": "Datos de tu Hunt",
-          "huntSessionPlaceholder": "Pega aquí la salida de tu Session Analyzer o Party Hunt Analyzer...",
-          "preyCards": "Prey Wildcards gastados",
-          "preyCardsPlaceholder": "Cantidad de wildcards",
-          "boostValue": "TCs gastadas en Boost",
-          "boostValuePlaceholder": "Ej. 30",
-          "submit": "Añadir hunt"
+          "huntSession": "Session Analyzer",
+          "huntSessionPlaceholder": "Pega aquí la salida del Session Analyzer o del Party Hunt Analyzer",
+          "preyCards": "Prey Wildcards",
+          "preyCardsPlaceholder": "0",
+          "boostValue": "TCs en boost",
+          "boostValuePlaceholder": "0",
+          "submit": "Guardar hunt"
         }
       },
       "buttons": {
-        "newProfit": "Añadir hunt",
+        "newProfit": "Registrar hunt",
         "addFirstHunt": "Registra tu primera hunt",
         "resetFilter": "Limpiar filtros",
         "lastWeek": "Última semana",
@@ -1188,11 +1531,37 @@
         },
         "bestProfit": {
           "title": "Mayor profit",
-          "note": "en {hunt}"
-        }
+          "note": "en {hunt}",
+          "noteEmpty": "tu mejor hunt"
+        },
+        "avgPerHunt": {
+          "title": "Promedio por hunt",
+          "note": "en el período filtrado"
+        },
+        "timeHunted": {
+          "title": "Tiempo de hunt",
+          "note": "{count, plural, one {# sesión} other {# sesiones}}",
+          "noteEmpty": "sumado en el período"
+        },
+        "label": "Resumen",
+        "noteEmpty": "aparece después de la 1ª hunt"
       },
       "tibiaTradeNote": "Valor promedio de TCs provisto en tiempo real por <tibiaTrade>TibiaTrade</tibiaTrade>.",
+      "tcNote": "Precio de la TC en tiempo real vía <tibiaTrade>TibiaTrade</tibiaTrade>",
+      "periods": {
+        "label": "Período",
+        "week": "7 días",
+        "month": "30 días",
+        "year": "1 año",
+        "all": "Todo"
+      },
       "table": {
+        "title": "Tus hunts",
+        "caption": "Hunts registradas, de la más reciente a la más antigua",
+        "open": "Ver detalles de la hunt {hunt}",
+        "untitled": "Hunt sin nombre",
+        "showMore": "Ver {count} más",
+        "emptyPeriod": "No hay hunts en este período. Elige otro período o registra una hunt.",
         "headers": {
           "name": "Hunt",
           "date": "Fecha",
@@ -1213,10 +1582,29 @@
       },
       "empty": {
         "title": "Aún no hay profit registrado",
-        "step1": "Abre el Session Analyzer en tu cliente.",
-        "step2": "Copia el log de la sesión.",
-        "step3": "Pégalo en el formulario de al lado.",
-        "hook": "¿Cazando mucho oro? El logro Cazador de Oro cuenta lo que registras aquí."
+        "step1": "Al terminar la hunt, abre el Session Analyzer en el cliente",
+        "step2": "Cópialo y pégalo aquí al lado",
+        "step3": "Indica Prey Wildcards y TCs de boost, si usaste",
+        "hook": "¿Cazando mucho oro? El logro Cazador de Oro cuenta lo que registras aquí.",
+        "badge": "Cazador de Oro · bloqueado",
+        "titleFor": "Registra la primera hunt de {name}",
+        "description": "Pega el Session Analyzer al terminar la hunt. Calculamos el profit real y empiezas a avanzar hacia el logro Cazador de Oro."
+      },
+      "detail": {
+        "description": "Todo lo registrado en esta hunt.",
+        "date": "Fecha",
+        "duration": "Tiempo de hunt",
+        "gross": "Balance del Session Analyzer",
+        "preyCards": "Prey Wildcards",
+        "boost": "TCs en boost",
+        "tcPrice": "Precio de la TC",
+        "net": "Profit real",
+        "delete": "Eliminar hunt"
+      },
+      "noCharacters": {
+        "title": "Agrega un personaje primero",
+        "description": "El Profit Manager guarda las hunts de cada personaje. Verifica uno de tus personajes para registrar la primera.",
+        "cta": "Agregar personaje"
       }
     },
     "SettingsPage": {
@@ -1251,6 +1639,33 @@
           },
           "success": "Tu cuenta ha sido eliminada permanentemente. Te echaremos de menos."
         }
+      },
+      "page": {
+        "subtitle": "Perfil, privacidad y notificaciones.",
+        "privacyTitle": "Privacidad y notificaciones",
+        "dataTitle": "Tus datos",
+        "exportTitle": "Exportar mis datos",
+        "exportDesc": "Todo lo que guardamos sobre ti, en JSON.",
+        "exportButton": "Exportar",
+        "deleteTitle": "Eliminar cuenta",
+        "deleteDesc": "Elimina la cuenta y todos los datos asociados. No se puede deshacer.",
+        "deleteButton": "Eliminar cuenta",
+        "exportError": "No se pudieron exportar los datos. Inténtalo de nuevo.",
+        "deleteError": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+      },
+      "frame": {
+        "title": "Marco del perfil",
+        "tiers": {
+          "none": "Estándar",
+          "novato": "Bronce",
+          "cacador": "Plata",
+          "veterano": "Oro",
+          "mestre": "Zafiro",
+          "lendario": "Prisma"
+        },
+        "locked": "{name} · bloqueado",
+        "inUse": "en uso",
+        "hint": "El marco sigue el tier más alto que {name} ya conquistó. Zafiro se desbloquea con cualquier logro en el tier Maestro."
       }
     },
     "PartyTrackerPage": {
@@ -1338,8 +1753,10 @@
           "loot": "Loot",
           "supplies": "Supplies",
           "balance": "Profit",
-          "duration": "Tiempo"
-        }
+          "duration": "Tiempo",
+          "actions": "Acciones"
+        },
+        "deleteLabel": "Eliminar la hunt {hunt}"
       },
       "drops": {
         "sold": "Vendido",
@@ -1372,6 +1789,7 @@
         },
         "updateError": "Error al actualizar la información.",
         "deleteSuccess": "Drop quitado del historial.",
+        "deleteError": "No se pudo eliminar el drop. Inténtalo de nuevo.",
         "noDrops": "Ningún drop raro registrado aún.",
         "table": {
           "status": "Status",
@@ -1379,9 +1797,18 @@
           "quantity": "Cant.",
           "value": "Precio unitario",
           "total": "Total",
-          "date": "Fecha"
+          "date": "Fecha",
+          "actions": "Acciones"
         },
-        "dateLabel": "Obtenido el"
+        "dateLabel": "Obtenido el",
+        "gold": "Gold",
+        "tibiaCoin": "Tibia Coin",
+        "droppedBy": "Quién lo dropeó",
+        "droppedByPlaceholder": "Elige el personaje (opcional)",
+        "nobody": "Nadie",
+        "pickDate": "Elige la fecha",
+        "editLabel": "Editar el drop {item}",
+        "deleteLabel": "Eliminar el drop {item}"
       },
       "dashboardTab": {
         "stats": {
@@ -1432,7 +1859,11 @@
         "amount": "Monto",
         "session": "Sesión",
         "date": "Fecha",
-        "copyTransfer": "Copiar transferencia"
+        "copyTransfer": "Copiar transferencia",
+        "adjust": "Ajustar",
+        "collapse": "Contraer",
+        "adjustedTransfers": "Transferencias ajustadas",
+        "pays": "paga a"
       },
       "visibility": {
         "public": "Pública",
@@ -1450,6 +1881,7 @@
       },
       "invite": {
         "title": "Invitar a la Party",
+        "copyLink": "Copiar link de invitación",
         "description": "Comparte este link con tu time para que se unan a {name}.",
         "instructions": "Cualquier jugador con este link puede unirse a tu party permanentemente.",
         "inviteCopied": "Link de invitación copiado.",
@@ -1463,10 +1895,67 @@
         "error": "Error al intentar ingresar a la party. Inténtalo de nuevo."
       },
       "inviteError": "Error al generar link de invitación.",
-      "inviteCopied": "Link de invitación copiado."
+      "inviteCopied": "Link de invitación copiado.",
+      "panel": {
+        "tabsLabel": "Secciones de la party",
+        "tabs": {
+          "dashboard": "Panel",
+          "sessions": "Hunts",
+          "drops": "Drops raros",
+          "balance": "División",
+          "members": "Integrantes"
+        },
+        "registerHunt": "+ Registrar hunt",
+        "share": "Compartir",
+        "shareCopied": "Enlace de la party copiado.",
+        "private": "Privada",
+        "subtitle": "{world} · creada el {date}",
+        "unitHunts": "{count, plural, one {hunt} other {hunts}}",
+        "kpiSupplies": "Supplies",
+        "bestSessions": "Mejores sesiones",
+        "viewAllCount": "Ver las {count}",
+        "monthBalance": "Saldo por mes",
+        "members": "Integrantes",
+        "invite": "Invitar",
+        "leader": "Líder",
+        "unknownVocation": "Vocación desconocida",
+        "memberMeta": "{vocation} · {level}",
+        "groupStrength": "Fuerza del Grupo · {tier}",
+        "groupProgress": "{current} de {target} sesiones para {next}",
+        "groupMax": "{current} sesiones · nivel máximo",
+        "groupLocked": "Registra sesiones para desbloquear el sello",
+        "tiers": {
+          "none": "Bloqueada",
+          "novato": "Novato",
+          "cacador": "Cazador",
+          "veterano": "Veterano",
+          "mestre": "Maestro",
+          "lendario": "Legendario"
+        },
+        "period": "Período",
+        "stats": {
+          "world": "Mundo",
+          "created": "Creada el",
+          "sessions": "Sesiones",
+          "members": "Integrantes"
+        },
+        "groupBadge": "Fuerza del Grupo",
+        "listTitle": "Parties",
+        "listSubtitle": "Hunts en grupo, reparto de loot y resultado del equipo.",
+        "listMeta": "{world} · desde {date}",
+        "balance": "Balance",
+        "openPanel": "Abrir panel",
+        "copyLink": "Copiar link",
+        "downloadImage": "Descargar imagen",
+        "metaTitle": "Panel de la party"
+      }
     },
     "Account": {
       "label": "Áreas de la cuenta",
+      "home": "Inicio",
+      "title": "Mi cuenta",
+      "characters": "Personajes",
+      "breadcrumb": "Ruta de navegación",
       "overview": "Resumen",
       "profit": "Profit",
       "parties": "Parties",
@@ -1475,11 +1964,11 @@
     },
     "Overlay": {
       "title": "Overlay en vivo",
-      "intro": "Muestra tu progreso en el directo. El overlay cambia cuando el servidor guarda, no en tiempo real.",
+      "intro": "Muestra nivel, meta y logros en pantalla mientras juegas. Los números se actualizan en cada server save.",
       "character": "Personaje",
       "style": "Estilo",
       "color": "Color",
-      "blocks": "Bloques",
+      "blocks": "Qué aparece",
       "blockLabels": {
         "characterBar": "Barra del personaje",
         "goal": "Meta del directo",
@@ -1492,23 +1981,42 @@
         "minimal": "Mínimo"
       },
       "colors": {
-        "vocation": "Vocación",
-        "brand": "Índigo",
+        "vocation": "Color de la vocación",
+        "brand": "Índigo TibiaRise",
         "gold": "Oro",
         "green": "Verde"
       },
       "save": "Guardar",
-      "copy": "Copiar enlace de OBS",
+      "copy": "Copiar enlace",
       "regenerate": "Generar nuevo enlace",
       "steps": "Cómo agregarlo en OBS",
-      "step1": "En OBS, agrega una fuente de Navegador.",
-      "step2": "Pega el enlace y usa 1920×1080.",
-      "step3": "Marca \"Apagar fuente cuando no sea visible\" para ahorrar recursos.",
-      "warning": "Quien tenga este enlace verá el overlay. Genera uno nuevo para revocar el acceso.",
+      "step1": "En OBS, añade una Fuente de navegador",
+      "step2": "Pega el enlace y usa 1920 × 1080",
+      "step3": "Listo: los datos se actualizan en cada server save",
+      "warning": "El enlace es solo tuyo. Si se filtra, genera otro aquí y el anterior deja de funcionar.",
       "saved": "Overlay guardado.",
       "copied": "Enlace copiado.",
       "regenerated": "Nuevo enlace creado. El anterior dejó de funcionar.",
-      "saveError": "No se pudo guardar el overlay."
+      "saveError": "No se pudo guardar el overlay.",
+      "forStreamers": "Para streamers",
+      "config": "Configuración",
+      "blockDescs": {
+        "characterBar": "Nivel, progreso y XP del último día",
+        "goal": "Nivel objetivo con barra de progreso",
+        "latestAchievement": "La última insignia desbloqueada, en la esquina",
+        "personalRecord": "Tu mejor día de XP"
+      },
+      "colorVocationHint": "Color de la vocación ({vocation})",
+      "previewTitle": "Vista previa · 1920 × 1080",
+      "previewAria": "Vista previa del overlay sobre la escena del juego",
+      "scene": "[ ESCENA DEL JUEGO ]",
+      "previewEmpty": "Guarda el overlay para ver la vista previa con los datos del personaje.",
+      "obsTitle": "Poner en OBS",
+      "linkPlaceholder": "[clave-secreta]",
+      "noCharacters": "Verifica un personaje para configurar el overlay.",
+      "characterMeta": "{vocation} · {level}",
+      "pickCharacter": "Elegir personaje",
+      "styleLabel": "Estilo"
     }
   },
   "Badges": {
@@ -1550,6 +2058,16 @@
       "rare": "Raro",
       "epic": "Épico",
       "legendary": "Legendario"
+    },
+    "cacador_de_ouro": {
+      "name": "Cazador de Oro",
+      "description": "Profit sumado en el Profit Manager.",
+      "locked": "Registra hunts en el Profit Manager para desbloquear Novato ({current}/{threshold} gp)"
+    },
+    "forca_do_grupo": {
+      "name": "Fuerza del Grupo",
+      "description": "Sesiones registradas en el Party Tracker.",
+      "locked": "Registra hunts en party para desbloquear Novato ({current}/{threshold} sesiones)"
     }
   },
   "Footer": {
@@ -1587,8 +2105,8 @@
       "backButton": "Volver al inicio"
     },
     "kind": {
-      "xp": "party de xp",
-      "boss": "party de bosses"
+      "xp": "Party de XP",
+      "boss": "Party de bosses"
     },
     "header": {
       "publicBadge": "Party pública",
@@ -1613,16 +2131,17 @@
       }
     },
     "stats": {
-      "xpTotal": "xp acumulada · {days} días",
+      "xpTotal": "XP acumulada · {days} días",
       "xpPerHourFootnote": "media de {value}/h",
-      "xpPerHour": "xp/h promedio",
-      "huntTime": "tiempo de hunt",
-      "streak": "racha actual",
-      "days": "{count, plural, one {# día} other {# días}}"
+      "xpPerHour": "XP/h promedio",
+      "huntTime": "Tiempo de hunt",
+      "streak": "Racha actual",
+      "days": "{count, plural, one {# día} other {# días}}",
+      "daysUnit": "{count, plural, one {día} other {días}}"
     },
     "about": {
       "xpDescription": "La exp de cada integrante se lee de la fuente oficial una vez al día. Sesiones y XP/h vienen del party hunt analyser importado por el grupo.",
-      "bossDescription": "Kills, drops y balance son registrados por TibiaRise en cada sesión. Ningún valor se edita manualmente.",
+      "bossDescription": "Kills, drops y saldo son registrados por TibiaRise en cada sesión. Ningún valor se edita manualmente.",
       "lastSync": "Última sincronización: {date}"
     },
     "xp": {
@@ -1635,42 +2154,45 @@
       "windowMeta": "{days} días",
       "levelTitle": "Progresión de nivel",
       "levelMeta": "+{count, plural, one {# nivel} other {# niveles}} en {days} días",
-      "level": "nivel",
+      "level": "Nivel",
       "levelRange": "{from} → {to} en {days} días",
       "huntsTitle": "Hunts más usadas",
       "huntsColumns": {
-        "hunt": "hunt",
-        "share": "participación",
-        "sessions": "sesiones",
-        "balancePerHour": "gold/h"
+        "hunt": "Hunt",
+        "share": "Participación",
+        "sessions": "Sesiones",
+        "balancePerHour": "Gold/h"
       },
       "noSessions": "Aún no hay sesiones de hunt registradas.",
       "consistencyTitle": "Consistencia",
       "consistencyMeta": "{active} de {total} días con hunt",
-      "currentStreak": "racha actual",
-      "bestStreak": "mejor racha",
+      "currentStreak": "Racha actual",
+      "bestStreak": "Mejor racha",
       "worldTitle": "Parties de {world}",
-      "worldMeta": "xp en {days} días · públicas"
+      "worldMeta": "XP en {days} días · públicas",
+      "chartLabel": "XP ganada por día en los últimos {days} días, media de {avg}",
+      "levelProgressLabel": "Progreso de {name} hasta el próximo nivel"
     },
     "boss": {
       "bossesTracked": "{count, plural, one {# boss monitoreado} other {# bosses monitoreados}}",
-      "killsRecorded": "kills registradas",
+      "killsRecorded": "Kills registradas",
       "killsFootnote": "últimos 6 meses · {count, plural, one {# boss} other {# bosses}}",
-      "rareDrops": "drops raros",
-      "lootSplit": "loot split acumulado",
-      "mostKilled": "boss más matado",
+      "rareDrops": "Drops raros",
+      "lootSplit": "Reparto de loot acumulado",
+      "mostKilled": "Boss más matado",
       "killsCount": "{count, plural, one {# kill} other {# kills}}",
       "rankingTitle": "Ranking de bosses",
       "byKills": "por kills",
       "columns": {
-        "boss": "boss",
-        "kills": "kills",
-        "lastKill": "último kill",
-        "drops": "drops",
-        "date": "fecha",
-        "duration": "duración",
-        "party": "party",
-        "balance": "balance"
+        "boss": "Boss",
+        "kills": "Kills",
+        "lastKill": "Último kill",
+        "drops": "Drops",
+        "date": "Fecha",
+        "duration": "Duración",
+        "party": "Party",
+        "balance": "Saldo",
+        "rank": "Posición"
       },
       "noKills": "Aún no hay kills registradas.",
       "logTitle": "Registro de kills",
@@ -1678,10 +2200,12 @@
       "timelineTitle": "Línea de tiempo",
       "timelineMeta": "drops y hitos",
       "milestone": "Marca de <highlight>{count} kills</highlight> registradas",
-      "lootSplitTitle": "Loot split acumulado",
+      "lootSplitTitle": "Reparto de loot acumulado",
       "lootSplitMeta": "{count, plural, one {# kill} other {# kills}}",
       "mostRepeated": "Ítem más repetido: {item} · {count}x"
-    }
+    },
+    "summaryLabel": "Resumen de la party",
+    "emptyHint": "Aparece en cuanto la party registre hunts en TibiaRise."
   },
   "LoginConsent": "Al iniciar sesión, aceptas nuestros <terms>Términos de uso</terms> y <privacy>Política de privacidad</privacy>.",
   "CookieConsent": {
@@ -1690,10 +2214,12 @@
       "description": "Utilizamos cookies y tecnologías similares para optimizar tu experiencia de navegación, analizar el tráfico del sitio y ofrecer funciones integradas de forma segura conforme a la LGPD y el GDPR.",
       "acceptAll": "Aceptar todo",
       "essentialOnly": "Solo esenciales",
-      "customize": "Personalizar"
+      "customize": "Personalizar",
+      "privacyPolicy": "Política de privacidad"
     },
     "dialog": {
       "title": "Preferencias de cookies",
+      "cancel": "Cancelar",
       "description": "Personaliza tus preferencias de cookies a continuación. Las cookies estrictamente necesarias no pueden desactivarse ya que son esenciales para el funcionamiento básico de la plataforma.",
       "essential": {
         "title": "Cookies necesarias",
@@ -1736,7 +2262,7 @@
   },
   "TermsOfUse": {
     "title": "Términos de uso",
-    "updatedAt": "Última actualización: 29 de mayo de 2026",
+    "updatedAt": "Última actualización: 27 de octubre de 2026",
     "introduction": "Bienvenido a TibiaRise. Al acceder y utilizar nuestra plataforma, aceptas cumplir y estar sujeto a los siguientes Términos de Uso. Por favor, léelos atentamente antes de usar nuestras herramientas.",
     "sections": [
       {
@@ -1756,7 +2282,11 @@
         "content": "Las herramientas y simuladores de TibiaRise se proporcionan 'tal cual', sin garantías expresas o implícitas de precisión continua. No nos hacemos responsables de las pérdidas de personajes, discrepancias financieras en repartos acordados entre jugadores del juego o cualquier problema derivado de errores de cálculo en el simulador."
       },
       {
-        "title": "5. Cambios en los términos",
+        "title": "5. Fotos y banners del perfil",
+        "content": "Los dueños de personajes verificados pueden subir una foto y un banner. Sube solo imágenes que tengas derecho a usar, sin contenido ofensivo, sexual o violento ni fotos de otras personas sin su permiso. Cualquier visitante puede denunciar una imagen. Las denuncias pasan por revisión y podemos retirar la imagen en cualquier momento, y el perfil vuelve a su aspecto por defecto."
+      },
+      {
+        "title": "6. Cambios en los términos",
         "content": "Nos reservamos el derecho de actualizar estos términos de uso periódicamente. Los cambios significativos se anunciarán a través del sitio o mediante una actualización en el pie de página. El uso continuado de la plataforma después de los cambios constituye la aceptación de los nuevos términos."
       }
     ]
@@ -1778,6 +2308,12 @@
     "zap": "Tu ataque electrocuta a la criatura infligiendo Daño de Energía."
   },
   "BossRoom": {
+    "removeMechanicNamed": "Quitar mecánica {name}",
+    "voiceOff": "voz desactivada",
+    "voiceOn": "voz activa",
+    "you": "{name} (tú)",
+    "guest": "Visitante {n}",
+    "inRoom": "En la sala · {count}",
     "title": "Alertas de Voz Desactivadas",
     "interactWarning": "Los navegadores requieren que interactúes con la página antes de reproducir alertas de audio.",
     "button": "Activar alertas de voz",
@@ -1785,7 +2321,46 @@
     "successToast": "Audio activado para esta sala de batalla.",
     "templatesLabel": "Plantillas de jefes populares",
     "templatesSubtitle": "Seleccione una plantilla de jefe para rellenar las mecánicas automáticamente.",
-    "templateLoaded": "Plantilla de {bossName} cargada."
+    "templateLoaded": "Plantilla de {bossName} cargada.",
+    "voiceBanner": "El navegador necesita un clic tuyo para reproducir los avisos de voz.",
+    "voiceButton": "Activar voz",
+    "roomLabel": "Sala",
+    "copyCode": "{code} · copiar",
+    "copied": "Enlace de la sala copiado. ¡Envíalo a tu party!",
+    "timerLabel": "Tiempo de combate {time}",
+    "statusRunning": "En combate",
+    "statusPaused": "En pausa",
+    "statusIdle": "Esperando inicio",
+    "start": "Iniciar combate",
+    "pause": "Pausar",
+    "reset": "Reiniciar",
+    "adjust": "Ajustar tiempos",
+    "waitingHost": "Esperando que el líder inicie la sala.",
+    "upcoming": "Próximas mecánicas",
+    "every": "Cada {seconds}s · dice “{say}”",
+    "now": "Ahora",
+    "volume": "Volumen",
+    "speed": "Velocidad",
+    "voice": "Voz",
+    "muteVoice": "Silenciar mi voz",
+    "unmuteVoice": "Activar mi voz",
+    "voicePlaceholder": "Elige una voz",
+    "settingsTitle": "Ajustar tiempos de las mecánicas",
+    "settingsDescription": "Cambia los tiempos, los avisos de voz o añade mecánicas. Todos en la sala reciben el cambio al instante.",
+    "mechanicName": "Mecánica",
+    "interval": "Intervalo (s)",
+    "voiceAlert": "Aviso hablado",
+    "preAlert": "Antes (s)",
+    "removeMechanic": "Quitar mecánica",
+    "addMechanic": "Añadir mecánica",
+    "cancel": "Cancelar",
+    "save": "Guardar y sincronizar",
+    "minOneMechanic": "El boss necesita al menos una mecánica.",
+    "mechanicsUpdated": "Mecánicas actualizadas para toda la sala.",
+    "syncError": "No se pudo sincronizar con la sala.",
+    "roomUpdated": "El líder actualizó la sala.",
+    "newMechanicName": "Nueva mecánica",
+    "newMechanicVoice": "Aviso en cinco segundos"
   },
   "bosses": {
     "bakragore": {
@@ -1828,8 +2403,8 @@
   "Partnerships": {
     "card": {
       "regionLabel": "Colaboración",
-      "sponsoredLabel": "Colaboración patrocinada",
-      "availableLabel": "Espacio para colaboración",
+      "sponsoredLabel": "Socio",
+      "availableLabel": "Socio",
       "houseHeadline": "Crece con la comunidad TibiaRise",
       "houseDescription": "Los servicios relevantes de Tibia pueden llegar a jugadores aquí, sin anuncios invasivos ni redes de rastreo.",
       "houseCta": "Colabora con nosotros"
@@ -1839,8 +2414,8 @@
       "metaDescription": "Crea una colaboración relevante y respetuosa con la comunidad de jugadores de TibiaRise.",
       "eyebrow": "Colaboraciones TibiaRise",
       "title": "Colaboraciones útiles, nunca anuncios molestos.",
-      "description": "Damos espacio a servicios que realmente ayudan a jugadores de Tibia. Cada colaboración es revisada, identificada claramente y diseñada por TibiaRise para preservar la experiencia.",
-      "principlesTitle": "Cómo funcionan las colaboraciones",
+      "description": "Un espacio para servicios que realmente ayudan a jugadores de Tibia. Cada colaboración es revisada, identificada con claridad y diseñada por TibiaRise.",
+      "principlesTitle": "Cómo funciona",
       "principles": [
         "Una ubicación discreta por página pública elegible.",
         "Identificación clara y presentación controlada por TibiaRise.",
@@ -1848,24 +2423,57 @@
         "Sin ventanas emergentes, autoplay, controles engañosos ni rastreo de redes publicitarias."
       ],
       "formatLabel": "Formato nativo",
-      "formatTitle": "Una tarjeta integrada en el producto",
-      "formatDescription": "Los colaboradores proporcionan un logo aprobado, un mensaje breve y objetivo y un destino seguro. TibiaRise gestiona el diseño adaptable y la localización en inglés, portugués y español.",
-      "contactCta": "Hablar sobre colaboración"
+      "formatTitle": "Cómo se ve la tarjeta",
+      "formatDescription": "Una inserción por página pública elegible, con diseño y traducción al portugués, inglés y español hechos por TibiaRise.",
+      "contactCta": "Hablar sobre colaboración",
+      "cardPreview": {
+        "label": "SOCIO",
+        "logo": "logo",
+        "name": "[Nombre del socio]",
+        "message": "[Mensaje corto y directo]",
+        "cta": "Visitar"
+      }
     }
   },
   "Overlay": {
     "level": "Nivel {level}",
     "lastDay": "Último día: +{xp} XP",
     "goal": "Próxima meta: nivel {level}",
-    "goalDays": "unos {days} días",
+    "goalDays": "~{days} días",
     "achievement": "Último logro: {tier}",
-    "record": "Récord personal: {xp} XP",
+    "record": "Récord",
     "tiers": {
       "novato": "Novato",
       "cacador": "Cazador",
       "veterano": "Veterano",
       "mestre": "Maestro",
       "lendario": "Legendario"
-    }
+    },
+    "goalTitle": "Meta del stream",
+    "goalHeading": "Rumbo al {level}",
+    "goalRemaining": "{count, plural, one {falta # nivel} other {faltan # niveles}}",
+    "levelShort": "Nv {level}",
+    "vocationWorld": "{vocation} · {world}",
+    "xpYesterday": "XP de ayer",
+    "latestAchievement": "Logro más reciente",
+    "achievementName": "{name} · {tier}",
+    "pageTitle": "Overlay de {name} · TibiaRise",
+    "builderTitle": "Overlay en vivo · TibiaRise",
+    "previewEmpty": "Elige un personaje con historial para ver la vista previa con sus datos."
+  },
+  "LoginPage": {
+    "metaTitle": "Entrar · TibiaRise",
+    "eyebrow": "Mi cuenta",
+    "title": "Entra en TibiaRise",
+    "description": "Tu cuenta guarda lo que es tuyo: hunts, parties y el overlay del stream.",
+    "perks": {
+      "profit": "Profit Manager con el profit real de cada hunt",
+      "parties": "Parties con reparto de loot y saldo del grupo",
+      "overlay": "Overlay del stream para OBS",
+      "verify": "Personajes verificados con foto y banner"
+    },
+    "google": "Entrar con Google",
+    "legal": "Al entrar aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>.",
+    "back": "Volver al inicio"
   }
 }

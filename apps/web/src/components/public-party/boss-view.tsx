@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  SoftTable,
+  SoftTableBody,
+  SoftTableCell,
+  SoftTableHead,
+  SoftTableHeaderCell,
+  SoftTableRow,
+  Sparkle,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
@@ -9,42 +18,38 @@ import {
   sessionTotals,
   uniqueDrops,
 } from "@/domains/public-party";
+import type { AppLocale } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PublicPartyData } from "@/services/party/get-public-party";
 import { DropItem } from "./drop-item";
 import {
+  formatCount,
   formatDate,
   formatDateTime,
   formatDuration,
-  formatShort,
-  formatSigned,
+  formatGold,
+  formatGoldSigned,
+  splitUnit,
 } from "./format";
 import { PartyHeader } from "./party-header";
-import {
-  EmptyPanel,
-  HeroCard,
-  HeroGrid,
-  Panel,
-  SectionHeading,
-  StatCard,
-} from "./primitives";
+import { EmptyPanel, Kpi, KpiGrid, Panel, SectionHeading } from "./primitives";
 
 export function PublicPartyBossView({ data }: { data: PublicPartyData }) {
   const t = useTranslations("PublicParty");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const { party, recentSessions, recentDrops, lootSplit } = data;
 
   const metrics = useMemo(() => {
     const totals = sessionTotals(recentSessions);
     const drops = uniqueDrops(recentDrops);
-    const topBoss = bossRanking(recentSessions, recentDrops)[0] ?? null;
+    const ranking = bossRanking(recentSessions, recentDrops);
 
     return {
       totals,
       drops,
-      ranking: bossRanking(recentSessions, recentDrops),
+      ranking,
       timeline: bossTimeline(recentSessions, recentDrops),
-      topBoss,
+      topBoss: ranking[0] ?? null,
       repeated: mostRepeatedDrop(recentDrops),
     };
   }, [recentSessions, recentDrops]);
@@ -52,9 +57,11 @@ export function PublicPartyBossView({ data }: { data: PublicPartyData }) {
   const { totals, drops, ranking, timeline, topBoss, repeated } = metrics;
   const world = party.members[0]?.character.world ?? "—";
   const bossCount = ranking.length;
+  const balanceParts = splitUnit(formatGold(totals.balance, locale));
+  const splitTotal = lootSplit.reduce((sum, member) => sum + member.balance, 0);
 
   return (
-    <div className="max-w-[1120px] mx-auto px-6 pb-16">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
       <PartyHeader
         name={party.name}
         kindLabel={t("kind.boss")}
@@ -64,302 +71,362 @@ export function PublicPartyBossView({ data }: { data: PublicPartyData }) {
           date: formatDate(party.createdAt, locale),
         })}
         description={party.description}
-        memberNames={party.members.map((member) => member.character.name)}
+        members={party.members.map((member) => ({
+          name: member.character.name,
+          vocation: member.character.vocation,
+        }))}
         meta={`${t("header.members", { count: party.members.length })} · ${t(
           "boss.bossesTracked",
           { count: bossCount },
         )}`}
       />
 
-      <HeroGrid>
-        <HeroCard
+      <KpiGrid label={t("summaryLabel")}>
+        <Kpi
           label={t("boss.killsRecorded")}
-          value={String(totals.count)}
-          footnote={t("boss.killsFootnote", { count: bossCount })}
+          value={formatCount(totals.count, locale)}
+          note={t("boss.killsFootnote", { count: bossCount })}
+          accent
         />
-        <StatCard
+        <Kpi
           label={t("boss.rareDrops")}
-          value={String(recentDrops.length)}
+          value={formatCount(recentDrops.length, locale)}
         />
-        <StatCard
+        <Kpi
           label={t("boss.lootSplit")}
-          value={totals.balance !== 0 ? formatShort(totals.balance) : "—"}
+          value={totals.balance !== 0 ? balanceParts.value : "—"}
+          unit={balanceParts.unit}
+          detail={formatCount(totals.balance, locale)}
         />
-        <StatCard
+        <Kpi
           label={t("boss.mostKilled")}
           value={topBoss?.name ?? "—"}
-          detail={
+          note={
             topBoss ? t("boss.killsCount", { count: topBoss.kills }) : undefined
           }
         />
-      </HeroGrid>
+      </KpiGrid>
 
-      <div className="grid gap-7 items-start grid-cols-1 lg:grid-cols-[1fr_300px]">
-        <div className="flex flex-col gap-8 min-w-0">
-          {/* ── Boss ranking ── */}
-          <section>
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+          {/* Boss ranking */}
+          <Panel labelledBy="boss-ranking">
             <SectionHeading
+              id="boss-ranking"
               title={t("boss.rankingTitle")}
               meta={t("boss.byKills")}
             />
             {ranking.length > 0 ? (
-              <div className="border border-border rounded-md overflow-hidden bg-paper-2">
-                <div className="grid grid-cols-[26px_1fr_60px] sm:grid-cols-[30px_1fr_74px_104px_68px] gap-3 items-center px-4 py-[11px] border-b border-border font-mono text-[11px] tracking-[0.09em] uppercase text-ink-3">
-                  <div>#</div>
-                  <div>{t("boss.columns.boss")}</div>
-                  <div className="text-right">{t("boss.columns.kills")}</div>
-                  <div className="text-right hidden sm:block">
-                    {t("boss.columns.lastKill")}
-                  </div>
-                  <div className="text-right hidden sm:block">
-                    {t("boss.columns.drops")}
-                  </div>
-                </div>
-                {ranking.map((boss, index) => (
-                  <div
-                    key={boss.name}
-                    className={cn(
-                      "grid grid-cols-[26px_1fr_60px] sm:grid-cols-[30px_1fr_74px_104px_68px] gap-3 items-center px-4 py-3.5",
-                      index < ranking.length - 1 && "border-b border-border",
-                    )}
-                  >
-                    <div className="font-mono text-[12px] text-ink-4">
-                      {index + 1}
-                    </div>
-                    <div className="text-sm font-medium text-ink truncate">
-                      {boss.name}
-                    </div>
-                    <div className="font-mono text-[13px] font-medium text-right text-ink">
-                      {boss.kills}
-                    </div>
-                    <div className="font-mono text-[12px] text-right text-ink-3 hidden sm:block">
-                      {formatDate(boss.lastKill, locale)}
-                    </div>
-                    <div className="font-mono text-[12px] text-right text-ink-2 hidden sm:block">
-                      {boss.drops}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <SoftTable minWidth={0}>
+                <SoftTableHead>
+                  <tr>
+                    <SoftTableHeaderCell className="w-10">
+                      <span className="sr-only">{t("boss.columns.rank")}</span>
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell>
+                      {t("boss.columns.boss")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell align="right">
+                      {t("boss.columns.kills")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell
+                      align="right"
+                      className="hidden sm:table-cell"
+                    >
+                      {t("boss.columns.lastKill")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell
+                      align="right"
+                      className="hidden sm:table-cell"
+                    >
+                      {t("boss.columns.drops")}
+                    </SoftTableHeaderCell>
+                  </tr>
+                </SoftTableHead>
+                <SoftTableBody>
+                  {ranking.map((boss, index) => (
+                    <SoftTableRow key={boss.name}>
+                      <SoftTableCell>
+                        <span
+                          className={cn(
+                            "flex size-7 items-center justify-center rounded-full text-[12px] font-semibold",
+                            index === 0
+                              ? "bg-gold-tint text-gold-text"
+                              : "text-ink-2",
+                          )}
+                        >
+                          {index + 1}
+                        </span>
+                      </SoftTableCell>
+                      <SoftTableCell className="max-w-0 truncate font-medium">
+                        {boss.name}
+                      </SoftTableCell>
+                      <SoftTableCell align="right" className="font-semibold">
+                        {formatCount(boss.kills, locale)}
+                      </SoftTableCell>
+                      <SoftTableCell
+                        align="right"
+                        className="hidden text-ink-2 sm:table-cell"
+                      >
+                        {formatDate(boss.lastKill, locale)}
+                      </SoftTableCell>
+                      <SoftTableCell
+                        align="right"
+                        className="hidden text-ink-2 sm:table-cell"
+                      >
+                        {formatCount(boss.drops, locale)}
+                      </SoftTableCell>
+                    </SoftTableRow>
+                  ))}
+                </SoftTableBody>
+              </SoftTable>
             ) : (
-              <EmptyPanel>{t("boss.noKills")}</EmptyPanel>
+              <EmptyPanel
+                title={t("boss.noKills")}
+                description={t("emptyHint")}
+              />
             )}
-          </section>
+          </Panel>
 
-          {/* ── Kill log ── */}
-          <section>
+          {/* Kill log */}
+          <Panel labelledBy="boss-log">
             <SectionHeading
+              id="boss-log"
               title={t("boss.logTitle")}
               meta={t("boss.logMeta", {
                 count: Math.min(recentSessions.length, 6),
               })}
             />
             {recentSessions.length > 0 ? (
-              <div className="border border-border rounded-md overflow-hidden bg-paper-2">
-                <div className="grid grid-cols-[1fr_90px_54px] sm:grid-cols-[1fr_120px_70px_62px_92px] gap-3 items-center px-4 py-[11px] border-b border-border font-mono text-[11px] tracking-[0.09em] uppercase text-ink-3">
-                  <div>{t("boss.columns.boss")}</div>
-                  <div className="hidden sm:block">
-                    {t("boss.columns.date")}
-                  </div>
-                  <div className="text-right">{t("boss.columns.duration")}</div>
-                  <div className="text-right hidden sm:block">
-                    {t("boss.columns.party")}
-                  </div>
-                  <div className="text-right">{t("boss.columns.balance")}</div>
-                </div>
-                {recentSessions.slice(0, 6).map((session, index, arr) => {
-                  const balance = Number(session.balance);
-                  return (
-                    <div
-                      key={`${session.huntName}-${session.huntDate}`}
-                      className={cn(
-                        "grid grid-cols-[1fr_90px_54px] sm:grid-cols-[1fr_120px_70px_62px_92px] gap-3 items-center px-4 py-[13px]",
-                        index < arr.length - 1 && "border-b border-border",
-                      )}
+              <SoftTable minWidth={0}>
+                <SoftTableHead>
+                  <tr>
+                    <SoftTableHeaderCell>
+                      {t("boss.columns.boss")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell className="hidden sm:table-cell">
+                      {t("boss.columns.date")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell align="right">
+                      {t("boss.columns.duration")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell
+                      align="right"
+                      className="hidden sm:table-cell"
                     >
-                      <div className="text-sm font-medium text-ink truncate">
-                        {session.huntName}
-                      </div>
-                      <div className="font-mono text-[12px] text-ink-3 hidden sm:block">
-                        {formatDateTime(session.huntDate, locale)}
-                      </div>
-                      <div className="font-mono text-[12px] text-right text-ink-2">
-                        {session.duration
-                          ? formatDuration(session.duration)
-                          : "—"}
-                      </div>
-                      <div className="font-mono text-[12px] text-right text-ink-3 hidden sm:block">
-                        {session.participants ?? "—"}
-                        {session.participants ? `/${party.members.length}` : ""}
-                      </div>
-                      <div
-                        className={cn(
-                          "font-mono text-[13px] font-medium text-right",
-                          balance < 0 ? "text-terra" : "text-ink",
-                        )}
+                      {t("boss.columns.party")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell align="right">
+                      {t("boss.columns.balance")}
+                    </SoftTableHeaderCell>
+                  </tr>
+                </SoftTableHead>
+                <SoftTableBody>
+                  {recentSessions.slice(0, 6).map((session) => {
+                    const balance = Number(session.balance);
+                    return (
+                      <SoftTableRow
+                        key={`${session.huntName}-${session.huntDate}`}
                       >
-                        {formatSigned(balance)}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                        <SoftTableCell className="max-w-0 truncate font-medium">
+                          {session.huntName}
+                        </SoftTableCell>
+                        <SoftTableCell className="hidden text-ink-2 sm:table-cell">
+                          {formatDateTime(session.huntDate, locale)}
+                        </SoftTableCell>
+                        <SoftTableCell align="right" className="text-ink-2">
+                          {session.duration
+                            ? formatDuration(session.duration)
+                            : "—"}
+                        </SoftTableCell>
+                        <SoftTableCell
+                          align="right"
+                          className="hidden text-ink-2 sm:table-cell"
+                        >
+                          {session.participants ?? "—"}
+                          {session.participants
+                            ? `/${party.members.length}`
+                            : ""}
+                        </SoftTableCell>
+                        <SoftTableCell
+                          align="right"
+                          className={cn(
+                            "whitespace-nowrap font-semibold",
+                            balance < 0 ? "text-danger" : "text-brand-text",
+                          )}
+                        >
+                          {formatGoldSigned(balance, locale)}
+                        </SoftTableCell>
+                      </SoftTableRow>
+                    );
+                  })}
+                </SoftTableBody>
+              </SoftTable>
             ) : (
-              <EmptyPanel>{t("boss.noKills")}</EmptyPanel>
+              <EmptyPanel
+                title={t("boss.noKills")}
+                description={t("emptyHint")}
+              />
             )}
-          </section>
+          </Panel>
 
-          {/* ── Timeline ── */}
+          {/* Timeline */}
           {timeline.length > 0 ? (
-            <section>
+            <Panel labelledBy="boss-timeline">
               <SectionHeading
+                id="boss-timeline"
                 title={t("boss.timelineTitle")}
                 meta={t("boss.timelineMeta")}
               />
-              <div className="flex flex-col gap-3.5">
+              <ol className="flex flex-col gap-3">
                 {timeline.map((event, index) => (
-                  <div
+                  <li
                     key={`${event.type}-${event.date}-${index}`}
-                    className="flex gap-3.5 items-start"
+                    className="flex items-start gap-3"
                   >
-                    {event.type === "drop" ? (
-                      <div className="w-5 h-5 rounded-sm bg-sage flex-shrink-0 mt-0.5 flex items-center justify-center">
-                        <svg
-                          width="10"
-                          height="10"
-                          fill="none"
-                          stroke="white"
-                          strokeWidth="2"
-                          viewBox="0 0 24 24"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="w-5 h-5 rounded-full bg-ink flex-shrink-0 mt-0.5 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 rounded-full bg-paper" />
-                      </div>
-                    )}
-                    <div className="flex-1">
-                      <div className="font-mono text-[11px] text-ink-4 mb-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mt-1 flex size-8 shrink-0 items-center justify-center rounded-full",
+                        event.type === "drop"
+                          ? "bg-gold-tint text-gold-text"
+                          : "bg-brand-tint text-brand-text",
+                      )}
+                    >
+                      {event.type === "drop" ? (
+                        <Sparkle size={12} />
+                      ) : (
+                        <span className="size-2 rounded-full bg-current" />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1 rounded-[18px] bg-paper-3 px-4 py-3">
+                      <div className="mb-0.5 text-[12px] text-ink-2">
                         {formatDateTime(event.date, locale)}
                       </div>
-                      <div className="bg-paper-2 border border-border rounded-sm px-3.5 py-[11px]">
-                        {event.type === "drop" ? (
-                          <>
-                            <div className="text-sm text-ink">
-                              {t.rich("timeline.dropped", {
-                                item: event.itemName,
-                                highlight: (chunks) => (
-                                  <span className="font-medium">{chunks}</span>
-                                ),
-                              })}
-                            </div>
-                            {event.source ? (
-                              <div className="font-mono text-[12px] text-ink-3 mt-[3px]">
-                                {t("timeline.source", { source: event.source })}
-                              </div>
-                            ) : null}
-                          </>
-                        ) : (
-                          <div className="text-sm text-ink">
-                            {t.rich("boss.milestone", {
-                              count: event.kills,
+                      {event.type === "drop" ? (
+                        <>
+                          <div className="text-[14px] text-ink">
+                            {t.rich("timeline.dropped", {
+                              item: event.itemName,
                               highlight: (chunks) => (
-                                <span className="font-medium">{chunks}</span>
+                                <span className="font-semibold">{chunks}</span>
                               ),
                             })}
                           </div>
-                        )}
-                      </div>
+                          {event.source ? (
+                            <div className="mt-0.5 text-[13px] text-ink-2">
+                              {t("timeline.source", { source: event.source })}
+                            </div>
+                          ) : null}
+                        </>
+                      ) : (
+                        <div className="text-[14px] text-ink">
+                          {t.rich("boss.milestone", {
+                            count: event.kills,
+                            highlight: (chunks) => (
+                              <span className="font-semibold">{chunks}</span>
+                            ),
+                          })}
+                        </div>
+                      )}
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </section>
+              </ol>
+            </Panel>
           ) : null}
         </div>
 
-        {/* ── Sidebar ── */}
-        <div className="flex flex-col gap-6">
-          <section>
+        {/* Sidebar */}
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          <Panel labelledBy="boss-drops">
             <SectionHeading
+              id="boss-drops"
               title={t("drops.title")}
-              meta={String(recentDrops.length)}
+              meta={formatCount(recentDrops.length, locale)}
             />
             {drops.length > 0 ? (
-              <div className="grid grid-cols-3 gap-2">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">
                 {drops.map((drop) => (
-                  <DropItem key={drop.itemName} drop={drop} />
+                  <li key={drop.itemName}>
+                    <DropItem drop={drop} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <EmptyPanel>{t("drops.noDrops")}</EmptyPanel>
+              <EmptyPanel
+                title={t("drops.noDrops")}
+                description={t("emptyHint")}
+              />
             )}
-          </section>
+          </Panel>
 
           {lootSplit.length > 0 ? (
-            <Panel>
-              <div className="text-sm font-medium text-ink mb-1">
-                {t("boss.lootSplitTitle")}
-              </div>
-              <div className="font-mono text-[11px] text-ink-3 mb-4">
-                {t("boss.lootSplitMeta", { count: totals.count })}
-              </div>
-              <div className="text-[28px] font-medium tracking-[-0.03em] leading-none text-sage">
-                {formatSigned(
-                  lootSplit.reduce((sum, member) => sum + member.balance, 0),
+            <Panel labelledBy="boss-split">
+              <SectionHeading
+                id="boss-split"
+                title={t("boss.lootSplitTitle")}
+                meta={t("boss.lootSplitMeta", { count: totals.count })}
+              />
+              <div
+                className={cn(
+                  "font-display text-[34px] font-semibold leading-none tracking-[-0.015em] [font-variant-numeric:lining-nums]",
+                  splitTotal < 0 ? "text-danger" : "text-brand-text",
                 )}
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
+                {formatGoldSigned(splitTotal, locale)}
               </div>
-              <div className="h-px bg-border mt-4 mb-3.5" />
-              <div className="flex flex-col gap-2.5">
-                {lootSplit.slice(0, 6).map((member) => (
-                  <div
+              <ul className="mt-4 flex flex-col gap-1">
+                {lootSplit.slice(0, 6).map((member, index) => (
+                  <li
                     key={member.name}
-                    className="flex items-center justify-between gap-3"
+                    className={cn(
+                      "flex items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5",
+                      index % 2 === 0 && "bg-paper-3",
+                    )}
                   >
-                    <span className="text-[13px] text-ink-2 truncate">
+                    <span className="truncate text-[14px] text-ink">
                       {member.name}
                     </span>
-                    <span className="font-mono text-[12px] font-medium text-ink flex-shrink-0">
-                      {formatShort(member.balance)}
+                    <span className="shrink-0 text-[13px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
+                      {formatGold(member.balance, locale)}
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </Panel>
           ) : null}
 
-          <Panel>
-            <div className="text-sm font-medium text-ink mb-2.5">
-              {t("drops.aboutTitle")}
-            </div>
-            <div className="font-mono text-[12px] leading-[1.65] text-ink-3">
+          <Panel labelledBy="boss-about">
+            <SectionHeading id="boss-about" title={t("drops.aboutTitle")} />
+            <p className="text-[14px] leading-[1.6] text-ink-2">
               {t("about.bossDescription")}
-            </div>
-            <div className="h-px bg-border mt-3.5 mb-3" />
-            <div className="font-mono text-[11px] text-ink-4">
-              {t("header.createdOn", {
-                date: formatDate(party.createdAt, locale),
-              })}
-            </div>
-            {recentSessions.length > 0 ? (
-              <div className="font-mono text-[11px] text-ink-3 mt-1">
-                {t("about.lastSync", {
-                  date: formatDateTime(recentSessions[0].huntDate, locale),
+            </p>
+            <div className="mt-4 flex flex-col gap-1 text-[13px] text-ink-2">
+              <span>
+                {t("header.createdOn", {
+                  date: formatDate(party.createdAt, locale),
                 })}
-              </div>
-            ) : null}
-            {repeated ? (
-              <div className="font-mono text-[11px] text-ink-3 mt-1">
-                {t("boss.mostRepeated", {
-                  item: repeated.itemName,
-                  count: repeated.count,
-                })}
-              </div>
-            ) : null}
+              </span>
+              {recentSessions.length > 0 ? (
+                <span>
+                  {t("about.lastSync", {
+                    date: formatDateTime(recentSessions[0].huntDate, locale),
+                  })}
+                </span>
+              ) : null}
+              {repeated ? (
+                <span>
+                  {t("boss.mostRepeated", {
+                    item: repeated.itemName,
+                    count: repeated.count,
+                  })}
+                </span>
+              ) : null}
+            </div>
           </Panel>
-        </div>
+        </aside>
       </div>
     </div>
   );

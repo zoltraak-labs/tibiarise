@@ -1,8 +1,3 @@
-import {
-  ArrowRight,
-  CheckCircle,
-  ShieldCheck,
-} from "@phosphor-icons/react/dist/ssr";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buildLocalizedMetadata } from "@/lib/seo";
 
@@ -22,6 +17,8 @@ export async function generateMetadata({
   });
 }
 
+const DISPLAY = { fontVariationSettings: "'SOFT' 100, 'opsz' 144" };
+
 export default async function PartnersPage({
   params,
 }: {
@@ -31,67 +28,106 @@ export default async function PartnersPage({
   setRequestLocale(locale);
   const t = await getTranslations("Partnerships.page");
   const principles = t.raw("principles") as string[];
+  const [titleHead, titleTail] = t("title").split(/(?<=,)\s*/);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-[960px] px-4 py-10 sm:px-8 sm:py-14">
-      <div className="mb-10 max-w-[680px]">
-        <div className="mb-3 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-sage">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
+      <section className="flex flex-col gap-3.5 px-1 pb-4 pt-10">
+        <span className="self-start rounded-full bg-paper-3 px-3 py-[5px] text-[13px] text-ink-3">
           {t("eyebrow")}
-        </div>
-        <h1 className="text-[clamp(34px,5vw,56px)] font-light leading-[1.05] tracking-[-0.035em] text-ink">
-          {t("title")}
+        </span>
+        <h1
+          className="font-display text-[clamp(44px,6.5vw,76px)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink"
+          style={DISPLAY}
+        >
+          {titleHead}
+          {titleTail && (
+            <>
+              <br />
+              {titleTail}
+            </>
+          )}
         </h1>
-        <p className="mt-5 text-[15px] leading-relaxed text-ink-2">
+        <p className="max-w-[560px] text-[17px] text-ink-3">
           {t("description")}
         </p>
-      </div>
+      </section>
 
-      <div className="grid gap-[14px] md:grid-cols-2">
-        <section className="rounded-md border border-border bg-paper-2 p-6">
-          <ShieldCheck
-            size={24}
-            className="mb-4 text-sage"
-            aria-hidden="true"
-          />
-          <h2 className="text-[18px] font-medium text-ink">
+      <div className="flex flex-wrap items-stretch gap-4">
+        <section
+          aria-labelledby="partners-how"
+          className="min-w-0 flex-[1_1_380px] rounded-[32px] bg-paper-2 p-7 shadow-[var(--shadow)]"
+        >
+          <h2
+            id="partners-how"
+            className="font-display text-[24px] font-semibold tracking-[-0.015em] text-ink"
+            style={DISPLAY}
+          >
             {t("principlesTitle")}
           </h2>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 flex flex-col gap-3">
             {principles.map((principle) => (
-              <li
-                key={principle}
-                className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2"
-              >
-                <CheckCircle
-                  size={16}
-                  className="mt-0.5 shrink-0 text-sage"
-                  aria-hidden="true"
-                />
-                {principle}
+              <li key={principle} className="flex items-start gap-3 text-ink">
+                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-text">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2.5 6.2l2.3 2.3 4.7-5" />
+                  </svg>
+                </span>
+                <span>{principle}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="flex flex-col rounded-md border border-border bg-paper-2 p-6">
-          <div className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-3">
-            {t("formatLabel")}
-          </div>
-          <h2 className="mt-2 text-[18px] font-medium text-ink">
+        <section
+          aria-labelledby="partners-format"
+          className="flex min-w-0 flex-[1.2_1_440px] flex-col gap-4 rounded-[32px] bg-paper-2 p-7 shadow-[var(--shadow)]"
+        >
+          <h2
+            id="partners-format"
+            className="font-display text-[24px] font-semibold tracking-[-0.015em] text-ink"
+            style={DISPLAY}
+          >
             {t("formatTitle")}
           </h2>
-          <p className="mt-3 flex-1 text-[13px] leading-relaxed text-ink-2">
-            {t("formatDescription")}
-          </p>
+          <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-paper-3 px-5 py-[18px]">
+            <span className="flex size-12 items-center justify-center rounded-[14px] border-[1.5px] border-dashed border-ink-4 text-[11px] text-ink-3">
+              {t("cardPreview.logo")}
+            </span>
+            <span className="min-w-[180px] flex-1">
+              <span className="block text-[11px] uppercase tracking-[0.08em] text-ink-3">
+                {t("cardPreview.label")}
+              </span>
+              <span className="block font-semibold text-ink">
+                {t("cardPreview.name")}
+              </span>
+              <span className="block text-[13px] text-ink-3">
+                {t("cardPreview.message")}
+              </span>
+            </span>
+            <span className="inline-flex h-9 items-center rounded-full bg-paper-2 px-3.5 text-[13px] text-ink">
+              {t("cardPreview.cta")} ↗
+            </span>
+          </div>
+          <p className="text-[14px] text-ink-3">{t("formatDescription")}</p>
           <a
             href="mailto:contact@tibiarise.app?subject=TibiaRise%20partnership"
-            className="mt-6 inline-flex w-fit items-center gap-2 rounded-sm bg-ink px-4 py-2.5 text-[13px] font-medium text-paper transition-opacity hover:opacity-90"
+            className="press mt-auto inline-flex h-[46px] items-center self-start rounded-full bg-brand px-[22px] font-semibold text-[#0D0E10] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {t("contactCta")}
-            <ArrowRight size={15} aria-hidden="true" />
           </a>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

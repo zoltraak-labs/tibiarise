@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  CircleNotch,
-  Diamond,
-  Flame,
-  Star,
-  Warning,
-} from "@phosphor-icons/react";
+import { CircleNotch, Warning } from "@phosphor-icons/react";
 import {
   buildSetups,
   CHARM_MECHANICS,
@@ -16,32 +10,32 @@ import {
   type SetupStrategy,
 } from "@tibiarise/shared/charms";
 import {
-  Button,
-  Card,
-  Input,
-  Label,
+  ProfileFrame,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  VocationAvatar,
 } from "@tibiarise/ui";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getCreatureDetails } from "@/app/actions/charm-finder";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { CHARMS } from "@/data/charms";
-import { Link } from "@/i18n/routing";
 import { normalizeCreature } from "@/lib/charm-finder/normalize";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { TibiaWikiCreature } from "@/models/tibia-data.model";
+import { useGetUserCharacters } from "@/queries/user-data.query";
 import { useCharmFinderStore } from "@/stores/charm-finder.store";
 
 interface AnalyzedCreature {
@@ -50,24 +44,65 @@ interface AnalyzedCreature {
   data?: TibiaWikiCreature;
 }
 
-function CharmDot({ color }: { color: string }) {
+/** Element colours from the canvas, keyed by the charm's element. */
+const ELEMENT_COLORS: Record<string, string> = {
+  Fire: "#FF7A45",
+  Ice: "#6CC4FF",
+  Energy: "#B47CFF",
+  Earth: "#5FCB6E",
+  Death: "#8E8A9C",
+  Holy: "#F6D365",
+  Physical: "#C9B8A6",
+};
+
+const EXAMPLE_LOG =
+  "Killed Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct";
+
+function charmColor(element?: string) {
+  return (element && ELEMENT_COLORS[element]) || "var(--color-ink-4)";
+}
+
+function Dot({ color, size = 10 }: { color: string; size?: number }) {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" style={{ flexShrink: 0 }}>
-      <rect
-        x="5"
-        y="0.5"
-        width="6.5"
-        height="6.5"
-        rx="1.5"
-        transform="rotate(45 5 5)"
-        fill={color}
-        opacity="0.85"
-      />
-    </svg>
+    <span
+      aria-hidden="true"
+      className="flex-none rounded-full"
+      style={{ width: size, height: size, background: color }}
+    />
   );
 }
 
-const UNASSIGNED_DOT_COLOR = "var(--color-ink-4)";
+/** Numbered step heading used by the three input cards. */
+function StepTitle({
+  n,
+  id,
+  children,
+}: {
+  n: number;
+  id: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <h2
+      id={id}
+      className="flex items-center gap-2.5 text-[15px] font-semibold text-ink"
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[12px] text-paper"
+      >
+        {n}
+      </span>
+      {children}
+    </h2>
+  );
+}
+
+const CARD = "rounded-[28px] bg-paper-2 p-[22px] shadow-[var(--shadow)]";
+const FIELD =
+  "h-11 w-full rounded-full border-0 bg-paper-3 px-4 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand";
+const SMALL_PILL =
+  "press min-h-11 rounded-full bg-paper-3 px-3 text-[12px] text-ink hover:opacity-80 sm:min-h-8";
 
 const BATCH_SIZE = 8;
 
@@ -86,6 +121,11 @@ export default function CharmFinderView() {
     setSlotBudget,
   } = useCharmFinderStore();
   const t = useTranslations();
+  const { data: session } = useSession();
+  const { data: myCharacters } = useGetUserCharacters(
+    session?.user?.email ?? "",
+  );
+  const [accountIndex, setAccountIndex] = useState(0);
   const [analyzerText, setAnalyzerText] = useState("");
   const [creaturesData, setCreaturesData] = useState<AnalyzedCreature[]>([]);
   const [setups, setSetups] = useState<CharmSetup[]>([]);
@@ -96,7 +136,14 @@ export default function CharmFinderView() {
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [failedCreatures, setFailedCreatures] = useState<string[]>([]);
-  const resultsRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
+
+  // Level comes from the signed-in account, so the user does not retype it.
+  const accountLevel =
+    myCharacters?.[accountIndex % (myCharacters.length || 1)]?.level;
+  useEffect(() => {
+    if (accountLevel) setCharacterLevel(accountLevel);
+  }, [accountLevel, setCharacterLevel]);
 
   const handleSelectAll = useCallback(() => {
     setSelectedCharms(CHARMS.map((c) => c.name));
@@ -268,79 +315,138 @@ export default function CharmFinderView() {
           })
         : t("CharmFinderPage.results.noResults.noElemental");
 
+  const locale = useLocale() as AppLocale;
+  const strategyTitle = (strategy: SetupStrategy) =>
+    t(`CharmFinderPage.strategies.${strategy}.title`);
+  const charmOf = (id: string) => CHARMS.find((c) => c.id === id);
+  const usedCharmIds = new Set(
+    (currentSetup?.assignments ?? []).map((a) => a.charmId),
+  );
+  const totalSlots = slotBudget === "unlimited" ? null : slotBudget;
+  const totalKills = creaturesData.reduce((sum, c) => sum + c.count, 0);
+  // The creature whose assigned charm yields the most expected damage.
+  const bestCreature = (currentSetup?.assignments ?? []).reduce<{
+    name: string;
+    value: number;
+  } | null>((best, a) => {
+    const kills = creaturesData.find((c) => c.name === a.creatureName)?.count;
+    const value = a.perProcDamage * a.procChance * (kills ?? 0);
+    return !best || value > best.value ? { name: a.creatureName, value } : best;
+  }, null);
+
+  const elementLabel = (element?: string) =>
+    element ? t(`CharmFinderPage.elements.${element}`) : "—";
+
+  const copyConfiguration = () => {
+    if (!currentSetup) return;
+    const text = creaturesData
+      .map((item) => {
+        const a = currentSetup.assignments.find(
+          (x) => x.creatureName === item.name,
+        );
+        return `${item.name}: ${a ? (charmOf(a.charmId)?.name ?? "—") : t("CharmFinderPage.results.noCharmChip")}`;
+      })
+      .join("\n");
+    navigator.clipboard.writeText(text).catch(() => {});
+    toast(t("CharmFinderPage.results.configCopied"));
+  };
+
+  const accountCharacter =
+    myCharacters?.[accountIndex % (myCharacters.length || 1)];
+  const slotLabel =
+    slotBudget === "unlimited"
+      ? t("CharmFinderPage.budgetOptions.unlimited")
+      : slotBudget === 2
+        ? t("CharmFinderPage.budgetOptions.free")
+        : t("CharmFinderPage.budgetOptions.premium");
+  const formatPercent = (value: number) =>
+    new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 0,
+    }).format(value);
+
   return (
-    <div className="px-4 sm:px-8 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 min-h-dvh mx-auto">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          {t("General.home")}
-        </Link>
-        <span>›</span>
-        <Link href="/tools" className="text-sage hover:underline">
-          {t("General.tools")}
-        </Link>
-        <span>›</span>
-        <span>{t("CharmFinderPage.title")}</span>
-      </div>
+    <div className={TOOL_PAGE_CLASS}>
+      <ToolHeader
+        backLabel={t("ToolsPage.heading")}
+        title={t("CharmFinderPage.title")}
+        description={t("CharmFinderPage.subtitle")}
+      />
 
-      {/* Page header */}
-      <div className="pb-6 mb-6 border-b border-border">
-        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-          {t("CharmFinderPage.title")}
-        </h1>
-        <p className="font-mono text-[12px] text-ink-3">
-          {t("CharmFinderPage.subtitle")}
-        </p>
-      </div>
+      <div className="flex flex-wrap items-start gap-4">
+        {/* LEFT column: the three steps */}
+        <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-4">
+          <section aria-labelledby="cf-step-1" className={CARD}>
+            <StepTitle n={1} id="cf-step-1">
+              {t("CharmFinderPage.step0.title")}
+            </StepTitle>
 
-      {/* Two-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[14px] items-start">
-        {/* LEFT column */}
-        <div className="flex flex-col gap-[14px] min-w-0">
-          {/* Card 1: Setup and Unlocked Charms */}
-          <Card radius="md" padding="md">
-            {/* Level & Budget Configuration Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 pb-4 border-b border-border">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="charm-character-level"
-                  className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3"
-                >
+            {accountCharacter && (
+              <div className="mt-3.5 flex items-center gap-3 rounded-[18px] bg-paper-3 px-3 py-2.5">
+                <ProfileFrame tier="none" size={40}>
+                  <VocationAvatar
+                    vocation={accountCharacter.vocation}
+                    name={accountCharacter.name}
+                    size="fill"
+                  />
+                </ProfileFrame>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold text-ink">
+                    {t("CharmFinderPage.step0.character", {
+                      name: accountCharacter.name,
+                      level: accountCharacter.level,
+                    })}
+                  </span>
+                  <span className="block text-[12px] text-ink-3">
+                    {t("CharmFinderPage.step0.fromAccount", {
+                      slots: slotLabel,
+                    })}
+                  </span>
+                </span>
+                {(myCharacters?.length ?? 0) > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setAccountIndex((i) => i + 1)}
+                    className={cn(SMALL_PILL, "bg-paper-2")}
+                  >
+                    {t("CharmFinderPage.step0.swap")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[13px] text-ink-3">
                   {t("CharmFinderPage.characterLevel")}
-                </Label>
-                <Input
-                  id="charm-character-level"
+                </span>
+                <input
                   type="number"
+                  min={0}
+                  inputMode="numeric"
                   placeholder={t("CharmFinderPage.form.level.placeholder")}
                   value={characterLevel || ""}
                   onChange={(e) =>
                     setCharacterLevel(parseInt(e.target.value, 10) || 0)
                   }
-                  className="h-11 sm:h-9 text-base sm:text-[13px] px-3 bg-paper border-border rounded-md"
-                  min="0"
+                  className={FIELD}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="charm-slot-budget"
-                  className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3"
-                >
+              </label>
+              <div className="flex flex-col gap-1.5">
+                <span id="slot-budget-label" className="text-[13px] text-ink-3">
                   {t("CharmFinderPage.slotBudget")}
-                </Label>
+                </span>
                 <Select
                   value={String(slotBudget)}
-                  onValueChange={(val) => {
+                  onValueChange={(value) =>
                     setSlotBudget(
-                      val === "unlimited"
+                      value === "unlimited"
                         ? "unlimited"
-                        : (parseInt(val, 10) as 2 | 6),
-                    );
-                  }}
+                        : (parseInt(value, 10) as 2 | 6),
+                    )
+                  }
                 >
-                  <SelectTrigger
-                    id="charm-slot-budget"
-                    className="w-full h-11 sm:h-9 text-base sm:text-[13px] bg-paper border-border rounded-md"
-                  >
+                  <SelectTrigger aria-labelledby="slot-budget-label">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -356,53 +462,78 @@ export default function CharmFinderView() {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-2 mb-1">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-sage-light border border-sage-mid/30 flex items-center justify-center text-sage flex-shrink-0">
-                  <Star className="w-3.5 h-3.5" weight="duotone" />
-                </div>
-                <div className="text-[14px] font-medium text-ink min-w-0">
-                  {t("CharmFinderPage.step1.title")}
-                </div>
-              </div>
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleSelectAll}
-                  className="min-h-11 sm:min-h-0 font-mono text-[10px] text-sage bg-sage-light border border-sage-mid/40 rounded-full px-3 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
-                >
-                  {t("CharmFinderPage.selectAll")}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClearAll}
-                  className="min-h-11 sm:min-h-0 font-mono text-[10px] text-ink-3 bg-paper border border-border rounded-full px-3 py-1 cursor-pointer hover:brightness-95 transition-[filter]"
-                >
-                  {t("CharmFinderPage.clearAll")}
-                </button>
-              </div>
-            </div>
-
-            <p className="text-[12px] text-ink-3 mb-3.5 ml-[38px]">
-              {t("CharmFinderPage.step1.description")}
-              {unlockedCount > 0 && (
-                <span className="text-sage font-medium">
-                  {" "}
-                  {t("CharmFinderPage.results.selectedCount", {
-                    n: unlockedCount,
-                  })}
-                  .
-                </span>
+              {selectedCharms.includes("Overpower") && (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] text-ink-3">
+                    {t("CharmFinderPage.characterHP")}
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    placeholder={t("CharmFinderPage.form.hp.placeholder")}
+                    value={characterHealth || ""}
+                    onChange={(e) =>
+                      setCharacterHealth(parseInt(e.target.value, 10) || 0)
+                    }
+                    className={FIELD}
+                  />
+                </label>
               )}
-            </p>
+              {selectedCharms.includes("Overflux") && (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] text-ink-3">
+                    {t("CharmFinderPage.characterMana")}
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    placeholder={t("CharmFinderPage.form.mana.placeholder")}
+                    value={characterMana || ""}
+                    onChange={(e) =>
+                      setCharacterMana(parseInt(e.target.value, 10) || 0)
+                    }
+                    className={FIELD}
+                  />
+                </label>
+              )}
+            </div>
+          </section>
+
+          <section aria-labelledby="cf-step-2" className={CARD}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <StepTitle n={2} id="cf-step-2">
+                {t("CharmFinderPage.step1.title")}
+              </StepTitle>
+              <span className="text-[12px] text-ink-3">
+                {t("CharmFinderPage.charmsCount", {
+                  n: unlockedCount,
+                  total: CHARMS.length,
+                })}
+              </span>
+            </div>
+            <div className="mt-2 flex gap-1.5">
+              <button
+                type="button"
+                onClick={handleSelectAll}
+                className={SMALL_PILL}
+              >
+                {t("CharmFinderPage.selectAll")}
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className={SMALL_PILL}
+              >
+                {t("CharmFinderPage.clearAll")}
+              </button>
+            </div>
 
             <TooltipProvider>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="mt-3.5 flex flex-wrap gap-1.5">
                 {CHARMS.map((charm) => {
                   const isSelected = selectedCharms.includes(charm.name);
-                  const dotColor = charm.color;
                   return (
                     <Tooltip key={charm.name}>
                       <TooltipTrigger asChild>
@@ -411,50 +542,21 @@ export default function CharmFinderView() {
                           aria-pressed={isSelected}
                           onClick={() => toggleCharm(charm.name)}
                           className={cn(
-                            "flex min-h-11 items-center gap-2 px-3 py-2 rounded-md cursor-pointer select-none text-left transition-colors border",
+                            "press inline-flex min-h-11 items-center gap-2 rounded-full pl-2 pr-3 text-[13px] sm:min-h-[34px]",
                             isSelected
-                              ? "bg-sage-light border-sage-mid/50"
-                              : "bg-paper border-border",
+                              ? "bg-paper-3 text-ink"
+                              : "text-ink-3 ring-1 ring-inset ring-border",
                           )}
                         >
-                          {/* Checkbox */}
-                          <div
-                            aria-hidden="true"
-                            className={cn(
-                              "flex-shrink-0 w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center transition-colors",
-                              isSelected
-                                ? "border-sage bg-sage"
-                                : "border-border bg-transparent",
-                            )}
-                          >
-                            {isSelected && (
-                              <svg
-                                width="8"
-                                height="8"
-                                viewBox="0 0 8 8"
-                                fill="none"
-                              >
-                                <path
-                                  d="M1.5 4L3.2 5.7L6.5 2.3"
-                                  stroke="white"
-                                  strokeWidth="1.4"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            )}
-                          </div>
-                          <CharmDot color={dotColor} />
                           <span
-                            className={cn(
-                              "text-[12px] truncate font-sans",
-                              isSelected
-                                ? "font-medium text-sage-dark"
-                                : "font-normal text-ink-2",
-                            )}
-                          >
-                            {charm.name}
-                          </span>
+                            aria-hidden="true"
+                            className="h-[18px] w-[18px] flex-none rounded-full"
+                            style={{
+                              background: charmColor(charm.element),
+                              opacity: isSelected ? 1 : 0.45,
+                            }}
+                          />
+                          {charm.name}
                         </button>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs text-xs">
@@ -465,109 +567,42 @@ export default function CharmFinderView() {
                 })}
               </div>
             </TooltipProvider>
+          </section>
 
-            {/* HP/Mana inputs for Overpower/Overflux */}
-            {(selectedCharms.includes("Overpower") ||
-              selectedCharms.includes("Overflux")) && (
-              <div className="flex gap-3 mt-4 pt-4 border-t border-border">
-                {selectedCharms.includes("Overpower") && (
-                  <div className="flex-1 space-y-1.5">
-                    <Label
-                      htmlFor="charm-character-health"
-                      className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3"
-                    >
-                      {t("CharmFinderPage.characterHP")}
-                    </Label>
-                    <Input
-                      id="charm-character-health"
-                      type="number"
-                      placeholder={t("CharmFinderPage.form.hp.placeholder")}
-                      value={characterHealth || ""}
-                      onChange={(e) =>
-                        setCharacterHealth(parseInt(e.target.value, 10) || 0)
-                      }
-                      className="h-11 sm:h-9 text-base sm:text-[13px] px-3 bg-paper border-border rounded-md"
-                      min="0"
-                    />
-                  </div>
-                )}
-                {selectedCharms.includes("Overflux") && (
-                  <div className="flex-1 space-y-1.5">
-                    <Label
-                      htmlFor="charm-character-mana"
-                      className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3"
-                    >
-                      {t("CharmFinderPage.characterMana")}
-                    </Label>
-                    <Input
-                      id="charm-character-mana"
-                      type="number"
-                      placeholder={t("CharmFinderPage.form.mana.placeholder")}
-                      value={characterMana || ""}
-                      onChange={(e) =>
-                        setCharacterMana(parseInt(e.target.value, 10) || 0)
-                      }
-                      className="h-11 sm:h-9 text-base sm:text-[13px] px-3 bg-paper border-border rounded-md"
-                      min="0"
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-          </Card>
-
-          {/* Low Blow / Savage Blow Info Card */}
           {(selectedCharms.includes("Low Blow") ||
             selectedCharms.includes("Savage Blow")) && (
-            <Card
-              radius="md"
-              padding="sm"
-              className="bg-paper-3/50 border border-border"
-            >
-              <div className="flex items-start gap-2.5">
-                <Diamond className="w-5 h-5 text-sage mt-0.5" weight="fill" />
-                <div className="space-y-1">
-                  <div className="text-[12px] font-semibold text-ink">
-                    {t("CharmFinderPage.results.critInfoTitle")}
-                  </div>
-                  <p className="text-[11px] text-ink-3 leading-relaxed">
-                    {t("CharmFinderPage.results.critInfoNote")}
-                  </p>
-                </div>
+            <aside className="rounded-[22px] bg-paper-3 p-4">
+              <div className="text-[13px] font-semibold text-ink">
+                {t("CharmFinderPage.results.critInfoTitle")}
               </div>
-            </Card>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-3">
+                {t("CharmFinderPage.results.critInfoNote")}
+              </p>
+            </aside>
           )}
 
-          {/* Card 2: Hunt Log */}
-          <Card radius="md" padding="md">
-            <div className="flex items-center gap-2.5 mb-1">
-              <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-paper border border-border flex items-center justify-center text-ink-3 flex-shrink-0">
-                <svg
-                  width="13"
-                  height="13"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="16" y1="13" x2="8" y2="13" />
-                  <line x1="16" y1="17" x2="8" y2="17" />
-                </svg>
-              </div>
-              <div className="text-[14px] font-medium text-ink">
+          <section aria-labelledby="cf-step-3" className={CARD}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <StepTitle n={3} id="cf-step-3">
                 {t("CharmFinderPage.step2.title")}
-              </div>
+              </StepTitle>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnalyzerText(EXAMPLE_LOG);
+                  setAnalysisError(null);
+                }}
+                className={SMALL_PILL}
+              >
+                {t("CharmFinderPage.useExample")}
+              </button>
             </div>
-            <p className="text-[12px] text-ink-3 mb-3 ml-[38px]">
-              {t("CharmFinderPage.step2.description")}
-            </p>
-
-            <Textarea
+            <textarea
               aria-label={t("CharmFinderPage.step2.title")}
+              aria-describedby="cf-log-hint"
+              rows={7}
               placeholder={t("CharmFinderPage.form.log.placeholder")}
-              className="min-h-[160px] font-mono text-base sm:text-[11.5px] bg-paper border border-border rounded-md resize-y focus-visible:ring-sage/30 focus-visible:border-sage/50 text-ink"
+              className="mt-3.5 w-full resize-y rounded-[18px] border-0 bg-paper-3 px-4 py-3.5 font-mono text-base leading-[1.6] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-brand sm:text-[12px]"
               value={analyzerText}
               onChange={(e) => setAnalyzerText(e.target.value)}
               onKeyDown={(e) => {
@@ -577,457 +612,401 @@ export default function CharmFinderView() {
                 }
               }}
             />
+            <p id="cf-log-hint" className="mt-2 text-[12px] text-ink-3">
+              {t("CharmFinderPage.step2.hint")}
+            </p>
 
             {analysisError && (
               <div
                 role="alert"
-                className="font-mono text-[11px] text-terra bg-terra-light border border-terra-light rounded-[var(--radius-sm)] px-3 py-2 mt-2.5 flex items-center gap-2"
+                className="mt-2.5 flex items-center gap-2 rounded-[14px] bg-paper-3 px-3 py-2 text-[12px] text-danger"
               >
-                <Warning className="w-3.5 h-3.5 flex-shrink-0" />
+                <Warning className="h-3.5 w-3.5 flex-shrink-0" />
                 {analysisError}
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 mt-3.5">
-              <span className="font-mono text-[10px] text-ink-3 min-w-0">
-                {t("CharmFinderPage.step2.hint")}
-              </span>
-              <Button
-                onClick={handleAnalyze}
-                disabled={isAnalyzing}
-                className="h-11 sm:h-9 px-4 text-[13px] font-medium bg-ink text-paper hover:opacity-90 rounded-md gap-2 border-none"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <CircleNotch className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />
-                    {t("CharmFinderPage.analyzeButton.loading")}
-                  </>
-                ) : (
-                  t("CharmFinderPage.analyzeButton.idle")
-                )}
-              </Button>
-            </div>
-          </Card>
+            <button
+              type="button"
+              onClick={handleAnalyze}
+              disabled={isAnalyzing}
+              className="press mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-[#0d0e10] disabled:opacity-60"
+            >
+              {isAnalyzing ? (
+                <>
+                  <CircleNotch className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                  {t("CharmFinderPage.analyzeButton.loading")}
+                </>
+              ) : (
+                t("CharmFinderPage.analyzeButton.idle")
+              )}
+            </button>
+          </section>
         </div>
 
-        {/* RIGHT column — Results */}
-        <div ref={resultsRef} className="min-w-0">
-          <Card radius="md" padding="md" className="min-h-[300px]">
-            <div className="flex items-center gap-2.5 mb-1">
-              <div
-                className={`w-7 h-7 rounded-[var(--radius-sm)] flex items-center justify-center flex-shrink-0 transition-colors ${
-                  setups.length > 0
-                    ? "bg-sage-light border border-sage-mid/30 text-sage"
-                    : "bg-paper-3 border border-border text-ink-3"
-                }`}
+        {/* RIGHT column: results */}
+        <section
+          ref={resultsRef}
+          aria-labelledby="cf-results"
+          className="min-w-0 flex-[1.3_1_520px] rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2
+                id="cf-results"
+                className="font-display text-[24px] font-semibold tracking-[-0.015em] text-ink"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
               >
-                <svg
-                  width="13"
-                  height="13"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-              </div>
-              <div className="text-[14px] font-medium text-ink">
                 {t("CharmFinderPage.emptyState.title")}
-              </div>
-            </div>
-            <p className="text-[12px] text-ink-3 mb-4 ml-[38px]">
-              {t("CharmFinderPage.emptyState.description")}
-            </p>
-
-            {/* Loading */}
-            {isAnalyzing && (
-              <div
-                role="status"
-                aria-label={t("CharmFinderPage.results.analyzing")}
-                className="flex flex-col items-center justify-center py-16 gap-3"
-              >
-                <CircleNotch className="w-8 h-8 text-sage animate-spin motion-reduce:animate-none" />
-                <span
-                  aria-hidden="true"
-                  className="font-mono text-[11px] text-ink-3 tracking-[0.06em] uppercase"
-                >
-                  {t("CharmFinderPage.results.analyzing")}
-                </span>
-              </div>
-            )}
-
-            {/* Empty state (first use) */}
-            {!isAnalyzing && !hasAnalyzed && (
-              <div className="flex flex-col items-center text-center py-10 gap-4">
-                <div className="opacity-15">
-                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                    <rect
-                      x="20"
-                      y="2"
-                      width="25"
-                      height="25"
-                      rx="4"
-                      transform="rotate(45 20 20)"
-                      fill="var(--color-sage)"
-                    />
-                    <rect
-                      x="20"
-                      y="8"
-                      width="14"
-                      height="14"
-                      rx="2"
-                      transform="rotate(45 20 20)"
-                      fill="var(--color-paper-2)"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-[13px] font-medium text-ink-2 mb-1.5">
-                    {t("CharmFinderPage.emptyState.noAnalysis")}
-                  </div>
-                  <p className="text-[12px] text-ink-3 leading-relaxed max-w-[260px] mx-auto">
-                    {t("CharmFinderPage.emptyState.instruction")}
-                  </p>
-                </div>
-                {/* Tips box */}
-                <div className="w-full bg-paper border border-border rounded-[var(--radius-sm)] p-3.5 text-left mt-1">
-                  <div className="text-[12px] font-medium text-ink mb-2.5 flex items-center gap-1.5">
-                    {t("CharmFinderPage.tips.title")}
-                  </div>
-                  <ul className="flex flex-col gap-1.5">
-                    {[
-                      t("CharmFinderPage.tips.tip1"),
-                      t("CharmFinderPage.tips.tip2"),
-                      t("CharmFinderPage.tips.tip3"),
-                    ].map((tip, i) => (
-                      <li
-                        key={i}
-                        className="flex gap-2 text-[11px] text-ink-3 leading-snug"
-                      >
-                        <span className="text-sage font-mono text-[10px] mt-0.5 flex-shrink-0">
-                          →
-                        </span>
-                        {tip}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-
-            {/* Fatal analysis error */}
-            {!isAnalyzing &&
-              hasAnalyzed &&
-              analysisError &&
-              !hasAssignments && (
-                <div className="flex flex-col items-start gap-4 py-10">
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-terra-light border border-terra/30 flex items-center justify-center text-terra flex-shrink-0">
-                      <Warning className="w-3.5 h-3.5" weight="duotone" />
-                    </div>
-                    <p className="text-[12px] text-ink-2 leading-relaxed">
-                      {analysisError}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleAnalyze}
-                    className="min-h-11 sm:min-h-9 px-4 font-mono text-[10px] text-terra bg-paper border border-terra/40 rounded-full cursor-pointer hover:brightness-95 transition-[filter]"
-                  >
-                    {t("CharmFinderPage.results.noResults.retry")}
-                  </button>
-                </div>
-              )}
-
-            {/* No results after a completed analysis */}
-            {!isAnalyzing &&
-              hasAnalyzed &&
-              !analysisError &&
-              !hasAssignments && (
-                <div className="flex flex-col items-start gap-4 py-10">
-                  <div role="status" className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-[var(--radius-sm)] bg-paper-3 border border-border flex items-center justify-center text-ink-3 flex-shrink-0">
-                      <Warning className="w-3.5 h-3.5" weight="duotone" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-ink mb-1">
-                        {t("CharmFinderPage.results.noResults.title")}
-                      </div>
-                      <p className="text-[12px] text-ink-3 leading-relaxed">
-                        {noResultsDescription}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handleAnalyze}
-                      className="min-h-11 sm:min-h-9 px-4 font-mono text-[10px] text-sage bg-sage-light border border-sage-mid/40 rounded-full cursor-pointer hover:brightness-95 transition-[filter]"
-                    >
-                      {t("CharmFinderPage.results.noResults.retry")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      className="min-h-11 sm:min-h-9 px-4 font-mono text-[10px] text-ink-3 bg-paper border border-border rounded-full cursor-pointer hover:brightness-95 transition-[filter]"
-                    >
-                      {t("CharmFinderPage.results.clear")}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-            {/* Results Output */}
-            {!isAnalyzing &&
-            setups.length > 0 &&
-            currentSetup &&
-            hasAssignments ? (
-              <div>
-                <p className="sr-only" role="status">
-                  {t("CharmFinderPage.results.resultsSummary", {
+              </h2>
+              {hasAssignments && currentSetup ? (
+                <p className="mt-0.5 text-[13px] text-ink-3">
+                  {t("CharmFinderPage.results.summary", {
                     creatures: creaturesData.length,
-                    assigned: currentSetup.assignments.length,
+                    assigned: creaturesData.filter((c) =>
+                      currentSetup.assignments.some(
+                        (a) => a.creatureName === c.name,
+                      ),
+                    ).length,
+                    kills: formatNumber(totalKills, locale),
                   })}
                 </p>
-
-                {/* Partial results warning banner */}
-                {failedCreatures.length > 0 && (
-                  <div
-                    role="status"
-                    className="flex flex-wrap items-center gap-2.5 bg-paper-2 border border-terra rounded-md px-3 py-2.5 mb-4"
-                  >
-                    <Warning className="w-4 h-4 text-terra flex-shrink-0" />
-                    <span className="flex-1 min-w-[160px] font-mono text-[11px] text-ink-2">
-                      {t("CharmFinderPage.results.partialWarning", {
-                        total: creaturesData.length,
-                        matched: creaturesData.filter(
-                          (c) => c.data !== undefined,
-                        ).length,
-                        failed: failedCreatures.length,
-                      })}
-                    </span>
+              ) : (
+                <p className="mt-0.5 text-[13px] text-ink-3">
+                  {t("CharmFinderPage.emptyState.description")}
+                </p>
+              )}
+            </div>
+            {setups.length > 0 && hasAssignments && !isAnalyzing && (
+              <div
+                role="group"
+                aria-label={t("CharmFinderPage.criteria")}
+                className="flex flex-wrap gap-0.5 rounded-full bg-paper-3 p-1"
+              >
+                {setups.map((setup) => {
+                  const isActive = activeStrategy === setup.strategy;
+                  return (
                     <button
+                      key={setup.strategy}
                       type="button"
-                      onClick={handleRetryFailed}
-                      disabled={isRetrying}
-                      className="min-h-11 sm:min-h-0 flex items-center gap-1.5 font-mono text-[10px] text-terra bg-paper border border-terra/40 rounded-full px-3 py-1 cursor-pointer hover:brightness-95 transition-[filter] disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {isRetrying && (
-                        <CircleNotch className="w-3 h-3 animate-spin motion-reduce:animate-none" />
+                      aria-pressed={isActive}
+                      onClick={() => setActiveStrategy(setup.strategy)}
+                      className={cn(
+                        "press min-h-11 rounded-full px-3 text-[12px] sm:min-h-[30px]",
+                        isActive
+                          ? "bg-paper-2 font-medium text-ink"
+                          : "text-ink-3",
                       )}
-                      {t("CharmFinderPage.results.retryFailed")}
-                    </button>
-                  </div>
-                )}
-
-                {/* Summary tiles */}
-                <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_auto] gap-2 mb-4">
-                  {[
-                    {
-                      label: t("CharmFinderPage.results.creatures"),
-                      value: creaturesData.length,
-                    },
-                    {
-                      label: t("CharmFinderPage.results.slotsUsed"),
-                      value: `${currentSetup.assignments.length} / ${
-                        slotBudget === "unlimited" ? "∞" : slotBudget
-                      }`,
-                    },
-                  ].map((s) => (
-                    <div
-                      key={s.label}
-                      className="flex-1 min-w-0 bg-paper border border-border rounded-md px-3 py-2.5"
                     >
-                      <div className="font-mono text-[18px] font-medium text-ink tracking-[-0.02em] leading-none">
-                        {s.value}
-                      </div>
-                      <div className="font-mono text-[10px] text-ink-3 mt-1">
-                        {s.label}
-                      </div>
-                    </div>
-                  ))}
+                      {strategyTitle(setup.strategy)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {isAnalyzing && (
+            <div
+              role="status"
+              aria-label={t("CharmFinderPage.results.analyzing")}
+              className="flex flex-col items-center justify-center gap-3 py-16"
+            >
+              <CircleNotch className="h-8 w-8 animate-spin text-brand-text motion-reduce:animate-none" />
+              <span aria-hidden="true" className="text-[13px] text-ink-3">
+                {t("CharmFinderPage.results.analyzing")}
+              </span>
+            </div>
+          )}
+
+          {/* Empty state: always teaches the next step */}
+          {!isAnalyzing && !hasAnalyzed && (
+            <div className="mt-5 rounded-[22px] bg-paper-3 p-5">
+              <div className="text-[14px] font-semibold text-ink">
+                {t("CharmFinderPage.emptyState.noAnalysis")}
+              </div>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
+                {t("CharmFinderPage.emptyState.instruction")}
+              </p>
+              <ul className="mt-3 flex flex-col gap-1.5">
+                {[
+                  t("CharmFinderPage.tips.tip1"),
+                  t("CharmFinderPage.tips.tip2"),
+                  t("CharmFinderPage.tips.tip3"),
+                ].map((tip) => (
+                  <li key={tip} className="flex gap-2 text-[12px] text-ink-3">
+                    <span aria-hidden="true" className="text-brand-text">
+                      →
+                    </span>
+                    {tip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {!isAnalyzing && hasAnalyzed && analysisError && !hasAssignments && (
+            <div className="mt-5 flex flex-col items-start gap-3 rounded-[22px] bg-paper-3 p-5">
+              <p role="alert" className="text-[13px] text-danger">
+                {analysisError}
+              </p>
+              <button
+                type="button"
+                onClick={handleAnalyze}
+                className={cn(SMALL_PILL, "bg-paper-2 px-4")}
+              >
+                {t("CharmFinderPage.results.noResults.retry")}
+              </button>
+            </div>
+          )}
+
+          {/* A finished analysis without a result is explained, not an error */}
+          {!isAnalyzing && hasAnalyzed && !analysisError && !hasAssignments && (
+            <div className="mt-5 flex flex-col items-start gap-3 rounded-[22px] bg-paper-3 p-5">
+              <div role="status">
+                <div className="text-[14px] font-semibold text-ink">
+                  {t("CharmFinderPage.results.noResults.title")}
+                </div>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
+                  {noResultsDescription}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleAnalyze}
+                  className={cn(SMALL_PILL, "bg-paper-2 px-4")}
+                >
+                  {t("CharmFinderPage.results.noResults.retry")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className={cn(SMALL_PILL, "bg-paper-2 px-4")}
+                >
+                  {t("CharmFinderPage.results.clear")}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!isAnalyzing && currentSetup && hasAssignments && (
+            <div>
+              <p className="sr-only" role="status">
+                {t("CharmFinderPage.results.resultsSummary", {
+                  creatures: creaturesData.length,
+                  assigned: currentSetup.assignments.length,
+                })}
+              </p>
+
+              {failedCreatures.length > 0 && (
+                <div
+                  role="status"
+                  className="mt-4 flex flex-wrap items-center gap-2.5 rounded-[18px] bg-paper-3 px-4 py-3"
+                >
+                  <span className="min-w-[160px] flex-1 text-[12px] text-ink-2">
+                    {t("CharmFinderPage.results.partialWarning", {
+                      total: creaturesData.length,
+                      matched: matchedCount,
+                      failed: failedCreatures.length,
+                    })}
+                  </span>
                   <button
                     type="button"
-                    onClick={handleClear}
-                    className="col-span-2 sm:col-span-1 min-h-11 self-stretch px-3.5 bg-paper border border-border rounded-md font-mono text-[10px] text-ink-3 cursor-pointer hover:brightness-95 transition-[filter]"
+                    onClick={handleRetryFailed}
+                    disabled={isRetrying}
+                    className={cn(
+                      SMALL_PILL,
+                      "flex items-center gap-1.5 bg-paper-2 disabled:opacity-50",
+                    )}
                   >
-                    {t("CharmFinderPage.results.clear")}
+                    {isRetrying && (
+                      <CircleNotch className="h-3 w-3 animate-spin motion-reduce:animate-none" />
+                    )}
+                    {t("CharmFinderPage.results.retryFailed")}
                   </button>
                 </div>
+              )}
 
-                {/* Strategy Tabs */}
-                <div className="flex flex-wrap border-b border-border mb-4">
-                  {setups.map((setup) => {
-                    const isActive = activeStrategy === setup.strategy;
-                    return (
-                      <button
-                        key={setup.strategy}
-                        type="button"
-                        onClick={() => setActiveStrategy(setup.strategy)}
-                        className={cn(
-                          "min-h-11 px-4 py-2.5 font-sans text-[12px] font-medium border-b-2 -mb-[2px] transition-colors cursor-pointer",
-                          isActive
-                            ? "border-sage text-sage font-semibold"
-                            : "border-transparent text-ink-3 hover:text-ink-2",
-                        )}
-                        aria-pressed={isActive}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <span>
-                            {t(
-                              `CharmFinderPage.strategies.${setup.strategy}.title`,
-                            )}
+              {/* Slots, drawn: used and free */}
+              <ul
+                aria-label={t("CharmFinderPage.results.slotsUsed")}
+                className="mt-[18px] flex gap-2"
+              >
+                {Array.from({
+                  length: Math.max(totalSlots ?? usedCharmIds.size, 1),
+                }).map((_, index) => {
+                  const id = [...usedCharmIds][index];
+                  const charm = id ? charmOf(id) : undefined;
+                  return (
+                    <li
+                      key={index}
+                      className={cn(
+                        "flex h-14 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-dashed px-1 text-[12px] font-semibold",
+                        charm
+                          ? "border-transparent bg-paper-3 text-ink"
+                          : "border-ink-4 text-ink-3",
+                      )}
+                    >
+                      {charm && <Dot color={charmColor(charm.element)} />}
+                      <span className="truncate">
+                        {charm?.name ?? t("CharmFinderPage.results.free")}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-[12px] text-ink-3">
+                {totalSlots === null
+                  ? t("CharmFinderPage.results.slotsUnlimited", {
+                      used: usedCharmIds.size,
+                    })
+                  : t("CharmFinderPage.results.slotsLine", {
+                      used: usedCharmIds.size,
+                      total: totalSlots,
+                      free: Math.max(totalSlots - usedCharmIds.size, 0),
+                    })}
+              </p>
+              <p className="mt-1 text-[12px] text-ink-3">
+                {t(`CharmFinderPage.strategies.${activeStrategy}.description`)}
+              </p>
+
+              {/* One card per creature */}
+              <ul className="mt-[18px] flex flex-col gap-2.5">
+                {creaturesData.map((item) => {
+                  const assignment = currentSetup.assignments.find(
+                    (a) => a.creatureName === item.name,
+                  );
+                  const charm = assignment
+                    ? charmOf(assignment.charmId)
+                    : undefined;
+                  const mod = assignment
+                    ? Math.round((assignment.elementMod - 1) * 100)
+                    : 0;
+                  return (
+                    <li
+                      key={item.name}
+                      data-reveal=""
+                      className="rounded-[22px] bg-paper-3 px-[18px] py-4"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <span className="flex h-11 w-11 flex-none items-center justify-center overflow-hidden rounded-[14px] bg-paper-2 font-semibold text-ink-3">
+                          {item.data?.image_url ? (
+                            <Image
+                              src={item.data.image_url}
+                              alt=""
+                              width={32}
+                              height={32}
+                              className="object-contain"
+                              unoptimized
+                            />
+                          ) : (
+                            item.name.charAt(0).toUpperCase()
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold capitalize text-ink">
+                            {item.name}
                           </span>
-                          <span className="font-mono text-[9px] bg-paper border px-1.5 py-0.2 rounded-full">
-                            {t("CharmFinderPage.results.efficiency", {
-                              pct: setup.efficiency.toFixed(0),
+                          <span className="block text-[12px] text-ink-3">
+                            {t("CharmFinderPage.results.killsCount", {
+                              n: formatNumber(item.count, locale),
                             })}
+                            {assignment && bestCreature?.name === item.name
+                              ? ` · ${t("CharmFinderPage.results.bestEarner")}`
+                              : ""}
+                            {!assignment && item.data
+                              ? ` · ${t("CharmFinderPage.results.noCharmReason")}`
+                              : ""}
+                            {!item.data
+                              ? ` · ${t("CharmFinderPage.results.unmatched")}`
+                              : ""}
                           </span>
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Strategy Description */}
-                <div className="mb-4 bg-paper border border-border p-3 rounded-md flex items-start gap-2">
-                  <Flame
-                    className="w-4 h-4 text-sage mt-0.5 flex-shrink-0"
-                    weight="fill"
-                  />
-                  <p className="text-[12px] text-ink-3 leading-relaxed">
-                    {t(
-                      `CharmFinderPage.strategies.${activeStrategy}.description`,
-                    )}
-                  </p>
-                </div>
-
-                {/* Best config — assignment rows */}
-                <div className="divide-y divide-border/40">
-                  {creaturesData.map((item, i) => {
-                    const assignment = currentSetup.assignments.find(
-                      (a) => a.creatureName === item.name,
-                    );
-                    const assignedCharm = assignment
-                      ? CHARMS.find((c) => c.id === assignment.charmId)
-                      : null;
-
-                    const maxCount = Math.max(
-                      ...creaturesData.map((c) => c.count),
-                    );
-                    const progress = Math.min(
-                      99,
-                      Math.round((item.count / Math.max(maxCount, 1)) * 100),
-                    );
-                    const dotColor = assignedCharm
-                      ? assignedCharm.color
-                      : UNASSIGNED_DOT_COLOR;
-
-                    return (
-                      <div key={i} className="py-4 space-y-2.5">
-                        <div className="grid grid-cols-[20px_minmax(0,1fr)] sm:grid-cols-[20px_minmax(0,1fr)_auto] gap-2.5 items-center">
-                          <span className="font-mono text-[10px] text-ink-3 text-center">
-                            {i + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 mb-1.5 min-w-0">
-                              {item.data?.image_url && (
-                                <Image
-                                  src={item.data.image_url}
-                                  alt={item.name}
-                                  width={20}
-                                  height={20}
-                                  className="object-contain flex-shrink-0"
-                                  unoptimized
-                                />
-                              )}
-                              <span className="text-[13px] font-medium text-ink capitalize truncate">
-                                {item.name}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="flex-1 h-[3px] bg-paper border rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-sage rounded-full transition-all duration-500 motion-reduce:transition-none"
-                                  style={{ width: `${progress}%` }}
-                                />
-                              </div>
-                              <span className="font-mono text-[10px] text-ink-3 flex-shrink-0">
-                                {item.count.toLocaleString()}x
-                              </span>
-                            </div>
-                          </div>
-                          {assignedCharm ? (
-                            <div className="col-start-2 sm:col-start-auto justify-self-start flex items-center gap-1.5 bg-sage-light border border-sage-mid/40 px-2.5 py-1 rounded-full">
-                              <CharmDot color={dotColor} />
-                              <span className="font-mono text-[10px] font-medium whitespace-nowrap text-sage-dark">
-                                {assignedCharm.name}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="col-start-2 sm:col-start-auto text-[11px] text-ink-3">
-                              —
-                            </span>
+                        <span
+                          className={cn(
+                            "inline-flex h-[34px] flex-none items-center gap-2 rounded-full pl-2.5 pr-3.5 text-[13px] font-semibold",
+                            charm ? "bg-paper-2 text-ink" : "text-ink-3",
                           )}
-                        </div>
-
-                        {/* Explained setup details block */}
-                        {assignment && (
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-paper border border-border/80 rounded-[var(--radius-sm)] p-2.5 sm:ml-[30px]">
-                            <div className="space-y-0.5 min-w-0">
-                              <div className="text-[9px] uppercase tracking-wider text-ink-3 font-mono">
-                                {t("CharmFinderPage.results.weaknessLabel")}
-                              </div>
-                              <div className="text-[11px] font-medium text-ink capitalize truncate">
-                                {assignment.element
-                                  ? `${assignment.element} ${(assignment.elementMod * 100).toFixed(0)}%`
-                                  : "—"}
-                              </div>
-                            </div>
-                            <div className="space-y-0.5 min-w-0">
-                              <div className="text-[9px] uppercase tracking-wider text-ink-3 font-mono">
-                                {t("CharmFinderPage.results.dmgProcLabel")}
-                              </div>
-                              <div className="text-[11px] font-mono font-medium text-ink truncate">
-                                {t("CharmFinderPage.results.dmgValue", {
-                                  n: assignment.perProcDamage.toLocaleString(),
-                                })}
-                              </div>
-                            </div>
-                            <div className="space-y-0.5 min-w-0">
-                              <div className="text-[9px] uppercase tracking-wider text-ink-3 font-mono">
-                                {t("CharmFinderPage.results.procChanceLabel")}
-                              </div>
-                              <div className="text-[11px] font-mono font-medium text-ink truncate">
-                                {(assignment.procChance * 100).toFixed(0)}%
-                              </div>
-                            </div>
-                            <div className="sm:col-span-3 mt-1.5 pt-1.5 border-t border-border/40 text-[10.5px] text-ink-2 italic leading-relaxed">
-                              {t(
-                                `CharmFinderPage.results.rationales.${assignment.rationale}`,
-                              )}
-                            </div>
-                          </div>
-                        )}
+                        >
+                          <Dot
+                            color={
+                              charm
+                                ? charmColor(charm.element)
+                                : "var(--color-ink-4)"
+                            }
+                            size={14}
+                          />
+                          {charm?.name ??
+                            t("CharmFinderPage.results.noCharmChip")}
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
+                      {assignment && (
+                        <dl className="mt-3 grid grid-cols-3 gap-2">
+                          <div className="rounded-[14px] bg-paper-2 px-3 py-2.5">
+                            <dt className="text-[11px] text-ink-3">
+                              {t("CharmFinderPage.results.weaknessLabel")}
+                            </dt>
+                            <dd className="text-[14px] font-semibold text-ink">
+                              {mod === 0
+                                ? t("CharmFinderPage.results.neutral")
+                                : `${elementLabel(assignment.element)} ${mod > 0 ? "+" : "−"}${Math.abs(mod)}%`}
+                            </dd>
+                          </div>
+                          <div className="rounded-[14px] bg-paper-2 px-3 py-2.5">
+                            <dt className="text-[11px] text-ink-3">
+                              {t("CharmFinderPage.results.dmgProcLabel")}
+                            </dt>
+                            <dd className="text-[14px] font-semibold text-ink">
+                              {t("CharmFinderPage.results.dmgValue", {
+                                n: formatNumber(
+                                  Math.round(
+                                    Math.max(0, assignment.perProcDamage),
+                                  ),
+                                  locale,
+                                ),
+                              })}
+                            </dd>
+                          </div>
+                          <div className="rounded-[14px] bg-paper-2 px-3 py-2.5">
+                            <dt className="text-[11px] text-ink-3">
+                              {t("CharmFinderPage.results.procChanceLabel")}
+                            </dt>
+                            <dd className="text-[14px] font-semibold text-ink">
+                              {formatPercent(assignment.procChance)}
+                            </dd>
+                          </div>
+                        </dl>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
 
-                {/* Footer note */}
-                <div className="mt-4 p-3 bg-sage-light border border-sage-mid/30 rounded-[var(--radius-sm)]">
-                  <p className="font-mono text-[10.5px] text-sage leading-relaxed">
-                    {t("CharmFinderPage.results.footerNote")}
-                  </p>
-                </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={copyConfiguration}
+                  className="press h-11 rounded-full bg-paper-3 px-[18px] text-[14px] text-ink hover:opacity-80"
+                >
+                  {t("CharmFinderPage.results.copyConfig")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="press h-11 rounded-full px-[18px] text-[14px] text-ink-3 hover:text-ink"
+                >
+                  {t("CharmFinderPage.results.clear")}
+                </button>
               </div>
-            ) : null}
-          </Card>
-        </div>
-        <PartnershipCard placement="charm-finder-results" className="mt-6" />
+              <p className="mt-3 text-[12px] leading-relaxed text-ink-3">
+                {t("CharmFinderPage.results.footerNote")}
+              </p>
+            </div>
+          )}
+        </section>
       </div>
+      <PartnershipCard placement="charm-finder-results" className="mt-2" />
     </div>
   );
 }

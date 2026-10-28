@@ -8,11 +8,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
-  Switch,
+  Toggle,
 } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface CookiePreferencesDialogProps {
   open: boolean;
@@ -30,6 +29,11 @@ export function CookiePreferencesDialog({
   const t = useTranslations("CookieConsent.dialog");
   const [analytics, setAnalytics] = useState(initialAnalytics);
 
+  // Reopening the dialog starts from the saved choice.
+  useEffect(() => {
+    if (open) setAnalytics(initialAnalytics);
+  }, [open, initialAnalytics]);
+
   const handleSave = () => {
     onSave(analytics);
     onOpenChange(false);
@@ -37,61 +41,46 @@ export function CookiePreferencesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="rounded-[28px] border-0 bg-paper-2 shadow-[var(--shadow-lg)] sm:max-w-[500px]">
         <DialogHeader className="space-y-2">
-          <DialogTitle className="text-2xl font-sans font-medium text-foreground">
+          <DialogTitle className="text-xl font-semibold tracking-[-0.02em] text-ink">
             {t("title")}
           </DialogTitle>
-          <DialogDescription className="text-sm text-ink leading-relaxed">
+          <DialogDescription className="text-sm leading-relaxed text-ink-2">
             {t("description")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-6 border-y border-border/30">
-          {/* Necessary Cookies Option */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Label className="text-base font-semibold text-foreground">
-                {t("essential.title")}
-              </Label>
-              <p className="text-xs text-ink leading-relaxed">
-                {t("essential.description")}
-              </p>
-            </div>
-            <Switch checked disabled className="mt-1" />
+        <div className="flex flex-col gap-2 py-2">
+          <div className="rounded-[18px] bg-paper-3 px-4 py-2">
+            <Toggle
+              label={t("essential.title")}
+              description={t("essential.description")}
+              checked
+              disabled
+            />
           </div>
-
-          {/* Analytics Cookies Option */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Label className="text-base font-semibold text-foreground">
-                {t("analytics.title")}
-              </Label>
-              <p className="text-xs text-ink leading-relaxed">
-                {t("analytics.description")}
-              </p>
-            </div>
-            <Switch
+          <div className="rounded-[18px] bg-paper-3 px-4 py-2">
+            <Toggle
+              label={t("analytics.title")}
+              description={t("analytics.description")}
               checked={analytics}
               onCheckedChange={setAnalytics}
-              className="mt-1"
             />
           </div>
         </div>
 
-        <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+        <DialogFooter className="flex-col gap-2 sm:flex-row">
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={() => onOpenChange(false)}
-            className="w-full sm:w-auto rounded-xl border-border/50 hover:bg-muted/30"
+            className="w-full sm:w-auto"
           >
-            {t("essential.title") === "Necessary Cookies"
-              ? "Cancel"
-              : "Cancelar"}
+            {t("cancel")}
           </Button>
           <Button
             onClick={handleSave}
-            className="w-full sm:w-auto bg-primary text-primary-foreground font-semibold rounded-xl"
+            className="w-full font-semibold sm:w-auto"
           >
             {t("save")}
           </Button>

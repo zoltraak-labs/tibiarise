@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  SoftTable,
+  SoftTableBody,
+  SoftTableCell,
+  SoftTableHead,
+  SoftTableHeaderCell,
+  SoftTableRow,
+  VocationAvatar,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
@@ -11,26 +20,28 @@ import {
   sessionTotals,
 } from "@/domains/public-party";
 import { Link } from "@/i18n/routing";
+import type { AppLocale } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PublicPartyData } from "@/services/party/get-public-party";
 import type { WorldPartyRankEntry } from "@/services/party/get-world-party-ranking";
 import {
+  formatCount,
   formatDate,
   formatDay,
   formatDuration,
-  formatShort,
+  formatGold,
+  formatXp,
   percent,
+  splitUnit,
 } from "./format";
 import { PartyHeader } from "./party-header";
 import {
   EmptyPanel,
-  HeroCard,
-  HeroGrid,
+  Kpi,
+  KpiGrid,
   Meter,
-  MetricLabel,
   Panel,
   SectionHeading,
-  StatCard,
 } from "./primitives";
 
 const WINDOW_DAYS = 30;
@@ -43,7 +54,7 @@ export function PublicPartyXpView({
   worldRanking: WorldPartyRankEntry[];
 }) {
   const t = useTranslations("PublicParty");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const { party, recentSessions } = data;
 
   const metrics = useMemo(() => {
@@ -57,7 +68,6 @@ export function PublicPartyXpView({
       totals,
       contributions,
       totalXp,
-      hours: totals.minutes / 60,
       xpPerHour: totals.minutes > 0 ? totalXp / (totals.minutes / 60) : 0,
       progression: memberLevelProgression(party.members),
       consistency: huntConsistency(daily),
@@ -90,9 +100,12 @@ export function PublicPartyXpView({
     0,
   );
   const world = party.members[0]?.character.world ?? "—";
+  const totalXpParts = splitUnit(formatXp(totalXp, locale));
+  const xpPerHourParts = splitUnit(formatXp(xpPerHour, locale));
+  const lastDayIndex = consistency.days.length - 1;
 
   return (
-    <div className="max-w-[1120px] mx-auto px-6 pb-16">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
       <PartyHeader
         name={party.name}
         kindLabel={t("kind.xp")}
@@ -102,171 +115,193 @@ export function PublicPartyXpView({
           date: formatDate(party.createdAt, locale),
         })}
         description={party.description}
-        memberNames={party.members.map((member) => member.character.name)}
+        members={party.members.map((member) => ({
+          name: member.character.name,
+          vocation: member.character.vocation,
+        }))}
         meta={`${t("header.members", { count: party.members.length })} · ${t(
           "header.sessions",
           { count: totals.count },
         )}`}
       />
 
-      <HeroGrid>
-        <HeroCard
+      <KpiGrid label={t("summaryLabel")}>
+        <Kpi
           label={t("stats.xpTotal", { days: WINDOW_DAYS })}
-          value={formatShort(totalXp)}
-          footnote={
-            xpPerHour > 0
-              ? t("stats.xpPerHourFootnote", { value: formatShort(xpPerHour) })
-              : undefined
-          }
-          footnoteTone="positive"
+          value={totalXp > 0 ? totalXpParts.value : "—"}
+          unit={totalXpParts.unit}
+          detail={formatCount(totalXp, locale)}
+          accent
         />
-        <StatCard
+        <Kpi
           label={t("stats.xpPerHour")}
-          value={xpPerHour > 0 ? formatShort(xpPerHour) : "—"}
+          value={xpPerHour > 0 ? xpPerHourParts.value : "—"}
+          unit={xpPerHourParts.unit}
         />
-        <StatCard
+        <Kpi
           label={t("stats.huntTime")}
           value={totals.minutes > 0 ? formatDuration(totals.minutes) : "—"}
         />
-        <StatCard
+        <Kpi
           label={t("stats.streak")}
-          value={t("stats.days", { count: consistency.currentStreak })}
+          value={formatCount(consistency.currentStreak, locale)}
+          unit={t("stats.daysUnit", { count: consistency.currentStreak })}
         />
-      </HeroGrid>
+      </KpiGrid>
 
-      <div className="grid gap-7 items-start grid-cols-1 lg:grid-cols-[1fr_300px]">
-        <div className="flex flex-col gap-8 min-w-0">
-          {/* ── XP per day ── */}
-          <section>
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+          {/* XP per day */}
+          <Panel labelledBy="xp-daily">
             <SectionHeading
+              id="xp-daily"
               title={t("xp.dailyTitle")}
               meta={t("xp.dailyMeta", {
                 days: WINDOW_DAYS,
-                avg: formatShort(averageDaily),
+                avg: formatXp(averageDaily, locale),
               })}
             />
             {daily.length > 0 ? (
               <>
-                <div className="bg-paper-2 border border-border rounded-md px-[22px] pt-5 pb-3.5">
-                  <div className="flex items-end gap-[5px] h-[180px]">
-                    {daily.map((day) => (
-                      <div
-                        key={day.date}
-                        title={`${formatDay(day.date, locale)} · ${formatShort(day.xp)}`}
-                        className={cn(
-                          "flex-1 rounded-t-[2px]",
-                          day.xp === 0
-                            ? "bg-paper-4 rounded-[2px]"
-                            : day.date === bestDay?.date
-                              ? "bg-sage"
-                              : "bg-ink",
-                        )}
-                        style={{
-                          height:
-                            day.xp === 0
-                              ? "2px"
-                              : `${Math.max(4, (day.xp / maxDaily) * 100)}%`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex justify-between mt-2.5 pt-2.5 border-t border-border font-mono text-[11px] text-ink-4">
-                    <span>{formatDay(daily[0].date, locale)}</span>
-                    <span>
-                      {formatDay(
-                        daily[Math.floor(daily.length / 2)].date,
-                        locale,
+                <div
+                  role="img"
+                  aria-label={t("xp.chartLabel", {
+                    days: WINDOW_DAYS,
+                    avg: formatXp(averageDaily, locale),
+                  })}
+                  className="flex h-[180px] items-end gap-[3px] sm:gap-[5px]"
+                >
+                  {daily.map((day) => (
+                    <div
+                      key={day.date}
+                      title={`${formatDay(day.date, locale)} · ${formatXp(day.xp, locale)}`}
+                      className={cn(
+                        "flex-1 rounded-full",
+                        day.xp === 0
+                          ? "bg-ink-4"
+                          : day.date === bestDay?.date
+                            ? "bg-brand"
+                            : "bg-brand/45",
                       )}
-                    </span>
-                    <span>
-                      {formatDay(daily[daily.length - 1].date, locale)}
-                    </span>
-                  </div>
+                      style={{
+                        height:
+                          day.xp === 0
+                            ? "4px"
+                            : `${Math.max(4, (day.xp / maxDaily) * 100)}%`,
+                      }}
+                    />
+                  ))}
                 </div>
-                <div className="flex flex-wrap gap-5 mt-2.5 font-mono text-[11px] text-ink-3">
+                <div className="mt-2.5 flex justify-between font-mono text-[12px] text-ink-2">
+                  <span>{formatDay(daily[0].date, locale)}</span>
+                  <span>
+                    {formatDay(
+                      daily[Math.floor(daily.length / 2)].date,
+                      locale,
+                    )}
+                  </span>
+                  <span>{formatDay(daily[daily.length - 1].date, locale)}</span>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
                   {bestDay ? (
-                    <span>
+                    <span className="rounded-full bg-brand-tint px-3 py-[5px] text-[13px] text-brand-text">
                       {t("xp.bestDay", {
                         date: formatDay(bestDay.date, locale),
-                        xp: formatShort(bestDay.xp),
+                        xp: formatXp(bestDay.xp, locale),
                       })}
                     </span>
                   ) : null}
-                  <span>{t("xp.idleDays", { count: idleDays })}</span>
+                  <span className="rounded-full bg-paper-3 px-3 py-[5px] text-[13px] text-ink-2">
+                    {t("xp.idleDays", { count: idleDays })}
+                  </span>
                 </div>
               </>
             ) : (
-              <EmptyPanel>{t("xp.noExperience")}</EmptyPanel>
+              <EmptyPanel
+                title={t("xp.noExperience")}
+                description={t("emptyHint")}
+              />
             )}
-          </section>
+          </Panel>
 
-          {/* ── XP per member ── */}
-          <section>
+          {/* XP per member */}
+          <Panel labelledBy="xp-members">
             <SectionHeading
+              id="xp-members"
               title={t("xp.memberTitle")}
               meta={t("xp.windowMeta", { days: WINDOW_DAYS })}
             />
-            <Panel className="px-[22px] py-5 flex flex-col gap-[18px]">
+            <ul className="flex flex-col gap-4">
               {contributions.map((member) => (
-                <div key={member.name}>
-                  <div className="flex items-baseline justify-between gap-4 mb-[7px]">
-                    <span className="text-sm font-medium text-ink truncate">
+                <li key={member.name}>
+                  <div className="mb-2 flex items-baseline justify-between gap-4">
+                    <span className="truncate font-semibold text-ink">
                       {member.name}
                     </span>
-                    <span className="font-mono text-[12px] text-ink-2 flex-shrink-0">
-                      {formatShort(member.xp)} · {percent(member.share)}
+                    <span className="shrink-0 text-[13px] text-ink-2 [font-variant-numeric:tabular-nums]">
+                      {formatXp(member.xp, locale)} ·{" "}
+                      {percent(member.share, locale)}
                     </span>
                   </div>
                   <Meter
+                    label={member.name}
                     fraction={
                       contributions[0]?.xp ? member.xp / contributions[0].xp : 0
                     }
                   />
-                </div>
+                </li>
               ))}
-            </Panel>
-          </section>
+            </ul>
+          </Panel>
 
-          {/* ── Level progression ── */}
-          <section>
+          {/* Level progression */}
+          <Panel labelledBy="xp-levels">
             <SectionHeading
+              id="xp-levels"
               title={t("xp.levelTitle")}
               meta={t("xp.levelMeta", {
                 count: levelsGained,
                 days: WINDOW_DAYS,
               })}
             />
-            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {progression.map((member) => (
-                <div
+                <li
                   key={member.name}
-                  className="bg-paper-2 border border-border rounded-md px-[18px] py-4"
+                  className="rounded-[20px] bg-paper-3 px-4 py-3.5"
                 >
-                  <div className="flex items-center gap-2.5 mb-3.5">
-                    <div className="w-7 h-7 rounded-full bg-sage-light border-[1.5px] border-sage-mid flex items-center justify-center font-mono text-[10px] text-sage flex-shrink-0">
-                      {member.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
+                  <div className="mb-3 flex items-center gap-3">
+                    <VocationAvatar
+                      vocation={member.vocation}
+                      name={member.name}
+                      size={40}
+                    />
+                    <div className="min-w-0 flex-1">
                       <Link
                         href={`/character/${encodeURIComponent(member.name)}`}
-                        className="text-sm font-medium text-ink hover:text-sage transition-colors block truncate"
+                        className="flex min-h-11 items-center truncate rounded-full font-semibold text-ink transition-colors hover:text-brand-text focus-visible:outline-2 focus-visible:outline-brand sm:min-h-0"
                       >
-                        {member.name}
+                        <span className="truncate">{member.name}</span>
                       </Link>
-                      <div className="font-mono text-[11px] text-ink-3 mt-px truncate">
+                      <div className="truncate text-[12px] text-ink-2">
                         {member.vocation} · {member.world}
                       </div>
                     </div>
-                    <div className="text-right flex-shrink-0">
-                      <div className="font-mono text-[10px] tracking-[0.08em] uppercase text-ink-4">
+                    <div className="shrink-0 text-right">
+                      <div className="text-[12px] text-ink-2">
                         {t("xp.level")}
                       </div>
-                      <div className="text-[20px] font-medium tracking-[-0.03em] leading-none text-ink">
-                        {member.level}
+                      <div
+                        className="font-display text-[24px] font-semibold leading-none text-ink [font-variant-numeric:lining-nums]"
+                        style={{
+                          fontVariationSettings: "'SOFT' 100, 'opsz' 144",
+                        }}
+                      >
+                        {formatCount(member.level, locale)}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between font-mono text-[11px] text-ink-3 mb-1.5">
+                  <div className="mb-1.5 flex items-center justify-between text-[12px] text-ink-2">
                     <span>
                       {t("xp.levelRange", {
                         from: member.fromLevel,
@@ -274,192 +309,203 @@ export function PublicPartyXpView({
                         days: WINDOW_DAYS,
                       })}
                     </span>
-                    <span className="text-ink-2">
+                    <span className="font-medium text-ink">
                       {member.levelsGained >= 0 ? "+" : ""}
                       {member.levelsGained}
                     </span>
                   </div>
-                  <Meter fraction={member.progress} className="h-[3px]" />
-                </div>
+                  <Meter
+                    label={t("xp.levelProgressLabel", { name: member.name })}
+                    fraction={member.progress}
+                    height={6}
+                    trackColor="var(--paper-4)"
+                  />
+                </li>
               ))}
-            </div>
-          </section>
+            </ul>
+          </Panel>
 
-          {/* ── Hunts ── */}
-          <section>
+          {/* Hunts */}
+          <Panel labelledBy="xp-hunts">
             <SectionHeading
+              id="xp-hunts"
               title={t("xp.huntsTitle")}
               meta={t("header.sessions", { count: totals.count })}
             />
             {hunts.length > 0 ? (
-              <div className="border border-border rounded-md overflow-hidden bg-paper-2">
-                <div className="grid grid-cols-[1fr_90px_78px] sm:grid-cols-[1fr_150px_78px_110px] gap-3 items-center px-4 py-[11px] border-b border-border font-mono text-[11px] tracking-[0.09em] uppercase text-ink-3">
-                  <div>{t("xp.huntsColumns.hunt")}</div>
-                  <div className="hidden sm:block">
-                    {t("xp.huntsColumns.share")}
-                  </div>
-                  <div className="text-right">
-                    {t("xp.huntsColumns.sessions")}
-                  </div>
-                  <div className="text-right">
-                    {t("xp.huntsColumns.balancePerHour")}
-                  </div>
-                </div>
-                {hunts.map((hunt, index) => (
-                  <div
-                    key={hunt.name}
-                    className={cn(
-                      "grid grid-cols-[1fr_90px_78px] sm:grid-cols-[1fr_150px_78px_110px] gap-3 items-center px-4 py-3.5",
-                      index < hunts.length - 1 && "border-b border-border",
-                    )}
-                  >
-                    <div className="text-sm font-medium text-ink truncate">
-                      {hunt.name}
-                    </div>
-                    <Meter fraction={hunt.share} className="hidden sm:block" />
-                    <div className="font-mono text-[12px] text-right text-ink-2">
-                      {hunt.sessions}
-                    </div>
-                    <div className="font-mono text-[13px] font-medium text-right text-ink">
-                      {hunt.balancePerHour !== 0
-                        ? formatShort(Math.round(hunt.balancePerHour))
-                        : "—"}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <SoftTable minWidth={0}>
+                <SoftTableHead>
+                  <tr>
+                    <SoftTableHeaderCell>
+                      {t("xp.huntsColumns.hunt")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell className="hidden w-[160px] sm:table-cell">
+                      {t("xp.huntsColumns.share")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell align="right">
+                      {t("xp.huntsColumns.sessions")}
+                    </SoftTableHeaderCell>
+                    <SoftTableHeaderCell align="right">
+                      {t("xp.huntsColumns.balancePerHour")}
+                    </SoftTableHeaderCell>
+                  </tr>
+                </SoftTableHead>
+                <SoftTableBody>
+                  {hunts.map((hunt) => (
+                    <SoftTableRow key={hunt.name}>
+                      <SoftTableCell className="max-w-0 truncate font-medium">
+                        {hunt.name}
+                      </SoftTableCell>
+                      <SoftTableCell className="hidden sm:table-cell">
+                        <Meter
+                          label={`${hunt.name} · ${percent(hunt.share, locale)}`}
+                          fraction={hunt.share}
+                          height={6}
+                        />
+                      </SoftTableCell>
+                      <SoftTableCell align="right" className="text-ink-2">
+                        {formatCount(hunt.sessions, locale)}
+                      </SoftTableCell>
+                      <SoftTableCell align="right" className="font-semibold">
+                        {hunt.balancePerHour !== 0
+                          ? formatGold(Math.round(hunt.balancePerHour), locale)
+                          : "—"}
+                      </SoftTableCell>
+                    </SoftTableRow>
+                  ))}
+                </SoftTableBody>
+              </SoftTable>
             ) : (
-              <EmptyPanel>{t("xp.noSessions")}</EmptyPanel>
+              <EmptyPanel
+                title={t("xp.noSessions")}
+                description={t("emptyHint")}
+              />
             )}
-          </section>
+          </Panel>
         </div>
 
-        {/* ── Sidebar ── */}
-        <div className="flex flex-col gap-6">
+        {/* Sidebar */}
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
           {consistency.trackedDays > 0 ? (
-            <Panel>
-              <div className="text-sm font-medium text-ink mb-1">
-                {t("xp.consistencyTitle")}
-              </div>
-              <div className="font-mono text-[11px] text-ink-3 mb-4">
-                {t("xp.consistencyMeta", {
+            <Panel labelledBy="xp-consistency">
+              <SectionHeading
+                id="xp-consistency"
+                title={t("xp.consistencyTitle")}
+                meta={t("xp.consistencyMeta", {
                   active: consistency.activeDays,
                   total: consistency.trackedDays,
                 })}
-              </div>
-              <div className="grid grid-cols-6 gap-[5px]">
+              />
+              <div className="grid grid-cols-6 gap-1.5">
                 {consistency.days.map((day, index) => (
                   <div
                     key={day.date}
                     title={formatDay(day.date, locale)}
                     className={cn(
-                      "aspect-square rounded-[3px]",
+                      "aspect-square rounded-[8px]",
                       !day.active
-                        ? "bg-paper-3 border border-border"
-                        : index === consistency.days.length - 1
-                          ? "bg-sage"
-                          : "bg-ink",
+                        ? "bg-paper-3"
+                        : index === lastDayIndex
+                          ? "bg-brand"
+                          : "bg-brand/55",
                     )}
                   />
                 ))}
               </div>
-              <div className="h-px bg-border my-4" />
-              <div className="flex items-baseline justify-between">
-                <span className="font-mono text-[11px] text-ink-3">
-                  {t("xp.currentStreak")}
-                </span>
-                <span className="font-mono text-[13px] font-medium text-ink">
-                  {t("stats.days", { count: consistency.currentStreak })}
-                </span>
-              </div>
-              <div className="flex items-baseline justify-between mt-1.5">
-                <span className="font-mono text-[11px] text-ink-3">
-                  {t("xp.bestStreak")}
-                </span>
-                <span className="font-mono text-[13px] font-medium text-ink">
-                  {t("stats.days", { count: consistency.bestStreak })}
-                </span>
-              </div>
+              <dl className="mt-4 flex flex-col gap-1.5 text-[13px]">
+                <div className="flex items-baseline justify-between gap-3 rounded-[14px] bg-paper-3 px-3.5 py-2.5">
+                  <dt className="text-ink-2">{t("xp.currentStreak")}</dt>
+                  <dd className="font-semibold text-ink">
+                    {t("stats.days", { count: consistency.currentStreak })}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+                  <dt className="text-ink-2">{t("xp.bestStreak")}</dt>
+                  <dd className="font-semibold text-ink">
+                    {t("stats.days", { count: consistency.bestStreak })}
+                  </dd>
+                </div>
+              </dl>
             </Panel>
           ) : null}
 
           {worldRanking.length > 1 ? (
-            <section>
-              <div className="mb-3.5">
-                <h2 className="m-0 mb-[3px] text-[15px] font-medium text-ink">
-                  {t("xp.worldTitle", { world })}
-                </h2>
-                <span className="font-mono text-[11px] text-ink-3">
-                  {t("xp.worldMeta", { days: WINDOW_DAYS })}
-                </span>
-              </div>
-              <div className="border border-border rounded-md overflow-hidden bg-paper-2">
+            <Panel labelledBy="xp-world">
+              <SectionHeading
+                id="xp-world"
+                title={t("xp.worldTitle", { world })}
+                meta={t("xp.worldMeta", { days: WINDOW_DAYS })}
+              />
+              <ol className="flex flex-col gap-1">
                 {worldRanking.map((entry, index) => {
                   const isCurrent = entry.slug === party.slug;
                   return (
-                    <Link
-                      key={entry.slug}
-                      href={`/party/${entry.slug}`}
-                      className={cn(
-                        "grid grid-cols-[22px_1fr_auto] gap-2.5 items-center px-3.5 py-3",
-                        index < worldRanking.length - 1 &&
-                          "border-b border-border",
-                        isCurrent && "bg-sage-light",
-                      )}
-                    >
-                      <span
+                    <li key={entry.slug}>
+                      <Link
+                        href={`/party/${entry.slug}`}
+                        aria-current={isCurrent ? "page" : undefined}
                         className={cn(
-                          "font-mono text-[11px]",
-                          isCurrent ? "text-sage" : "text-ink-4",
+                          "grid min-h-11 grid-cols-[28px_1fr_auto] items-center gap-2.5 rounded-[14px] px-3 py-2 transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-brand",
+                          isCurrent
+                            ? "bg-brand-tint"
+                            : index % 2 === 0 && "bg-paper-3",
                         )}
                       >
-                        {entry.rank}
-                      </span>
-                      <span
-                        className={cn(
-                          "text-[13px] truncate",
-                          isCurrent ? "font-medium text-ink" : "text-ink-2",
-                        )}
-                      >
-                        {entry.name}
-                      </span>
-                      <span
-                        className={cn(
-                          "font-mono text-[12px]",
-                          isCurrent ? "font-medium text-sage" : "text-ink-2",
-                        )}
-                      >
-                        {formatShort(entry.xp)}
-                      </span>
-                    </Link>
+                        <span
+                          className={cn(
+                            "text-[13px] font-medium",
+                            isCurrent ? "text-brand-text" : "text-ink-2",
+                          )}
+                        >
+                          {entry.rank}
+                        </span>
+                        <span
+                          className={cn(
+                            "truncate text-[14px]",
+                            isCurrent ? "font-semibold text-ink" : "text-ink",
+                          )}
+                        >
+                          {entry.name}
+                        </span>
+                        <span
+                          className={cn(
+                            "text-[13px] [font-variant-numeric:tabular-nums]",
+                            isCurrent
+                              ? "font-semibold text-brand-text"
+                              : "text-ink-2",
+                          )}
+                        >
+                          {formatXp(entry.xp, locale)}
+                        </span>
+                      </Link>
+                    </li>
                   );
                 })}
-              </div>
-            </section>
+              </ol>
+            </Panel>
           ) : null}
 
-          <Panel>
-            <div className="text-sm font-medium text-ink mb-2.5">
-              {t("drops.aboutTitle")}
-            </div>
-            <MetricLabel className="normal-case tracking-normal text-[12px] leading-[1.65] font-mono text-ink-3">
+          <Panel labelledBy="xp-about">
+            <SectionHeading id="xp-about" title={t("drops.aboutTitle")} />
+            <p className="text-[14px] leading-[1.6] text-ink-2">
               {t("about.xpDescription")}
-            </MetricLabel>
-            <div className="h-px bg-border mt-3.5 mb-3" />
-            <div className="font-mono text-[11px] text-ink-4">
-              {t("header.createdOn", {
-                date: formatDate(party.createdAt, locale),
-              })}
-            </div>
-            {daily.length > 0 ? (
-              <div className="font-mono text-[11px] text-ink-3 mt-1">
-                {t("about.lastSync", {
-                  date: formatDate(daily[daily.length - 1].date, locale),
+            </p>
+            <div className="mt-4 flex flex-col gap-1 text-[13px] text-ink-2">
+              <span>
+                {t("header.createdOn", {
+                  date: formatDate(party.createdAt, locale),
                 })}
-              </div>
-            ) : null}
+              </span>
+              {daily.length > 0 ? (
+                <span>
+                  {t("about.lastSync", {
+                    date: formatDate(daily[daily.length - 1].date, locale),
+                  })}
+                </span>
+              ) : null}
+            </div>
           </Panel>
-        </div>
+        </aside>
       </div>
     </div>
   );

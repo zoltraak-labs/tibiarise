@@ -1,0 +1,27 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/db";
+import { getCharacterProfile } from "@/services/character/get-character-profile";
+import { buildOverlayPayload } from "@/services/overlay/overlay-data";
+
+/** Overlay numbers for a character the signed-in user owns, used by the settings preview. */
+export async function GET(request: NextRequest) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId)
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
+  const characterId = request.nextUrl.searchParams.get("characterId") ?? "";
+  const character = await prisma.character.findFirst({
+    where: { id: characterId, userId },
+    select: { name: true },
+  });
+  if (!character)
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+
+  const profile = await getCharacterProfile(character.name);
+  if (!profile)
+    return NextResponse.json({ error: "notFound" }, { status: 404 });
+
+  return NextResponse.json(buildOverlayPayload(profile));
+}

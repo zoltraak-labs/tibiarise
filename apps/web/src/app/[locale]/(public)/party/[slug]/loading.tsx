@@ -2,29 +2,19 @@ import { Skeleton } from "@tibiarise/ui";
 
 export default function PublicPartyLoading() {
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh">
-      <div className="space-y-2 pb-6 mb-6 border-b border-border">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-3 w-80" />
-      </div>
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
+      <Skeleton className="mt-4 h-5 w-40 rounded-full" />
+      <Skeleton className="h-44 rounded-[36px]" />
 
-      <div className="grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3 mb-[14px]">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            key={i}
-            className="bg-paper-2 border border-border rounded-md p-5 space-y-3"
-          >
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-6 w-16" />
-          </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-[120px] rounded-[24px]" />
         ))}
       </div>
 
-      <div className="bg-paper-2 border border-border rounded-md p-5 space-y-3">
-        <Skeleton className="h-4 w-48" />
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-5/6" />
-        <Skeleton className="h-3 w-2/3" />
+      <div className="flex flex-wrap items-start gap-4">
+        <Skeleton className="h-[320px] min-w-0 flex-[999_1_560px] rounded-[32px]" />
+        <Skeleton className="h-[320px] min-w-0 flex-[1_1_320px] rounded-[32px]" />
       </div>
     </div>
   );

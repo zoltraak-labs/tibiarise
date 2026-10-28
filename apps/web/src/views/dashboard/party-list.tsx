@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { CreatePartyDialog } from "@/components/party/create-party-dialog";
 import { PartyCard, PartyCardSkeleton } from "@/components/party/party-card";
 import { useUserParties } from "@/queries/party.queries";
@@ -11,22 +11,22 @@ export const PartyListView = () => {
   const { data: parties, isLoading, error } = useUserParties();
 
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh">
-      {/* Header */}
-      <div className="flex items-start justify-between mb-7">
-        <div>
-          <h1 className="text-[28px] font-medium tracking-[-0.025em] text-ink mb-1">
-            {t("title")}
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 px-1 pt-2">
+        <div className="min-w-0">
+          <h1
+            className="font-display text-[clamp(34px,6vw,46px)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink"
+            style={DISPLAY_FONT}
+          >
+            {t("panel.listTitle")}
           </h1>
-          <div className="font-mono text-[12px] text-ink-3">
-            {t("subtitle")}
-          </div>
+          <p className="mt-1 text-ink-3">{t("panel.listSubtitle")}</p>
         </div>
-        <CreatePartyDialog />
-      </div>
+        {parties && parties.length > 0 && <CreatePartyDialog />}
+      </header>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
           {Array.from({ length: 3 }).map((_, idx) => (
             <PartyCardSkeleton key={idx} />
           ))}
@@ -34,48 +34,36 @@ export const PartyListView = () => {
       ) : error ? (
         <div
           role="alert"
-          className="flex flex-col items-center py-16 gap-4 border border-terra/30 rounded-md bg-terra/5 text-center"
+          className="flex flex-col items-center gap-4 rounded-[32px] bg-paper-2 px-6 py-14 text-center shadow-[var(--shadow)]"
         >
-          <p className="text-terra font-mono text-[12px]">
-            {t("errors.loadFailed")}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
+          <p className="text-[14px] text-danger">{t("errors.loadFailed")}</p>
+          <button
+            type="button"
             onClick={() => window.location.reload()}
+            className="h-11 cursor-pointer rounded-full bg-paper-3 px-5 text-[14px] text-ink hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-brand"
           >
             {t("errors.retry")}
-          </Button>
+          </button>
         </div>
       ) : !parties || parties.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-4 border border-dashed border-border rounded-md bg-paper-2 text-center">
-          <div className="w-12 h-12 rounded-full bg-paper-3 border border-border flex items-center justify-center">
-            <svg
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-              className="text-ink-3"
-            >
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-[14px] font-medium text-ink mb-1">
-              {t("noPartiesTitle")}
-            </p>
-            <p className="font-mono text-[12px] text-ink-3 max-w-sm mx-auto">
-              {t("noPartiesDescription")}
-            </p>
-          </div>
+        <section
+          aria-labelledby="parties-empty"
+          className="flex flex-col items-center gap-4 rounded-[32px] border-[1.5px] border-dashed border-ink-4 bg-paper-2 px-6 py-14 text-center"
+        >
+          <h2
+            id="parties-empty"
+            className="font-display text-[26px] font-semibold text-ink"
+            style={DISPLAY_FONT}
+          >
+            {t("noPartiesTitle")}
+          </h2>
+          <p className="max-w-[440px] text-[14px] text-ink-3">
+            {t("noPartiesDescription")}
+          </p>
           <CreatePartyDialog />
-        </div>
+        </section>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
           {parties.map((party) => (
             <PartyCard key={party.id} party={party} />
           ))}

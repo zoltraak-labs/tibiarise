@@ -3,8 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { calculateSessionSplitState } from "@/domains/party-tracking/player-mapping";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
 import { PlayerBreakdownTable } from "../loot-split/player-breakdown-table";
+import { formatShortDate } from "./party-format";
 
 interface SessionHistoryRowProps {
   session: {
@@ -16,7 +18,8 @@ interface SessionHistoryRowProps {
 
 export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
+  const date = formatShortDate(session.huntDate, locale);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [removedNames, setRemovedNames] = useState<string[]>([]);
@@ -44,21 +47,23 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
     if (transfersData.transfers.length === 0) {
       return (
         <div
-          onClick={() => setIsExpanded(true)}
-          className="grid items-center px-5 py-3 border-b border-border last:border-0 hover:bg-paper-3 transition-colors cursor-pointer"
+          className="grid items-center px-5 py-2 transition-colors hover:bg-paper-3"
           style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
         >
-          <div className="text-[12px] font-medium text-ink">
+          <div className="text-[14px] font-medium text-ink">
             {session.huntName}
           </div>
-          <div className="font-mono text-[11px] text-ink-3">
-            {new Date(session.huntDate).toLocaleDateString(locale)}
-          </div>
-          <div className="font-mono text-[11px] text-ink-4 col-span-4 italic flex items-center gap-2">
+          <div className="text-[13px] text-ink-2">{date}</div>
+          <div className="col-span-4 flex items-center gap-2 text-[13px] text-ink-2">
             {t("balance.noTransfersNeeded")}
-            <span className="text-[9px] text-ink-4 not-italic bg-paper-3 border border-border px-1.5 py-0.5 rounded ml-auto">
-              Click to edit
-            </span>
+            <button
+              type="button"
+              aria-expanded="false"
+              onClick={() => setIsExpanded(true)}
+              className="ml-auto inline-flex min-h-11 cursor-pointer items-center rounded-full bg-paper-3 px-4 font-sans text-[13px] text-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              {t("balance.adjust")}
+            </button>
           </div>
         </div>
       );
@@ -69,19 +74,14 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
         {transfersData.transfers.map((tf, ti) => (
           <div
             key={ti}
-            onClick={() => setIsExpanded(true)}
-            className="grid items-center px-5 py-3 border-b border-border last:border-0 hover:bg-paper-3 transition-colors cursor-pointer"
+            className="grid items-center px-5 py-2 transition-colors hover:bg-paper-3"
             style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
           >
-            <div className="text-[12px] font-medium text-ink">
+            <div className="text-[14px] font-medium text-ink">
               {ti === 0 ? session.huntName : ""}
             </div>
-            <div className="font-mono text-[11px] text-ink-3">
-              {ti === 0
-                ? new Date(session.huntDate).toLocaleDateString(locale)
-                : ""}
-            </div>
-            <div className="text-[12px] text-ink-2">{tf.from}</div>
+            <div className="text-[13px] text-ink-2">{ti === 0 ? date : ""}</div>
+            <div className="text-[14px] text-ink-2">{tf.from}</div>
             <div className="flex items-center justify-center">
               <svg
                 width="11"
@@ -90,19 +90,25 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
                 stroke="currentColor"
                 strokeWidth="1.5"
                 viewBox="0 0 24 24"
-                className="text-ink-4"
+                className="text-ink-3"
+                aria-hidden="true"
               >
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="13 6 19 12 13 18" />
               </svg>
             </div>
-            <div className="text-[12px] text-ink-2">{tf.to}</div>
-            <div className="font-mono text-[12px] font-medium text-ink text-right flex items-center justify-end gap-2">
-              {tf.amount.toLocaleString(locale)}
+            <div className="text-[14px] text-ink-2">{tf.to}</div>
+            <div className="flex items-center justify-end gap-2 text-right text-[14px] font-medium text-ink tabular-nums">
+              {formatNumber(tf.amount, locale)}
               {ti === 0 && (
-                <span className="text-[9px] font-normal text-ink-4 bg-paper-3 border border-border px-1.5 py-0.5 rounded not-italic">
-                  Edit
-                </span>
+                <button
+                  type="button"
+                  aria-expanded="false"
+                  onClick={() => setIsExpanded(true)}
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-paper-3 px-4 font-sans text-[13px] font-normal text-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+                >
+                  {t("balance.adjust")}
+                </button>
               )}
             </div>
           </div>
@@ -113,23 +119,22 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
 
   // Expanded View
   return (
-    <div className="border-b border-border last:border-0 p-5 bg-paper-2 flex flex-col gap-4">
+    <div className="flex flex-col gap-4 p-5">
       {/* Session info / Header line */}
       <div className="flex items-center justify-between">
         <div>
-          <h4 className="text-[14px] font-medium text-ink">
+          <h4 className="text-[16px] font-medium text-ink">
             {session.huntName}
           </h4>
-          <p className="font-mono text-[11px] text-ink-3">
-            {new Date(session.huntDate).toLocaleDateString(locale)}
-          </p>
+          <p className="text-[13px] text-ink-2">{date}</p>
         </div>
         <button
           type="button"
           onClick={() => setIsExpanded(false)}
-          className="text-[11px] font-mono text-sage hover:underline cursor-pointer flex items-center gap-1"
+          aria-expanded="true"
+          className="flex min-h-11 cursor-pointer items-center gap-1 rounded-full text-[12px] text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-brand"
         >
-          Collapse Row
+          {t("balance.collapse")}
           <svg
             width="12"
             height="12"
@@ -137,6 +142,7 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
             stroke="currentColor"
             strokeWidth="2"
             viewBox="0 0 24 24"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
@@ -158,12 +164,12 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
       />
 
       {/* Recalculated transfers list for this session */}
-      <div className="mt-2 bg-paper border border-border rounded-[var(--radius-sm)] p-4">
-        <div className="font-mono text-[9px] text-ink-4 mb-3 uppercase tracking-[0.1em]">
-          Session Transfers (Adjusted)
+      <div className="rounded-[20px] bg-paper-3 p-4">
+        <div className="mb-3 text-[13px] font-medium text-ink-2">
+          {t("balance.adjustedTransfers")}
         </div>
         {transfersData.transfers.length === 0 ? (
-          <div className="font-mono text-[11px] text-ink-3 italic">
+          <div className="text-[13px] text-ink-2">
             {t("balance.noTransfersNeeded")}
           </div>
         ) : (
@@ -171,19 +177,27 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
             {transfersData.transfers.map((tf, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 bg-paper-3 border border-border rounded-[var(--radius-sm)] px-4 py-2 flex-wrap text-[12px]"
+                className="flex flex-wrap items-center gap-3 rounded-[14px] bg-paper-2 px-4 py-2.5 text-[14px]"
               >
-                <div className="text-[13px] font-medium text-terra">
+                <div className="text-[14px] font-medium text-danger">
                   {tf.from}
                 </div>
-                <div className="font-mono text-[10px] text-ink-3 flex items-center gap-1">
-                  pays
-                  <span className="font-mono font-medium text-[11px] text-ink bg-paper border border-border px-2 py-0.5 rounded-full">
-                    {tf.amount.toLocaleString(locale)}
+                <div className="flex items-center gap-1.5 text-[13px] text-ink-2">
+                  <span className="sr-only">{t("balance.pays")}</span>
+                  <span
+                    aria-hidden="true"
+                    className="rounded-full bg-paper-3 px-2.5 py-0.5 font-medium text-[13px] text-ink tabular-nums"
+                  >
+                    {formatNumber(tf.amount, locale)}
                   </span>
-                  to
+                  <span className="sr-only">
+                    {formatNumber(tf.amount, locale)}
+                  </span>
+                  <span aria-hidden="true">→</span>
                 </div>
-                <div className="text-[13px] font-medium text-sage">{tf.to}</div>
+                <div className="text-[14px] font-medium text-brand-text">
+                  {tf.to}
+                </div>
               </div>
             ))}
           </div>

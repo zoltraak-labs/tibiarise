@@ -1,33 +1,14 @@
 "use client";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Button,
-  Card,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-  Textarea,
-} from "@tibiarise/ui";
+import { Label, Switch } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { PlayerBreakdownTable } from "@/components/loot-split/player-breakdown-table";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
-import { Link } from "@/i18n/routing";
+import { CountUp } from "@/components/shared/count-up";
+import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
+import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import {
-  applyPlayerMappings,
-  getAvailableMappingDestinations,
-  isMappingDestination,
-} from "@/services/loot-split/aggregate-players";
 import {
   calculateTransfers,
   type Transfer,
@@ -36,34 +17,24 @@ import {
   parseSessionData,
   type SessionData,
 } from "@/services/loot-split/parse-players-data";
-import { formatNumberToLocaleString } from "@/utils/format-number";
 
 export default function LootSplitView() {
   const t = useTranslations("LootSplitPage");
-  const locale = useLocale();
+  const tools = useTranslations("ToolsPage");
+  const locale = useLocale() as AppLocale;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [rawText, setRawText] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+  const [extraExpensesEnabled, setExtraExpensesEnabled] = useState(false);
   const [pasteError, setPasteError] = useState(false);
   const [sessionData, setSessionData] = useState<SessionData>();
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [copiedFull, setCopiedFull] = useState(false);
-  const [copiedPayer, setCopiedPayer] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
-  const [aggregationEnabled, setAggregationEnabled] = useState(false);
-  const [playerMappings, setPlayerMappings] = useState<Record<string, string>>(
-    {},
-  );
   const [removedPlayerNames, setRemovedPlayerNames] = useState<string[]>([]);
 
-  const mappedPlayers = sessionData
-    ? applyPlayerMappings(
-        sessionData.players,
-        aggregationEnabled ? playerMappings : undefined,
-      )
-    : [];
-  const players = mappedPlayers.map((player) => ({
+  const players = (sessionData?.players ?? []).map((player) => ({
     ...player,
     enabled: !removedPlayerNames.includes(player.name),
   }));
@@ -78,18 +49,19 @@ export default function LootSplitView() {
       ? calculateTransfers(adjustedPlayers)
       : { transfers: [], profitEach: 0 }
     : undefined;
-  const appliedMappings = aggregationEnabled
-    ? Object.entries(playerMappings)
-    : [];
+  // Exact balance of everyone still in the split, after extra expenses.
+  const splitBalance = adjustedPlayers
+    .filter((player) => player.enabled)
+    .reduce((sum, player) => sum + player.balance, 0);
   const fairShare =
-    transfers && enabledPlayers.length > 0
-      ? Math.round(transfers.profitEach)
+    enabledPlayers.length > 0
+      ? Math.round(splitBalance / enabledPlayers.length)
       : 0;
 
-  function copyText(text: string, setter: (v: any) => void, key: any) {
+  function copyTransfer(text: string, index: number) {
     navigator.clipboard.writeText(text).catch(() => {});
-    setter(key);
-    setTimeout(() => setter(typeof key === "boolean" ? false : null), 1800);
+    setCopiedIdx(index);
+    setTimeout(() => setCopiedIdx(null), 1800);
   }
 
   function transferCmd(t: Transfer) {
@@ -106,7 +78,6 @@ export default function LootSplitView() {
     }
     setSessionData(parsed);
     setExpenses({});
-    setPlayerMappings({});
     setRemovedPlayerNames([]);
   }
 
@@ -126,7 +97,6 @@ export default function LootSplitView() {
     if (!text.trim()) {
       setSessionData(undefined);
       setExpenses({});
-      setPlayerMappings({});
       setRemovedPlayerNames([]);
       return;
     }
@@ -137,16 +107,14 @@ export default function LootSplitView() {
     }
     setSessionData(parsed);
     setExpenses({});
-    setPlayerMappings({});
     setRemovedPlayerNames([]);
   }
 
-  function _handleClear() {
+  function handleClear() {
     setRawText("");
     setSessionData(undefined);
     setPasteError(false);
     setExpenses({});
-    setPlayerMappings({});
     setRemovedPlayerNames([]);
   }
 
@@ -169,102 +137,86 @@ export default function LootSplitView() {
     setExpenses((current) => ({ ...current, [name]: value }));
   }
 
-  function handlePlayerMapping(source: string, destination: string) {
-    setPlayerMappings((current) => {
-      const updated = { ...current };
-      if (destination === source) {
-        delete updated[source];
-      } else {
-        updated[source] = destination;
-      }
-      return updated;
-    });
-  }
-
-  function copyAllMessages() {
+  // A ready-to-paste message for the party chat: the share, then who pays whom.
+  function copyPartyMessage() {
     if (!transfers) return;
-    const text = transfers.transfers.map(transferCmd).join("\n");
-    copyText(text, setCopiedFull, true);
+    const lines = [
+      t("form.result.chatHeader", { v: fmt(fairShare) }),
+      ...transfers.transfers.map((transfer) =>
+        t("form.result.chatLine", {
+          from: transfer.from,
+          command: transferCmd(transfer),
+        }),
+      ),
+    ];
+    navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
+    setCopiedFull(true);
+    setTimeout(() => setCopiedFull(false), 1800);
     toast(t("form.result.copied"));
   }
 
-  function _getInitials(name: string) {
-    return name
-      .split(" ")
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+  function formatDuration(raw: string) {
+    const match = raw.match(/(\d+):(\d+)/);
+    if (!match) return raw;
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    return minutes
+      ? `${hours}h${String(minutes).padStart(2, "0")}`
+      : `${hours}h`;
   }
 
+  const paidBy = (name: string) =>
+    transfers?.transfers
+      .filter((tr) => tr.from === name)
+      .reduce((sum, tr) => sum + tr.amount, 0) ?? 0;
+  const receivedBy = (name: string) =>
+    transfers?.transfers
+      .filter((tr) => tr.to === name)
+      .reduce((sum, tr) => sum + tr.amount, 0) ?? 0;
+  const fmt = (value: number) => formatNumber(value, locale);
+
+  const SOFT_PILL =
+    "inline-flex min-h-11 items-center justify-center rounded-full bg-paper-3 px-[18px] text-[14px] text-ink press hover:opacity-80";
+
   return (
-    <div className="px-8 py-6 pb-12 min-h-dvh mx-auto">
-      {/* Breadcrumb */}
-      <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-        <Link href="/" className="text-sage hover:underline">
-          Home
-        </Link>
-        <span>›</span>
-        <Link href="/tools" className="text-sage hover:underline">
-          Arsenal TibiaRise
-        </Link>
-        <span>›</span>
-        <span>{t("title") || "Loot Split"}</span>
-      </div>
+    <div className={TOOL_PAGE_CLASS}>
+      <ToolHeader
+        backLabel={tools("heading")}
+        title={t("title")}
+        description={t("tagline")}
+      />
 
-      {/* Header */}
-      <div className="pb-6 mb-6 border-b border-border">
-        <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-          {t("title") || "Loot Split"}
-        </h1>
-        <p className="font-mono text-[12px] text-ink-3">
-          {t("description") ||
-            "It makes it easier to calculate the division of loot between team members."}
-        </p>
-      </div>
-
-      {/* Two-column layout: stacks below lg so results stay reachable on mobile */}
-      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-[14px]">
-        {/* ── Left: Input ── */}
-        <Card radius="md" padding="md" className="flex flex-col gap-[14px]">
-          <div>
-            <label
-              htmlFor="hunt-session-textarea"
-              className="block text-[15px] font-medium tracking-[-0.015em] text-ink mb-1"
-            >
-              {t("form.session.label") || "Paste your hunt session data"}
-            </label>
-            <div
-              id="hunt-session-description"
-              className="font-mono text-[11px] text-ink-3"
-            >
-              {t("form.session.description") ||
-                "Paste your Tibia party hunt analyzer log directly below."}
-            </div>
+      <div className="flex flex-wrap items-start gap-4">
+        {/* ── Left: log and settings ── */}
+        <section
+          aria-labelledby="ls-log"
+          className="min-w-0 flex-[1_1_380px] rounded-[32px] bg-paper-2 p-[22px] shadow-[var(--shadow)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ls-log" className="text-[15px] font-semibold text-ink">
+              {t("form.session.title")}
+            </h2>
+            {sessionData && (
+              <span
+                role="status"
+                className="rounded-full bg-brand-tint px-2.5 py-[3px] text-[12px] text-brand-text"
+              >
+                {t("form.session.read", { n: players.length })}
+              </span>
+            )}
           </div>
 
-          {/* Paste button */}
-          <Button
-            type="button"
-            onClick={handleClipboardPaste}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-ink text-paper rounded-md text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
-          >
-            <svg
-              width="13"
-              height="13"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <rect x="9" y="2" width="13" height="13" rx="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            {t("form.result.pasteClipboard") || "Paste from Clipboard"}
-          </Button>
-
-          {/* Dropzone textarea */}
-          <div
+          <textarea
+            id="hunt-session-textarea"
+            ref={textareaRef}
+            aria-label={t("form.session.logLabel")}
+            aria-describedby="hunt-session-help"
+            aria-invalid={pasteError || undefined}
+            rows={13}
+            value={rawText}
+            placeholder={t("form.session.placeholder")}
+            onChange={handleTextChange}
+            onPaste={(e) => applyText(e.clipboardData.getData("text"))}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -272,440 +224,324 @@ export default function LootSplitView() {
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             className={cn(
-              "relative flex-1 min-h-[220px] rounded-md overflow-hidden transition-colors",
-              isDragging
-                ? "border-[1.5px] border-dashed border-sage bg-sage-light"
-                : pasteError
-                  ? "border-[1.5px] border-dashed border-terra bg-paper"
-                  : "border-[1.5px] border-dashed border-border-strong bg-paper",
+              "mt-3.5 w-full resize-y rounded-[20px] border-0 bg-paper-3 px-4 py-3.5 font-mono text-base leading-[1.6] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-brand sm:text-[12px]",
+              isDragging && "ring-2 ring-brand",
+              pasteError && "ring-2 ring-danger",
             )}
-          >
-            {!rawText && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none p-5 text-center">
-                <svg
-                  width="30"
-                  height="30"
-                  fill="none"
-                  stroke="var(--color-ink-4)"
-                  strokeWidth="1"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="8" y1="13" x2="16" y2="13" />
-                  <line x1="8" y1="17" x2="12" y2="17" />
-                </svg>
-                <div>
-                  <div className="font-mono text-[11px] font-medium text-ink mb-1">
-                    {t("form.session.step1") ||
-                      "1. Copy log from Tibia party analyzer"}
-                  </div>
-                  <div className="font-mono text-[11px] text-ink-3">
-                    {t("form.session.step2") ||
-                      "2. Paste log here or click Paste button"}
-                  </div>
-                </div>
-              </div>
-            )}
-            <Textarea
-              id="hunt-session-textarea"
-              ref={textareaRef}
-              value={rawText}
-              onChange={handleTextChange}
-              onPaste={(e) => applyText(e.clipboardData.getData("text"))}
-              aria-describedby="hunt-session-description"
-              aria-invalid={pasteError || undefined}
-              className="absolute inset-0 w-full h-full border-none outline-none bg-transparent p-[14px] font-mono text-base sm:text-[11px] text-ink resize-none leading-[1.65] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-mid"
-            />
+          />
+          <p id="hunt-session-help" className="mt-2 text-[12px] text-ink-3">
+            {t("form.session.description")}
+          </p>
+          {pasteError && (
+            <p role="alert" className="mt-2 text-[13px] text-danger">
+              {t("form.session.error")}
+            </p>
+          )}
+
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={handleClipboardPaste}
+              className="press flex h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper hover:opacity-90"
+            >
+              {t("form.result.pasteClipboard")}
+            </button>
+            <button
+              type="button"
+              onClick={handleClear}
+              className="press h-11 rounded-full bg-paper-3 px-4 text-[14px] text-ink hover:opacity-80"
+            >
+              {t("form.session.clear")}
+            </button>
           </div>
 
-          {/* Error state */}
-          {pasteError && (
-            <div className="font-mono text-[11px] text-terra px-3 py-2 bg-terra-light border border-terra-light rounded-md">
-              {t("form.session.error") ||
-                "Could not parse this log. Make sure it's from the Tibia party hunt analyzer."}
+          <div className="mt-[18px] flex flex-col gap-3 border-t border-border pt-4">
+            <div className="text-[13px] text-ink-3">
+              {t("form.advanced.title")}
             </div>
-          )}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label
+                  htmlFor="extra-expenses"
+                  className="text-[14px] font-medium text-ink"
+                >
+                  {t("form.result.addExtraExpenses")}
+                </Label>
+                <p
+                  id="extra-expenses-description"
+                  className="text-[12px] text-ink-3"
+                >
+                  {t("form.result.addExtraExpensesDescription")}
+                </p>
+              </div>
+              <Switch
+                id="extra-expenses"
+                checked={extraExpensesEnabled}
+                onCheckedChange={(checked) => {
+                  setExtraExpensesEnabled(checked);
+                  if (!checked) setExpenses({});
+                }}
+                aria-describedby="extra-expenses-description"
+              />
+            </div>
+          </div>
+        </section>
 
-          <Accordion type="single" collapsible>
-            <AccordionItem
-              value="advanced-configuration"
-              className="border-t border-b-0 border-border"
-            >
-              <AccordionTrigger className="py-3 text-[13px]">
-                {t("form.advanced.title")}
-              </AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-4 rounded-md bg-paper-3 p-3.5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1">
-                      <Label
-                        htmlFor="character-aggregation"
-                        className="text-[13px] font-medium text-ink"
-                      >
-                        {t("form.advanced.aggregationLabel")}
-                      </Label>
-                      <p
-                        id="character-aggregation-description"
-                        className="text-pretty font-mono text-[10px] leading-relaxed text-ink-3"
-                      >
-                        {t("form.advanced.description")}
-                      </p>
-                    </div>
-                    <Switch
-                      id="character-aggregation"
-                      checked={aggregationEnabled}
-                      onCheckedChange={setAggregationEnabled}
-                      aria-describedby="character-aggregation-description"
-                    />
-                  </div>
-
-                  {aggregationEnabled && sessionData && (
-                    <ul className="space-y-2 border-t border-border pt-3">
-                      {sessionData.players.map((player) => {
-                        const isGroupDestination = isMappingDestination(
-                          player.name,
-                          playerMappings,
-                        );
-                        const mappingDescriptionId = `mapping-description-${player.name.replaceAll(" ", "-")}`;
-
-                        return (
-                          <li
-                            key={player.name}
-                            className="flex items-center justify-between gap-3"
-                          >
-                            <span
-                              id={mappingDescriptionId}
-                              className="min-w-0 truncate font-mono text-[11px] text-ink-2"
-                            >
-                              {player.name}
-                            </span>
-                            <Select
-                              value={playerMappings[player.name] || player.name}
-                              onValueChange={(destination) =>
-                                handlePlayerMapping(player.name, destination)
-                              }
-                              disabled={isGroupDestination}
-                            >
-                              <SelectTrigger
-                                aria-label={t("form.advanced.mappingLabel", {
-                                  name: player.name,
-                                })}
-                                aria-describedby={mappingDescriptionId}
-                                className="w-[180px] shrink-0 px-2 py-1 text-[11px]"
-                              >
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value={player.name}>
-                                  {t("form.advanced.ownCharacter")}
-                                </SelectItem>
-                                {getAvailableMappingDestinations(
-                                  sessionData.players,
-                                  playerMappings,
-                                  player.name,
-                                ).map((destination) => (
-                                  <SelectItem
-                                    key={destination.name}
-                                    value={destination.name}
-                                  >
-                                    {destination.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-
-                  {aggregationEnabled && !sessionData && (
-                    <p className="text-pretty font-mono text-[10px] text-ink-3">
-                      {t("form.advanced.awaitingSession")}
-                    </p>
-                  )}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </Card>
-
-        {/* ── Right: Results ── */}
-        <Card
-          radius="md"
-          padding="none"
-          className="flex flex-col overflow-hidden min-h-[420px]"
+        {/* ── Right: results ── */}
+        <section
+          aria-labelledby="ls-result"
+          className="flex min-w-0 flex-[1.4_1_520px] flex-col gap-4"
         >
           {!sessionData || !transfers ? (
-            /* Empty state */
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 p-12 text-center">
-              <div className="w-[52px] h-[52px] rounded-[var(--radius-md)] bg-paper-3 border border-border flex items-center justify-center">
-                <svg
-                  width="22"
-                  height="22"
-                  fill="none"
-                  stroke="var(--color-ink-4)"
-                  strokeWidth="1.2"
-                  viewBox="0 0 24 24"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <path d="M3 9h18M9 21V9" />
-                </svg>
-              </div>
-              <div>
-                <div className="text-[16px] font-medium tracking-[-0.015em] text-ink mb-1.5">
-                  {t("form.result.awaitingLogs") || "Awaiting Party Hunt Logs"}
-                </div>
-                <div className="font-mono text-[12px] text-ink-3 leading-relaxed max-w-[280px] mx-auto">
-                  {t("form.result.description") ||
-                    "Paste your hunt session data on the left and get an instant breakdown."}
-                </div>
-              </div>
+            <div className="rounded-[32px] bg-paper-2 p-8 text-center shadow-[var(--shadow)]">
+              <h2
+                id="ls-result"
+                className="font-display text-[24px] font-semibold tracking-[-0.015em] text-ink"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
+                {t("form.result.awaitingLogs")}
+              </h2>
+              <p className="mx-auto mt-2 max-w-[360px] text-[14px] text-ink-3">
+                {t("form.result.description")}
+              </p>
+              <ol className="mx-auto mt-4 max-w-[360px] space-y-1 text-left text-[13px] text-ink-3">
+                <li>{t("form.session.step1")}</li>
+                <li>{t("form.session.step2")}</li>
+              </ol>
             </div>
           ) : (
-            /* Results */
-            <div className="flex-1 overflow-y-auto p-[22px] flex flex-col gap-[22px]">
-              {/* Session header + player toggles */}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-[15px] font-medium tracking-[-0.015em] text-ink mb-1">
-                    Session Breakdown
-                  </div>
-                  <div className="font-mono text-[11px] text-ink-3">
-                    {enabledPlayers.length} players active
-                  </div>
-                </div>
-              </div>
-
-              {appliedMappings.length > 0 && (
-                <div
-                  className="rounded-md border border-border bg-paper-3 px-3.5 py-3"
-                  aria-live="polite"
+            <>
+              <div
+                data-reveal=""
+                className="rounded-[32px] bg-paper-2 p-[26px] shadow-[var(--shadow)]"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 60%)",
+                }}
+              >
+                <h2
+                  id="ls-result"
+                  className="text-[13px] font-normal text-ink-3"
                 >
-                  <div className="mb-2 font-mono text-[9px] uppercase text-ink-4">
-                    {t("form.advanced.summary", {
-                      count: appliedMappings.length,
-                    })}
-                  </div>
-                  <ul className="flex flex-wrap gap-2">
-                    {appliedMappings.map(([source, destination]) => (
+                  {t("form.result.eachGets")}
+                </h2>
+                <div className="flex items-baseline gap-2">
+                  <span
+                    className="font-display text-[48px] font-semibold leading-[1.1] tracking-[-0.025em] tabular-nums text-ink sm:text-[62px]"
+                    style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+                  >
+                    <CountUp value={fairShare} format={fmt} />
+                  </span>
+                  <span className="text-[18px] text-ink-3">gp</span>
+                </div>
+                <ul className="mt-3.5 flex flex-wrap gap-2 text-[13px] text-ink">
+                  {[
+                    t("form.result.chips.balance", { v: fmt(splitBalance) }),
+                    t("form.result.chips.loot", {
+                      v: fmt(sessionData.totalLoot),
+                    }),
+                    t("form.result.chips.supplies", {
+                      v: fmt(sessionData.totalSupplies),
+                    }),
+                    sessionData.duration
+                      ? t("form.result.chips.duration", {
+                          v: formatDuration(sessionData.duration),
+                        })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .map((chip) => (
                       <li
-                        key={source}
-                        className="rounded-full border border-sage-mid/40 bg-sage-light px-2.5 py-1 font-mono text-[10px] text-sage"
+                        key={chip}
+                        className="rounded-full bg-paper-3 px-3 py-[5px]"
                       >
-                        {source} → {destination}
+                        {chip}
                       </li>
                     ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Session totals */}
-              <div className="grid grid-cols-3 gap-[10px]">
-                {[
-                  {
-                    label: "Total Loot",
-                    value: sessionData.players.reduce(
-                      (s, p) => s + (p.loot ?? 0),
-                      0,
-                    ),
-                    colorClass: "text-ink",
-                  },
-                  {
-                    label: "Total Supplies",
-                    value: sessionData.players.reduce(
-                      (s, p) => s + (p.supplies ?? 0),
-                      0,
-                    ),
-                    colorClass: "text-ink-2",
-                  },
-                  {
-                    label: "Total Balance",
-                    value: transfers.profitEach * enabledPlayers.length,
-                    colorClass: "text-sage",
-                  },
-                ].map((s) => (
-                  <div
-                    key={s.label}
-                    className="bg-paper-3 border border-border rounded-md p-3.5"
-                  >
-                    <div className="font-mono text-[9px] text-ink-4 mb-1.5 uppercase tracking-[0.1em]">
-                      {s.label}
-                    </div>
-                    <div
-                      className={cn(
-                        "font-mono text-[14px] font-medium",
-                        s.colorClass,
-                      )}
-                    >
-                      {formatNumberToLocaleString(s.value, locale)}
-                    </div>
-                  </div>
-                ))}
+                </ul>
               </div>
 
-              {/* Fair share callout */}
-              <div className="flex items-center gap-2.5 bg-sage-light border border-sage-mid/40 rounded-md px-[14px] py-[10px]">
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="var(--color-sage)"
-                  strokeWidth="1.5"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 22C6.48 22 2 17.52 2 12S6.48 2 12 2s10 4.48 10 10-4.48 10-10 10z" />
-                  <path d="M12 8v4M12 16h.01" />
-                </svg>
-                <div className="font-mono text-[11px] text-sage">
-                  Fair share per player:{" "}
-                  <strong>
-                    {formatNumberToLocaleString(fairShare, locale)}
-                  </strong>{" "}
-                  gold each
-                </div>
-              </div>
-
-              {/* Player breakdown table */}
-              <div>
-                <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
-                  Player breakdown
-                </div>
-                <PlayerBreakdownTable
-                  activePlayers={adjustedPlayers.filter(
-                    (player) => player.enabled,
-                  )}
-                  removedPlayers={disabledPlayers}
-                  fairShare={fairShare}
-                  expenses={expenses}
-                  onToggleRemove={handleTogglePlayer}
-                  onExpenseChange={handleAddExtraExpense}
-                />
-              </div>
-
-              {/* Required transfers */}
-              {transfers.transfers.length > 0 ? (
-                <div>
-                  <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
-                    {t("form.result.recommendedTransfers") ||
-                      "Required transfers"}
-                  </div>
-                  <div className="flex flex-col gap-[7px]">
-                    {transfers.transfers.map((transfer, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-3 bg-paper border border-border rounded-md px-4 py-[11px] flex-wrap"
-                      >
-                        <div className="w-[22px] h-[22px] rounded-full bg-terra-light border border-terra-light flex items-center justify-center flex-shrink-0">
-                          <svg
-                            width="9"
-                            height="9"
-                            fill="none"
-                            stroke="var(--color-terra)"
-                            strokeWidth="2"
-                            viewBox="0 0 12 12"
-                          >
-                            <path d="M1 6h10M7 2l4 4-4 4" />
-                          </svg>
-                        </div>
-                        <div className="text-[13px] font-medium text-terra">
-                          {transfer.from}
-                        </div>
-                        <div className="font-mono text-[10px] text-ink-3 flex items-center gap-1">
-                          {t("form.result.transfersText") || "pays"}
-                          <span className="font-mono font-medium text-[11px] text-ink bg-paper-3 border border-border px-2 py-0.5 rounded-full ml-0.5">
-                            {formatNumberToLocaleString(
-                              transfer.amount,
-                              locale,
-                            )}
+              <div
+                data-reveal=""
+                className="rounded-[32px] bg-paper-2 p-[22px] shadow-[var(--shadow)]"
+              >
+                <h3 className="mb-3 text-[15px] font-semibold text-ink">
+                  {t("form.result.transfers")}
+                </h3>
+                {transfers.transfers.length > 0 ? (
+                  <>
+                    <ul className="flex flex-col gap-2">
+                      {transfers.transfers.map((transfer, i) => (
+                        <li
+                          key={i}
+                          className="flex flex-wrap items-center gap-3 rounded-[22px] bg-paper-3 p-3"
+                        >
+                          <span className="font-semibold text-ink">
+                            {transfer.from}
                           </span>
-                          {t("form.result.toText") || "to"}
-                        </div>
-                        <div className="text-[13px] font-medium text-sage">
-                          {transfer.to}
-                        </div>
-                        <div className="ml-auto flex items-center gap-[7px]">
-                          <div className="font-mono text-[10px] text-ink-3 bg-paper-3 border border-border px-[10px] py-1 rounded-full hidden sm:block">
+                          <span className="inline-flex items-center gap-2 rounded-full bg-brand px-3.5 py-1.5 font-semibold tabular-nums text-[#0d0e10]">
+                            {fmt(transfer.amount)}{" "}
+                            <span aria-hidden="true">→</span>
+                            <span className="sr-only">
+                              {t("form.result.toText")}
+                            </span>
+                          </span>
+                          <span className="flex-1 font-semibold text-ink">
+                            {transfer.to}
+                          </span>
+                          <code className="max-w-full break-all rounded-[14px] bg-paper-2 px-2.5 py-1.5 font-mono text-[12px] text-ink-3 sm:rounded-full">
                             {transferCmd(transfer)}
-                          </div>
-                          <Button
+                          </code>
+                          <button
                             type="button"
+                            aria-label={t("form.result.copyCommandFor", {
+                              command: transferCmd(transfer),
+                            })}
                             onClick={() =>
-                              copyText(transferCmd(transfer), setCopiedIdx, i)
+                              copyTransfer(transferCmd(transfer), i)
                             }
-                            className={cn(
-                              "font-mono text-[11px] font-medium px-3 py-[5px] rounded-full border-none cursor-pointer transition-colors",
-                              copiedIdx === i
-                                ? "bg-sage text-white"
-                                : "bg-ink text-paper",
-                            )}
+                            className="press min-h-11 rounded-full bg-ink px-3.5 text-[13px] text-paper hover:opacity-90 sm:min-h-[34px]"
                           >
                             {copiedIdx === i
-                              ? t("form.result.copied") || "Copied!"
-                              : t("form.result.copy") || "Copy"}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Footer copy actions */}
-                  <div className="flex items-center gap-4 mt-[14px] flex-wrap">
-                    <Button
+                              ? t("form.result.copiedShort")
+                              : t("form.result.copy")}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
                       type="button"
-                      onClick={copyAllMessages}
-                      className={cn(
-                        "px-[18px] py-[10px] rounded-md text-[12px] font-medium border-none cursor-pointer transition-colors",
-                        copiedFull ? "bg-sage text-white" : "bg-ink text-paper",
-                      )}
+                      onClick={copyPartyMessage}
+                      className={`${SOFT_PILL} mt-2`}
                     >
                       {copiedFull
-                        ? t("form.result.copied") || "Copied!"
-                        : t("form.result.copyFull") ||
-                          "Copy Full Clipboard Message"}
-                    </Button>
-                    {[...new Set(transfers.transfers.map((tr) => tr.from))].map(
-                      (payer) => (
-                        <Button
-                          key={payer}
-                          type="button"
-                          onClick={() => {
-                            const text = transfers.transfers
-                              .filter((tr) => tr.from === payer)
-                              .map(transferCmd)
-                              .join("\n");
-                            copyText(text, setCopiedPayer, payer);
-                          }}
-                          className={cn(
-                            "font-mono text-[11px] bg-transparent border-none px-1 py-2 -mx-1 -my-2 cursor-pointer transition-colors",
-                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-light focus-visible:rounded-md",
-                            copiedPayer === payer
-                              ? "text-sage"
-                              : "text-ink-3 hover:text-ink",
-                          )}
+                        ? t("form.result.copiedShort")
+                        : t("form.result.copyFull")}
+                    </button>
+                  </>
+                ) : (
+                  <p className="rounded-[22px] bg-paper-3 p-4 text-center text-[14px] text-ink-3">
+                    {t("form.result.balanced")}
+                  </p>
+                )}
+              </div>
+
+              <div
+                data-reveal=""
+                className="rounded-[32px] bg-paper-2 p-[22px] shadow-[var(--shadow)]"
+              >
+                <h3 className="mb-2 text-[15px] font-semibold text-ink">
+                  {t("form.result.byPlayer")}
+                </h3>
+                <ul>
+                  {[...adjustedPlayers].map((player) => {
+                    const removed = !player.enabled;
+                    const pays = removed ? 0 : paidBy(player.name);
+                    const gets = removed ? 0 : receivedBy(player.name);
+                    return (
+                      <li
+                        key={player.name}
+                        className={cn(
+                          "flex flex-wrap items-center gap-3 border-t border-border py-2.5",
+                          removed && "opacity-50",
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-paper-3 text-[13px] font-semibold text-ink"
                         >
-                          {copiedPayer === payer
-                            ? `Copied ${payer}!`
-                            : t("form.result.copyPlayerTransfers", {
-                                player: payer,
-                              }) || `Copy ${payer} transfers`}
-                        </Button>
-                      ),
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="font-mono text-[12px] text-ink-3 p-5 border border-dashed border-border rounded-md text-center">
-                  {t("form.result.balanced") ||
-                    "Split is perfectly balanced. No bank transfers needed!"}
-                </div>
-              )}
-            </div>
+                          {player.name.charAt(0).toUpperCase()}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={cn(
+                              "block truncate font-medium text-ink",
+                              removed && "line-through",
+                            )}
+                          >
+                            {player.name}
+                          </span>
+                          <span className="block text-[12px] text-ink-3">
+                            {removed
+                              ? t("form.result.excluded")
+                              : t("form.result.huntBalance", {
+                                  v: fmt(
+                                    player.balance +
+                                      (expenses[player.name] || 0),
+                                  ),
+                                })}
+                          </span>
+                        </span>
+                        {extraExpensesEnabled && !removed && (
+                          <label className="flex items-center gap-1.5 text-[12px] text-ink-3">
+                            <span className="sr-only">
+                              {t("form.result.extraFor", { name: player.name })}
+                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              inputMode="numeric"
+                              placeholder="0"
+                              value={expenses[player.name] || ""}
+                              onChange={(e) => {
+                                const val = parseInt(e.target.value, 10);
+                                handleAddExtraExpense(
+                                  player.name,
+                                  Number.isNaN(val) ? 0 : Math.max(0, val),
+                                );
+                              }}
+                              className="h-9 w-24 rounded-full border-0 bg-paper-3 px-3 text-right text-[13px] tabular-nums text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            />
+                            gp
+                          </label>
+                        )}
+                        {!removed && (
+                          <span
+                            className={cn(
+                              "rounded-full px-3 py-1 text-[13px] font-semibold tabular-nums",
+                              pays > 0 &&
+                                "bg-[#FFEDE3] text-[#B94A14] dark:bg-[#2E1D14] dark:text-[#FFA676]",
+                              gets > 0 && "bg-brand-tint text-brand-text",
+                              pays === 0 &&
+                                gets === 0 &&
+                                "bg-paper-3 text-ink-3",
+                            )}
+                          >
+                            {pays > 0
+                              ? t("form.result.pays", { v: fmt(pays) })
+                              : gets > 0
+                                ? t("form.result.receives", { v: fmt(gets) })
+                                : t("form.result.even")}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={
+                            removed
+                              ? t("form.result.restoreFor", {
+                                  name: player.name,
+                                })
+                              : t("form.result.removeFor", {
+                                  name: player.name,
+                                })
+                          }
+                          onClick={() => handleTogglePlayer(player.name)}
+                          className="press min-h-11 rounded-full bg-paper-3 px-3 text-[12px] text-ink hover:opacity-80 sm:min-h-8"
+                        >
+                          {removed
+                            ? t("form.result.restore")
+                            : t("form.result.remove")}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </>
           )}
-        </Card>
+        </section>
       </div>
-      <PartnershipCard placement="loot-split-results" className="mt-6" />
+      <PartnershipCard placement="loot-split-results" className="mt-2" />
     </div>
   );
 }

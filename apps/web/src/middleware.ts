@@ -14,10 +14,13 @@ export default async function middleware(request: NextRequest) {
   if (isProtected) {
     const session = await auth();
     if (!session) {
-      // Preserve the original destination so login can return the user to
-      // their intent; auth.action re-sanitizes it before use.
-      const loginUrl = new URL("/", request.url);
-      loginUrl.searchParams.set("loginRequired", "true");
+      // Send them to the login page in their language, keeping the original
+      // destination so login returns them there; auth.action re-sanitizes it.
+      const segment = request.nextUrl.pathname.split("/")[1];
+      const locale = (routing.locales as readonly string[]).includes(segment)
+        ? segment
+        : routing.defaultLocale;
+      const loginUrl = new URL(`/${locale}/login`, request.url);
       loginUrl.searchParams.set(
         "callbackUrl",
         `${request.nextUrl.pathname}${request.nextUrl.search}`,

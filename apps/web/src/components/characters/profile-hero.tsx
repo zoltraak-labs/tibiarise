@@ -1,16 +1,21 @@
 "use client";
 
-import { SealCheckIcon } from "@phosphor-icons/react";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   type FrameTier,
-  getVocationFill,
   ProfileFrame,
   RingProgress,
   VocationAvatar,
+  vocationCssVars,
 } from "@tibiarise/ui";
+import moment from "moment";
 import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
-import { type AppLocale, formatNumber } from "@/lib/format";
+import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import {
   type Badge,
@@ -18,6 +23,7 @@ import {
   calculateBadges,
 } from "@/utils/calculate-badges";
 import { levelExperience } from "@/utils/level-formulae";
+import { HeroShowcase } from "./achievements-section";
 import { CharacterImageControls } from "./character-image-controls";
 
 const TIER_ORDER: BadgeTier[] = [
@@ -43,9 +49,64 @@ function topBadge(badges: Badge[]): Badge | null {
   }, null);
 }
 
+const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
+const CHECK = "M2.5 6.2l2.3 2.3 4.7-5";
+
+const HERO_BACKGROUND =
+  "radial-gradient(90% 130% at 100% 0%, color-mix(in srgb, var(--voc) 22%, transparent), transparent 55%), radial-gradient(80% 120% at 0% 0%, light-dark(rgba(232,180,60,0.16), rgba(246,211,101,0.12)), transparent 45%), var(--paper-2)";
+
+const GRID_LINE = "color-mix(in srgb, var(--ink) 6%, transparent)";
+
 /**
- * Character header: frame, name, chips, level ring and actions.
- * Every value comes from the character API; nothing is estimated here.
+ * "Compartilhar": copies the page link (it carries the level-up OG image)
+ * and offers the same image as a download.
+ */
+function ShareMenu({ name }: { name: string }) {
+  const t = useTranslations("CharacterPage.header.actions");
+  const locale = useLocale();
+  const imageUrl = `/api/og/levelup/${encodeURIComponent(name)}?locale=${locale}`;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(t("copied"));
+    } catch {
+      toast.error(t("copyFailed"));
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex h-11 items-center rounded-full bg-paper-3 px-4 text-[14px] text-ink hover:bg-paper-4"
+        >
+          {t("share")}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[200px]">
+        <DropdownMenuItem
+          className="min-h-11"
+          onSelect={() => {
+            void copyLink();
+          }}
+        >
+          {t("copyLink")}
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11">
+          <a href={imageUrl} download={`tibiarise-${name}.png`}>
+            {t("downloadImage")}
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Character header: frame, name, chips, level ring, actions and the showcase
+ * band. Every value comes from the character API; nothing is estimated here.
  */
 export function ProfileHero() {
   const t = useTranslations("CharacterPage.header");
@@ -55,7 +116,13 @@ export function ProfileHero() {
   if (!data) return null;
 
   const { character, experienceTable } = data;
-  const accent = getVocationFill(character.vocation) ?? "var(--brand)";
+  // Re-declared here so the header keeps its accent wherever it is mounted.
+  const vocationVars = {
+    "--voc": "var(--brand)",
+    "--voc-text": "var(--brand-text)",
+    "--voc-tint": "var(--brand-tint)",
+    ...vocationCssVars(character.vocation),
+  } as React.CSSProperties;
   const bannerUrl = character.images?.bannerUrl ?? null;
   const avatarUrl = character.images?.avatarUrl ?? null;
   const reportTargetId = (bannerUrl ?? avatarUrl)?.split("/").pop() ?? null;
@@ -67,164 +134,277 @@ export function ProfileHero() {
   const previous = experienceTable[1];
   const leveledUp =
     latest && previous && latest.level > previous.level ? previous : null;
+  // A snapshot closes the day before its stored date (server save).
+  const latestDay = latest ? moment(latest.date).subtract(1, "day") : null;
+  const leveledUpYesterday =
+    latestDay?.isSame(moment().subtract(1, "day"), "day") ?? false;
 
   const currentLevelXp = levelExperience(character.level);
   const nextLevelXp = levelExperience(character.level + 1);
   const totalXp = latest?.totalExperience ?? 0;
   const levelProgress =
     nextLevelXp > currentLevelXp
-      ? (totalXp - currentLevelXp) / (nextLevelXp - currentLevelXp)
+      ? Math.min(
+          Math.max(
+            (totalXp - currentLevelXp) / (nextLevelXp - currentLevelXp),
+            0,
+          ),
+          1,
+        )
       : 0;
+  const percent = Math.round(levelProgress * 100);
+  const nextLevel = formatNumber(character.level + 1, locale);
+  const guildUrl = `https://www.tibia.com/community/?subtopic=guilds&page=view&GuildName=${encodeURIComponent(character.guild?.name ?? "")}`;
+
+  const chipClass =
+    "rounded-full bg-paper-3 px-3 py-[5px] text-[13px] text-ink";
 
   return (
     <section
-      className="relative overflow-hidden border-b border-border px-6 pb-10 sm:px-8"
-      style={{ "--voc": accent } as React.CSSProperties}
+      className="relative overflow-hidden rounded-[32px] shadow-[var(--shadow)]"
+      style={{ ...vocationVars, background: HERO_BACKGROUND }}
     >
-      {bannerUrl && (
-        <div className="relative -mx-6 mb-0 h-44 overflow-hidden sm:-mx-8 sm:h-56">
-          {/* biome-ignore lint/performance/noImgElement: user banners come from a dynamic origin */}
-          <img src={bannerUrl} alt="" className="h-full w-full object-cover" />
-          <span className="absolute right-4 top-4 rounded-full bg-paper-2/90 px-3 py-1 font-sans text-[12px] font-medium text-brand-text">
-            {t("verified")}
-          </span>
-        </div>
-      )}
-      <div className={bannerUrl ? "pt-0" : "pt-10"} />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_120%_at_90%_0%,#000,transparent_70%)]"
         style={{
-          background: `radial-gradient(60% 80% at 15% 0%, color-mix(in srgb, var(--voc) 22%, transparent), transparent 70%)`,
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px)",
+          backgroundImage: `linear-gradient(${GRID_LINE} 1px, transparent 1px), linear-gradient(90deg, ${GRID_LINE} 1px, transparent 1px)`,
           backgroundSize: "32px 32px",
         }}
       />
 
-      <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:gap-8">
-        <div
-          className={bannerUrl ? "-mt-[72px] shrink-0 sm:-mb-20" : "sm:-mb-20"}
-        >
-          <ProfileFrame tier={frameTier} size={bannerUrl ? 168 : 140}>
-            <VocationAvatar
-              vocation={character.vocation}
-              name={character.name}
-              photoUrl={avatarUrl}
-              size="fill"
-            />
-          </ProfileFrame>
-        </div>
-
-        <div className="min-w-0 w-full flex-1 pt-0 sm:pt-6">
-          <div className="mb-3 flex flex-wrap gap-2">
-            {top && (
-              <span className="rounded-full bg-gold-tint px-3 py-1 text-[12px] font-medium text-gold-text">
-                {t("titleChip", {
-                  tier: t(`tiers.${top.tier}`),
-                  badge: t(`badges.${top.id}`),
-                })}
+      {bannerUrl && (
+        <div className="relative h-40 sm:h-60">
+          {/* biome-ignore lint/performance/noImgElement: user banners come from a dynamic origin */}
+          <img src={bannerUrl} alt="" className="h-full w-full object-cover" />
+          <div className="absolute right-4 top-4 flex gap-2">
+            {character.isVerified && (
+              <span className="inline-flex h-[34px] items-center gap-1.5 rounded-full bg-[rgba(13,14,16,0.7)] px-3.5 text-[13px] text-[#F2F2EF]">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={CHECK} />
+                </svg>
+                {t("verifiedProfile")}
               </span>
             )}
-            {leveledUp && (
-              <span className="rounded-full bg-paper-3 px-3 py-1 font-mono text-[12px] text-ink-2">
-                {t("levelUp", {
-                  from: formatNumber(leveledUp.level, locale),
-                  to: formatNumber(latest?.level ?? 0, locale),
-                })}
-              </span>
+            {character.isVerified && (
+              <CharacterImageControls
+                slot="banner"
+                name={character.name}
+                hasBanner
+                hasAvatar={Boolean(avatarUrl)}
+                canReport={false}
+                reportTargetId={null}
+              />
             )}
           </div>
+        </div>
+      )}
 
-          <h1
-            className="font-display text-[44px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[68px]"
-            style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+      <div
+        className={`relative flex flex-wrap gap-7 px-6 sm:px-8 ${
+          bannerUrl ? "items-end pb-8" : "items-center py-8"
+        }`}
+      >
+        <div
+          className={`flex min-w-0 flex-[999_1_460px] flex-col gap-6 sm:flex-row ${
+            bannerUrl ? "sm:items-end" : "sm:items-center"
+          }`}
+        >
+          <div
+            className={`shrink-0 self-start sm:self-auto ${
+              bannerUrl
+                ? "-mt-[72px] rounded-full shadow-[0_0_0_6px_var(--paper-2)]"
+                : ""
+            }`}
           >
-            <span className="inline-flex flex-wrap items-center gap-3">
-              {character.name}
+            <ProfileFrame
+              tier={frameTier}
+              size={bannerUrl ? 168 : 140}
+              tag={top ? t(`tiers.${top.tier}`) : undefined}
+            >
+              <VocationAvatar
+                vocation={character.vocation}
+                name={character.name}
+                photoUrl={avatarUrl}
+                size="fill"
+              />
+            </ProfileFrame>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-2.5">
+            {(top || leveledUp) && (
+              <div className="flex flex-wrap gap-1.5">
+                {top && (
+                  <span className="rounded-full bg-gold-tint px-2.5 py-1 text-[12px] font-medium text-gold-text">
+                    {t(`titles.${top.id}`, { tier: t(`tiers.${top.tier}`) })}
+                  </span>
+                )}
+                {leveledUp && (
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12px] font-medium"
+                    style={{
+                      background: "var(--voc-tint)",
+                      color: "var(--voc-text)",
+                    }}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                      fill="currentColor"
+                      className="twinkle"
+                    >
+                      <path d={SPARK} />
+                    </svg>
+                    {leveledUpYesterday || !latestDay
+                      ? t("levelUp", {
+                          from: formatNumber(leveledUp.level, locale),
+                          to: formatNumber(latest?.level ?? 0, locale),
+                        })
+                      : t("levelUpOn", {
+                          date: formatDate(latestDay.toDate(), locale, {
+                            day: "numeric",
+                            month: "short",
+                          }),
+                          from: formatNumber(leveledUp.level, locale),
+                          to: formatNumber(latest?.level ?? 0, locale),
+                        })}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2.5">
+              <h1
+                className="min-w-0 break-words font-display text-[44px] font-semibold leading-[0.95] tracking-[-0.03em] text-ink sm:text-[68px]"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
+                {character.name}
+              </h1>
               {character.isVerified && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full bg-brand-tint px-2.5 py-1 font-sans text-[12px] font-medium text-brand-text"
+                  role="img"
+                  aria-label={t("verified")}
                   title={t("verified")}
+                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-full"
+                  style={{ background: "var(--voc)" }}
                 >
-                  <SealCheckIcon size={14} weight="fill" aria-hidden="true" />
-                  {t("verified")}
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="#0D0E10"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d={CHECK} />
+                  </svg>
                 </span>
               )}
-            </span>
-          </h1>
+            </div>
 
-          <div className="mt-4 flex flex-wrap gap-2 text-[13px]">
-            <span className="rounded-full px-3 py-1 text-[var(--voc)] bg-[color-mix(in_srgb,var(--voc)_14%,var(--paper-2))]">
-              {character.vocation}
-            </span>
-            <span className="rounded-full bg-paper-3 px-3 py-1 text-ink-2">
-              {character.world}
-            </span>
-            {character.guild?.name && (
-              <span className="rounded-full bg-paper-3 px-3 py-1 text-ink-2">
-                {t("guildRank", {
-                  rank: character.guild.rank,
-                  guild: character.guild.name,
-                })}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-6">
-            <RingProgress
-              value={levelProgress}
-              size={112}
-              strokeWidth={10}
-              color="var(--voc)"
-            >
-              <div className="text-center">
-                <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
-                  {t("levelLabel")}
-                </div>
-                <div
-                  className="font-display text-[34px] font-medium leading-none text-ink"
-                  style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+            <div className="flex flex-wrap gap-1.5">
+              {character.vocation && (
+                <span className={`${chipClass} font-medium`}>
+                  {character.vocation}
+                </span>
+              )}
+              <span className={chipClass}>{character.world}</span>
+              {character.guild?.name && (
+                <a
+                  href={guildUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={chipClass}
                 >
-                  {formatNumber(character.level, locale)}
-                </div>
-              </div>
-            </RingProgress>
+                  {character.guild.name}
+                  {character.guild.rank && (
+                    <span className="text-ink-3">
+                      {" "}
+                      · {character.guild.rank}
+                    </span>
+                  )}
+                </a>
+              )}
+            </div>
 
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/dashboard/characters"
-                className="inline-flex h-11 items-center rounded-full bg-brand px-5 text-[14px] font-medium text-[#0d0e10]"
+            <div className="text-[13px] text-ink-3">
+              {t("trackedFor", { days: data.pagination.total })} ·{" "}
+              {t("shareRange", {
+                min: Math.ceil(character.level / 1.5),
+                max: Math.floor(character.level * 1.5),
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-[1_1_340px] flex-wrap items-center justify-end gap-6">
+          <RingProgress
+            value={levelProgress}
+            size={136}
+            strokeWidth={10}
+            color="var(--voc)"
+            label={t("levelProgress", {
+              level: formatNumber(character.level, locale),
+              percent,
+              next: nextLevel,
+            })}
+          >
+            <div className="flex flex-col items-center">
+              <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-ink-3">
+                {t("levelLabel")}
+              </span>
+              <span
+                className="font-display text-[40px] font-semibold leading-none tracking-[-0.02em] text-ink [font-variant-numeric:lining-nums]"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
               >
-                {t("actions.follow")}
-              </Link>
+                {formatNumber(character.level, locale)}
+              </span>
+              <span className="text-[11px] text-ink-3">
+                {t("ringToNext", { percent, next: nextLevel })}
+              </span>
+            </div>
+          </RingProgress>
+
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/dashboard/characters"
+              className="inline-flex h-11 items-center justify-center rounded-full px-[22px] text-[14px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-110"
+              style={{ background: "var(--voc)" }}
+            >
+              {t("actions.follow")}
+            </Link>
+            <div className="flex gap-2">
               <Link
-                href="/tools/compare-characters"
-                className="inline-flex h-11 items-center rounded-full bg-paper-3 px-5 text-[14px] font-medium text-ink"
+                href={`/tools/compare-characters?a=${encodeURIComponent(character.name)}`}
+                className="inline-flex h-11 items-center rounded-full bg-paper-3 px-4 text-[14px] text-ink hover:bg-paper-4"
               >
                 {t("actions.compare")}
               </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  void navigator.clipboard?.writeText(window.location.href);
-                }}
-                className="inline-flex h-11 items-center rounded-full bg-paper-3 px-5 text-[14px] font-medium text-ink"
-              >
-                {t("actions.share")}
-              </button>
+              <ShareMenu name={character.name} />
             </div>
           </div>
         </div>
       </div>
+
+      <HeroShowcase />
+
       {character.isVerified && (
-        <div className="relative mt-6">
+        <div className="relative hidden px-6 pb-6 has-[button]:block sm:px-8">
           <CharacterImageControls
             name={character.name}
             hasBanner={Boolean(bannerUrl)}
