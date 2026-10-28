@@ -2557,6 +2557,11 @@
     "title": "RiseCard de {name}",
     "intro": "Tus logros en una carta, lista para publicar. Descarga la imagen, envíala desde el móvil o copia el enlace.",
     "backToProfile": "Ver perfil",
+    "generate": {
+      "title": "Generar mi card",
+      "placeholder": "Nombre del personaje",
+      "button": "Generar mi Card"
+    },
     "rarityHint": "El marco sigue el mayor logro del personaje, de Novato a Legendario.",
     "meta": {
       "title": "RiseCard de {name} | TibiaRise",
