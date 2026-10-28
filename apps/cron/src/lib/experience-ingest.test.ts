@@ -1,36 +1,15 @@
 import assert from "node:assert";
 import { test } from "node:test";
 import {
-  buildSnapshotRows,
   classifyWorldFetch,
-  computeXpGained,
   fetchPagesWithRetry,
-  getDayKey,
-  type HighscoreSnapshotInput,
+  type HighscoreObservation,
+  observedAtFrom,
+  planHistoryFixes,
+  planSnapshot,
+  priorNeedingStreak,
+  type StoredSnapshot,
 } from "./experience-ingest.js";
-
-test("getDayKey formats date to YYYY-MM-DD UTC", () => {
-  const date = new Date("2026-06-30T15:45:00.000Z");
-  assert.strictEqual(getDayKey(date), "2026-06-30");
-
-  const newYearDate = new Date("2027-01-01T00:00:00.000Z");
-  assert.strictEqual(getDayKey(newYearDate), "2027-01-01");
-});
-
-test("computeXpGained calculates signed delta (positive gain)", () => {
-  const result = computeXpGained(10500n, 10000n);
-  assert.strictEqual(result, 500n);
-});
-
-test("computeXpGained calculates signed delta on death (negative gain)", () => {
-  const result = computeXpGained(9500n, 10000n);
-  assert.strictEqual(result, -500n);
-});
-
-test("computeXpGained returns 0n when prior is undefined", () => {
-  const result = computeXpGained(10000n, undefined);
-  assert.strictEqual(result, 0n);
-});
 
 test("classifyWorldFetch handles all pages succeeding", () => {
   const outcomes = [{ ok: true }, { ok: true }, { ok: true }];
@@ -154,69 +133,330 @@ test("fetchPagesWithRetry does not retry when failedPageRetries is zero", async 
   assert.strictEqual(page1Attempts, 1);
 });
 
-test("buildSnapshotRows filters out characters already having today's dateKey", () => {
-  const runDate = new Date("2026-06-30T12:00:00.000Z");
-  const highscores: HighscoreSnapshotInput[] = [
-    { characterId: "char-1", name: "Player One", value: 10000n, level: 50 },
-    { characterId: "char-2", name: "Player Two", value: 20000n, level: 100 },
-  ];
-  const lastExpMap = new Map<string, bigint>([
-    ["char-1", 9000n],
-    ["char-2", 19500n],
-  ]);
-  const todayDateKeys = new Set<string>(["char-1"]); // char-1 already processed
+// ─── observedAtFrom ─────────────────────────────────────────────────────────
 
-  const rows = buildSnapshotRows({
-    highscores,
-    lastExpMap,
-    todayDateKeys,
-    world: "Antica",
-    runDate,
-  });
-
-  assert.strictEqual(rows.length, 1);
-  assert.strictEqual(rows[0].characterId, "char-2");
-  assert.strictEqual(rows[0].value, 20000n);
-  assert.strictEqual(rows[0].dateKey, "2026-06-30");
-  assert.strictEqual(rows[0].xpGained, 500n);
-  assert.strictEqual(rows[0].world, "Antica");
+test("observedAtFrom subtracts the highscore age from the fetch time", () => {
+  const now = new Date("2026-10-28T12:50:00Z");
+  assert.strictEqual(
+    observedAtFrom({
+      fetchedAt: "2026-10-28T12:43:38Z",
+      highscoreAgeMinutes: 63,
+      now,
+    }).toISOString(),
+    "2026-10-28T11:40:38.000Z",
+  );
 });
 
-test("buildSnapshotRows computes signed xpGained (positive, negative/death, and no-prior cases)", () => {
-  const runDate = new Date("2026-06-30T12:00:00.000Z");
-  const highscores: HighscoreSnapshotInput[] = [
-    { characterId: "char-1", name: "Gainer", value: 10500n, level: 50 },
-    { characterId: "char-2", name: "Dier", value: 9500n, level: 40 },
-    { characterId: "char-3", name: "Newbie", value: 1000n, level: 10 },
-  ];
-  const lastExpMap = new Map<string, bigint>([
-    ["char-1", 10000n],
-    ["char-2", 10000n],
-  ]);
-  const todayDateKeys = new Set<string>();
+test("observedAtFrom falls back to now and never moves into the future", () => {
+  const now = new Date("2026-10-28T12:50:00Z");
+  assert.strictEqual(
+    observedAtFrom({
+      fetchedAt: null,
+      highscoreAgeMinutes: null,
+      now,
+    }).getTime(),
+    now.getTime(),
+  );
+  assert.strictEqual(
+    observedAtFrom({
+      fetchedAt: "2026-10-28T13:50:00Z",
+      highscoreAgeMinutes: 0,
+      now,
+    }).getTime(),
+    now.getTime(),
+  );
+});
 
-  const rows = buildSnapshotRows({
-    highscores,
-    lastExpMap,
-    todayDateKeys,
-    world: "Antica",
-    runDate,
+// ─── planSnapshot ───────────────────────────────────────────────────────────
+
+const WORLD = "Antica";
+
+function observation(
+  value: bigint,
+  observedAt: string,
+  level = 500,
+): HighscoreObservation {
+  return {
+    characterId: "c1",
+    value,
+    level,
+    observedAt: new Date(observedAt),
+  };
+}
+
+function stored(
+  partial: Partial<StoredSnapshot> & { dateKey: string; value: bigint },
+): StoredSnapshot {
+  return {
+    id: `row-${partial.dateKey}`,
+    level: 500,
+    streak: 3,
+    observedAt: new Date(`${partial.dateKey}T06:00:00Z`),
+    ...partial,
+  };
+}
+
+test("planSnapshot creates the first row of a cycle from the previous cycle", () => {
+  // Observed at 11:40 UTC on the 28th, after that day's server save, so the
+  // cycle closes on the 29th.
+  const plan = planSnapshot({
+    observation: observation(1_500n, "2026-10-28T11:40:00Z"),
+    recent: [stored({ dateKey: "2026-10-28", value: 1_000n, streak: 3 })],
+    world: WORLD,
+    now: new Date("2026-10-28T12:00:00Z"),
   });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.dateKey, "2026-10-29");
+  assert.strictEqual(plan.fields.xpGained, 500n);
+  assert.strictEqual(plan.fields.spanDays, 1);
+  assert.strictEqual(plan.fields.streak, 4);
+  assert.strictEqual(plan.characterStreak, 4);
+});
 
-  assert.strictEqual(rows.length, 3);
+test("planSnapshot re-run in the same cycle is idempotent", () => {
+  const recent = [
+    stored({
+      dateKey: "2026-10-29",
+      value: 1_500n,
+      streak: 4,
+      observedAt: new Date("2026-10-28T11:40:00Z"),
+    }),
+    stored({ dateKey: "2026-10-28", value: 1_000n, streak: 3 }),
+  ];
+  // Same data again: nothing to write. This is the run that used to reset
+  // every streak to zero.
+  assert.deepStrictEqual(
+    planSnapshot({
+      observation: observation(1_500n, "2026-10-28T11:40:00Z"),
+      recent,
+      world: WORLD,
+      now: new Date("2026-10-28T18:00:00Z"),
+    }),
+    { kind: "skip", reason: "stale" },
+  );
+  assert.deepStrictEqual(
+    planSnapshot({
+      observation: observation(1_500n, "2026-10-28T17:40:00Z"),
+      recent,
+      world: WORLD,
+      now: new Date("2026-10-28T18:00:00Z"),
+    }),
+    { kind: "skip", reason: "unchanged" },
+  );
+});
 
-  // Gainer (positive)
-  const gainerRow = rows.find((r) => r.characterId === "char-1");
-  assert.ok(gainerRow);
-  assert.strictEqual(gainerRow.xpGained, 500n);
+test("planSnapshot updates an open cycle with a newer observation", () => {
+  const plan = planSnapshot({
+    observation: observation(1_900n, "2026-10-28T17:40:00Z", 501),
+    recent: [
+      stored({
+        dateKey: "2026-10-29",
+        value: 1_500n,
+        streak: 4,
+        observedAt: new Date("2026-10-28T11:40:00Z"),
+      }),
+      stored({ dateKey: "2026-10-28", value: 1_000n, streak: 3 }),
+    ],
+    world: WORLD,
+    now: new Date("2026-10-28T18:00:00Z"),
+  });
+  assert.strictEqual(plan.kind, "update");
+  if (plan.kind !== "update") return;
+  assert.strictEqual(plan.id, "row-2026-10-29");
+  // The gain is measured from the previous cycle, not from the row replaced.
+  assert.strictEqual(plan.fields.xpGained, 900n);
+  assert.strictEqual(plan.fields.streak, 4);
+  assert.strictEqual(plan.fields.level, 501);
+  assert.strictEqual(
+    plan.previousObservedAt?.toISOString(),
+    "2026-10-28T11:40:00.000Z",
+  );
+});
 
-  // Dier (negative)
-  const dierRow = rows.find((r) => r.characterId === "char-2");
-  assert.ok(dierRow);
-  assert.strictEqual(dierRow.xpGained, -500n);
+test("planSnapshot ignores data older than the newest stored cycle", () => {
+  // A cached page from before the 28th's server save, after the cycle that
+  // closes on the 29th already has a row.
+  assert.deepStrictEqual(
+    planSnapshot({
+      observation: observation(1_000n, "2026-10-28T08:30:00Z"),
+      recent: [stored({ dateKey: "2026-10-29", value: 1_500n })],
+      world: WORLD,
+      now: new Date("2026-10-28T12:00:00Z"),
+    }),
+    { kind: "skip", reason: "stale" },
+  );
+});
 
-  // Newbie (no-prior)
-  const newbieRow = rows.find((r) => r.characterId === "char-3");
-  assert.ok(newbieRow);
-  assert.strictEqual(newbieRow.xpGained, 0n);
+test("planSnapshot keeps the streak while an open cycle has no gain yet", () => {
+  const plan = planSnapshot({
+    observation: observation(1_000n, "2026-10-28T11:40:00Z"),
+    recent: [stored({ dateKey: "2026-10-28", value: 1_000n, streak: 6 })],
+    world: WORLD,
+    now: new Date("2026-10-28T12:00:00Z"),
+  });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.xpGained, 0n);
+  assert.strictEqual(plan.fields.streak, 0);
+  assert.strictEqual(plan.characterStreak, 6);
+});
+
+test("planSnapshot breaks the streak once a zero cycle has closed", () => {
+  // The cycle closing on the 29th ended with no gain. The first observation
+  // of the next cycle builds on that zero row.
+  const plan = planSnapshot({
+    observation: observation(1_200n, "2026-10-29T11:40:00Z"),
+    recent: [
+      stored({ dateKey: "2026-10-29", value: 1_000n, streak: 0 }),
+      stored({ dateKey: "2026-10-28", value: 1_000n, streak: 6 }),
+    ],
+    world: WORLD,
+    now: new Date("2026-10-29T12:00:00Z"),
+  });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.streak, 1);
+  assert.strictEqual(plan.characterStreak, 1);
+});
+
+test("planSnapshot records signed deaths", () => {
+  const plan = planSnapshot({
+    observation: observation(900n, "2026-10-28T11:40:00Z"),
+    recent: [stored({ dateKey: "2026-10-28", value: 1_000n, streak: 2 })],
+    world: WORLD,
+    now: new Date("2026-10-29T12:00:00Z"),
+  });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.xpGained, -100n);
+  assert.strictEqual(plan.fields.streak, 0);
+  assert.strictEqual(plan.characterStreak, 0);
+});
+
+test("planSnapshot spreads a gap over spanDays instead of hiding it", () => {
+  const plan = planSnapshot({
+    observation: observation(4_000n, "2026-10-28T11:40:00Z"),
+    recent: [stored({ dateKey: "2026-10-26", value: 1_000n, streak: 5 })],
+    world: WORLD,
+    now: new Date("2026-10-28T12:00:00Z"),
+  });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.spanDays, 3);
+  assert.strictEqual(plan.fields.xpGained, 3_000n);
+  // More than one missing cycle restarts the streak.
+  assert.strictEqual(plan.fields.streak, 1);
+});
+
+test("planSnapshot starts a new character at zero", () => {
+  const plan = planSnapshot({
+    observation: observation(1_000n, "2026-10-28T11:40:00Z"),
+    recent: [],
+    world: WORLD,
+    now: new Date("2026-10-28T12:00:00Z"),
+  });
+  assert.strictEqual(plan.kind, "create");
+  if (plan.kind !== "create") return;
+  assert.strictEqual(plan.fields.xpGained, 0n);
+  assert.strictEqual(plan.fields.streak, 0);
+  assert.strictEqual(plan.characterStreak, 0);
+});
+
+test("planSnapshot fills a legacy row of the same cycle and uses the recovered streak", () => {
+  // The original cron wrote the 29th's row at 03:00 UTC, before the new
+  // columns existed. A later observation of the same cycle completes it.
+  const legacy = stored({
+    dateKey: "2026-10-29",
+    value: 1_500n,
+    streak: null,
+    observedAt: null,
+  });
+  const legacyPrior = stored({
+    dateKey: "2026-10-28",
+    value: 1_000n,
+    streak: null,
+    observedAt: null,
+  });
+  const obs = observation(1_500n, "2026-10-29T05:40:00Z");
+  assert.strictEqual(
+    priorNeedingStreak(obs, [legacy, legacyPrior]),
+    legacyPrior,
+  );
+  const plan = planSnapshot({
+    observation: obs,
+    recent: [legacy, legacyPrior],
+    world: WORLD,
+    now: new Date("2026-10-29T06:00:00Z"),
+    priorStreak: 9,
+  });
+  assert.strictEqual(plan.kind, "update");
+  if (plan.kind !== "update") return;
+  assert.strictEqual(plan.fields.xpGained, 500n);
+  assert.strictEqual(plan.fields.streak, 10);
+});
+
+// ─── planHistoryFixes ───────────────────────────────────────────────────────
+
+function history(
+  dateKey: string,
+  value: bigint,
+  stored: { xpGained?: bigint; spanDays?: number; streak?: number | null } = {},
+) {
+  return {
+    id: `h-${dateKey}`,
+    characterId: "c1",
+    dateKey,
+    value,
+    xpGained: stored.xpGained ?? 0n,
+    spanDays: stored.spanDays ?? 1,
+    streak: stored.streak ?? null,
+  };
+}
+
+test("planHistoryFixes recomputes gains, spans and streaks", () => {
+  const now = new Date("2026-10-30T12:00:00Z");
+  const { fixes, characterStreak } = planHistoryFixes(
+    [
+      history("2026-10-20", 100n),
+      // Legacy rows stored 0 across gaps longer than three days.
+      history("2026-10-25", 600n),
+      history("2026-10-26", 700n),
+      history("2026-10-27", 800n, { xpGained: 100n, spanDays: 1, streak: 3 }),
+    ],
+    now,
+  );
+  assert.deepStrictEqual(fixes, [
+    { id: "h-2026-10-20", xpGained: 0n, spanDays: 1, streak: 0 },
+    { id: "h-2026-10-25", xpGained: 500n, spanDays: 5, streak: 1 },
+    { id: "h-2026-10-26", xpGained: 100n, spanDays: 1, streak: 2 },
+  ]);
+  // The newest row (closed on the 27th) is already correct and stays.
+  assert.strictEqual(characterStreak, 3);
+});
+
+test("planHistoryFixes keeps a truncated history's oldest row as baseline", () => {
+  const { fixes } = planHistoryFixes(
+    [
+      history("2026-10-25", 600n, { xpGained: 50n, spanDays: 1, streak: 4 }),
+      history("2026-10-26", 700n),
+    ],
+    new Date("2026-10-30T12:00:00Z"),
+    { truncated: true },
+  );
+  assert.deepStrictEqual(fixes, [
+    { id: "h-2026-10-26", xpGained: 100n, spanDays: 1, streak: 5 },
+  ]);
+});
+
+test("planHistoryFixes shows the prior streak while the newest cycle is open", () => {
+  const { characterStreak } = planHistoryFixes(
+    [
+      history("2026-10-28", 100n),
+      history("2026-10-29", 200n),
+      history("2026-10-30", 200n),
+    ],
+    new Date("2026-10-29T12:00:00Z"),
+  );
+  assert.strictEqual(characterStreak, 1);
 });
