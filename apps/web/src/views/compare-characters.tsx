@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@tibiarise/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -34,6 +34,7 @@ import { z } from "zod";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
 import { Link } from "@/i18n/routing";
+import { type AppLocale, formatDate } from "@/lib/format";
 import type { CharacterData } from "@/models/character-data.model";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
 import { formatNumberToLocale } from "@/utils/format-number";
@@ -250,6 +251,7 @@ export default function CompareCharactersView() {
   };
 
   const t = useTranslations("CompareCharactersPage");
+  const locale = useLocale() as AppLocale;
 
   const char1 = characters?.firstCharacter;
   const char2 = characters?.secondCharacter;
@@ -260,20 +262,19 @@ export default function CompareCharactersView() {
     const table1 = char1.experienceTable || [];
     const table2 = char2.experienceTable || [];
 
-    // Build date-keyed maps
-    const map1 = new Map(table1.map((e) => [e.date, e.experience]));
-    const map2 = new Map(table2.map((e) => [e.date, e.experience]));
+    // Snapshots are stored at each character's own capture time, so the raw
+    // timestamps rarely match. Compare by calendar day instead.
+    const dayKey = (date: string) => new Date(date).toISOString().slice(0, 10);
+    const map1 = new Map(table1.map((e) => [dayKey(e.date), e.experience]));
+    const map2 = new Map(table2.map((e) => [dayKey(e.date), e.experience]));
 
-    // Get all unique dates, sorted chronologically
+    // Get all unique days, sorted chronologically
     const allDates = [...new Set([...map1.keys(), ...map2.keys()])]
-      .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())
+      .sort()
       .slice(-30); // last 30 days
 
     return allDates.map((date) => ({
-      name: new Date(date).toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-      }),
+      name: formatDate(date, locale, { month: "short", day: "numeric" }),
       [char1.character.name]: map1.get(date) ?? null,
       [char2.character.name]: map2.get(date) ?? null,
       _overlap: map1.has(date) && map2.has(date),
@@ -462,7 +463,7 @@ export default function CompareCharactersView() {
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
                       data={chartData}
-                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                      margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
                     >
                       <CartesianGrid
                         strokeDasharray="3 3"
@@ -476,6 +477,7 @@ export default function CompareCharactersView() {
                         tickLine={false}
                       />
                       <YAxis
+                        width={56}
                         stroke="var(--color-ink-3)"
                         tick={{ fontSize: 10 }}
                         tickLine={false}
@@ -510,6 +512,7 @@ export default function CompareCharactersView() {
                         stroke="var(--sage)"
                         strokeWidth={2}
                         fill="transparent"
+                        connectNulls
                       />
                       <Area
                         type="monotone"
@@ -517,6 +520,7 @@ export default function CompareCharactersView() {
                         stroke="var(--color-ink-3)"
                         strokeWidth={2}
                         fill="transparent"
+                        connectNulls
                       />
                     </AreaChart>
                   </ResponsiveContainer>

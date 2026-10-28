@@ -4,6 +4,7 @@ import { getHomeStats } from "@/app/actions/home";
 import { FeaturesSection } from "@/components/home/features-section";
 import { HomeDashboard } from "@/components/home/home-dashboard";
 import { HomeSearch } from "@/components/home/home-search";
+import { TodayKpis } from "@/components/home/today-kpis";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 
 export const revalidate = 600;
@@ -35,6 +36,14 @@ export default async function Home({
           </Suspense>
         </div>
       </section>
+
+      <div className="py-10">
+        <TodayKpis
+          trackedCharacters={stats.totalCharacters}
+          topLevel={stats.topLevel?.level ?? null}
+          topGain={stats.topGainers[0]?.value ?? null}
+        />
+      </div>
 
       {/* Dashboard cards */}
       <HomeDashboard stats={stats} />

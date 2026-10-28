@@ -52,7 +52,7 @@
     "goToDashboard": "My dashboard"
   },
   "Homepage": {
-    "title": "Your character progress, measured.",
+    "title": "Your Tibia progress, hunt after hunt.",
     "subtitle": "See where you stand and track your gains over time.",
     "description": "Track your character's daily XP progression.",
     "redirects": {
@@ -71,9 +71,11 @@
     "tips": "Learn how to track your daily XP progress and plan for your next level.",
     "Bento": {
       "risingStars": {
-        "title": "Rising stars",
+        "title": "Top XP yesterday",
         "subtitle": "Top XP gainers yesterday",
-        "cta": "View rankings"
+        "cta": "View rankings",
+        "level": "Level {level}",
+        "empty": "No data yet."
       },
       "topLevel": {
         "title": "Top level",
@@ -136,6 +138,13 @@
         "title": "Boss companion",
         "description": "Real-time synchronized rooms with voice alerts to coordinate boss mechanics with your team."
       }
+    },
+    "today": {
+      "title": "Today in Tibia",
+      "tracked": "Tracked characters",
+      "topLevel": "Highest tracked level",
+      "topGain": "Biggest gain yesterday",
+      "nextSave": "Next server save"
     }
   },
   "CharacterPage": {

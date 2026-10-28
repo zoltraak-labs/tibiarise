@@ -139,11 +139,14 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
                   </div>
                   <Initials name={char.characterName} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium text-foreground truncate">
+                    <Link
+                      href={`/character/${encodeURIComponent(char.characterName)}`}
+                      className="block text-[13px] font-medium text-foreground truncate hover:underline"
+                    >
                       {char.characterName}
-                    </div>
+                    </Link>
                     <div className="text-[11px] text-ink font-mono">
-                      Level {char.level}
+                      {t("risingStars.level", { level: char.level })}
                     </div>
                   </div>
                   <div className="font-mono text-[12px] font-medium text-sage bg-sage-light px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">
@@ -153,7 +156,7 @@ export function HomeDashboard({ stats }: HomeDashboardProps) {
               ))
             ) : (
               <div className="py-6 text-sm text-ink text-center">
-                No data yet.
+                {t("risingStars.empty")}
               </div>
             )}
           </div>

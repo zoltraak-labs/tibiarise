@@ -52,7 +52,7 @@
     "goToDashboard": "Meu dashboard"
   },
   "Homepage": {
-    "title": "Seu progresso de personagem, medido.",
+    "title": "Seu progresso no Tibia, hunt após hunt.",
     "subtitle": "Veja onde você está e acompanhe seus ganhos ao longo do tempo.",
     "description": "Comece agora a monitorar o progresso diário de XP do seu personagem.",
     "redirects": {
@@ -71,9 +71,11 @@
     "tips": "Aprenda a acompanhar seu progresso diário de XP de forma eficiente e planeje seu próximo level.",
     "Bento": {
       "risingStars": {
-        "title": "Destaques de XP",
+        "title": "Quem mais upou ontem",
         "subtitle": "Maiores ganhos de XP ontem",
-        "cta": "Ver rankings"
+        "cta": "Ver rankings",
+        "level": "Level {level}",
+        "empty": "Sem dados ainda."
       },
       "topLevel": {
         "title": "Top level",
@@ -136,6 +138,13 @@
         "title": "Boss Companion",
         "description": "Salas sincronizadas em tempo real com alertas por voz para coordenar mecânicas de bosses com seu time."
       }
+    },
+    "today": {
+      "title": "Hoje no Tibia",
+      "tracked": "Personagens rastreados",
+      "topLevel": "Maior level rastreado",
+      "topGain": "Maior ganho de ontem",
+      "nextSave": "Próximo server save"
     }
   },
   "CharacterPage": {
