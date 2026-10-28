@@ -153,7 +153,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     ? `${linkBase.replace(/^https?:\/\//, "")}${token ?? t("linkPlaceholder")}`
     : "";
 
-  const save = async () => {
+  const save = async (options: { creatingLink?: boolean } = {}) => {
     setSaving(true);
     try {
       const response = await fetch("/api/overlay", {
@@ -167,7 +167,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
       }
       const body = (await response.json()) as { config: SavedConfig };
       setToken(body.config.token);
-      toast.success(t("saved"));
+      toast.success(t(options.creatingLink ? "linkCreated" : "saved"));
     } finally {
       setSaving(false);
     }
@@ -357,7 +357,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
 
           <button
             type="button"
-            onClick={save}
+            onClick={() => void save()}
             disabled={saving || !characterId}
             className="h-11 self-start rounded-full bg-brand px-6 text-[14px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
           >
@@ -413,19 +413,33 @@ export function OverlayView({ characters }: { characters: Character[] }) {
               <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-3">
                 {shownLink}
               </code>
-              <button
-                type="button"
-                disabled={!link}
-                onClick={() => {
-                  if (!link) return;
-                  void navigator.clipboard?.writeText(link);
-                  toast.success(t("copied"));
-                }}
-                className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
-              >
-                {t("copy")}
-              </button>
+              {link ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(link);
+                    toast.success(t("copied"));
+                  }}
+                  className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] cursor-pointer"
+                >
+                  {t("copy")}
+                </button>
+              ) : (
+                // The secret link is created with the first save. Offer that
+                // save right here, where people look for the link.
+                <button
+                  type="button"
+                  onClick={() => void save({ creatingLink: true })}
+                  disabled={saving || !characterId}
+                  className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
+                >
+                  {t("generateLink")}
+                </button>
+              )}
             </div>
+            {!token && characterId && (
+              <p className="text-[13px] text-ink-3">{t("generateHint")}</p>
+            )}
             <ol className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {(["step1", "step2", "step3"] as const).map((step, i) => (
                 <li
