@@ -185,7 +185,8 @@ export function DropsTab({ partyId, period, members = [] }: DropsTabProps) {
     try {
       const result = await updateDrop(editingDrop.id, {
         quantity: editingDrop.quantity,
-        value: parseInt(editingDrop.value.replace(/,/g, ""), 10) || 0,
+        // Sent as a digit string: gold values can exceed Number precision.
+        value: editingDrop.value.replace(/\D/g, "") || "0",
         sold: editingDrop.sold,
         source: editingDrop.source,
         currency: editingDrop.currency,

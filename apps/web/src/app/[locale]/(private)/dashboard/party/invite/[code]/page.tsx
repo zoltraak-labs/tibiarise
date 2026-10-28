@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { resolvePartyInvite } from "@/domains/party-tracking/party-invite";
 import { prisma } from "@/lib/db";
-import { verifyInviteToken } from "@/lib/jwt";
 import { accountTitle } from "@/services/account/account-title";
 import { PartyInviteView } from "@/views/dashboard/party-invite";
 
@@ -12,7 +12,7 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  const partyId = await verifyInviteToken(code).catch(() => null);
+  const partyId = await resolvePartyInvite(code).catch(() => null);
   const party = partyId
     ? await prisma.party.findUnique({
         where: { id: partyId },
@@ -35,15 +35,12 @@ export default async function InvitePage({
 }) {
   const { code } = await params;
 
-  let partyId: string | null = null;
-  try {
-    partyId = await verifyInviteToken(code);
-  } catch {
-    partyId = null;
-  }
+  // A revoked, expired or forged link, or a deleted party, is a 404.
+  const partyId = await resolvePartyInvite(code).catch(() => null);
+  if (!partyId) notFound();
 
   const party = await prisma.party.findUnique({
-    where: { id: partyId ?? undefined },
+    where: { id: partyId },
     select: {
       id: true,
       name: true,

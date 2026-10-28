@@ -5,7 +5,13 @@ import {
   type LogRecord,
 } from "./observability";
 
-export type ConcreteJob = "seed" | "cleanup";
+/** `backfill` is manual: it is never part of `all` and is not scheduled. */
+export type ConcreteJob =
+  | "seed"
+  | "cleanup"
+  | "ownership"
+  | "renames"
+  | "backfill";
 export type Command = ConcreteJob | "all";
 export type JobResult = {
   success: boolean;
@@ -46,7 +52,14 @@ function scheduleProperties(
 }
 
 function isCommand(command: string): command is Command {
-  return command === "seed" || command === "cleanup" || command === "all";
+  return (
+    command === "seed" ||
+    command === "cleanup" ||
+    command === "ownership" ||
+    command === "renames" ||
+    command === "backfill" ||
+    command === "all"
+  );
 }
 
 function classifyResult(result: JobResult): CronResult {
@@ -131,7 +144,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, cleanup, all`,
+    `Unknown job: ${command}. Available jobs: seed, cleanup, ownership, renames, backfill, all`,
   );
 
   dependencies.log({

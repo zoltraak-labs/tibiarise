@@ -20,7 +20,6 @@ import {
   Skeleton,
 } from "@tibiarise/ui";
 import { useParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -384,7 +383,6 @@ export const PartyDashboardView = () => {
   const locale = useLocale() as AppLocale;
   const params = useParams();
   const partyId = params.id as string;
-  const session = useSession();
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [period, setPeriod] = useState<string | undefined>(undefined);
 
@@ -440,9 +438,8 @@ export const PartyDashboardView = () => {
     );
   }
 
-  // session.user.id is the OAuth provider id; ownership resolves by email,
-  // the only identity shared between the session and the local DB.
-  const isOwner = isPartyOwner(party, session.data?.user?.email);
+  // Resolved server-side: the session only knows the OAuth id and email.
+  const isOwner = isPartyOwner(party);
 
   const TABS: { key: Tab; label: string }[] = [
     { key: "dashboard", label: p("tabs.dashboard") },
@@ -703,7 +700,11 @@ export const PartyDashboardView = () => {
           <DropsTab partyId={partyId} period={period} members={party.members} />
         )}
         {activeTab === "balance" && (
-          <BalanceTab partyId={partyId} period={period} />
+          <BalanceTab
+            partyId={partyId}
+            period={period}
+            members={party.members}
+          />
         )}
       </div>
     </div>

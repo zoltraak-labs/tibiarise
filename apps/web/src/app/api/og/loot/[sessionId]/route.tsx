@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
-import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
+import {
+  prepareMappedHuntSessions,
+  type StoredPlayerMappings,
+} from "@/domains/party-tracking/player-mapping";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
@@ -137,7 +140,12 @@ export async function GET(
         party: {
           select: {
             members: {
-              select: { character: { select: { name: true, vocation: true } } },
+              select: {
+                characterId: true,
+                character: {
+                  select: { name: true, vocation: true, formerNames: true },
+                },
+              },
             },
           },
         },
@@ -150,13 +158,20 @@ export async function GET(
   }
 
   const l = LABELS[locale];
-  const prepared = prepareMappedHuntSessions([
-    {
-      rawSessionData: session.rawSessionData ?? null,
-      playerMappings:
-        (session.playerMappings as Record<string, string> | null) ?? null,
-    },
-  ]).sessions[0];
+  const prepared = prepareMappedHuntSessions(
+    [
+      {
+        rawSessionData: session.rawSessionData ?? null,
+        playerMappings:
+          (session.playerMappings as StoredPlayerMappings | null) ?? null,
+      },
+    ],
+    session.party.members.map((member) => ({
+      characterId: member.characterId,
+      name: member.character.name,
+      formerNames: member.character.formerNames,
+    })),
+  ).sessions[0];
   const players = prepared?.players ?? [];
   const perPlayer = players.length ? prepared.transfersData.profitEach : null;
   const members = await resolveMembers(

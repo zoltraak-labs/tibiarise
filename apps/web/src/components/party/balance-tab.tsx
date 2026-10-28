@@ -7,7 +7,11 @@ import { toast } from "sonner";
 import { CountUp } from "@/components/shared/count-up";
 import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
 import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
-import { usePartyBalance, usePartyHuntSessions } from "@/queries/party.queries";
+import {
+  type PartyMember,
+  usePartyBalance,
+  usePartyHuntSessions,
+} from "@/queries/party.queries";
 import {
   calculateTransfers,
   type Transfer,
@@ -17,9 +21,10 @@ import { SessionHistoryRow } from "./session-history-row";
 interface BalanceTabProps {
   partyId: string;
   period?: string;
+  members?: PartyMember[];
 }
 
-export function BalanceTab({ partyId, period }: BalanceTabProps) {
+export function BalanceTab({ partyId, period, members = [] }: BalanceTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale() as AppLocale;
   const fmt = (n: number) => formatGoldKk(n, locale);
@@ -60,7 +65,15 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
   // Compute per-session transfers + aggregate player data
   const { sessions: sessionsWithTransfers, aggregatePlayers } =
-    prepareMappedHuntSessions(sessions ?? []);
+    prepareMappedHuntSessions(
+      sessions ?? [],
+      // Lets logs written under a former name count for the renamed member.
+      members.map((member) => ({
+        characterId: member.character.id,
+        name: member.character.name,
+        formerNames: member.character.formerNames,
+      })),
+    );
   const playersToProcess = aggregatePlayers;
   const totalTransfersData =
     playersToProcess.length > 0 ? calculateTransfers(playersToProcess) : null;

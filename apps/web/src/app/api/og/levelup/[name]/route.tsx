@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { calendarDay } from "@/lib/format";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
 import type { BadgeTier } from "@/utils/calculate-badges";
@@ -133,7 +134,7 @@ export async function GET(
       )
     : null;
   const chip = latest
-    ? `${leveledUp ? l.levelUp : l.progress} · ${shareDate(latest.date, locale)}`
+    ? `${leveledUp ? l.levelUp : l.progress} · ${shareDate(calendarDay(latest.day), locale)}`
     : l.progress;
   const subtitle = [payload.name, payload.vocation, payload.world]
     .filter(Boolean)

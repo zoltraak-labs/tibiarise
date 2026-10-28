@@ -12,56 +12,179 @@ export const UNASSIGNED_PLAYER_MAPPING = "__unassigned__";
 
 const normalizeName = (name: string) => name.trim().toLocaleLowerCase();
 
+/**
+ * A party member as the hunt log sees it. Tibia logs name characters as they
+ * were called on the day of the hunt, so a member renamed since then is found
+ * through formerNames. Plain strings are accepted for rosters that only know
+ * current names.
+ */
+export interface PartyRosterMember {
+  characterId?: string;
+  name: string;
+  formerNames?: string[] | null;
+}
+
+type RosterInput = Array<string | PartyRosterMember>;
+
+/**
+ * What HuntSession.playerMappings stores per guest. New mappings point at the
+ * character id (plus the name at the time, for readers without a roster);
+ * older rows hold the member's name as a plain string.
+ */
+export type StoredPlayerMapping =
+  | string
+  | { characterId: string; name: string };
+export type StoredPlayerMappings = Record<string, StoredPlayerMapping>;
+
+const toRoster = (members: RosterInput): PartyRosterMember[] =>
+  members.map((member) =>
+    typeof member === "string" ? { name: member } : member,
+  );
+
+function indexRoster(members: RosterInput) {
+  const roster = toRoster(members);
+  const byName = new Map<string, PartyRosterMember>();
+  const byId = new Map<string, PartyRosterMember>();
+
+  // Current names win over former ones: a name freed by a rename and taken by
+  // another member belongs to that member now.
+  for (const member of roster) {
+    byName.set(normalizeName(member.name), member);
+    if (member.characterId) byId.set(member.characterId, member);
+  }
+  for (const member of roster) {
+    for (const former of member.formerNames ?? []) {
+      const key = normalizeName(former);
+      if (!byName.has(key)) byName.set(key, member);
+    }
+  }
+
+  return { roster, byName, byId };
+}
+
+type RosterIndex = ReturnType<typeof indexRoster>;
+
+function resolveStoredDestination(
+  value: unknown,
+  index: RosterIndex,
+): string | undefined {
+  if (typeof value === "string") {
+    if (!value) return undefined;
+    return (
+      index.byId.get(value)?.name ??
+      index.byName.get(normalizeName(value))?.name ??
+      value
+    );
+  }
+  if (typeof value === "object" && value !== null) {
+    const { characterId, name } = value as {
+      characterId?: unknown;
+      name?: unknown;
+    };
+    const byId =
+      typeof characterId === "string"
+        ? index.byId.get(characterId)?.name
+        : undefined;
+    if (byId) return byId;
+    if (typeof name === "string" && name) {
+      return index.byName.get(normalizeName(name))?.name ?? name;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Turns stored mappings plus renames into the plain source -> current name
+ * map applyPlayerMappings works with.
+ */
+function currentNameMappings(
+  players: PlayerData[],
+  mappings: unknown,
+  index: RosterIndex,
+) {
+  const stored = new Map<string, unknown>(
+    typeof mappings === "object" && mappings !== null
+      ? Object.entries(mappings).map(([source, destination]) => [
+          normalizeName(source),
+          destination,
+        ])
+      : [],
+  );
+  const resolved: Record<string, string> = {};
+
+  for (const player of players) {
+    const key = normalizeName(player.name);
+    const destination = stored.has(key)
+      ? resolveStoredDestination(stored.get(key), index)
+      : index.byName.get(key)?.name;
+    if (destination && destination !== player.name) {
+      resolved[player.name] = destination;
+    }
+  }
+
+  return resolved;
+}
+
 export function findUnrecognizedPlayerNames(
   players: PlayerData[],
-  partyMemberNames: string[],
+  partyMembers: RosterInput,
 ) {
-  const memberNames = new Set(partyMemberNames.map(normalizeName));
+  const { byName } = indexRoster(partyMembers);
 
   return players
     .map((player) => player.name)
-    .filter((name) => !memberNames.has(normalizeName(name)));
+    .filter((name) => !byName.has(normalizeName(name)));
 }
 
 export function getPlayerMappingOptions(
-  partyMemberNames: string[],
+  partyMembers: RosterInput,
   guestLabel: string,
 ) {
   return [
     { value: UNASSIGNED_PLAYER_MAPPING, label: guestLabel },
-    ...partyMemberNames.map((name) => ({ value: name, label: name })),
+    ...toRoster(partyMembers).map((member) => ({
+      value: member.characterId ?? member.name,
+      label: member.name,
+    })),
   ];
 }
 
+/**
+ * Checks client mappings against the parsed log and the party. A destination
+ * may be a character id or a (current or former) member name. Members with an
+ * id are stored by id so the mapping survives later renames.
+ */
 export function validatePartyPlayerMappings(
   players: PlayerData[],
-  partyMemberNames: string[],
+  partyMembers: RosterInput,
   mappings: Record<string, string> | undefined,
-) {
+): StoredPlayerMappings | undefined {
   if (!mappings) return undefined;
 
+  const index = indexRoster(partyMembers);
   const playersByName = new Map(
     players.map((player) => [normalizeName(player.name), player.name]),
   );
-  const membersByName = new Map(
-    partyMemberNames.map((name) => [normalizeName(name), name]),
-  );
-  const validatedMappings: Record<string, string> = {};
+  const validatedMappings: StoredPlayerMappings = {};
 
   for (const [source, destination] of Object.entries(mappings)) {
     if (!destination) continue;
 
     const sourceName = playersByName.get(normalizeName(source));
-    const destinationName = membersByName.get(normalizeName(destination));
+    const member =
+      index.byId.get(destination) ??
+      index.byName.get(normalizeName(destination));
 
-    if (!sourceName || membersByName.has(normalizeName(source))) {
+    if (!sourceName || index.byName.has(normalizeName(source))) {
       throw new Error(`Invalid player mapping source: ${source}`);
     }
-    if (!destinationName) {
+    if (!member) {
       throw new Error(`Invalid player mapping destination: ${destination}`);
     }
 
-    validatedMappings[sourceName] = destinationName;
+    validatedMappings[sourceName] = member.characterId
+      ? { characterId: member.characterId, name: member.name }
+      : member.name;
   }
 
   return Object.keys(validatedMappings).length > 0
@@ -73,12 +196,19 @@ export const applyPartyPlayerMappings = applyPlayerMappings;
 
 type HuntSessionWithRawData = {
   rawSessionData: string | null;
-  playerMappings: Record<string, string> | null;
+  playerMappings: StoredPlayerMappings | null;
 };
 
+/**
+ * Parses each session log and attributes its players to party members. Pass
+ * the party roster so renamed members and id-based mappings resolve to the
+ * character's current name; without it, stored names are used as they are.
+ */
 export function prepareMappedHuntSessions<T extends HuntSessionWithRawData>(
   sessions: T[],
+  partyMembers: RosterInput = [],
 ) {
+  const index = indexRoster(partyMembers);
   const preparedSessions = sessions.flatMap((session) => {
     if (!session.rawSessionData) return [];
     const parsed = parseSessionData(session.rawSessionData);
@@ -86,7 +216,7 @@ export function prepareMappedHuntSessions<T extends HuntSessionWithRawData>(
 
     const players = applyPartyPlayerMappings(
       parsed.players,
-      session.playerMappings,
+      currentNameMappings(parsed.players, session.playerMappings, index),
     );
 
     return [

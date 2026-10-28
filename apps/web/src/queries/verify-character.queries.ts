@@ -6,6 +6,28 @@ interface VerificationCode {
   code: string;
 }
 
+// Server error codes with their own message under
+// Dashboard.VerifyCharacterPage.errors.
+const KNOWN_ERRORS: Record<string, string> = {
+  expired: "codeExpired",
+  tooManyCodes: "tooManyCodes",
+  rateLimited: "rateLimited",
+  conflict: "conflict",
+};
+
+/** Dictionary key for a failed verification request, or the given fallback. */
+export function verificationErrorKey(error: unknown, fallback: string) {
+  const code = error instanceof Error ? error.message : "";
+  return KNOWN_ERRORS[code] ?? fallback;
+}
+
+async function errorCode(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => null)) as {
+    error?: unknown;
+  } | null;
+  return typeof body?.error === "string" ? body.error : "failed";
+}
+
 interface CreateVerificationCodeParams {
   email: string;
   characterName: string;
@@ -24,7 +46,7 @@ export const createVerificationCode = async ({
   });
 
   if (!data.ok) {
-    throw new Error("Failed to create verification code");
+    throw new Error(await errorCode(data));
   }
 
   const code = await data.json();
@@ -51,7 +73,7 @@ export const updateVerificationCode = async (code: string) => {
   });
 
   if (!data.ok) {
-    throw new Error("Failed to verify code");
+    throw new Error(await errorCode(data));
   }
 
   const response = await data.json();
@@ -65,8 +87,8 @@ export const useCreateVerificationCode = () => {
     mutationFn: ({ email, characterName }) =>
       createVerificationCode({ email, characterName }),
     retry: false,
-    onError: () => {
-      toast.error(t("requestCodeFailed"));
+    onError: (error) => {
+      toast.error(t(verificationErrorKey(error, "requestCodeFailed")));
     },
   });
 };
@@ -87,8 +109,8 @@ export const useUpdateVerificationCode = () => {
     mutationKey: ["user", "verification"],
     mutationFn: (code: string) => updateVerificationCode(code),
     retry: false,
-    onError: () => {
-      toast.error(t("verificationFailed"));
+    onError: (error) => {
+      toast.error(t(verificationErrorKey(error, "verificationFailed")));
     },
   });
 };

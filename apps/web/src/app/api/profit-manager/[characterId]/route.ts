@@ -2,33 +2,16 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-
-const updateProfitSchema = z.object({
-  huntName: z.string().optional(),
-  huntDate: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  huntDuration: z.number().optional(),
-  profit: z.number().optional(),
-  preyCardsUsed: z.number().optional(),
-  boostsValue: z.number().optional(),
-});
-
-function serializeProfitEntry(entry: {
-  id: string;
-  profit: bigint;
-  tibiaCoinValue: bigint;
-  netProfit: bigint;
-  [key: string]: unknown;
-}) {
-  return {
-    ...entry,
-    profit: entry.profit.toString(),
-    tibiaCoinValue: entry.tibiaCoinValue.toString(),
-    netProfit: entry.netProfit.toString(),
-  };
-}
+import {
+  boostCost,
+  needsTibiaCoinPrice,
+  netProfitOf,
+  ProfitCostTooLargeError,
+  preyWildcardCost,
+  updateProfitSchema,
+} from "@/utils/profit-manager/profit-calculation";
+import { getTibiaCoinPrice } from "@/utils/profit-manager/tibia-coin-price";
+import { serializeProfitEntry } from "../serialize-profit-entry";
 
 // GET - List all profits for a character
 export async function GET(
@@ -91,7 +74,11 @@ export async function PATCH(
 
     const existingEntry = await prisma.profitEntry.findUnique({
       where: { id },
-      include: { character: { include: { user: true } } },
+      include: {
+        character: {
+          select: { world: true, user: { select: { email: true } } },
+        },
+      },
     });
 
     if (
@@ -104,14 +91,70 @@ export async function PATCH(
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => undefined);
     const updateData = updateProfitSchema.parse(body);
+
+    // Same inputs and arithmetic as POST: preyCardsUsed / boostsValue arrive
+    // as counts and are stored as gold, and netProfit is always recomputed.
+    const preyWildcards =
+      updateData.preyCardsUsed ?? existingEntry.preyWildcards;
+    const boostTibiaCoins =
+      updateData.boostsValue ?? existingEntry.boostTibiaCoins;
+
+    // The price saved with the entry keeps old hunts priced as they were. An
+    // entry saved without one (no costs back then) gets today's price.
+    let tibiaCoinPrice = existingEntry.tibiaCoinValue;
+    if (
+      tibiaCoinPrice <= BigInt(0) &&
+      needsTibiaCoinPrice(updateData.preyCardsUsed, updateData.boostsValue)
+    ) {
+      const price = await getTibiaCoinPrice(existingEntry.character.world);
+      if (price === null) {
+        return NextResponse.json(
+          {
+            error: "Tibia Coin price unavailable",
+            code: "TIBIA_COIN_PRICE_UNAVAILABLE",
+          },
+          { status: 503 },
+        );
+      }
+      tibiaCoinPrice = price;
+    }
+
+    // Entries created before the counts were stored only know the gold
+    // cost: it is kept unless a new count replaces it.
+    const preyCardsUsed =
+      preyWildcards === null
+        ? existingEntry.preyCardsUsed
+        : preyWildcardCost(preyWildcards, tibiaCoinPrice);
+    const boostsValue =
+      boostTibiaCoins === null
+        ? existingEntry.boostsValue
+        : boostCost(boostTibiaCoins, tibiaCoinPrice);
+    const profit =
+      updateData.profit !== undefined
+        ? BigInt(updateData.profit)
+        : existingEntry.profit;
 
     const profitEntry = await prisma.profitEntry.update({
       where: { id },
       data: {
-        ...updateData,
-        profit: updateData.profit ? BigInt(updateData.profit) : undefined,
+        ...(updateData.huntName !== undefined
+          ? { huntName: updateData.huntName }
+          : {}),
+        ...(updateData.huntDate !== undefined
+          ? { huntDate: updateData.huntDate }
+          : {}),
+        ...(updateData.huntDuration !== undefined
+          ? { huntDuration: updateData.huntDuration }
+          : {}),
+        profit,
+        preyWildcards,
+        boostTibiaCoins,
+        preyCardsUsed,
+        boostsValue,
+        tibiaCoinValue: tibiaCoinPrice,
+        netProfit: netProfitOf(profit, preyCardsUsed, boostsValue),
       },
     });
 
@@ -120,6 +163,12 @@ export async function PATCH(
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Invalid request body", details: error.errors },
+        { status: 400 },
+      );
+    }
+    if (error instanceof ProfitCostTooLargeError) {
+      return NextResponse.json(
+        { error: "Invalid request body", code: "COST_TOO_LARGE" },
         { status: 400 },
       );
     }

@@ -74,7 +74,7 @@ Serviço de cron jobs para:
 
 - Seed de experiência dos jogadores (`seed`)
 - Limpeza de dados antigos (`cleanup`)
-- Deduplicação de personagens (`deduplicate`)
+- Junção de personagens renomeados (`renames`)
 
 ## Packages
 

@@ -1,19 +1,28 @@
 import { NextResponse } from "next/server";
-import { projectBossRoom, transitionBossRoom } from "@/domains/boss-room";
+import {
+  bossRoomActionSchema,
+  projectBossRoom,
+  sameBossRoomClock,
+  sameMechanics,
+  transitionBossRoom,
+} from "@/domains/boss-room";
+import { secretTokenMatches } from "@/domains/boss-room/secrets";
 import { prisma } from "@/lib/db";
-import { broadcastToRoom } from "@/lib/sse-registry";
+
+// Optimistic concurrency: every write is conditional on the version that was
+// read, and bumps it. A request that loses the race re-reads and re-applies
+// its action on the newer state, so concurrent actions never overwrite each
+// other and companions can order events by version.
+const MAX_ATTEMPTS = 3;
+
+class VersionConflict extends Error {}
 
 type ActionDependencies = {
   db: typeof prisma;
-  broadcast: typeof broadcastToRoom;
   now: () => Date;
 };
 
-export function createRoomActionPost({
-  db,
-  broadcast,
-  now,
-}: ActionDependencies) {
+export function createRoomActionPost({ db, now }: ActionDependencies) {
   return async function POST(
     request: Request,
     { params }: { params: Promise<{ inviteCode: string }> },
@@ -29,89 +38,118 @@ export function createRoomActionPost({
         );
       }
 
-      // Load the room to verify ownership and grab current state
-      const room = await db.bossRoom.findUnique({
+      const owner = await db.bossRoom.findUnique({
         where: { inviteCode },
-        include: { mechanics: true },
+        select: { id: true, hostToken: true },
       });
 
-      if (!room) {
+      if (!owner) {
         return NextResponse.json({ error: "Room not found." }, { status: 404 });
       }
 
-      if (room.hostToken !== hostToken) {
+      if (!secretTokenMatches(owner.hostToken, hostToken)) {
         return NextResponse.json(
           { error: "Forbidden: Invalid host token." },
           { status: 403 },
         );
       }
 
-      const body = await request.json();
-      const { action, mechanics } = body as {
-        action: "START" | "PAUSE" | "RESET" | "UPDATE_MECHANICS";
-        mechanics?: Array<{
-          name: string;
-          intervalSeconds: number;
-          voiceAlert: string;
-          preAlertSeconds?: number;
-        }>;
-      };
+      const parsed = bossRoomActionSchema.safeParse(
+        await request.json().catch(() => null),
+      );
+      if (!parsed.success) {
+        return NextResponse.json(
+          { error: "Invalid action or mechanics." },
+          { status: 400 },
+        );
+      }
+      const input = parsed.data;
 
-      let updatedRoom = room;
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        const room = await db.bossRoom.findUnique({
+          where: { id: owner.id },
+          include: { mechanics: true },
+        });
+        if (!room) {
+          return NextResponse.json(
+            { error: "Room not found." },
+            { status: 404 },
+          );
+        }
+        const at = now();
 
-      if (action === "START" || action === "PAUSE" || action === "RESET") {
-        const nextClock = transitionBossRoom(room, action, now());
-        updatedRoom = await db.bossRoom.update({
-          where: { inviteCode },
+        if (input.action === "UPDATE_MECHANICS") {
+          if (sameMechanics(room.mechanics, input.mechanics)) {
+            return NextResponse.json({
+              success: true,
+              room: projectBossRoom(room, at),
+            });
+          }
+
+          try {
+            const updated = await db.$transaction(async (tx) => {
+              const { count } = await tx.bossRoom.updateMany({
+                where: { id: room.id, version: room.version },
+                data: { version: room.version + 1 },
+              });
+              if (count === 0) throw new VersionConflict();
+              await tx.bossMechanic.deleteMany({ where: { roomId: room.id } });
+              await tx.bossMechanic.createMany({
+                data: input.mechanics.map((mechanic) => ({
+                  ...mechanic,
+                  roomId: room.id,
+                })),
+              });
+              return tx.bossRoom.findUniqueOrThrow({
+                where: { id: room.id },
+                include: { mechanics: true },
+              });
+            });
+            return NextResponse.json({
+              success: true,
+              room: projectBossRoom(updated, at),
+            });
+          } catch (error) {
+            if (error instanceof VersionConflict) continue;
+            throw error;
+          }
+        }
+
+        const nextClock = transitionBossRoom(room, input.action, at);
+        if (sameBossRoomClock(room, nextClock)) {
+          // No-op (START while running, PAUSE while paused...): no write, no event.
+          return NextResponse.json({
+            success: true,
+            room: projectBossRoom(room, at),
+          });
+        }
+
+        const { count } = await db.bossRoom.updateMany({
+          where: { id: room.id, version: room.version },
           data: {
             status: nextClock.status,
             startedAt: nextClock.startedAt,
             pausedAt: nextClock.pausedAt,
             elapsedMs: nextClock.elapsedMs,
+            version: room.version + 1,
           },
-          include: { mechanics: true },
         });
-      } else if (action === "UPDATE_MECHANICS") {
-        if (!mechanics || !Array.isArray(mechanics)) {
-          return NextResponse.json(
-            { error: "Missing mechanics array for update action." },
-            { status: 400 },
-          );
-        }
+        if (count === 0) continue;
 
-        // Re-create the mechanics for this room
-        await db.$transaction([
-          db.bossMechanic.deleteMany({ where: { roomId: room.id } }),
-          db.bossRoom.update({
-            where: { inviteCode },
-            data: {
-              mechanics: {
-                create: mechanics.map((m) => ({
-                  name: m.name,
-                  intervalSeconds: m.intervalSeconds,
-                  voiceAlert: m.voiceAlert,
-                  preAlertSeconds: m.preAlertSeconds ?? 5,
-                })),
-              },
-            },
-          }),
-        ]);
-
-        // Load updated state to return and broadcast
-        updatedRoom = (await db.bossRoom.findUnique({
-          where: { inviteCode },
-          include: { mechanics: true },
-        }))!;
-      } else {
-        return NextResponse.json({ error: "Invalid action." }, { status: 400 });
+        // The conditional write proves nothing changed since the read.
+        return NextResponse.json({
+          success: true,
+          room: projectBossRoom(
+            { ...room, ...nextClock, version: room.version + 1 },
+            at,
+          ),
+        });
       }
 
-      // Broadcast update payload to all connected EventSource clients in room
-      const broadcastPayload = projectBossRoom(updatedRoom);
-
-      broadcast(inviteCode, "room-update", broadcastPayload);
-
-      return NextResponse.json({ success: true, room: broadcastPayload });
+      return NextResponse.json(
+        { error: "The room changed concurrently. Try again." },
+        { status: 409 },
+      );
     } catch (error) {
       console.error("Error managing room action:", error);
       return NextResponse.json(
@@ -124,6 +162,5 @@ export function createRoomActionPost({
 
 export const POST = createRoomActionPost({
   db: prisma,
-  broadcast: broadcastToRoom,
   now: () => new Date(),
 });

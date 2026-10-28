@@ -1,21 +1,21 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
-const createUserSchema = z.object({
-  email: z.string().email(),
-});
-
+/**
+ * Creates the signed-in user's own record. The email always comes from the
+ * session; a body cannot create users for other addresses.
+ */
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
-    if (!session?.user?.email) {
+    const email = session?.user?.email;
+    if (!email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { allowed } = rateLimit(
+    const { allowed } = await rateLimit(
       `user-post:${getClientIp(request)}`,
       10,
       60000,
@@ -24,21 +24,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
 
-    const body = await request.json();
-    const { email } = createUserSchema.parse(body);
-
-    const user = await prisma.user.create({
-      data: { email },
+    const user = await prisma.user.upsert({
+      where: { email },
+      create: { email },
+      update: {},
     });
 
     return NextResponse.json(user, { status: 201 });
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { error: "Invalid request body", details: error.errors },
-        { status: 400 },
-      );
-    }
     console.error("Error creating user:", error);
     return NextResponse.json(
       { error: "Failed to create user" },
