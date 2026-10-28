@@ -13,6 +13,8 @@ export type PlayerExperienceByWorld = {
   experienceGained: number;
   experiencePerHour: number;
   percentageGain: number;
+  /** Owner-uploaded profile photo, when the character has a visible one. */
+  photoUrl?: string | null;
 };
 
 export type ExperienceByWorld = {

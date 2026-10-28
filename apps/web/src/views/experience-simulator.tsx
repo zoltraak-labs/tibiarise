@@ -247,6 +247,7 @@ export default function ExperienceSimulatorView() {
                 <VocationAvatar
                   vocation={accountCharacter.vocation}
                   name={accountCharacter.name}
+                  photoUrl={accountCharacter.photoUrl}
                   size="fill"
                 />
               </ProfileFrame>

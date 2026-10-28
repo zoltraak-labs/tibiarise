@@ -126,6 +126,7 @@ function CharColumn({
         <VocationAvatar
           vocation={info?.vocation}
           name={info?.name}
+          photoUrl={info?.images?.avatarUrl}
           size="fill"
         />
       </ProfileFrame>

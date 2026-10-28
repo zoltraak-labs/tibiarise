@@ -6,6 +6,11 @@ import {
 import { type PartyKind, selectedPartyKind } from "@/domains/public-party";
 import { prisma } from "@/lib/db";
 import { getSeoContractPublicParty } from "@/lib/seo-contract-fixtures";
+import {
+  AVATAR_PHOTO_SELECT,
+  avatarPhotoUrl,
+} from "@/services/character-images/avatar-photo";
+import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
 
 /** How far back the public page aggregates hunts, bosses and loot split. */
 export const PUBLIC_PARTY_SESSION_LIMIT = 200;
@@ -23,6 +28,8 @@ export interface PublicPartyData {
         world: string;
         level: number;
         vocation: string;
+        /** Owner-uploaded profile photo, when visible. */
+        photoUrl: string | null;
         dailyExperience: Array<{
           date: string;
           value: string;
@@ -71,6 +78,7 @@ interface ProjectableParty {
       world: string;
       level: number;
       vocation: string | null;
+      images?: Array<{ id: string; url: string | null }>;
       dailyExperience: Array<{
         date: string;
         value: bigint | number | string;
@@ -108,6 +116,7 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
       world: member.character.world,
       level: member.character.level,
       vocation: member.character.vocation ?? "",
+      photoUrl: avatarPhotoUrl(member.character.images),
       dailyExperience: member.character.dailyExperience.map((day) => ({
         date: day.date,
         value: String(day.value),
@@ -199,6 +208,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
               world: true,
               level: true,
               vocation: true,
+              images: AVATAR_PHOTO_SELECT,
               dailyExperience: {
                 orderBy: { date: "desc" },
                 take: 30,
@@ -255,5 +265,5 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
 export const getPublicParty = unstable_cache(
   fetchPublicParty,
   ["public-party"],
-  { revalidate: 300, tags: ["public-party"] },
+  { revalidate: 300, tags: ["public-party", CHARACTER_IMAGES_TAG] },
 );

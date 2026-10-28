@@ -6,6 +6,10 @@ import {
 } from "@/domains/party-tracking/authenticated-party";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
+import {
+  AVATAR_PHOTO_SELECT,
+  withAvatarPhoto,
+} from "@/services/character-images/avatar-photo";
 import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
 
 const updatePartySchema = z.object({
@@ -36,7 +40,7 @@ export async function GET(
       include: {
         members: {
           include: {
-            character: true,
+            character: { include: { images: AVATAR_PHOTO_SELECT } },
             user: true,
           },
         },
@@ -53,6 +57,7 @@ export async function GET(
     );
     const members = party.members.map((member) => ({
       ...member,
+      character: withAvatarPhoto(member.character),
       frameTier: tiers.get(member.character.name) ?? "none",
     }));
 

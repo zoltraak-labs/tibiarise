@@ -6,6 +6,10 @@ import {
   type ExperienceByWorld,
   type PlayerExperienceByWorld,
 } from "@/models/experience-by-world.model";
+import {
+  CHARACTER_IMAGES_TAG,
+  characterImageUrl,
+} from "@/services/character-images/storage";
 
 export const RANKING_PERIODS = [
   ByWorldFilter.DAY,
@@ -41,6 +45,8 @@ type RawRow = {
   world: string;
   experienceGained: bigint;
   level: number;
+  photoId: string | null;
+  photoUrl: string | null;
 };
 
 async function queryRanking(
@@ -60,14 +66,20 @@ async function queryRanking(
         c.vocation,
         de.world,
         SUM(de."xpGained")::bigint AS "experienceGained",
-        MAX(de.level) AS level
+        MAX(de.level) AS level,
+        ci.id AS "photoId",
+        ci.url AS "photoUrl"
       FROM "DailyExperience" de
       JOIN "Character" c ON c.id = de."characterId"
+      LEFT JOIN "CharacterImage" ci
+        ON ci."characterId" = c.id
+        AND ci.kind = 'avatar'
+        AND ci.status = 'visible'
       WHERE de.world = ${world}
         AND de."createdAt" >= ${startDate}
         AND de."createdAt" <= ${endDate}
         AND de."xpGained" > 0
-      GROUP BY de."characterId", c.name, c.vocation, de.world
+      GROUP BY de."characterId", c.name, c.vocation, de.world, ci.id, ci.url
       ORDER BY "experienceGained" DESC
       LIMIT 100
     `;
@@ -91,6 +103,9 @@ async function queryRanking(
       experienceGained,
       experiencePerHour: Math.round(experienceGained / hours),
       percentageGain: 0,
+      photoUrl: row.photoId
+        ? characterImageUrl({ id: row.photoId, url: row.photoUrl })
+        : null,
     };
   });
 
@@ -104,6 +119,7 @@ async function queryRanking(
 
 const cachedRanking = unstable_cache(queryRanking, ["world-ranking"], {
   revalidate: 600,
+  tags: [CHARACTER_IMAGES_TAG],
 });
 
 export async function getWorldRanking(

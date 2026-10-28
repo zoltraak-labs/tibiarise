@@ -235,6 +235,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
                         <VocationAvatar
                           vocation={character.vocation}
                           name={character.name}
+                          photoUrl={character.photoUrl}
                           size="fill"
                         />
                       </ProfileFrame>
