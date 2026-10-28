@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CompanionSettings } from "@/components/companion/companion-settings";
 import { accountTitle } from "@/services/account/account-title";
 import { CompanionView } from "@/views/dashboard/companion";
 
@@ -7,5 +8,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function CompanionPage() {
-  return <CompanionView />;
+  return (
+    <CompanionView>
+      <CompanionSettings />
+    </CompanionView>
+  );
 }

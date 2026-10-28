@@ -2114,7 +2114,16 @@
         "alreadyUsed": "This code was already used.",
         "rateLimited": "Too many tries. Wait a few minutes.",
         "failed": "Something went wrong. Try again."
-      }
+      },
+      "timelineTitle": "Profile timeline",
+      "timelineHint": "What visitors see on your profile",
+      "character": "Character",
+      "noCharacters": "Verify a character to show its timeline.",
+      "alertsTitle": "Live alerts",
+      "alertsHint": "They pop up at the top of your stream overlay",
+      "alertsEnabled": "Show alerts on stream",
+      "goToOverlay": "Stream overlay",
+      "noOverlay": "Create your overlay link first, under For Streamers."
     }
   },
   "Badges": {
@@ -2662,6 +2671,19 @@
       "open": "Open RiseCard",
       "recap": "Download recap",
       "signature": "Signature"
+    }
+  },
+  "CompanionEvents": {
+    "types": {
+      "ACHIEVEMENT": "Achievements",
+      "BESTIARY_UNLOCKED": "Bestiary unlocked",
+      "BESTIARY_COMPLETED": "Bestiary completed",
+      "BOSS_DEFEATED": "Bosses defeated",
+      "LEVEL_UP": "Level up",
+      "SKILL_UP": "Skill up",
+      "TREASURE_FOUND": "Treasures",
+      "DEATH_PVE": "Deaths (PvE)",
+      "DEATH_PVP": "Deaths (PvP)"
     }
   }
 }
