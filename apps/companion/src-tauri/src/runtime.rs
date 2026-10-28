@@ -224,7 +224,6 @@ impl Companion {
     fn on_paired(self: &Arc<Self>) {
         self.lock().phase = Phase::Ready;
         self.refresh_account();
-        self.offer_backfill();
         self.start_watching();
         self.wake();
         self.changed();
@@ -233,9 +232,13 @@ impl Companion {
     fn refresh_account(self: &Arc<Self>) {
         match self.api().account() {
             Ok(account) => {
-                let mut inner = self.lock();
-                inner.account = Some(account);
-                inner.offline = false;
+                {
+                    let mut inner = self.lock();
+                    inner.account = Some(account);
+                    inner.offline = false;
+                }
+                // The first offer waits for the account; it may have failed offline.
+                self.offer_backfill();
             }
             Err(ApiError::Unauthorized) => self.unpaired(),
             Err(error) => {
@@ -253,14 +256,16 @@ impl Companion {
         let Some(folder) = inner.folder.clone() else {
             return;
         };
-        let verified: Vec<String> = inner
+        if inner.backfill_counts.is_some() {
+            return;
+        }
+        let verified: Option<Vec<String>> = inner
             .account
             .as_ref()
-            .map(|account| account.characters.iter().map(|c| c.name.clone()).collect())
-            .unwrap_or_default();
+            .map(|account| account.characters.iter().map(|c| c.name.clone()).collect());
         let screenshots = watcher::existing_screenshots(&folder);
         let was_offered = inner.settings.backfill_offered;
-        let plan = backfill::offer(&mut inner.settings, &screenshots, &verified);
+        let plan = backfill::offer(&mut inner.settings, &screenshots, verified.as_deref());
         let newly_answered = !was_offered && inner.settings.backfill_offered;
         if let Some(plan) = plan {
             inner.backfill_counts = Some(plan.counts);
@@ -471,7 +476,7 @@ impl Companion {
         self.changed();
     }
 
-    pub fn save_hunt(&self, party_id: &str) -> Result<&'static str, String> {
+    pub fn save_hunt(self: &Arc<Self>, party_id: &str) -> Result<&'static str, String> {
         let raw = self.lock().pending_hunt.clone().ok_or("noHunt")?;
         let result = self.api().save_hunt(party_id, &raw);
         match result {
@@ -488,7 +493,12 @@ impl Companion {
             }
             Err(ApiError::Status(403)) => Err("forbidden".into()),
             Err(ApiError::Status(400)) => Err("invalid".into()),
-            Err(ApiError::Unauthorized) => Err("unauthorized".into()),
+            Err(ApiError::Unauthorized) => {
+                // Revoked on the site: back to the pairing code (PAIR-04).
+                self.lock().pending_hunt = None;
+                self.unpaired();
+                Err("unauthorized".into())
+            }
             Err(_) => Err("offline".into()),
         }
     }

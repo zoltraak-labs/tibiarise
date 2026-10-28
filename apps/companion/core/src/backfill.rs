@@ -70,7 +70,16 @@ pub fn plan(paths: &[PathBuf], verified: &[String]) -> BackfillPlan {
 /// The import is offered once (SHOT-11). Gives the plan to show, or None
 /// when it was already answered. A folder with nothing to import counts as
 /// answered, so the offer never shows up later for old files.
-pub fn offer(settings: &mut Settings, paths: &[PathBuf], verified: &[String]) -> Option<BackfillPlan> {
+///
+/// `verified` is None while the account could not be loaded (offline). Then
+/// nothing is offered and nothing is used up: every character would look
+/// unverified, and skipping that offer would lose the import for good.
+pub fn offer(
+    settings: &mut Settings,
+    paths: &[PathBuf],
+    verified: Option<&[String]>,
+) -> Option<BackfillPlan> {
+    let verified = verified?;
     if settings.backfill_offered {
         return None;
     }
@@ -160,26 +169,38 @@ mod tests {
         let verified = ["Gui".to_string()];
 
         let mut settings = Settings::load(&file);
-        let first = offer(&mut settings, &shots, &verified).expect("offered on first run");
+        let first = offer(&mut settings, &shots, Some(&verified)).expect("offered on first run");
         assert_eq!(first.counts[0].total, 1);
         // Shown again until answered, e.g. the window was reopened.
-        assert!(offer(&mut settings, &shots, &verified).is_some());
+        assert!(offer(&mut settings, &shots, Some(&verified)).is_some());
 
         answer(&mut settings);
         settings.save(&file).unwrap();
 
         let mut restarted = Settings::load(&file);
         assert!(restarted.backfill_offered);
-        assert_eq!(offer(&mut restarted, &shots, &verified), None);
+        assert_eq!(offer(&mut restarted, &shots, Some(&verified)), None);
     }
 
     #[test]
     fn nothing_to_import_is_never_offered_later() {
         let mut settings = Settings::default();
-        assert_eq!(offer(&mut settings, &paths(&["notes.png"]), &["Gui".into()]), None);
+        let gui = ["Gui".to_string()];
+        assert_eq!(offer(&mut settings, &paths(&["notes.png"]), Some(&gui)), None);
         assert!(settings.backfill_offered);
         let later = paths(&["2026-10-01_101010_Gui_Achievement.png"]);
-        assert_eq!(offer(&mut settings, &later, &["Gui".into()]), None);
+        assert_eq!(offer(&mut settings, &later, Some(&gui)), None);
+    }
+
+    #[test]
+    fn nothing_is_offered_or_used_up_while_the_account_is_unknown() {
+        let mut settings = Settings::default();
+        let shots = paths(&["2026-10-01_101010_Gui_Achievement.png"]);
+        assert_eq!(offer(&mut settings, &shots, None), None);
+        assert!(!settings.backfill_offered);
+        let gui = ["Gui".to_string()];
+        let plan = offer(&mut settings, &shots, Some(&gui)).expect("offered once the account loads");
+        assert!(plan.counts[0].verified);
     }
 
     #[test]

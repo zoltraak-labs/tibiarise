@@ -243,4 +243,95 @@ mod tests {
         let api = Api::new("https://tibiarise.app/", "0.1.0");
         assert_eq!(api.url("/api/x"), "https://tibiarise.app/api/x");
     }
+
+    /// Answers one request with `status` and `body`, like the real server
+    /// would, and gives the base URL to point the client at.
+    fn server(status: u16, body: &'static str) -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut request = [0u8; 16 * 1024];
+                let _ = stream.read(&mut request);
+                let response = format!(
+                    "HTTP/1.1 {status} Test\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = stream.write_all(response.as_bytes());
+            }
+        });
+        base
+    }
+
+    fn api(status: u16, body: &'static str) -> Api {
+        Api::new(&server(status, body), "0.1.0").with_token(Some("token".into()))
+    }
+
+    fn one_event() -> Vec<QueuedEvent> {
+        vec![QueuedEvent {
+            character_name: "Gui".into(),
+            event_type: crate::filename::EventType::LevelUp,
+            occurred_at: chrono::Utc::now(),
+            name: None,
+            backfill: false,
+        }]
+    }
+
+    #[test]
+    fn a_claim_answer_maps_to_what_pairing_does_next() {
+        assert_eq!(api(202, "{}").claim("d", "s").unwrap(), ClaimResult::Pending);
+        assert_eq!(api(410, "{}").claim("d", "s").unwrap(), ClaimResult::Expired);
+        assert_eq!(api(409, "{}").claim("d", "s").unwrap(), ClaimResult::Refused);
+        assert_eq!(api(401, "{}").claim("d", "s").unwrap(), ClaimResult::Refused);
+        assert_eq!(
+            api(200, r#"{"token":"device-token"}"#).claim("d", "s").unwrap(),
+            ClaimResult::Token("device-token".into())
+        );
+        assert!(matches!(api(500, "{}").claim("d", "s"), Err(ApiError::Status(500))));
+    }
+
+    #[test]
+    fn a_revoked_device_is_told_apart_from_other_errors() {
+        assert!(matches!(api(401, "{}").account(), Err(ApiError::Unauthorized)));
+        assert!(matches!(api(503, "{}").account(), Err(ApiError::Status(503))));
+        assert!(matches!(
+            api(401, "{}").save_hunt("p1", "Session data"),
+            Err(ApiError::Unauthorized)
+        ));
+        assert!(matches!(
+            api(403, "{}").save_hunt("p1", "Session data"),
+            Err(ApiError::Status(403))
+        ));
+    }
+
+    #[test]
+    fn event_answers_decide_between_unpairing_retrying_and_dropping() {
+        let batch = one_event();
+        assert_eq!(api(401, "{}").send(&batch), Err(SendError::Unauthorized));
+        assert_eq!(api(503, "{}").send(&batch), Err(SendError::Retry));
+        assert_eq!(api(429, "{}").send(&batch), Err(SendError::Retry));
+        assert_eq!(
+            api(400, "{}").send(&batch).unwrap(),
+            vec![EventStatus::Rejected { reason: "invalid".into() }]
+        );
+        assert_eq!(
+            api(200, r#"{"results":[{"status":"accepted"}]}"#).send(&batch).unwrap(),
+            vec![EventStatus::Accepted]
+        );
+        // A reply that doesn't answer for every event is retried, not trusted.
+        assert_eq!(api(200, r#"{"results":[]}"#).send(&batch), Err(SendError::Retry));
+    }
+
+    #[test]
+    fn a_hunt_already_saved_answers_duplicate() {
+        assert_eq!(
+            api(200, r#"{"status":"duplicate"}"#).save_hunt("p1", "x").unwrap(),
+            HuntSaveResult::Duplicate
+        );
+        assert_eq!(
+            api(201, r#"{"status":"accepted","id":"h1"}"#).save_hunt("p1", "x").unwrap(),
+            HuntSaveResult::Saved
+        );
+    }
 }

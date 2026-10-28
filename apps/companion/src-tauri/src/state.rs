@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
@@ -12,7 +12,7 @@ use tibiarise_companion_core::filename::{EventType, ScreenshotEvent};
 use tibiarise_companion_core::settings::Settings;
 
 const RECENT_LIMIT: usize = 30;
-const NO_SCREENSHOT_HINT_AFTER: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+const NO_SCREENSHOT_HINT_AFTER: Duration = Duration::from_secs(30 * 60);
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,19 +73,12 @@ impl Inner {
 
     pub fn snapshot(&self, version: &str, server_url: &str) -> UiState {
         let folder_exists = self.folder.as_ref().is_some_and(|folder| folder.is_dir());
-        let hint = if self.folder.is_none() || !folder_exists {
-            Some("noFolder")
-        } else if self.last_screenshot_at.is_none()
-            && self
-                .watching_since
-                .is_some_and(|since| since.elapsed() > NO_SCREENSHOT_HINT_AFTER)
-        {
-            Some("noScreenshots")
-        } else if self.offline {
-            Some("offline")
-        } else {
-            None
-        };
+        let hint = hint(
+            folder_exists,
+            self.last_screenshot_at.is_some(),
+            self.watching_since.map(|since| since.elapsed()),
+            self.offline,
+        );
 
         UiState {
             phase: match &self.phase {
@@ -121,6 +114,26 @@ impl Inner {
     }
 }
 
+/// The one hint the status window shows, most urgent first (SHOT-02): no
+/// screenshots folder, then no screenshot within 30 minutes of watching
+/// (Auto Screenshots is probably off), then no connection.
+pub fn hint(
+    folder_exists: bool,
+    got_a_screenshot: bool,
+    watching_for: Option<Duration>,
+    offline: bool,
+) -> Option<&'static str> {
+    if !folder_exists {
+        Some("noFolder")
+    } else if !got_a_screenshot && watching_for.is_some_and(|time| time > NO_SCREENSHOT_HINT_AFTER) {
+        Some("noScreenshots")
+    } else if offline {
+        Some("offline")
+    } else {
+        None
+    }
+}
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UiState {
@@ -143,4 +156,36 @@ pub struct UiState {
     pub hint: Option<&'static str>,
     pub version: String,
     pub server_url: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MINUTE: Duration = Duration::from_secs(60);
+
+    #[test]
+    fn a_missing_folder_is_the_first_thing_to_fix() {
+        assert_eq!(hint(false, false, None, true), Some("noFolder"));
+        assert_eq!(hint(false, true, Some(60 * MINUTE), false), Some("noFolder"));
+    }
+
+    #[test]
+    fn no_screenshot_after_thirty_minutes_points_to_auto_screenshots() {
+        assert_eq!(hint(true, false, Some(29 * MINUTE), false), None);
+        assert_eq!(hint(true, false, Some(30 * MINUTE), false), None);
+        assert_eq!(hint(true, false, Some(30 * MINUTE + Duration::from_secs(1)), false), Some("noScreenshots"));
+        assert_eq!(hint(true, false, Some(31 * MINUTE), true), Some("noScreenshots"));
+    }
+
+    #[test]
+    fn once_a_screenshot_arrived_or_before_watching_there_is_no_reminder() {
+        assert_eq!(hint(true, true, Some(120 * MINUTE), false), None);
+        assert_eq!(hint(true, false, None, false), None);
+    }
+
+    #[test]
+    fn being_offline_shows_when_nothing_else_does() {
+        assert_eq!(hint(true, true, Some(MINUTE), true), Some("offline"));
+    }
 }

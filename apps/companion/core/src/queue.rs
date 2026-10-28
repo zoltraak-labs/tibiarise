@@ -211,6 +211,22 @@ mod tests {
     }
 
     #[test]
+    fn events_queued_out_of_order_are_sent_oldest_first_without_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut queue = EventQueue::open(dir.path().join("q.jsonl"));
+        queue.push(event(44, "Gui")).unwrap();
+        queue.push_all(vec![event(46, "Gui"), event(42, "Gui")]).unwrap();
+        queue.push(event(43, "Gui")).unwrap();
+        let sender = FakeSender::accepting();
+        queue.flush(&sender).unwrap();
+        let minutes: Vec<String> = sender.batches.borrow()[0]
+            .iter()
+            .map(|event| event.occurred_at.format("%M").to_string())
+            .collect();
+        assert_eq!(minutes, ["42", "43", "44", "46"]);
+    }
+
+    #[test]
     fn batches_hold_at_most_fifty_events() {
         let dir = tempfile::tempdir().unwrap();
         let mut queue = EventQueue::open(dir.path().join("q.jsonl"));
