@@ -5,3 +5,4 @@
 
 pub mod filename;
 pub mod watcher;
+pub mod ocr;
