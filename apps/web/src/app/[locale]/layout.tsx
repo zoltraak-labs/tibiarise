@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { PwaProvider } from "@/components/pwa/pwa-provider";
+import { PwaGate } from "@/components/layout/pwa-gate";
 import { ThemeProvider } from "@/components/utils/providers/theme-provider";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -34,6 +34,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  // Fallback for routes that declare no title of their own (overlay,
+  // not-found, dev login). Section layouts and pages override it.
+  title: "TibiaRise",
+  applicationName: "TibiaRise",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -94,7 +98,7 @@ export default async function LocaleLayout({
           defaultTheme="dark"
           disableTransitionOnChange
         >
-          <PwaProvider>{children}</PwaProvider>
+          <PwaGate>{children}</PwaGate>
         </ThemeProvider>
       </body>
     </html>

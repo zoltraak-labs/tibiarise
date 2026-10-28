@@ -4,21 +4,22 @@ import * as React from "react";
 import { cn } from "../utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 items-center justify-center whitespace-nowrap font-sans text-[13px] rounded-full select-none transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sage-light focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
+  // The ::after layer keeps a 44×44px hit area even when the visual size is
+  // smaller (sm and icon sizes on wider screens).
+  "relative inline-flex min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 items-center justify-center whitespace-nowrap font-sans text-[13px] rounded-full select-none transition-[filter,transform,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] after:absolute after:left-1/2 after:top-1/2 after:h-full after:min-h-11 after:w-full after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
   {
     variants: {
       variant: {
         default:
           "bg-brand text-[#0d0e10] font-medium tracking-[-0.01em] hover:brightness-110",
-        destructive: "bg-terra text-white font-medium hover:bg-terra/90",
+        destructive: "bg-danger text-paper font-medium hover:brightness-110",
         outline:
-          "bg-transparent text-ink-2 font-normal border border-border-strong hover:bg-paper-2 hover:text-ink hover:border-ink-3",
-        secondary:
-          "bg-paper-2 text-ink-2 font-normal hover:bg-paper-3 hover:text-ink",
+          "bg-transparent text-ink font-normal shadow-[inset_0_0_0_1.5px_var(--paper-4)] hover:bg-paper-3",
+        secondary: "bg-paper-3 text-ink font-normal hover:bg-paper-4",
         ghost: "hover:bg-paper-2 hover:text-ink",
-        link: "text-sage font-medium hover:text-sage-dark underline underline-offset-3 decoration-sage-mid focus:ring-0",
+        link: "text-brand-text font-medium underline underline-offset-3 decoration-brand/50 hover:decoration-brand",
         accent:
-          "bg-sage text-white font-medium tracking-[-0.01em] hover:bg-sage-dark",
+          "bg-brand text-[#0d0e10] font-semibold tracking-[-0.01em] hover:brightness-105",
       },
       size: {
         default: "h-11 px-5",

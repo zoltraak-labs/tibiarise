@@ -1,498 +1,504 @@
 "use client";
-import {
-  MedalIcon as Award,
-  CalendarIcon as Calendar,
-  TargetIcon as Target,
-  TrendUpIcon as TrendingUp,
-  LightningIcon as Zap,
-} from "@phosphor-icons/react";
-import { Button, Card, Input, Label } from "@tibiarise/ui";
-import moment from "moment";
-import { useTranslations } from "next-intl";
-import type React from "react";
-import { useEffect, useRef, useState } from "react";
+
+import { useQuery } from "@tanstack/react-query";
+import { ActiveIndicator, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
+import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
-import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { Link } from "@/i18n/routing";
+import { CountUp } from "@/components/shared/count-up";
+import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
+import {
+  type AppLocale,
+  formatCompact,
+  formatDate,
+  formatNumber,
+} from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { formatNumberToLocale } from "@/utils/format-number";
+import type { CharacterData } from "@/models/character-data.model";
+import { getCharacterData } from "@/queries/character-data.queries";
+import { useGetUserCharacters } from "@/queries/user-data.query";
 import { levelExperience } from "@/utils/level-formulae";
+
+type Pace = "history" | "daily" | "manual";
+
+const DAY_MS = 86_400_000;
+const FRAUNCES = { fontVariationSettings: "'SOFT' 100, 'opsz' 144" };
+const MILESTONE_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000];
+
+const xpAt = (level: number) => Math.max(0, Math.round(levelExperience(level)));
+
+/** Default goal: the next round hundred above the current level. */
+const defaultGoal = (level: number) => Math.ceil((level + 1) / 100) * 100;
+
+/** Past this the date overflows and the estimate stops meaning anything. */
+const MAX_DAYS = 36_500;
+
+const daysFor = (xp: number, perDay: number) =>
+  perDay > 0 ? Math.max(0, Math.ceil(xp / perDay)) : null;
+
+/** Up to four levels between current and goal, on a round step, ending at the goal. */
+function milestoneLevels(current: number, goal: number) {
+  const span = goal - current;
+  if (span <= 0) return [];
+  const step =
+    MILESTONE_STEPS.find((candidate) => span / candidate <= 4) ??
+    Math.ceil(span / 4);
+  const levels: number[] = [];
+  for (
+    let level = Math.floor(current / step) * step + step;
+    level < goal;
+    level += step
+  ) {
+    levels.push(level);
+  }
+  return [...levels.slice(0, 3), goal];
+}
+
+/** Whole numbers only; empty input stays empty so the user can retype. */
+const digitsOnly = (value: string) => value.replace(/\D/g, "");
 
 export default function ExperienceSimulatorView() {
   const t = useTranslations("ExperienceSimulatorPage");
+  const tools = useTranslations("ToolsPage");
+  const locale = useLocale() as AppLocale;
+  const { data: session } = useSession();
+  const { data: myCharacters } = useGetUserCharacters(
+    session?.user?.email ?? "",
+  );
+  const [accountIndex, setAccountIndex] = useState(0);
+  const accountCharacter = myCharacters?.length
+    ? myCharacters[accountIndex % myCharacters.length]
+    : undefined;
 
-  const [currentLevel, setCurrentLevel] = useState<number>(300);
-  const [goalLevel, setGoalLevel] = useState<number>(400);
-  const [dailyExperience, setDailyExperience] = useState<number>(50000000);
-  const [hoursPerDay, setHoursPerDay] = useState<number>(8);
+  // Same query key as the character page, so the cache is shared.
+  const { data: history } = useQuery<CharacterData>({
+    queryKey: ["character", accountCharacter?.name.toLowerCase(), 1],
+    queryFn: () =>
+      getCharacterData(String(accountCharacter?.name).toLowerCase(), 1),
+    enabled: !!accountCharacter,
+    retry: 1,
+    staleTime: 1000 * 60 * 5,
+  });
 
-  const [currentLevelInput, setCurrentLevelInput] = useState<string>("300");
-  const [goalLevelInput, setGoalLevelInput] = useState<string>("400");
-  const [dailyXpInput, setDailyXpInput] = useState<string>("50,000,000");
+  // Averages over the last 30 tracked days.
+  const pace = useMemo(() => {
+    const rows = (history?.experienceTable ?? []).slice(0, 30);
+    if (rows.length === 0) return null;
+    const gained = rows.reduce(
+      (sum, row) => sum + Math.max(0, row.experience),
+      0,
+    );
+    const activeDays = rows.filter((row) => row.experience > 0).length;
+    if (gained <= 0) return null;
+    return {
+      allDays: Math.round(gained / rows.length),
+      activeDays: Math.round(gained / Math.max(1, activeDays)),
+    };
+  }, [history]);
 
-  const [remainingDays, setRemainingDays] = useState(0);
-  const [remainingXP, setRemainingXP] = useState(0);
-  const [currentXP, setCurrentXP] = useState(0);
-  const [goalXP, setGoalXP] = useState(0);
+  const latest = history?.experienceTable?.[0];
+  const accountLevel = history?.character.level ?? accountCharacter?.level;
 
-  const resultRef = useRef<HTMLDivElement>(null);
-  const [showResultPulse, setShowResultPulse] = useState(false);
+  const [currentInput, setCurrentInput] = useState("300");
+  const [goalInput, setGoalInput] = useState("400");
+  const [manualXpInput, setManualXpInput] = useState("50000000");
+  const [mode, setMode] = useState<Pace>("manual");
 
-  // Select the whole value so a tap or click lets the user type over it
-  const selectOnFocus = (event: React.FocusEvent<HTMLInputElement>) =>
-    event.currentTarget.select();
+  // Prefill from the signed-in character once its history arrives.
+  useEffect(() => {
+    if (!accountLevel) return;
+    setCurrentInput(String(accountLevel));
+    setGoalInput(String(defaultGoal(accountLevel)));
+  }, [accountLevel]);
 
-  const XP_PRESETS = [
-    { label: t("presets.casual"), xp: 10000000, hours: 4 },
-    { label: t("presets.regular"), xp: 50000000, hours: 8 },
-    { label: t("presets.hardcore"), xp: 150000000, hours: 14 },
-    { label: t("presets.noLifer"), xp: 300000000, hours: 20 },
+  useEffect(() => {
+    if (pace) {
+      setMode("history");
+      setManualXpInput(String(pace.allDays));
+    } else {
+      setMode("manual");
+    }
+  }, [pace]);
+
+  const currentLevel = Math.max(1, Number(currentInput) || 1);
+  const goalLevel = Math.max(currentLevel, Number(goalInput) || currentLevel);
+
+  // The latest snapshot gives the exact XP inside the current level.
+  const currentXp =
+    latest && latest.level === currentLevel && latest.totalExperience > 0
+      ? latest.totalExperience
+      : xpAt(currentLevel);
+  const nextLevelXp = xpAt(currentLevel + 1);
+  const levelProgress = Math.min(
+    99,
+    Math.max(
+      0,
+      Math.floor(
+        ((currentXp - xpAt(currentLevel)) /
+          Math.max(1, nextLevelXp - xpAt(currentLevel))) *
+          100,
+      ),
+    ),
+  );
+  const hasExactXp = currentXp !== xpAt(currentLevel);
+
+  const perDay =
+    mode === "history" && pace
+      ? pace.allDays
+      : mode === "daily" && pace
+        ? pace.activeDays
+        : Number(manualXpInput) || 0;
+
+  const remainingXp = Math.max(0, xpAt(goalLevel) - currentXp);
+  const levelsToGo = goalLevel - currentLevel;
+  const days = daysFor(remainingXp, perDay);
+  const now = Date.now();
+  const tooFar = days !== null && days > MAX_DAYS;
+  const dateIn = (n: number) =>
+    n > MAX_DAYS
+      ? "—"
+      : formatDate(now + n * DAY_MS, locale, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+
+  // The comparison tile shows the other rhythm from the history.
+  const comparison = pace
+    ? mode === "daily"
+      ? { label: t("result.historyPace"), perDay: pace.allDays }
+      : { label: t("result.everyDay"), perDay: pace.activeDays }
+    : null;
+  const comparisonDays = comparison
+    ? daysFor(remainingXp, comparison.perDay)
+    : null;
+
+  const milestones = milestoneLevels(currentLevel, goalLevel).map((level) => {
+    const n = daysFor(Math.max(0, xpAt(level) - currentXp), perDay);
+    return { level, days: n, isGoal: level === goalLevel };
+  });
+
+  const xpHint =
+    mode === "history"
+      ? t("form.dailyExperience.hintHistory")
+      : mode === "daily"
+        ? t("form.dailyExperience.hintDaily")
+        : t("form.dailyExperience.hint");
+
+  const paceOptions: { value: Pace; label: string }[] = [
+    { value: "history", label: t("pace.history") },
+    { value: "daily", label: t("pace.daily") },
+    { value: "manual", label: t("pace.manual") },
   ];
 
-  // Perform simulator calculations in real time
-  useEffect(() => {
-    const cXP = Math.round(levelExperience(currentLevel));
-    const gXP = Math.round(levelExperience(goalLevel));
-    const remXP = Math.max(0, gXP - cXP);
-    const days = dailyExperience > 0 ? Math.ceil(remXP / dailyExperience) : 0;
+  const fields = [
+    {
+      id: "sim-current",
+      label: t("form.currentLevel.label"),
+      value: currentInput,
+      onChange: setCurrentInput,
+      unit: t("units.level"),
+      hint:
+        hasExactXp && levelsToGo >= 0
+          ? t("form.currentLevel.progress", {
+              pct: levelProgress,
+              next: currentLevel + 1,
+            })
+          : t("form.currentLevel.hint"),
+    },
+    {
+      id: "sim-goal",
+      label: t("form.goalLevel.label"),
+      value: goalInput,
+      onChange: setGoalInput,
+      unit: t("units.level"),
+      hint:
+        levelsToGo > 0
+          ? t("form.goalLevel.remaining", { count: levelsToGo })
+          : t("form.goalLevel.error"),
+    },
+  ];
 
-    setCurrentXP(cXP);
-    setGoalXP(gXP);
-    setRemainingXP(remXP);
-    setRemainingDays(days);
-  }, [currentLevel, goalLevel, dailyExperience]);
-
-  // Clear the result highlight shortly after the user runs the simulation
-  useEffect(() => {
-    if (!showResultPulse) return;
-    const timeout = setTimeout(() => setShowResultPulse(false), 1000);
-    return () => clearTimeout(timeout);
-  }, [showResultPulse]);
-
-  const xpPerHour =
-    hoursPerDay > 0 ? Math.round(dailyExperience / hoursPerDay) : 0;
-
-  const commitCurrentLevel = () => {
-    const parsed = parseInt(currentLevelInput, 10);
-    const val = Number.isNaN(parsed) ? currentLevel : Math.max(1, parsed);
-    setCurrentLevel(val);
-    setCurrentLevelInput(String(val));
-    if (goalLevel <= val) {
-      const newGoal = val + 1;
-      setGoalLevel(newGoal);
-      setGoalLevelInput(String(newGoal));
-    }
-  };
-
-  const commitGoalLevel = () => {
-    const parsed = parseInt(goalLevelInput, 10);
-    const val = Number.isNaN(parsed)
-      ? goalLevel
-      : Math.max(currentLevel + 1, parsed);
-    setGoalLevel(val);
-    setGoalLevelInput(String(val));
-  };
-
-  const commitDailyXp = () => {
-    const raw = dailyXpInput.replace(/[^0-9]/g, "");
-    const parsed = parseInt(raw, 10);
-    const val = Number.isNaN(parsed) ? dailyExperience : Math.max(0, parsed);
-    setDailyExperience(val);
-    setDailyXpInput(val.toLocaleString("en-US"));
-  };
-
-  const handleCalculate = () => {
-    commitCurrentLevel();
-    commitGoalLevel();
-    commitDailyXp();
-    // Results update live, so give the click a visible effect: bring the
-    // timeline into view and highlight it for a moment
-    setShowResultPulse(true);
-    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  };
-
-  const applyPreset = (preset: (typeof XP_PRESETS)[0]) => {
-    setDailyExperience(preset.xp);
-    setDailyXpInput(preset.xp.toLocaleString("en-US"));
-    setHoursPerDay(preset.hours);
-  };
-
-  // Calculate milestones (25%, 50%, 75% of the XP gap)
-  const getMilestones = () => {
-    if (remainingXP <= 0) return [];
-
-    return [25, 50, 75].map((pct) => {
-      const targetXP = currentXP + (remainingXP * pct) / 100;
-
-      // Binary search the level corresponding to targetXP
-      let low = currentLevel;
-      let high = goalLevel;
-      let foundLevel = currentLevel;
-
-      while (low <= high) {
-        const mid = Math.floor((low + high) / 2);
-        const exp = levelExperience(mid);
-        if (exp <= targetXP) {
-          foundLevel = mid;
-          low = mid + 1;
-        } else {
-          high = mid - 1;
-        }
-      }
-
-      const xpGained = targetXP - currentXP;
-      const days =
-        dailyExperience > 0 ? Math.ceil(xpGained / dailyExperience) : 0;
-      const date = moment().add(days, "days").format("MMM DD, YYYY");
-
-      return {
-        percent: pct,
-        level: foundLevel,
-        days,
-        date,
-      };
-    });
-  };
-
-  const milestones = getMilestones();
+  const tile = "rounded-[18px] bg-paper-3 px-4 py-3.5";
+  const tileValue =
+    "font-display text-[24px] font-semibold leading-tight tracking-[-0.015em] text-ink";
 
   return (
-    <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 container px-4 sm:px-8 py-6">
-        {/* Breadcrumb */}
-        <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-          <Link href="/" className="text-sage hover:underline">
-            Home
-          </Link>
-          <span>›</span>
-          <Link href="/tools" className="text-sage hover:underline">
-            Arsenal TibiaRise
-          </Link>
-          <span>›</span>
-          <span>{t("title")}</span>
-        </div>
+    <div className={TOOL_PAGE_CLASS}>
+      <ToolHeader
+        backLabel={tools("heading")}
+        title={t("title")}
+        description={t("tagline")}
+      />
 
-        {/* Header */}
-        <div className="pb-6 mb-6 border-b border-border">
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-            {t("title")}
-          </h1>
-          <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
-        </div>
+      <div className="flex flex-wrap items-start gap-4">
+        <section
+          aria-labelledby="sim-params"
+          className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5 rounded-[32px] bg-paper-2 p-[22px] shadow-[var(--shadow)]"
+        >
+          <h2 id="sim-params" className="text-[15px] font-semibold text-ink">
+            {t("form.panelTitle")}
+          </h2>
 
-        {/* Main interactive panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Sliders Console */}
-          <div className="lg:col-span-7 space-y-6">
-            <Card radius="md" padding="lg" className="space-y-8">
-              <h3 className="text-lg font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border pb-3">
-                <Target className="h-5 w-5 text-sage" /> {t("form.panelTitle")}
-              </h3>
-
-              {/* Current Level */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <Label
-                    htmlFor="current-level"
-                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
-                  >
-                    {t("form.currentLevel.label")}
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      id="current-level"
-                      type="number"
-                      value={currentLevelInput}
-                      onChange={(e) => setCurrentLevelInput(e.target.value)}
-                      onFocus={selectOnFocus}
-                      onBlur={commitCurrentLevel}
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && commitCurrentLevel()
-                      }
-                      className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink focus:ring-1 focus:ring-sage focus:outline-none"
-                    />
-                    <span className="text-xs font-medium text-ink-3">LVL</span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">
-                  {t("form.currentLevel.hint")}
-                </p>
-              </div>
-
-              {/* Goal Level */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <Label
-                    htmlFor="goal-level"
-                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
-                  >
-                    {t("form.goalLevel.label")}
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      id="goal-level"
-                      type="number"
-                      value={goalLevelInput}
-                      onChange={(e) => setGoalLevelInput(e.target.value)}
-                      onFocus={selectOnFocus}
-                      onBlur={commitGoalLevel}
-                      onKeyDown={(e) => e.key === "Enter" && commitGoalLevel()}
-                      className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-sage focus:outline-none"
-                    />
-                    <span className="text-xs font-medium text-ink-3">LVL</span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">
-                  {t("form.goalLevel.hint")}
-                </p>
-              </div>
-
-              {/* Hunt Performance Presets */}
-              <div className="space-y-3">
-                <Label className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                  {t("form.performance")}
-                </Label>
-                <div className="grid grid-cols-4 gap-2">
-                  {XP_PRESETS.map((preset) => (
-                    <Button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => applyPreset(preset)}
-                      className={`text-[11px] font-medium py-2 px-1 rounded-md border transition-all ${
-                        dailyExperience === preset.xp
-                          ? "border-sage bg-sage-light text-sage"
-                          : "border-border bg-paper-3 text-ink-3 hover:border-border-strong hover:bg-paper-2"
-                      }`}
-                    >
-                      {preset.label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Daily XP */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <Label
-                    htmlFor="daily-experience"
-                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
-                  >
-                    {t("form.dailyExperience.label")}
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      id="daily-experience"
-                      type="text"
-                      inputMode="numeric"
-                      value={dailyXpInput}
-                      onChange={(e) => {
-                        const raw = e.target.value.replace(/[^0-9]/g, "");
-                        setDailyXpInput(
-                          raw ? Number(raw).toLocaleString("en-US") : "",
-                        );
-                      }}
-                      onFocus={selectOnFocus}
-                      onBlur={commitDailyXp}
-                      onKeyDown={(e) => e.key === "Enter" && commitDailyXp()}
-                      className="h-11 sm:h-8 w-36 sm:w-32 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-sage focus:ring-1 focus:ring-sage focus:outline-none"
-                    />
-                    <span className="text-xs font-medium text-ink-3">XP</span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">
-                  {t("form.dailyExperience.hint")}
-                </p>
-              </div>
-
-              {/* Hours per Day */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <Label
-                    htmlFor="hours-per-day"
-                    className="text-xs font-medium uppercase tracking-wider text-ink-3"
-                  >
-                    {t("form.hoursPerDay.label")}
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      id="hours-per-day"
-                      type="number"
-                      min={1}
-                      max={24}
-                      value={hoursPerDay}
-                      onFocus={selectOnFocus}
-                      onChange={(e) =>
-                        setHoursPerDay(
-                          Math.max(1, Math.min(24, Number(e.target.value))),
-                        )
-                      }
-                      className="h-11 sm:h-8 w-24 sm:w-20 bg-paper border border-border text-right font-medium font-mono text-base sm:text-sm rounded-md px-2 py-1 text-ink-2 focus:ring-1 focus:ring-ring focus:outline-none"
-                    />
-                    <span className="text-xs font-medium text-ink-3">
-                      h/day
-                    </span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-ink-3 font-mono text-right">
-                  {t("form.hoursPerDay.hint")}
-                </p>
-              </div>
-
-              <Button
-                onClick={handleCalculate}
-                className="w-full mt-2 flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-3 text-sm font-medium text-paper hover:opacity-90 active:scale-[0.98] transition-all border-none"
-              >
-                <Zap className="h-4 w-4" />
-                {t("form.submit.label")}
-              </Button>
-            </Card>
-          </div>
-
-          {/* Results Bento Column */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Main Result Card */}
-            <div
-              ref={resultRef}
-              className={cn(
-                "relative overflow-hidden rounded-md transition-shadow duration-500",
-                showResultPulse &&
-                  "ring-2 ring-sage ring-offset-2 ring-offset-paper",
-              )}
-            >
-              <Card
-                radius="md"
-                padding="lg"
-                className="w-full text-center space-y-6 relative overflow-hidden"
-              >
-                <div className="space-y-1">
-                  <span className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                    {t("result.timelineLabel")}
-                  </span>
-                  <div className="text-5xl font-medium text-ink font-mono tabular-nums">
-                    {t("result.days", { count: remainingDays })}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-center gap-3 bg-paper-3 border border-border py-3 px-4 rounded-md w-fit mx-auto">
-                  <Calendar className="h-4 w-4 text-sage" />
-                  <span className="text-sm font-medium text-sage">
-                    {moment()
-                      .add(remainingDays, "days")
-                      .format("DD / MM / YYYY")}
-                  </span>
-                </div>
-
-                <div className="border-t border-border pt-4 text-xs text-ink-3 leading-relaxed text-left">
-                  {t.rich("result.summary", {
-                    xp: formatNumberToLocale(dailyExperience),
-                    current: currentLevel,
-                    goal: goalLevel,
-                    highlight: (chunks) => (
-                      <span className="text-sage font-medium">{chunks}</span>
-                    ),
-                    level: (chunks) => (
-                      <span className="text-ink font-medium">{chunks}</span>
-                    ),
-                  })}
-                </div>
-              </Card>
-            </div>
-
-            {/* Experience Ledger Grid */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
-                  {t("result.remainingXp")}
-                </div>
-                <div className="text-base font-medium text-ink font-mono mt-1">
-                  {formatNumberToLocale(remainingXP)}
-                </div>
-              </div>
-              <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
-                  {t("result.totalGoalXp")}
-                </div>
-                <div className="text-base font-medium text-ink font-mono mt-1">
-                  {formatNumberToLocale(goalXP)}
-                </div>
-              </div>
-              <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider font-mono">
-                  {t("result.xpPerHour")}
-                </div>
-                <div className="text-base font-medium text-sage font-mono mt-1">
-                  {formatNumberToLocale(xpPerHour)}
-                </div>
-              </div>
-              <div className="p-4 rounded-md border border-border bg-paper-3">
-                <div className="text-[10px] font-medium text-ink-3 uppercase tracking-wider">
-                  {t("result.weeksRequired")}
-                </div>
-                <div className="text-base font-medium text-ink font-mono mt-1">
-                  {dailyExperience > 0 ? (remainingDays / 7).toFixed(1) : "∞"}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Milestone Progression Timeline */}
-        {milestones.length > 0 && (
-          <div className="space-y-6 mt-4">
-            <h3 className="text-xl font-medium tracking-tight text-ink flex items-center gap-2 border-b border-border pb-3">
-              <TrendingUp className="h-5 w-5 text-sage" />
-              {t("result.milestonesTitle")}
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {milestones.map((milestone) => (
-                <div
-                  key={milestone.percent}
-                  className="p-5 rounded-md border border-border bg-paper-3 relative overflow-hidden"
+          {accountCharacter && (
+            <div className="flex items-center gap-3 rounded-[18px] bg-paper-3 px-3 py-2.5">
+              <ProfileFrame tier="none" size={40}>
+                <VocationAvatar
+                  vocation={accountCharacter.vocation}
+                  name={accountCharacter.name}
+                  size="fill"
+                />
+              </ProfileFrame>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-ink">
+                  {accountCharacter.name}
+                </span>
+                <span className="block text-[12px] text-ink-3">
+                  {pace ? t("account.fromHistory") : t("account.noHistory")}
+                </span>
+              </span>
+              {(myCharacters?.length ?? 0) > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setAccountIndex((i) => i + 1)}
+                  className="press min-h-11 rounded-full bg-paper-2 px-3 text-[12px] text-ink hover:opacity-80 sm:min-h-8"
                 >
-                  <div className="space-y-4">
-                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-2 border border-border text-[10px] font-medium text-sage uppercase">
-                      <Award className="h-3 w-3" /> {t("result.milestone")}
-                    </div>
-
-                    <div>
-                      <div className="text-[10px] font-medium text-ink-3 uppercase">
-                        {t("result.targetLevel")}
-                      </div>
-                      <div className="text-2xl font-medium text-ink font-mono mt-0.5">
-                        Lvl {milestone.level}
-                      </div>
-                    </div>
-
-                    <div className="flex justify-between items-center border-t border-border pt-3">
-                      <div>
-                        <div className="text-[9px] font-medium text-ink-3 uppercase">
-                          {t("result.daysRemaining")}
-                        </div>
-                        <div className="text-xs font-medium text-sage font-mono mt-0.5">
-                          {t("result.days", { count: milestone.days })}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-[9px] font-medium text-ink-3 uppercase">
-                          {t("result.date")}
-                        </div>
-                        <div className="text-xs font-medium text-ink mt-0.5">
-                          {milestone.date}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                  {t("account.swap")}
+                </button>
+              )}
             </div>
+          )}
+
+          {fields.map((field) => (
+            <div key={field.id} className="flex flex-col gap-1.5">
+              <label htmlFor={field.id} className="text-[13px] text-ink-3">
+                {field.label}
+              </label>
+              <span className="flex h-[50px] cursor-text items-center rounded-2xl bg-paper-3 px-4 transition-colors hover:bg-paper-4 focus-within:bg-paper-4 focus-within:ring-2 focus-within:ring-brand">
+                <input
+                  id={field.id}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-describedby={`${field.id}-hint`}
+                  value={field.value}
+                  onChange={(e) => field.onChange(digitsOnly(e.target.value))}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="min-w-0 flex-1 bg-transparent text-[18px] font-semibold tabular-nums text-ink outline-none"
+                />
+                <span aria-hidden="true" className="text-[13px] text-ink-3">
+                  {field.unit}
+                </span>
+              </span>
+              <span id={`${field.id}-hint`} className="text-[12px] text-ink-3">
+                {field.hint}
+              </span>
+            </div>
+          ))}
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="sim-xp" className="text-[13px] text-ink-3">
+              {t("form.dailyExperience.label")}
+            </label>
+            <span className="flex h-[50px] cursor-text items-center rounded-2xl bg-paper-3 px-4 transition-colors hover:bg-paper-4 focus-within:bg-paper-4 focus-within:ring-2 focus-within:ring-brand">
+              <input
+                id="sim-xp"
+                inputMode="numeric"
+                autoComplete="off"
+                aria-describedby="sim-xp-hint"
+                value={
+                  mode === "manual"
+                    ? manualXpInput &&
+                      formatNumber(Number(manualXpInput), locale)
+                    : formatNumber(perDay, locale)
+                }
+                onChange={(e) => {
+                  setManualXpInput(digitsOnly(e.target.value));
+                  setMode("manual");
+                }}
+                onFocus={(e) => e.currentTarget.select()}
+                className="min-w-0 flex-1 bg-transparent text-[18px] font-semibold tabular-nums text-ink outline-none"
+              />
+              <span aria-hidden="true" className="text-[13px] text-ink-3">
+                {t("units.xp")}
+              </span>
+            </span>
+            <span id="sim-xp-hint" className="text-[12px] text-ink-3">
+              {xpHint}
+            </span>
           </div>
-        )}
-        <PartnershipCard
-          placement="experience-simulator-results"
-          className="mt-8"
-        />
+
+          {pace && (
+            <div>
+              <div id="sim-pace" className="mb-1.5 text-[13px] text-ink-3">
+                {t("pace.label")}
+              </div>
+              <div
+                role="group"
+                aria-labelledby="sim-pace"
+                className="relative flex gap-0.5 rounded-full bg-paper-3 p-1"
+              >
+                <ActiveIndicator className="bg-paper-2" />
+                {paceOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={mode === option.value}
+                    onClick={() => {
+                      if (option.value === "manual" && mode !== "manual") {
+                        setManualXpInput(String(perDay));
+                      }
+                      setMode(option.value);
+                    }}
+                    className={cn(
+                      "press relative min-h-11 flex-1 rounded-full px-2 text-[13px] sm:min-h-[34px]",
+                      mode === option.value
+                        ? "font-medium text-ink"
+                        : "text-ink-3 hover:text-ink",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <div className="flex min-w-0 flex-[1.5_1_520px] flex-col gap-4">
+          <section
+            aria-labelledby="sim-result"
+            aria-live="polite"
+            className="rounded-[32px] bg-paper-2 bg-[radial-gradient(80%_120%_at_100%_0%,rgba(232,180,60,0.18),rgba(232,180,60,0)_60%)] p-6 shadow-[var(--shadow)] sm:p-7 dark:bg-[radial-gradient(80%_120%_at_100%_0%,rgba(246,211,101,0.16),rgba(246,211,101,0)_60%)]"
+          >
+            <h2 id="sim-result" className="text-[13px] font-normal text-ink-3">
+              {t("result.reachIn", { goal: goalLevel })}
+            </h2>
+            {days === null || tooFar ? (
+              <p className="mt-2 text-[15px] text-ink-3">
+                {t(days === null ? "result.noPace" : "result.tooSlow")}
+              </p>
+            ) : (
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
+                <span
+                  className="font-display text-[72px] font-semibold leading-none tracking-[-0.025em] text-ink [font-variant-numeric:lining-nums] sm:text-[94px]"
+                  style={FRAUNCES}
+                >
+                  <CountUp
+                    value={days}
+                    format={(v) => formatNumber(v, locale)}
+                  />
+                </span>
+                <span
+                  className="font-display text-[26px] font-semibold tracking-[-0.015em] text-ink sm:text-[32px]"
+                  style={FRAUNCES}
+                >
+                  {t("result.daysUnit", { count: days })}
+                </span>
+                <span className="rounded-full bg-paper-3 px-3.5 py-1.5 text-[15px] text-ink sm:ml-2">
+                  {t("result.around", { date: dateIn(days) })}
+                </span>
+              </div>
+            )}
+
+            <dl className="mt-[22px] grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className={tile}>
+                <dt className="text-[12px] text-ink-3">
+                  {t("result.remainingXp")}
+                </dt>
+                <dd className={tileValue} style={FRAUNCES}>
+                  {formatCompact(remainingXp, locale)}
+                </dd>
+              </div>
+              <div className={tile}>
+                <dt className="text-[12px] text-ink-3">{t("result.levels")}</dt>
+                <dd className={tileValue} style={FRAUNCES}>
+                  +{formatNumber(Math.max(0, levelsToGo), locale)}
+                </dd>
+              </div>
+              <div className={tile}>
+                {comparison ? (
+                  <>
+                    <dt className="text-[12px] text-ink-3">
+                      {comparison.label}
+                    </dt>
+                    <dd
+                      className={cn(tileValue, "text-brand-text")}
+                      style={FRAUNCES}
+                    >
+                      {comparisonDays === null
+                        ? "—"
+                        : t("result.days", { count: comparisonDays })}
+                    </dd>
+                  </>
+                ) : (
+                  <>
+                    <dt className="text-[12px] text-ink-3">
+                      {t("result.totalGoalXp")}
+                    </dt>
+                    <dd className={tileValue} style={FRAUNCES}>
+                      {formatCompact(xpAt(goalLevel), locale)}
+                    </dd>
+                  </>
+                )}
+              </div>
+            </dl>
+          </section>
+
+          {milestones.length > 0 && days !== null && !tooFar && (
+            <section
+              aria-labelledby="sim-milestones"
+              data-reveal=""
+              className="rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
+            >
+              <h2
+                id="sim-milestones"
+                className="text-[15px] font-semibold text-ink"
+              >
+                {t("result.milestonesTitle")}
+              </h2>
+              <ol className="relative mt-[18px] pl-7">
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-2 left-[9px] top-2 w-0.5 rounded-full bg-paper-3"
+                />
+                {milestones.map((milestone) => (
+                  <li
+                    key={milestone.level}
+                    className="relative flex flex-wrap items-center gap-x-3.5 gap-y-0.5 py-2.5"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute -left-[26px] size-[18px] rounded-full shadow-[0_0_0_4px_var(--paper-2)]",
+                        milestone.isGoal ? "bg-brand" : "bg-ink-4",
+                      )}
+                    />
+                    <span className="w-16 text-[18px] font-semibold tabular-nums text-ink">
+                      {milestone.level}
+                    </span>
+                    <span className="min-w-0 flex-1 text-[14px] text-ink-3">
+                      {milestone.isGoal
+                        ? t("result.goalMark", {
+                            count: milestone.days ?? 0,
+                          })
+                        : t("result.inDays", { count: milestone.days ?? 0 })}
+                    </span>
+                    <span className="text-[14px] font-medium text-ink">
+                      {dateIn(milestone.days ?? 0)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
       </div>
-    </HydrationBoundaryCustom>
+
+      <PartnershipCard
+        placement="experience-simulator-results"
+        className="mt-2"
+      />
+    </div>
   );
 }

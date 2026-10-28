@@ -25,3 +25,6 @@ export type ExperienceByWorld = {
   topGainers: PlayerExperienceByWorld[];
   updatedAt: string | null;
 };
+
+/** Cookie that remembers the last ranking world so /world opens on it. */
+export const RANKING_WORLD_COOKIE = "tibiarise-ranking-world";

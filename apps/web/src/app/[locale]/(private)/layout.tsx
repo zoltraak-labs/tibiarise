@@ -1,15 +1,27 @@
 import { Toaster } from "@tibiarise/ui";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
 import Providers from "@/components/utils/providers/providers";
 
-export const metadata: Metadata = {
-  title: "Tibia Rise",
-  robots: { index: false, follow: false },
-};
+/**
+ * Fallback title for account pages that declare none ("Minha conta ·
+ * TibiaRise"). Pages that set their own title replace it.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "TopNav" });
+  return {
+    title: `${t("nav.account")} · TibiaRise`,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function PrivateLayout({
   children,

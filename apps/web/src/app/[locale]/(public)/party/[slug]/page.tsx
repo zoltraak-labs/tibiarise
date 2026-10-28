@@ -33,6 +33,10 @@ export async function generateMetadata({
       party?.description ??
       (party ? t("drops.aboutDescription") : t("notFound.description")),
     index: data?.indexEligible ?? false,
+    // The loot split card of the latest hunt; without hunts the site default stays.
+    image: data?.latestSessionId
+      ? `/api/og/loot/${data.latestSessionId}?locale=${locale}`
+      : undefined,
   });
 }
 

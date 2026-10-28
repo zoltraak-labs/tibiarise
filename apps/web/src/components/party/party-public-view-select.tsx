@@ -47,7 +47,7 @@ export function PartyPublicViewSelect({
 
   return (
     <div className="inline-flex items-center gap-2">
-      <span className="font-mono text-[10px] text-ink-3 whitespace-nowrap">
+      <span className="text-[13px] text-ink-3 whitespace-nowrap">
         {t("label")}
       </span>
       <Select
@@ -55,7 +55,7 @@ export function PartyPublicViewSelect({
         onValueChange={(value) => handleChange(value as "XP" | "PROFIT")}
         disabled={loading}
       >
-        <SelectTrigger className="h-[31px] w-[112px] rounded-sm border-border-strong bg-paper-2 px-3 text-[12px] text-ink">
+        <SelectTrigger className="h-[42px] w-[120px] rounded-full border-0 bg-paper-3 px-4 text-[14px] text-ink">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

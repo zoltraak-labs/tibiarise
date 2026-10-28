@@ -1,8 +1,24 @@
-import { getMessages, setRequestLocale } from "next-intl/server";
+import type { Metadata } from "next";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 import { OverlayPanel } from "@/components/overlay/overlay-panel";
 import { OverlayProviders } from "@/components/overlay/overlay-providers";
 
-export const metadata = { robots: { index: false, follow: false } };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; name: string }>;
+}): Promise<Metadata> {
+  const { locale, name } = await params;
+  const t = await getTranslations({ locale, namespace: "Overlay" });
+  return {
+    title: t("pageTitle", { name: decodeURIComponent(name) }),
+    robots: { index: false, follow: false },
+  };
+}
 
 /** OBS browser source: no shell, transparent background, 1920×1080 canvas. */
 export default async function OverlayPage({

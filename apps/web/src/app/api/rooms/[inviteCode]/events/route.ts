@@ -1,13 +1,23 @@
 import type { NextRequest } from "next/server";
 import { projectBossRoom } from "@/domains/boss-room";
 import { prisma } from "@/lib/db";
-import { sseClients } from "@/lib/sse-registry";
+import {
+  listParticipants,
+  PARTICIPANT_ID_PATTERN,
+  removeParticipant,
+  sseClients,
+  upsertParticipant,
+} from "@/lib/sse-registry";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ inviteCode: string }> },
 ) {
   const { inviteCode } = await params;
+  // Random per-tab id so the room can list who is connected.
+  const pidParam = request.nextUrl.searchParams.get("pid");
+  const participantId =
+    pidParam && PARTICIPANT_ID_PATTERN.test(pidParam) ? pidParam : null;
 
   // Verify that the room actually exists
   const room = await prisma.bossRoom.findUnique({
@@ -41,10 +51,18 @@ export async function GET(
         ),
       );
 
+      controller.enqueue(
+        new TextEncoder().encode(
+          `event: room-presence\ndata: ${JSON.stringify(listParticipants(inviteCode))}\n\n`,
+        ),
+      );
+      if (participantId) upsertParticipant(inviteCode, { id: participantId });
+
       // Send an initial ping to ensure stream starts
       controller.enqueue(new TextEncoder().encode(`: ping\n\n`));
     },
     cancel() {
+      if (participantId) removeParticipant(inviteCode, participantId);
       if (controllerRef && sseClients[inviteCode]) {
         sseClients[inviteCode].delete(controllerRef);
         if (sseClients[inviteCode].size === 0) {

@@ -1,16 +1,8 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowsLeftRight, CrownIcon, TrendUp } from "@phosphor-icons/react";
 import {
-  Button,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+  AchievementBadge,
+  type AchievementTier,
   type FrameTier,
-  Input,
   ProfileFrame,
   Table,
   TableBody,
@@ -20,8 +12,9 @@ import {
   TableRow,
   VocationAvatar,
 } from "@tibiarise/ui";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Area,
@@ -33,178 +26,200 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { z } from "zod";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { Link } from "@/i18n/routing";
-import { type AppLocale, formatDate } from "@/lib/format";
+import {
+  type AppLocale,
+  formatCompact,
+  formatDate,
+  formatNumber,
+} from "@/lib/format";
 import type { CharacterData } from "@/models/character-data.model";
 import { useCompareCharacters } from "@/queries/compare-characters.queries";
+import { BADGE_GLYPHS } from "@/utils/badge-glyphs";
 import {
   type BadgeId,
   type BadgeTier,
   calculateBadges,
 } from "@/utils/calculate-badges";
-import { formatNumberToLocale } from "@/utils/format-number";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-const formSchema = z.object({
-  firstCharacter: z.string().min(1, "Name is required"),
-  secondCharacter: z.string().min(1, "Name is required"),
-});
+interface FormValues {
+  firstCharacter: string;
+  secondCharacter: string;
+}
+
+const TIER_ORDER: BadgeTier[] = [
+  "none",
+  "novato",
+  "cacador",
+  "veterano",
+  "mestre",
+  "lendario",
+];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function getMonthXP(c: CharacterData) {
-  if (!c?.experienceTable) return 0;
-  return c.experienceTable.reduce((acc, curr) => acc + curr.experience, 0);
+/** The same four numbers the character page shows, from the same table. */
+function getStats(c: CharacterData) {
+  const table = c.experienceTable ?? [];
+  const last30 = table.slice(0, 30);
+  const total = last30.reduce((sum, day) => sum + day.experience, 0);
+  return {
+    level: Number(c.character.level),
+    totalXp: table[0]?.totalExperience ?? 0,
+    xp30: total,
+    avgDay: Math.round(total / (last30.length || 1)),
+    bestDay: last30.length ? Math.max(...last30.map((d) => d.experience)) : 0,
+    activeDays: last30.filter((d) => d.experience > 0).length,
+    observedDays: last30.length,
+  };
 }
 
-function getMonthLevels(c: CharacterData) {
-  if (!c?.experienceTable || c.experienceTable.length === 0) return 0;
-  return (
-    c.experienceTable[0].level -
-    c.experienceTable[c.experienceTable.length - 1].level
+function topTier(c: CharacterData): FrameTier {
+  return calculateBadges(c).reduce<BadgeTier>(
+    (best, badge) =>
+      TIER_ORDER.indexOf(badge.tier) > TIER_ORDER.indexOf(best)
+        ? badge.tier
+        : best,
+    "none",
   );
 }
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
+/**
+ * Server-save day of a snapshot: server save is 10:00 in Berlin, so anything
+ * captured before 10:00 Berlin time still belongs to the previous day.
+ */
+const BERLIN_DAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+function serverSaveDay(date: string): string {
+  return BERLIN_DAY.format(new Date(new Date(date).getTime() - 10 * 3_600_000));
 }
 
-// ── CharHeader ───────────────────────────────────────────────────────────────
+// ── Header column ────────────────────────────────────────────────────────────
 
-function CharHeader({
+function CharColumn({
   char,
-  side,
+  inputLabel,
+  placeholder,
+  inputProps,
+  invalid,
 }: {
-  char: CharacterData;
-  side: "left" | "right";
+  char?: CharacterData;
+  inputLabel: string;
+  placeholder: string;
+  inputProps: React.InputHTMLAttributes<HTMLInputElement>;
+  invalid: boolean;
 }) {
   const t = useTranslations("CompareCharactersPage");
-  const info = char.character;
-  const isLeft = side === "left";
-  const top = calculateBadges(char).reduce<BadgeTier>((best, badge) => {
-    const order: BadgeTier[] = [
-      "none",
-      "novato",
-      "cacador",
-      "veterano",
-      "mestre",
-      "lendario",
-    ];
-    return order.indexOf(badge.tier) > order.indexOf(best) ? badge.tier : best;
-  }, "none");
+  const info = char?.character;
 
   return (
-    <div
-      className={`flex flex-col items-center gap-3 px-4 py-6 ${isLeft ? "border-r border-border" : ""}`}
-    >
-      <ProfileFrame tier={top as FrameTier} size={88}>
-        <VocationAvatar vocation={info.vocation} name={info.name} size="fill" />
+    <div className="flex flex-col items-center gap-2.5 text-center">
+      <ProfileFrame tier={char ? topTier(char) : "none"} size={112}>
+        <VocationAvatar
+          vocation={info?.vocation}
+          name={info?.name}
+          size="fill"
+        />
       </ProfileFrame>
-      <div className="text-center space-y-1">
-        <div className="font-display text-[22px] font-medium text-ink">
-          {info.name}
-        </div>
-        <div className="font-mono text-xs text-ink-3">
-          {info.vocation} · {info.world}
-        </div>
-        {info.guild?.name && (
-          <div className="text-[11px] font-medium text-ink-2">
-            {info.guild.rank ? `${info.guild.rank} · ` : ""}
-            {info.guild.name}
-          </div>
-        )}
+      <div
+        className="min-h-[38px] font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.015em] text-ink"
+        style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+      >
+        {info?.name}
       </div>
-      <span className="rounded-full bg-paper-3 px-3 py-1 font-mono text-[11px] text-ink-2">
-        {t("stats.levelChip", { level: info.level })}
-      </span>
+      <div className="min-h-5 text-[13px] text-ink-3">
+        {info &&
+          [
+            info.vocation,
+            info.world,
+            t("stats.levelChip", { level: info.level }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+      </div>
+      <label className="flex h-11 w-full max-w-[220px] items-center rounded-full bg-paper-3 px-3.5">
+        <span className="sr-only">{inputLabel}</span>
+        <input
+          {...inputProps}
+          placeholder={placeholder}
+          aria-invalid={invalid || undefined}
+          autoComplete="off"
+          className="min-w-0 flex-1 border-0 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-3"
+        />
+      </label>
     </div>
   );
 }
 
-// ── StatRow ──────────────────────────────────────────────────────────────────
+// ── Metric row ───────────────────────────────────────────────────────────────
 
-function StatRow({
+/** Three columns from 640px up; on phones the label sits on top of the pair. */
+const ROW_GRID =
+  "grid grid-cols-2 items-center gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)] sm:gap-4";
+const ROW_LABEL =
+  "order-first col-span-2 text-center sm:order-none sm:col-span-1";
+
+function MetricRow({
   label,
   a,
   b,
-  fmtFn,
-  higherWins = true,
+  display = [String(a), String(b)],
 }: {
   label: string;
   a: number;
   b: number;
-  fmtFn?: (v: number) => string;
-  higherWins?: boolean;
+  display?: [string, string];
 }) {
-  const fmt = fmtFn ?? ((v: number) => formatNumberToLocale(v));
-  const maxVal = Math.max(a, b) || 1;
-  const aWins = higherWins ? a > b : a < b;
-  const bWins = higherWins ? b > a : b < a;
-  const tied = a === b;
+  const max = Math.max(a, b) || 1;
+  // Bars start empty and fill to their share once the row has painted.
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setFilled(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
+  const share = (n: number) => (filled ? `${(n / max) * 100}%` : "0%");
+  const aWins = a >= b;
+  const bWins = b >= a;
+  const value = (wins: boolean) =>
+    `text-[15px] tabular-nums sm:text-[16px] ${wins ? "font-semibold text-ink" : "text-ink-3"}`;
+  const bar = (wins: boolean) =>
+    `h-full rounded-full transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${wins ? "bg-brand" : "bg-ink-4"}`;
 
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_100px_1fr] items-center py-3 px-4 border-b border-border last:border-0">
-      {/* A side */}
-      <div className="flex items-center gap-2 justify-end">
-        <span
-          className={`flex items-center font-mono text-sm transition-all ${aWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}
+    <div className={`${ROW_GRID} border-t border-border py-3`}>
+      <div className="flex min-w-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+        <span className={value(aWins)}>{display[0]}</span>
+        <div
+          aria-hidden="true"
+          className="flex h-2.5 w-full shrink-0 justify-end rounded-full bg-paper-3 sm:w-[45%]"
         >
-          {fmt(a)}
-          {aWins && !tied && (
-            <span className="ml-1">
-              <CrownIcon />
-            </span>
-          )}
-        </span>
-        <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
-          <div
-            className={`h-full rounded-pill transition-all duration-500 ${aWins && !tied ? "bg-sage" : "bg-ink-4"}`}
-            style={{ width: `${(a / maxVal) * 100}%` }}
-          />
+          <div className={bar(aWins)} style={{ width: share(a) }} />
         </div>
       </div>
-      {/* Label */}
-      <div className="font-mono text-[9px] text-ink-3/60 text-center uppercase tracking-widest px-1">
-        {label}
-      </div>
-      {/* B side */}
-      <div className="flex items-center gap-2">
-        <div className="w-16 h-1.5 bg-paper-3 rounded-pill overflow-hidden">
-          <div
-            className={`h-full rounded-pill transition-all duration-500 ${bWins && !tied ? "bg-sage" : "bg-ink-4"}`}
-            style={{ width: `${(b / maxVal) * 100}%` }}
-          />
-        </div>
-        <span
-          className={`flex items-center font-mono text-sm transition-all ${bWins && !tied ? "font-medium text-sage" : "text-ink-3"}`}
+      <div className={`${ROW_LABEL} text-[13px] text-ink-3`}>{label}</div>
+      <div className="flex min-w-0 flex-col-reverse items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+        <div
+          aria-hidden="true"
+          className="h-2.5 w-full shrink-0 rounded-full bg-paper-3 sm:w-[45%]"
         >
-          {bWins && !tied && (
-            <span className="mr-1 block">
-              <CrownIcon />
-            </span>
-          )}
-          {fmt(b)}
-        </span>
+          <div className={bar(bWins)} style={{ width: share(b) }} />
+        </div>
+        <span className={value(bWins)}>{display[1]}</span>
       </div>
-    </div>
-  );
-}
-
-// ── Section label ─────────────────────────────────────────────────────────────
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="py-2 px-4 bg-paper-3 border-y border-border font-mono text-[9px] text-ink-3 uppercase tracking-widest">
-      {children}
     </div>
   );
 }
@@ -212,41 +227,36 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 // ── Skeleton ─────────────────────────────────────────────────────────────────
 
 function CompareSkeleton() {
+  const t = useTranslations("CompareCharactersPage");
   return (
-    <div className="rounded-md border border-border bg-paper-2 overflow-hidden animate-pulse">
-      <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_60px_1fr]">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex flex-col items-center gap-3 py-6 px-4">
-            <div className="w-14 h-14 rounded-pill bg-paper-3" />
-            <div className="space-y-2 text-center w-full">
-              <div className="h-4 bg-paper-3 rounded-sm w-24 mx-auto" />
-              <div className="h-3 bg-paper-4 rounded-sm w-32 mx-auto" />
-            </div>
-          </div>
-        ))}
-      </div>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div
-          key={i}
-          className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_100px_1fr] py-3 px-4 border-b border-border"
-        >
-          <div className="h-3 bg-paper-3 rounded-sm w-20 ml-auto" />
-          <div className="h-3 bg-paper-4 rounded-sm w-16 mx-auto" />
-          <div className="h-3 bg-paper-3 rounded-sm w-20" />
+    <div
+      role="status"
+      aria-label={t("loading")}
+      className="animate-pulse rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)] motion-reduce:animate-none"
+    >
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className={`${ROW_GRID} border-t border-border py-4`}>
+          <div className="ml-auto h-3 w-24 rounded-full bg-paper-3" />
+          <div
+            className={`${ROW_LABEL} mx-auto h-3 w-16 rounded-full bg-paper-3`}
+          />
+          <div className="h-3 w-24 rounded-full bg-paper-3" />
         </div>
       ))}
     </div>
   );
 }
 
-// ── Main view ─────────────────────────────────────────────────────────────────
+// ── Achievements ─────────────────────────────────────────────────────────────
 
 const DUEL_ORDER: BadgeId[] = [
-  "sem_intervalo",
-  "presenca",
   "ascensao",
   "a_grande_conta",
+  "presenca",
   "predador",
+  "sem_intervalo",
+  "forca_do_grupo",
+  "cacador_de_ouro",
 ];
 
 const TIER_RANK: Record<BadgeTier, number> = {
@@ -265,310 +275,328 @@ function AchievementDuel({ a, b }: { a: CharacterData; b: CharacterData }) {
   const badgesA = calculateBadges(a);
   const badgesB = calculateBadges(b);
 
-  const rows = DUEL_ORDER.map((id) => {
+  // Only achievements both sides can show (Caçador de Ouro needs shared profit).
+  const rows = DUEL_ORDER.flatMap((id) => {
     const left = badgesA.find((badge) => badge.id === id);
     const right = badgesB.find((badge) => badge.id === id);
-    return {
-      id,
-      leftTier: left?.tier ?? "none",
-      rightTier: right?.tier ?? "none",
-    };
+    return left && right ? [{ id, left: left.tier, right: right.tier }] : [];
   });
   const winsLeft = rows.filter(
-    (r) => TIER_RANK[r.leftTier] > TIER_RANK[r.rightTier],
+    (r) => TIER_RANK[r.left] > TIER_RANK[r.right],
   ).length;
   const winsRight = rows.filter(
-    (r) => TIER_RANK[r.rightTier] > TIER_RANK[r.leftTier],
+    (r) => TIER_RANK[r.right] > TIER_RANK[r.left],
   ).length;
+  const ties = rows.length - winsLeft - winsRight;
   const tierLabel = (tier: BadgeTier) =>
     tier === "none" ? t("duel.none") : tHeader(`tiers.${tier}`);
 
   return (
-    <section aria-labelledby="duel-title" className="space-y-4">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <h3
-          id="duel-title"
-          className="text-xl font-medium tracking-tight text-ink"
-        >
+    <section
+      aria-labelledby="duel-title"
+      data-reveal=""
+      className="rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="duel-title" className="text-[16px] font-semibold text-ink">
           {t("duel.title")}
-        </h3>
-        <p
-          className="font-display text-[28px] font-medium text-ink"
-          title={t("duel.score", { left: winsLeft, right: winsRight })}
-        >
-          {winsLeft} × {winsRight}
-        </p>
+        </h2>
+        <span className="text-[13px] text-ink-3">
+          {t("duel.summary", {
+            left: a.character.name,
+            right: b.character.name,
+            wl: winsLeft,
+            wr: winsRight,
+            ties,
+          })}
+        </span>
       </div>
-      <ul className="divide-y divide-border rounded-[24px] bg-paper-2 px-5">
-        {rows.map((row) => (
-          <li
-            key={row.id}
-            className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-3"
-          >
-            <span
-              className={`text-right text-[14px] ${TIER_RANK[row.leftTier] > TIER_RANK[row.rightTier] ? "font-medium text-ink" : "text-ink-3"}`}
-            >
-              {tierLabel(row.leftTier)}
-            </span>
-            <span className="text-center font-mono text-[12px] text-ink-2">
-              {tHeader(`badges.${row.id}`)}
-            </span>
-            <span
-              className={`text-[14px] ${TIER_RANK[row.rightTier] > TIER_RANK[row.leftTier] ? "font-medium text-ink" : "text-ink-3"}`}
-            >
-              {tierLabel(row.rightTier)}
-            </span>
-          </li>
-        ))}
+      <ul className="mt-3 flex flex-col gap-1.5">
+        {rows.map((row) => {
+          const name = tHeader(`badges.${row.id}`);
+          const badge = (tier: BadgeTier) => (
+            <AchievementBadge
+              glyph={BADGE_GLYPHS[row.id]}
+              tier={tier as AchievementTier}
+              locked={tier === "none"}
+              size={52}
+              label={`${name} · ${tierLabel(tier)}`}
+            />
+          );
+          return (
+            <li key={row.id} className={`${ROW_GRID} py-2`}>
+              <div className="flex flex-col-reverse items-center gap-1 sm:flex-row sm:justify-end sm:gap-3">
+                <span className="text-[13px] text-ink-3">
+                  {tierLabel(row.left)}
+                </span>
+                {badge(row.left)}
+              </div>
+              <div className={`${ROW_LABEL} text-[14px] font-medium text-ink`}>
+                {name}
+              </div>
+              <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-3">
+                {badge(row.right)}
+                <span className="text-[13px] text-ink-3">
+                  {tierLabel(row.right)}
+                </span>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
+// ── Main view ─────────────────────────────────────────────────────────────────
+
 export default function CompareCharactersView() {
-  const [firstCharacter, setFirstCharacter] = useState("");
-  const [secondCharacter, setSecondCharacter] = useState("");
+  // Links can prefill the names: the profile's "Comparar" button sends
+  // ?first=Name; ?second=Name and the short ?a=&b= forms also work.
+  const searchParams = useSearchParams();
+  const param = (...keys: string[]) =>
+    keys.map((key) => searchParams.get(key)?.trim()).find(Boolean) ?? "";
+  const initialA = param("first", "a");
+  const initialB = param("second", "b");
+  const [firstCharacter, setFirstCharacter] = useState(initialA);
+  const [secondCharacter, setSecondCharacter] = useState(initialB);
   const [swapped, setSwapped] = useState(false);
 
   const {
     data: characters,
     isLoading,
     isError,
-  } = useCompareCharacters({
-    firstCharacter,
-    secondCharacter,
-  });
+  } = useCompareCharacters({ firstCharacter, secondCharacter });
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { firstCharacter: "", secondCharacter: "" },
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setValue,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: { firstCharacter: initialA, secondCharacter: initialB },
   });
-
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    setFirstCharacter(data.firstCharacter);
-    setSecondCharacter(data.secondCharacter);
-  };
 
   const t = useTranslations("CompareCharactersPage");
+  const general = useTranslations("ToolsPage");
   const locale = useLocale() as AppLocale;
+
+  const onSubmit = (data: FormValues) => {
+    setSwapped(false);
+    setFirstCharacter(data.firstCharacter.trim());
+    setSecondCharacter(data.secondCharacter.trim());
+  };
+
+  const swap = () => {
+    const { firstCharacter: one, secondCharacter: two } = getValues();
+    setValue("firstCharacter", two);
+    setValue("secondCharacter", one);
+    if (characters) setSwapped((value) => !value);
+  };
 
   const first = characters?.firstCharacter;
   const second = characters?.secondCharacter;
   const char1 = swapped ? second : first;
   const char2 = swapped ? first : second;
 
-  // Build dual timeline chart data, aligned by normalized date (not array position)
+  // Dual timeline chart data, aligned by calendar day (not array position).
   const chartData = (() => {
     if (!char1 || !char2) return [];
     const table1 = char1.experienceTable || [];
     const table2 = char2.experienceTable || [];
 
     // Snapshots are stored at each character's own capture time, so the raw
-    // timestamps rarely match. Compare by calendar day instead.
-    const dayKey = (date: string) => new Date(date).toISOString().slice(0, 10);
+    // timestamps rarely match. Highscores only change at server save, so key
+    // each snapshot by the server-save day it belongs to (see serverSaveDay).
+    const dayKey = serverSaveDay;
     const map1 = new Map(table1.map((e) => [dayKey(e.date), e.experience]));
     const map2 = new Map(table2.map((e) => [dayKey(e.date), e.experience]));
 
-    // Get all unique days, sorted chronologically
     const allDates = [...new Set([...map1.keys(), ...map2.keys()])]
       .sort()
-      .slice(-30); // last 30 days
+      .slice(-30);
 
     return allDates.map((date) => ({
-      name: formatDate(date, locale, { month: "short", day: "numeric" }),
+      date,
+      name: formatDate(date, locale, {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }),
       [char1.character.name]: map1.get(date) ?? null,
       [char2.character.name]: map2.get(date) ?? null,
       _overlap: map1.has(date) && map2.has(date),
     }));
   })();
 
-  const overlapDays = chartData.filter((d) => d._overlap).length;
-  const totalDays = chartData.length;
-
-  // Real number of observed days, used for honest averages
-  const days1 = char1?.experienceTable?.length || 1;
-  const days2 = char2?.experienceTable?.length || 1;
+  const overlapDays = chartData.filter((d) => d._overlap);
+  const stats1 = char1 ? getStats(char1) : null;
+  const stats2 = char2 ? getStats(char2) : null;
+  const fmt = (v: number) => formatNumber(v, locale);
+  const periodFrom = overlapDays[0]?.date;
+  const periodTo = overlapDays[overlapDays.length - 1]?.date;
+  const shortDate = (date: string) =>
+    formatDate(date, locale, {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
 
   return (
     <HydrationBoundaryCustom>
-      <div className="mx-auto w-full min-h-[85vh] flex flex-col gap-10 px-6 py-6 sm:px-8">
-        {/* Breadcrumb */}
-        <div className="font-mono text-[12px] text-ink-3 flex items-center gap-1.5 mb-3">
-          <Link href="/" className="text-sage hover:underline">
-            Home
-          </Link>
-          <span>›</span>
-          <Link href="/tools" className="text-sage hover:underline">
-            Arsenal TibiaRise
-          </Link>
-          <span>›</span>
-          <span>{t("badge")}</span>
-        </div>
+      <div className={TOOL_PAGE_CLASS}>
+        <ToolHeader backLabel={general("heading")} title={t("title")} />
 
-        {/* Header */}
-        <div className="pb-6 mb-6 border-b border-border">
-          <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink leading-tight mb-1">
-            {t("title")}
-          </h1>
-          <p className="font-mono text-[12px] text-ink-3">{t("description")}</p>
-        </div>
-
-        {/* Search form */}
-        <div className="w-full max-w-3xl mx-auto p-6 md:p-8 rounded-md border border-border bg-paper-2">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-4">
-                <FormField
-                  control={form.control}
-                  name="firstCharacter"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                        {t("form.firstCharacter.label")}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={t("form.name.placeholder")}
-                          className="bg-paper border-border rounded-md py-6 px-4"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-terra text-xs" />
-                    </FormItem>
-                  )}
-                />
-                <div className="flex justify-center">
-                  <div className="h-10 w-10 rounded-pill border border-border bg-paper-3 flex items-center justify-center text-ink-3">
-                    <ArrowsLeftRight className="h-5 w-5 text-ink-3" />
-                  </div>
-                </div>
-                <FormField
-                  control={form.control}
-                  name="secondCharacter"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-ink-3">
-                        {t("form.secondCharacter.label")}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={t("form.name.placeholder")}
-                          className="bg-paper border-border rounded-md py-6 px-4"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-terra text-xs" />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <Button
-                type="submit"
-                className="w-full rounded-md py-6 font-medium bg-sage hover:bg-sage-dark text-paper"
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="rounded-[36px] bg-paper-2 p-5 shadow-[var(--shadow)] sm:p-7"
+        >
+          <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <CharColumn
+              char={char1}
+              inputLabel={t("form.firstCharacter.label")}
+              placeholder={t("form.name.placeholder")}
+              inputProps={register("firstCharacter", { required: true })}
+              invalid={!!errors.firstCharacter}
+            />
+            <button
+              type="button"
+              onClick={swap}
+              aria-label={t("stats.swap")}
+              title={t("stats.swap")}
+              className="mx-auto flex h-[52px] w-[52px] items-center justify-center rounded-full bg-ink text-paper"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                {t("form.submit.label")}
-              </Button>
-            </form>
-          </Form>
-        </div>
+                <path d="M4 7h12l-3-3 M16 13H4l3 3" />
+              </svg>
+            </button>
+            <CharColumn
+              char={char2}
+              inputLabel={t("form.secondCharacter.label")}
+              placeholder={t("form.name.placeholder")}
+              inputProps={register("secondCharacter", { required: true })}
+              invalid={!!errors.secondCharacter}
+            />
+          </div>
+          {(errors.firstCharacter || errors.secondCharacter) && (
+            <p
+              role="alert"
+              className="mt-3 text-center text-[13px] text-danger"
+            >
+              {t("formRequired")}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="press mx-auto mt-5 flex h-11 w-full max-w-[320px] items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-[#0d0e10]"
+          >
+            {t("form.submit.label")}
+          </button>
+        </form>
 
-        {/* Results */}
         {isLoading ? (
           <CompareSkeleton />
         ) : isError ? (
-          <div className="w-full max-w-2xl mx-auto p-6 rounded-md border border-terra/20 bg-terra-light/10 text-terra text-center text-sm">
+          <div
+            role="alert"
+            className="rounded-[24px] bg-paper-2 p-6 text-center text-[14px] text-danger shadow-[var(--shadow)]"
+          >
             {t("error")}
           </div>
-        ) : char1 && char2 ? (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none">
-            {/* ── Comparison card ── */}
-            <div className="rounded-md border border-border bg-paper-2 overflow-hidden">
-              {/* Character headers */}
-              <div className="grid grid-cols-[1fr_auto_1fr] sm:grid-cols-[1fr_60px_1fr]">
-                <CharHeader char={char1} side="left" />
-                <div className="flex items-center justify-center border-x border-border">
-                  <button
-                    type="button"
-                    onClick={() => setSwapped((value) => !value)}
-                    aria-label={t("stats.swap")}
-                    title={t("stats.swap")}
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-3 text-ink-2 transition-colors hover:text-ink"
-                  >
-                    <ArrowsLeftRight className="h-4 w-4" />
-                  </button>
-                </div>
-                <CharHeader char={char2} side="right" />
-              </div>
-
-              {/* Level & Progress */}
-              <SectionLabel>{t("stats.sectionProgress")}</SectionLabel>
-              <StatRow
+        ) : char1 && char2 && stats1 && stats2 ? (
+          <div className="flex flex-col gap-4 animate-in fade-in duration-500 motion-reduce:animate-none">
+            <section
+              aria-labelledby="numbers-title"
+              data-reveal=""
+              className="rounded-[32px] bg-paper-2 px-6 pb-4 pt-3 shadow-[var(--shadow)]"
+            >
+              <h2
+                id="numbers-title"
+                className="py-3 text-[16px] font-semibold text-ink"
+              >
+                {t("metricsTitle")}
+              </h2>
+              <MetricRow
                 label={t("stats.level")}
-                a={Number(char1.character.level)}
-                b={Number(char2.character.level)}
-                fmtFn={(v) => String(v)}
+                a={stats1.level}
+                b={stats2.level}
               />
-              <StatRow
+              <MetricRow
                 label={t("stats.totalXp")}
-                a={char1.experienceTable[0]?.totalExperience ?? 0}
-                b={char2.experienceTable[0]?.totalExperience ?? 0}
+                a={stats1.totalXp}
+                b={stats2.totalXp}
+                display={[fmt(stats1.totalXp), fmt(stats2.totalXp)]}
               />
-              <StatRow
+              <MetricRow
                 label={t("stats.xp30")}
-                a={getMonthXP(char1)}
-                b={getMonthXP(char2)}
+                a={stats1.xp30}
+                b={stats2.xp30}
+                display={[fmt(stats1.xp30), fmt(stats2.xp30)]}
               />
-              <StatRow
-                label={t("stats.levels30")}
-                a={getMonthLevels(char1)}
-                b={getMonthLevels(char2)}
-                fmtFn={(v) => String(v)}
-              />
-              <StatRow
+              <MetricRow
                 label={t("stats.avgDay")}
-                a={Math.round(getMonthXP(char1) / days1)}
-                b={Math.round(getMonthXP(char2) / days2)}
+                a={stats1.avgDay}
+                b={stats2.avgDay}
+                display={[fmt(stats1.avgDay), fmt(stats2.avgDay)]}
               />
-              <StatRow
-                label={t("stats.avgWeek")}
-                a={Math.round(getMonthXP(char1) / (days1 / 7))}
-                b={Math.round(getMonthXP(char2) / (days2 / 7))}
+              <MetricRow
+                label={t("stats.bestDay")}
+                a={stats1.bestDay}
+                b={stats2.bestDay}
+                display={[fmt(stats1.bestDay), fmt(stats2.bestDay)]}
               />
-
-              {/* Account */}
-              <SectionLabel>{t("stats.sectionAccount")}</SectionLabel>
-              <StatRow
-                label={t("stats.streak")}
-                a={char1.character.streak ?? 0}
-                b={char2.character.streak ?? 0}
-                fmtFn={(v) => `${v}d`}
+              <MetricRow
+                label={t("stats.activeDays")}
+                a={stats1.activeDays}
+                b={stats2.activeDays}
+                display={[
+                  `${stats1.activeDays} / ${stats1.observedDays}`,
+                  `${stats2.activeDays} / ${stats2.observedDays}`,
+                ]}
               />
-            </div>
+            </section>
 
             <AchievementDuel a={char1} b={char2} />
 
-            {/* ── XP Timeline chart ── */}
             {chartData.length > 1 && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 border-b border-border pb-3">
-                  <TrendUp className="h-5 w-5 text-sage" />
-                  <h3 className="text-xl font-medium tracking-tight text-ink">
-                    {t("xpHistoryTitle")}
-                  </h3>
-                </div>
-                {/* Overlap coverage info */}
-                <p className="font-mono text-[12px] text-ink-3">
-                  {t("overlap", { matched: overlapDays, total: totalDays })}
+              <section
+                aria-labelledby="xp-history-title"
+                data-reveal=""
+                className="rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
+              >
+                <h2
+                  id="xp-history-title"
+                  className="text-[16px] font-semibold text-ink"
+                >
+                  {t("xpHistoryTitle")}
+                </h2>
+                <p className="mt-1 text-[13px] text-ink-3">
+                  {t("overlap", {
+                    matched: overlapDays.length,
+                    total: chartData.length,
+                  })}
                 </p>
-                {overlapDays < 5 && (
+                {overlapDays.length < 5 && (
                   <p
                     role="note"
-                    className="rounded-md border border-terra/20 bg-terra-light/10 px-3 py-2 text-xs text-terra"
+                    className="mt-2 rounded-[14px] bg-paper-3 px-3 py-2 text-[12px] text-ink-2"
                   >
                     {t("limitedOverlap")}
                   </p>
                 )}
-                <div className="p-6 rounded-md border border-border bg-paper-2 h-[300px]">
+                <div className="mt-4 h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
                       data={chartData}
@@ -582,27 +610,23 @@ export default function CompareCharactersView() {
                       <XAxis
                         dataKey="name"
                         stroke="var(--color-ink-3)"
-                        tick={{ fontSize: 10 }}
+                        tick={{ fontSize: 11 }}
                         tickLine={false}
                       />
                       <YAxis
-                        width={56}
+                        width={64}
                         stroke="var(--color-ink-3)"
-                        tick={{ fontSize: 10 }}
+                        tick={{ fontSize: 11 }}
                         tickLine={false}
-                        tickFormatter={(v) =>
-                          v >= 1e6
-                            ? `${(v / 1e6).toFixed(1)}M`
-                            : v >= 1e3
-                              ? `${(v / 1e3).toFixed(0)}k`
-                              : v
-                        }
+                        tickFormatter={(v) => formatCompact(Number(v), locale)}
                       />
                       <Tooltip
+                        formatter={(v) => fmt(Number(v))}
                         contentStyle={{
                           backgroundColor: "var(--color-paper-2)",
-                          borderColor: "var(--border)",
-                          borderRadius: "var(--radius-md)",
+                          border: "none",
+                          boxShadow: "var(--shadow)",
+                          borderRadius: "14px",
                           fontSize: "12px",
                         }}
                         labelStyle={{
@@ -618,7 +642,7 @@ export default function CompareCharactersView() {
                       <Area
                         type="monotone"
                         dataKey={char1.character.name}
-                        stroke="var(--sage)"
+                        stroke="var(--brand)"
                         strokeWidth={2}
                         fill="transparent"
                         connectNulls
@@ -635,10 +659,10 @@ export default function CompareCharactersView() {
                   </ResponsiveContainer>
                 </div>
                 {/* Accessible table alternative to the chart (mobile) */}
-                <div className="sm:hidden rounded-md border border-border bg-paper-2 overflow-hidden">
+                <div className="mt-4 overflow-x-auto sm:hidden">
                   <Table aria-label={t("xpTable.label")}>
                     <TableHeader>
-                      <TableRow className="hover:bg-transparent border-b border-border bg-paper-3">
+                      <TableRow className="border-b border-border hover:bg-transparent">
                         <TableHead>{t("xpTable.date")}</TableHead>
                         <TableHead className="text-right">
                           {char1.character.name}
@@ -653,25 +677,21 @@ export default function CompareCharactersView() {
                     </TableHeader>
                     <TableBody>
                       {[...chartData].reverse().map((d) => (
-                        <TableRow key={d.name}>
-                          <TableCell className="font-mono text-[12px] text-ink-3">
+                        <TableRow key={d.date}>
+                          <TableCell className="text-[12px] text-ink-3">
                             {d.name}
                           </TableCell>
-                          <TableCell className="text-right font-mono text-[12px]">
+                          <TableCell className="text-right text-[12px]">
                             {d[char1.character.name] != null
-                              ? formatNumberToLocale(
-                                  d[char1.character.name] as number,
-                                )
+                              ? fmt(d[char1.character.name] as number)
                               : "—"}
                           </TableCell>
-                          <TableCell className="text-right font-mono text-[12px]">
+                          <TableCell className="text-right text-[12px]">
                             {d[char2.character.name] != null
-                              ? formatNumberToLocale(
-                                  d[char2.character.name] as number,
-                                )
+                              ? fmt(d[char2.character.name] as number)
                               : "—"}
                           </TableCell>
-                          <TableCell className="text-right font-mono text-[12px] text-ink-3">
+                          <TableCell className="text-right text-[12px] text-ink-3">
                             {d._overlap ? t("xpTable.yes") : t("xpTable.no")}
                           </TableCell>
                         </TableRow>
@@ -679,13 +699,22 @@ export default function CompareCharactersView() {
                     </TableBody>
                   </Table>
                 </div>
-              </div>
+              </section>
+            )}
+
+            {periodFrom && periodTo && (
+              <p className="text-center text-[13px] text-ink-3">
+                {t("periodNote", {
+                  from: shortDate(periodFrom),
+                  to: shortDate(periodTo),
+                })}
+              </p>
             )}
           </div>
         ) : null}
         <PartnershipCard
           placement="compare-characters-results"
-          className="mt-6"
+          className="mt-2"
         />
       </div>
     </HydrationBoundaryCustom>

@@ -6,6 +6,7 @@ import {
 } from "@/domains/party-tracking/authenticated-party";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
+import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
 
 const updatePartySchema = z.object({
   name: z.string().min(1).optional(),
@@ -47,7 +48,15 @@ export async function GET(
       return NextResponse.json({ error: "Party not found" }, { status: 404 });
     }
 
-    return NextResponse.json(serializeBigInt(party));
+    const tiers = await getMemberFrameTiers(
+      party.members.map((member) => member.character.name),
+    );
+    const members = party.members.map((member) => ({
+      ...member,
+      frameTier: tiers.get(member.character.name) ?? "none",
+    }));
+
+    return NextResponse.json(serializeBigInt({ ...party, members }));
   } catch (error) {
     console.error("Error fetching party:", error);
     return NextResponse.json(

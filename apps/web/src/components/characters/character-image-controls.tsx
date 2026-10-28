@@ -28,12 +28,15 @@ export function CharacterImageControls({
   hasAvatar,
   canReport,
   reportTargetId,
+  slot = "footer",
 }: {
   name: string;
   hasBanner: boolean;
   hasAvatar: boolean;
   canReport: boolean;
   reportTargetId: string | null;
+  /** "banner" renders only the owner's banner button, styled to sit over the banner. */
+  slot?: "banner" | "footer";
 }) {
   const t = useTranslations("CharacterPage.images");
   const router = useRouter();
@@ -93,31 +96,54 @@ export function CharacterImageControls({
     );
   };
 
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      className="sr-only"
+      aria-hidden="true"
+      tabIndex={-1}
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) void upload(file);
+      }}
+    />
+  );
+
+  if (slot === "banner") {
+    if (!owner) return null;
+    return (
+      <>
+        {fileInput}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => pick("banner")}
+          className="h-[34px] rounded-full bg-[rgba(242,242,239,0.92)] px-3.5 text-[13px] font-medium text-[#15161A] disabled:opacity-60"
+        >
+          {t("changeBanner")}
+        </button>
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        aria-hidden="true"
-        tabIndex={-1}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (file) void upload(file);
-        }}
-      />
+      {fileInput}
       {owner && (
         <>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => pick("banner")}
-          >
-            {hasBanner ? t("changeBanner") : t("addBanner")}
-          </Button>
+          {!hasBanner && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => pick("banner")}
+            >
+              {t("addBanner")}
+            </Button>
+          )}
           <Button
             variant="secondary"
             size="sm"

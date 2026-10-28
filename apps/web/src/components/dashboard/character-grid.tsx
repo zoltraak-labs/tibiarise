@@ -1,7 +1,9 @@
 "use client";
 
+import { PlusIcon } from "@phosphor-icons/react";
 import { ProfileFrame, Skeleton, VocationAvatar } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatNumber } from "@/lib/format";
 
@@ -26,6 +28,9 @@ interface CharacterGridProps {
   onAdd?: () => void;
 }
 
+const GRID =
+  "grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4";
+
 /** One card per tracked character: frame, level, streak and a link to the profile. */
 export function CharacterGrid({
   characters,
@@ -37,84 +42,84 @@ export function CharacterGrid({
 
   if (loading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div aria-busy="true" className={GRID}>
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="space-y-4 rounded-[28px] bg-paper-2 p-6">
-            <div className="flex items-center gap-4">
-              <Skeleton className="h-[72px] w-[72px] rounded-full" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-3 w-2/3" />
-              </div>
-            </div>
-            <Skeleton className="h-16 w-full rounded-[20px]" />
-          </div>
+          <Skeleton key={i} className="h-[236px] rounded-[32px]" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className={GRID}>
       {characters.map((character) => (
-        <Link
-          key={character.id}
-          href={`/character/${encodeURIComponent(character.name)}`}
-          className="group block rounded-[28px] bg-paper-2 p-6 transition-transform hover:-translate-y-0.5 motion-reduce:transform-none"
-        >
-          <div className="flex items-center gap-4">
-            <ProfileFrame tier="none" size={72}>
-              <VocationAvatar
-                vocation={character.vocation}
-                name={character.name}
-                size="fill"
-              />
-            </ProfileFrame>
-            <div className="min-w-0">
-              <div
-                className="truncate font-display text-[22px] font-medium text-ink group-hover:underline"
-                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
-              >
-                {character.name}
-              </div>
-              <div className="truncate font-mono text-[12px] text-ink-3">
-                {character.vocation || t("unknownVocation")} · {character.world}
+        <div key={character.id} data-reveal="" className="flex">
+          <Link
+            href={`/character/${encodeURIComponent(character.name)}`}
+            className="group lift flex flex-1 flex-col gap-[18px] rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <div className="flex items-center gap-4">
+              <ProfileFrame tier="none" size={72}>
+                <VocationAvatar
+                  vocation={character.vocation}
+                  name={character.name}
+                  size="fill"
+                />
+              </ProfileFrame>
+              <div className="min-w-0">
+                <div
+                  className="truncate font-display text-[24px] font-semibold tracking-[-0.015em] text-ink group-hover:underline"
+                  style={DISPLAY_FONT}
+                >
+                  {character.name}
+                </div>
+                <div className="truncate text-[13px] text-ink-2">
+                  {character.vocation || t("unknownVocation")} ·{" "}
+                  {character.world}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-[20px] bg-paper-3 px-4 py-3">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
-                {t("level")}
+            <dl className="grid grid-cols-2 gap-2">
+              <div className="rounded-[18px] bg-paper-3 px-3.5 py-3">
+                <dt className="text-[12px] text-ink-2">{t("level")}</dt>
+                <dd
+                  className="mt-0.5 font-display text-[28px] font-semibold leading-none text-ink [font-variant-numeric:lining-nums]"
+                  style={DISPLAY_FONT}
+                >
+                  {formatNumber(character.level, locale)}
+                </dd>
               </div>
-              <div className="mt-1 font-display text-[28px] font-medium leading-none text-ink">
-                {formatNumber(character.level, locale)}
+              <div className="rounded-[18px] bg-paper-3 px-3.5 py-3">
+                <dt className="text-[12px] text-ink-2">{t("streak")}</dt>
+                <dd
+                  className="mt-0.5 font-display text-[28px] font-semibold leading-none text-ink [font-variant-numeric:lining-nums]"
+                  style={DISPLAY_FONT}
+                >
+                  {t("streakDays", { days: character.streak ?? 0 })}
+                </dd>
               </div>
-            </div>
-            <div className="rounded-[20px] bg-paper-3 px-4 py-3">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
-                {t("streak")}
-              </div>
-              <div className="mt-1 font-display text-[28px] font-medium leading-none text-ink">
-                {t("streakDays", { days: character.streak ?? 0 })}
-              </div>
-            </div>
-          </div>
+            </dl>
 
-          <div className="mt-4 font-mono text-[12px] text-brand-text">
-            {t("viewProfile")} →
-          </div>
-        </Link>
+            <span className="text-[13px] font-medium text-brand-text">
+              {t("viewProfile")} →
+            </span>
+          </Link>
+        </div>
       ))}
 
       {onAdd && (
         <button
           type="button"
           onClick={onAdd}
-          className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[28px] border border-dashed border-border-strong text-[14px] text-ink-2 transition-colors hover:bg-paper-2"
+          className="flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-3 rounded-[32px] bg-paper-3 text-[14px] font-medium text-ink-2 transition-colors hover:bg-paper-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <span className="text-[24px] leading-none">+</span>
+          <span
+            aria-hidden="true"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-paper-2 text-ink shadow-[var(--shadow)]"
+          >
+            <PlusIcon size={18} />
+          </span>
           {t("add")}
         </button>
       )}

@@ -4,12 +4,23 @@ import { levelExperience } from "@/utils/level-formulae";
 
 export type OverlayPayload = {
   name: string;
+  vocation: string;
+  world: string;
+  avatarUrl: string | null;
+  /** Highest achievement tier the character holds; drives the frame. */
+  frameTier: BadgeTier;
   level: number;
   /** Progress from the current level to the next, 0–100. */
   percentToNext: number;
   /** XP gained on the latest snapshot day. */
   lastDayXp: number | null;
-  goal: { level: number; days: number | null };
+  /** Next round level (1400 for 1367), with the XP progress from the previous round level. */
+  goal: {
+    level: number;
+    remainingLevels: number;
+    progress: number;
+    days: number | null;
+  };
   latestAchievement: { id: string; tier: BadgeTier } | null;
   personalRecord: { xp: number; date: string } | null;
 };
@@ -41,9 +52,19 @@ export function buildOverlayPayload(
   const average = last30.length
     ? last30.reduce((sum, day) => sum + day.experience, 0) / last30.length
     : 0;
-  const remaining = next - total;
+  const goalLevel = Math.floor(character.level / 100) * 100 + 100;
+  const goalFloor = levelExperience(goalLevel - 100);
+  const goalExperience = levelExperience(goalLevel);
+  const remaining = goalExperience - total;
   const days =
     average > 0 && remaining > 0 ? Math.ceil(remaining / average) : null;
+  const goalProgress =
+    goalExperience > goalFloor
+      ? Math.min(
+          Math.max((total - goalFloor) / (goalExperience - goalFloor), 0),
+          1,
+        ) * 100
+      : 0;
 
   const badges = calculateBadges(profile).filter(
     (badge) => badge.tier !== "none",
@@ -61,10 +82,19 @@ export function buildOverlayPayload(
 
   return {
     name: character.name,
+    vocation: character.vocation,
+    world: character.world,
+    avatarUrl: character.images?.avatarUrl ?? null,
+    frameTier: latestAchievement?.tier ?? "none",
     level: character.level,
     percentToNext,
     lastDayXp: latest ? latest.experience : null,
-    goal: { level: character.level + 1, days },
+    goal: {
+      level: goalLevel,
+      remainingLevels: goalLevel - character.level,
+      progress: goalProgress,
+      days,
+    },
     latestAchievement,
     personalRecord: bestDayEver
       ? { xp: bestDayEver.xp, date: String(bestDayEver.date) }

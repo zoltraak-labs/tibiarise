@@ -38,13 +38,25 @@ export function createPartyManagerGet({
             },
           },
           creator: true,
+          huntSessions: { select: { balance: true } },
         },
         orderBy: {
           createdAt: "desc",
         },
       });
 
-      return NextResponse.json(serializeBigInt(parties));
+      // The list cards show the balance and session count of each party;
+      // the raw session rows stay on the server.
+      const withTotals = parties.map(({ huntSessions, ...party }) => ({
+        ...party,
+        sessionCount: huntSessions?.length ?? 0,
+        netBalance: (huntSessions ?? []).reduce(
+          (total, session) => total + session.balance,
+          BigInt(0),
+        ),
+      }));
+
+      return NextResponse.json(serializeBigInt(withTotals));
     } catch (error) {
       console.error("Error fetching parties:", error);
       return NextResponse.json(

@@ -1,10 +1,26 @@
 "use client";
 
-import { Button } from "@tibiarise/ui";
+import { MagnifyingGlass } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import { AchievementBadge, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/routing";
+
+// "Predador" claws, the locked glyph used on the not-found state.
+const CLAWS = [
+  "M6 3.5c3 4 3.5 10 1 17",
+  "M11.5 3c3 4.5 3.2 11 .6 18",
+  "M17 4c2.8 4 3 9.5 1 15.5",
+];
+
+interface Suggestion {
+  name: string;
+  vocation: string | null;
+  level: number;
+  world: string;
+}
 
 /** The character segment of `/{locale}/character/{name}`, decoded. */
 function nameFromPath(pathname: string): string {
@@ -24,6 +40,18 @@ export default function CharacterNotFound() {
   const requested = nameFromPath(pathname);
   const [query, setQuery] = useState(requested);
 
+  const { data: suggestions } = useQuery<Suggestion[]>({
+    queryKey: ["character-suggest", requested],
+    queryFn: async () => {
+      const response = await fetch(
+        `/api/character-suggest?name=${encodeURIComponent(requested)}`,
+      );
+      return response.ok ? response.json() : [];
+    },
+    enabled: requested.length >= 2,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const search = (event: React.FormEvent) => {
     event.preventDefault();
     const trimmed = query.trim();
@@ -32,34 +60,97 @@ export default function CharacterNotFound() {
   };
 
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col items-center gap-6 px-6 py-20 text-center">
-      <h1 className="font-display text-[44px] font-medium leading-none tracking-[-0.02em] text-ink sm:text-[56px]">
-        {t("title")}
+    <div className="mx-auto flex max-w-[720px] flex-col items-center gap-5 px-4 pb-24 pt-[72px] text-center sm:px-8">
+      <AchievementBadge
+        glyph={CLAWS}
+        tier="none"
+        locked
+        size={96}
+        label={t("badgeLabel")}
+      />
+      <h1
+        className="mt-2 font-display text-[clamp(32px,6vw,46px)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink"
+        style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+      >
+        {requested ? t("titleNamed", { name: requested }) : t("title")}
       </h1>
-      <p className="max-w-[48ch] text-[15px] text-ink-2">{t("description")}</p>
+      <p className="max-w-[480px] text-base text-ink-2">{t("description")}</p>
 
-      <form onSubmit={search} className="flex w-full max-w-[420px] gap-2">
-        <label className="sr-only" htmlFor="character-search">
-          {t("searchLabel")}
-        </label>
+      <form
+        onSubmit={search}
+        className="mt-2 flex h-14 w-full max-w-[520px] items-center gap-2.5 rounded-full bg-paper-2 pl-5 pr-2 shadow-[var(--shadow)]"
+      >
+        <MagnifyingGlass
+          size={18}
+          aria-hidden="true"
+          className="shrink-0 text-ink-2"
+        />
         <input
           id="character-search"
+          type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          aria-label={t("searchLabel")}
           placeholder={t("searchPlaceholder")}
-          className="h-11 flex-1 rounded-full bg-paper-3 px-5 text-[14px] text-ink placeholder:text-ink-3"
+          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
         />
-        <Button type="submit" size="default">
+        <button
+          type="submit"
+          className="h-11 shrink-0 rounded-full bg-brand px-5 text-sm font-semibold text-[#0d0e10]"
+        >
           {t("search")}
-        </Button>
+        </button>
       </form>
 
+      {suggestions && suggestions.length > 0 && (
+        <section
+          aria-labelledby="did-you-mean"
+          className="mt-3 w-full max-w-[520px] text-left"
+        >
+          <h2 id="did-you-mean" className="mb-2 text-[13px] text-ink-2">
+            {t("didYouMean")}
+          </h2>
+          <ul className="rounded-[24px] bg-paper-2 p-2 shadow-[var(--shadow)]">
+            {suggestions.map((s) => (
+              <li key={s.name}>
+                <Link
+                  href={`/character/${encodeURIComponent(s.name)}`}
+                  className="flex items-center gap-3.5 rounded-2xl px-3 py-2.5 text-ink hover:bg-paper-3"
+                >
+                  <ProfileFrame tier="none" size={44}>
+                    <VocationAvatar
+                      vocation={s.vocation}
+                      name={s.name}
+                      size="fill"
+                    />
+                  </ProfileFrame>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">
+                      {s.name}
+                    </span>
+                    <span className="block truncate text-[13px] text-ink-2">
+                      {[s.vocation, s.level, s.world]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-ink-2">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {requested && (
-        <Button asChild variant="secondary">
-          <Link href={`/dashboard/characters`}>
-            {t("track", { name: requested })}
-          </Link>
-        </Button>
+        <Link
+          href="/dashboard/characters"
+          className="mt-2 inline-flex min-h-11 items-center text-sm text-ink-2 underline-offset-2 hover:underline"
+        >
+          {t("track", { name: requested })}
+        </Link>
       )}
     </div>
   );

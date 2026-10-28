@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@tibiarise/ui";
+import { Info, X } from "@phosphor-icons/react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { ExperienceByWorldTable } from "@/components/experience-by-world/experience-by-world-table";
-import { SearchBarExperienceByWorld } from "@/components/experience-by-world/search-bar";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { Link } from "@/i18n/routing";
 import type { ExperienceByWorld as Ranking } from "@/models/experience-by-world.model";
@@ -31,7 +24,6 @@ export default function ExperienceByWorld({
   invalid: boolean;
 }) {
   const t = useTranslations("ExperienceByWorldPage");
-  const hasData = Boolean(ranking?.topGainers.length);
   const leader = ranking?.topGainers[0];
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(locale, {
@@ -43,103 +35,112 @@ export default function ExperienceByWorld({
   return (
     <WorldRankingProvider world={world} period={period} initialData={ranking}>
       <Suspense>
-        <div className="min-h-dvh px-4 sm:px-8 py-6 pb-12">
-          <div className="font-mono text-[11px] text-ink-3 flex items-center gap-1.5 mb-3">
-            <Link href="/" className="text-sage hover:underline">
-              Home
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
+          <nav
+            aria-label={t("breadcrumbLabel")}
+            className="flex items-center gap-1.5 px-1 pt-2 text-[13px] text-ink-2"
+          >
+            <Link href="/" className="hover:underline">
+              {t("breadcrumbHome")}
             </Link>
-            <span>›</span>
-            <span>{t("title")}</span>
-          </div>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page" className="text-ink">
+              {t("title")}
+            </span>
+          </nav>
 
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 mb-6 border-b border-border">
+          <div className="flex flex-wrap items-end justify-between gap-4 px-1 pb-1 pt-2">
             <div>
-              <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
+              <h1
+                className="font-display text-[clamp(34px,5vw,46px)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink"
+                style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+              >
                 {t("title")}
               </h1>
-              <p className="font-mono text-[12px] text-ink-3">
-                {t("subtitle")}
-              </p>
+              <p className="mt-1 text-ink-2">{t("subtitle")}</p>
             </div>
-            <SearchBarExperienceByWorld />
+
+            {ranking && leader && (
+              <Dialog.Root>
+                <Dialog.Trigger asChild>
+                  <button
+                    type="button"
+                    className="press inline-flex h-11 items-center gap-2 rounded-full bg-paper-3 px-4 text-[13px] text-ink hover:bg-paper-4"
+                  >
+                    <Info size={14} aria-hidden="true" />
+                    {t("methodologyButton")}
+                  </button>
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
+                  <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-5 overflow-y-auto rounded-l-[32px] bg-paper-2 p-7 shadow-[var(--shadow-lg)] duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right motion-reduce:animate-none">
+                    <div className="flex items-start justify-between gap-4">
+                      <Dialog.Title
+                        className="font-display text-[26px] font-semibold leading-tight tracking-[-0.015em] text-ink"
+                        style={{
+                          fontVariationSettings: "'SOFT' 100, 'opsz' 144",
+                        }}
+                      >
+                        {t("methodologyButton")}
+                      </Dialog.Title>
+                      <Dialog.Close
+                        aria-label={t("methodologyClose")}
+                        className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-paper-3 hover:text-ink"
+                      >
+                        <X size={18} aria-hidden="true" />
+                      </Dialog.Close>
+                    </div>
+                    <Dialog.Description className="text-sm leading-relaxed text-ink-2">
+                      {t("answer", {
+                        name: leader.characterName,
+                        world: ranking.world,
+                        period: t(`periods.${ranking.period.type}`),
+                        xp: new Intl.NumberFormat(locale).format(
+                          leader.experienceGained,
+                        ),
+                      })}
+                    </Dialog.Description>
+                    <dl className="grid gap-3 text-sm">
+                      {(
+                        [
+                          ["methodologyTitle", t("methodology")],
+                          [
+                            "cutoffTitle",
+                            t("cutoff", {
+                              start: formatDate(ranking.period.startDate),
+                              end: formatDate(ranking.period.endDate),
+                            }),
+                          ],
+                          [
+                            "freshnessTitle",
+                            ranking.updatedAt
+                              ? t("freshness", {
+                                  date: formatDate(ranking.updatedAt),
+                                })
+                              : t("freshnessUnknown"),
+                          ],
+                          ["limitationsTitle", t("limitations")],
+                        ] as const
+                      ).map(([title, body]) => (
+                        <div
+                          key={title}
+                          className="rounded-[20px] bg-paper-3 p-4"
+                        >
+                          <dt className="font-semibold text-ink">{t(title)}</dt>
+                          <dd className="mt-1 text-ink-2">{body}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
+            )}
           </div>
 
-          {invalid && (
-            <p className="mb-6 text-sm text-ink-3">{t("invalidState")}</p>
-          )}
-
-          {hasData && ranking && leader && (
-            <section
-              className="mb-6 space-y-3"
-              aria-labelledby="ranking-answer"
-            >
-              <h2 id="ranking-answer" className="text-lg font-medium text-ink">
-                {t("answerTitle")}
-              </h2>
-              <p className="text-sm leading-relaxed text-ink-2">
-                {t("answer", {
-                  name: leader.characterName,
-                  world: ranking.world,
-                  period: t(`periods.${ranking.period.type}`),
-                  xp: new Intl.NumberFormat(locale).format(
-                    leader.experienceGained,
-                  ),
-                })}
-              </p>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="secondary" size="sm">
-                    {t("methodologyButton")}
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-lg">
-                  <DialogHeader>
-                    <DialogTitle>{t("methodologyTitle")}</DialogTitle>
-                  </DialogHeader>
-                  <dl className="grid gap-3 sm:grid-cols-2 text-sm">
-                    <div>
-                      <dt className="font-medium text-ink">
-                        {t("methodologyTitle")}
-                      </dt>
-                      <dd className="text-ink-3">{t("methodology")}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium text-ink">
-                        {t("cutoffTitle")}
-                      </dt>
-                      <dd className="text-ink-3">
-                        {t("cutoff", {
-                          start: formatDate(ranking.period.startDate),
-                          end: formatDate(ranking.period.endDate),
-                        })}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium text-ink">
-                        {t("freshnessTitle")}
-                      </dt>
-                      <dd className="text-ink-3">
-                        {ranking.updatedAt
-                          ? t("freshness", {
-                              date: formatDate(ranking.updatedAt),
-                            })
-                          : t("freshnessUnknown")}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium text-ink">
-                        {t("limitationsTitle")}
-                      </dt>
-                      <dd className="text-ink-3">{t("limitations")}</dd>
-                    </div>
-                  </dl>
-                </DialogContent>
-              </Dialog>
-            </section>
-          )}
+          {invalid && <p className="text-sm text-ink-2">{t("invalidState")}</p>}
 
           <ExperienceByWorldTable />
-          <PartnershipCard placement="world-ranking" className="mt-6" />
+          <PartnershipCard placement="world-ranking" />
         </div>
       </Suspense>
     </WorldRankingProvider>

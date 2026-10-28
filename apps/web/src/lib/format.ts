@@ -15,7 +15,10 @@ const COMPACT_UNITS: Record<AppLocale, { mega: string; giga: string }> = {
 const toIntlLocale = (locale: AppLocale) => INTL_LOCALE[locale];
 
 /** Full number with the locale's grouping separator (pt-BR: 1.091.449.230). */
-export function formatNumber(value: number, locale: AppLocale): string {
+export function formatNumber(
+  value: number | bigint,
+  locale: AppLocale,
+): string {
   return new Intl.NumberFormat(toIntlLocale(locale)).format(value);
 }
 

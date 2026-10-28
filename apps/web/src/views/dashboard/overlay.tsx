@@ -1,10 +1,28 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import {
+  ProfileFrame,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  Switch,
+  VocationAvatar,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { Character } from "@/components/dashboard/character-grid";
+import {
+  OVERLAY_HEIGHT,
+  OVERLAY_WIDTH,
+  type OverlayData,
+  OverlayScene,
+  overlayAccent,
+} from "@/components/overlay/overlay-scene";
 import { cn } from "@/lib/utils";
+import type { OverlayPayload } from "@/services/overlay/overlay-data";
 
 const STYLES = ["glass", "solid", "minimal"] as const;
 const COLORS = ["vocation", "brand", "gold", "green"] as const;
@@ -27,35 +45,52 @@ type SavedConfig = {
   blocks: Partial<Record<Block, boolean>>;
 };
 
-function Pill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+const CARD = "rounded-[32px] bg-paper-2 shadow-[var(--shadow)]";
+const TWITCH =
+  "bg-[#F3E8FF] text-[#7E2FA3] dark:bg-[#2A1A3A] dark:text-[#D2AEFF]";
+
+/** Scales the fixed 1920×1080 scene to the width of its 16:9 frame. */
+function ScaledScene({ children }: { children: React.ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setScale(entry.contentRect.width / OVERLAY_WIDTH),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "h-10 rounded-full px-4 text-[13px] font-medium transition-colors",
-        active
-          ? "bg-brand text-[#0d0e10]"
-          : "bg-paper-3 text-ink-2 hover:text-ink",
-      )}
+    <div
+      ref={frame}
+      className="relative aspect-video overflow-hidden rounded-[20px]"
+      style={{
+        background:
+          "repeating-linear-gradient(135deg, #1A1C20 0 12px, #17191C 12px 24px)",
+      }}
     >
-      {children}
-    </button>
+      <div
+        className="absolute left-0 top-0 origin-top-left"
+        style={{
+          width: OVERLAY_WIDTH,
+          height: OVERLAY_HEIGHT,
+          transform: `scale(${scale})`,
+        }}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 
-/** Overlay settings: pick a character, style, colour and blocks, then copy the OBS link. */
+/** Overlay settings: pick a character, blocks, style and colour, then copy the OBS link. */
 export function OverlayView({ characters }: { characters: Character[] }) {
   const t = useTranslations("Dashboard.Overlay");
+  const tOverlay = useTranslations("Overlay");
   const locale = useLocale();
   const [characterId, setCharacterId] = useState(characters[0]?.id ?? "");
   const [style, setStyle] = useState<Style>("glass");
@@ -89,10 +124,28 @@ export function OverlayView({ characters }: { characters: Character[] }) {
   }, []);
 
   const character = characters.find((item) => item.id === characterId);
-  const link =
-    token && character && typeof window !== "undefined"
-      ? `${window.location.origin}/${locale}/overlay/${encodeURIComponent(character.name)}/${token}`
-      : null;
+  const { data: preview } = useQuery({
+    queryKey: ["overlay-preview", characterId],
+    enabled: Boolean(characterId),
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<OverlayPayload | null> => {
+      const response = await fetch(
+        `/api/overlay/preview?characterId=${encodeURIComponent(characterId)}`,
+      );
+      return response.ok ? ((await response.json()) as OverlayPayload) : null;
+    },
+  });
+
+  // Read after mount so the server and first client render agree.
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  const linkBase = character
+    ? `${origin}/${locale}/overlay/${encodeURIComponent(character.name)}/`
+    : null;
+  const link = token && linkBase ? `${linkBase}${token}` : null;
+  const shownLink = linkBase
+    ? `${linkBase.replace(/^https?:\/\//, "")}${token ?? t("linkPlaceholder")}`
+    : "";
 
   const save = async () => {
     setSaving(true);
@@ -127,87 +180,164 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     }
   };
 
+  const sceneData: OverlayData | null = preview
+    ? { ...preview, style, color, blocks }
+    : null;
+
+  const vocationName = character?.vocation ?? "";
+
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="font-display text-[44px] font-medium leading-none tracking-[-0.02em] text-ink">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
+      <div className="px-1 pt-4">
+        <span className={cn("rounded-full px-2.5 py-1 text-[13px]", TWITCH)}>
+          {t("forStreamers")}
+        </span>
+        <h1
+          className="mt-2 font-display text-[clamp(34px,6vw,48px)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink"
+          style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+        >
           {t("title")}
         </h1>
-        <p className="mt-3 max-w-[60ch] text-[14px] text-ink-2">{t("intro")}</p>
-      </header>
+        <p className="mt-1 max-w-[560px] text-ink-3">{t("intro")}</p>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-        <section className="flex flex-col gap-5 rounded-[28px] bg-paper-2 p-6">
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
+      <div className="flex flex-wrap items-start gap-4">
+        <section
+          data-reveal=""
+          aria-labelledby="overlay-config"
+          className={cn(
+            CARD,
+            "flex min-w-0 flex-[1_1_360px] flex-col gap-5 p-6",
+          )}
+        >
+          <h2 id="overlay-config" className="sr-only">
+            {t("config")}
+          </h2>
+
+          <div>
+            <div className="mb-2 text-[13px] text-ink-3" id="overlay-character">
               {t("character")}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {characters.map((item) => (
-                <Pill
-                  key={item.id}
-                  active={item.id === characterId}
-                  onClick={() => setCharacterId(item.id)}
-                >
-                  {item.name}
-                </Pill>
-              ))}
             </div>
+            {characters.length === 0 ? (
+              <p className="text-[13px] text-ink-3">{t("noCharacters")}</p>
+            ) : (
+              <Select value={characterId} onValueChange={setCharacterId}>
+                <SelectTrigger
+                  aria-labelledby="overlay-character"
+                  className="h-auto w-full gap-3 rounded-[20px] border-0 bg-paper-3 py-2.5 pl-2.5 pr-3.5 text-left text-ink"
+                >
+                  {character && (
+                    <>
+                      <ProfileFrame
+                        tier={preview?.frameTier ?? "none"}
+                        size={44}
+                      >
+                        <VocationAvatar
+                          vocation={character.vocation}
+                          name={character.name}
+                          size="fill"
+                        />
+                      </ProfileFrame>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">
+                          {character.name}
+                        </span>
+                        <span className="block text-[12px] text-ink-3">
+                          {t("characterMeta", {
+                            vocation: vocationName || "—",
+                            level: character.level,
+                          })}
+                        </span>
+                      </span>
+                    </>
+                  )}
+                </SelectTrigger>
+                <SelectContent>
+                  {characters.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
-              {t("style")}
-            </span>
-            <div className="flex flex-wrap gap-2">
+          <div>
+            <div className="mb-1 text-[13px] text-ink-3">{t("blocks")}</div>
+            {BLOCKS.map((block) => (
+              <label
+                key={block}
+                htmlFor={`overlay-${block}`}
+                className="flex cursor-pointer items-center justify-between gap-3 border-b border-border py-3 last:border-b-0"
+              >
+                <span>
+                  <span className="block font-medium text-ink">
+                    {t(`blockLabels.${block}`)}
+                  </span>
+                  <span className="block text-[12px] text-ink-3">
+                    {t(`blockDescs.${block}`)}
+                  </span>
+                </span>
+                <Switch
+                  id={`overlay-${block}`}
+                  checked={blocks[block]}
+                  onCheckedChange={(checked) =>
+                    setBlocks((current) => ({ ...current, [block]: checked }))
+                  }
+                />
+              </label>
+            ))}
+          </div>
+
+          <div>
+            <div className="mb-2 text-[13px] text-ink-3">{t("styleLabel")}</div>
+            <div
+              role="group"
+              aria-label={t("styleLabel")}
+              className="flex gap-0.5 rounded-full bg-paper-3 p-1"
+            >
               {STYLES.map((value) => (
-                <Pill
+                <button
                   key={value}
-                  active={style === value}
+                  type="button"
+                  aria-pressed={style === value}
                   onClick={() => setStyle(value)}
+                  className={cn(
+                    "h-[34px] flex-1 rounded-full text-[13px] transition-colors cursor-pointer",
+                    style === value
+                      ? "bg-paper-2 font-medium text-ink"
+                      : "text-ink-3 hover:text-ink",
+                  )}
                 >
                   {t(`styles.${value}`)}
-                </Pill>
+                </button>
               ))}
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
-              {t("color")}
-            </span>
-            <div className="flex flex-wrap gap-2">
+          <div>
+            <div className="mb-2 text-[13px] text-ink-3">{t("color")}</div>
+            <div className="flex gap-2.5">
               {COLORS.map((value) => (
-                <Pill
+                <button
                   key={value}
-                  active={color === value}
+                  type="button"
+                  aria-label={t(`colors.${value}`)}
+                  aria-pressed={color === value}
                   onClick={() => setColor(value)}
-                >
-                  {t(`colors.${value}`)}
-                </Pill>
+                  className={cn(
+                    "size-11 rounded-full border-[3px] cursor-pointer",
+                    color === value ? "border-ink" : "border-transparent",
+                  )}
+                  style={{ background: overlayAccent(value, vocationName) }}
+                />
               ))}
             </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
-              {t("blocks")}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {BLOCKS.map((block) => (
-                <Pill
-                  key={block}
-                  active={blocks[block]}
-                  onClick={() =>
-                    setBlocks((current) => ({
-                      ...current,
-                      [block]: !current[block],
-                    }))
-                  }
-                >
-                  {t(`blockLabels.${block}`)}
-                </Pill>
-              ))}
+            <div className="mt-1.5 text-[12px] text-ink-3">
+              {color === "vocation"
+                ? t("colorVocationHint", { vocation: vocationName || "—" })
+                : t(`colors.${color}`)}
             </div>
           </div>
 
@@ -215,56 +345,98 @@ export function OverlayView({ characters }: { characters: Character[] }) {
             type="button"
             onClick={save}
             disabled={saving || !characterId}
-            className="h-11 self-start rounded-full bg-brand px-6 text-[14px] font-medium text-[#0d0e10] disabled:opacity-50"
+            className="h-11 self-start rounded-full bg-brand px-6 text-[14px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
           >
             {t("save")}
           </button>
         </section>
 
-        <section className="flex flex-col gap-4">
-          <div className="relative aspect-video w-full overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#1e1f38,#0d0e10)]">
-            <span className="absolute left-4 top-4 font-mono text-[11px] text-ink-3">
-              16:9
-            </span>
-          </div>
+        <div className="flex min-w-0 flex-[1.6_1_520px] flex-col gap-4">
+          <section
+            data-reveal=""
+            aria-labelledby="overlay-preview"
+            className={cn(CARD, "p-5")}
+          >
+            <div className="px-1 pb-3">
+              <h2
+                id="overlay-preview"
+                className="text-[15px] font-semibold text-ink"
+              >
+                {t("previewTitle")}
+              </h2>
+            </div>
+            <div role="img" aria-label={t("previewAria")}>
+              <ScaledScene>
+                {sceneData ? (
+                  <span
+                    className="absolute inset-0 flex items-center justify-center font-mono tracking-[0.1em] text-[#4A4D55]"
+                    style={{ fontSize: 34 }}
+                  >
+                    {t("scene")}
+                  </span>
+                ) : (
+                  <span
+                    className="absolute inset-0 flex items-center justify-center text-center text-[#9A9DA5]"
+                    style={{ fontSize: 40, padding: "0 240px" }}
+                  >
+                    {tOverlay("previewEmpty")}
+                  </span>
+                )}
+                {sceneData && <OverlayScene data={sceneData} />}
+              </ScaledScene>
+            </div>
+          </section>
 
-          {link && (
-            <div className="flex flex-col gap-3 rounded-[28px] bg-paper-2 p-6">
-              <code className="break-all rounded-[16px] bg-paper-3 p-3 font-mono text-[12px] text-ink-2">
-                {link}
+          <section
+            data-reveal=""
+            aria-labelledby="overlay-obs"
+            className={cn(CARD, "flex flex-col gap-3.5 p-6")}
+          >
+            <h2 id="overlay-obs" className="text-[15px] font-semibold text-ink">
+              {t("obsTitle")}
+            </h2>
+            <div className="flex items-center gap-2 rounded-full bg-paper-3 py-1.5 pl-[18px] pr-1.5">
+              <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-3">
+                {shownLink}
               </code>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(link);
-                    toast.success(t("copied"));
-                  }}
-                  className="h-10 rounded-full bg-brand px-5 text-[13px] font-medium text-[#0d0e10]"
+              <button
+                type="button"
+                disabled={!link}
+                onClick={() => {
+                  if (!link) return;
+                  void navigator.clipboard?.writeText(link);
+                  toast.success(t("copied"));
+                }}
+                className="h-11 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10] disabled:opacity-50 cursor-pointer"
+              >
+                {t("copy")}
+              </button>
+            </div>
+            <ol className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {(["step1", "step2", "step3"] as const).map((step, i) => (
+                <li
+                  key={step}
+                  className="rounded-[18px] bg-paper-3 px-3.5 py-3 text-[13px] text-ink"
                 >
-                  {t("copy")}
-                </button>
+                  <span className="mb-0.5 block font-semibold">{i + 1}</span>
+                  {t(step)}
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[12px] text-ink-3">{t("warning")}</p>
+              {token && (
                 <button
                   type="button"
                   onClick={regenerate}
-                  className="h-10 rounded-full bg-paper-3 px-5 text-[13px] font-medium text-ink"
+                  className="h-11 rounded-full bg-paper-3 px-4 text-[13px] text-ink cursor-pointer hover:bg-paper-4"
                 >
                   {t("regenerate")}
                 </button>
-              </div>
-              <p className="font-mono text-[12px] text-gold-text">
-                {t("warning")}
-              </p>
+              )}
             </div>
-          )}
-
-          <ol className="flex flex-col gap-2 rounded-[28px] bg-paper-2 p-6 text-[14px] text-ink-2">
-            <li className="font-medium text-ink">{t("steps")}</li>
-            <li>1. {t("step1")}</li>
-            <li>2. {t("step2")}</li>
-            <li>3. {t("step3")}</li>
-          </ol>
-        </section>
+          </section>
+        </div>
       </div>
     </div>
   );

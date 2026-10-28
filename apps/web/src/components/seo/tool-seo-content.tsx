@@ -43,34 +43,21 @@ export function ToolSeoContent({
   exploreToolsLabel,
 }: ToolSeoContentProps) {
   return (
-    <div className="px-8 pt-8 pb-12 border-t border-border mt-2">
-      <nav
-        aria-label="Breadcrumb"
-        className="font-mono text-[11px] text-ink-3 mb-6"
-      >
-        {breadcrumb.map((item, index) => (
-          <span key={item.url}>
-            {index > 0 && " › "}
-            <a href={item.url} className="hover:text-sage hover:underline">
-              {item.name}
-            </a>
-          </span>
-        ))}
-      </nav>
-      <p className="text-[13px] text-ink-2 leading-relaxed w-full mb-8">
+    <div className="mx-auto w-full max-w-[1200px] px-4 pt-10 pb-12 sm:px-8">
+      <p className="mb-8 w-full text-[15px] leading-relaxed text-ink-2">
         {intro}
       </p>
 
-      <div className="grid gap-4 md:grid-cols-2 mb-8">
+      <div className="mb-8 grid gap-4 md:grid-cols-2">
         {details.map((detail) => (
           <section
             key={detail.title}
-            className="border border-border rounded-md bg-paper-2 p-4"
+            className="rounded-[22px] bg-paper-2 p-6 shadow-[var(--shadow)]"
           >
-            <h2 className="text-sm font-medium text-ink mb-1">
+            <h2 className="mb-1.5 text-[15px] font-medium text-ink">
               {detail.title}
             </h2>
-            <p className="text-[13px] leading-relaxed text-ink-3">
+            <p className="text-[14px] leading-relaxed text-ink-3">
               {detail.description}
             </p>
           </section>
@@ -78,10 +65,10 @@ export function ToolSeoContent({
       </div>
 
       {faq.length > 0 && (
-        <div className="w-full">
-          <div className="font-mono text-[9px] text-ink-4 mb-2 uppercase tracking-[0.1em]">
+        <div className="w-full rounded-[22px] bg-paper-2 px-6 pt-5 pb-2 shadow-[var(--shadow)]">
+          <h2 className="mb-3 font-display text-[24px] font-medium text-ink">
             {faqTitle}
-          </div>
+          </h2>
           <Accordion type="single" collapsible>
             {faq.map((item, index) => (
               <AccordionItem key={index} value={`item-${index}`}>
@@ -95,7 +82,7 @@ export function ToolSeoContent({
 
       <Link
         href="/tools"
-        className="inline-block mt-8 font-mono text-[11px] text-sage hover:underline"
+        className="mt-8 inline-flex min-h-11 items-center rounded-full bg-paper-2 px-5 text-[14px] font-medium text-ink shadow-[var(--shadow)] hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
       >
         {exploreToolsLabel}
       </Link>

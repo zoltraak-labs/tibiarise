@@ -13,7 +13,7 @@ export const AccordionItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AccordionPrimitive.Item
     ref={ref}
-    className={cn("border-b border-border-default", className)}
+    className={cn("border-b border-line", className)}
     {...props}
   />
 ));
@@ -27,7 +27,7 @@ export const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between py-4 font-sans text-[14px] font-medium text-ink transition-colors hover:text-sage [&[data-state=open]>svg]:rotate-180 outline-none",
+        "flex flex-1 items-center justify-between py-4 font-sans text-[14px] font-medium text-ink transition-colors hover:text-brand-text [&[data-state=open]>svg]:rotate-180 outline-none",
         className,
       )}
       {...props}

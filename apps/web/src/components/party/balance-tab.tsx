@@ -4,9 +4,14 @@ import { CopyIcon, WalletIcon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CountUp } from "@/components/shared/count-up";
 import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
+import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
 import { usePartyBalance, usePartyHuntSessions } from "@/queries/party.queries";
-import { calculateTransfers } from "@/services/loot-split/calculate-transfer";
+import {
+  calculateTransfers,
+  type Transfer,
+} from "@/services/loot-split/calculate-transfer";
 import { SessionHistoryRow } from "./session-history-row";
 
 interface BalanceTabProps {
@@ -14,18 +19,10 @@ interface BalanceTabProps {
   period?: string;
 }
 
-function fmt(n: number) {
-  if (n >= 1_000_000_000)
-    return `${(n / 1_000_000_000).toFixed(2).replace(/\.?0+$/, "")}B`;
-  if (n >= 1_000_000)
-    return `${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}kk`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
-  return n.toLocaleString("en-US");
-}
-
 export function BalanceTab({ partyId, period }: BalanceTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
+  const fmt = (n: number) => formatGoldKk(n, locale);
   const { data: balance, isLoading: isBalanceLoading } = usePartyBalance(
     partyId,
     period,
@@ -38,12 +35,11 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
   const isLoading = isBalanceLoading || isSessionsLoading;
 
-  const formatGold = (value: string | undefined) => {
-    if (!value) return "0";
-    const num = parseInt(value, 10);
-    if (Number.isNaN(num)) return "0";
-    return num.toLocaleString(locale);
+  const toGold = (value: string | undefined) => {
+    const num = parseInt(value ?? "", 10);
+    return Number.isNaN(num) ? 0 : num;
   };
+  const formatGold = (value: number) => formatNumber(value, locale);
 
   if (isLoading) {
     return (
@@ -55,11 +51,9 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
 
   if (!balance) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border rounded-md bg-paper-2">
-        <WalletIcon className="h-8 w-8 text-ink-4 mb-3" />
-        <p className="font-mono text-[12px] text-ink-3">
-          {t("balance.noData")}
-        </p>
+      <div className="flex flex-col items-center justify-center rounded-[28px] bg-paper-2 p-12 shadow-[var(--shadow)]">
+        <WalletIcon aria-hidden="true" className="mb-3 h-8 w-8 text-ink-3" />
+        <p className="text-[15px] text-ink-2">{t("balance.noData")}</p>
       </div>
     );
   }
@@ -97,11 +91,12 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* ── Summary strip ── */}
-      <div className="bg-paper-2 border border-border rounded-md grid grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
             label: t("balance.totalLoot"),
-            value: formatGold(balance.totalLoot),
+            amount: toGold(balance.totalLoot),
+            format: formatGold,
             sub: t("balance.sessionsCount", {
               count: balance.sessionCount,
             }),
@@ -109,52 +104,57 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           },
           {
             label: t("balance.totalSupplies"),
-            value: formatGold(balance.totalSupplies),
+            amount: toGold(balance.totalSupplies),
+            format: formatGold,
             sub: null,
             accent: false,
           },
           {
             label: t("balance.netBalance"),
-            value: formatGold(balance.netBalance),
+            amount: toGold(balance.netBalance),
+            format: formatGold,
             sub: t("balance.fromHunts"),
             accent: true,
           },
           {
             label: t("balance.dropsValue"),
-            value: fmt(profitDropsGold),
+            amount: profitDropsGold,
+            format: fmt,
             sub: t("balance.itemsCount", { count: balance.dropCount }),
             accent: true,
           },
         ].map((s) => (
           <div
             key={s.label}
-            className="px-5 py-4 border-b border-r border-border last:border-r-0 lg:border-b-0"
+            data-reveal=""
+            className="rounded-[24px] bg-paper-2 px-[22px] py-5 shadow-[var(--shadow)]"
           >
-            <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-3 mb-2">
-              {s.label}
-            </div>
+            <div className="text-[13px] text-ink-2">{s.label}</div>
             <div
-              className={`text-[22px] font-medium tracking-[-0.025em] ${s.accent ? "text-sage" : "text-ink"}`}
+              className={`mt-1.5 font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] [font-variant-numeric:lining-nums] ${s.accent ? "text-brand-text" : "text-ink"}`}
             >
-              {s.value}
+              <CountUp value={s.amount} format={s.format} />
             </div>
-            {s.sub && (
-              <div className="font-mono text-[10px] text-ink-3 mt-1">
-                {s.sub}
-              </div>
-            )}
+            {s.sub && <div className="text-[13px] text-ink-2">{s.sub}</div>}
           </div>
         ))}
       </div>
 
       {/* ── Total profit callout ── */}
-      <div className="bg-sage-light border border-sage-mid rounded-md px-5 py-4 flex items-center justify-between">
+      <div
+        data-reveal=""
+        className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-brand-tint px-6 py-5"
+      >
         <div>
-          <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-sage mb-1.5">
+          <div className="mb-1.5 text-[13px] text-brand-text">
             {t("balance.totalPartyProfit")}
           </div>
-          <div className="font-sans text-[30px] font-medium tracking-[-0.03em] text-sage-dark leading-none">
-            +{profitTotal.toLocaleString(locale)}
+          <div className="font-display text-[34px] font-semibold tracking-[-0.03em] text-brand-text leading-none">
+            {profitTotal > 0 ? "+" : ""}
+            <CountUp
+              value={profitTotal}
+              format={(v) => formatNumber(v, locale)}
+            />
           </div>
         </div>
         <div className="flex gap-6 text-right">
@@ -163,10 +163,8 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             [t("balance.drops"), profitDropsGold],
           ].map(([k, v]) => (
             <div key={String(k)}>
-              <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-sage mb-1">
-                {k}
-              </div>
-              <div className="font-mono text-[14px] font-medium text-sage-dark">
+              <div className="mb-1 text-[13px] text-brand-text">{k}</div>
+              <div className="text-[15px] font-medium text-brand-text tabular-nums">
                 +{fmt(Number(v))}
               </div>
             </div>
@@ -177,14 +175,17 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {/* ── Profit per Member ── */}
       {memberCount > 0 && (
         <div>
-          <div className="text-[13px] font-medium text-ink mb-3">
+          <h3 className="mb-3 text-[18px] font-semibold tracking-[-0.02em] text-ink">
             {t("balance.profitPerMember")}
-          </div>
-          <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
+          </h3>
+          <div
+            data-reveal=""
+            className="flex flex-col gap-1 overflow-x-auto rounded-[28px] bg-paper-2 p-3 shadow-[var(--shadow)]"
+          >
             {profitPerPlayer.map((p, _i) => (
               <div
                 key={p.name}
-                className="grid items-center gap-4 px-5 py-3.5 border-b border-border last:border-0"
+                className="grid items-center gap-4 rounded-[14px] px-4 py-3 odd:bg-paper-3"
                 style={{
                   gridTemplateColumns:
                     "minmax(120px, 200px) 1fr minmax(100px, 160px)",
@@ -192,33 +193,33 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               >
                 {/* Name + initial */}
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[10px] font-medium text-sage flex-shrink-0">
+                  <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-tint text-[13px] font-medium text-brand-text">
                     {p.name.charAt(0).toUpperCase()}
                   </div>
-                  <div className="text-[13px] font-medium text-ink truncate">
+                  <div className="truncate text-[15px] font-medium text-ink">
                     {p.name}
                   </div>
                 </div>
                 {/* Progress bar */}
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1 rounded-sm bg-paper-3 overflow-hidden">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-4">
                     <div
-                      className="h-full bg-sage rounded-sm"
+                      className="h-full rounded-full bg-brand"
                       style={{ width: `${p.pct}%` }}
                     />
                   </div>
-                  <span className="font-mono text-[10px] text-ink-3 w-8 text-right">
+                  <span className="w-10 text-right text-[13px] text-ink-2 tabular-nums">
                     {p.pct}%
                   </span>
                 </div>
                 {/* Amount */}
                 <div className="text-right">
-                  <div className="font-mono text-[13px] font-medium text-sage">
-                    +{p.profit.toLocaleString(locale)}
+                  <div className="text-[15px] font-medium text-brand-text tabular-nums">
+                    {formatNumber(p.profit, locale)}
                   </div>
                   {p.tc > 0 && (
-                    <div className="font-mono text-[10px] text-ink-3">
-                      +{p.tc.toLocaleString(locale)} TC
+                    <div className="text-[12px] text-ink-2 tabular-nums">
+                      +{formatNumber(p.tc, locale)} TC
                     </div>
                   )}
                 </div>
@@ -231,12 +232,15 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {/* ── Settlement Transfers (total) ── */}
       {totalTransfersData && totalTransfersData.transfers.length > 0 && (
         <div>
-          <div className="text-[13px] font-medium text-ink mb-3">
+          <h3 className="mb-3 text-[18px] font-semibold tracking-[-0.02em] text-ink">
             {t("balance.settlementTitle")}
-          </div>
-          <div className="bg-paper-2 border border-border rounded-md overflow-hidden">
+          </h3>
+          <div
+            data-reveal=""
+            className="flex flex-col gap-1 overflow-x-auto rounded-[28px] bg-paper-2 p-3 shadow-[var(--shadow)]"
+          >
             <div
-              className="grid px-5 py-2 bg-paper-3 border-b border-border font-mono text-[9px] uppercase tracking-[0.09em] text-ink-3"
+              className="grid min-w-[520px] px-4 pt-1 pb-1.5 text-[12px] font-medium text-ink-2"
               style={{ gridTemplateColumns: "1fr 32px 1fr 1fr" }}
             >
               <div>{t("balance.from")}</div>
@@ -244,13 +248,15 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
               <div>{t("balance.to")}</div>
               <div className="text-right">{t("balance.amount")}</div>
             </div>
-            {totalTransfersData.transfers.map((t: any, i: number) => (
+            {totalTransfersData.transfers.map((tr: Transfer, i: number) => (
               <div
-                key={`${t.from}-${t.to}-${i}`}
-                className="grid items-center px-5 py-3 border-b border-border last:border-0 hover:bg-paper-3 transition-colors group"
+                key={`${tr.from}-${tr.to}-${i}`}
+                className="grid min-w-[520px] items-center rounded-[14px] px-4 py-1.5 odd:bg-paper-3"
                 style={{ gridTemplateColumns: "1fr 32px 1fr 1fr" }}
               >
-                <div className="text-[13px] font-medium text-ink">{t.from}</div>
+                <div className="text-[15px] font-medium text-ink">
+                  {tr.from}
+                </div>
                 <div className="flex items-center justify-center">
                   <svg
                     width="12"
@@ -259,28 +265,30 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
                     stroke="currentColor"
                     strokeWidth="1.5"
                     viewBox="0 0 24 24"
-                    className="text-ink-4"
+                    className="text-ink-3"
+                    aria-hidden="true"
                   >
                     <line x1="5" y1="12" x2="19" y2="12" />
                     <polyline points="13 6 19 12 13 18" />
                   </svg>
                 </div>
-                <div className="text-[13px] text-ink-2">{t.to}</div>
+                <div className="text-[15px] text-ink-2">{tr.to}</div>
                 <div className="flex items-center justify-end gap-2">
-                  <span className="font-mono text-[13px] font-medium text-ink">
-                    {t.amount.toLocaleString(locale)}
+                  <span className="text-[15px] font-medium text-ink tabular-nums">
+                    {formatNumber(tr.amount, locale)}
                   </span>
                   <button
                     type="button"
                     aria-label={t("balance.copyTransfer")}
                     onClick={() =>
-                      copyToClipboard(
-                        `${t.from} pays ${t.amount.toLocaleString(locale)} to ${t.to}`,
-                      )
+                      copyToClipboard(`transfer ${tr.amount} to ${tr.to}`)
                     }
-                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-ink-4 hover:text-ink-2 cursor-pointer"
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] text-ink-2 hover:bg-paper-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
                   >
-                    <CopyIcon size={12} />
+                    <CopyIcon size={14} aria-hidden="true" />
+                    <span className="font-mono text-[12px]">
+                      transfer {tr.amount} to {tr.to}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -293,8 +301,10 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
       {sessionsWithTransfers && sessionsWithTransfers.length > 0 && (
         <div>
           <button
+            type="button"
+            aria-expanded={showHistory}
             onClick={() => setShowHistory((v) => !v)}
-            className="flex items-center gap-2 mb-3 cursor-pointer"
+            className="mb-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-brand"
           >
             <svg
               width="12"
@@ -313,7 +323,7 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
             <span className="text-[13px] font-medium text-ink">
               {t("balance.historyTitle")}
             </span>
-            <span className="font-mono text-[10px] text-ink-3 bg-paper-3 border border-border rounded-full px-2 py-0.5">
+            <span className="rounded-full bg-paper-3 px-2.5 py-0.5 text-[12px] text-ink-2">
               {t("balance.sessionsCount", {
                 count: sessionsWithTransfers.length,
               })}
@@ -321,10 +331,10 @@ export function BalanceTab({ partyId, period }: BalanceTabProps) {
           </button>
 
           {showHistory && (
-            <div className="bg-paper-2 border border-border rounded-md overflow-x-auto">
+            <div className="bg-paper-2 rounded-[28px] shadow-[var(--shadow)] overflow-x-auto">
               <div className="min-w-[640px]">
                 <div
-                  className="grid px-5 py-2 bg-paper-3 border-b border-border font-mono text-[9px] uppercase tracking-[0.09em] text-ink-3 items-center"
+                  className="grid items-center px-5 pt-4 pb-2 text-[12px] font-medium text-ink-2"
                   style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
                 >
                   <div>{t("balance.session")}</div>

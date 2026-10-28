@@ -17,23 +17,26 @@ import {
   Input,
   Separator,
 } from "@tibiarise/ui";
-import { getCookie } from "cookies-next/client";
 import moment from "moment";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Link } from "@/i18n/routing";
+import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
 import type { ExperienceTableValue } from "@/models/character-data.model";
-import { formatNumberToLocale } from "@/utils/format-number";
 import { levelExperience } from "@/utils/level-formulae";
 
 interface GoalProps {
   experienceTable: ExperienceTableValue[];
+  /** Replaces the default trigger button; rendered with `asChild`. */
+  trigger?: React.ReactNode;
+  /** Called with the level the user simulated, so the page can show it. */
+  onApply?: (level: number) => void;
 }
 
-export const Goal = ({ experienceTable }: GoalProps) => {
-  const _locale = getCookie("NEXT_LOCALE") || "en";
+export const Goal = ({ experienceTable, trigger, onApply }: GoalProps) => {
+  const locale = useLocale() as AppLocale;
   const t = useTranslations("CharacterPage");
   const [showMessage, setShowMessage] = useState(false);
   const [goalLevel, setGoalLevel] = useState(0);
@@ -68,6 +71,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
     const remainingExperience = goalLevelExperience - totalExperience;
     const remainingDays = Math.ceil(remainingExperience / dailyExperience);
 
+    onApply?.(parseInt(data.level, 10));
     setGoalLevel(parseInt(data.level, 10));
     setDays(remainingDays);
     setRemainingExperience(remainingExperience);
@@ -77,7 +81,7 @@ export const Goal = ({ experienceTable }: GoalProps) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="accent">{t("goal.cta.label")}</Button>
+        {trigger ?? <Button variant="accent">{t("goal.cta.label")}</Button>}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
@@ -123,9 +127,14 @@ export const Goal = ({ experienceTable }: GoalProps) => {
                   remainingExperienceHighlight: (chunks) => <b>{chunks}</b>,
                   daysHighlight: (chunks) => <b>{chunks}</b>,
                   goalLevel,
-                  remainingExperience:
-                    formatNumberToLocale(remainingExperience),
-                  dailyExperience: formatNumberToLocale(dailyExperience),
+                  remainingExperience: formatNumber(
+                    Math.round(remainingExperience),
+                    locale,
+                  ),
+                  dailyExperience: formatNumber(
+                    Math.round(dailyExperience),
+                    locale,
+                  ),
                   days,
                 })}
               </p>
@@ -134,7 +143,11 @@ export const Goal = ({ experienceTable }: GoalProps) => {
 
               <span>
                 {t("goal.result.estimatedDate")}:{" "}
-                {moment().add(days, "d").format("DD/MM/YYYY")}
+                {formatDate(moment().add(days, "d").toDate(), locale, {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })}
               </span>
 
               <Separator />

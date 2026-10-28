@@ -53,6 +53,8 @@ export interface PublicPartyData {
   lootSplit: Array<{ name: string; balance: number }>;
   /** Which public layout the party leader selected in the dashboard. */
   kind: PartyKind;
+  /** Latest hunt session id, used for the loot split share image. */
+  latestSessionId?: string;
   indexEligible: boolean;
 }
 
@@ -77,6 +79,7 @@ interface ProjectableParty {
     };
   }>;
   recentSessions: Array<{
+    id?: string;
     huntName: string;
     huntDate: Date | string;
     duration: number | null;
@@ -156,6 +159,9 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
     lootSplit,
     // Existing fixtures and records created before this field default to XP.
     kind: selectedPartyKind(record.publicView),
+    ...(record.recentSessions[0]?.id
+      ? { latestSessionId: record.recentSessions[0].id }
+      : {}),
     recentDrops: record.recentDrops.map((drop) => ({
       itemName: drop.itemName,
       itemId: drop.itemId,
@@ -212,6 +218,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
       orderBy: { huntDate: "desc" },
       take: PUBLIC_PARTY_SESSION_LIMIT,
       select: {
+        id: true,
         huntName: true,
         huntDate: true,
         duration: true,

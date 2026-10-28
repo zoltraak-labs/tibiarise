@@ -1,81 +1,156 @@
-import {
-  ChartBarIcon as ChartBar,
-  ClockIcon as Clock,
-  CoinsIcon as Coins,
-  TrophyIcon as Trophy,
-} from "@phosphor-icons/react";
-import { useAtomValue } from "jotai";
-import { useTranslations } from "next-intl";
-import { profitHistoryStore } from "@/stores/profit-history.store";
-import { ProfitManagerCard } from "./card";
+"use client";
 
-function fmtMinutes(totalMins: number) {
-  const h = Math.floor(totalMins / 60);
-  const m = totalMins % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+import { useAtomValue } from "jotai";
+import { useLocale, useTranslations } from "next-intl";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
+import { formatDuration, splitUnit } from "@/components/party/party-format";
+import { CountUp } from "@/components/shared/count-up";
+import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { profitHistoryStore } from "@/stores/profit-history.store";
+
+interface Kpi {
+  label: string;
+  value: string;
+  /** Raw number behind `value`, so it can count up. */
+  amount?: number;
+  format?: (value: number) => string;
+  unit?: string;
+  full?: string;
+  note: string;
+  accent?: boolean;
 }
 
-export const ProfitManagerCards = () => {
-  const t = useTranslations("Dashboard.ProfitManagerPage");
+function KpiTile({ kpi }: { kpi: Kpi }) {
+  return (
+    <div
+      data-reveal=""
+      className="min-w-0 rounded-[24px] bg-paper-2 px-[22px] py-5 shadow-[var(--shadow)]"
+    >
+      <div className="text-[13px] text-ink-2">{kpi.label}</div>
+      <div className="mt-1 flex items-baseline gap-1.5">
+        <span
+          className={cn(
+            "font-display text-[38px] font-semibold leading-tight tracking-[-0.015em] [font-variant-numeric:lining-nums]",
+            kpi.value === "—"
+              ? "text-ink-3"
+              : kpi.accent
+                ? "text-brand-text"
+                : "text-ink",
+          )}
+          style={DISPLAY_FONT}
+        >
+          {kpi.amount !== undefined && kpi.format ? (
+            <CountUp value={kpi.amount} format={kpi.format} />
+          ) : (
+            kpi.value
+          )}
+        </span>
+        {kpi.unit && (
+          <span className="text-[15px] font-medium text-ink-2">{kpi.unit}</span>
+        )}
+      </div>
+      {kpi.full && (
+        <div className="truncate text-[13px] text-ink-2 [font-variant-numeric:tabular-nums]">
+          {kpi.full}
+        </div>
+      )}
+      <div className="truncate text-[13px] text-ink-2">{kpi.note}</div>
+    </div>
+  );
+}
+
+/**
+ * The four Profit Manager KPIs. They read the hunts of the selected period
+ * from the table's store and show "—" until the first hunt is registered.
+ */
+export const ProfitManagerCards = ({ empty }: { empty: boolean }) => {
+  const t = useTranslations("Dashboard.ProfitManagerPage.profitCards");
+  const locale = useLocale() as AppLocale;
   const { history } = useAtomValue(profitHistoryStore);
+  const entries = empty ? [] : history;
 
-  const totalProfit =
-    history?.reduce((acc, entry) => acc + (Number(entry.netProfit) || 0), 0) ||
-    0;
-
-  const totalHunts = history?.length || 0;
-
-  const bestProfit =
-    history?.reduce((max, entry) => {
-      const netProfit = Number(entry.netProfit);
-      return netProfit > max ? netProfit : max;
-    }, 0) || 0;
-
-  const bestProfitHunt = history?.find(
-    (entry) => Number(entry.netProfit) === bestProfit,
+  const totalHunts = entries.length;
+  const totalProfit = entries.reduce(
+    (acc, entry) => acc + (Number(entry.netProfit) || 0),
+    0,
+  );
+  const best = entries.reduce<(typeof entries)[number] | null>(
+    (top, entry) =>
+      !top || Number(entry.netProfit) > Number(top.netProfit) ? entry : top,
+    null,
+  );
+  const avgPerHunt = totalHunts > 0 ? Math.round(totalProfit / totalHunts) : 0;
+  const totalMinutes = entries.reduce(
+    (acc, entry) => acc + (Number(entry.huntDuration) || 0),
+    0,
   );
 
-  const avgPerHunt = totalHunts > 0 ? Math.round(totalProfit / totalHunts) : 0;
+  const goldValue = (value: number) =>
+    splitUnit(formatGoldKk(value, locale)).value;
+  const gold = (value: number) => ({
+    ...splitUnit(formatGoldKk(value, locale)),
+    amount: value,
+    format: goldValue,
+    full: `${formatNumber(value, locale)} gp`,
+  });
 
-  const totalMinutes =
-    history?.reduce(
-      (acc, entry) => acc + (Number(entry.huntDuration) || 0),
-      0,
-    ) || 0;
+  const kpis: Kpi[] =
+    totalHunts === 0
+      ? [
+          { label: t("totalProfit.title"), value: "—", note: t("noteEmpty") },
+          {
+            label: t("bestProfit.title"),
+            value: "—",
+            note: t("bestProfit.noteEmpty"),
+          },
+          {
+            label: t("avgPerHunt.title"),
+            value: "—",
+            note: t("avgPerHunt.note"),
+          },
+          {
+            label: t("timeHunted.title"),
+            value: "—",
+            note: t("timeHunted.noteEmpty"),
+          },
+        ]
+      : [
+          {
+            label: t("totalProfit.title"),
+            ...gold(totalProfit),
+            note: t("totalProfit.note", { totalHunts }),
+            accent: totalProfit > 0,
+          },
+          {
+            label: t("bestProfit.title"),
+            ...gold(Number(best?.netProfit ?? 0)),
+            note: best?.huntName
+              ? t("bestProfit.note", { hunt: best.huntName })
+              : t("bestProfit.noteEmpty"),
+          },
+          {
+            label: t("avgPerHunt.title"),
+            ...gold(avgPerHunt),
+            note: t("avgPerHunt.note"),
+          },
+          {
+            label: t("timeHunted.title"),
+            value: formatDuration(totalMinutes),
+            amount: totalMinutes,
+            format: formatDuration,
+            note: t("timeHunted.note", { count: totalHunts }),
+          },
+        ];
 
   return (
-    <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-      <ProfitManagerCard
-        title={t("profitCards.totalProfit.title")}
-        icon={<Coins size={18} />}
-        highlight={String(totalProfit)}
-        note={t("profitCards.totalProfit.note", { totalHunts })}
-      />
-      <ProfitManagerCard
-        title={t("profitCards.bestProfit.title")}
-        icon={<Trophy size={18} />}
-        highlight={String(bestProfit)}
-        note={t("profitCards.bestProfit.note", {
-          hunt: bestProfitHunt?.huntName || "N/A",
-        })}
-        variant="profit"
-      />
-      <ProfitManagerCard
-        title="Avg per Hunt"
-        icon={<ChartBar size={18} />}
-        highlight={String(avgPerHunt)}
-        note="last 30 days"
-        variant="neutral"
-      />
-      <ProfitManagerCard
-        title="Time Hunted"
-        icon={<Clock size={18} />}
-        highlight="0"
-        rawLabel={fmtMinutes(totalMinutes)}
-        note={`${totalHunts} sessions`}
-        variant="neutral"
-      />
-    </div>
+    <section
+      aria-label={t("label")}
+      className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4"
+    >
+      {kpis.map((kpi) => (
+        <KpiTile key={kpi.label} kpi={kpi} />
+      ))}
+    </section>
   );
 };

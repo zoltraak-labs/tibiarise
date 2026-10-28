@@ -1,371 +1,507 @@
 "use client";
-import { ArrowsDownUp, MagnifyingGlass } from "@phosphor-icons/react";
+
+import { CaretDown, Check, MagnifyingGlass } from "@phosphor-icons/react";
 import {
-  type ColumnDef,
-  type ColumnFiltersState,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type SortingState,
-  useReactTable,
-} from "@tanstack/react-table";
-import {
-  Button,
-  Card,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  ActiveIndicator,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  ProfileFrame,
   Skeleton,
   VocationAvatar,
 } from "@tibiarise/ui";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { Link } from "@/i18n/routing";
-import type { PlayerExperienceByWorld } from "@/models/experience-by-world.model";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Link, useRouter } from "@/i18n/routing";
+import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import {
+  ByWorldFilter,
+  type PlayerExperienceByWorld,
+  RANKING_WORLD_COOKIE,
+} from "@/models/experience-by-world.model";
 import { useGetExperienceByWorld } from "@/queries/experience-by-world.queries";
-import { formatNumberToLocale } from "@/utils/format-number";
-import { DataTable } from "../general/data-table";
+import { useGetWorlds } from "@/queries/worlds.queries";
 
-const getVocationLabel = (vocation: string) => {
-  const v = vocation.toLowerCase();
-  if (v.includes("knight")) return "Knight";
-  if (v.includes("paladin")) return "Paladin";
-  if (v.includes("sorcerer")) return "Sorcerer";
-  if (v.includes("druid")) return "Druid";
-  if (v.includes("monk")) return "Monk";
-  return vocation;
+const VOCATIONS = ["knight", "paladin", "sorcerer", "druid", "monk"] as const;
+const PERIODS = [
+  ["daily", "yesterday"],
+  ["weekly", "week"],
+  ["monthly", "month"],
+] as const;
+const PLACES = ["first", "second", "third"] as const;
+const FIRST_PAGE = 10;
+/** Grows a 34px pill to a 44px hit area without changing its look. */
+const HIT_44 =
+  "relative after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-['']";
+const PAGE_STEP = 50;
+
+/** Vocation chip colours: tint + text per theme (spec §1.1). */
+const VOCATION_TONE: Record<string, string> = {
+  knight: "bg-[#E6EEF8] text-[#2F5585] dark:bg-[#1A2230] dark:text-[#A9C1E0]",
+  paladin: "bg-[#FBF1D6] text-[#8A5A08] dark:bg-[#2A2414] dark:text-[#F6D365]",
+  sorcerer: "bg-[#F3E8FF] text-[#7E2FA3] dark:bg-[#2A1A3A] dark:text-[#D2AEFF]",
+  druid: "bg-[#E2F6EA] text-[#167A43] dark:bg-[#15291F] dark:text-[#7FE3AC]",
+  monk: "bg-[#FFEDE3] text-[#B94A14] dark:bg-[#2E1D14] dark:text-[#FFA676]",
 };
 
-export const ExperienceByWorldTable = () => {
+const MEDAL_TONE = [
+  "bg-gold-tint text-gold-text",
+  "bg-[#EEF0F3] text-[#4A525E] dark:bg-[#25282D] dark:text-[#DDE2EA]",
+  "bg-[#F8E8DC] text-[#8E552E] dark:bg-[#2A1C12] dark:text-[#E8AE80]",
+];
+
+const vocationKey = (vocation: string) => {
+  const value = vocation.toLowerCase();
+  return VOCATIONS.find((key) => value.includes(key)) ?? null;
+};
+
+function WorldCombobox({ world }: { world: string }) {
   const t = useTranslations("ExperienceByWorldPage");
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const { data, isLoading } = useGetExperienceByWorld();
-  const [vocationFilter, setVocationFilter] = useState("all");
-  const vocationOptions = [
-    "all",
-    "knight",
-    "paladin",
-    "sorcerer",
-    "druid",
-    "monk",
-  ];
-  const filteredRows = (data?.topGainers ?? []).filter(
-    (row) =>
-      vocationFilter === "all" ||
-      getVocationLabel(row.vocation).toLowerCase() === vocationFilter,
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { data, isLoading } = useGetWorlds();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const worlds = (data?.worlds ?? []).filter((name) =>
+    name.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
-  const columns: ColumnDef<PlayerExperienceByWorld>[] = [
-    {
-      accessorKey: "rank",
-      header: () => (
-        <span className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium pl-2">
-          {t("table.headers.rank")}
-        </span>
-      ),
-      cell: ({ row }) => (
-        <span
-          className={`font-mono text-[12px] pl-2 ${row.index < 3 ? "text-sage font-medium" : "text-ink-4"}`}
-        >
-          {row.index + 1}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "characterName",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent"
-        >
-          {t("table.headers.name")} <ArrowsDownUp className="ml-1.5 h-3 w-3" />
-        </Button>
-      ),
-      cell: ({ row }) => (
-        <Link
-          href={`/character/${encodeURIComponent(row.original.characterName)}`}
-          className="text-[13px] font-medium text-ink hover:text-sage hover:underline underline-offset-2 transition-colors"
-        >
-          {row.original.characterName}
-        </Link>
-      ),
-    },
-    {
-      accessorKey: "level",
-      header: () => (
-        <span className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium">
-          {t("table.headers.level")}
-        </span>
-      ),
-      cell: ({ row }) => (
-        <span className="font-mono text-[12px] text-ink-3">
-          {t("table.lvPrefix", { n: row.original.level })}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "vocation",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent"
-        >
-          {t("table.headers.vocation")}{" "}
-          <ArrowsDownUp className="ml-1.5 h-3 w-3" />
-        </Button>
-      ),
-      cell: ({ row }) => (
-        <span className="font-mono text-[10px] font-medium tracking-[0.05em] bg-paper-3 text-ink-2 px-2 py-1 rounded-full border border-border">
-          {getVocationLabel(row.original.vocation)}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "experienceGained",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-mono text-[10px] uppercase tracking-[0.07em] text-ink-3 font-medium h-auto p-0 hover:text-ink hover:bg-transparent ml-auto flex"
-        >
-          {t("table.headers.xpGain")}{" "}
-          <ArrowsDownUp className="ml-1.5 h-3 w-3" />
-        </Button>
-      ),
-      cell: ({ row }) => {
-        const gain = row.original.experienceGained;
-        return (
-          <span className="font-mono text-[12px] font-medium text-sage text-right block tabular-nums">
-            {gain > 0 ? "+" : ""}
-            {formatNumberToLocale(gain)}
-          </span>
-        );
-      },
-    },
-  ];
-
-  const table = useReactTable({
-    data: filteredRows,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnFiltersChange: setColumnFilters,
-    state: { sorting, columnFilters },
-    initialState: { pagination: { pageSize: 50 } },
-  });
-
-  if (isLoading) {
-    return (
-      <div className="space-y-3">
-        {[...Array(8)].map((_, i) => (
-          <Skeleton key={i} className="h-11 w-full rounded-sm" />
-        ))}
-      </div>
-    );
-  }
-
-  if (!data?.topGainers || data.topGainers.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3 text-center border border-border rounded-md bg-paper-2">
-        <MagnifyingGlass className="w-10 h-10 text-ink-4" />
-        <p className="text-sm font-medium text-ink">{t("noResults.title")}</p>
-        <p className="text-sm text-ink-3 max-w-sm">
-          {t("noResults.description")}
-        </p>
-      </div>
-    );
-  }
-
-  // Podium: top 3
-  const top3 = data.topGainers.slice(0, 3);
-  const [first, second, third] = top3;
+  const pick = (name: string) => {
+    setOpen(false);
+    setQuery("");
+    const filter = searchParams.get("filter") || ByWorldFilter.DAY;
+    router.push(`/world?world=${encodeURIComponent(name)}&filter=${filter}`);
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Active server banner */}
-      <Card
-        radius="md"
-        padding="sm"
-        className="border border-border bg-paper-2"
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className="inline-flex h-[42px] items-center gap-2.5 rounded-full bg-paper-3 pl-[18px] pr-3.5 text-sm text-ink"
+        >
+          <span className="text-ink-2">{t("form.world.short")}</span>
+          <span className="font-semibold">{world}</span>
+          <CaretDown size={12} aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-64 rounded-[20px] border-0 bg-paper-2 p-2 shadow-[var(--shadow-lg)]"
       >
-        <div className="font-mono text-[9px] tracking-[0.1em] uppercase text-ink-3 mb-1">
-          {t("serverRankings")}
-        </div>
-        <div className="text-[20px] font-medium tracking-[-0.02em] text-ink capitalize">
-          {data.world.toLowerCase()}
-        </div>
-      </Card>
+        <label className="flex h-10 items-center gap-2 rounded-full bg-paper-3 px-3.5 text-sm">
+          <MagnifyingGlass
+            size={14}
+            aria-hidden="true"
+            className="text-ink-2"
+          />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label={t("form.world.search")}
+            placeholder={t("form.world.search")}
+            className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3"
+          />
+        </label>
+        <ul
+          aria-label={t("form.world.label")}
+          className="mt-1.5 max-h-64 overflow-y-auto"
+        >
+          {isLoading && (
+            <li className="px-3 py-2 text-sm text-ink-2">
+              {t("form.world.loading")}
+            </li>
+          )}
+          {worlds.map((name) => (
+            <li key={name}>
+              <button
+                type="button"
+                aria-current={name === world ? "true" : undefined}
+                onClick={() => pick(name)}
+                className="flex min-h-11 w-full items-center justify-between rounded-full px-3.5 text-left text-sm text-ink hover:bg-paper-3"
+              >
+                {name}
+                {name === world && <Check size={14} aria-hidden="true" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
-      {/* Vocation filter */}
+function Filters({
+  world,
+  period,
+  vocation,
+  onVocation,
+}: {
+  world: string;
+  period: string;
+  vocation: string;
+  onVocation: (value: string) => void;
+}) {
+  const t = useTranslations("ExperienceByWorldPage");
+  const router = useRouter();
+
+  const setPeriod = (value: string) =>
+    router.push(`/world?world=${encodeURIComponent(world)}&filter=${value}`);
+
+  return (
+    <section
+      aria-label={t("filtersLabel")}
+      className="flex flex-wrap items-center gap-2.5 rounded-[24px] bg-paper-2 p-2.5 shadow-[var(--shadow)]"
+    >
+      <WorldCombobox world={world} />
+
+      <div
+        role="group"
+        aria-label={t("form.filter.label")}
+        className="relative flex gap-0.5 rounded-full bg-paper-3 p-1"
+      >
+        <ActiveIndicator className="bg-paper-2" />
+        {PERIODS.map(([value, key]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={period === value}
+            onClick={() => setPeriod(value)}
+            className={cn(
+              "press h-[34px] rounded-full px-3.5 text-[13px]",
+              HIT_44,
+              period === value
+                ? "font-medium text-ink"
+                : "text-ink-2 hover:text-ink",
+            )}
+          >
+            {t(`form.filter.options.${key}`)}
+          </button>
+        ))}
+      </div>
+
       <div
         role="group"
         aria-label={t("vocationFilter.label")}
-        className="flex flex-wrap gap-2"
+        className="relative flex flex-[1_1_300px] flex-wrap justify-start gap-x-1.5 gap-y-2.5 md:justify-end"
       >
-        {vocationOptions.map((option) => (
+        <ActiveIndicator className="bg-ink" />
+        {["all", ...VOCATIONS].map((option) => (
           <button
             key={option}
             type="button"
-            aria-pressed={vocationFilter === option}
-            onClick={() => setVocationFilter(option)}
-            className={`h-9 rounded-full px-4 text-[13px] transition-colors ${
-              vocationFilter === option
-                ? "bg-brand text-[#0d0e10]"
-                : "bg-paper-3 text-ink-2 hover:text-ink"
-            }`}
+            aria-pressed={vocation === option}
+            onClick={() => onVocation(option)}
+            className={cn(
+              "press h-[34px] rounded-full px-3.5 text-[13px]",
+              HIT_44,
+              vocation === option
+                ? "text-paper"
+                : "bg-paper-3 text-ink hover:bg-border",
+            )}
           >
             {t(`vocationFilter.options.${option}`)}
           </button>
         ))}
       </div>
+    </section>
+  );
+}
 
-      {/* Podium */}
-      {top3.length > 0 && (
-        <Card
-          radius="md"
-          padding="md"
-          className="border border-border bg-paper-2"
-        >
-          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-sage font-medium mb-1 flex items-center gap-1.5">
-            ↑ {t("topGainers.badge")}
-          </div>
-          <div className="font-mono text-[12px] text-ink-3 mb-6 text-center">
-            {t("topGainers.title", { world: data.world })}
-          </div>
+function Podium({
+  rows,
+  locale,
+}: {
+  rows: PlayerExperienceByWorld[];
+  locale: AppLocale;
+}) {
+  const t = useTranslations("ExperienceByWorldPage");
+  // Visual order: 2nd, 1st, 3rd, with the leader larger and glowing gold.
+  const order = [1, 0, 2].filter((index) => rows[index]);
 
-          <div className="flex flex-col sm:flex-row gap-3 max-w-[520px] mx-auto items-stretch sm:items-end justify-center">
-            {/* 2nd */}
-            {second && (
-              <div className="order-2 sm:order-1 flex-1 w-full">
-                <Card
-                  radius="md"
-                  padding="sm"
-                  className="text-center border border-border bg-paper-2 h-full"
-                >
-                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">
-                    2
-                  </div>
-                  <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
-                    {second.characterName[0]}
-                  </div>
-                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">
-                    {second.characterName}
-                  </div>
-                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">
-                    lv. {second.level}
-                  </div>
-                  <div className="font-mono text-[11px] font-medium text-sage">
-                    {formatNumberToLocale(second.experienceGained)}
-                  </div>
-                </Card>
-              </div>
+  return (
+    <section
+      aria-label={t("podium.label")}
+      data-reveal=""
+      className="grid grid-cols-1 items-end gap-4 md:grid-cols-3"
+    >
+      {order.map((index) => {
+        const player = rows[index];
+        const first = index === 0;
+        return (
+          <Link
+            key={player.characterId}
+            href={`/character/${encodeURIComponent(player.characterName)}`}
+            className={cn(
+              "lift page-in flex min-w-0 flex-col items-center gap-2.5 rounded-[32px] bg-paper-2 px-6 text-center text-ink shadow-[var(--shadow)]",
+              first ? "order-first py-8 md:order-none" : "pb-[26px] pt-6",
             )}
-            {/* 1st */}
-            {first && (
-              <div
-                className="order-1 sm:order-2 flex-1 w-full rounded-[24px] p-5 text-center flex flex-col justify-center items-center gap-1"
-                style={{
-                  background: "var(--gold-tint)",
-                  boxShadow:
-                    "0 0 32px color-mix(in srgb, var(--gold-text) 22%, transparent)",
-                }}
-              >
-                <div className="font-display text-[20px] font-medium text-gold-text mb-1">
-                  1
-                </div>
-                <VocationAvatar
-                  vocation={first.vocation}
-                  name={first.characterName}
-                  size={40}
-                />
-                <div className="text-[13px] font-medium text-ink mb-0.5 truncate">
-                  {first.characterName}
-                </div>
-                <div className="font-mono text-[10px] text-ink-3 mb-1.5">
-                  lv. {first.level}
-                </div>
-                <div className="font-mono text-[11px] font-medium text-gold-text">
-                  {formatNumberToLocale(first.experienceGained)}
-                </div>
-              </div>
-            )}
-            {/* 3rd */}
-            {third && (
-              <div className="order-3 sm:order-3 flex-1 w-full">
-                <Card
-                  radius="md"
-                  padding="sm"
-                  className="text-center border border-border bg-paper-2 h-full"
-                >
-                  <div className="font-mono text-[18px] font-medium text-ink-4 mb-2">
-                    3
-                  </div>
-                  <div className="w-7 h-7 rounded-full bg-sage-light border border-sage-mid flex items-center justify-center font-mono text-[9px] font-medium text-sage mx-auto mb-2">
-                    {third.characterName[0]}
-                  </div>
-                  <div className="text-[12px] font-medium text-ink mb-0.5 truncate">
-                    {third.characterName}
-                  </div>
-                  <div className="font-mono text-[10px] text-ink-3 mb-1.5">
-                    lv. {third.level}
-                  </div>
-                  <div className="font-mono text-[11px] font-medium text-sage">
-                    {formatNumberToLocale(third.experienceGained)}
-                  </div>
-                </Card>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
-
-      {/* Vocation filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-col gap-1.5 w-full sm:flex-row sm:items-center sm:gap-3 sm:w-auto">
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 font-medium flex-shrink-0">
-            {t("filterVocation.label")}
-          </span>
-          <Select
-            value={
-              (table.getColumn("vocation")?.getFilterValue() as string) || "all"
-            }
-            onValueChange={(v) =>
-              table
-                .getColumn("vocation")
-                ?.setFilterValue(v === "all" ? undefined : v)
-            }
+            // Leader first, then 2nd and 3rd settle in just behind it.
+            style={{
+              animationDelay: `${index * 70}ms`,
+              ...(first
+                ? {
+                    background:
+                      "radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--gold-text) 20%, transparent), transparent 70%), var(--paper-2)",
+                  }
+                : {}),
+            }}
           >
-            <SelectTrigger className="h-11 sm:h-8 text-base sm:text-[12px] bg-paper-2 border border-border-strong rounded-md w-full sm:w-44 text-ink-2">
-              <SelectValue placeholder={t("filterVocation.placeholder")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("filterVocation.all")}</SelectItem>
-              <SelectItem value="Knight">Knight</SelectItem>
-              <SelectItem value="Paladin">Paladin</SelectItem>
-              <SelectItem value="Sorcerer">Sorcerer</SelectItem>
-              <SelectItem value="Druid">Druid</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-3 sm:text-right">
-          {t("showing", { n: table.getFilteredRowModel().rows.length })}
-        </span>
-      </div>
+            <span
+              className={cn(
+                "rounded-full px-3 py-1 text-[13px] font-semibold",
+                MEDAL_TONE[index],
+              )}
+            >
+              <span aria-hidden="true">
+                {t(`podium.${PLACES[index]}Short`)}
+              </span>
+              <span className="sr-only">{t(`podium.${PLACES[index]}`)}</span>
+            </span>
+            <ProfileFrame tier="none" size={first ? 96 : 76}>
+              <VocationAvatar
+                vocation={player.vocation}
+                name={player.characterName}
+                size="fill"
+              />
+            </ProfileFrame>
+            <span
+              className="max-w-full truncate font-display text-2xl font-semibold tracking-[-0.015em]"
+              style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+            >
+              {player.characterName}
+            </span>
+            <span className="text-[13px] text-ink-2">
+              {vocationKey(player.vocation)
+                ? t(`vocationFilter.options.${vocationKey(player.vocation)}`)
+                : player.vocation}{" "}
+              · {t("table.lvPrefix", { n: player.level })}
+            </span>
+            <span
+              className="font-display text-[26px] font-semibold tracking-[-0.015em] text-brand-text md:text-2xl lg:text-[30px]"
+              style={{
+                fontVariationSettings: "'SOFT' 100, 'opsz' 144",
+                fontVariantNumeric: "lining-nums",
+              }}
+            >
+              +{formatNumber(player.experienceGained, locale)}
+            </span>
+          </Link>
+        );
+      })}
+    </section>
+  );
+}
 
-      {/* Table */}
-      <DataTable table={table} />
+export const ExperienceByWorldTable = () => {
+  const t = useTranslations("ExperienceByWorldPage");
+  const locale = useLocale() as AppLocale;
+  const searchParams = useSearchParams();
+  const { data, isLoading } = useGetExperienceByWorld();
+  const [vocation, setVocation] = useState("all");
+  const [visible, setVisible] = useState(FIRST_PAGE);
+
+  const world = data?.world ?? searchParams.get("world") ?? "";
+  const period = data?.period.type ?? searchParams.get("filter") ?? "daily";
+
+  const rows = (data?.topGainers ?? []).filter(
+    (row) => vocation === "all" || vocationKey(row.vocation) === vocation,
+  );
+  const podium = rows.slice(0, 3);
+  const rest = rows.slice(3, visible);
+  const remaining = Math.max(rows.length - visible, 0);
+  const periodKey =
+    PERIODS.find(([value]) => value === period)?.[1] ?? "yesterday";
+
+  useEffect(() => {
+    if (!data?.world) return;
+    // biome-ignore lint/suspicious/noDocumentCookie: a plain preference cookie read by the server page
+    document.cookie = `${RANKING_WORLD_COOKIE}=${encodeURIComponent(data.world)}; path=/; max-age=31536000; samesite=lax`;
+  }, [data?.world]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Filters
+        world={world}
+        period={period}
+        vocation={vocation}
+        onVocation={(value) => {
+          setVocation(value);
+          setVisible(FIRST_PAGE);
+        }}
+      />
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} className="h-11 w-full rounded-[14px]" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-[32px] bg-paper-2 px-6 py-16 text-center shadow-[var(--shadow)]">
+          <MagnifyingGlass
+            size={36}
+            aria-hidden="true"
+            className="text-ink-3"
+          />
+          <p className="text-sm font-medium text-ink">{t("noResults.title")}</p>
+          <p className="max-w-sm text-sm text-ink-2">
+            {t("noResults.description")}
+          </p>
+        </div>
+      ) : (
+        <>
+          <Podium rows={podium} locale={locale} />
+
+          <section
+            aria-labelledby="ranking-table"
+            data-reveal=""
+            className="rounded-[32px] bg-paper-2 px-4 pb-5 pt-4 shadow-[var(--shadow)]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pb-2.5 pt-1.5">
+              <h2
+                id="ranking-table"
+                className="text-base font-semibold text-ink"
+              >
+                {t("tableTitle", {
+                  world,
+                  period: t(`form.filter.options.${periodKey}`).toLowerCase(),
+                })}
+              </h2>
+              <span className="text-[13px] text-ink-2">
+                {t("tableMeta", {
+                  count: formatNumber(rows.length, locale),
+                  ...(data?.updatedAt
+                    ? {
+                        date: formatDate(data.updatedAt, locale, {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hourCycle: "h23",
+                          timeZone: "UTC",
+                        }),
+                      }
+                    : { date: "—" }),
+                })}
+              </span>
+            </div>
+
+            {rest.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-separate border-spacing-y-1 text-sm tabular-nums">
+                  <thead>
+                    <tr className="text-left text-xs font-medium text-ink-2">
+                      <th
+                        scope="col"
+                        className="w-12 px-3.5 py-1.5 font-medium"
+                      >
+                        #
+                      </th>
+                      <th scope="col" className="px-3.5 py-1.5 font-medium">
+                        {t("table.headers.name")}
+                      </th>
+                      <th scope="col" className="px-3.5 py-1.5 font-medium">
+                        {t("table.headers.vocation")}
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3.5 py-1.5 text-right font-medium"
+                      >
+                        {t("table.headers.level")}
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3.5 py-1.5 text-right font-medium"
+                      >
+                        {t("table.headers.xpGain")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rest.map((row, i) => {
+                      const key = vocationKey(row.vocation);
+                      const tone = key
+                        ? VOCATION_TONE[key]
+                        : "bg-paper-3 text-ink";
+                      const stripe = i % 2 === 0 ? "bg-paper-3" : "";
+                      return (
+                        <tr key={row.characterId}>
+                          <td
+                            className={cn(
+                              "rounded-l-[14px] px-3.5 py-2.5 text-ink-2",
+                              stripe,
+                            )}
+                          >
+                            {i + 4}
+                          </td>
+                          <td className={cn("px-3.5 py-2.5", stripe)}>
+                            <Link
+                              href={`/character/${encodeURIComponent(row.characterName)}`}
+                              className="relative inline-flex items-center gap-2.5 font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] hover:underline"
+                            >
+                              <VocationAvatar
+                                vocation={row.vocation}
+                                name={row.characterName}
+                                size={30}
+                              />
+                              {row.characterName}
+                            </Link>
+                          </td>
+                          <td className={cn("px-3.5 py-2.5", stripe)}>
+                            <span
+                              className={cn(
+                                "rounded-full px-2.5 py-[3px] text-xs",
+                                tone,
+                              )}
+                            >
+                              {key
+                                ? t(`vocationFilter.options.${key}`)
+                                : row.vocation}
+                            </span>
+                          </td>
+                          <td
+                            className={cn("px-3.5 py-2.5 text-right", stripe)}
+                          >
+                            {formatNumber(row.level, locale)}
+                          </td>
+                          <td
+                            className={cn(
+                              "rounded-r-[14px] px-3.5 py-2.5 text-right font-semibold text-brand-text",
+                              stripe,
+                            )}
+                          >
+                            +{formatNumber(row.experienceGained, locale)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {remaining > 0 && (
+              <div className="mt-3 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisible((n) => n + PAGE_STEP)}
+                  className="press h-11 rounded-full bg-paper-3 px-5 text-sm text-ink"
+                >
+                  {t("showMore", {
+                    n: formatNumber(Math.min(remaining, PAGE_STEP), locale),
+                  })}
+                </button>
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 };

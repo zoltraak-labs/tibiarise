@@ -1,10 +1,9 @@
 "use client";
 
-import { Button } from "@tibiarise/ui";
+import { Button, vocationCssVars } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { AchievementsSection } from "@/components/characters/achievements-section";
-import { CharacterInformation } from "@/components/characters/character-information";
 import { CharacterKpis } from "@/components/characters/character-kpis";
 import { CharacterSide } from "@/components/characters/character-side";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
@@ -18,17 +17,27 @@ import {
   useGetCharacterData,
 } from "@/queries/character-data.queries";
 
+const PAGE_CLASS =
+  "mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8";
+
 function CharacterPageBody() {
   const t = useTranslations();
   const { data } = useGetCharacterData();
   const isTracked = (data?.experienceTable.length ?? 0) > 0;
+  // On this page the vocation colour replaces indigo as the accent.
+  const accent = {
+    "--voc": "var(--brand)",
+    "--voc-text": "var(--brand-text)",
+    "--voc-tint": "var(--brand-tint)",
+    ...vocationCssVars(data?.character.vocation),
+  } as React.CSSProperties;
 
   if (!isTracked) {
     return (
-      <div className="pb-12">
+      <div className={PAGE_CLASS} style={accent}>
         <ProfileHero />
-        <div className="mx-6 mt-6 space-y-3 rounded-[24px] border border-dashed border-border-strong p-6 text-center sm:mx-8">
-          <p className="font-mono text-[12px] text-ink-3">
+        <div className="space-y-3 rounded-[24px] border border-dashed border-border-strong p-6 text-center">
+          <p className="text-[13px] text-ink-3">
             {t("CharacterPage.untracked.description")}
           </p>
           <Button asChild size="sm">
@@ -42,22 +51,18 @@ function CharacterPageBody() {
   }
 
   return (
-    <div className="pb-12">
+    <div className={PAGE_CLASS} style={accent}>
       <ProfileHero />
+      <CharacterKpis />
+      <AchievementsSection />
 
-      <div className="mt-6 grid gap-6 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <CharacterKpis />
-          <CharacterInformation />
-          <AchievementsSection />
-          <PartnershipCard placement="character-progress" />
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
           <ProgressTimeline />
           <ExperienceTable />
+          <PartnershipCard placement="character-progress" />
         </div>
-
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <CharacterSide />
-        </div>
+        <CharacterSide />
       </div>
     </div>
   );
