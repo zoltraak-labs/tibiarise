@@ -536,7 +536,6 @@ async function processWorld(
       `[${world}] Fetched ${uniqueHighscores.length} unique characters`,
     );
 
-    const now = new Date();
     const { resolved, unknown } = await resolveCharacters(
       world,
       uniqueHighscores,
@@ -619,7 +618,6 @@ async function processWorld(
         observation,
         recent: snapshots.get(character.id) ?? [],
         world,
-        now,
         priorStreak: recoveredStreaks.get(character.id),
       });
 

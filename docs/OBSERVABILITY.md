@@ -48,18 +48,22 @@ Configure Coolify Scheduled Tasks with the following canonical jobs:
 
 | Job | Command | Schedule | Timezone |
 | --- | --- | --- | --- |
-| Seed experience | `node dist/index.js seed` | `50 0,3,6,8,9,12,15,18,21 * * *` | `Europe/Berlin` |
+| Seed experience | `node dist/index.js seed` | `50 1,4,7,10,13,16,19,22 * * *` | `Europe/Berlin` |
+| Seed fallback after server save | `node dist/index.js seed` | `5 11 * * *` | `Europe/Berlin` |
 | Housekeeping | `node dist/index.js cleanup` | `30 4 * * *` | `Europe/Berlin` |
 | Ownership check | `node dist/index.js ownership` | `30 2 * * *` | `Europe/Berlin` |
 
-Why the seed runs at :50 in Berlin time: tibia.com refreshes the highscores
-about once an hour, around :40 (observed on 2026-10-28), not at server save.
-The seed stores each observation in the server-save cycle its data belongs to
-(TibiaData's fetch time minus `highscore_age`) and keeps refreshing the open
-cycle's row, so a cycle's final value is the last observation before 10:00
-Berlin. The 09:50 run captures the 09:40 refresh, and the 08:50 run is its
-fallback. Runs in between keep "today so far" current. Keep the timezone on
-`Europe/Berlin` so daylight saving moves the schedule with server save.
+Why these times: tibia.com refreshes the highscores once an hour (around :40,
+observed on 2026-10-28), not at server save, and a character's value only
+changes on a refresh after it logs out. Server save logs everyone out, so the
+first refresh after it (about 10:40 Berlin) is the only one with every
+character's experience as of that server save. The seed places each
+observation by when its data was produced (TibiaData's fetch time minus
+`highscore_age`) and assigns that first post-save refresh to the cycle the
+server save closed. The 10:50 run must catch it before the 11:40 refresh
+replaces it, so 11:05 is its fallback. The other runs keep "today, as of last
+logout" current. Keep the timezone on `Europe/Berlin` so daylight saving moves
+the schedule with server save.
 
 `ownership` and `seed` both call TibiaData, so keep them apart. `backfill`
 is manual: run it once after deploying the snapshot-cycle migration

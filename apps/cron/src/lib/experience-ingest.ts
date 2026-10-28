@@ -1,6 +1,7 @@
 import {
   daysBetween,
   displayStreak,
+  isFinalObservation,
   isProvisionalSnapshot,
   snapshotDateKey,
   snapshotStreak,
@@ -212,10 +213,9 @@ export function planSnapshot(input: {
   observation: HighscoreObservation;
   recent: StoredSnapshot[];
   world: string;
-  now: Date;
   priorStreak?: number;
 }): SnapshotPlan {
-  const { observation, recent, world, now } = input;
+  const { observation, recent, world } = input;
   const dateKey = snapshotDateKey(observation.observedAt);
   const latest = recent[0];
 
@@ -252,7 +252,9 @@ export function planSnapshot(input: {
     priorStreak,
     gain,
     spanDays,
-    provisional: isProvisionalSnapshot(dateKey, now),
+    // Decided by the data, not by when the cron ran: only the first refresh
+    // after server save carries a cycle's closing values.
+    provisional: !isFinalObservation(observation.observedAt),
   });
 
   const fields: SnapshotFields = {

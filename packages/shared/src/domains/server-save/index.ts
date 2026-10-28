@@ -11,12 +11,23 @@
  * during the cycle that started on 2026-10-28. Players read that as "the
  * 28th", which `playedDay` returns. Rows written by the original cron use the
  * same convention, so history needs no rewrite.
+ *
+ * Where the boundary really falls: tibia.com refreshes the highscores once an
+ * hour, and a character's value only changes on that refresh after it logs
+ * out. Server save logs everyone out, so the first refresh after it is the
+ * only one that holds every character's experience as of that server save.
+ * A player who hunted from 06:00 until server save without logging out shows
+ * that whole session only there. That refresh belongs to the cycle the
+ * server save closed; the refreshes after it start the new cycle.
  */
 
 export const SERVER_SAVE_TIME_ZONE = "Europe/Berlin";
 export const SERVER_SAVE_HOUR = 10;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** tibia.com refreshes every highscore category together, once an hour. */
+export const HIGHSCORE_REFRESH_MS = 60 * 60 * 1000;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const berlinParts = new Intl.DateTimeFormat("en-US", {
@@ -99,14 +110,30 @@ export function nextServerSave(now: Date = new Date()): Date {
   return serverSaveAt(addDays(lastServerSaveDay(now), 1));
 }
 
-/** Snapshot key for experience observed at `observedAt`. */
-export function snapshotDateKey(observedAt: Date): string {
-  return addDays(lastServerSaveDay(observedAt), 1);
+/**
+ * The highscore refresh at `observedAt` is the first one after a server save,
+ * so it carries the closing values of the cycle that server save ended.
+ * Refreshes are an hour apart, so exactly one lands in [save, save + 1h).
+ */
+export function isFinalObservation(observedAt: Date): boolean {
+  const save = serverSaveAt(lastServerSaveDay(observedAt)).getTime();
+  return observedAt.getTime() - save < HIGHSCORE_REFRESH_MS;
 }
 
-/** Key of the newest cycle that has already closed at `now`. */
+/** Snapshot key for highscore data produced at `observedAt`. */
+export function snapshotDateKey(observedAt: Date): string {
+  const lastSave = lastServerSaveDay(observedAt);
+  // The first refresh after a server save still describes the cycle it closed.
+  return isFinalObservation(observedAt) ? lastSave : addDays(lastSave, 1);
+}
+
+/**
+ * Key of the newest cycle whose final values can already be stored at `now`.
+ * A cycle closes at server save, but its closing values only exist after the
+ * first highscore refresh, up to an hour later.
+ */
 export function closedSnapshotDateKey(now: Date = new Date()): string {
-  return lastServerSaveDay(now);
+  return lastServerSaveDay(new Date(now.getTime() - HIGHSCORE_REFRESH_MS));
 }
 
 /** The cycle is still open, so its snapshot can still change. */

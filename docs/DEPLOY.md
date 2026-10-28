@@ -162,7 +162,12 @@ No Coolify, você pode configurar o container para rodar como cron:
    ```
    Name: Seed Experience
    Command: node dist/index.js seed
-   Cron Expression: 50 0,3,6,8,9,12,15,18,21 * * *
+   Cron Expression: 50 1,4,7,10,13,16,19,22 * * *
+   Timezone: Europe/Berlin
+
+   Name: Seed Experience (fallback pós server save)
+   Command: node dist/index.js seed
+   Cron Expression: 5 11 * * *
    Timezone: Europe/Berlin
    ```
 
@@ -190,7 +195,8 @@ Modifique o Dockerfile para usar crontab interno:
 ```dockerfile
 # Adicione ao final do Dockerfile
 # crond usa o fuso do container: defina TZ=Europe/Berlin.
-RUN echo "50 0,3,6,8,9,12,15,18,21 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "50 1,4,7,10,13,16,19,22 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "5 11 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 RUN echo "30 4 * * * cd /app/apps/cron && node dist/index.js cleanup >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 RUN echo "30 2 * * * cd /app/apps/cron && node dist/index.js ownership >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 
