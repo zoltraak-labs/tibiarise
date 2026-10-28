@@ -9,8 +9,15 @@ export interface ProfitEntry {
   huntDate: string;
   huntDuration: number;
   profit: string;
+  /** Gold spent on Prey Wildcards. */
   preyCardsUsed: string;
+  /** Gold spent on boosts. */
   boostsValue: string;
+  /** Wildcards used; null on entries saved before counts were stored. */
+  preyWildcards: number | null;
+  /** Tibia Coins spent on boosts; null on entries saved before counts were stored. */
+  boostTibiaCoins: number | null;
+  /** Gold per Tibia Coin when saved, "0" when no price was needed. */
   tibiaCoinValue: string;
   netProfit: string;
   createdAt: string;
@@ -30,13 +37,22 @@ export const getProfitHistoryData = async (characterId: string) => {
 
 interface AddProfitEntryParams {
   huntName: string;
+  /** Calendar day of the hunt, `YYYY-MM-DD`. */
   huntDate: string;
   huntDuration: number;
   profit: string;
+  /** Number of Prey Wildcards used. */
   preyCardsUsed: string;
+  /** Number of Tibia Coins spent on boosts. */
   boostsValue: string;
-  world: string;
   characterId: string;
+}
+
+export class ProfitEntryError extends Error {
+  constructor(public readonly code: string) {
+    super(`Failed to add new profit entry (${code})`);
+    this.name = "ProfitEntryError";
+  }
 }
 
 const addNewProfitEntry = async (profitEntry: AddProfitEntryParams) => {
@@ -54,7 +70,8 @@ const addNewProfitEntry = async (profitEntry: AddProfitEntryParams) => {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to add new profit entry");
+    const body = await response.json().catch(() => null);
+    throw new ProfitEntryError(body?.code ?? "INTERNAL_ERROR");
   }
 
   const newProfitEntry = await response.json();
@@ -91,8 +108,13 @@ export const useAddProfitEntry = () => {
     mutationFn: (profitEntry: AddProfitEntryParams) =>
       addNewProfitEntry(profitEntry),
     retry: false,
-    onError: () => {
-      toast.error(t("addFailed"));
+    onError: (error) => {
+      toast.error(
+        error instanceof ProfitEntryError &&
+          error.code === "TIBIA_COIN_PRICE_UNAVAILABLE"
+          ? t("tcPriceUnavailable")
+          : t("addFailed"),
+      );
     },
   });
 };

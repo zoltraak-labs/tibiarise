@@ -408,7 +408,9 @@
         "xp": "XP ganada",
         "level": "Level",
         "total": "XP total"
-      }
+      },
+      "today": "Hoy, hasta el último logout",
+      "spanDays": "{n} días"
     },
     "partyHunt": {
       "title": "Última hunt en party",
@@ -482,7 +484,8 @@
         "invalidKind": "Espacio de imagen no válido.",
         "missingFile": "Elige una imagen primero.",
         "tooSmallAvatar": "La foto debe tener al menos 400×400 píxeles.",
-        "tooSmallBanner": "El banner debe tener al menos 1000 píxeles de ancho."
+        "tooSmallBanner": "El banner debe tener al menos 1000 píxeles de ancho.",
+        "imageHidden": "Esta imagen se ocultó tras varias denuncias. Por ahora no se puede cambiar ni quitar."
       },
       "bannerHint": "Haz clic o arrastra aquí · 1500×400, JPG, PNG o WebP hasta 5 MB",
       "uploading": "Subiendo imagen…",
@@ -1298,7 +1301,8 @@
       "nameRequired": "Escribe el nombre del boss.",
       "minOneMechanic": "El boss necesita al menos una mecánica.",
       "defaultMechanicName": "Mecánica {number}",
-      "defaultVoiceAlert": "¡Mecánica {number} en cinco segundos!"
+      "defaultVoiceAlert": "¡Mecánica {number} en cinco segundos!",
+      "invalidMechanics": "Revisa las mecánicas: cada una necesita nombre y aviso (hasta 100 caracteres), un intervalo en segundos enteros de 1 a {max} y un aviso previo menor que el intervalo."
     },
     "roomMeta": {
       "title": "Sala temporal de Boss Companion | TibiaRise",
@@ -1399,7 +1403,20 @@
         "streak": "Racha",
         "streakDays": "{days}d",
         "viewProfile": "Ver perfil",
-        "add": "Agregar personaje"
+        "add": "Agregar personaje",
+        "previousOwner": {
+          "title": "Datos del dueño anterior",
+          "body": "Este personaje tuvo otro dueño en TibiaRise. Sus fotos, parties, registros de profit e historial de XP siguen aquí.",
+          "button": "Borrar datos del dueño anterior",
+          "confirmTitle": "¿Borrar los datos del dueño anterior?",
+          "confirmBody": "Se borran las fotos, las participaciones en parties, el overlay y los registros de profit de antes de tu verificación. Lo que agregaste después se queda. No se puede deshacer.",
+          "historyLabel": "Borrar también el historial de XP",
+          "historyHint": "Racha, récord y promedios empiezan de nuevo desde tu verificación. El XP actual no cambia.",
+          "confirm": "Borrar",
+          "cancel": "Cancelar",
+          "done": "Datos del dueño anterior borrados.",
+          "failed": "No se pudo borrar ahora. Inténtalo de nuevo."
+        }
       }
     },
     "VerifyCharacterPage": {
@@ -1469,7 +1486,11 @@
         "verificationFailed": "La validación falló. Espera unos minutos y asegúrate de que el código figure de manera exacta en la sección de comentarios de tu personaje en la web de Tibia.",
         "requestCodeFailed": "No se pudo obtener el código de verificación. Inténtalo de nuevo.",
         "loadFailed": "No pudimos cargar tus personajes. Inténtalo de nuevo.",
-        "nameRequired": "Escribe el nombre del personaje."
+        "nameRequired": "Escribe el nombre del personaje.",
+        "codeExpired": "Este código expiró. Solicita uno nuevo.",
+        "tooManyCodes": "Tienes demasiados códigos abiertos. Termina uno o espera a que expire.",
+        "rateLimited": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "conflict": "Algo cambió durante la verificación. Inténtalo de nuevo."
       },
       "buttons": {
         "requestingCode": "Generando código...",
@@ -1500,7 +1521,8 @@
         "selectCharacter": "Selecciona un personaje.",
         "invalidSession": "No reconocimos ese texto. Pega la salida completa del Session Analyzer.",
         "addFailed": "No se pudo agregar el registro de profit. Inténtalo de nuevo.",
-        "deleteFailed": "No se pudo eliminar el registro de profit. Inténtalo de nuevo."
+        "deleteFailed": "No se pudo eliminar el registro de profit. Inténtalo de nuevo.",
+        "tcPriceUnavailable": "No se pudo obtener el precio de la Tibia Coin de tu mundo ahora. Inténtalo en unos minutos o guarda la hunt sin wildcards ni boosts."
       },
       "form": {
         "characterSelect": {
@@ -1894,7 +1916,7 @@
         "title": "Invitar a la Party",
         "copyLink": "Copiar link de invitación",
         "description": "Comparte este link con tu time para que se unan a {name}.",
-        "instructions": "Cualquier jugador con este link puede unirse a tu party permanentemente.",
+        "instructions": "Cualquier jugador con este link puede unirse durante 24 horas. Quitar a un miembro invalida todos los links enviados antes.",
         "inviteCopied": "Link de invitación copiado.",
         "joinTitle": "Unirse a {partyName}",
         "selectCharacter": "Elige tu personaje",
@@ -1903,7 +1925,9 @@
         "alreadyMember": "Ya eres integrante de esta party.",
         "noCharacters": "No tienes ningún personaje verificado. Valida tu char primero en tu configuración.",
         "success": "Bienvenido al grupo.",
-        "error": "Error al intentar ingresar a la party. Inténtalo de nuevo."
+        "error": "Error al intentar ingresar a la party. Inténtalo de nuevo.",
+        "partyFull": "Esta party está llena.",
+        "expired": "Este link de invitación expiró o fue reemplazado. Pide uno nuevo al líder de la party."
       },
       "inviteError": "Error al generar link de invitación.",
       "inviteCopied": "Link de invitación copiado.",
@@ -2405,7 +2429,9 @@
     "syncError": "No se pudo sincronizar con la sala.",
     "roomUpdated": "El líder actualizó la sala.",
     "newMechanicName": "Nueva mecánica",
-    "newMechanicVoice": "Aviso en cinco segundos"
+    "newMechanicVoice": "Aviso en cinco segundos",
+    "invalidMechanics": "Revisa las mecánicas: cada una necesita nombre y aviso (hasta 100 caracteres), un intervalo en segundos enteros de 1 a {max} y un aviso previo menor que el intervalo.",
+    "roomClosed": "Esta sala expiró. Crea una nueva desde el lobby."
   },
   "bosses": {
     "bakragore": {

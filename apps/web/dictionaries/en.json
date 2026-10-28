@@ -408,7 +408,9 @@
         "xp": "XP gained",
         "level": "Level",
         "total": "Total XP"
-      }
+      },
+      "today": "Today, as of last logout",
+      "spanDays": "{n} days"
     },
     "partyHunt": {
       "title": "Latest party hunt",
@@ -482,7 +484,8 @@
         "invalidKind": "Invalid image slot.",
         "missingFile": "Choose an image first.",
         "tooSmallAvatar": "The photo must be at least 400×400 pixels.",
-        "tooSmallBanner": "The banner must be at least 1000 pixels wide."
+        "tooSmallBanner": "The banner must be at least 1000 pixels wide.",
+        "imageHidden": "This image was hidden after reports. It can't be replaced or removed for now."
       },
       "bannerHint": "Click or drop here · 1500×400, JPG, PNG or WebP up to 5 MB",
       "uploading": "Uploading image…",
@@ -1298,7 +1301,8 @@
       "nameRequired": "Enter the boss name.",
       "minOneMechanic": "The boss needs at least one mechanic.",
       "defaultMechanicName": "Mechanic {number}",
-      "defaultVoiceAlert": "Mechanic {number} in five seconds!"
+      "defaultVoiceAlert": "Mechanic {number} in five seconds!",
+      "invalidMechanics": "Check the mechanics: each needs a name and a warning (up to 100 characters), a whole-second interval from 1 to {max}, and a warning time shorter than the interval."
     },
     "roomMeta": {
       "title": "Temporary Boss Companion Room | TibiaRise",
@@ -1399,7 +1403,20 @@
         "streak": "Streak",
         "streakDays": "{days}d",
         "viewProfile": "View profile",
-        "add": "Add character"
+        "add": "Add character",
+        "previousOwner": {
+          "title": "Previous owner's data",
+          "body": "This character had another owner on TibiaRise. Their photos, parties, profit records and XP history are still here.",
+          "button": "Delete previous owner's data",
+          "confirmTitle": "Delete the previous owner's data?",
+          "confirmBody": "This removes the photos, party memberships, overlay and profit records from before your verification. Anything you added since stays. This can't be undone.",
+          "historyLabel": "Also delete the XP history",
+          "historyHint": "Streak, record and averages start over from your verification. Current XP doesn't change.",
+          "confirm": "Delete",
+          "cancel": "Cancel",
+          "done": "Previous owner's data deleted.",
+          "failed": "Couldn't delete it right now. Try again."
+        }
       }
     },
     "VerifyCharacterPage": {
@@ -1469,7 +1486,11 @@
         "verificationFailed": "Verification failed. Please wait some few minutes before try again and make sure the character has the verification code on comment.",
         "requestCodeFailed": "Failed to get verification code. Please try again.",
         "loadFailed": "We could not load your characters. Try again.",
-        "nameRequired": "Enter a character name."
+        "nameRequired": "Enter a character name.",
+        "codeExpired": "This code has expired. Request a new one.",
+        "tooManyCodes": "You have too many open codes. Finish or wait for one to expire first.",
+        "rateLimited": "Too many attempts. Wait a minute and try again.",
+        "conflict": "Something changed while verifying. Try again."
       },
       "buttons": {
         "requestingCode": "Requesting code...",
@@ -1500,7 +1521,8 @@
         "selectCharacter": "Please select a character.",
         "invalidSession": "We couldn't read that text. Paste the full Session Analyzer output.",
         "addFailed": "Failed to add profit entry. Please try again.",
-        "deleteFailed": "Failed to delete profit entry. Please try again."
+        "deleteFailed": "Failed to delete profit entry. Please try again.",
+        "tcPriceUnavailable": "Couldn't get the Tibia Coin price for your world right now. Try again in a few minutes, or save the hunt without wildcards and boosts."
       },
       "form": {
         "characterSelect": {
@@ -1894,7 +1916,7 @@
         "title": "Invite to party",
         "copyLink": "Copy invite link",
         "description": "Share this link with friends so they can join {name}.",
-        "instructions": "Anyone with this link can join. The link does not expire.",
+        "instructions": "Anyone with this link can join for 24 hours. Removing a member invalidates every link sent before.",
         "inviteCopied": "Invite link copied.",
         "joinTitle": "Join {partyName}",
         "selectCharacter": "Select character",
@@ -1903,7 +1925,9 @@
         "alreadyMember": "You are already a member of this party.",
         "noCharacters": "No verified characters found. Please verify a character first.",
         "success": "You have joined the party.",
-        "error": "Could not join the party. Please try again."
+        "error": "Could not join the party. Please try again.",
+        "partyFull": "This party is full.",
+        "expired": "This invite link has expired or was replaced. Ask the party leader for a new one."
       },
       "inviteError": "Failed to generate invite link.",
       "inviteCopied": "Link copied to clipboard.",
@@ -2405,7 +2429,9 @@
     "syncError": "Could not sync with the room.",
     "roomUpdated": "The leader updated the room.",
     "newMechanicName": "New mechanic",
-    "newMechanicVoice": "Warning in five seconds"
+    "newMechanicVoice": "Warning in five seconds",
+    "invalidMechanics": "Check the mechanics: each needs a name and a warning (up to 100 characters), a whole-second interval from 1 to {max}, and a warning time shorter than the interval.",
+    "roomClosed": "This room has expired. Create a new one from the lobby."
   },
   "bosses": {
     "bakragore": {

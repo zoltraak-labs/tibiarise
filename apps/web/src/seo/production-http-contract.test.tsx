@@ -396,6 +396,9 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     assert.equal(response.status, 200);
     assert.match(metaContent(html, "name", "robots") ?? "", /noindex/);
     assert.doesNotMatch(title(html), /seo-contract-room/i);
+    // The fixture room has a host token; it must never reach companions'
+    // HTML or RSC payload.
+    assert.doesNotMatch(html, /isolated-test-token/);
     assert.doesNotMatch(
       metaContent(html, "property", "og:title") ?? "",
       /seo-contract-room/i,

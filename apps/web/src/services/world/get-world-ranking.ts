@@ -1,3 +1,8 @@
+import {
+  addDays,
+  closedSnapshotDateKey,
+  serverSaveAt,
+} from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSeoContractWorldRanking } from "@/lib/seo-contract-fixtures";
@@ -22,20 +27,28 @@ export function isRankingPeriod(value: string): value is RankingPeriod {
   return RANKING_PERIODS.includes(value as RankingPeriod);
 }
 
-function serverSave(date: Date): Date {
-  const boundary = new Date(date);
-  boundary.setUTCHours(8, 0, 0, 0);
-  if (date < boundary) boundary.setUTCDate(boundary.getUTCDate() - 1);
-  return boundary;
+/**
+ * Snapshot keys a period covers: (fromKey, toKey]. Each key is one closed
+ * server-save cycle, so "daily" is exactly one cycle and "weekly" seven.
+ */
+export function rankingKeys(period: RankingPeriod, toKey: string) {
+  let fromKey = addDays(toKey, -1);
+  if (period === "weekly") fromKey = addDays(toKey, -7);
+  if (period === "monthly") {
+    const date = new Date(`${toKey}T00:00:00Z`);
+    date.setUTCMonth(date.getUTCMonth() - 1);
+    fromKey = date.toISOString().slice(0, 10);
+  }
+  return { fromKey, toKey };
 }
 
-export function rankingWindow(period: RankingPeriod, now = new Date()) {
-  const endDate = serverSave(now);
-  const startDate = new Date(endDate);
-  if (period === "daily") startDate.setUTCDate(startDate.getUTCDate() - 1);
-  if (period === "weekly") startDate.setUTCDate(startDate.getUTCDate() - 7);
-  if (period === "monthly") startDate.setUTCMonth(startDate.getUTCMonth() - 1);
-  return { startDate, endDate };
+/**
+ * The window as instants, for display: from the server save that opened the
+ * first cycle to the one that closed the last.
+ */
+export function rankingWindow(period: RankingPeriod, toKey: string) {
+  const { fromKey } = rankingKeys(period, toKey);
+  return { startDate: serverSaveAt(fromKey), endDate: serverSaveAt(toKey) };
 }
 
 type RawRow = {
@@ -49,14 +62,29 @@ type RawRow = {
   photoUrl: string | null;
 };
 
+/**
+ * Newest closed cycle that has snapshots for the world. Usually the latest
+ * server save, but a world whose fetch failed keeps showing its last good
+ * cycle instead of an empty ranking.
+ */
+async function latestClosedKey(world: string): Promise<string | null> {
+  const [row] = await prisma.$queryRaw<{ key: string | null }[]>`
+    SELECT MAX("dateKey") AS key FROM "DailyExperience"
+    WHERE world = ${world} AND "dateKey" <= ${closedSnapshotDateKey()}
+  `;
+  return row?.key ?? null;
+}
+
 async function queryRanking(
   world: string,
   period: RankingPeriod,
-  startDateISO: string,
-  endDateISO: string,
+  toKey: string,
 ): Promise<ExperienceByWorld> {
-  const startDate = new Date(startDateISO);
-  const endDate = new Date(endDateISO);
+  const { fromKey } = rankingKeys(period, toKey);
+  const { startDate, endDate } = rankingWindow(period, toKey);
+  // A daily ranking only counts gains measured over exactly one cycle. A row
+  // that spans a gap would put several days of hunting into one.
+  const maxSpan = period === "daily" ? 1 : 366;
   const { rows, updatedAt } = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SET LOCAL statement_timeout = '15s'`;
     const rows = await tx.$queryRaw<RawRow[]>`
@@ -76,15 +104,16 @@ async function queryRanking(
         AND ci.kind = 'avatar'
         AND ci.status = 'visible'
       WHERE de.world = ${world}
-        AND de."createdAt" >= ${startDate}
-        AND de."createdAt" <= ${endDate}
-        AND de."xpGained" > 0
+        AND de."dateKey" > ${fromKey}
+        AND de."dateKey" <= ${toKey}
+        AND de."spanDays" <= ${maxSpan}
       GROUP BY de."characterId", c.name, c.vocation, de.world, ci.id, ci.url
+      HAVING SUM(de."xpGained") > 0
       ORDER BY "experienceGained" DESC
       LIMIT 100
     `;
     const latest = await tx.dailyExperience.findFirst({
-      where: { world, createdAt: { gte: startDate, lte: endDate } },
+      where: { world, dateKey: { gt: fromKey, lte: toKey } },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     });
@@ -101,6 +130,7 @@ async function queryRanking(
       vocation: row.vocation ?? "",
       world: row.world,
       experienceGained,
+      // Averaged over the whole window, not over hours actually hunted.
       experiencePerHour: Math.round(experienceGained / hours),
       percentageGain: 0,
       photoUrl: row.photoId
@@ -111,7 +141,11 @@ async function queryRanking(
 
   return {
     world,
-    period: { type: period, startDate: startDateISO, endDate: endDateISO },
+    period: {
+      type: period,
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+    },
     topGainers,
     updatedAt: updatedAt?.toISOString() ?? null,
   };
@@ -128,13 +162,10 @@ export async function getWorldRanking(
 ): Promise<ExperienceByWorld | null> {
   const fixture = getSeoContractWorldRanking(world, period);
   if (fixture !== undefined) return fixture as ExperienceByWorld | null;
-  const { startDate, endDate } = rankingWindow(period);
-  return cachedRanking(
-    world,
-    period,
-    startDate.toISOString(),
-    endDate.toISOString(),
-  );
+  const toKey = (await latestClosedKey(world)) ?? closedSnapshotDateKey();
+  // The key is part of the cache key, so a new server save starts a fresh
+  // entry instead of waiting for the old one to expire.
+  return cachedRanking(world, period, toKey);
 }
 
 const cachedDefaultWorld = unstable_cache(

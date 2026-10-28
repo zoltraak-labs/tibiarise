@@ -32,7 +32,15 @@ export async function GET(
       include: { images: AVATAR_PHOTO_SELECT },
     });
 
-    return NextResponse.json(serializeBigInt(characters.map(withAvatarPhoto)));
+    // Other users' ids stay on the server: the owner only needs to know
+    // whether an earlier owner's data is still there to clear.
+    const payload = characters.map(
+      ({ previousOwnerId, lapsedOwnerId: _lapsed, ...character }) => ({
+        ...withAvatarPhoto(character),
+        hasPreviousOwnerData: previousOwnerId !== null,
+      }),
+    );
+    return NextResponse.json(serializeBigInt(payload));
   } catch (error) {
     console.error("Error fetching user characters:", error);
     return NextResponse.json(

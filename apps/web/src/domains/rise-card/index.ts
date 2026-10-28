@@ -54,28 +54,9 @@ const TIER_ORDER: BadgeTier[] = [
   "lendario",
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * The day a snapshot's gain was hunted, YYYY-MM-DD. A snapshot written at a
- * server save closes the day before it, so a run timestamp maps to the UTC
- * date before it. Values that already are a hunted day (a bare YYYY-MM-DD,
- * or an explicit `day`) pass through unchanged.
- */
-export function playedDayOf(date: string, day?: string | null): string {
-  if (day) return day;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
-  const runDay = Date.parse(`${date.slice(0, 10)}T00:00:00Z`);
-  return new Date(runDay - DAY_MS).toISOString().slice(0, 10);
-}
-
-type TableEntry = CharacterData["experienceTable"][number] & {
-  day?: string;
-};
-
 export function buildRiseCard(profile: CharacterData): RiseCardData {
   const payload = buildOverlayPayload(profile);
-  const last30 = (profile.experienceTable as TableEntry[]).slice(0, 30);
+  const last30 = profile.experienceTable.slice(0, 30);
   const total = last30.reduce((sum, entry) => sum + entry.experience, 0);
   const key = vocationKey(profile.character.vocation) as VocationKey | null;
 
@@ -93,7 +74,7 @@ export function buildRiseCard(profile: CharacterData): RiseCardData {
     record: payload.personalRecord
       ? {
           xp: payload.personalRecord.xp,
-          day: playedDayOf(payload.personalRecord.date),
+          day: payload.personalRecord.date,
         }
       : null,
     average30: last30.length ? Math.round(total / last30.length) : 0,
@@ -105,19 +86,20 @@ export function buildRiseCard(profile: CharacterData): RiseCardData {
 }
 
 /**
- * The last `size` closed days, oldest first. Level at the start of the week
+ * The last `size` closed days, oldest first. The table holds closed cycles
+ * only, and each row carries the day it was hunted. Level at the start of the week
  * comes from the snapshot before it when the table has one.
  */
 export function buildWeeklyRecap(
   profile: CharacterData,
   size = 7,
 ): WeeklyRecap | null {
-  const table = profile.experienceTable as TableEntry[];
+  const table = profile.experienceTable;
   const week = table.slice(0, size);
   if (week.length === 0) return null;
 
   const days = [...week].reverse().map((entry) => ({
-    day: playedDayOf(entry.date, entry.day),
+    day: entry.day,
     xp: entry.experience,
     level: entry.level,
   }));

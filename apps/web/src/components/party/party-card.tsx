@@ -1,7 +1,6 @@
 "use client";
 
 import { Skeleton, VocationAvatar } from "@tibiarise/ui";
-import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
@@ -44,12 +43,11 @@ export function PartyCard({ party }: PartyCardProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const p = useTranslations("Dashboard.PartyTrackerPage.panel");
   const locale = useLocale() as AppLocale;
-  const session = useSession();
   const [showInvite, setShowInvite] = useState(false);
 
   // Only the leader can generate invite links, so members who merely joined the
   // party never see a button that the server action would reject.
-  const isOwner = isPartyOwner(party, session.data?.user?.email);
+  const isOwner = isPartyOwner(party);
   const world = party.members[0]?.character.world;
   const net = party.netBalance !== undefined ? Number(party.netBalance) : null;
   const positive = net !== null && net > 0;

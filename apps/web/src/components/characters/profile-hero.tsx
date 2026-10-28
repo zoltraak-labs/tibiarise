@@ -15,7 +15,12 @@ import moment from "moment";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
-import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
+import {
+  type AppLocale,
+  calendarDay,
+  formatDate,
+  formatNumber,
+} from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import {
   type Badge,
@@ -160,8 +165,7 @@ function HeroBody() {
   const previous = experienceTable[1];
   const leveledUp =
     latest && previous && latest.level > previous.level ? previous : null;
-  // A snapshot closes the day before its stored date (server save).
-  const latestDay = latest ? moment(latest.date).subtract(1, "day") : null;
+  const latestDay = latest ? moment(calendarDay(latest.day)) : null;
   const leveledUpYesterday =
     latestDay?.isSame(moment().subtract(1, "day"), "day") ?? false;
 

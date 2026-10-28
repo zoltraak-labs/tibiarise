@@ -47,6 +47,11 @@ const emailCodeProvider = Credentials({
   },
 });
 
+// No id on session.user on purpose. Without an adapter it would be the
+// provider's account id (or the email, for email-code) in production but the
+// database id under dev-login, and users may sign in before their User row
+// exists. Server code resolves the database id by email with
+// getSessionUserId() (src/lib/session-user.ts).
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   providers: [...authConfig.providers, emailCodeProvider, ...devLoginProviders],

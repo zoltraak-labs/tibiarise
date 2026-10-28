@@ -1,11 +1,14 @@
 import type { DailyExperience } from "@prisma/client";
 import {
+  playedDay,
   progressionDays,
-  progressionStreak,
   tibiaDataEndpoint,
 } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
-import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
+import {
+  prepareMappedHuntSessions,
+  type StoredPlayerMappings,
+} from "@/domains/party-tracking/player-mapping";
 import { prisma } from "@/lib/db";
 import { getSeoContractCharacterProfile } from "@/lib/seo-contract-fixtures";
 import type {
@@ -55,19 +58,37 @@ async function fetchLastPartyHunt(
       balance: true,
       rawSessionData: true,
       playerMappings: true,
-      party: { select: { name: true, slug: true } },
+      party: {
+        select: {
+          name: true,
+          slug: true,
+          members: {
+            select: {
+              characterId: true,
+              character: { select: { name: true, formerNames: true } },
+            },
+          },
+        },
+      },
     },
   });
   if (!session?.party.slug) return null;
 
   const players =
-    prepareMappedHuntSessions([
-      {
-        rawSessionData: session.rawSessionData ?? null,
-        playerMappings:
-          (session.playerMappings as Record<string, string> | null) ?? null,
-      },
-    ]).sessions[0]?.players ?? null;
+    prepareMappedHuntSessions(
+      [
+        {
+          rawSessionData: session.rawSessionData ?? null,
+          playerMappings:
+            (session.playerMappings as StoredPlayerMappings | null) ?? null,
+        },
+      ],
+      session.party.members.map((member) => ({
+        characterId: member.characterId,
+        name: member.character.name,
+        formerNames: member.character.formerNames,
+      })),
+    ).sessions[0]?.players ?? null;
 
   return {
     huntName: session.huntName,
@@ -130,6 +151,13 @@ async function fetchCharacterProfile(
       where: { name: { equals: name, mode: "insensitive" } },
     });
   }
+  if (!character) {
+    // An old name: the page redirects to the current one.
+    character = await prisma.character.findFirst({
+      where: { formerNames: { has: name } },
+      orderBy: { updatedAt: "desc" },
+    });
+  }
   if (!character) return null;
 
   const skip = (page - 1) * PAGE_SIZE;
@@ -138,7 +166,6 @@ async function fetchCharacterProfile(
     total,
     bestDayRow,
     tibiaResponse,
-    streakRows,
     imageRows,
     lastPartyHunt,
     achievementStats,
@@ -150,20 +177,16 @@ async function fetchCharacterProfile(
       take: PAGE_SIZE + 1,
     }),
     prisma.dailyExperience.count({ where: { characterId: character.id } }),
+    // A gain spanning missing snapshots is several days of hunting, not a
+    // best day.
     prisma.dailyExperience.findFirst({
-      where: { characterId: character.id, xpGained: { gt: 0 } },
+      where: { characterId: character.id, xpGained: { gt: 0 }, spanDays: 1 },
       orderBy: { xpGained: "desc" },
-      select: { xpGained: true, date: true },
+      select: { xpGained: true, date: true, dateKey: true },
     }),
     fetch(tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL), {
       next: { revalidate: 300 },
     }).catch(() => null),
-    prisma.dailyExperience.findMany({
-      where: { characterId: character.id },
-      orderBy: { date: "desc" },
-      select: { value: true, date: true },
-      take: 365,
-    }),
     prisma.characterImage.findMany({
       where: { characterId: character.id, status: "visible" },
       select: { id: true, kind: true, url: true },
@@ -177,15 +200,22 @@ async function fetchCharacterProfile(
     })),
   ]);
 
-  const experienceTable = mapExperienceTable(
-    rawRows.slice(0, PAGE_SIZE + 1).reverse(),
-  );
+  const days = mapExperienceTable(rawRows.slice(0, PAGE_SIZE + 1).reverse());
+  // The open cycle is still growing. Keeping it out of the table stops a
+  // half day from dragging averages, best days and "yesterday" figures down.
+  const experienceTable = days.filter((day) => !day.provisional);
+  const currentCycle = days.find((day) => day.provisional) ?? null;
   let tibiaData: TibiaDataCharacterEndpoint | null = null;
   if (tibiaResponse?.ok) tibiaData = await tibiaResponse.json();
   const live = tibiaData?.character.character;
   const hasMore = rawRows.length > PAGE_SIZE && total > skip + PAGE_SIZE + 1;
   const bestDayEver = bestDayRow
-    ? { xp: Number(bestDayRow.xpGained), date: bestDayRow.date }
+    ? {
+        xp: Number(bestDayRow.xpGained),
+        date: bestDayRow.dateKey
+          ? playedDay(bestDayRow.dateKey)
+          : bestDayRow.date.slice(0, 10),
+      }
     : null;
   const verified = character.verified ?? false;
 
@@ -196,7 +226,9 @@ async function fetchCharacterProfile(
       world: live?.world ?? character.world,
       vocation: live?.vocation ?? character.vocation ?? "",
       sex: live?.sex ?? "",
-      streak: progressionStreak(streakRows),
+      // The cron keeps this in step with the snapshots (see planSnapshot), so
+      // every page shows the same streak.
+      streak: character.streak,
       isVerified: verified,
       verifiedAt: character.verifiedAt?.toISOString() ?? null,
       guild: {
@@ -211,6 +243,7 @@ async function fetchCharacterProfile(
       },
     },
     experienceTable,
+    currentCycle,
     bestDayEver,
     lastPartyHunt,
     achievementStats,

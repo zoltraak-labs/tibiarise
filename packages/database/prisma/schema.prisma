@@ -26,9 +26,29 @@ model Character {
     formerNames     String[]          @default([])
     formerWorlds    String[]          @default([])
     images          CharacterImage[]
+    /// TibiaData `traded` flag last seen while the current owner held the
+    /// verification. The ownership cron reads a change from false to true as
+    /// a Char Bazaar sale. Null until the first observation.
+    lastTradedFlag             Boolean?
+    /// Account creation date TibiaData showed while the current owner held the
+    /// verification, when the account is public. A different date later means
+    /// the character moved to another account.
+    verificationAccountCreated String?
+    /// Last time the ownership cron re-checked this character on TibiaData.
+    ownershipCheckedAt         DateTime?
+    /// Owner whose verification lapsed because a sale was detected.
+    lapsedOwnerId              String?
+    /// Who owned the character before the current owner claimed it. Their
+    /// photos, parties and profit history stay until the current owner
+    /// clears them from the dashboard, which also clears this field.
+    previousOwnerId            String?
+    /// Last time the rename sweep asked TibiaData whether this character,
+    /// absent from the latest highscores, now goes by another name.
+    renameCheckedAt            DateTime?
 
     @@index([world])
     @@index([userId])
+    @@index([formerNames], type: Gin)
 }
 
 enum CharacterImageKind {
@@ -55,12 +75,16 @@ model CharacterImage {
     url         String?
     /// Object storage key, used to delete or migrate the file.
     storageKey  String?
+    /// Last moderation decision (hide or restore). Only reports filed after
+    /// it count toward the auto-hide threshold.
+    moderatedAt DateTime?
     createdAt   DateTime             @default(now())
     updatedAt   DateTime             @updatedAt
     character   Character            @relation(fields: [characterId], references: [id], onDelete: Cascade)
     reports     CharacterImageReport[]
 
     @@unique([characterId, kind])
+    @@index([status])
 }
 
 model OverlayConfig {
@@ -77,12 +101,17 @@ model OverlayConfig {
 }
 
 model CharacterImageReport {
-    id        String          @id @default(uuid())
-    imageId   String
-    reason    String?
-    createdAt DateTime        @default(now())
-    image     CharacterImage  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+    id           String          @id @default(uuid())
+    imageId      String
+    reason       String?
+    /// Salted hash of the reporter (user id when signed in, IP otherwise).
+    /// One report per reporter per image. Null on reports filed before
+    /// deduplication existed.
+    reporterHash String?
+    createdAt    DateTime        @default(now())
+    image        CharacterImage  @relation(fields: [imageId], references: [id], onDelete: Cascade)
 
+    @@unique([imageId, reporterHash])
     @@index([imageId])
 }
 
@@ -102,8 +131,16 @@ model ProfitEntry {
     huntName       String    @default("")
     huntDate       DateTime  @default(now())
     profit         BigInt
+    /// Gold cost of the Prey Wildcards used (count x 10 x tibiaCoinValue).
     preyCardsUsed  Int
+    /// Gold cost of the Tibia Coins spent on boosts (count x tibiaCoinValue).
     boostsValue    Int
+    /// Number of Prey Wildcards used. Null on entries created before it was stored.
+    preyWildcards  Int?
+    /// Tibia Coins spent on boosts. Null on entries created before it was stored.
+    boostTibiaCoins Int?
+    /// Gold per Tibia Coin on the character's world when the entry was saved.
+    /// 0 when no price was needed (no wildcards or boosts).
     tibiaCoinValue BigInt
     netProfit      BigInt    @default(0)
     createdAt      DateTime  @default(now())
@@ -118,20 +155,38 @@ model ProfitEntry {
 model VerifyCharacter {
     id               String   @id @default(uuid())
     characterName    String
-    verificationCode String
+    verificationCode String   @unique
+    /// The requesting user's email, not User.id: codes can be requested
+    /// before the User row exists. Every reader compares it to the session
+    /// email.
     userId           String
     expiresAt        DateTime
     createdAt        DateTime @default(now())
+
+    @@index([userId])
+    @@index([expiresAt])
 }
 
+/// One row per character per server-save cycle (see
+/// packages/shared/src/domains/server-save). While a cycle is open the cron
+/// keeps updating its row with newer highscore observations.
 model DailyExperience {
     id          String    @id @default(uuid())
     value       BigInt
     level       Int
+    /// ISO timestamp of the observation the row holds.
     date        String
+    /// Berlin date of the server save that closes the cycle (YYYY-MM-DD).
     dateKey     String?
     characterId String
+    /// value minus the previous snapshot's value. Signed: deaths are negative.
     xpGained    BigInt    @default(0)
+    /// Cycles xpGained covers. Above 1 means snapshots were missing.
+    spanDays    Int       @default(1)
+    /// Progression streak ending at this snapshot. Null on legacy rows.
+    streak      Int?
+    /// When tibia.com produced the highscore data (fetch time minus highscore_age).
+    observedAt  DateTime?
     world       String    @default("")
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
@@ -143,6 +198,8 @@ model DailyExperience {
     @@index([characterId, date(sort: Desc)])
     @@index([date])
     @@index([world, createdAt])
+    @@index([world, dateKey])
+    @@index([dateKey, xpGained(sort: Desc)])
 }
 
 model Party {
@@ -179,6 +236,11 @@ model PartyMember {
     character   Character @relation(fields: [characterId], references: [id])
     party       Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
     user        User      @relation(fields: [userId], references: [id])
+
+    // One membership per user and one per character in a party.
+    @@unique([partyId, userId])
+    @@unique([partyId, characterId])
+    @@index([characterId])
 }
 
 model HuntSession {
@@ -195,6 +257,8 @@ model HuntSession {
     createdAt      DateTime @default(now())
     updatedAt      DateTime @updatedAt
     party          Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+    @@index([partyId, huntDate])
 }
 
 model PartyDrop {
@@ -211,6 +275,8 @@ model PartyDrop {
     party         Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
     currency      Currency @default(GOLD)
     characterName String?
+
+    @@index([partyId, droppedAt])
 }
 
 enum Currency {
@@ -225,18 +291,25 @@ enum RoomStatus {
 }
 
 model BossRoom {
-    id         String         @id @default(uuid())
-    inviteCode String         @unique
-    bossId     String?
-    bossName   String
-    status     RoomStatus     @default(IDLE)
-    hostToken  String
-    startedAt  DateTime?
-    pausedAt   DateTime?
-    elapsedMs  Int            @default(0)
-    createdAt  DateTime       @default(now())
-    updatedAt  DateTime       @updatedAt
-    mechanics  BossMechanic[]
+    id           String                @id @default(uuid())
+    inviteCode   String                @unique
+    bossId       String?
+    bossName     String
+    status       RoomStatus            @default(IDLE)
+    hostToken    String
+    startedAt    DateTime?
+    pausedAt     DateTime?
+    /// Clamped to the Int range by the domain (see transitionBossRoom).
+    elapsedMs    Int                   @default(0)
+    /// Bumped by every persisted transition. Writes are conditional on it,
+    /// and companions order Boss Room Events by it.
+    version      Int                   @default(0)
+    createdAt    DateTime              @default(now())
+    updatedAt    DateTime              @updatedAt
+    mechanics    BossMechanic[]
+    participants BossRoomParticipant[]
+
+    @@index([updatedAt])
 }
 
 model BossMechanic {
@@ -250,6 +323,34 @@ model BossMechanic {
     room            BossRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
     @@index([roomId])
+}
+
+/// Someone connected to a Boss Room. The id is public (it is broadcast in the
+/// room's presence list); tokenHash is the SHA-256 of the secret only the
+/// participant holds. Rows whose lastSeenAt is older than the presence TTL are
+/// ignored and later deleted by the cleanup cron.
+model BossRoomParticipant {
+    id         String   @id @default(uuid())
+    roomId     String
+    tokenHash  String   @unique
+    name       String   @default("")
+    audio      Boolean  @default(false)
+    lastSeenAt DateTime @default(now())
+    createdAt  DateTime @default(now())
+    room       BossRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+    @@index([roomId, lastSeenAt])
+    @@index([lastSeenAt])
+}
+
+/// Shared fixed-window rate limit counters (see apps/web/src/lib/rate-limit.ts).
+/// Rows are disposable: the cleanup cron deletes expired windows.
+model RateLimitBucket {
+    key         String   @id
+    count       Int
+    windowStart DateTime @default(now())
+
+    @@index([windowStart])
 }
 
 model LoginCode {

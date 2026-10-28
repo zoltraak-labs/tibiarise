@@ -29,6 +29,8 @@ export async function GET(
         ...(filterRange ? { huntDate: filterRange } : {}),
       },
       orderBy: { huntDate: "desc" },
+      // Bounded like the public page; a period filter narrows it further.
+      take: 500,
     });
 
     return NextResponse.json(serializeBigInt(sessions));

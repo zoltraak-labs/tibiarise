@@ -162,17 +162,36 @@ No Coolify, você pode configurar o container para rodar como cron:
    ```
    Name: Seed Experience
    Command: node dist/index.js seed
-   Cron Expression: 0 */6 * * *  (a cada 6 horas)
-   Timezone: America/Sao_Paulo
+   Cron Expression: 50 1,4,7,10,13,16,19,22 * * *
+   Timezone: Europe/Berlin
+
+   Name: Seed Experience (fallback pós server save)
+   Command: node dist/index.js seed
+   Cron Expression: 5 11 * * *
+   Timezone: Europe/Berlin
    ```
 
-3. Adicione outra tarefa:
+3. Adicione as tarefas de manutenção:
    ```
-   Name: Cleanup Old Data
+   Name: Housekeeping
    Command: node dist/index.js cleanup
-   Cron Expression: 0 3 * * 0  (todo domingo às 3h)
-   Timezone: America/Sao_Paulo
+   Cron Expression: 30 4 * * *
+   Timezone: Europe/Berlin
+
+   Name: Ownership Check
+   Command: node dist/index.js ownership
+   Cron Expression: 30 2 * * *
+   Timezone: Europe/Berlin
+
+   Name: Rename Merge
+   Command: node dist/index.js renames
+   Cron Expression: 15 3 * * *
+   Timezone: Europe/Berlin
    ```
+
+   O porquê dos horários está em `docs/OBSERVABILITY.md` (seção Cron
+   monitoring). O fuso precisa ser `Europe/Berlin` para acompanhar o horário
+   de verão junto com o server save.
 
 **Opção B: Crontab no Container**
 
@@ -180,8 +199,12 @@ Modifique o Dockerfile para usar crontab interno:
 
 ```dockerfile
 # Adicione ao final do Dockerfile
-RUN echo "0 */6 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
-RUN echo "0 3 * * 0 cd /app/apps/cron && node dist/index.js cleanup >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+# crond usa o fuso do container: defina TZ=Europe/Berlin.
+RUN echo "50 1,4,7,10,13,16,19,22 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "5 11 * * * cd /app/apps/cron && node dist/index.js seed >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "30 4 * * * cd /app/apps/cron && node dist/index.js cleanup >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "30 2 * * * cd /app/apps/cron && node dist/index.js ownership >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
+RUN echo "15 3 * * * cd /app/apps/cron && node dist/index.js renames >> /var/log/cron.log 2>&1" >> /etc/crontabs/root
 
 CMD ["crond", "-f", "-d", "8"]
 ```

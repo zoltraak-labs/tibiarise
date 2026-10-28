@@ -88,20 +88,6 @@ function topTier(c: CharacterData): FrameTier {
   );
 }
 
-/**
- * Server-save day of a snapshot: server save is 10:00 in Berlin, so anything
- * captured before 10:00 Berlin time still belongs to the previous day.
- */
-const BERLIN_DAY = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Berlin",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-function serverSaveDay(date: string): string {
-  return BERLIN_DAY.format(new Date(new Date(date).getTime() - 10 * 3_600_000));
-}
-
 // ── Header column ────────────────────────────────────────────────────────────
 
 function CharColumn({
@@ -407,12 +393,10 @@ export default function CompareCharactersView() {
     const table1 = char1.experienceTable || [];
     const table2 = char2.experienceTable || [];
 
-    // Snapshots are stored at each character's own capture time, so the raw
-    // timestamps rarely match. Highscores only change at server save, so key
-    // each snapshot by the server-save day it belongs to (see serverSaveDay).
-    const dayKey = serverSaveDay;
-    const map1 = new Map(table1.map((e) => [dayKey(e.date), e.experience]));
-    const map2 = new Map(table2.map((e) => [dayKey(e.date), e.experience]));
+    // Snapshots are captured at each character's own time, so align them by
+    // the hunted day of their server-save cycle, which both tables share.
+    const map1 = new Map(table1.map((e) => [e.day, e.experience]));
+    const map2 = new Map(table2.map((e) => [e.day, e.experience]));
 
     const allDates = [...new Set([...map1.keys(), ...map2.keys()])]
       .sort()
