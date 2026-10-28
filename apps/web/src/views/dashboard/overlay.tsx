@@ -21,10 +21,12 @@ import {
   OverlayScene,
   overlayAccent,
 } from "@/components/overlay/overlay-scene";
+import { StreamKit } from "@/components/rise-card/stream-kit";
+import type { RiseCardData } from "@/domains/rise-card";
 import { cn } from "@/lib/utils";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 
-const STYLES = ["glass", "solid", "minimal"] as const;
+const STYLES = ["glass", "solid", "minimal", "card", "banner"] as const;
 const COLORS = ["vocation", "brand", "gold", "green"] as const;
 const BLOCKS = [
   "characterBar",
@@ -128,11 +130,15 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     queryKey: ["overlay-preview", characterId],
     enabled: Boolean(characterId),
     staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<OverlayPayload | null> => {
+    queryFn: async (): Promise<
+      (OverlayPayload & { card?: RiseCardData }) | null
+    > => {
       const response = await fetch(
         `/api/overlay/preview?characterId=${encodeURIComponent(characterId)}`,
       );
-      return response.ok ? ((await response.json()) as OverlayPayload) : null;
+      return response.ok
+        ? ((await response.json()) as OverlayPayload & { card?: RiseCardData })
+        : null;
     },
   });
 
@@ -185,6 +191,8 @@ export function OverlayView({ characters }: { characters: Character[] }) {
     : null;
 
   const vocationName = character?.vocation ?? "";
+  // The RiseCard styles carry their own frame and data: no colour or blocks.
+  const riseStyle = style === "card" || style === "banner";
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
@@ -264,7 +272,7 @@ export function OverlayView({ characters }: { characters: Character[] }) {
             )}
           </div>
 
-          <div>
+          <div hidden={riseStyle}>
             <div className="mb-1 text-[13px] text-ink-3">{t("blocks")}</div>
             {BLOCKS.map((block) => (
               <label
@@ -315,9 +323,14 @@ export function OverlayView({ characters }: { characters: Character[] }) {
                 </button>
               ))}
             </div>
+            {riseStyle && (
+              <p className="mt-2 text-[12px] text-ink-3">
+                {t("riseStyleHint")}
+              </p>
+            )}
           </div>
 
-          <div>
+          <div hidden={riseStyle}>
             <div className="mb-2 text-[13px] text-ink-3">{t("color")}</div>
             <div className="flex gap-2.5">
               {COLORS.map((value) => (
@@ -439,6 +452,8 @@ export function OverlayView({ characters }: { characters: Character[] }) {
           </section>
         </div>
       </div>
+
+      {character && <StreamKit name={character.name} />}
     </div>
   );
 }
