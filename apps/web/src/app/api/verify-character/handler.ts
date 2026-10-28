@@ -3,16 +3,22 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { type RateLimitResult, rateLimit } from "@/lib/rate-limit";
 
 const createVerifyCharacterSchema = z.object({
-  characterName: z.string().min(1),
+  characterName: z.string().trim().min(1).max(64),
 });
+
+/** Codes a user can have open at once, across all character names. */
+export const MAX_OPEN_VERIFICATIONS = 5;
+const VERIFICATION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 type VerifyRouteDependencies = {
   db: Pick<typeof prisma, "verifyCharacter">;
   uuid: () => string;
   now: () => number;
   getSession: () => Promise<{ user?: { email?: string | null } } | null>;
+  limit: (key: string) => Promise<RateLimitResult>;
 };
 
 export function createVerifyCharacterPost({
@@ -20,23 +26,53 @@ export function createVerifyCharacterPost({
   uuid,
   now,
   getSession,
+  limit,
 }: VerifyRouteDependencies) {
   return async function POST(request: NextRequest) {
     try {
       const session = await getSession();
-      if (!session?.user?.email) {
+      const email = session?.user?.email;
+      if (!email) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      const { allowed } = await limit(`verify-post:${email}`);
+      if (!allowed) {
+        return NextResponse.json({ error: "rateLimited" }, { status: 429 });
       }
 
       const body = await request.json();
       const { characterName } = createVerifyCharacterSchema.parse(body);
+      const openWhere = { userId: email, expiresAt: { gt: new Date(now()) } };
+
+      // Asking again for the same character returns the open code instead
+      // of piling up new ones.
+      const open = await db.verifyCharacter.findFirst({
+        where: {
+          ...openWhere,
+          characterName: { equals: characterName, mode: "insensitive" },
+        },
+        select: { verificationCode: true },
+      });
+      if (open) {
+        return NextResponse.json(
+          { code: open.verificationCode },
+          { status: 200 },
+        );
+      }
+
+      const openCount = await db.verifyCharacter.count({ where: openWhere });
+      if (openCount >= MAX_OPEN_VERIFICATIONS) {
+        return NextResponse.json({ error: "tooManyCodes" }, { status: 429 });
+      }
 
       const verification = await db.verifyCharacter.create({
         data: {
           characterName,
-          userId: session.user.email,
+          // VerifyCharacter.userId holds the email (see the schema).
+          userId: email,
           verificationCode: uuid(),
-          expiresAt: new Date(now() + 1000 * 60 * 60 * 24 * 7), // 7 days
+          expiresAt: new Date(now() + VERIFICATION_TTL_MS),
         },
       });
 
@@ -65,4 +101,5 @@ export const POST = createVerifyCharacterPost({
   uuid: randomUUID,
   now: Date.now,
   getSession: auth,
+  limit: (key) => rateLimit(key, 5, 60_000),
 });

@@ -17,9 +17,11 @@ export interface CharacterImageStore {
   delete(key: string): Promise<void>;
 }
 
-// Each upload gets a new random name, so the CDN can cache it for a year:
-// a replaced image never reuses an old URL.
-const ONE_YEAR = 60 * 60 * 24 * 365;
+// Each upload gets a new random name, so a replaced image never reuses an old
+// URL. The cache is still kept short: deleting a hidden image's file must make
+// it disappear, and browsers and shared caches would otherwise keep serving it
+// for as long as this says.
+const ONE_DAY = 60 * 60 * 24;
 
 const vercelBlobStore: CharacterImageStore = {
   async put({ characterId, kind, data, contentType }) {
@@ -30,7 +32,7 @@ const vercelBlobStore: CharacterImageStore = {
         access: "public",
         addRandomSuffix: true,
         contentType,
-        cacheControlMaxAge: ONE_YEAR,
+        cacheControlMaxAge: ONE_DAY,
       },
     );
     // Blob deletes by URL, so the URL doubles as the key.

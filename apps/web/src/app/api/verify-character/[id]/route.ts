@@ -1,55 +1,73 @@
 import { tibiaDataEndpoint } from "@tibiarise/shared";
+import { revalidateTag } from "next/cache";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
+import { rateLimit } from "@/lib/rate-limit";
+import type { TibiaDataCharacter } from "@/models/tibia-data.model";
+import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
+import {
+  clearOwnerData,
+  deleteStoredImages,
+} from "@/services/character-ownership/clear-owner-data";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 
-// GET - Find verification by code or character name
+// The /character response as TibiaData sends it: account_information sits
+// next to the character, inside the top-level `character` object.
+type TibiaDataCharacterResponse = {
+  character?: {
+    character?: TibiaDataCharacter["character"];
+    account_information?: { created?: string } | null;
+  };
+};
+
+function isUniqueConstraintViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: unknown }).code === "P2002"
+  );
+}
+
+// GET - Find the signed-in user's open verification by code or character name
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const lookup = id.trim();
 
   try {
     const session = await auth();
-    if (!session?.user?.email) {
+    const email = session?.user?.email;
+    if (!email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // First try by verification code
-    let verification = await prisma.verifyCharacter.findFirst({
+    // Scoped to the caller and to open codes: another user's code for the
+    // same name is none of their business, and an expired one can't verify.
+    const verification = await prisma.verifyCharacter.findFirst({
       where: {
-        verificationCode: id,
+        userId: email,
+        expiresAt: { gt: new Date() },
+        OR: [
+          { verificationCode: lookup },
+          { characterName: { equals: lookup, mode: "insensitive" } },
+        ],
       },
+      orderBy: { createdAt: "desc" },
     });
-
-    // If not found, try by character name
-    if (!verification) {
-      verification = await prisma.verifyCharacter.findFirst({
-        where: {
-          characterName: {
-            equals: id,
-            mode: "insensitive",
-          },
-        },
-      });
-    }
 
     if (!verification) {
       return NextResponse.json(
         { error: "Verification not found" },
         { status: 404 },
       );
-    }
-
-    if (verification.userId !== session.user.email) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     return NextResponse.json({ code: verification.verificationCode });
@@ -68,12 +86,23 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const code = id.trim();
 
   try {
-    const verification = await prisma.verifyCharacter.findFirst({
-      where: {
-        verificationCode: id,
-      },
+    const session = await auth();
+    const email = session?.user?.email;
+    if (!email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Each attempt costs a TibiaData request.
+    const { allowed } = await rateLimit(`verify-put:${email}`, 10, 60_000);
+    if (!allowed) {
+      return NextResponse.json({ error: "rateLimited" }, { status: 429 });
+    }
+
+    const verification = await prisma.verifyCharacter.findUnique({
+      where: { verificationCode: code },
     });
 
     if (!verification) {
@@ -83,10 +112,22 @@ export async function PUT(
       );
     }
 
+    // VerifyCharacter.userId holds the requester's email.
+    if (verification.userId !== email) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (verification.expiresAt.getTime() <= Date.now()) {
+      await prisma.verifyCharacter.deleteMany({
+        where: { id: verification.id },
+      });
+      return NextResponse.json({ error: "expired" }, { status: 410 });
+    }
+
     // Fetch character data from TibiaData API
     const response = await fetch(
       tibiaDataEndpoint.character(
-        verification.characterName,
+        verification.characterName.trim(),
         TIBIA_DATA_API_URL,
       ),
     );
@@ -95,24 +136,24 @@ export async function PUT(
       throw new Error(`TibiaData API returned ${response.status}`);
     }
 
-    const data: TibiaDataCharacterEndpoint = await response.json();
+    const data: TibiaDataCharacterResponse = await response.json();
+    const characterData = data.character?.character;
 
-    if (!data.character?.character) {
+    if (!characterData?.name) {
       return NextResponse.json(
         { error: "Character not found on TibiaData" },
         { status: 404 },
       );
     }
 
-    const characterData = data.character.character;
     const comment = characterData.comment || "";
-    const commentHasCode = comment.toLowerCase().includes(id.toLowerCase());
+    const commentHasCode = comment.toLowerCase().includes(code.toLowerCase());
 
     if (!commentHasCode) {
       console.error(`Comment does not contain verification code
-        - Character: ${verification.characterName}
+        - Character: ${characterData.name}
         - Current comment: ${comment}
-        - Verification code: ${id}  
+        - Verification code: ${code}
       `);
       return NextResponse.json(
         { error: "Comment does not contain verification code" },
@@ -120,84 +161,117 @@ export async function PUT(
       );
     }
 
-    // Find or create user
-    let user = await prisma.user.findUnique({
-      where: {
-        email: verification.userId,
-      },
+    const user = await prisma.user.upsert({
+      where: { email },
+      create: { email },
+      update: {},
+      select: { id: true },
     });
 
-    if (!user) {
-      user = await prisma.user.create({
-        data: {
-          email: verification.userId,
-        },
-      });
-    }
-
-    // Check if character exists in database
+    // TibiaData's spelling is canonical; the typed name may differ in case
+    // or carry stray spaces.
+    const canonicalName = characterData.name;
     const characterExists = await prisma.character.findFirst({
-      where: {
-        name: {
-          equals: verification.characterName,
-          mode: "insensitive",
-        },
-      },
+      where: { name: { equals: canonicalName, mode: "insensitive" } },
       include: { _count: { select: { dailyExperience: true } } },
     });
 
-    if (characterExists) {
-      // Update existing character as verified
-      const updatedCharacter = await prisma.character.update({
-        where: {
-          id: characterExists.id,
-        },
-        data: {
-          verified: true,
-          verifiedAt: new Date(),
-          userId: user.id,
-          vocation: characterData.vocation,
-          level: characterData.level,
-          experience: BigInt(levelExperience(characterData.level)),
-          world: characterData.world,
-        },
+    // Baseline for the ownership cron, which watches for a later sale.
+    const ownershipBaseline = {
+      lastTradedFlag:
+        // TibiaData omits `traded` when false; absence is a real baseline.
+        characterData.traded === true,
+      verificationAccountCreated:
+        data.character?.account_information?.created?.trim() || null,
+      ownershipCheckedAt: new Date(),
+      lapsedOwnerId: null,
+    };
+
+    let blobKeys: string[] = [];
+    try {
+      const updatedCharacter = await prisma.$transaction(async (tx) => {
+        let character: { name: string } | null = null;
+        if (characterExists) {
+          // A different owner (or none) means the character changed hands:
+          // the previous owner's photos, overlay, party memberships and
+          // profit history must not carry over. A user re-verifying a
+          // character that lapsed from them keeps their profit history.
+          if (characterExists.userId !== user.id) {
+            blobKeys = await clearOwnerData(tx, [characterExists.id], {
+              keepProfitEntries:
+                characterExists.userId === null &&
+                characterExists.lapsedOwnerId === user.id,
+            });
+          }
+          // Experience, level and world belong to the highscores cron;
+          // verification only claims ownership.
+          character = await tx.character.update({
+            where: { id: characterExists.id },
+            data: {
+              verified: true,
+              verifiedAt: new Date(),
+              userId: user.id,
+              vocation: characterData.vocation,
+              ...ownershipBaseline,
+            },
+            select: { name: true },
+          });
+        } else {
+          await tx.character.create({
+            data: {
+              name: canonicalName,
+              world: characterData.world,
+              level: characterData.level,
+              vocation: characterData.vocation,
+              // TibiaData's character endpoint has no experience; the
+              // level minimum stands in until the highscores cron records
+              // the real value.
+              experience: BigInt(levelExperience(characterData.level)),
+              verified: true,
+              verifiedAt: new Date(),
+              userId: user.id,
+              ...ownershipBaseline,
+            },
+          });
+        }
+
+        await tx.verifyCharacter.deleteMany({
+          where: { id: verification.id },
+        });
+        return character;
       });
-      const historyEligible = characterExists._count.dailyExperience > 1;
-      after(() =>
-        notifyCharacterIndexing({
-          previous: {
-            eligible: Boolean(characterExists.verified) && historyEligible,
-            name: characterExists.name,
-          },
-          current: {
-            eligible: historyEligible,
-            name: updatedCharacter.name,
-          },
-          relevantContentChanged: true,
-        }),
-      );
-    } else {
-      // Create character if it doesn't exist
-      await prisma.character.create({
-        data: {
-          name: characterData.name,
-          world: characterData.world,
-          level: characterData.level,
-          vocation: characterData.vocation,
-          experience: BigInt(levelExperience(characterData.level)),
-          verified: true,
-          verifiedAt: new Date(),
-          userId: user.id,
-        },
-      });
+
+      if (characterExists && updatedCharacter) {
+        const historyEligible = characterExists._count.dailyExperience > 1;
+        after(() =>
+          notifyCharacterIndexing({
+            previous: {
+              eligible: Boolean(characterExists.verified) && historyEligible,
+              name: characterExists.name,
+            },
+            current: {
+              eligible: historyEligible,
+              name: updatedCharacter.name,
+            },
+            relevantContentChanged: true,
+          }),
+        );
+      }
+    } catch (error) {
+      // Another request created the same character between our lookup and
+      // the insert. Nothing was written; the user can simply retry.
+      if (isUniqueConstraintViolation(error)) {
+        return NextResponse.json({ error: "conflict" }, { status: 409 });
+      }
+      throw error;
     }
 
-    // Remove verification record
-    await prisma.verifyCharacter.delete({
-      where: {
-        id: verification.id,
-      },
-    });
+    // Only after the commit: a rolled-back transfer keeps its files.
+    if (blobKeys.length > 0) {
+      revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+      revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+      after(() => deleteStoredImages(blobKeys));
+    }
 
     return NextResponse.json({
       message: "Verification code accepted. Character verified.",

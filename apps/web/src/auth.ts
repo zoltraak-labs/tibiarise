@@ -34,16 +34,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
     ...devLoginProviders,
   ],
-  callbacks: {
-    jwt({ token, user }) {
-      if (user) {
-        token.id = user.id;
-      }
-      return token;
-    },
-    session({ session, token }) {
-      session.user.id = token.id as string;
-      return session;
-    },
-  },
+  // No id on session.user on purpose. Without an adapter it would be the
+  // Google account id in production but the database id under dev-login, and
+  // users may sign in before their User row exists. Server code resolves the
+  // database id by email with getSessionUserId() (src/lib/session-user.ts).
 });

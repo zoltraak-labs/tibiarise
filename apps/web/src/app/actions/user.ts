@@ -1,8 +1,14 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
+import {
+  clearOwnerData,
+  deleteStoredImages,
+} from "@/services/character-ownership/clear-owner-data";
 
 export async function toggleShowProfitOnHome(currentState: boolean) {
   const session = await auth();
@@ -82,7 +88,7 @@ export async function exportUserDataAction() {
     throw new Error("User not found");
   }
 
-  // 2. Fetch verification attempts
+  // 2. Fetch verification attempts (VerifyCharacter.userId holds the email)
   const verifications = await prisma.verifyCharacter.findMany({
     where: { userId: email },
   });
@@ -181,8 +187,10 @@ export async function deleteUserAccountAction() {
 
   const userId = user.id;
 
-  // 2. Perform transactional deletion of all related resources
-  await prisma.$transaction(async (tx) => {
+  // 2. Delete the user's own data and unlink their characters. Characters are
+  // public, cron-scraped Tibia data with experience history that other
+  // visitors still read, so they stay, just without an owner.
+  const blobKeys = await prisma.$transaction(async (tx) => {
     // A. Find all parties created by this user
     const userParties = await tx.party.findMany({
       where: { createdBy: userId },
@@ -203,32 +211,52 @@ export async function deleteUserAccountAction() {
     // D. Delete user's membership in any other parties
     await tx.partyMember.deleteMany({ where: { userId } });
 
-    // E. Find characters owned by this user
+    // E. Photos, profit entries, overlays and remaining memberships of the
+    // user's characters
     const userCharacters = await tx.character.findMany({
       where: { userId },
       select: { id: true },
     });
-    const charIds = userCharacters.map((c) => c.id);
+    const keys = await clearOwnerData(
+      tx,
+      userCharacters.map((c) => c.id),
+    );
 
-    if (charIds.length > 0) {
-      // F. Delete all profit entries and daily experience records for these characters
-      await tx.profitEntry.deleteMany({
-        where: { characterId: { in: charIds } },
-      });
-      await tx.dailyExperience.deleteMany({
-        where: { characterId: { in: charIds } },
-      });
-    }
+    // F. Unlink the characters; the next verification starts clean
+    await tx.character.updateMany({
+      where: { userId },
+      data: {
+        userId: null,
+        verified: false,
+        verifiedAt: null,
+        lastTradedFlag: null,
+        verificationAccountCreated: null,
+        lapsedOwnerId: null,
+      },
+    });
+    // Lapsed verifications point at this user too; drop the reference.
+    await tx.character.updateMany({
+      where: { lapsedOwnerId: userId },
+      data: { lapsedOwnerId: null },
+    });
 
-    // G. Delete character verification logs for this email
+    // G. Delete character verification codes (VerifyCharacter.userId holds
+    // the email)
     await tx.verifyCharacter.deleteMany({ where: { userId: email } });
 
-    // H. Delete the characters themselves
-    await tx.character.deleteMany({ where: { userId } });
+    // H. The overlay config cascades with the user; delete it explicitly
+    // anyway so the public OBS link dies even if that changes.
+    await tx.overlayConfig.deleteMany({ where: { userId } });
 
     // I. Finally, delete the User record
     await tx.user.delete({ where: { id: userId } });
+    return keys;
   });
+
+  // Files go only after the commit, so a rollback keeps them.
+  await deleteStoredImages(blobKeys);
+  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
 
   return { success: true };
 }

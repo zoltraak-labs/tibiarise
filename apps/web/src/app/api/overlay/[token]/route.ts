@@ -11,14 +11,22 @@ export async function GET(
   const { token } = await params;
   const config = await prisma.overlayConfig.findUnique({
     where: { token },
-    select: { characterId: true, style: true, color: true, blocks: true },
+    select: {
+      userId: true,
+      characterId: true,
+      style: true,
+      color: true,
+      blocks: true,
+    },
   });
   if (!config) {
     return NextResponse.json({ error: "notFound" }, { status: 404 });
   }
 
-  const character = await prisma.character.findUnique({
-    where: { id: config.characterId },
+  // The link only works while the config's owner still owns the character:
+  // a sold or unlinked character stops publishing to the old owner's OBS.
+  const character = await prisma.character.findFirst({
+    where: { id: config.characterId, userId: config.userId },
     select: { name: true },
   });
   const profile = character ? await getCharacterProfile(character.name) : null;
