@@ -2557,6 +2557,11 @@
     "title": "{name}'s RiseCard",
     "intro": "Your achievements as a card, ready to post. Download the image, send it from your phone or copy the link.",
     "backToProfile": "View profile",
+    "generate": {
+      "title": "Generate my card",
+      "placeholder": "Character name",
+      "button": "Generate my card"
+    },
     "rarityHint": "The frame follows the character's top achievement, from Novice to Legendary.",
     "meta": {
       "title": "{name}'s RiseCard | TibiaRise",

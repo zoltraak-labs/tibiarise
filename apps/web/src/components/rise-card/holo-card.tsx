@@ -236,7 +236,7 @@ export function HoloCard({
                 <span className={styles.stars}>
                   {"★".repeat(Math.max(1, data.stars))}
                 </span>{" "}
-                tibiarise.com
+                tibiarise.app
               </span>
               <span className={styles.flavor}>
                 {t("flavor", { days: data.trackedDays })}
