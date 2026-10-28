@@ -156,7 +156,17 @@ export function HoloCard({
               {!compact && (
                 <span className={styles.pill}>{t(`tiers.${data.tier}`)}</span>
               )}
-              <span className={styles.name}>{data.name}</span>
+              <span
+                className={`${styles.name} ${
+                  data.name.length > 18
+                    ? styles.nameLonger
+                    : data.name.length > 12
+                      ? styles.nameLong
+                      : ""
+                }`}
+              >
+                {data.name}
+              </span>
               <span className={styles.level}>
                 <small>LV</small>
                 <span>{data.level}</span>
