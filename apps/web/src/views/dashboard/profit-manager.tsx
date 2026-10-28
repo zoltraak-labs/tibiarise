@@ -63,7 +63,7 @@ export const ProfitManagerView: React.FC = () => {
       </div>
 
       {/* Header */}
-      <div className="flex items-end justify-between gap-4 pb-6 mb-6 border-b border-border">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6 mb-6 border-b border-border">
         <div>
           <h1 className="text-[30px] font-medium tracking-[-0.03em] text-ink mb-1">
             {t("title")}
@@ -71,7 +71,7 @@ export const ProfitManagerView: React.FC = () => {
           <p className="font-mono text-[12px] text-ink-3">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Character selector */}
           <div className="flex items-center gap-2">
             <Label
