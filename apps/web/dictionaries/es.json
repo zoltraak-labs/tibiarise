@@ -1995,7 +1995,8 @@
       "profit": "Profit",
       "parties": "Parties",
       "settings": "Configuración",
-      "overlay": "Para streamers"
+      "overlay": "Para streamers",
+      "companion": "Companion"
     },
     "Overlay": {
       "title": "Para streamers",
@@ -2086,6 +2087,34 @@
       "generateLink": "Crear enlace",
       "generateHint": "El enlace se crea con las opciones de al lado. Puedes cambiar el estilo después y el enlace sigue igual.",
       "linkCreated": "Enlace creado. Cópialo en OBS."
+    },
+    "Companion": {
+      "badge": "Nuevo · para Windows",
+      "title": "TibiaRise Companion",
+      "intro": "Funciona junto a Tibia y lleva tus logros, bestiario, bosses y subidas de nivel a tu perfil y a tu stream, sin escribir nada. Solo lee las capturas que el propio cliente guarda.",
+      "download": "Descargar para Windows",
+      "downloadSoon": "Descarga próximamente",
+      "platforms": "Windows 10 y 11 · macOS y Linux después",
+      "connectTitle": "Conectar la app",
+      "codeLabel": "Código que muestra la app",
+      "confirm": "Confirmar",
+      "connectHint": "Escribe el código que muestra la app. Solo tus personajes verificados reciben eventos.",
+      "connected": "App conectada",
+      "devicesTitle": "Dispositivos conectados",
+      "noDevices": "Todavía no hay dispositivos conectados.",
+      "deviceName": "PC con Windows",
+      "onlineNow": "En línea ahora",
+      "lastSeen": "Visto {when}",
+      "neverSeen": "Aún no apareció",
+      "disconnect": "Desconectar",
+      "disconnected": "Dispositivo desconectado",
+      "errors": {
+        "invalidCode": "Ese código no existe. Revisa lo que muestra la app.",
+        "expired": "Ese código expiró. La app ya muestra uno nuevo.",
+        "alreadyUsed": "Ese código ya se usó.",
+        "rateLimited": "Demasiados intentos. Espera unos minutos.",
+        "failed": "Algo salió mal. Inténtalo de nuevo."
+      }
     }
   },
   "Badges": {
