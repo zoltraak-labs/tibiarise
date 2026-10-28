@@ -2557,6 +2557,11 @@
     "title": "RiseCard de {name}",
     "intro": "A carta das conquistas, pronta para postar. Baixe a imagem, mande pelo celular ou copie o link.",
     "backToProfile": "Ver perfil",
+    "generate": {
+      "title": "Gerar meu card",
+      "placeholder": "Nome do personagem",
+      "button": "Gerar meu Card"
+    },
     "rarityHint": "A moldura muda com a maior conquista do personagem: de Novato a Lendário.",
     "meta": {
       "title": "RiseCard de {name} | TibiaRise",
