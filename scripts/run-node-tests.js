@@ -26,9 +26,14 @@ if (tests.length === 0) {
   process.exit(1);
 }
 
+// Node 22+ reads `--test` arguments as glob patterns, so a route folder like
+// `[inviteCode]` would match nothing and its tests would silently not run.
+// Wrap each glob metacharacter in a character class to match it literally.
+const literal = (path) => path.replace(/[[\]*?{}]/g, (char) => `[${char}]`);
+
 const result = spawnSync(
   process.execPath,
-  ["--import", "tsx", "--test", ...tests],
+  ["--import", "tsx", "--test", ...tests.map(literal)],
   { stdio: "inherit" },
 );
 

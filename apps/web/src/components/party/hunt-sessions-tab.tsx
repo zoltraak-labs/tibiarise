@@ -33,6 +33,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { addHuntSession, deleteHuntSession } from "@/app/actions/party.actions";
+import { summarizeHuntSession } from "@/domains/party-tracking/hunt-session-summary";
 import {
   findUnrecognizedPlayerNames,
   getPlayerMappingOptions,
@@ -41,6 +42,7 @@ import {
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
+  type PartyMember,
   useInvalidatePartyData,
   usePartyHuntSessions,
   useSearchHuntingPlaces,
@@ -57,75 +59,17 @@ const ICON_BUTTON =
 interface HuntSessionsTabProps {
   partyId: string;
   period?: string;
-  members?: any[];
+  members?: PartyMember[];
 }
 
-function parseSessionAnalyzer(raw: string) {
-  const lines = raw
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l !== "");
-  let loot = 0;
-  let supplies = 0;
-  let totalBalance = 0;
-  let huntName = "";
-  let duration: number | undefined;
-
-  // Header parsing
-  for (let i = 0; i < Math.min(lines.length, 10); i++) {
-    const line = lines[i];
-    const sessionMatch = line.match(/Session data:.*?Hunt Session:\s*(.+)/i);
-    const durationMatch = line.match(/Session:\s*(\d+):(\d+)(?::(\d+))?/i);
-    if (sessionMatch) huntName = sessionMatch[1].trim();
-    if (durationMatch) {
-      const hours = parseInt(durationMatch[1], 10);
-      const minutes = parseInt(durationMatch[2], 10);
-      duration = hours * 60 + minutes;
-    }
-  }
-
-  // Individual player parsing - logic from parse-players-data.ts
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    // Check if line is a player name (not starting with known header keywords)
-    if (
-      i >= 6 &&
-      !line.startsWith("Session data") &&
-      !line.startsWith("Session:") &&
-      !line.startsWith("Loot Type:") &&
-      !line.startsWith("Loot:") &&
-      !line.startsWith("Supplies:") &&
-      !line.startsWith("Balance:")
-    ) {
-      const nameMatch = line.match(/^(.*?)(?: \(Leader\))?$/);
-      if (nameMatch?.[1]) {
-        // Skip current line (name) and move to values
-        try {
-          const pLoot = parseInt(
-            (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-            10,
-          );
-          loot += pLoot;
-          const pSupplies = parseInt(
-            (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-            10,
-          );
-          supplies += pSupplies;
-          const pBalance = parseInt(
-            (lines[++i].split(": ")[1] || "0").replace(/,/g, ""),
-            10,
-          );
-          totalBalance += pBalance;
-          // Skip damage and healing
-          i += 2;
-        } catch (_e) {
-          // If parsing fails for one player, we might be at the end of the list
-        }
-      }
-    }
-  }
-
-  return { loot, supplies, balance: totalBalance, huntName, duration };
+// The roster the mapping helpers expect: renamed members are recognised by
+// their former names, and mappings point at character ids.
+function toRoster(members: PartyMember[]) {
+  return members.map((member) => ({
+    characterId: member.character.id,
+    name: member.character.name,
+    formerNames: member.character.formerNames,
+  }));
 }
 
 export function HuntSessionsTab({
@@ -162,15 +106,13 @@ export function HuntSessionsTab({
     setLoading(true);
 
     try {
+      // Loot, supplies, balance and duration are read from the log on the
+      // server with the same parser, so only the log itself is sent.
       let data: Parameters<typeof addHuntSession>[1];
       if (rawData) {
-        const parsed = parseSessionAnalyzer(rawData);
+        const parsed = summarizeHuntSession(rawData);
         data = {
-          huntName: huntName || parsed.huntName || "Unknown Hunt",
-          loot: parsed.loot,
-          supplies: parsed.supplies,
-          balance: parsed.balance,
-          duration: parsed.duration,
+          huntName: huntName || parsed?.huntName || "Unknown Hunt",
           rawSessionData: rawData,
           playerMappings: Object.keys(playerMappings).reduce(
             (acc, key) => {
@@ -183,12 +125,7 @@ export function HuntSessionsTab({
           ),
         };
       } else {
-        data = {
-          huntName: huntName || "Unknown Hunt",
-          loot: 0,
-          supplies: 0,
-          balance: 0,
-        };
+        data = { huntName: huntName || "Unknown Hunt" };
       }
 
       const result = await addHuntSession(partyId, data);
@@ -308,8 +245,8 @@ export function HuntSessionsTab({
                   onChange={(e) => {
                     const val = e.target.value;
                     setRawData(val);
-                    const parsed = parseSessionAnalyzer(val);
-                    if (parsed.huntName && !huntName) {
+                    const parsed = summarizeHuntSession(val);
+                    if (parsed?.huntName && !huntName) {
                       setHuntName(parsed.huntName);
                     }
                     const parsedData = parseSessionData(val);
@@ -318,12 +255,9 @@ export function HuntSessionsTab({
                       parsedData.players &&
                       members
                     ) {
-                      const memberNames = members.map(
-                        (member) => member.character.name,
-                      );
                       const unrecognized = findUnrecognizedPlayerNames(
                         parsedData.players,
-                        memberNames,
+                        toRoster(members),
                       );
                       setUnrecognizedPlayers(unrecognized);
                       const initialMappings: Record<string, string> = {};
@@ -393,7 +327,7 @@ export function HuntSessionsTab({
                           </SelectTrigger>
                           <SelectContent>
                             {getPlayerMappingOptions(
-                              members.map((member) => member.character.name),
+                              toRoster(members),
                               t("sessions.playerMappings.guestOption"),
                             ).map((option) => (
                               <SelectItem

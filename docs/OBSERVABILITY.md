@@ -46,10 +46,44 @@ must not: every readiness request consumes a database connection and query.
 
 Configure Coolify Scheduled Tasks with the following canonical jobs:
 
-| Job | Command | Schedule | Timezone |
-| --- | --- | --- | --- |
-| Seed experience | `node dist/index.js seed` | `0 */6 * * *` | `America/Sao_Paulo` |
-| Cleanup old data | `node dist/index.js cleanup` | `0 3 * * 0` | `America/Sao_Paulo` |
+| Job | Command | Schedule |
+| --- | --- | --- |
+| Seed experience | `node dist/index.js seed --berlin-hours=1,4,7,10,13,16,19,22` | `50 * * * *` |
+| Seed fallback after server save | `node dist/index.js seed --berlin-hours=11` | `5 * * * *` |
+| Housekeeping | `node dist/index.js cleanup --berlin-hours=4` | `30 * * * *` |
+| Ownership check | `node dist/index.js ownership --berlin-hours=2` | `30 * * * *` |
+| Rename merge | `node dist/index.js renames --berlin-hours=3` | `15 * * * *` |
+
+Coolify fires schedules in the server's time zone and has no per-task time
+zone. Server save follows Berlin's daylight saving, so no fixed schedule in
+another zone is right all year. Each task fires hourly and `--berlin-hours`
+lets it run only in the listed Berlin hours. Other runs log `cron.job.skipped`
+and exit 0, with no PostHog event. This works on any server zone with a
+whole-hour offset.
+
+Why these times: tibia.com refreshes the highscores once an hour (around :40,
+observed on 2026-10-28), not at server save, and a character's value only
+changes on a refresh after it logs out. Server save logs everyone out, so the
+first refresh after it (about 10:40 Berlin) is the only one with every
+character's experience as of that server save. The seed places each
+observation by when its data was produced (TibiaData's fetch time minus
+`highscore_age`) and assigns that first post-save refresh to the cycle the
+server save closed. The 10:50 run must catch it before the 11:40 refresh
+replaces it, so 11:05 is its fallback. The other runs keep "today, as of last
+logout" current. The hours above are Berlin hours, so they move with server
+save when daylight saving changes.
+
+`ownership`, `renames` and `seed` all call TibiaData, so keep them apart.
+`renames` asks TibiaData about characters missing from the latest closed
+cycle and joins a renamed character's old row into its new one (history,
+parties, profit, photos). It checks `RENAME_CHECK_LIMIT` characters per run
+(300). After deploying it, run it once by hand with a higher limit to work
+through renames that piled up before (`RENAME_CHECK_LIMIT=5000 node
+dist/index.js renames`, about one request per second). `backfill`
+is manual: run it once after deploying the snapshot-cycle migration
+(`node dist/index.js backfill`, add `BACKFILL_ALL=1` to rewrite all history).
+`SEED_WORLDS=Antica,Secura` limits a seed run to some worlds, for re-running
+a failed world by hand.
 
 Do not schedule `all`; it is for controlled manual execution. JSON logs carry
 `timestamp`, `level`, `service`, `environment`, `release`, `event`, `job`,
@@ -78,7 +112,7 @@ and this repository remain synchronized.
 ## Deployment checklist
 
 - Check `/api/health` externally and `/api/ready` against the deployment database.
-- Confirm both Coolify schedules, timezone, and commands.
+- Confirm the five Coolify schedules and their `--berlin-hours` flags.
 - Confirm alert recipients and test delivery for every route.
 - Search the committed diff for tokens, cookies, passwords, DSNs, and private keys.
 - Confirm analytics consent is unchanged.

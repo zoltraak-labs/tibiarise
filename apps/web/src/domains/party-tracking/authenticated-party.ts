@@ -24,9 +24,16 @@ export async function requirePartyMembership(
 ): Promise<PartyAccessResult> {
   const access = await currentPartyUser();
   if (!access.allowed) return access;
+  // Server actions take any JSON at runtime; a non-string id would reach
+  // Prisma and surface as a 500.
+  if (typeof partyId !== "string" || partyId.length === 0) {
+    return { allowed: false, status: 404, error: "Party not found" };
+  }
 
+  // A deleted party is soft-deleted (isActive false): it keeps its rows but
+  // nobody can act on it any more.
   const membership = await prisma.partyMember.findFirst({
-    where: { partyId, userId: access.userId },
+    where: { partyId, userId: access.userId, party: { isActive: true } },
     select: { id: true },
   });
   if (!membership) return { allowed: false, status: 403, error: "Forbidden" };
@@ -38,9 +45,14 @@ export async function requirePartyOwner(
 ): Promise<PartyAccessResult> {
   const access = await currentPartyUser();
   if (!access.allowed) return access;
+  // Server actions take any JSON at runtime; a non-string id would reach
+  // Prisma and surface as a 500.
+  if (typeof partyId !== "string" || partyId.length === 0) {
+    return { allowed: false, status: 404, error: "Party not found" };
+  }
 
   const party = await prisma.party.findFirst({
-    where: { id: partyId, createdBy: access.userId },
+    where: { id: partyId, createdBy: access.userId, isActive: true },
     select: { id: true },
   });
   if (!party) return { allowed: false, status: 403, error: "Forbidden" };

@@ -1,5 +1,6 @@
 "use server";
 
+import { closedSnapshotDateKey } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import {
@@ -9,45 +10,22 @@ import {
 
 async function _getHomeStats() {
   try {
-    // 1. Get Top 3 Gainers from Yesterday
-    // Fetch the 2 most recent distinct days using max/index to avoid scanning 15M rows.
-    const maxDateResult = await prisma.$queryRaw<{ date: string }[]>`
-      SELECT MAX(date) as date FROM "DailyExperience";
+    // 1. Top 3 gainers of the newest closed server-save cycle. Open cycles
+    // are still filling up, so they would rank only the worlds the cron has
+    // already visited. Both queries read the (dateKey, xpGained) index.
+    const [latest] = await prisma.$queryRaw<{ key: string | null }[]>`
+      SELECT MAX("dateKey") AS key FROM "DailyExperience"
+      WHERE "dateKey" <= ${closedSnapshotDateKey()}
     `;
-    const latestDate = maxDateResult[0]?.date;
-    const distinctDays: { day: string }[] = [];
-
-    if (latestDate) {
-      const latestDay = latestDate.substring(0, 10);
-      distinctDays.push({ day: latestDay });
-
-      // Get the maximum date before the start of the latest day
-      const prevDateResult = await prisma.$queryRaw<{ date: string }[]>`
-        SELECT MAX(date) as date FROM "DailyExperience" WHERE date < ${latestDay};
-      `;
-      const prevDate = prevDateResult[0]?.date;
-      if (prevDate) {
-        distinctDays.push({ day: prevDate.substring(0, 10) });
-      }
-    }
+    const latestKey = latest?.key ?? null;
 
     let topGainers: any[] = [];
 
-    if (distinctDays.length >= 2) {
-      const latestDay = distinctDays[0].day;
-
-      const getNextDay = (dayStr: string) => {
-        const date = new Date(`${dayStr}T00:00:00Z`);
-        date.setUTCDate(date.getUTCDate() + 1);
-        return date.toISOString().substring(0, 10);
-      };
-      const latestDayNext = getNextDay(latestDay);
-
-      // Use Prisma raw query with parameter substitution for safety
+    if (latestKey) {
       const result: any[] = await prisma.$queryRaw`
-            SELECT 
+            SELECT
                 c.id,
-                c.name as "characterName", 
+                c.name as "characterName",
                 de."xpGained" as "value",
                 de.level,
                 c.vocation as "vocation",
@@ -59,7 +37,9 @@ async function _getHomeStats() {
                 ON ci."characterId" = c.id
                 AND ci.kind = 'avatar'
                 AND ci.status = 'visible'
-            WHERE de.date >= ${latestDay} AND de.date < ${latestDayNext}
+            WHERE de."dateKey" = ${latestKey}
+              AND de."spanDays" = 1
+              AND de."xpGained" > 0
             ORDER BY de."xpGained" DESC
             LIMIT 3;
         `;

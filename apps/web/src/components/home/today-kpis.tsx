@@ -1,61 +1,14 @@
 "use client";
 
+import { nextServerSave as nextSharedServerSave } from "@tibiarise/shared/server-save";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { CountUp } from "@/components/shared/count-up";
 import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 
-/** Tibia runs server save at 10:00 in Central European time. */
-const SERVER_SAVE_ZONE = "Europe/Berlin";
-const SERVER_SAVE_HOUR = 10;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Wall-clock parts of an instant in the Berlin zone. */
-function zonedParts(instant: number) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: SERVER_SAVE_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(instant));
-  const value = (type: string) =>
-    Number(parts.find((part) => part.type === type)?.value);
-  return {
-    year: value("year"),
-    month: value("month"),
-    day: value("day"),
-    hour: value("hour"),
-    minute: value("minute"),
-    second: value("second"),
-  };
-}
-
-/** Next 10:00 in Berlin after `now`, as a Date. */
+/** Next server save after `now` (10:00 Europe/Berlin). */
 export function nextServerSave(now: Date = new Date()): Date {
-  const local = zonedParts(now.getTime());
-  const asUtc = Date.UTC(
-    local.year,
-    local.month - 1,
-    local.day,
-    SERVER_SAVE_HOUR,
-  );
-  const shown = zonedParts(asUtc);
-  const offset =
-    Date.UTC(
-      shown.year,
-      shown.month - 1,
-      shown.day,
-      shown.hour,
-      shown.minute,
-      shown.second,
-    ) - asUtc;
-  let target = asUtc - offset;
-  if (target <= now.getTime()) target += DAY_MS;
-  return new Date(target);
+  return nextSharedServerSave(now);
 }
 
 interface Highlight {

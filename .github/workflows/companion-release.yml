@@ -1,0 +1,66 @@
+name: Companion release
+
+# Builds the Windows installer for apps/companion and attaches it to a
+# GitHub release. Run it by hand or push a tag like companion-v0.1.0.
+# The installer is not code-signed yet and the app has no auto-updater.
+# It is also uploaded to the site's Vercel Blob store, which serves the
+# public download link (the repository is private).
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["companion-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: companion-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/companion -> target
+
+      - run: npm ci
+
+      - name: Download the OCR models
+        shell: bash
+        run: sh apps/companion/scripts/download-models.sh
+
+      - name: Test the Rust core
+        working-directory: apps/companion
+        shell: bash
+        env:
+          OCRS_MODELS_DIR: ${{ github.workspace }}/apps/companion/src-tauri/resources/models
+        run: cargo test --workspace --release
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/companion
+          args: --bundles nsis
+          tagName: companion-v__VERSION__
+          releaseName: TibiaRise Companion v__VERSION__
+          releaseBody: Windows installer for TibiaRise Companion. It is not code-signed yet, so Windows SmartScreen shows a warning on first run.
+          releaseDraft: true
+          prerelease: false
+
+      - name: Upload the installer to Vercel Blob
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node apps/companion/scripts/upload-installer.mjs

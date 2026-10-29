@@ -1,32 +1,13 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { requirePartyMembership } from "@/domains/party-tracking/authenticated-party";
+import {
+  createDropSchema,
+  dropCreateData,
+} from "@/domains/party-tracking/party-input";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
 
-const MAX_BIGINT = BigInt("9223372036854775807");
-
-const dropValueSchema = z
-  .union([z.string(), z.number().int().nonnegative().safe()])
-  .transform(String)
-  .pipe(
-    z
-      .string()
-      .regex(/^\d+$/)
-      .refine((value) => /^\d+$/.test(value) && BigInt(value) <= MAX_BIGINT),
-  );
-
-export const createDropSchema = z.object({
-  itemName: z.string().trim().min(1).max(255),
-  itemId: z.number().int().positive().optional(),
-  quantity: z.number().int().min(1),
-  value: dropValueSchema,
-  sold: z.boolean().optional().default(false),
-  source: z.string().trim().max(255).optional(),
-  currency: z.enum(["GOLD", "TIBIA_COIN"]).optional().default("GOLD"),
-  droppedAt: z.string().datetime({ offset: true }).optional(),
-  characterName: z.string().trim().max(255).optional(),
-});
+export { createDropSchema };
 
 type PartyDropsPostDependencies = {
   db: Pick<typeof prisma, "partyDrop">;
@@ -79,20 +60,8 @@ export function createPartyDropsPost({
         );
       }
 
-      const data = parsed.data;
       const drop = await db.partyDrop.create({
-        data: {
-          partyId,
-          itemName: data.itemName,
-          itemId: data.itemId,
-          quantity: data.quantity,
-          value: BigInt(data.value),
-          sold: data.sold,
-          source: data.source || undefined,
-          currency: data.currency,
-          droppedAt: data.droppedAt ? new Date(data.droppedAt) : new Date(),
-          characterName: data.characterName || undefined,
-        },
+        data: dropCreateData(partyId, parsed.data),
       });
 
       return NextResponse.json(serializeBigInt(drop), { status: 201 });

@@ -6,18 +6,28 @@ import {
   buildRiseCard,
   buildWeeklyRecap,
   nameFromRiseCardSlug,
-  playedDayOf,
   riseCardSlug,
 } from "./index";
 
 function profile(
-  table: Array<{ date: string; experience: number; level: number }>,
+  table: Array<{ day: string; experience: number; level: number }>,
   overrides: Partial<CharacterProfileData["character"]> = {},
 ): CharacterProfileData {
   let total = 9_000_000_000;
   const rows = [...table].reverse().map((entry) => {
     total += entry.experience;
-    return { ...entry, totalExperience: total };
+    // The cycle closes at the next day's server save.
+    const dateKey = new Date(Date.parse(`${entry.day}T00:00:00Z`) + 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    return {
+      ...entry,
+      date: `${dateKey}T09:40:00.000Z`,
+      dateKey,
+      spanDays: 1,
+      provisional: false,
+      totalExperience: total,
+    };
   });
   return {
     character: {
@@ -34,34 +44,22 @@ function profile(
       ...overrides,
     },
     experienceTable: rows.reverse(),
-    bestDayEver: { xp: 38_000_000, date: "2026-10-23T03:00:12.000Z" },
+    bestDayEver: { xp: 38_000_000, date: "2026-10-22" },
     pagination: { page: 1, pageSize: 30, total: 214, hasMore: true },
     indexEligible: true,
   };
 }
 
 const WEEK = [
-  { date: "2026-10-28T03:00:12.000Z", experience: 25_900_000, level: 1842 },
-  { date: "2026-10-27T03:00:12.000Z", experience: -1_400_000, level: 1841 },
-  { date: "2026-10-26T03:00:12.000Z", experience: 12_400_000, level: 1841 },
-  { date: "2026-10-25T03:00:12.000Z", experience: 38_200_000, level: 1840 },
-  { date: "2026-10-24T03:00:12.000Z", experience: 2_200_000, level: 1838 },
-  { date: "2026-10-23T03:00:12.000Z", experience: 14_600_000, level: 1838 },
-  { date: "2026-10-22T03:00:12.000Z", experience: 9_100_000, level: 1837 },
-  { date: "2026-10-21T03:00:12.000Z", experience: 8_000_000, level: 1836 },
+  { day: "2026-10-27", experience: 25_900_000, level: 1842 },
+  { day: "2026-10-26", experience: -1_400_000, level: 1841 },
+  { day: "2026-10-25", experience: 12_400_000, level: 1841 },
+  { day: "2026-10-24", experience: 38_200_000, level: 1840 },
+  { day: "2026-10-23", experience: 2_200_000, level: 1838 },
+  { day: "2026-10-22", experience: 14_600_000, level: 1838 },
+  { day: "2026-10-21", experience: 9_100_000, level: 1837 },
+  { day: "2026-10-20", experience: 8_000_000, level: 1836 },
 ];
-
-test("playedDayOf maps a server-save snapshot to the day hunted", () => {
-  // A run timestamp closes the previous day.
-  assert.equal(playedDayOf("2026-10-28T03:00:12.000Z"), "2026-10-27");
-  assert.equal(playedDayOf("2026-11-01T03:00:12.000Z"), "2026-10-31");
-  // Values that already are a hunted day pass through.
-  assert.equal(playedDayOf("2026-10-27"), "2026-10-27");
-  assert.equal(
-    playedDayOf("2026-10-28T03:00:12.000Z", "2026-10-26"),
-    "2026-10-26",
-  );
-});
 
 test("buildRiseCard reads the profile the way the overlay does", () => {
   const card = buildRiseCard(profile(WEEK));

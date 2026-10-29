@@ -502,6 +502,27 @@ async function refreshRarity(): Promise<void> {
   ]);
 }
 
+/**
+ * Counts the server saves no one counted yet and saves the collection and
+ * performance marks. Cheap when nothing is new, so `cleanup` runs it before
+ * deleting old days: no server save is dropped uncounted.
+ */
+export async function countNewDays(
+  options: AchievementsOptions = {},
+): Promise<number> {
+  const families = await loadWorldFamilies();
+  if (options.backfill) {
+    // The one run where a tier may fall: marks restart from the data we have.
+    await prisma.characterAchievement.deleteMany({});
+  }
+  const ids = await charactersWithNewDays(Boolean(options.backfill));
+  let processed = 0;
+  for (const group of chunks(ids, CHARACTER_BATCH)) {
+    processed += await processBatch(group, families, options);
+  }
+  return processed;
+}
+
 export async function runAchievements(
   options: AchievementsOptions = {},
 ): Promise<{
@@ -525,18 +546,7 @@ export async function runAchievements(
   } catch (error) {
     console.warn("World sync failed, using stored worlds", error);
   }
-  const families = await loadWorldFamilies();
-
-  if (options.backfill) {
-    // The one run where a tier may fall: marks restart from the data we have.
-    await prisma.characterAchievement.deleteMany({});
-  }
-
-  const ids = await charactersWithNewDays(Boolean(options.backfill));
-  let charactersProcessed = 0;
-  for (const group of chunks(ids, CHARACTER_BATCH)) {
-    charactersProcessed += await processBatch(group, families, options);
-  }
+  const charactersProcessed = await countNewDays(options);
 
   const tiersRaised = await applyPercentiles();
   const framesUpdated = await refreshFrames(startedAt);

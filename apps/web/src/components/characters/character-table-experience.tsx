@@ -2,10 +2,14 @@
 
 import { ClockCounterClockwise } from "@phosphor-icons/react";
 import { Card, Skeleton } from "@tibiarise/ui";
-import moment from "moment";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
+import {
+  type AppLocale,
+  calendarDay,
+  formatDate,
+  formatNumber,
+} from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { useCharacterHistory } from "./use-character-history";
 
@@ -14,6 +18,13 @@ const PAGE_ROWS = 30;
 
 const headerClass =
   "px-3.5 py-1.5 text-[12px] font-medium text-ink-3 first:text-left";
+
+/** Signed gain: deaths show as a loss instead of looking like a rest day. */
+function formatGain(experience: number, locale: AppLocale): string {
+  if (experience > 0) return `+${formatNumber(experience, locale)}`;
+  if (experience < 0) return `−${formatNumber(-experience, locale)}`;
+  return "—";
+}
 
 /** Daily XP log: the latest days first, expandable to the full history. */
 export const ExperienceTable = () => {
@@ -101,22 +112,40 @@ export const ExperienceTable = () => {
             </tr>
           </thead>
           <tbody>
+            {data.currentCycle && (
+              <tr>
+                <td className="rounded-l-xl px-3.5 py-[11px] text-ink-3">
+                  {t("diary.today")}
+                </td>
+                <td
+                  className={`px-3.5 py-[11px] text-right font-medium ${
+                    data.currentCycle.experience > 0
+                      ? "text-[var(--voc-text)]"
+                      : "text-ink-3"
+                  }`}
+                >
+                  {formatGain(data.currentCycle.experience, locale)}
+                </td>
+                <td className="px-3.5 py-[11px] text-right text-ink">
+                  {formatNumber(data.currentCycle.level, locale)}
+                </td>
+                <td className="rounded-r-xl px-3.5 py-[11px] text-right text-ink-3">
+                  {formatNumber(data.currentCycle.totalExperience, locale)}
+                </td>
+              </tr>
+            )}
             {rows.map((day, index) => {
               const older = rows[index + 1];
               const leveledUp = older !== undefined && day.level > older.level;
               const stripe = index % 2 === 0 ? "bg-paper-3" : "";
               return (
-                <tr key={day.date}>
+                <tr key={day.dateKey}>
                   <td className={`${stripe} rounded-l-xl px-3.5 py-[11px]`}>
-                    {formatDate(
-                      moment(day.date).subtract(1, "day").toDate(),
-                      locale,
-                      {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                      },
-                    )}
+                    {formatDate(calendarDay(day.day), locale, {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })}
                   </td>
                   <td
                     className={`${stripe} px-3.5 py-[11px] text-right font-medium ${
@@ -125,9 +154,12 @@ export const ExperienceTable = () => {
                         : "text-ink-3"
                     }`}
                   >
-                    {day.experience > 0
-                      ? `+${formatNumber(day.experience, locale)}`
-                      : "—"}
+                    {formatGain(day.experience, locale)}
+                    {day.spanDays > 1 && (
+                      <span className="ml-1.5 text-[12px] font-normal text-ink-3">
+                        {t("diary.spanDays", { n: day.spanDays })}
+                      </span>
+                    )}
                   </td>
                   <td className={`${stripe} px-3.5 py-[11px] text-right`}>
                     <span

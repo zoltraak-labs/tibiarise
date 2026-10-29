@@ -47,7 +47,7 @@ export async function POST(
   { params }: { params: Promise<{ name: string }> },
 ) {
   const { name } = await params;
-  const { allowed } = rateLimit(
+  const { allowed } = await rateLimit(
     `char-image:${getClientIp(request)}`,
     10,
     60_000,
@@ -76,7 +76,20 @@ export async function POST(
 
   const store = getCharacterImageStore();
   const characterId = owned.character.id;
+  const slot = {
+    characterId_kind: { characterId, kind: kind as CharacterImageKind },
+  };
   let uploadedKey: string | null = null;
+
+  // A moderator hid this slot. Uploading must not bring it back; only a
+  // moderator's restore or delete reopens it.
+  const previous = await prisma.characterImage.findUnique({
+    where: slot,
+    select: { id: true, status: true, storageKey: true },
+  });
+  if (previous?.status === "hidden") {
+    return NextResponse.json({ error: "imageHidden" }, { status: 403 });
+  }
 
   try {
     const input = Buffer.from(await file.arrayBuffer());
@@ -84,12 +97,6 @@ export async function POST(
       input,
       kind as CharacterImageKind,
     );
-    const previous = await prisma.characterImage.findUnique({
-      where: {
-        characterId_kind: { characterId, kind: kind as CharacterImageKind },
-      },
-      select: { storageKey: true },
-    });
 
     // Object storage when configured; otherwise the bytes stay in Postgres.
     const stored = store
@@ -109,14 +116,27 @@ export async function POST(
       url: stored?.url ?? null,
       storageKey: stored?.key ?? null,
     };
-    const saved = await prisma.characterImage.upsert({
-      where: {
-        characterId_kind: { characterId, kind: kind as CharacterImageKind },
-      },
-      create: { characterId, kind: kind as CharacterImageKind, ...fields },
-      update: { ...fields, status: "visible" },
-      select: { id: true, url: true },
-    });
+    let saved: { id: string; url: string | null };
+    if (previous) {
+      // Only replaces a still-visible row: a hide that landed during the
+      // upload wins, and the new file goes away with it.
+      const { count } = await prisma.characterImage.updateMany({
+        where: { id: previous.id, status: "visible" },
+        data: fields,
+      });
+      if (count === 0) {
+        if (store && uploadedKey) {
+          await store.delete(uploadedKey).catch(() => {});
+        }
+        return NextResponse.json({ error: "imageHidden" }, { status: 403 });
+      }
+      saved = { id: previous.id, url: fields.url };
+    } else {
+      saved = await prisma.characterImage.create({
+        data: { characterId, kind: kind as CharacterImageKind, ...fields },
+        select: { id: true, url: true },
+      });
+    }
     uploadedKey = null;
 
     // The old file is no longer referenced; a failed cleanup only leaves an
@@ -170,9 +190,15 @@ export async function DELETE(
   };
   const existing = await prisma.characterImage.findMany({
     where,
-    select: { storageKey: true },
+    select: { status: true, storageKey: true },
   });
-  await prisma.characterImage.deleteMany({ where });
+  // Removing a hidden image would reopen the slot for a new upload.
+  if (existing.some((image) => image.status === "hidden")) {
+    return NextResponse.json({ error: "imageHidden" }, { status: 403 });
+  }
+  await prisma.characterImage.deleteMany({
+    where: { ...where, status: "visible" },
+  });
   const store = getCharacterImageStore();
   if (store) {
     for (const { storageKey } of existing) {

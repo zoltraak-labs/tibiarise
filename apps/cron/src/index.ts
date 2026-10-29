@@ -1,9 +1,12 @@
 import "dotenv/config";
 import { runAchievements } from "./achievements";
-import { deleteOldExperience } from "./delete-old-experience";
+import { backfillSnapshots } from "./backfill-snapshots";
+import { checkCharacterOwnership } from "./check-character-ownership";
+import { cleanup } from "./cleanup";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
-import { executeCommand } from "./lib/runner";
+import { executeCommand, parseBerlinHours } from "./lib/runner";
+import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { seedPlayersExperience } from "./seed-experience";
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
@@ -11,11 +14,15 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
     jobs: {
       seed: seedPlayersExperience,
       achievements: () => runAchievements(),
-      cleanup: deleteOldExperience,
+      cleanup,
+      ownership: checkCharacterOwnership,
+      renames: mergeRenamedCharacters,
+      backfill: backfillSnapshots,
     },
     log,
     posthog,
     scheduleLabel: process.env.CRON_SCHEDULE_LABEL,
+    berlinHours: parseBerlinHours(args.slice(1)),
   });
 }
 

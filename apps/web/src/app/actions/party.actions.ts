@@ -1,11 +1,25 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import type { z } from "zod";
 import {
   currentPartyUser,
   requirePartyMembership,
   requirePartyOwner,
 } from "@/domains/party-tracking/authenticated-party";
+import {
+  createDropSchema,
+  createPartySchema,
+  dropCreateData,
+  dropUpdateData,
+  partyUpdateData,
+  updateDropSchema,
+  updatePartySchema,
+} from "@/domains/party-tracking/party-input";
+import {
+  newInviteCode,
+  resolvePartyInvite,
+} from "@/domains/party-tracking/party-invite";
 import {
   type AddHuntSessionInput,
   HuntSessionValidationError,
@@ -13,7 +27,7 @@ import {
 } from "@/domains/party-tracking/persist-hunt-session";
 import { allocatePublicPartySlug } from "@/domains/party-tracking/public-party-slug";
 import { prisma } from "@/lib/db";
-import { signInviteToken, verifyInviteToken } from "@/lib/jwt";
+import { signInviteToken } from "@/lib/jwt";
 import { serializeBigInt } from "@/lib/serialize";
 import {
   partyAccessFailure as denied,
@@ -77,7 +91,11 @@ async function findDropForMember(
   if (!drop) return failure("NOT_FOUND");
 
   const membership = await prisma.partyMember.findFirst({
-    where: { partyId: drop.partyId, userId: access.userId },
+    where: {
+      partyId: drop.partyId,
+      userId: access.userId,
+      party: { isActive: true },
+    },
     select: { id: true },
   });
   if (!membership) return failure("FORBIDDEN");
@@ -87,18 +105,29 @@ async function findDropForMember(
 
 // ─── Party CRUD ─────────────────────────────────────────────────────────────
 
-export async function createParty(data: {
-  name: string;
-  description?: string;
-  characterId: string;
-}): Promise<PartyActionResult<unknown>> {
+export async function createParty(
+  input: z.input<typeof createPartySchema>,
+): Promise<PartyActionResult<unknown>> {
   const access = await currentPartyUser();
   if (!access.allowed) return denied(access);
+
+  const parsed = createPartySchema.safeParse(input);
+  if (!parsed.success) return failure("VALIDATION_ERROR");
+  const data = parsed.data;
+
+  // The leader joins with one of their own characters, like acceptInvite.
+  const character = await prisma.character.findUnique({
+    where: { id: data.characterId },
+    select: { userId: true },
+  });
+  if (!character || character.userId !== access.userId) {
+    return failure("FORBIDDEN");
+  }
 
   const party = await prisma.party.create({
     data: {
       name: data.name,
-      description: data.description,
+      description: data.description || undefined,
       createdBy: access.userId,
       members: {
         create: {
@@ -108,9 +137,7 @@ export async function createParty(data: {
         },
       },
     },
-    include: {
-      members: { include: { character: true } },
-    },
+    select: { id: true, name: true, description: true, createdAt: true },
   });
 
   revalidatePath("/dashboard/party");
@@ -119,19 +146,30 @@ export async function createParty(data: {
 
 export async function updateParty(
   partyId: string,
-  data: { name?: string; description?: string },
+  input: z.input<typeof updatePartySchema>,
 ): Promise<PartyActionResult<unknown>> {
   const access = await requirePartyOwner(partyId);
   if (!access.allowed) return denied(access);
+
+  const parsed = updatePartySchema.safeParse(input);
+  if (!parsed.success) return failure("VALIDATION_ERROR");
 
   // Renaming deliberately leaves the slug alone: it is the party's public URL,
   // and a rename should not break links that are already out there.
   const updated = await prisma.party.update({
     where: { id: partyId },
-    data,
+    data: partyUpdateData(parsed.data),
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      maxMembers: true,
+      updatedAt: true,
+    },
   });
 
   revalidatePath("/dashboard/party");
+  updateTag("public-party");
   return succeed(serializeBigInt(updated));
 }
 
@@ -141,12 +179,15 @@ export async function deleteParty(
   const access = await requirePartyOwner(partyId);
   if (!access.allowed) return denied(access);
 
+  // Parties are soft-deleted, here and in DELETE /api/party-manager/[id]:
+  // every access check treats an inactive party as gone.
   await prisma.party.update({
     where: { id: partyId },
     data: { isActive: false },
   });
 
   revalidatePath("/dashboard/party");
+  updateTag("public-party");
   return succeed({ success: true as const });
 }
 
@@ -158,49 +199,98 @@ export async function getInviteLink(
   const access = await requirePartyOwner(partyId);
   if (!access.allowed) return denied(access);
 
-  const token = await signInviteToken(partyId);
+  const party = await prisma.party.findUnique({
+    where: { id: partyId },
+    select: { inviteCode: true },
+  });
+  if (!party) return failure("NOT_FOUND");
+
+  const token = await signInviteToken(partyId, party.inviteCode);
   return succeed({ inviteCode: token });
 }
+
+class PartyFullError extends Error {}
+class AlreadyMemberError extends Error {}
 
 export async function acceptInvite(
   inviteCode: string,
   characterId: string,
-): Promise<PartyActionResult<unknown>> {
+): Promise<PartyActionResult<{ id: string; name: string }>> {
   const access = await currentPartyUser();
   if (!access.allowed) return denied(access);
 
-  const partyId = await verifyInviteToken(inviteCode);
-  if (!partyId) return failure("INVALID_INVITE");
+  if (typeof inviteCode !== "string" || typeof characterId !== "string") {
+    return failure("VALIDATION_ERROR");
+  }
 
-  const party = await prisma.party.findUnique({
-    where: { id: partyId },
-    include: { members: true },
-  });
-  if (!party?.isActive) return failure("NOT_FOUND");
+  const partyId = await resolvePartyInvite(inviteCode);
+  if (!partyId) return failure("INVALID_INVITE");
 
   // Check character belongs to user
   const character = await prisma.character.findUnique({
     where: { id: characterId },
+    select: { userId: true },
   });
   if (!character || character.userId !== access.userId) {
     return failure("FORBIDDEN");
   }
 
-  // Check if user already is a member
-  const alreadyMember = party.members.some((m) => m.userId === access.userId);
-  if (alreadyMember) return failure("ALREADY_MEMBER");
+  try {
+    const party = await prisma.$transaction(async (tx) => {
+      // Locking the party row serialises concurrent joins, so the member
+      // count read below is still true when the insert lands.
+      await tx.$queryRaw`SELECT 1 FROM "Party" WHERE "id" = ${partyId} FOR UPDATE`;
 
-  await prisma.partyMember.create({
-    data: {
-      partyId: party.id,
-      userId: access.userId,
-      characterId,
-      isLeader: false,
-    },
-  });
+      const current = await tx.party.findUnique({
+        where: { id: partyId },
+        select: {
+          id: true,
+          name: true,
+          isActive: true,
+          maxMembers: true,
+          members: { select: { userId: true, characterId: true } },
+        },
+      });
+      if (!current?.isActive) return null;
 
-  revalidatePath("/dashboard/party");
-  return succeed(serializeBigInt(party));
+      if (
+        current.members.some(
+          (member) =>
+            member.userId === access.userId ||
+            member.characterId === characterId,
+        )
+      ) {
+        throw new AlreadyMemberError();
+      }
+      if (current.members.length >= current.maxMembers) {
+        throw new PartyFullError();
+      }
+
+      await tx.partyMember.create({
+        data: {
+          partyId: current.id,
+          userId: access.userId,
+          characterId,
+          isLeader: false,
+        },
+      });
+      return { id: current.id, name: current.name };
+    });
+    if (!party) return failure("NOT_FOUND");
+
+    revalidatePath("/dashboard/party");
+    return succeed(party);
+  } catch (error) {
+    // The unique indexes on PartyMember back the check above.
+    if (
+      error instanceof AlreadyMemberError ||
+      isUniqueConstraintViolation(error)
+    ) {
+      return failure("ALREADY_MEMBER");
+    }
+    if (error instanceof PartyFullError) return failure("PARTY_FULL");
+    throw error;
+  }
 }
 
 export async function removeMember(
@@ -209,15 +299,29 @@ export async function removeMember(
 ): Promise<PartyActionResult<{ success: true }>> {
   const access = await requirePartyOwner(partyId);
   if (!access.allowed) return denied(access);
+  if (typeof memberId !== "string") return failure("VALIDATION_ERROR");
 
-  // deleteMany keeps a stale member id from raising P2025, which would surface
-  // as a 500 rather than a missing row.
-  const removed = await prisma.partyMember.deleteMany({
-    where: { id: memberId, partyId },
+  // The owner's own membership holds the party together.
+  const removed = await prisma.$transaction(async (tx) => {
+    // deleteMany keeps a stale member id from raising P2025, which would
+    // surface as a 500 rather than a missing row.
+    const result = await tx.partyMember.deleteMany({
+      where: { id: memberId, partyId, userId: { not: access.userId } },
+    });
+    if (result.count > 0) {
+      // Rotating the code revokes every invite link signed before, so the
+      // removed member cannot come back with the link they joined with.
+      await tx.party.update({
+        where: { id: partyId },
+        data: { inviteCode: newInviteCode() },
+      });
+    }
+    return result.count;
   });
-  if (removed.count === 0) return failure("NOT_FOUND");
+  if (removed === 0) return failure("NOT_FOUND");
 
   revalidatePath("/dashboard/party");
+  updateTag("public-party");
   return succeed({ success: true as const });
 }
 
@@ -232,22 +336,28 @@ export async function addHuntSession(
 
   const members = await prisma.partyMember.findMany({
     where: { partyId },
-    include: { character: true },
+    select: {
+      character: { select: { id: true, name: true, formerNames: true } },
+    },
   });
 
   try {
     const session = await persistHuntSession(
       (args) => prisma.huntSession.create(args),
       partyId,
-      members.map((member) => member.character.name),
+      members.map((member) => ({
+        characterId: member.character.id,
+        name: member.character.name,
+        formerNames: member.character.formerNames,
+      })),
       data,
     );
 
     revalidatePath(`/dashboard/party/${partyId}`);
     return succeed(serializeBigInt(session));
   } catch (error) {
-    // Player mappings come from the client, so a bad one is invalid input and
-    // not a server fault. Anything else is still a fault and keeps throwing.
+    // Session input and player mappings come from the client, so a bad one is
+    // invalid input and not a server fault. Anything else keeps throwing.
     if (error instanceof HuntSessionValidationError) {
       return failure("VALIDATION_ERROR");
     }
@@ -268,7 +378,11 @@ export async function deleteHuntSession(
   if (!session) return failure("NOT_FOUND");
 
   const membership = await prisma.partyMember.findFirst({
-    where: { partyId: session.partyId, userId: access.userId },
+    where: {
+      partyId: session.partyId,
+      userId: access.userId,
+      party: { isActive: true },
+    },
     select: { id: true },
   });
   if (!membership) return failure("FORBIDDEN");
@@ -283,34 +397,16 @@ export async function deleteHuntSession(
 
 export async function addDrop(
   partyId: string,
-  data: {
-    itemName: string;
-    itemId?: number;
-    quantity: number;
-    value: number;
-    sold?: boolean;
-    source?: string;
-    currency?: "GOLD" | "TIBIA_COIN";
-    droppedAt?: string;
-    characterName?: string;
-  },
+  data: z.input<typeof createDropSchema>,
 ): Promise<PartyActionResult<unknown>> {
   const access = await requirePartyMembership(partyId);
   if (!access.allowed) return denied(access);
 
+  const parsed = createDropSchema.safeParse(data);
+  if (!parsed.success) return failure("VALIDATION_ERROR");
+
   const drop = await prisma.partyDrop.create({
-    data: {
-      partyId,
-      itemName: data.itemName,
-      itemId: data.itemId,
-      quantity: data.quantity,
-      value: BigInt(data.value),
-      sold: data.sold || false,
-      source: data.source,
-      currency: data.currency || "GOLD",
-      droppedAt: data.droppedAt ? new Date(data.droppedAt) : new Date(),
-      characterName: data.characterName,
-    },
+    data: dropCreateData(partyId, parsed.data),
   });
 
   revalidatePath(`/dashboard/party/${partyId}`);
@@ -346,29 +442,20 @@ export async function toggleDropSold(
 
 export async function updateDrop(
   dropId: string,
-  data: {
-    quantity?: number;
-    value?: number;
-    sold?: boolean;
-    source?: string;
-    currency?: "GOLD" | "TIBIA_COIN";
-    droppedAt?: string;
-  },
+  data: z.input<typeof updateDropSchema>,
 ): Promise<PartyActionResult<unknown>> {
   const drop = await findDropForMember(dropId);
   if (!drop.ok) return drop;
 
-  const updateData: Record<string, unknown> = { ...data };
-  if (data.value !== undefined) {
-    updateData.value = BigInt(data.value);
-  }
-  if (data.droppedAt) {
-    updateData.droppedAt = new Date(data.droppedAt);
-  }
+  // Never spread the client payload into Prisma: the strict schema rejects
+  // unknown keys (partyId, relation writes) and dropUpdateData copies only
+  // the whitelisted fields.
+  const parsed = updateDropSchema.safeParse(data);
+  if (!parsed.success) return failure("VALIDATION_ERROR");
 
   const updated = await prisma.partyDrop.update({
     where: { id: dropId },
-    data: updateData,
+    data: dropUpdateData(parsed.data),
   });
 
   revalidatePath(`/dashboard/party/${drop.data.partyId}`);
@@ -384,7 +471,8 @@ export async function togglePublicProfile(
   if (!access.allowed) return denied(access);
 
   const party = await prisma.party.findFirst({
-    where: { id: partyId, createdBy: access.userId },
+    where: { id: partyId, createdBy: access.userId, isActive: true },
+    select: { id: true, name: true, slug: true, isPublic: true },
   });
   if (!party) return failure("FORBIDDEN");
 
@@ -397,6 +485,7 @@ export async function togglePublicProfile(
       const updated = await prisma.party.update({
         where: { id: partyId },
         data: { isPublic: newIsPublic, slug },
+        select: { id: true, isPublic: true, slug: true },
       });
 
       revalidatePath(`/dashboard/party/${partyId}`);
@@ -429,6 +518,7 @@ export async function updatePartyPublicView(
   const updated = await prisma.party.update({
     where: { id: partyId },
     data: { publicView },
+    select: { id: true, publicView: true },
   });
 
   revalidatePath(`/dashboard/party/${partyId}`);

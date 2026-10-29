@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CountUp } from "@/components/shared/count-up";
 import {
   type AppLocale,
+  calendarDay,
   formatCompact,
   formatDate,
   formatNumber,
@@ -106,9 +107,7 @@ export function CharacterKpis() {
   const activeDays = last30.filter((day) => day.experience > 0).length;
   const levelsGained = last30[0].level - last30[last30.length - 1].level;
   const streak = data.character.streak ?? 0;
-  // Snapshot dates are the server save that closes the day before.
-  const bestDate = new Date(bestDay.date);
-  bestDate.setDate(bestDate.getDate() - 1);
+  const bestDate = calendarDay(bestDay.day);
 
   const xp30 = splitCompact(formatCompact(total, locale));
   const avg = splitCompact(formatCompact(average, locale));

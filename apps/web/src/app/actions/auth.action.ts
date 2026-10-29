@@ -29,7 +29,7 @@ export const requestLoginCodeAction = async (
   if (!parsed.success) return { ok: false };
   const email = normalizeEmail(parsed.data);
 
-  if (!rateLimit(`login-code:${email}`, 3, 10 * 60 * 1000).allowed) {
+  if (!(await rateLimit(`login-code:${email}`, 3, 10 * 60 * 1000)).allowed) {
     return { ok: false };
   }
   try {
@@ -49,7 +49,10 @@ export const verifyLoginCodeAction = async (
   callbackUrl?: string,
 ): Promise<{ ok: false }> => {
   const redirectTo = sanitizeCallbackUrl(callbackUrl);
-  if (!rateLimit(`login-verify:${normalizeEmail(email)}`, 10, 600000).allowed) {
+  if (
+    !(await rateLimit(`login-verify:${normalizeEmail(email)}`, 10, 600_000))
+      .allowed
+  ) {
     return { ok: false };
   }
   try {

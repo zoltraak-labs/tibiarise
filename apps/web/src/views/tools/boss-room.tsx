@@ -16,46 +16,56 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
+import {
+  type BossMechanicProjection,
+  type BossRoomParticipantProjection,
+  type BossRoomProjection,
+  bossMechanicsSchema,
+  bossRoomElapsedMs,
+  dueMechanicAlert,
+  MECHANIC_MAX_INTERVAL_SECONDS,
+  PARTICIPANT_HEARTBEAT_MS,
+} from "@/domains/boss-room";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 
 const MECHANIC_COLORS = ["#FF8FC4", "#8C8DFF", "#F6D365"] as const;
 const PERSON_COLORS = ["#FFD25E", "#8C8DFF", "#6BE3A2", "#FFA676", "#FF8FC4"];
 
-interface Participant {
+type Participant = BossRoomParticipantProjection;
+/** Number inputs hold NaN while empty; validation happens on save. */
+type Mechanic = BossMechanicProjection;
+type RoomState = BossRoomProjection;
+
+/** This tab's seat in the room: the id is public, the token is its secret. */
+interface Seat {
   id: string;
-  name: string;
-  audio: boolean;
+  token: string;
 }
 
-/** Random id for this tab, so the room can tell who is connected. */
-function getParticipantId() {
-  const key = "rise-room-participant";
+function seatKey(inviteCode: string) {
+  return `rise-room-participant-${inviteCode}`;
+}
+
+function loadSeat(inviteCode: string): Seat | null {
   try {
-    const stored = sessionStorage.getItem(key);
-    if (stored) return stored;
-    const id = crypto.randomUUID();
-    sessionStorage.setItem(key, id);
-    return id;
+    const stored = JSON.parse(
+      sessionStorage.getItem(seatKey(inviteCode)) ?? "null",
+    );
+    return typeof stored?.id === "string" && typeof stored?.token === "string"
+      ? stored
+      : null;
   } catch {
-    return crypto.randomUUID();
+    return null;
   }
 }
 
-interface Mechanic {
-  id: string;
-  name: string;
-  intervalSeconds: number;
-  voiceAlert: string;
-  preAlertSeconds: number;
-}
-
-interface RoomState {
-  status: "IDLE" | "RUNNING" | "PAUSED";
-  startedAt: string | null;
-  pausedAt: string | null;
-  elapsedMs: number;
-  mechanics: Mechanic[];
-  bossName: string;
+function storeSeat(inviteCode: string, seat: Seat | null) {
+  try {
+    if (seat) sessionStorage.setItem(seatKey(inviteCode), JSON.stringify(seat));
+    else sessionStorage.removeItem(seatKey(inviteCode));
+  } catch {
+    // Storage blocked: the seat lives for this page only.
+  }
 }
 
 interface BossRoomViewProps {
@@ -72,7 +82,8 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   const { data: myCharacters } = useGetUserCharacters(
     session?.user?.email ?? "",
   );
-  const [participantId, setParticipantId] = useState<string | null>(null);
+  const [seat, setSeat] = useState<Seat | null>(null);
+  const participantId = seat?.id ?? null;
   const [participants, setParticipants] = useState<Participant[]>([]);
 
   const translateText = useCallback(
@@ -116,6 +127,43 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   // Refs for precise time loops
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSpokenRef = useRef<Record<string, number>>({});
+  // Server clock minus this browser's clock, so every companion computes the
+  // same combat time even when their system clocks disagree.
+  const clockOffsetRef = useRef(0);
+  const versionRef = useRef(initialRoom.version);
+
+  /**
+   * Applies a room projection unless a newer version is already shown, so
+   * events that arrive out of order (action response vs stream) never roll
+   * the room back. `receivedAt` is this browser's time when serverNow was
+   * produced, used to refresh the clock offset.
+   */
+  const applyRoom = useCallback(
+    (
+      next: RoomState,
+      receivedAt: number,
+      kind: "sync" | "update" | "action",
+    ) => {
+      clockOffsetRef.current = next.serverNow - receivedAt;
+      const isNewer = next.version > versionRef.current;
+      if (
+        !isNewer &&
+        !(kind === "sync" && next.version === versionRef.current)
+      ) {
+        return;
+      }
+      versionRef.current = next.version;
+      setRoom(next);
+      setEditMechanics(next.mechanics);
+      if (kind === "update" && isNewer) toast.info(t("roomUpdated"));
+    },
+    [t],
+  );
+
+  useEffect(() => {
+    // First guess from the server render; the stream's sync refines it.
+    clockOffsetRef.current = initialRoom.serverNow - Date.now();
+  }, [initialRoom.serverNow]);
 
   // Check if current browser is the host on mount
   useEffect(() => {
@@ -149,39 +197,54 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     }
   }, [inviteCode]);
 
-  // Connect to SSE Endpoint to receive real-time sync packets
+  // Real-time sync. The server closes each stream after ~50s and the browser
+  // reconnects on its own (sending Last-Event-ID). EventSource gives up on
+  // error responses such as 429, so those reconnect here with a backoff.
   useEffect(() => {
-    const pid = getParticipantId();
-    setParticipantId(pid);
-    const eventSource = new EventSource(
-      `/api/rooms/${inviteCode}/events?pid=${encodeURIComponent(pid)}`,
-    );
+    let source: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let failures = 0;
 
-    eventSource.addEventListener("room-sync", (event: MessageEvent) => {
-      const data = JSON.parse(event.data);
-      setRoom(data);
-      setEditMechanics(data.mechanics);
-    });
+    const connect = () => {
+      source = new EventSource(`/api/rooms/${inviteCode}/events`);
 
-    eventSource.addEventListener("room-update", (event: MessageEvent) => {
-      const data = JSON.parse(event.data);
-      setRoom(data);
-      setEditMechanics(data.mechanics);
-      toast.info(t("roomUpdated"));
-    });
+      source.addEventListener("room-sync", (event: MessageEvent) => {
+        failures = 0;
+        applyRoom(JSON.parse(event.data), Date.now(), "sync");
+      });
 
-    eventSource.addEventListener("room-presence", (event: MessageEvent) => {
-      setParticipants(JSON.parse(event.data));
-    });
+      source.addEventListener("room-update", (event: MessageEvent) => {
+        applyRoom(JSON.parse(event.data), Date.now(), "update");
+      });
 
-    eventSource.onerror = (err) => {
-      console.error("SSE connection error, attempting reconnect...", err);
+      source.addEventListener("room-presence", (event: MessageEvent) => {
+        setParticipants(JSON.parse(event.data));
+      });
+
+      source.addEventListener("room-closed", () => {
+        stopped = true;
+        source?.close();
+        toast.error(t("roomClosed"));
+      });
+
+      source.onerror = () => {
+        if (stopped || source?.readyState !== EventSource.CLOSED) return;
+        failures++;
+        retryTimer = setTimeout(
+          connect,
+          Math.min(30_000, 1000 * 2 ** failures),
+        );
+      };
     };
 
+    connect();
     return () => {
-      eventSource.close();
+      stopped = true;
+      clearTimeout(retryTimer);
+      source?.close();
     };
-  }, [inviteCode, t]);
+  }, [inviteCode, applyRoom, t]);
 
   // High-precision clock countdown loop
   useEffect(() => {
@@ -189,19 +252,9 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     if (timerRef.current) clearInterval(timerRef.current);
 
     const updateClock = () => {
-      if (room.status === "RUNNING" && room.startedAt) {
-        const now = Date.now();
-        const start = new Date(room.startedAt).getTime();
-        const delta = now - start;
-        const currentElapsed = room.elapsedMs + delta;
-        setElapsed(currentElapsed);
-      } else if (room.status === "PAUSED") {
-        setElapsed(room.elapsedMs);
-      } else {
-        setElapsed(0);
-        // Reset spoken states when idle
-        lastSpokenRef.current = {};
-      }
+      setElapsed(bossRoomElapsedMs(room, Date.now() + clockOffsetRef.current));
+      // Reset spoken states when idle
+      if (room.status === "IDLE") lastSpokenRef.current = {};
     };
 
     updateClock(); // Run once immediately
@@ -211,24 +264,89 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [room.status, room.startedAt, room.elapsedMs]);
+  }, [room]);
 
-  // Tell the room who this is and whether the voice alerts are on.
+  // Tell the room who this is and whether the voice alerts are on. Joining
+  // returns a secret token: only this tab can update or remove its seat.
   const displayName = myCharacters?.[0]?.name ?? "";
   const voiceOn = audioUnlocked && audioEnabled;
-  const isConnected = participants.some((p) => p.id === participantId);
+  const presenceRef = useRef({ name: displayName, audio: voiceOn });
+  const seatRef = useRef<Seat | null>(null);
   useEffect(() => {
-    if (!participantId || !isConnected) return;
-    fetch(`/api/rooms/${inviteCode}/presence`, {
+    presenceRef.current = { name: displayName, audio: voiceOn };
+  }, [displayName, voiceOn]);
+
+  const joinRoom = useCallback(async () => {
+    const response = await fetch(`/api/rooms/${inviteCode}/presence`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        pid: participantId,
-        name: displayName,
-        audio: voiceOn,
-      }),
-    }).catch(() => {});
-  }, [participantId, isConnected, inviteCode, displayName, voiceOn]);
+      body: JSON.stringify(presenceRef.current),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const next: Seat = { id: data.participantId, token: data.participantToken };
+    storeSeat(inviteCode, next);
+    return next;
+  }, [inviteCode]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const stored = loadSeat(inviteCode);
+    if (stored) setSeat(stored);
+    else
+      joinRoom()
+        .then((next) => {
+          if (!cancelled && next) setSeat(next);
+        })
+        .catch(() => {});
+
+    const leave = () => {
+      const current = seatRef.current;
+      if (!current) return;
+      storeSeat(inviteCode, null);
+      fetch(`/api/rooms/${inviteCode}/presence`, {
+        method: "DELETE",
+        headers: { "x-participant-token": current.token },
+        keepalive: true,
+      }).catch(() => {});
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [inviteCode, joinRoom]);
+
+  useEffect(() => {
+    seatRef.current = seat;
+    if (!seat) return;
+    let cancelled = false;
+
+    const heartbeat = async () => {
+      const response = await fetch(`/api/rooms/${inviteCode}/presence`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-participant-token": seat.token,
+        },
+        body: JSON.stringify({ name: displayName, audio: voiceOn }),
+      }).catch(() => null);
+      // Expired or cleaned up while the tab slept: take a new seat.
+      if (response?.status === 404 && !cancelled) {
+        storeSeat(inviteCode, null);
+        const next = await joinRoom().catch(() => null);
+        if (!cancelled) setSeat(next);
+      }
+    };
+
+    heartbeat();
+    const interval = setInterval(heartbeat, PARTICIPANT_HEARTBEAT_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [seat, inviteCode, joinRoom, displayName, voiceOn]);
 
   // Browser Speak engine trigger
   const speakAlert = useCallback(
@@ -257,18 +375,10 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     if (!audioUnlocked || !audioEnabled || room.status !== "RUNNING") return;
 
     room.mechanics.forEach((mec) => {
-      const intervalMs = mec.intervalSeconds * 1000;
-      const currentCycle = Math.floor(elapsed / intervalMs);
-      const nextTrigger = (currentCycle + 1) * intervalMs;
-      const remainingMs = nextTrigger - elapsed;
-      const remainingSec = Math.ceil(remainingMs / 1000);
-
-      // Trigger TTS at the exact pre-alert mark once per cycle index
-      if (
-        remainingSec === mec.preAlertSeconds &&
-        lastSpokenRef.current[mec.id] !== currentCycle
-      ) {
-        lastSpokenRef.current[mec.id] = currentCycle;
+      // Trigger TTS at the pre-alert mark, once per alert index
+      const alertIndex = dueMechanicAlert(mec, elapsed);
+      if (alertIndex !== null && lastSpokenRef.current[mec.id] !== alertIndex) {
+        lastSpokenRef.current[mec.id] = alertIndex;
         speakAlert(translateText(mec.voiceAlert));
       }
     });
@@ -290,14 +400,16 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     toast.success(t("successToast"));
   };
 
-  // Host Actions Post handler
+  // Host Actions Post handler. Applies the returned room right away; the
+  // stream's event for the same version is then ignored.
   const sendRoomAction = async (
     action: string,
-    updatedMechanics?: Mechanic[],
-  ) => {
-    if (!isHost || !hostToken) return;
+    updatedMechanics?: unknown[],
+  ): Promise<boolean> => {
+    if (!isHost || !hostToken) return false;
 
     try {
+      const sentAt = Date.now();
       const response = await fetch(`/api/rooms/${inviteCode}/action`, {
         method: "POST",
         headers: {
@@ -313,9 +425,14 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
       if (!response.ok) {
         throw new Error("room-action-failed");
       }
+      const data = await response.json();
+      // serverNow was produced about halfway through the round trip.
+      applyRoom(data.room, (sentAt + Date.now()) / 2, "action");
+      return true;
     } catch (err) {
       console.error(err);
       toast.error(t("syncError"));
+      return false;
     }
   };
 
@@ -366,7 +483,14 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
   };
 
   const saveLiveMechanics = async () => {
-    await sendRoomAction("UPDATE_MECHANICS", editMechanics);
+    const parsed = bossMechanicsSchema.safeParse(editMechanics);
+    if (!parsed.success) {
+      toast.error(
+        t("invalidMechanics", { max: MECHANIC_MAX_INTERVAL_SECONDS }),
+      );
+      return;
+    }
+    if (!(await sendRoomAction("UPDATE_MECHANICS", parsed.data))) return;
     setIsSettingsOpen(false);
     toast.success(t("mechanicsUpdated"));
   };
@@ -774,12 +898,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                     <Input
                       id={`${mec.id}-interval`}
                       type="number"
-                      value={mec.intervalSeconds}
+                      min={1}
+                      max={MECHANIC_MAX_INTERVAL_SECONDS}
+                      step={1}
+                      value={
+                        Number.isNaN(mec.intervalSeconds)
+                          ? ""
+                          : mec.intervalSeconds
+                      }
                       onChange={(e) =>
                         handleEditMechanicChange(
                           mec.id,
                           "intervalSeconds",
-                          Number.parseInt(e.target.value, 10) || 0,
+                          Number.parseInt(e.target.value, 10),
                         )
                       }
                       className="h-11 rounded-full border-0 bg-paper-2 text-ink"
@@ -815,12 +946,19 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
                     <Input
                       id={`${mec.id}-pre`}
                       type="number"
-                      value={mec.preAlertSeconds}
+                      min={0}
+                      max={Math.max(0, mec.intervalSeconds - 1)}
+                      step={1}
+                      value={
+                        Number.isNaN(mec.preAlertSeconds)
+                          ? ""
+                          : mec.preAlertSeconds
+                      }
                       onChange={(e) =>
                         handleEditMechanicChange(
                           mec.id,
                           "preAlertSeconds",
-                          Number.parseInt(e.target.value, 10) || 0,
+                          Number.parseInt(e.target.value, 10),
                         )
                       }
                       className="h-11 rounded-full border-0 bg-paper-2 text-ink"

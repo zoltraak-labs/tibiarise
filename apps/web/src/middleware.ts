@@ -2,17 +2,17 @@ import { type NextRequest, NextResponse } from "next/server";
 import NextAuth from "next-auth";
 import createMiddleware from "next-intl/middleware";
 import { authConfig } from "@/auth.config";
+import { isProtectedPath } from "@/lib/protected-routes";
 import { routing } from "./i18n/routing";
 
 // Edge runtime: build auth from the Node-free config only.
 const { auth } = NextAuth(authConfig);
 
-const PROTECTED_ROUTES = ["/dashboard", "/settings"];
-
 export default async function middleware(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
-  const isProtected = PROTECTED_ROUTES.some((route) =>
-    request.nextUrl.pathname.includes(route),
+  const isProtected = isProtectedPath(
+    request.nextUrl.pathname,
+    routing.locales,
   );
 
   if (isProtected) {
