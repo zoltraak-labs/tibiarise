@@ -3,6 +3,7 @@
 // Charms
 export * from "./charms";
 // Domains
+export * from "./domains/achievements";
 export * from "./domains/character-progression";
 export * from "./domains/indexnow";
 export * from "./domains/tibiadata";
