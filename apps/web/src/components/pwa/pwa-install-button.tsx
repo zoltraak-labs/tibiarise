@@ -18,11 +18,9 @@ export function PwaInstallButton({
     "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors active:scale-95";
 
   const variantStyles = {
-    default: "bg-[#4a6741] text-white hover:bg-[#3d5536]",
-    outline:
-      "border border-[rgba(240,237,232,0.15)] bg-transparent text-[#f0ede8] hover:bg-[rgba(240,237,232,0.05)]",
-    subtle:
-      "bg-[rgba(240,237,232,0.06)] text-[#f0ede8] hover:bg-[rgba(240,237,232,0.1)]",
+    default: "bg-brand text-[#0d0e10] hover:brightness-105",
+    outline: "border border-border bg-transparent text-ink hover:bg-paper-3",
+    subtle: "bg-paper-3 text-ink hover:bg-paper-3",
   }[variant];
 
   return (
