@@ -30,7 +30,10 @@ async function main() {
     const byCharacter = new Map<string, { date: string; xp: number }[]>();
     for (const row of rows) {
       const list = byCharacter.get(row.characterId) ?? [];
-      list.push({ date: row.dateKey ?? row.date.slice(0, 10), xp: Number(row.xpGained) });
+      list.push({
+        date: row.dateKey ?? row.date.slice(0, 10),
+        xp: Number(row.xpGained),
+      });
       byCharacter.set(row.characterId, list);
     }
     for (const character of group) {
@@ -46,11 +49,16 @@ async function main() {
     }
   }
 
-  console.log("| family | days with XP | " + FACTORS.map((f) => `> ${f}×`).join(" | ") + " |");
-  console.log("|---|---|" + FACTORS.map(() => "---").join("|") + "|");
+  console.log(
+    "| family | days with XP | " +
+      FACTORS.map((f) => `> ${f}×`).join(" | ") +
+      " |",
+  );
+  console.log(`|---|---|${FACTORS.map(() => "---").join("|")}|`);
   for (const [family, value] of Object.entries(totals)) {
     const cells = value.over.map(
-      (count) => `${count} (${value.days ? ((count / value.days) * 100).toFixed(2) : "0"}%)`,
+      (count) =>
+        `${count} (${value.days ? ((count / value.days) * 100).toFixed(2) : "0"}%)`,
     );
     console.log(`| ${family} | ${value.days} | ${cells.join(" | ")} |`);
   }

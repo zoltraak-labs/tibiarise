@@ -5,9 +5,9 @@ import {
   type BadgeId,
   type BadgeTier,
   badgeCategory,
-  capTierByTrackedDays,
   COLLECTION_TIERS,
   type CollectionBadgeId,
+  capTierByTrackedDays,
   type DayXp,
   getFrameTier,
   MIN_COHORT_SIZE,
@@ -38,7 +38,8 @@ interface Stored {
 
 function chunks<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  for (let i = 0; i < items.length; i += size)
+    out.push(items.slice(i, i + size));
   return out;
 }
 
@@ -99,7 +100,10 @@ async function processBatch(
       GROUP BY pm."characterId"`,
   ]);
 
-  const daysBy = new Map<string, { dateKey: string; xp: number; world: string }[]>();
+  const daysBy = new Map<
+    string,
+    { dateKey: string; xp: number; world: string }[]
+  >();
   for (const row of rows) {
     const list = daysBy.get(row.characterId) ?? [];
     list.push({
@@ -109,7 +113,10 @@ async function processBatch(
     });
     daysBy.set(row.characterId, list);
   }
-  const huntsBy = new Map<string, { date: string; xp: number; minutes: number }[]>();
+  const huntsBy = new Map<
+    string,
+    { date: string; xp: number; minutes: number }[]
+  >();
   for (const hunt of hunts) {
     const list = huntsBy.get(hunt.characterId) ?? [];
     list.push({
@@ -122,7 +129,9 @@ async function processBatch(
   const profitBy = new Map(
     profits.map((row) => [row.characterId, Number(row._sum.netProfit ?? 0)]),
   );
-  const partyBy = new Map(party.map((row) => [row.characterId, Number(row.sessions)]));
+  const partyBy = new Map(
+    party.map((row) => [row.characterId, Number(row.sessions)]),
+  );
   const now = new Date();
 
   for (const character of characters) {
@@ -189,14 +198,14 @@ async function processBatch(
       const bestValue = Math.max(previous?.bestValue ?? 0, value);
       const improved = value >= (previous?.bestValue ?? 0);
       const nextTier =
-        previous && tierRank(previous.tier) > tierRank(tier) ? previous.tier : tier;
+        previous && tierRank(previous.tier) > tierRank(tier)
+          ? previous.tier
+          : tier;
       const data = {
         tier: nextTier,
         bestValue,
         bestAt: improved && at ? new Date(at) : (previous?.bestAt ?? null),
-        unlockedAt:
-          previous?.unlockedAt ??
-          (nextTier !== "none" ? now : null),
+        unlockedAt: previous?.unlockedAt ?? (nextTier !== "none" ? now : null),
         ...(nextTier !== previous?.tier && nextTier !== "none"
           ? { unlockedAt: now }
           : {}),
@@ -204,7 +213,9 @@ async function processBatch(
       };
       writes.push(
         prisma.characterAchievement.upsert({
-          where: { characterId_badgeId: { characterId: character.id, badgeId: id } },
+          where: {
+            characterId_badgeId: { characterId: character.id, badgeId: id },
+          },
           create: { characterId: character.id, badgeId: id, ...data },
           update: data,
         }),
@@ -333,13 +344,17 @@ async function applyPercentiles(): Promise<number> {
         const percentile = (row.greater + 1) / row.cohort;
         const tier = small
           ? "none"
-          : capTierByTrackedDays(tierForPercentile(percentile), row.trackedDays);
+          : capTierByTrackedDays(
+              tierForPercentile(percentile),
+              row.trackedDays,
+            );
         const better =
           !small &&
           (tierRank(tier) > tierRank(previous?.tier ?? "none") ||
             (tierRank(tier) === tierRank(previous?.tier ?? "none") &&
               tier !== "none" &&
-              (previous?.percentile == null || percentile < previous.percentile)));
+              (previous?.percentile == null ||
+                percentile < previous.percentile)));
         changed += better ? 1 : 0;
         return prisma.characterAchievement.update({
           where: {
@@ -415,11 +430,19 @@ async function refreshFrames(since: Date): Promise<number> {
   return updated;
 }
 
-const TIERS: BadgeTier[] = ["novato", "cacador", "veterano", "mestre", "lendario"];
+const TIERS: BadgeTier[] = [
+  "novato",
+  "cacador",
+  "veterano",
+  "mestre",
+  "lendario",
+];
 
 /** Share of characters at or above each tier, per achievement and frame. */
 async function refreshRarity(): Promise<void> {
-  const total = await prisma.character.count({ where: { trackedDays: { gt: 0 } } });
+  const total = await prisma.character.count({
+    where: { trackedDays: { gt: 0 } },
+  });
   const badgeRows = await prisma.characterAchievement.groupBy({
     by: ["badgeId", "tier"],
     where: { character: { trackedDays: { gt: 0 } } },
@@ -441,10 +464,9 @@ async function refreshRarity(): Promise<void> {
   }[] = [];
   const cumulate = (kind: string, key: string, counts: Map<string, number>) => {
     for (const tier of TIERS) {
-      const characters = TIERS.filter((t) => tierRank(t) >= tierRank(tier)).reduce(
-        (sum, t) => sum + (counts.get(t) ?? 0),
-        0,
-      );
+      const characters = TIERS.filter(
+        (t) => tierRank(t) >= tierRank(tier),
+      ).reduce((sum, t) => sum + (counts.get(t) ?? 0), 0);
       entries.push({
         kind,
         key,
@@ -469,7 +491,9 @@ async function refreshRarity(): Promise<void> {
   cumulate(
     "frame",
     "frame",
-    new Map(frameRows.map((row) => [row.frameTier ?? "none", row._count] as const)),
+    new Map(
+      frameRows.map((row) => [row.frameTier ?? "none", row._count] as const),
+    ),
   );
 
   await prisma.$transaction([
@@ -478,7 +502,9 @@ async function refreshRarity(): Promise<void> {
   ]);
 }
 
-export async function runAchievements(options: AchievementsOptions = {}): Promise<{
+export async function runAchievements(
+  options: AchievementsOptions = {},
+): Promise<{
   success: boolean;
   message: string;
   executionTime: number;
@@ -489,7 +515,9 @@ export async function runAchievements(options: AchievementsOptions = {}): Promis
 }> {
   const startedAt = new Date();
   const start = Date.now();
-  console.log(`Starting achievements job (backfill=${Boolean(options.backfill)})`);
+  console.log(
+    `Starting achievements job (backfill=${Boolean(options.backfill)})`,
+  );
 
   let worldsSynced = 0;
   try {

@@ -1,5 +1,9 @@
 import { prisma } from "@tibiarise/database";
-import { type PvpFamily, pvpFamilyOf, tibiaDataEndpoint } from "@tibiarise/shared";
+import {
+  type PvpFamily,
+  pvpFamilyOf,
+  tibiaDataEndpoint,
+} from "@tibiarise/shared";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -15,7 +19,8 @@ export async function syncWorlds(): Promise<number> {
   const response = await fetch(tibiaDataEndpoint.worlds(TIBIA_DATA_API_URL), {
     signal: AbortSignal.timeout(30_000),
   });
-  if (!response.ok) throw new Error(`Worlds request failed: ${response.status}`);
+  if (!response.ok)
+    throw new Error(`Worlds request failed: ${response.status}`);
   const data = (await response.json()) as WorldsResponse;
   const worlds = data.worlds.regular_worlds ?? [];
   for (const world of worlds) {

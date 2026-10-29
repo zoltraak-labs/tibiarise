@@ -3,7 +3,9 @@ import "dotenv/config";
 
 /** Read-only: frame distribution among tracked characters, for the PR. */
 async function main() {
-  const total = await prisma.character.count({ where: { trackedDays: { gt: 0 } } });
+  const total = await prisma.character.count({
+    where: { trackedDays: { gt: 0 } },
+  });
   const rows = await prisma.character.groupBy({
     by: ["frameTier"],
     where: { trackedDays: { gt: 0 } },

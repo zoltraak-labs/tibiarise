@@ -18,9 +18,9 @@ import { Link } from "@/i18n/routing";
 import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import {
-  type Badge,
-  type BadgeTier,
   calculateBadges,
+  frameTierOf,
+  sortByTier,
 } from "@/utils/calculate-badges";
 import { levelExperience } from "@/utils/level-formulae";
 import { HeroShowcase } from "./achievements-section";
@@ -29,29 +29,6 @@ import {
   CharacterImageUploadProvider,
   useCharacterImageUpload,
 } from "./character-image-upload";
-
-const TIER_ORDER: BadgeTier[] = [
-  "none",
-  "novato",
-  "cacador",
-  "veterano",
-  "mestre",
-  "lendario",
-];
-
-/** Highest achievement the character holds, or null if none unlocked. */
-function topBadge(badges: Badge[]): Badge | null {
-  return badges.reduce<Badge | null>((best, badge) => {
-    if (TIER_ORDER.indexOf(badge.tier) === 0) return best;
-    if (
-      !best ||
-      TIER_ORDER.indexOf(badge.tier) > TIER_ORDER.indexOf(best.tier)
-    ) {
-      return badge;
-    }
-    return best;
-  }, null);
-}
 
 const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
 const CHECK = "M2.5 6.2l2.3 2.3 4.7-5";
@@ -153,8 +130,14 @@ function HeroBody() {
   const reportTargetId =
     character.images?.bannerId ?? character.images?.avatarId ?? null;
   const badges = calculateBadges(data);
-  const top = topBadge(badges);
-  const frameTier: FrameTier = top?.tier ?? "none";
+  const frameTier: FrameTier = frameTierOf(badges);
+  // The title chip shows the owner's first pinned achievement, else the best.
+  const featured = data.achievements?.featured ?? [];
+  const earned = sortByTier(badges).filter((badge) => badge.tier !== "none");
+  const top =
+    featured
+      .map((id) => earned.find((badge) => badge.id === id))
+      .find(Boolean) ?? earned[0];
 
   const latest = experienceTable[0];
   const previous = experienceTable[1];
@@ -225,7 +208,7 @@ function HeroBody() {
               <ProfileFrame
                 tier={frameTier}
                 size={bannerUrl ? 168 : 140}
-                tag={top ? t(`tiers.${top.tier}`) : undefined}
+                tag={frameTier !== "none" ? t(`tiers.${frameTier}`) : undefined}
               >
                 <VocationAvatar
                   vocation={character.vocation}

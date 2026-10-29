@@ -4,6 +4,7 @@ import {
   CaretDownIcon as ChevronDownIcon,
   CaretLeftIcon as ChevronLeftIcon,
 } from "@phosphor-icons/react";
+import { GROUP_STRENGTH_TIERS } from "@tibiarise/shared";
 import {
   AchievementBadge,
   type AchievementTier,
@@ -51,7 +52,6 @@ import {
   usePartyDetails,
   usePartyHuntSessions,
 } from "@/queries/party.queries";
-import { FORCA_DO_GRUPO_TIERS } from "@/utils/calculate-badges";
 
 type Tab = "dashboard" | "sessions" | "drops" | "balance" | "members";
 
@@ -61,7 +61,7 @@ const PILL_SOFT =
 
 /** Sessions needed per Group Strength tier (same scale as the profile badge). */
 const GROUP_TIERS: { tier: AchievementTier; sessions: number }[] = (
-  Object.entries(FORCA_DO_GRUPO_TIERS) as [AchievementTier, number][]
+  Object.entries(GROUP_STRENGTH_TIERS) as [AchievementTier, number][]
 ).map(([tier, sessions]) => ({ tier, sessions }));
 
 const GROUP_GLYPH = [
