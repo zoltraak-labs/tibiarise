@@ -1,4 +1,5 @@
 import { prisma } from "@tibiarise/database";
+import { countNewDays } from "./achievements";
 import { cleanupBossRooms } from "./cleanup-boss-rooms";
 import { cleanupVerifications } from "./cleanup-verifications";
 import { deleteOldExperience } from "./delete-old-experience";
@@ -36,8 +37,25 @@ export async function cleanup(): Promise<{
   message: string;
   steps: Record<string, { success: boolean; message: string }>;
 }> {
+  // Old days are only deleted once the achievement counters have seen them.
+  const counters = await countNewDays().then(
+    (processed) => ({
+      success: true,
+      message: `Counted ${processed} characters`,
+    }),
+    (error) => ({
+      success: false,
+      message: `Achievement counters failed: ${error instanceof Error ? error.message : String(error)}`,
+    }),
+  );
   const steps = {
-    experience: await deleteOldExperience(),
+    achievementCounters: counters,
+    experience: counters.success
+      ? await deleteOldExperience()
+      : {
+          success: false,
+          message: "Skipped: achievement counters are not up to date",
+        },
     bossRooms: await cleanupBossRooms(),
     verifications: await cleanupVerifications(),
     rateLimits: await cleanupRateLimitBuckets(),

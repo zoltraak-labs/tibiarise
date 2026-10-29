@@ -1,5 +1,9 @@
 import type { CharacterData } from "@/models/character-data.model";
-import { type BadgeTier, calculateBadges } from "@/utils/calculate-badges";
+import {
+  type BadgeTier,
+  calculateBadges,
+  frameTierOf,
+} from "@/utils/calculate-badges";
 import { levelExperience } from "@/utils/level-formulae";
 
 export type OverlayPayload = {
@@ -64,9 +68,8 @@ export function buildOverlayPayload(profile: CharacterData): OverlayPayload {
         ) * 100
       : 0;
 
-  const badges = calculateBadges(profile).filter(
-    (badge) => badge.tier !== "none",
-  );
+  const allBadges = calculateBadges(profile);
+  const badges = allBadges.filter((badge) => badge.tier !== "none");
   const latestAchievement = badges.reduce<{
     id: string;
     tier: BadgeTier;
@@ -83,7 +86,7 @@ export function buildOverlayPayload(profile: CharacterData): OverlayPayload {
     vocation: character.vocation,
     world: character.world,
     avatarUrl: character.images?.avatarUrl ?? null,
-    frameTier: latestAchievement?.tier ?? "none",
+    frameTier: frameTierOf(allBadges),
     level: character.level,
     percentToNext,
     lastDayXp: latest ? latest.experience : null,

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractSessionData, parseGroupedInteger } from "./hunt-analyser.js";
+import {
+  extractSessionData,
+  extractXpGain,
+  parseGroupedInteger,
+} from "./hunt-analyser.js";
 
 const solo = `Session data: From 2026-07-16, 01:30:00 to 2026-07-16, 02:30:00
 Session: 01:00h
@@ -60,4 +64,15 @@ test("reads both comma and dot thousand separators", () => {
       ?.grossProfit,
     "1234",
   );
+});
+
+test("reads XP Gain, never Raw XP Gain", () => {
+  assert.equal(extractXpGain(solo), 1_500_000);
+  assert.equal(extractSessionData(solo)?.xpGained, 1_500_000);
+  assert.equal(extractXpGain("Raw XP Gain: 9,999"), null);
+});
+
+test("a log without XP Gain has null XP", () => {
+  const log = solo.replace(/Raw XP Gain: .*\nXP Gain: .*\n/, "");
+  assert.equal(extractSessionData(log)?.xpGained, null);
 });

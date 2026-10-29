@@ -3,6 +3,7 @@ export function serializeProfitEntry(entry: {
   profit: bigint;
   tibiaCoinValue: bigint;
   netProfit: bigint;
+  xpGained?: bigint | null;
   [key: string]: unknown;
 }) {
   return {
@@ -10,5 +11,6 @@ export function serializeProfitEntry(entry: {
     profit: entry.profit.toString(),
     tibiaCoinValue: entry.tibiaCoinValue.toString(),
     netProfit: entry.netProfit.toString(),
+    xpGained: entry.xpGained?.toString() ?? null,
   };
 }

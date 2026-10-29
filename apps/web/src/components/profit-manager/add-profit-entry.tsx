@@ -67,6 +67,7 @@ export const AddProfitEntry = ({
         huntDate: extracted.date,
         huntName: form.huntName,
         huntDuration: extracted.duration,
+        xpGained: extracted.xpGained ?? undefined,
         preyCardsUsed: form.preyCardsUsed || "0",
         profit: extracted.grossProfit,
         characterId: character,

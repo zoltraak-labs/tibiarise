@@ -9,6 +9,7 @@ import {
 /** `backfill` is manual: it is never part of `all` and is not scheduled. */
 export type ConcreteJob =
   | "seed"
+  | "achievements"
   | "cleanup"
   | "ownership"
   | "renames"
@@ -79,6 +80,7 @@ function scheduleProperties(
 function isCommand(command: string): command is Command {
   return (
     command === "seed" ||
+    command === "achievements" ||
     command === "cleanup" ||
     command === "ownership" ||
     command === "renames" ||
@@ -186,7 +188,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, cleanup, ownership, renames, backfill, all`,
+    `Unknown job: ${command}. Available jobs: seed, achievements, cleanup, ownership, renames, backfill, all`,
   );
 
   dependencies.log({
@@ -222,9 +224,16 @@ export async function executeCommand(
   } else if (command === "all") {
     const results = [
       await runConcreteJob("seed", dependencies),
+      await runConcreteJob("achievements", dependencies),
       await runConcreteJob("cleanup", dependencies),
     ];
     exitCode = results.some((result) => result !== 0) ? 1 : 0;
+  } else if (command === "seed") {
+    // The server save is the trigger: count it right after it is ingested.
+    exitCode = await runConcreteJob("seed", dependencies);
+    if (exitCode === 0) {
+      exitCode = await runConcreteJob("achievements", dependencies);
+    }
   } else {
     exitCode = await runConcreteJob(command, dependencies);
   }

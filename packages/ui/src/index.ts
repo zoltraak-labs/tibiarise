@@ -1,5 +1,6 @@
 export * from "./components/Accordion";
 export * from "./components/AchievementBadge";
+export * from "./components/AchievementCard";
 export * from "./components/ActiveIndicator";
 export * from "./components/Alert";
 export * from "./components/Avatar";
@@ -16,6 +17,7 @@ export * from "./components/DropdownMenu";
 export * from "./components/EmptyState";
 export * from "./components/Feedback";
 export * from "./components/Form";
+export * from "./components/FrameLadder";
 export * from "./components/Input";
 export * from "./components/KpiCard";
 export * from "./components/Label";

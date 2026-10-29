@@ -118,6 +118,7 @@ export async function exportUserDataAction() {
         tibiaCoinValue: p.tibiaCoinValue.toString(),
         netProfit: p.netProfit.toString(),
         huntDuration: p.huntDuration,
+        xpGained: p.xpGained?.toString() ?? null,
         createdAt: p.createdAt,
       })),
       dailyExperience: c.dailyExperience.map((d) => ({

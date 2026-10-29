@@ -104,6 +104,7 @@ export function createProfitEntriesPost({
           huntName: parsed.data.huntName || `Hunt ${session.date}`,
           huntDate: huntDateSchema.parse(session.date),
           huntDuration: session.duration,
+          xpGained: session.xpGained === null ? null : BigInt(session.xpGained),
           ...amounts,
           sessionKey,
         },

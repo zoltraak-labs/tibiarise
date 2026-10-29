@@ -32,4 +32,5 @@ export const BADGE_GLYPHS: Record<BadgeId, string[]> = {
   sem_intervalo: [
     "M8 8.5c-2 0-3.5 1.6-3.5 3.5s1.5 3.5 3.5 3.5c3.5 0 4.5-7 8-7 2 0 3.5 1.6 3.5 3.5s-1.5 3.5-3.5 3.5c-3.5 0-4.5-7-8-7z",
   ],
+  elite: ["M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z"],
 };

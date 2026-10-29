@@ -107,6 +107,7 @@ export const createProfitSchema = z.object({
   huntName: z.string().trim().max(255),
   huntDate: huntDateSchema,
   huntDuration: z.number().int().min(0).max(10_080).optional(),
+  xpGained: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
   profit: gold,
   preyCardsUsed: wildcardCount,
   boostsValue: tibiaCoinCount,
@@ -121,6 +122,13 @@ export const updateProfitSchema = z
     huntName: z.string().trim().max(255).optional(),
     huntDate: huntDateSchema.optional(),
     huntDuration: z.number().int().min(0).max(10_080).optional(),
+    xpGained: z
+      .number()
+      .int()
+      .min(0)
+      .max(Number.MAX_SAFE_INTEGER)
+      .nullable()
+      .optional(),
     profit: gold.optional(),
     preyCardsUsed: wildcardCount.optional(),
     boostsValue: tibiaCoinCount.optional(),

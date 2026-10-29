@@ -1,4 +1,5 @@
 import type { DailyExperience } from "@prisma/client";
+import type { BadgeId, BadgeTier } from "@tibiarise/shared";
 import {
   playedDay,
   progressionDays,
@@ -12,10 +13,11 @@ import {
 import { prisma } from "@/lib/db";
 import { getSeoContractCharacterProfile } from "@/lib/seo-contract-fixtures";
 import type {
-  AchievementStats,
+  AchievementData,
   CharacterProfileData,
   ExperienceTableValue,
   LastPartyHunt,
+  PersistedAchievement,
 } from "@/models/character-data.model";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { characterImageUrl } from "@/services/character-images/storage";
@@ -103,34 +105,62 @@ async function fetchLastPartyHunt(
 }
 
 /**
- * Counters behind the Caçador de Ouro and Força do Grupo achievements.
- * Profit only counts when the owner already shares it on the home page.
+ * Achievements the cron saved for this character. Caçador de Ouro only counts
+ * when the owner shares profit, so it is dropped from the list otherwise.
  */
-async function fetchAchievementStats(
+async function fetchAchievements(
   characterId: string,
   userId: string | null,
-): Promise<AchievementStats> {
-  const [owner, profit, partySessions] = await Promise.all([
+  world: string,
+  trackedDays: number,
+  featured: string[],
+): Promise<AchievementData> {
+  const [owner, rows, worldRow] = await Promise.all([
     userId
       ? prisma.user.findUnique({
           where: { id: userId },
           select: { showProfitOnHome: true },
         })
       : Promise.resolve(null),
-    prisma.profitEntry.aggregate({
-      where: { characterId },
-      _sum: { netProfit: true },
-    }),
-    prisma.huntSession.count({
-      where: { party: { members: { some: { characterId } } } },
+    prisma.characterAchievement.findMany({ where: { characterId } }),
+    prisma.world.findUnique({
+      where: { name: world },
+      select: { family: true },
     }),
   ]);
+  const profitHidden = !owner?.showProfitOnHome;
 
+  const items = rows
+    .filter((row) => !(profitHidden && row.badgeId === "cacador_de_ouro"))
+    .map((row): PersistedAchievement => {
+      const meta = (row.meta ?? {}) as {
+        lock?: string | null;
+        missing?: number;
+        currentPercentile?: number | null;
+      };
+      return {
+        id: row.badgeId as BadgeId,
+        tier: row.tier as BadgeTier,
+        bestValue: Number(row.bestValue),
+        bestAt: row.bestAt?.toISOString() ?? null,
+        percentile: row.percentile,
+        cohortSize: row.cohortSize,
+        currentPercentile: meta.currentPercentile ?? null,
+        lock:
+          meta.lock === "small_cohort" || meta.lock === "need_hunts"
+            ? meta.lock
+            : null,
+        missing: meta.missing ?? null,
+      };
+    });
   return {
-    profitTotal: owner?.showProfitOnHome
-      ? Number(profit._sum.netProfit ?? 0)
-      : null,
-    partySessions,
+    items,
+    trackedDays,
+    pvpFamily: worldRow?.family === "hardcore" ? "hardcore" : "regular",
+    profitHidden,
+    featured: featured.filter(
+      (id) => !(profitHidden && id === "cacador_de_ouro"),
+    ) as BadgeId[],
   };
 }
 
@@ -168,7 +198,7 @@ async function fetchCharacterProfile(
     tibiaResponse,
     imageRows,
     lastPartyHunt,
-    achievementStats,
+    achievements,
   ] = await Promise.all([
     prisma.dailyExperience.findMany({
       where: { characterId: character.id },
@@ -194,10 +224,13 @@ async function fetchCharacterProfile(
     page === 1
       ? fetchLastPartyHunt(character.id).catch(() => null)
       : Promise.resolve(null),
-    fetchAchievementStats(character.id, character.userId).catch(() => ({
-      profitTotal: null,
-      partySessions: 0,
-    })),
+    fetchAchievements(
+      character.id,
+      character.userId,
+      character.world,
+      character.trackedDays,
+      character.featuredAchievements,
+    ).catch(() => undefined),
   ]);
 
   const days = mapExperienceTable(rawRows.slice(0, PAGE_SIZE + 1).reverse());
@@ -246,7 +279,7 @@ async function fetchCharacterProfile(
     currentCycle,
     bestDayEver,
     lastPartyHunt,
-    achievementStats,
+    achievements,
     pagination: { page, pageSize: PAGE_SIZE, total, hasMore },
     indexEligible: verified && total > 1 && experienceTable.length > 0,
   };
