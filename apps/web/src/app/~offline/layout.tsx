@@ -14,7 +14,7 @@ export default function OfflineLayout({
 }) {
   return (
     <html lang="pt" className="dark">
-      <body className="min-h-screen bg-[#16120e] text-[#f0ede8] antialiased selection:bg-[#4a6741] selection:text-white">
+      <body className="min-h-screen bg-paper text-ink antialiased selection:bg-brand selection:text-[#0d0e10]">
         {children}
       </body>
     </html>
