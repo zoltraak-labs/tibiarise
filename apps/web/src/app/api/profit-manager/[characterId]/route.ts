@@ -151,7 +151,9 @@ export async function PATCH(
         ...(updateData.xpGained !== undefined
           ? {
               xpGained:
-                updateData.xpGained === null ? null : BigInt(updateData.xpGained),
+                updateData.xpGained === null
+                  ? null
+                  : BigInt(updateData.xpGained),
             }
           : {}),
         profit,
