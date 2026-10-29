@@ -180,6 +180,7 @@ const PHOTO_SIZE = {
 export async function resolveRiseCardArt(
   data: RiseCardData,
   origin: string,
+  variants: readonly (keyof RiseCardArt)[] = ["card", "square"],
 ): Promise<RiseCardArt> {
   const fallback: RiseCardArt = {
     card: riseCardArtUri(data.vocationKey),
@@ -199,20 +200,19 @@ export async function resolveRiseCardArt(
     if (!response.ok) return fallback;
     const source = Buffer.from(await response.arrayBuffer());
     const { default: sharp } = await import("sharp");
-    const [card, square] = await Promise.all(
-      (["card", "square"] as const).map(async (variant) => {
+    // Only the variants the image draws are encoded; each one costs real
+    // CPU on a serverless function, and the card route has a time limit.
+    const art = { ...fallback };
+    await Promise.all(
+      variants.map(async (variant) => {
         const png = await sharp(source)
-          .resize({
-            ...PHOTO_SIZE[variant],
-            fit: "cover",
-            position: "attention",
-          })
-          .png()
+          .resize({ ...PHOTO_SIZE[variant], fit: "cover", position: "centre" })
+          .png({ compressionLevel: 3 })
           .toBuffer();
-        return `data:image/png;base64,${png.toString("base64")}`;
+        art[variant] = `data:image/png;base64,${png.toString("base64")}`;
       }),
     );
-    return { card, square };
+    return art;
   } catch {
     return fallback;
   }
