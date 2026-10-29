@@ -10,6 +10,7 @@ const updateProfitSchema = z.object({
     .transform((val) => new Date(val))
     .optional(),
   huntDuration: z.number().optional(),
+  xpGained: z.number().int().nonnegative().nullable().optional(),
   profit: z.number().optional(),
   preyCardsUsed: z.number().optional(),
   boostsValue: z.number().optional(),
@@ -20,6 +21,7 @@ function serializeProfitEntry(entry: {
   profit: bigint;
   tibiaCoinValue: bigint;
   netProfit: bigint;
+  xpGained?: bigint | null;
   [key: string]: unknown;
 }) {
   return {
@@ -27,6 +29,7 @@ function serializeProfitEntry(entry: {
     profit: entry.profit.toString(),
     tibiaCoinValue: entry.tibiaCoinValue.toString(),
     netProfit: entry.netProfit.toString(),
+    xpGained: entry.xpGained?.toString() ?? null,
   };
 }
 
