@@ -2,9 +2,19 @@ name: Companion release
 
 # Builds the Windows installer for apps/companion and attaches it to a
 # GitHub release. Run it by hand or push a tag like companion-v0.1.0.
-# The installer is not code-signed yet and the app has no auto-updater.
 # It is also uploaded to the site's Vercel Blob store, which serves the
-# public download link (the repository is private).
+# public download link and the updater manifest (the repository is private).
+#
+# Secrets:
+# - BLOB_READ_WRITE_TOKEN: the site's Blob store.
+# - TAURI_SIGNING_PRIVATE_KEY (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD if it
+#   has one): signs the update the installed apps download. Required. The
+#   matching public key is in tauri.conf.json.
+# Code signing (removes the SmartScreen warning) is optional. It turns on when
+# all of these exist, and the build is unsigned until then:
+# - secrets AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, AZURE_TENANT_ID
+# - variables AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT,
+#   AZURE_SIGNING_PROFILE (Azure Artifact Signing)
 
 on:
   workflow_dispatch:
@@ -35,6 +45,56 @@ jobs:
         with:
           workspaces: apps/companion -> target
 
+      - name: Check the updater signing key
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not set. Without it the build has no update signature, and installed apps would refuse the update."
+            exit 1
+          fi
+
+      - name: Check for code-signing credentials
+        id: signing
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+        run: |
+          if [ -n "$AZURE_CLIENT_ID" ] && [ -n "$AZURE_CLIENT_SECRET" ] && [ -n "$AZURE_TENANT_ID" ] \
+            && [ -n "$AZURE_SIGNING_ENDPOINT" ] && [ -n "$AZURE_SIGNING_ACCOUNT" ] && [ -n "$AZURE_SIGNING_PROFILE" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Code-signing credentials are not set. The installer will not be signed and Windows SmartScreen will warn."
+          fi
+
+      - name: Install artifact-signing-cli
+        if: steps.signing.outputs.enabled == 'true'
+        run: cargo install artifact-signing-cli --locked
+
+      - name: Write the signing config
+        if: steps.signing.outputs.enabled == 'true'
+        shell: bash
+        env:
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+        run: |
+          node -e '
+            const e = process.env;
+            const signCommand = `artifact-signing-cli -e ${e.AZURE_SIGNING_ENDPOINT} -a ${e.AZURE_SIGNING_ACCOUNT} -c ${e.AZURE_SIGNING_PROFILE} -d "TibiaRise Companion" %1`;
+            require("fs").writeFileSync(
+              "apps/companion/src-tauri/tauri.signing.conf.json",
+              JSON.stringify({ bundle: { windows: { signCommand } } }),
+            );
+          '
+
       - run: npm ci
 
       - name: Download the OCR models
@@ -51,12 +111,17 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
           projectPath: apps/companion
-          args: --bundles nsis
+          args: --bundles nsis ${{ steps.signing.outputs.enabled == 'true' && '--config src-tauri/tauri.signing.conf.json' || '' }}
           tagName: companion-v__VERSION__
           releaseName: TibiaRise Companion v__VERSION__
-          releaseBody: Windows installer for TibiaRise Companion. It is not code-signed yet, so Windows SmartScreen shows a warning on first run.
+          releaseBody: ${{ steps.signing.outputs.enabled == 'true' && 'Windows installer for TibiaRise Companion.' || 'Windows installer for TibiaRise Companion. It is not code-signed, so Windows SmartScreen shows a warning on first run.' }}
           releaseDraft: true
           prerelease: false
 
