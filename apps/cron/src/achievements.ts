@@ -21,6 +21,19 @@ import { advanceCounters } from "./lib/achievement-counters";
 import { loadWorldFamilies, syncWorlds } from "./lib/worlds";
 
 const CHARACTER_BATCH = 300;
+/** Progress line for long runs: the job is otherwise silent until it ends. */
+function logProgress(step: string, detail: string) {
+  console.log(`[achievements ${new Date().toISOString()}] ${step}: ${detail}`);
+}
+
+function formatDuration(ms: number): string {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}min ${seconds % 60}s`;
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}min`;
+}
+
 const PERFORMANCE_IDS = ["predador", "ascensao", "elite"] as const;
 
 export interface AchievementsOptions {
@@ -343,7 +356,13 @@ async function applyPercentiles(): Promise<number> {
 
   let changed = 0;
   const now = new Date();
+  logProgress("percentiles", `${rows.length} marks ranked, saving`);
+  let saved = 0;
   for (const group of chunks(rows, 500)) {
+    saved += group.length;
+    if (saved % 20_000 < 500) {
+      logProgress("percentiles", `${saved}/${rows.length} saved`);
+    }
     await Promise.all(
       group.map((row) => {
         const previous = stored.get(`${row.characterId}:${row.badgeId}`);
@@ -411,10 +430,16 @@ async function refreshFrames(since: Date): Promise<number> {
     distinct: ["characterId"],
   });
   let updated = 0;
+  let checked = 0;
+  logProgress("frames", `${touched.length} characters to check`);
   for (const group of chunks(
     touched.map((row) => row.characterId),
     CHARACTER_BATCH,
   )) {
+    checked += group.length;
+    if (checked % (CHARACTER_BATCH * 20) < CHARACTER_BATCH) {
+      logProgress("frames", `${checked}/${touched.length} checked`);
+    }
     const characters = await prisma.character.findMany({
       where: { id: { in: group } },
       select: {
@@ -531,10 +556,28 @@ export async function countNewDays(
     // The one run where a tier may fall: marks restart from the data we have.
     await prisma.characterAchievement.deleteMany({});
   }
+  logProgress("count", "listing characters with new server saves");
   const ids = await charactersWithNewDays(Boolean(options.backfill));
+  logProgress("count", `${ids.length} characters to count`);
+  const startedAt = Date.now();
   let processed = 0;
+  let lastLogged = 0;
   for (const group of chunks(ids, CHARACTER_BATCH)) {
     processed += await processBatch(group, families, options);
+    // One line every ~10 batches (3,000 characters) and at the end.
+    if (
+      processed - lastLogged >= CHARACTER_BATCH * 10 ||
+      processed === ids.length
+    ) {
+      lastLogged = processed;
+      const elapsed = Date.now() - startedAt;
+      const remaining = ids.length - processed;
+      const eta = processed > 0 ? (elapsed / processed) * remaining : 0;
+      logProgress(
+        "count",
+        `${processed}/${ids.length} (${((processed / (ids.length || 1)) * 100).toFixed(1)}%), ${formatDuration(elapsed)} elapsed, ~${formatDuration(eta)} left`,
+      );
+    }
   }
   return processed;
 }
@@ -564,8 +607,13 @@ export async function runAchievements(
   }
   const charactersProcessed = await countNewDays(options);
 
+  logProgress("percentiles", "ranking performance marks inside each cohort");
   const tiersRaised = await applyPercentiles();
+  logProgress("percentiles", `${tiersRaised} tiers raised`);
+  logProgress("frames", "updating profile frames");
   const framesUpdated = await refreshFrames(startedAt);
+  logProgress("frames", `${framesUpdated} frames updated`);
+  logProgress("rarity", "rebuilding rarity percentages");
   await refreshRarity();
 
   const executionTime = (Date.now() - start) / 1000;
