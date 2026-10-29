@@ -26,6 +26,16 @@ model Character {
     formerNames     String[]          @default([])
     formerWorlds    String[]          @default([])
     images          CharacterImage[]
+    achievements    CharacterAchievement[]
+    /// Server saves with XP, counted forever (DailyExperience keeps 365 days).
+    activeDays      Int               @default(0)
+    bestStreak      Int               @default(0)
+    /// Server saves the character has been tracked for, for the Mestre/Lendário minimum.
+    trackedDays     Int               @default(0)
+    /// Cached profile frame (BadgeTier), recomputed after each server save.
+    frameTier       String?
+    /// BadgeIds the verified owner pinned to the profile, in order.
+    featuredAchievements String[]     @default([])
 
     @@index([world])
     @@index([userId])
@@ -109,6 +119,8 @@ model ProfitEntry {
     createdAt      DateTime  @default(now())
     updatedAt      DateTime  @updatedAt
     huntDuration   Int?
+    /// XP Gain from the Hunt Analyser log; null when the log had none.
+    xpGained       BigInt?
     character      Character @relation(fields: [characterId], references: [id])
 
     @@index([characterId])
@@ -261,4 +273,53 @@ model LoginCode {
     createdAt DateTime @default(now())
 
     @@index([email])
+}
+
+/// Best mark per character and achievement. Tiers only go up.
+model CharacterAchievement {
+    id          String    @id @default(uuid())
+    characterId String
+    badgeId     String
+    /// none | novato | cacador | veterano | mestre | lendario
+    tier        String    @default("none")
+    /// XP, days, XP/h and so on, depending on the badge.
+    bestValue   Decimal   @default(0) @db.Decimal(30, 4)
+    bestAt      DateTime?
+    /// Performance only: 0.021 means top 2.1%.
+    percentile  Float?
+    cohortSize  Int?
+    unlockedAt  DateTime?
+    /// Lock reason and extras, e.g. { "lock": "small_cohort" }.
+    meta        Json?
+    updatedAt   DateTime  @updatedAt
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@unique([characterId, badgeId])
+    @@index([badgeId, tier])
+    @@index([badgeId, bestValue])
+}
+
+/// PvP family of each world, refreshed by the cron from TibiaData /v4/worlds.
+model World {
+    name      String   @id
+    pvpType   String
+    /// hardcore | regular
+    family    String
+    updatedAt DateTime @updatedAt
+}
+
+/// Share of characters per achievement tier and frame, rebuilt after each server save.
+model AchievementRarity {
+    id         String   @id @default(uuid())
+    /// badge | frame
+    kind       String
+    key        String
+    tier       String
+    /// Characters at this tier or above.
+    characters Int
+    total      Int
+    percent    Float
+    updatedAt  DateTime @updatedAt
+
+    @@unique([kind, key, tier])
 }

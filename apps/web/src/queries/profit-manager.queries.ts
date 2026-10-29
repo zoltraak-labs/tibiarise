@@ -8,6 +8,7 @@ export interface ProfitEntry {
   huntName: string;
   huntDate: string;
   huntDuration: number;
+  xpGained: string | null;
   profit: string;
   preyCardsUsed: string;
   boostsValue: string;
@@ -32,6 +33,7 @@ interface AddProfitEntryParams {
   huntName: string;
   huntDate: string;
   huntDuration: number;
+  xpGained?: number;
   profit: string;
   preyCardsUsed: string;
   boostsValue: string;
