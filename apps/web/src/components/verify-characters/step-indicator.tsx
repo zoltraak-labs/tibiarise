@@ -51,8 +51,10 @@ export const StepIndicator = ({
               </span>
               <span
                 className={cn(
-                  "sr-only text-[13px] min-[420px]:not-sr-only",
-                  active ? "font-medium text-ink" : "text-ink-2",
+                  "text-[13px] whitespace-nowrap",
+                  active
+                    ? "font-medium text-ink"
+                    : "sr-only text-ink-2 sm:not-sr-only",
                 )}
               >
                 {t(`stepsLabels.${step}`)}
