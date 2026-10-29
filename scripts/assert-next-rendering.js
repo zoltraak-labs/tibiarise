@@ -7,6 +7,7 @@ const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const locales = ["en", "pt", "es"];
 const stablePaths = [
   "",
+  "/companion",
   "/partners",
   "/privacy",
   "/support",

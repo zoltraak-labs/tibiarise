@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { COMPANION_DOWNLOAD_URL } from "@/lib/companion-download";
 import { cn } from "@/lib/utils";
 import {
   companionErrorKey,
@@ -22,7 +23,7 @@ export function CompanionView({ children }: { children?: React.ReactNode }) {
   const devices = useCompanionDevices();
   const confirm = useConfirmCompanionCode();
   const revoke = useRevokeCompanionDevice();
-  const downloadUrl = process.env.NEXT_PUBLIC_COMPANION_DOWNLOAD_URL;
+  const downloadUrl = COMPANION_DOWNLOAD_URL;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
