@@ -19,10 +19,8 @@ export function PwaInstallButton({
 
   const variantStyles = {
     default: "bg-brand text-[#0d0e10] hover:brightness-105",
-    outline:
-      "border border-border bg-transparent text-ink hover:bg-paper-3",
-    subtle:
-      "bg-paper-3 text-ink hover:bg-paper-3",
+    outline: "border border-border bg-transparent text-ink hover:bg-paper-3",
+    subtle: "bg-paper-3 text-ink hover:bg-paper-3",
   }[variant];
 
   return (
