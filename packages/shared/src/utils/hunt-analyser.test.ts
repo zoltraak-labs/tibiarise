@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractSessionData, parseGroupedInteger } from "./hunt-analyser";
+import { extractSessionData, parseGroupedInteger } from "./hunt-analyser.js";
 
 const solo = `Session data: From 2026-07-16, 01:30:00 to 2026-07-16, 02:30:00
 Session: 01:00h
@@ -38,10 +38,14 @@ test("treats names with apostrophes, hyphens and accents as a party log", () => 
   assert.equal(result?.duration, 90);
   // 599,999 split between two players, rounded to whole gold.
   assert.equal(result?.grossProfit, "300000");
+  assert.equal(result?.party, true);
 });
 
 test("reads a solo log without dividing the balance", () => {
-  assert.equal(extractSessionData(solo)?.grossProfit, "300000");
+  const result = extractSessionData(solo);
+  assert.equal(result?.grossProfit, "300000");
+  assert.equal(result?.duration, 60);
+  assert.equal(result?.party, false);
 });
 
 test("reads both comma and dot thousand separators", () => {

@@ -47,6 +47,7 @@ interface HuntSessionCreateArgs {
     balance: bigint;
     rawSessionData: string | undefined;
     playerMappings: StoredPlayerMappings | undefined;
+    sessionKey?: string;
   };
 }
 
@@ -55,6 +56,8 @@ export async function persistHuntSession(
   partyId: string,
   partyMembers: Array<string | PartyRosterMember>,
   rawInput: unknown,
+  /** Set by the companion app so one copied session is saved once. */
+  options: { sessionKey?: string } = {},
 ) {
   const parsedInput = addHuntSessionSchema.safeParse(rawInput);
   if (!parsedInput.success) {
@@ -113,6 +116,7 @@ export async function persistHuntSession(
       balance: BigInt(balance),
       rawSessionData,
       playerMappings,
+      ...(options.sessionKey ? { sessionKey: options.sessionKey } : {}),
     },
   });
 }

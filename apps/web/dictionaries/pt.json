@@ -496,6 +496,22 @@
       "removedAvatar": "Foto removida.",
       "removedBanner": "Banner removido.",
       "ownerHint": "Clique na câmera ou arraste uma imagem para a foto ou o banner."
+    },
+    "timeline": {
+      "title": "Linha do tempo",
+      "subtitle": "O que aconteceu no jogo, na hora em que aconteceu",
+      "filterLabel": "Filtrar a linha do tempo",
+      "filters": {
+        "all": "Tudo",
+        "achievements": "Achievements",
+        "bestiary": "Bestiary",
+        "bosses": "Bosses",
+        "progress": "Level e skills"
+      },
+      "emptyFilter": "Nada desse tipo ainda.",
+      "noName": "Nome não lido na screenshot",
+      "source": "Enviado pelo TibiaRise Companion",
+      "more": "Ver mais"
     }
   },
   "ExperienceByWorldPage": {
@@ -1995,7 +2011,8 @@
       "profit": "Profit",
       "parties": "Parties",
       "settings": "Configurações",
-      "overlay": "Para Streamers"
+      "overlay": "Para Streamers",
+      "companion": "Companion"
     },
     "Overlay": {
       "title": "Para Streamers",
@@ -2086,6 +2103,43 @@
       "generateLink": "Gerar link",
       "generateHint": "O link é criado com as opções escolhidas ao lado. Você pode mudar o estilo depois: o link continua o mesmo.",
       "linkCreated": "Link criado. Copie e cole no OBS."
+    },
+    "Companion": {
+      "badge": "Novo · para Windows",
+      "title": "TibiaRise Companion",
+      "intro": "Roda do lado do Tibia e leva achievements, bestiary, bosses e level-ups para o seu perfil e para a live, sem você digitar nada. Ele só lê as screenshots que o próprio cliente salva.",
+      "download": "Baixar para Windows",
+      "downloadSoon": "Download em breve",
+      "platforms": "Windows 10 e 11 · macOS e Linux depois",
+      "connectTitle": "Conectar o app",
+      "codeLabel": "Código que aparece no app",
+      "confirm": "Confirmar",
+      "connectHint": "Digite o código que aparece no app. Só seus personagens verificados recebem eventos.",
+      "connected": "App conectado",
+      "devicesTitle": "Aparelhos conectados",
+      "noDevices": "Nenhum aparelho conectado ainda.",
+      "deviceName": "PC com Windows",
+      "onlineNow": "Online agora",
+      "lastSeen": "Visto {when}",
+      "neverSeen": "Ainda não apareceu",
+      "disconnect": "Desconectar",
+      "disconnected": "Aparelho desconectado",
+      "errors": {
+        "invalidCode": "Esse código não existe. Confira o que aparece no app.",
+        "expired": "Esse código expirou. O app já mostra um novo.",
+        "alreadyUsed": "Esse código já foi usado.",
+        "rateLimited": "Muitas tentativas. Espere alguns minutos.",
+        "failed": "Algo deu errado. Tente de novo."
+      },
+      "timelineTitle": "Linha do tempo no perfil",
+      "timelineHint": "O que os visitantes veem no seu perfil",
+      "character": "Personagem",
+      "noCharacters": "Verifique um personagem para mostrar a linha do tempo dele.",
+      "alertsTitle": "Alertas na live",
+      "alertsHint": "Aparecem no topo do seu overlay da live",
+      "alertsEnabled": "Mostrar alertas na live",
+      "goToOverlay": "Overlay da live",
+      "noOverlay": "Crie o link do seu overlay primeiro, em Para Streamers."
     }
   },
   "Badges": {
@@ -2530,7 +2584,22 @@
     "achievementName": "{name} · {tier}",
     "pageTitle": "Overlay de {name} · TibiaRise",
     "builderTitle": "Para Streamers · TibiaRise",
-    "previewEmpty": "Escolha um personagem com histórico para ver a prévia com os dados dele."
+    "previewEmpty": "Escolha um personagem com histórico para ver a prévia com os dados dele.",
+    "alerts": {
+      "heading": {
+        "ACHIEVEMENT": "Achievement desbloqueado agora",
+        "BESTIARY_UNLOCKED": "Bestiary desbloqueado",
+        "BESTIARY_COMPLETED": "Bestiary completo",
+        "BOSS_DEFEATED": "Boss derrotado",
+        "LEVEL_UP": "Subiu de level!",
+        "SKILL_UP": "Subiu de skill",
+        "TREASURE_FOUND": "Tesouro encontrado",
+        "DEATH_PVE": "Morreu",
+        "DEATH_PVP": "Morreu no PvP"
+      },
+      "source": "via TibiaRise Companion",
+      "queued": "+{count} na fila"
+    }
   },
   "LoginPage": {
     "metaTitle": "Entrar · TibiaRise",
@@ -2633,6 +2702,19 @@
       "open": "Abrir RiseCard",
       "recap": "Baixar recap",
       "signature": "Assinatura"
+    }
+  },
+  "CompanionEvents": {
+    "types": {
+      "ACHIEVEMENT": "Achievements",
+      "BESTIARY_UNLOCKED": "Bestiary desbloqueado",
+      "BESTIARY_COMPLETED": "Bestiary completo",
+      "BOSS_DEFEATED": "Bosses derrotados",
+      "LEVEL_UP": "Level up",
+      "SKILL_UP": "Skill up",
+      "TREASURE_FOUND": "Tesouros",
+      "DEATH_PVE": "Mortes (PvE)",
+      "DEATH_PVP": "Mortes (PvP)"
     }
   }
 }
