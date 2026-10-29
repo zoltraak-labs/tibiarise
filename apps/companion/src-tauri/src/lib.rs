@@ -4,6 +4,7 @@
 mod commands;
 mod runtime;
 mod state;
+mod updates;
 mod windows;
 
 use std::sync::Arc;
@@ -96,6 +97,7 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let companion = Companion::start(app.handle().clone());
             // Start with Windows is opt-out. Debug builds skip it so a dev
@@ -110,6 +112,10 @@ pub fn run() {
             let paired = companion.lock().token.is_some();
             app.manage(companion);
             build_tray(app)?;
+            // A dev run has no signed release to compare with.
+            if !cfg!(debug_assertions) {
+                updates::start(app.handle().clone());
+            }
 
             let started_hidden = std::env::args().any(|arg| arg == MINIMIZED_ARG);
             if !(paired && started_hidden) {

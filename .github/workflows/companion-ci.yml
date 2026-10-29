@@ -1,0 +1,106 @@
+name: Companion CI
+
+# Runs the Rust tests the quality workflow doesn't. AD-005 keeps every rule
+# in apps/companion/core, so these tests are what protects the app. The
+# Windows job also compiles the Windows-only code (Credential Manager,
+# Windows OCR, the default screenshots folder) and builds the installer, so
+# the release workflow is not the first place a Windows break shows up.
+
+on:
+  pull_request:
+    paths:
+      - "apps/companion/**"
+      - "packages/shared/**"
+      - ".github/workflows/companion-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/companion/**"
+      - "packages/shared/**"
+      - ".github/workflows/companion-ci.yml"
+
+concurrency:
+  group: companion-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/companion -> target
+
+      - run: npm ci
+
+      - name: Download the OCR models
+        run: sh apps/companion/scripts/download-models.sh
+
+      - name: Test the update manifest script
+        run: npm test --workspace=@tibiarise/companion
+
+      - name: Test the Rust core
+        working-directory: apps/companion
+        env:
+          OCRS_MODELS_DIR: ${{ github.workspace }}/apps/companion/src-tauri/resources/models
+          # The OCR test is too slow unoptimized. LTO only slows the compile.
+          CARGO_PROFILE_RELEASE_LTO: "off"
+        run: cargo test --release -p tibiarise-companion-core
+
+  windows:
+    name: Tests and installer (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/companion -> target
+
+      - run: npm ci
+
+      - name: Download the OCR models
+        shell: bash
+        run: sh apps/companion/scripts/download-models.sh
+
+      - name: Build the UI
+        run: npm run build --workspace=@tibiarise/companion
+
+      - name: Test the whole workspace
+        working-directory: apps/companion
+        shell: bash
+        env:
+          OCRS_MODELS_DIR: ${{ github.workspace }}/apps/companion/src-tauri/resources/models
+          CARGO_PROFILE_RELEASE_LTO: "off"
+        run: cargo test --release --workspace
+
+      # Same bundle as the release, minus the updater artifacts (they need
+      # the private signing key, which a pull request must not have).
+      - name: Build the installer
+        working-directory: apps/companion
+        shell: bash
+        run: npm run tauri -- build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: companion-installer
+          path: apps/companion/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
