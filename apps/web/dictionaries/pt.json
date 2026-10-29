@@ -2744,7 +2744,8 @@
       "eyebrow": "Em 42 segundos",
       "title": "Veja o Companion trabalhando",
       "subtitle": "Do screenshot à live, sem você tirar a mão do jogo.",
-      "play": "Assistir ao vídeo"
+      "play": "Assistir ao vídeo",
+      "unavailable": "O vídeo não carregou. Tente de novo em instantes."
     },
     "compare": {
       "title": "Menos anotação, mais hunt.",

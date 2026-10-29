@@ -344,6 +344,12 @@ function VideoSection({ video }: { video: Props["video"] }) {
   const t = useTranslations("CompanionLanding.video");
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  // A missing file or an unsupported codec rejects play(); say so instead
+  // of leaving an unhandled error and a dead button.
+  const [unavailable, setUnavailable] = useState(false);
+  const play = () => {
+    ref.current?.play().catch(() => setUnavailable(true));
+  };
   const section = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: section,
@@ -379,23 +385,36 @@ function VideoSection({ video }: { video: Props["video"] }) {
           preload="none"
           playsInline
           onPlay={() => setPlaying(true)}
+          onError={() => setUnavailable(true)}
           onEnded={() => setPlaying(false)}
         />
         <AnimatePresence>
-          {!playing && (
-            <motion.button
-              type="button"
+          {unavailable ? (
+            <motion.p
+              key="unavailable"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => ref.current?.play()}
-              aria-label={t("play")}
-              className="group absolute inset-0 flex items-center justify-center bg-[radial-gradient(closest-side,rgba(13,14,16,0.15),rgba(13,14,16,0.55))] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
+              className="absolute inset-0 flex items-center justify-center px-6 text-center text-[15px] text-[#9A9DA5]"
             >
-              <span className="flex size-20 items-center justify-center rounded-full bg-brand text-[#0D0E10] shadow-[0_0_0_12px_rgba(140,141,255,0.18)] transition-transform duration-300 group-hover:scale-110">
-                <Play size={30} weight="fill" aria-hidden="true" />
-              </span>
-            </motion.button>
+              {t("unavailable")}
+            </motion.p>
+          ) : (
+            !playing && (
+              <motion.button
+                key="play"
+                type="button"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={play}
+                aria-label={t("play")}
+                className="group absolute inset-0 flex items-center justify-center bg-[radial-gradient(closest-side,rgba(13,14,16,0.15),rgba(13,14,16,0.55))] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
+              >
+                <span className="flex size-20 items-center justify-center rounded-full bg-brand text-[#0D0E10] shadow-[0_0_0_12px_rgba(140,141,255,0.18)] transition-transform duration-300 group-hover:scale-110">
+                  <Play size={30} weight="fill" aria-hidden="true" />
+                </span>
+              </motion.button>
+            )
           )}
         </AnimatePresence>
       </motion.div>
