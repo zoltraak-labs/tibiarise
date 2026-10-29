@@ -25,6 +25,30 @@ export interface OnboardingState {
   progress: OnboardingProgress;
 }
 
+/** Record counts for the signed-in user, as the overview queries them. */
+export interface OnboardingCounts {
+  verifiedCharacters: number;
+  /** Companion devices in the PAIRED state. */
+  pairedDevices: number;
+  overlayConfigs: number;
+  /** Active parties the user is a member of. */
+  activeParties: number;
+  /** Profit entries on the user's characters. */
+  profitEntries: number;
+}
+
+export function toOnboardingProgress(
+  counts: OnboardingCounts,
+): OnboardingProgress {
+  return {
+    verify: counts.verifiedCharacters > 0,
+    companion: counts.pairedDevices > 0,
+    overlay: counts.overlayConfigs > 0,
+    party: counts.activeParties > 0,
+    profit: counts.profitEntries > 0,
+  };
+}
+
 export interface OnboardingStep {
   id: OnboardingStepId;
   done: boolean;

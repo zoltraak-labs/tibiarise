@@ -1,4 +1,8 @@
 import { auth } from "@/auth";
+import {
+  type OnboardingState,
+  toOnboardingProgress,
+} from "@/domains/onboarding/onboarding";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
@@ -48,12 +52,25 @@ export interface AccountOverview {
   characters: OverviewCharacter[];
   profit: { entries: number; totalNet: number };
   parties: OverviewParty[];
+  onboarding: OnboardingState;
 }
 
 const EMPTY_OVERVIEW: AccountOverview = {
   characters: [],
   profit: { entries: 0, totalNet: 0 },
   parties: [],
+  // No User row yet: a brand-new account, so the guide starts from zero.
+  onboarding: {
+    started: false,
+    dismissed: false,
+    progress: toOnboardingProgress({
+      verifiedCharacters: 0,
+      pairedDevices: 0,
+      overlayConfigs: 0,
+      activeParties: 0,
+      profitEntries: 0,
+    }),
+  },
 };
 
 /**
@@ -66,26 +83,35 @@ export async function getAccountOverview(): Promise<AccountOverview> {
 
   const user = await prisma.user.findUnique({
     where: { email: session.user.email },
-    select: { id: true },
+    select: {
+      id: true,
+      onboardingStartedAt: true,
+      onboardingDismissedAt: true,
+    },
   });
   if (!user) return EMPTY_OVERVIEW;
 
-  const [characters, profit, parties] = await Promise.all([
-    prisma.character.findMany({
-      where: { userId: user.id },
-      orderBy: { updatedAt: "desc" },
-    }),
-    prisma.profitEntry.aggregate({
-      where: { character: { userId: user.id } },
-      _count: true,
-      _sum: { netProfit: true },
-    }),
-    prisma.party.findMany({
-      where: { isActive: true, members: { some: { userId: user.id } } },
-      select: { id: true, name: true, _count: { select: { members: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const [characters, profit, parties, pairedDevices, overlayConfigs] =
+    await Promise.all([
+      prisma.character.findMany({
+        where: { userId: user.id },
+        orderBy: { updatedAt: "desc" },
+      }),
+      prisma.profitEntry.aggregate({
+        where: { character: { userId: user.id } },
+        _count: true,
+        _sum: { netProfit: true },
+      }),
+      prisma.party.findMany({
+        where: { isActive: true, members: { some: { userId: user.id } } },
+        select: { id: true, name: true, _count: { select: { members: true } } },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.companionDevice.count({
+        where: { userId: user.id, status: "PAIRED" },
+      }),
+      prisma.overlayConfig.count({ where: { userId: user.id } }),
+    ]);
 
   const balances = parties.length
     ? await prisma.huntSession.groupBy({
@@ -153,5 +179,17 @@ export async function getAccountOverview(): Promise<AccountOverview> {
       memberCount: party._count.members,
       netBalance: balanceByParty.get(party.id) ?? 0,
     })),
+    onboarding: {
+      started: user.onboardingStartedAt !== null,
+      dismissed: user.onboardingDismissedAt !== null,
+      progress: toOnboardingProgress({
+        verifiedCharacters: characters.filter((character) => character.verified)
+          .length,
+        pairedDevices,
+        overlayConfigs,
+        activeParties: parties.length,
+        profitEntries: profit._count,
+      }),
+    },
   };
 }
