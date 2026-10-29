@@ -6,6 +6,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await accountTitle("characters") };
 }
 
-export default function Page() {
-  return <CharactersView />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ verify?: string }>;
+}) {
+  // The onboarding guide links here with ?verify=1 to open the dialog.
+  const { verify } = await searchParams;
+  return <CharactersView openVerify={verify === "1"} />;
 }
