@@ -366,7 +366,7 @@ export const CharactersView: React.FC = () => {
         open={showVerificationForm}
         onOpenChange={setShowVerificationForm}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[560px]">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto overflow-x-hidden sm:max-w-[560px]">
           <DialogHeader className="pr-10">
             <DialogTitle className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
               {t("list.add")}
@@ -376,7 +376,7 @@ export const CharactersView: React.FC = () => {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             <StepIndicator verificationState={verificationState} />
             <HowToVerify />
 
@@ -453,7 +453,7 @@ export const CharactersView: React.FC = () => {
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <code className="min-w-0 flex-1 select-all truncate rounded-full bg-paper-2 px-5 py-3 text-center font-mono text-[18px] tracking-[0.12em] text-ink">
+                        <code className="min-w-0 flex-1 select-all break-all rounded-[20px] bg-paper-2 px-4 py-3 text-center font-mono text-[14px] tracking-[0.04em] text-ink sm:text-[16px]">
                           {verificationState.receivedCode}
                         </code>
                         <button
