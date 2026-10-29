@@ -12,7 +12,7 @@ It never opens, reads or changes the Tibia process. It only looks at the screens
 
 1. On tibiarise.app, go to **My account › Companion** and click **Download for Windows**.
 2. Run it. It installs for your Windows user only, so it doesn't ask for admin rights.
-3. Windows may show **"Windows protected your PC"** (SmartScreen). The installer isn't code-signed yet. Click **More info**, then **Run anyway**.
+3. Windows may show **"Windows protected your PC"** (SmartScreen). While the installer isn't code-signed, click **More info**, then **Run anyway**.
 
 ## Connect it to your account
 
@@ -57,7 +57,20 @@ TIBIARISE_SERVER_URL=http://localhost:3000 npm run tauri dev --workspace=@tibiar
 - Releases are built by `.github/workflows/companion-release.yml` on `windows-latest`. Run it by hand or push a `companion-v*` tag. It creates a draft GitHub release and uploads the installer to the site's Vercel Blob store (`scripts/upload-installer.mjs`), which needs the `BLOB_READ_WRITE_TOKEN` repository secret.
 - The site's download button reads `NEXT_PUBLIC_COMPANION_DOWNLOAD_URL`. Point it at the stable Blob link the workflow prints (`…/companion/TibiaRise-Companion-x64-setup.exe`). It is overwritten on every release and cached for 5 minutes.
 
+### Updates
+
+The installed app checks `companion/latest.json` in the site's Blob store a minute after it starts and every 6 hours, verifies the update with the public key in `tauri.conf.json`, and installs it (a small progress window, then the app restarts). It waits while the hunt popup is open. Debug builds don't check.
+
+- The release workflow signs the installer with `TAURI_SIGNING_PRIVATE_KEY` (a repository secret, plus `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` if the key has a password) and `scripts/upload-installer.mjs` uploads the manifest last. The build fails without the key.
+- Losing that key means installed apps can never update again. Generate a new pair with `npm exec --workspace=@tibiarise/companion tauri signer generate`, put the public key in `tauri.conf.json`, and ask everyone to reinstall.
+
+### Code signing
+
+The release workflow signs the installer with Azure Artifact Signing when the secrets `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID` and the variables `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` all exist. Without them it still builds, unsigned, with a warning. Signing only removes the SmartScreen warning once the certificate has reputation, which can take a few downloads.
+
+### Checks
+
+`.github/workflows/companion-ci.yml` runs the Rust tests on Linux (core only) and on Windows (the whole workspace), builds the installer, and keeps it as the `companion-installer` artifact for 7 days. `WINDOWS-UAT.md` is what has to be checked by hand on a Windows machine.
+
 Not done yet:
-- Code signing. It needs a certificate or Azure Artifact Signing.
-- Auto-update. The GitHub repository is private, so the app can't fetch release files without a token.
 - macOS and Linux builds. The core already compiles there, but only Windows is released.
