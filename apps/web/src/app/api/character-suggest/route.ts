@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { getClientIp, rateLimitLocal } from "@/lib/rate-limit";
 
 const MAX_SUGGESTIONS = 3;
 /** How many prefix/substring matches are ranked by edit distance. */
@@ -32,7 +32,7 @@ function editDistance(left: string, right: string): number {
  * Public data only (name, vocation, level, world).
  */
 export async function GET(request: NextRequest) {
-  const { allowed } = rateLimit(`suggest:${getClientIp(request)}`, 30);
+  const { allowed } = rateLimitLocal(`suggest:${getClientIp(request)}`, 30);
   if (!allowed) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }

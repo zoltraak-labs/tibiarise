@@ -1,3 +1,4 @@
+import { addDays, closedSnapshotDateKey } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 
@@ -12,26 +13,16 @@ export interface WorldPartyRankEntry {
   xp: number;
 }
 
-/** Public parties scanned per world before ranking — keeps the query bounded. */
-const WORLD_PARTY_SCAN_LIMIT = 60;
-const WORLD_PARTY_SNAPSHOT_DAYS = 30;
+/** Server-save cycles the party ranking adds up. */
+const WORLD_PARTY_RANKING_DAYS = 30;
 
-function partyExperience(party: {
-  members: Array<{
-    character: { dailyExperience: Array<{ value: bigint }> };
-  }>;
-}): number {
-  return party.members.reduce((total, member) => {
-    const snapshots = member.character.dailyExperience;
-    if (snapshots.length < 2) return total;
-    // Snapshots arrive newest first.
-    const gained =
-      Number(snapshots[0].value) -
-      Number(snapshots[snapshots.length - 1].value);
-    return total + Math.max(0, gained);
-  }, 0);
-}
-
+/**
+ * Public parties with a member on `world`, ranked by the experience their
+ * members gained over the last 30 closed server-save cycles. One aggregate
+ * over every qualifying party, so an older party is not dropped for being
+ * updated less recently. Each character counts once per party even if it
+ * holds two memberships.
+ */
 async function fetchWorldPartyRanking(
   world: string,
 ): Promise<WorldPartyRankEntry[]> {
@@ -39,44 +30,34 @@ async function fetchWorldPartyRanking(
   // nothing real to query and would otherwise 500 against a live Prisma call.
   if (!world || world.startsWith("SEO-") || fixturesEnabled()) return [];
 
-  const parties = await prisma.party.findMany({
-    where: {
-      isPublic: true,
-      isActive: true,
-      slug: { not: null },
-      members: { some: { character: { world } } },
-    },
-    orderBy: { updatedAt: "desc" },
-    take: WORLD_PARTY_SCAN_LIMIT,
-    select: {
-      name: true,
-      slug: true,
-      members: {
-        select: {
-          character: {
-            select: {
-              dailyExperience: {
-                orderBy: { date: "desc" },
-                take: WORLD_PARTY_SNAPSHOT_DAYS,
-                select: { value: true },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
+  const toKey = closedSnapshotDateKey();
+  const fromKey = addDays(toKey, -WORLD_PARTY_RANKING_DAYS);
+  const rows = await prisma.$queryRaw<
+    { name: string; slug: string; xp: bigint }[]
+  >`
+    SELECT p.name, p.slug, SUM(de."xpGained")::bigint AS xp
+    FROM "Party" p
+    JOIN (SELECT DISTINCT "partyId", "characterId" FROM "PartyMember") pm
+      ON pm."partyId" = p.id
+    JOIN "DailyExperience" de ON de."characterId" = pm."characterId"
+    WHERE p."isPublic" AND p."isActive" AND p.slug IS NOT NULL
+      AND de."dateKey" > ${fromKey} AND de."dateKey" <= ${toKey}
+      AND EXISTS (
+        SELECT 1 FROM "PartyMember" m
+        JOIN "Character" c ON c.id = m."characterId"
+        WHERE m."partyId" = p.id AND c.world = ${world}
+      )
+    GROUP BY p.id, p.name, p.slug
+    HAVING SUM(de."xpGained") > 0
+    ORDER BY xp DESC
+  `;
 
-  return parties
-    .filter((party): party is typeof party & { slug: string } => !!party.slug)
-    .map((party) => ({
-      name: party.name,
-      slug: party.slug,
-      xp: partyExperience(party),
-    }))
-    .filter((party) => party.xp > 0)
-    .sort((left, right) => right.xp - left.xp)
-    .map((party, index) => ({ ...party, rank: index + 1 }));
+  return rows.map((row, index) => ({
+    name: row.name,
+    slug: row.slug,
+    xp: Number(row.xp),
+    rank: index + 1,
+  }));
 }
 
 export const getWorldPartyRanking = unstable_cache(

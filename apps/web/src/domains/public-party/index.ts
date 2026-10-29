@@ -1,4 +1,4 @@
-import { progressionDays } from "@tibiarise/shared";
+import { progressionDays, snapshotKeyOf } from "@tibiarise/shared";
 
 // ─── Inputs ─────────────────────────────────────────────────────────────────
 // Structural mirrors of the serialized `PublicPartyData` payload so this module
@@ -11,7 +11,13 @@ export interface PublicPartyMemberInput {
     world: string;
     level: number;
     vocation: string;
-    dailyExperience: Array<{ date: string; value: string; level: number }>;
+    dailyExperience: Array<{
+      date: string;
+      /** Server-save key; legacy rows without one fall back to `date`. */
+      dateKey?: string | null;
+      value: string;
+      level: number;
+    }>;
   };
 }
 
@@ -103,8 +109,8 @@ export interface DailyXpPoint {
 }
 
 function sortedSnapshots(member: PublicPartyMemberInput) {
-  return [...member.character.dailyExperience].sort(
-    (left, right) => Date.parse(left.date) - Date.parse(right.date),
+  return [...member.character.dailyExperience].sort((left, right) =>
+    snapshotKeyOf(left).localeCompare(snapshotKeyOf(right)),
   );
 }
 
@@ -123,13 +129,17 @@ export function partyXpByDay(
       snapshots.map((snapshot) => ({
         value: BigInt(snapshot.value),
         date: snapshot.date,
+        dateKey: snapshot.dateKey,
         level: snapshot.level,
       })),
     );
 
+    // Bucket by hunted day: members are captured at different times, so the
+    // raw timestamps never line up across members.
     for (const day of progression) {
+      if (day.provisional) continue;
       const gain = Math.max(0, day.experience);
-      byDate.set(day.date, (byDate.get(day.date) ?? 0) + gain);
+      byDate.set(day.day, (byDate.get(day.day) ?? 0) + gain);
     }
   }
 

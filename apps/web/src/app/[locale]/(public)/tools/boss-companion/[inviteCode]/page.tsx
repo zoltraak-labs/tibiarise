@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { projectBossRoom } from "@/domains/boss-room";
 import { prisma } from "@/lib/db";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import { getSeoContractBossRoom } from "@/lib/seo-contract-fixtures";
@@ -41,7 +42,16 @@ export default async function BossRoomPage({ params }: PageProps) {
     fixtureRoom === undefined
       ? await prisma.bossRoom.findUnique({
           where: { inviteCode },
-          include: {
+          // Never load hostToken into a page that companions render.
+          select: {
+            id: true,
+            inviteCode: true,
+            version: true,
+            status: true,
+            startedAt: true,
+            pausedAt: true,
+            elapsedMs: true,
+            bossName: true,
             mechanics: true,
           },
         })
@@ -51,19 +61,13 @@ export default async function BossRoomPage({ params }: PageProps) {
     notFound();
   }
 
-  // Serialize BigInt or Date types if needed, but here it's just String, Int, DateTime which Next.js can pass easily.
-  // We serialize Date objects to strings for clean transition across RSC boundary.
-  const serializedRoom = {
-    ...room,
-    startedAt: room.startedAt ? room.startedAt.toISOString() : null,
-    pausedAt: room.pausedAt ? room.pausedAt.toISOString() : null,
-    createdAt: room.createdAt.toISOString(),
-    updatedAt: room.updatedAt.toISOString(),
-    mechanics: room.mechanics.map((m) => ({
-      ...m,
-      createdAt: m.createdAt.toISOString(),
-    })),
+  // Only the public projection crosses the RSC boundary: the props are
+  // serialized into the HTML, and hostToken must never reach companions.
+  const initialRoom = {
+    id: room.id,
+    inviteCode: room.inviteCode,
+    ...projectBossRoom(room, new Date()),
   };
 
-  return <BossRoomView initialRoom={serializedRoom} />;
+  return <BossRoomView initialRoom={initialRoom} />;
 }

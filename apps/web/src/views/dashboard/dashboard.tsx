@@ -1,10 +1,19 @@
 "use client";
 
 import { AchievementBadge, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
+import { AnimatePresence } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
+import { useRef } from "react";
 import { GOLD_HUNTER_GLYPH } from "@/components/dashboard/account-glyphs";
+import { RAISED_BUTTON } from "@/components/dashboard/onboarding/buttons";
+import {
+  OnboardingChecklist,
+  VERIFY_HREF,
+} from "@/components/dashboard/onboarding/onboarding-checklist";
+import { OnboardingWelcome } from "@/components/dashboard/onboarding/onboarding-welcome";
+import { useOnboarding } from "@/components/dashboard/onboarding/use-onboarding";
 import { CountUp } from "@/components/shared/count-up";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import {
   type AppLocale,
   formatCompact,
@@ -132,8 +141,28 @@ function CharacterCard({ character }: { character: OverviewCharacter }) {
 
 export const DashboardView = ({ overview }: DashboardViewProps) => {
   const t = useTranslations("Dashboard.Home");
+  const tOnboarding = useTranslations("Dashboard.Onboarding");
   const locale = useLocale() as AppLocale;
+  const router = useRouter();
   const { characters, profit, parties } = overview;
+  const onboarding = useOnboarding(overview.onboarding);
+  const showChecklist = onboarding.view.showChecklist;
+
+  // Keep keyboard focus on the guide's controls when it opens or closes:
+  // whichever control mounts next takes it.
+  const focusNext = useRef<"heading" | "reopen" | null>(null);
+  const focusOnMount =
+    (target: "heading" | "reopen") => (element: HTMLElement | null) => {
+      if (element && focusNext.current === target) {
+        element.focus();
+        focusNext.current = null;
+      }
+    };
+
+  const closeGuide = () => {
+    focusNext.current = "reopen";
+    onboarding.dismiss();
+  };
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[1200px] px-4 pb-12 sm:px-8">
@@ -144,17 +173,62 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
         >
           {t("accountTitle")}
         </h1>
-        {characters.length > 0 && (
-          <Link
-            href="/dashboard/characters"
-            className="inline-flex h-11 items-center rounded-full bg-brand px-5 text-sm font-semibold text-[#0d0e10]"
-          >
-            + {t("addCharacter")}
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {!showChecklist && (
+            <button
+              id="onboarding-reopen"
+              ref={focusOnMount("reopen")}
+              type="button"
+              onClick={() => {
+                focusNext.current = "heading";
+                onboarding.reopen();
+              }}
+              className={RAISED_BUTTON}
+            >
+              {tOnboarding("reopen")}
+            </button>
+          )}
+          {characters.length > 0 && (
+            <Link
+              href="/dashboard/characters"
+              className="inline-flex h-11 items-center rounded-full bg-brand px-5 text-sm font-semibold text-[#0d0e10]"
+            >
+              + {t("addCharacter")}
+            </Link>
+          )}
+        </div>
       </header>
 
+      <OnboardingWelcome
+        open={onboarding.view.showWelcome}
+        onStart={onboarding.start}
+        onSkip={onboarding.dismiss}
+        onClosed={() =>
+          document
+            .getElementById(
+              showChecklist ? "onboarding-title" : "onboarding-reopen",
+            )
+            ?.focus()
+        }
+        onVerify={async () => {
+          await onboarding.start();
+          router.push(VERIFY_HREF);
+        }}
+      />
+
       <div className="flex flex-col gap-4">
+        <AnimatePresence initial={false}>
+          {showChecklist && (
+            <OnboardingChecklist
+              key="onboarding"
+              view={onboarding.view}
+              onSkip={closeGuide}
+              onFinish={closeGuide}
+              headingRef={focusOnMount("heading")}
+            />
+          )}
+        </AnimatePresence>
+
         <section
           aria-labelledby="account-characters"
           className="grid grid-cols-1 gap-4 md:grid-cols-[repeat(auto-fit,minmax(340px,1fr))]"

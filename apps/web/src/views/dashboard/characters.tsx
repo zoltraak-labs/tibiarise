@@ -21,7 +21,7 @@ import {
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { CharacterGrid } from "@/components/dashboard/character-grid";
@@ -36,6 +36,7 @@ import {
   useCheckVerificationCode,
   useCreateVerificationCode,
   useUpdateVerificationCode,
+  verificationErrorKey,
 } from "@/queries/verify-character.queries";
 
 const PRIMARY_BUTTON =
@@ -57,7 +58,9 @@ interface CharacterVerificationState {
   currentStep: number;
 }
 
-export const CharactersView: React.FC = () => {
+export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
+  openVerify = false,
+}) => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");
   const locale = useLocale() as AppLocale;
   const session = useSession();
@@ -74,7 +77,15 @@ export const CharactersView: React.FC = () => {
     });
 
   const [characterExistsModal, setCharacterExistsModal] = useState(false);
-  const [showVerificationForm, setShowVerificationForm] = useState(false);
+  const [showVerificationForm, setShowVerificationForm] = useState(openVerify);
+
+  // Drop ?verify=1 once the dialog is open, so going back to this page
+  // doesn't open it again.
+  useEffect(() => {
+    if (openVerify) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [openVerify]);
 
   const {
     data: verifiedCharacters,
@@ -155,10 +166,12 @@ export const CharactersView: React.FC = () => {
               });
               setShowVerificationForm(true);
             },
-            onError: () => {
+            onError: (error) => {
               setVerificationState({
                 ...verificationState,
-                error: t("errors.requestCodeFailed"),
+                error: t(
+                  `errors.${verificationErrorKey(error, "requestCodeFailed")}`,
+                ),
                 isCodeRequesting: false,
               });
             },
@@ -211,10 +224,12 @@ export const CharactersView: React.FC = () => {
           });
           setShowVerificationForm(true);
         },
-        onError: () => {
+        onError: (error) => {
           setVerificationState({
             ...verificationState,
-            error: t("errors.requestCodeFailed"),
+            error: t(
+              `errors.${verificationErrorKey(error, "requestCodeFailed")}`,
+            ),
             isCodeRequesting: false,
           });
         },
@@ -249,11 +264,13 @@ export const CharactersView: React.FC = () => {
           queryKey: ["user", session.data?.user?.email || "", "characters"],
         });
       },
-      onError: (_error) => {
+      onError: (error) => {
         setVerificationState({
           ...verificationState,
           isVerifying: false,
-          error: t("errors.verificationFailed"),
+          error: t(
+            `errors.${verificationErrorKey(error, "verificationFailed")}`,
+          ),
         });
       },
     });

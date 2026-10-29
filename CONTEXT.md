@@ -7,10 +7,12 @@ TibiaRise tracks Tibia characters and helps players coordinate hunts and boss en
 ### Character Progression
 
 - **Character** — a Tibia character identified by its current name, with former names and worlds retained as identity history.
-- **Experience Snapshot** — a character's total experience observed for one UTC day.
-- **XP Gain** — the signed difference between consecutive Experience Snapshots.
-- **Progression Streak** — consecutive, sufficiently close snapshots with a positive XP Gain. A non-positive gain ends the streak; the newest zero-gain snapshot is tolerated until a later observation confirms the break.
-- **Best Day** — the Experience Snapshot with the highest positive XP Gain.
+- **Server-Save Cycle** — the period between two server saves (10:00 Europe/Berlin). Tibia's day.
+- **Experience Snapshot** — a character's total experience last observed in one Server-Save Cycle. Keyed by the date of the server save that closes the cycle; the **Hunted Day** shown to players is the day before. While the cycle is open the snapshot is **provisional** and newer highscore observations replace it.
+- **Observation Time** — when tibia.com produced the highscore data (TibiaData fetch time minus `highscore_age`). It decides the cycle, not the time the cron ran. Highscores refresh hourly and a character's value only changes after it logs out, so the **Final Refresh** (the first one after server save, which logged everyone out) belongs to the cycle that server save closed.
+- **XP Gain** — the signed difference between consecutive Experience Snapshots. **Span** counts the cycles it covers; above one means snapshots were missing.
+- **Progression Streak** — consecutive cycles with a positive XP Gain, tolerating one missing cycle. Stored per snapshot and derived from the previous cycle's snapshot, so re-running the cron never changes it. A non-positive gain is tolerated while its cycle is open and ends the streak once the cycle closes.
+- **Best Day** — the Experience Snapshot with the highest positive XP Gain over a single cycle.
 
 ### Party Tracking
 

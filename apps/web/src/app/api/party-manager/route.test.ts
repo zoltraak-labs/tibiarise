@@ -28,6 +28,7 @@ test("party manager scopes active parties to the current member", async () => {
           return [
             {
               id: "party-1",
+              createdBy: "user-1",
               total: BigInt(10),
               members: [
                 {
@@ -49,15 +50,21 @@ test("party manager scopes active parties to the current member", async () => {
   assert.equal(response.status, 200);
   assert.equal(query.where.isActive, true);
   assert.equal(query.where.members.some.userId, "user-1");
-  assert.equal(query.include.huntSessions.select.balance, true);
+  assert.equal(query.select.huntSessions.select.balance, true);
   assert.equal(
-    query.include.members.include.character.include.images.where.status,
+    query.select.members.select.character.select.images.where.status,
     "visible",
   );
+  // Member users (and their emails) and the invite code never leave the server.
+  assert.equal(query.select.members.select.user, undefined);
+  assert.equal(query.select.creator, undefined);
+  assert.equal(query.select.inviteCode, undefined);
   assert.deepEqual(await response.json(), [
     {
       id: "party-1",
+      createdBy: "user-1",
       total: "10",
+      viewerIsOwner: true,
       members: [
         {
           isLeader: true,

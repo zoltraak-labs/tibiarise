@@ -1,12 +1,16 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
-import { nextProgressionStreak, tibiaDataEndpoint } from "@tibiarise/shared";
+import { streakFromHistory, tibiaDataEndpoint } from "@tibiarise/shared";
 import {
-  buildSnapshotRows,
   classifyWorldFetch,
   fetchPagesWithRetry,
-  getDayKey,
-  type HighscoreSnapshotInput,
+  type HighscoreObservation,
+  observedAtFrom,
+  planSnapshot,
+  priorNeedingStreak,
+  type SnapshotFields,
+  type SnapshotPlan,
+  type StoredSnapshot,
 } from "./lib/experience-ingest";
 import { notifyCanonicalCharacters } from "./lib/indexnow";
 import {
@@ -15,6 +19,7 @@ import {
   RequestScheduler,
   retryDelayMilliseconds,
 } from "./lib/request-policy";
+import { clearBrokenStreaks } from "./lib/streaks";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -83,6 +88,12 @@ interface Highscores {
     vocation: string;
     world: string;
   };
+  information?: { timestamp?: string };
+}
+
+/** A highscore row plus the moment tibia.com produced its page. */
+interface HighscoreEntry extends HighscoreList {
+  observedAt: Date;
 }
 
 interface WorldsApiResponse {
@@ -91,11 +102,15 @@ interface WorldsApiResponse {
   };
 }
 
+// The /character response nests the character one level down:
+// { character: { character: { name, former_names, ... } } }.
 interface TibiaDataCharacterResponse {
   character: {
-    name: string;
-    former_names?: string[];
-    former_worlds?: string[];
+    character: {
+      name: string;
+      former_names?: string[];
+      former_worlds?: string[];
+    };
   };
 }
 
@@ -108,6 +123,10 @@ interface ProcessingStats {
   charactersCreated: number;
   charactersUpdated: number;
   dailyExperiencesCreated: number;
+  dailyExperiencesUpdated: number;
+  staleObservationsSkipped: number;
+  legacyStreaksRecovered: number;
+  brokenStreaksCleared: number;
   errors: Array<{ world: string; error: string }>;
   startTime: number;
 }
@@ -118,10 +137,6 @@ function chunk<T>(array: T[], size: number): T[][] {
     chunks.push(array.slice(i, i + size));
   }
   return chunks;
-}
-
-function _getDateOnly(date: Date): string {
-  return date.toISOString().split("T")[0];
 }
 
 // Retry helper with exponential backoff
@@ -147,7 +162,7 @@ async function fetchWithRetry<T>(
     } catch (error) {
       if (attempt === maxRetries || !isRetryableRequestError(error)) {
         console.error(
-          `${context} failed after ${maxRetries} retries:`,
+          `${context} failed after ${attempt + 1} attempt(s):`,
           error instanceof Error ? error.message : error,
         );
         return null;
@@ -178,7 +193,7 @@ const apiScheduler = new RequestScheduler(
 async function fetchHighscorePage(
   page: number,
   world: string,
-): Promise<HighscoreList[] | null> {
+): Promise<HighscoreEntry[] | null> {
   const result = await fetchWithRetry(
     async () => {
       const response = await apiScheduler.run(() =>
@@ -196,7 +211,15 @@ async function fetchHighscorePage(
       }
 
       const data = (await response.json()) as Highscores;
-      return data.highscores.highscore_list;
+      const observedAt = observedAtFrom({
+        fetchedAt: data.information?.timestamp,
+        highscoreAgeMinutes: data.highscores.highscore_age,
+        now: new Date(),
+      });
+      return data.highscores.highscore_list.map((entry) => ({
+        ...entry,
+        observedAt,
+      }));
     },
     { context: `Fetch highscore page ${page} for ${world}` },
   );
@@ -255,6 +278,224 @@ async function getAllWorlds(): Promise<string[]> {
   return result || [];
 }
 
+const CHARACTER_SELECT = {
+  id: true,
+  name: true,
+  streak: true,
+  experience: true,
+  level: true,
+  vocation: true,
+  world: true,
+  formerWorlds: true,
+  formerNames: true,
+  verified: true,
+  dailyExperience: { select: { id: true }, take: 2 },
+} as const;
+
+type CharacterRecord = Awaited<
+  ReturnType<
+    typeof prisma.character.findMany<{ select: typeof CHARACTER_SELECT }>
+  >
+>[number];
+
+/**
+ * Maps each highscore name to its stored character. A name we don't know may
+ * be a rename, so it is looked up on TibiaData and matched by former names.
+ * The map is keyed by the CURRENT highscore name, so later steps never look a
+ * renamed character up by a name the database doesn't have yet.
+ */
+async function resolveCharacters(
+  world: string,
+  entries: HighscoreEntry[],
+): Promise<{
+  resolved: Map<string, CharacterRecord>;
+  unknown: HighscoreEntry[];
+}> {
+  const names = entries.map((entry) => entry.name);
+  const existing = await prisma.character.findMany({
+    where: { name: { in: names } },
+    select: CHARACTER_SELECT,
+  });
+  const byName = new Map(existing.map((c) => [c.name, c]));
+  const resolved = new Map<string, CharacterRecord>();
+  const claimed = new Set<string>();
+  const missing: HighscoreEntry[] = [];
+
+  for (const entry of entries) {
+    const character = byName.get(entry.name);
+    if (character) {
+      resolved.set(entry.name, character);
+      claimed.add(character.id);
+    } else {
+      missing.push(entry);
+    }
+  }
+
+  if (missing.length === 0) return { resolved, unknown: [] };
+
+  // The scheduler already caps concurrency, so fan out and let it queue.
+  const details = await Promise.all(
+    missing.map(async (entry) => {
+      try {
+        return { entry, details: await fetchCharacterDetails(entry.name) };
+      } catch (error) {
+        console.warn(
+          `[${world}] Failed to check details for potential new char ${entry.name}`,
+          error,
+        );
+        return { entry, details: null };
+      }
+    }),
+  );
+
+  const formerNames = [
+    ...new Set(
+      details.flatMap(
+        ({ details }) => details?.character.character.former_names ?? [],
+      ),
+    ),
+  ];
+  const formerMatches =
+    formerNames.length > 0
+      ? await prisma.character.findMany({
+          where: { name: { in: formerNames } },
+          select: CHARACTER_SELECT,
+        })
+      : [];
+  const byFormerName = new Map(formerMatches.map((c) => [c.name, c]));
+
+  let deferred = 0;
+  const unknown: HighscoreEntry[] = [];
+  for (const { entry, details: detail } of details) {
+    // Without the details there is no telling a rename from a new
+    // character. Creating a row now would split the history in two, so try
+    // again next run.
+    if (!detail) {
+      deferred++;
+      continue;
+    }
+    const candidates = (detail.character.character.former_names ?? [])
+      .map((name) => byFormerName.get(name))
+      .filter(
+        (c): c is CharacterRecord => c !== undefined && !claimed.has(c.id),
+      );
+    // An old name can be reused by another player, so prefer a match that
+    // was already on this world.
+    const match =
+      candidates.find((c) => c.world === world) ?? candidates[0] ?? undefined;
+    if (match) {
+      console.log(
+        `[${world}] Detected name change: ${match.name} -> ${entry.name}`,
+      );
+      resolved.set(entry.name, match);
+      claimed.add(match.id);
+    } else {
+      unknown.push(entry);
+    }
+  }
+
+  if (deferred > 0) {
+    console.warn(
+      `[${world}] ${deferred} new characters deferred: TibiaData details unavailable`,
+    );
+  }
+  return { resolved, unknown };
+}
+
+type SnapshotRow = {
+  id: string;
+  characterId: string;
+  dateKey: string;
+  value: bigint;
+  level: number;
+  streak: number | null;
+  observedAt: Date | null;
+};
+
+/**
+ * The newest snapshots of each character, newest first. Reads through the
+ * (characterId, date) index, so it costs a few rows per character no matter
+ * how much history exists. Rows from before `dateKey` existed get their key
+ * from the run date, the convention the original cron used.
+ */
+async function loadSnapshots(
+  characterIds: string[],
+  perCharacter: number,
+): Promise<Map<string, StoredSnapshot[]>> {
+  const result = new Map<string, StoredSnapshot[]>();
+  for (const ids of chunk(characterIds, 1000)) {
+    const rows = await prisma.$queryRaw<SnapshotRow[]>`
+      SELECT de.id, de."characterId",
+        COALESCE(de."dateKey", substring(de.date from 1 for 10)) AS "dateKey",
+        de.value, de.level, de.streak, de."observedAt"
+      FROM unnest(${ids}::text[]) AS c(id)
+      CROSS JOIN LATERAL (
+        SELECT * FROM "DailyExperience" d
+        WHERE d."characterId" = c.id
+        ORDER BY d.date DESC
+        LIMIT ${perCharacter}
+      ) de
+    `;
+    for (const row of rows) {
+      const list = result.get(row.characterId) ?? [];
+      list.push({
+        id: row.id,
+        dateKey: row.dateKey,
+        value: BigInt(row.value),
+        level: row.level,
+        streak: row.streak,
+        observedAt: row.observedAt,
+      });
+      result.set(row.characterId, list);
+    }
+  }
+  for (const list of result.values()) {
+    list.sort((left, right) => right.dateKey.localeCompare(left.dateKey));
+  }
+  return result;
+}
+
+/**
+ * Streaks for prior rows written before streaks were stored per snapshot.
+ * Recomputed from history once and saved on the row, so the next run reads
+ * them directly.
+ */
+async function recoverLegacyStreaks(
+  priors: Map<string, StoredSnapshot>,
+): Promise<Map<string, number>> {
+  const streaks = new Map<string, number>();
+  if (priors.size === 0) return streaks;
+
+  const history = await loadSnapshots([...priors.keys()], 400);
+  for (const [characterId, prior] of priors) {
+    const rows = (history.get(characterId) ?? []).filter(
+      (row) => row.dateKey <= prior.dateKey,
+    );
+    streaks.set(
+      characterId,
+      streakFromHistory(
+        rows.map((row) => ({
+          value: row.value,
+          dateKey: row.dateKey,
+          date: "",
+        })),
+      ),
+    );
+  }
+
+  const entries = [...priors.entries()];
+  for (const batch of chunk(entries, 1000)) {
+    const ids = batch.map(([, prior]) => prior.id);
+    const values = batch.map(([characterId]) => streaks.get(characterId) ?? 0);
+    await prisma.$executeRaw`
+      UPDATE "DailyExperience" AS de SET streak = v.streak
+      FROM unnest(${ids}::text[], ${values}::int[]) AS v(id, streak)
+      WHERE de.id = v.id AND de.streak IS NULL
+    `;
+  }
+  return streaks;
+}
+
 async function processWorld(
   world: string,
   stats: ProcessingStats,
@@ -266,7 +507,7 @@ async function processWorld(
     // Fetch all pages in batches, then retry only the pages that failed so a
     // transient error does not turn the whole world into a partial result.
     const { items: allHighscores, pageOutcomes } =
-      await fetchPagesWithRetry<HighscoreList>({
+      await fetchPagesWithRetry<HighscoreEntry>({
         pageCount: HIGHSCORE_PAGE_COUNT,
         pagesPerBatch: HIGHSCORE_PAGES_PER_BATCH,
         failedPageRetries: HIGHSCORE_FAILED_PAGE_RETRIES,
@@ -300,89 +541,85 @@ async function processWorld(
       );
     }
 
-    const uniqueHighscores = Array.from(
-      new Map(allHighscores.map((item) => [item.name, item])).values(),
-    );
+    // Pages can be cached at different times; keep the freshest copy.
+    const byName = new Map<string, HighscoreEntry>();
+    for (const entry of allHighscores) {
+      const seen = byName.get(entry.name);
+      if (!seen || seen.observedAt < entry.observedAt) {
+        byName.set(entry.name, entry);
+      }
+    }
+    const uniqueHighscores = [...byName.values()];
 
     console.log(
       `[${world}] Fetched ${uniqueHighscores.length} unique characters`,
     );
 
-    const today = new Date();
-    const names = uniqueHighscores.map((h) => h.name);
-
-    // Fetch existing characters in DB matching the names
-    const existingCharacters = await prisma.character.findMany({
-      where: { name: { in: names } },
-      select: {
-        id: true,
-        name: true,
-        streak: true,
-        experience: true,
-        vocation: true,
-        world: true,
-        formerWorlds: true,
-        formerNames: true,
-        verified: true,
-        dailyExperience: { select: { id: true }, take: 2 },
-      },
-    });
-
-    type ExistingChar = (typeof existingCharacters)[number];
-    const characterByName = new Map<string, ExistingChar>(
-      existingCharacters.map((c: ExistingChar) => [c.name, c]),
+    const { resolved, unknown } = await resolveCharacters(
+      world,
+      uniqueHighscores,
     );
 
-    // Fetch existing character IDs that already have a snapshot for today using dateKey
-    const todayDateKey = getDayKey(today);
-    const existingCharIds = existingCharacters.map((c) => c.id);
-    const todayDailyExperiences = await prisma.dailyExperience.findMany({
-      where: {
-        characterId: { in: existingCharIds },
-        dateKey: todayDateKey,
-      },
-      select: { characterId: true },
-    });
-    const todayDateKeys = new Set<string>(
-      todayDailyExperiences.map((de) => de.characterId),
-    );
+    // Insert new characters in batches
+    if (unknown.length > 0) {
+      console.log(`[${world}] Creating ${unknown.length} new characters`);
+      for (const batch of chunk(unknown, DATABASE_INSERT_BATCH_SIZE)) {
+        await prisma.character.createMany({
+          data: batch.map((entry) => ({
+            name: entry.name,
+            world,
+            level: entry.level,
+            experience: BigInt(entry.value),
+            streak: 0,
+            vocation: entry.vocation || null,
+          })),
+          skipDuplicates: true,
+        });
+      }
+      stats.charactersCreated += unknown.length;
 
-    // Fetch the most recent daily experiences in the last 3 days to calculate xpGained and streak
-    const threeDaysAgo = new Date(today);
-    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-    const threeDaysAgoDateOnly = threeDaysAgo.toISOString().split("T")[0];
-
-    const recentExperiences = await prisma.dailyExperience.findMany({
-      where: {
-        character: { world },
-        date: { gte: threeDaysAgoDateOnly },
-      },
-      orderBy: { date: "desc" },
-      select: { characterId: true, value: true, date: true },
-    });
-
-    // Map characterId -> most recent daily experience record (value, date) in the last 3 days
-    const lastExpMap = new Map<string, { value: bigint; date: string }>();
-    for (const exp of recentExperiences) {
-      if (!lastExpMap.has(exp.characterId)) {
-        lastExpMap.set(exp.characterId, { value: exp.value, date: exp.date });
+      const created = await prisma.character.findMany({
+        where: { name: { in: unknown.map((entry) => entry.name) } },
+        select: CHARACTER_SELECT,
+      });
+      for (const character of created) {
+        resolved.set(character.name, character);
       }
     }
 
-    const newCharacters: {
-      name: string;
-      world: string;
-      level: number;
-      experience: bigint;
-      streak: number;
-      vocation: string | null;
-      createdAt: Date;
-    }[] = [];
+    const characterIds = [...new Set([...resolved.values()].map((c) => c.id))];
+    // Looked up by id, so a world transfer still finds yesterday's row.
+    const snapshots = await loadSnapshots(characterIds, 3);
 
+    const observations = uniqueHighscores.flatMap((entry) => {
+      const character = resolved.get(entry.name);
+      if (!character) return [];
+      const observation: HighscoreObservation = {
+        characterId: character.id,
+        value: BigInt(entry.value),
+        level: entry.level,
+        observedAt: entry.observedAt,
+      };
+      return [{ entry, character, observation }];
+    });
+
+    const legacyPriors = new Map<string, StoredSnapshot>();
+    for (const { character, observation } of observations) {
+      const prior = priorNeedingStreak(
+        observation,
+        snapshots.get(character.id) ?? [],
+      );
+      if (prior) legacyPriors.set(character.id, prior);
+    }
+    const recoveredStreaks = await recoverLegacyStreaks(legacyPriors);
+    stats.legacyStreaksRecovered += recoveredStreaks.size;
+
+    const creates: Array<SnapshotFields & { characterId: string }> = [];
+    const updates: Array<Extract<SnapshotPlan, { kind: "update" }>> = [];
     const characterUpdates: {
       id: string;
       updates: {
-        streak: number;
+        streak?: number;
         experience?: bigint;
         level?: number;
         world?: string;
@@ -392,183 +629,139 @@ async function processWorld(
         vocation?: string;
       };
     }[] = [];
-
-    const currentTimestamp = new Date().toISOString();
     const previousEligibleNames: string[] = [];
+    const changedCharacterIds: string[] = [];
 
-    for (const data of uniqueHighscores) {
-      let existingChar = characterByName.get(data.name);
+    for (const { entry, character, observation } of observations) {
+      const plan = planSnapshot({
+        observation,
+        recent: snapshots.get(character.id) ?? [],
+        world,
+        priorStreak: recoveredStreaks.get(character.id),
+      });
 
-      // Check for Name Change if not found
-      if (!existingChar) {
-        try {
-          const details = await fetchCharacterDetails(data.name);
+      if (plan.kind === "create") {
+        creates.push({ ...plan.fields, characterId: character.id });
+      } else if (plan.kind === "update") {
+        updates.push(plan);
+      } else if (plan.reason === "stale") {
+        stats.staleObservationsSkipped++;
+      }
 
-          if (details?.character.former_names) {
-            // Check if any former name exists in our DB
-            const formerNameMatches = await prisma.character.findMany({
-              where: { name: { in: details.character.former_names } },
-              select: {
-                id: true,
-                name: true,
-                streak: true,
-                experience: true,
-                vocation: true,
-                world: true,
-                formerWorlds: true,
-                formerNames: true,
-                verified: true,
-                dailyExperience: { select: { id: true }, take: 2 },
-              },
-            });
-
-            if (formerNameMatches.length > 0) {
-              existingChar = formerNameMatches[0];
-
-              console.log(
-                `[${world}] Detected name change: ${existingChar.name} -> ${data.name}`,
-              );
-            }
-          }
-        } catch (err) {
-          console.warn(
-            `[${world}] Failed to check details for potential new char ${data.name}`,
-            err,
-          );
+      const updatesForCharacter: (typeof characterUpdates)[number]["updates"] =
+        {};
+      if (plan.kind !== "skip") {
+        changedCharacterIds.push(character.id);
+        if (plan.characterStreak !== character.streak) {
+          updatesForCharacter.streak = plan.characterStreak;
+        }
+        // Stale data must not roll the character back.
+        if (
+          observation.value !== character.experience ||
+          observation.level !== character.level
+        ) {
+          updatesForCharacter.experience = observation.value;
+          updatesForCharacter.level = observation.level;
         }
       }
 
-      if (!existingChar) {
-        const newChar = {
-          name: data.name,
-          world,
-          level: data.level,
-          experience: BigInt(data.value),
-          streak: 1,
-          vocation: data.vocation || null,
-          createdAt: new Date(),
-        };
-        newCharacters.push(newChar);
-      } else {
-        const characterId = existingChar.id;
-        let currentStreak = existingChar.streak || 0;
+      if (entry.vocation && character.vocation !== entry.vocation) {
+        updatesForCharacter.vocation = entry.vocation;
+      }
 
-        const lastExp = lastExpMap.get(characterId);
-        const expChanged = BigInt(data.value) !== existingChar.experience;
+      if (character.world !== world) {
+        console.log(
+          `[${world}] Detected world change for ${character.name}: ${character.world} -> ${world}`,
+        );
+        updatesForCharacter.world = world;
+        updatesForCharacter.formerWorlds = [
+          ...(character.formerWorlds || []),
+          character.world,
+        ];
+      }
 
-        currentStreak = nextProgressionStreak({
-          currentStreak,
-          currentValue: BigInt(data.value),
-          previous: lastExp,
-          observedAt: currentTimestamp,
-        });
-
-        const worldChanged = existingChar.world !== world;
-        const nameChanged = existingChar.name !== data.name;
-        const vocationChanged =
-          existingChar.vocation !== data.vocation && data.vocation;
-
-        if (
-          expChanged ||
-          existingChar.streak !== currentStreak ||
-          worldChanged ||
-          nameChanged ||
-          vocationChanged
-        ) {
-          const updates: {
-            streak: number;
-            experience?: bigint;
-            level?: number;
-            world?: string;
-            formerWorlds?: string[];
-            name?: string;
-            formerNames?: string[];
-            vocation?: string;
-          } = {
-            streak: currentStreak,
-          };
-
-          if (vocationChanged) {
-            updates.vocation = data.vocation;
-          }
-
-          if (expChanged) {
-            updates.experience = BigInt(data.value);
-            updates.level = data.level;
-          }
-
-          if (worldChanged) {
-            console.log(
-              `[${world}] Detected world change for ${existingChar.name}: ${existingChar.world} -> ${world}`,
-            );
-            updates.world = world;
-            updates.formerWorlds = [
-              ...(existingChar.formerWorlds || []),
-              existingChar.world,
-            ];
-          }
-
-          if (nameChanged) {
-            if (
-              existingChar.verified &&
-              existingChar.dailyExperience.length > 1
-            ) {
-              previousEligibleNames.push(existingChar.name);
-            }
-            updates.name = data.name;
-            updates.formerNames = [
-              ...(existingChar.formerNames || []),
-              existingChar.name,
-            ];
-          }
-
-          characterUpdates.push({
-            id: characterId,
-            updates,
-          });
+      if (character.name !== entry.name) {
+        if (character.verified && character.dailyExperience.length > 1) {
+          previousEligibleNames.push(character.name);
         }
+        updatesForCharacter.name = entry.name;
+        updatesForCharacter.formerNames = [
+          ...(character.formerNames || []),
+          character.name,
+        ];
+      }
+
+      if (Object.keys(updatesForCharacter).length > 0) {
+        characterUpdates.push({
+          id: character.id,
+          updates: updatesForCharacter,
+        });
       }
     }
 
-    // Insert new characters in batches
-    let createdCharacters: { id: string; name: string }[] = [];
-    if (newCharacters.length > 0) {
-      console.log(`[${world}] Creating ${newCharacters.length} new characters`);
-      const characterChunks = chunk(newCharacters, DATABASE_INSERT_BATCH_SIZE);
-
-      for (const batch of characterChunks) {
-        await prisma.character.createMany({
+    if (creates.length > 0) {
+      console.log(
+        `[${world}] Creating ${creates.length} daily experience records`,
+      );
+      for (const batch of chunk(creates, DATABASE_INSERT_BATCH_SIZE)) {
+        const result = await prisma.dailyExperience.createMany({
           data: batch,
           skipDuplicates: true,
         });
+        stats.dailyExperiencesCreated += result.count;
       }
+    }
 
-      stats.charactersCreated += newCharacters.length;
-
-      // Fetch IDs for newly created characters
-      const newCharacterNames = newCharacters.map((c) => c.name);
-      createdCharacters = await prisma.character.findMany({
-        where: {
-          name: { in: newCharacterNames },
-          world,
-        },
-        select: { id: true, name: true },
-      });
+    if (updates.length > 0) {
+      console.log(
+        `[${world}] Updating ${updates.length} open-cycle daily experience records`,
+      );
+      for (const batch of chunk(updates, 100)) {
+        const results = await Promise.allSettled(
+          batch.map((plan) =>
+            prisma.dailyExperience.updateMany({
+              // Conditional, so an overlapping run with older data can't
+              // overwrite a newer observation.
+              where: {
+                id: plan.id,
+                OR: [
+                  { observedAt: null },
+                  { observedAt: { lt: plan.fields.observedAt } },
+                ],
+              },
+              data: plan.fields,
+            }),
+          ),
+        );
+        for (const result of results) {
+          if (result.status === "fulfilled") {
+            stats.dailyExperiencesUpdated += result.value.count;
+          }
+        }
+        const failed = results.filter((r) => r.status === "rejected").length;
+        if (failed > 0) {
+          const firstError = results.find((r) => r.status === "rejected");
+          console.warn(
+            `[${world}] ${failed} snapshot updates failed`,
+            firstError?.status === "rejected"
+              ? String(firstError.reason).slice(0, 500)
+              : "",
+          );
+        }
+      }
     }
 
     // Batch update characters with controlled concurrency
     if (characterUpdates.length > 0) {
       console.log(`[${world}] Updating ${characterUpdates.length} characters`);
 
-      const UPDATE_BATCH_SIZE = 100;
-      const updateChunks = chunk(characterUpdates, UPDATE_BATCH_SIZE);
-
-      for (const batch of updateChunks) {
+      for (const batch of chunk(characterUpdates, 100)) {
         const results = await Promise.allSettled(
           batch.map((u) =>
             prisma.character.update({
               where: { id: u.id },
               data: u.updates,
+              select: { id: true },
             }),
           ),
         );
@@ -579,8 +772,12 @@ async function processWorld(
         const failed = results.filter((r) => r.status === "rejected").length;
 
         if (failed > 0) {
+          const firstError = results.find((r) => r.status === "rejected");
           console.warn(
             `[${world}] Batch update: ${succeeded} succeeded, ${failed} failed`,
+            firstError?.status === "rejected"
+              ? String(firstError.reason).slice(0, 500)
+              : "",
           );
         }
 
@@ -588,75 +785,6 @@ async function processWorld(
       }
     }
 
-    // Unified list of character snapshot inputs to build new snapshot rows
-    const highscoreInputs: HighscoreSnapshotInput[] = [];
-
-    // Add existing characters
-    for (const data of uniqueHighscores) {
-      const existingChar = characterByName.get(data.name);
-      if (existingChar) {
-        highscoreInputs.push({
-          characterId: existingChar.id,
-          name: data.name,
-          value: BigInt(data.value),
-          level: data.level,
-        });
-      }
-    }
-
-    // Add newly created characters
-    for (const cc of createdCharacters) {
-      const matchingHighscore = uniqueHighscores.find(
-        (h) => h.name === cc.name,
-      );
-      if (matchingHighscore) {
-        highscoreInputs.push({
-          characterId: cc.id,
-          name: cc.name,
-          value: BigInt(matchingHighscore.value),
-          level: matchingHighscore.level,
-        });
-      }
-    }
-
-    // Map lastExpMap for build
-    const lastExpMapForBuild = new Map<string, bigint>();
-    for (const [charId, exp] of lastExpMap.entries()) {
-      lastExpMapForBuild.set(charId, exp.value);
-    }
-
-    // Build the snapshot rows using the pure module
-    const newDailyExperiences = buildSnapshotRows({
-      highscores: highscoreInputs,
-      lastExpMap: lastExpMapForBuild,
-      todayDateKeys,
-      world,
-      runDate: today,
-    });
-
-    // Insert daily experiences in batches
-    if (newDailyExperiences.length > 0) {
-      console.log(
-        `[${world}] Creating ${newDailyExperiences.length} daily experience records`,
-      );
-      const dailyChunks = chunk(
-        newDailyExperiences,
-        DATABASE_INSERT_BATCH_SIZE,
-      );
-
-      for (const batch of dailyChunks) {
-        await prisma.dailyExperience.createMany({
-          data: batch,
-          skipDuplicates: true,
-        });
-      }
-
-      stats.dailyExperiencesCreated += newDailyExperiences.length;
-    }
-
-    const changedCharacterIds = [
-      ...new Set(newDailyExperiences.map((row) => row.characterId)),
-    ];
     if (changedCharacterIds.length > 0 || previousEligibleNames.length > 0) {
       const eligibleCharacters = await prisma.character.findMany({
         where: {
@@ -679,10 +807,8 @@ async function processWorld(
     const executionTime = (Date.now() - startTime) / 1000;
     console.log(
       `[${world}] ✓ Completed in ${executionTime.toFixed(2)}s - ${
-        newCharacters.length
-      } new, ${characterUpdates.length} updated, ${
-        newDailyExperiences.length
-      } daily records`,
+        unknown.length
+      } new, ${characterUpdates.length} updated, ${creates.length} snapshots created, ${updates.length} refreshed`,
     );
 
     if (classification.status === "partial") {
@@ -718,11 +844,21 @@ export async function seedPlayersExperience(): Promise<{
     charactersCreated: 0,
     charactersUpdated: 0,
     dailyExperiencesCreated: 0,
+    dailyExperiencesUpdated: 0,
+    staleObservationsSkipped: 0,
+    legacyStreaksRecovered: 0,
+    brokenStreaksCleared: 0,
     errors: [],
     startTime,
   };
 
-  const worlds = await getAllWorlds();
+  // SEED_WORLDS limits a run to a comma-separated list of worlds, for
+  // re-running a failed world by hand or testing against a local database.
+  const onlyWorlds = (process.env.SEED_WORLDS ?? "")
+    .split(",")
+    .map((world) => world.trim())
+    .filter(Boolean);
+  const worlds = onlyWorlds.length > 0 ? onlyWorlds : await getAllWorlds();
 
   if (worlds.length === 0) {
     return {
@@ -742,9 +878,15 @@ export async function seedPlayersExperience(): Promise<{
     await Promise.all(worldBatch.map((world) => processWorld(world, stats)));
   }
 
+  try {
+    stats.brokenStreaksCleared = await clearBrokenStreaks(new Date());
+  } catch (error) {
+    console.error("Failed to clear broken streaks", error);
+  }
+
   const executionTime = (Date.now() - startTime) / 1000;
 
-  const summary = `Processed ${stats.worldsProcessed}/${stats.worldsTotal} worlds (Partial: ${stats.worldsPartial}, Failed: ${stats.worldsFailed}, Failed pages: ${stats.failedPagesCount}) in ${executionTime.toFixed(2)}s - Created: ${stats.charactersCreated} chars, Updated: ${stats.charactersUpdated} chars, Daily exp: ${stats.dailyExperiencesCreated}`;
+  const summary = `Processed ${stats.worldsProcessed}/${stats.worldsTotal} worlds (Partial: ${stats.worldsPartial}, Failed: ${stats.worldsFailed}, Failed pages: ${stats.failedPagesCount}) in ${executionTime.toFixed(2)}s - Created: ${stats.charactersCreated} chars, Updated: ${stats.charactersUpdated} chars, Snapshots: ${stats.dailyExperiencesCreated} created, ${stats.dailyExperiencesUpdated} refreshed, ${stats.staleObservationsSkipped} stale skipped, ${stats.legacyStreaksRecovered} legacy streaks recovered, ${stats.brokenStreaksCleared} broken streaks cleared`;
 
   console.log(summary);
 

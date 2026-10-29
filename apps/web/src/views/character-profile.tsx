@@ -7,6 +7,7 @@ import { AchievementsSection } from "@/components/characters/achievements-sectio
 import { CharacterKpis } from "@/components/characters/character-kpis";
 import { CharacterSide } from "@/components/characters/character-side";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
+import { CompanionTimeline } from "@/components/characters/companion-timeline";
 import { ProfileHero } from "@/components/characters/profile-hero";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { RiseCardSection } from "@/components/characters/rise-card-section";
@@ -62,6 +63,7 @@ function CharacterPageBody() {
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
           <ProgressTimeline />
           <ExperienceTable />
+          <CompanionTimeline />
           <PartnershipCard placement="character-progress" />
         </div>
         <CharacterSide />

@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { currentPartyUser } from "@/domains/party-tracking/authenticated-party";
 import { prisma } from "@/lib/db";
 import { serializeBigInt } from "@/lib/serialize";
+import { withAvatarPhoto } from "@/services/character-images/avatar-photo";
 import {
-  AVATAR_PHOTO_SELECT,
-  withAvatarPhoto,
-} from "@/services/character-images/avatar-photo";
+  PARTY_MEMBER_VIEW_SELECT,
+  PARTY_VIEW_SELECT,
+  viewerIsOwner,
+} from "@/services/party/party-view";
 
 // GET - List current user's parties
 type PartyListDependencies = {
@@ -34,14 +36,9 @@ export function createPartyManagerGet({
             some: { userId: access.userId },
           },
         },
-        include: {
-          members: {
-            include: {
-              character: { include: { images: AVATAR_PHOTO_SELECT } },
-              user: true,
-            },
-          },
-          creator: true,
+        select: {
+          ...PARTY_VIEW_SELECT,
+          members: { select: PARTY_MEMBER_VIEW_SELECT },
           huntSessions: { select: { balance: true } },
         },
         orderBy: {
@@ -53,6 +50,7 @@ export function createPartyManagerGet({
       // the raw session rows stay on the server.
       const withTotals = parties.map(({ huntSessions, ...party }) => ({
         ...party,
+        viewerIsOwner: viewerIsOwner(party, access.userId),
         members: party.members.map((member) => ({
           ...member,
           character: withAvatarPhoto(member.character),

@@ -1,7 +1,16 @@
 import type { BadgeId, BadgeTier } from "@tibiarise/shared";
 
 export type ExperienceTableValue = {
+  /** Observation timestamp. Display `day` instead. */
   date: string;
+  /** Server-save key of the snapshot (see @tibiarise/shared server-save). */
+  dateKey: string;
+  /** The day players hunted, YYYY-MM-DD, independent of the viewer's zone. */
+  day: string;
+  /** Server-save cycles the gain covers. Above 1 means missing snapshots. */
+  spanDays: number;
+  /** The cycle is still open, so the gain can still grow. */
+  provisional: boolean;
   experience: number;
   totalExperience: number;
   level: number;
@@ -53,7 +62,11 @@ export type AchievementData = {
 
 export type CharacterData = {
   character: CharacterInfo;
+  /** Closed server-save cycles, newest first. */
   experienceTable: ExperienceTableValue[];
+  /** The cycle still open, refreshed by the cron as highscores update. */
+  currentCycle?: ExperienceTableValue | null;
+  /** `date` is the hunted day, YYYY-MM-DD. */
   bestDayEver: { xp: number; date: string } | null;
   /** Optional: only on page one, and only for public parties. */
   lastPartyHunt?: LastPartyHunt | null;

@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createLogger, type LogRecord } from "./observability";
-import { executeCommand, type RunnerDependencies } from "./runner";
+import {
+  executeCommand,
+  parseBerlinHours,
+  type RunnerDependencies,
+} from "./runner";
 
 function createHarness(
   jobs: Partial<RunnerDependencies["jobs"]> = {},
@@ -15,6 +19,9 @@ function createHarness(
       seed: async () => ({ success: true }),
       achievements: async () => ({ success: true }),
       cleanup: async () => ({ success: true }),
+      ownership: async () => ({ success: true }),
+      renames: async () => ({ success: true }),
+      backfill: async () => ({ success: true }),
       ...jobs,
     },
     log: (record) => logs.push(record),
@@ -134,6 +141,64 @@ describe("cron runner", () => {
     assert.equal(exceptionHarness.logs.at(-1)?.error, failure);
     assert.equal(await executeCommand("unknown", invalidHarness), 1);
     assert.equal(invalidHarness.logs[0]?.result, "invalid_command");
+  });
+
+  it("skips a run outside its Berlin hours without telling PostHog", async () => {
+    let ran = 0;
+    const events: string[] = [];
+    const harness = {
+      ...createHarness({
+        seed: async () => {
+          ran += 1;
+          return { success: true };
+        },
+      }),
+      // 09:50 UTC is 10:50 in Berlin in winter (CET).
+      now: () => Date.parse("2026-10-28T09:50:00Z"),
+      berlinHours: [1, 4, 7, 13],
+      posthog: {
+        capture: (event: string) => events.push(event),
+        captureException: () => {},
+        flush: async () => {},
+      },
+    };
+
+    assert.equal(await executeCommand("seed", harness), 0);
+    assert.equal(ran, 0);
+    assert.deepEqual(events, []);
+    assert.equal(harness.logs.length, 1);
+    assert.equal(harness.logs[0].event, "cron.job.skipped");
+    assert.deepEqual(harness.logs[0].details, {
+      berlinHour: 10,
+      berlinHours: [1, 4, 7, 13],
+    });
+  });
+
+  it("runs in its Berlin hour in both winter and summer time", async () => {
+    // 10:50 Berlin is 09:50 UTC in winter and 08:50 UTC in summer.
+    for (const instant of ["2026-10-28T09:50:00Z", "2026-07-01T08:50:00Z"]) {
+      let ran = 0;
+      const harness = {
+        ...createHarness({
+          seed: async () => {
+            ran += 1;
+            return { success: true };
+          },
+        }),
+        now: () => Date.parse(instant),
+        berlinHours: [10],
+      };
+      assert.equal(await executeCommand("seed", harness), 0);
+      assert.equal(ran, 1, instant);
+    }
+  });
+
+  it("parses --berlin-hours and rejects bad hours", () => {
+    assert.equal(parseBerlinHours([]), undefined);
+    assert.deepEqual(parseBerlinHours(["--berlin-hours=1,4, 22"]), [1, 4, 22]);
+    assert.throws(() => parseBerlinHours(["--berlin-hours=24"]));
+    assert.throws(() => parseBerlinHours(["--berlin-hours="]));
+    assert.throws(() => parseBerlinHours(["--berlin-hours=1,x"]));
   });
 
   it("skips achievements when the seed fails", async () => {

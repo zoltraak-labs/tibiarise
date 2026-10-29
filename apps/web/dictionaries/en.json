@@ -419,7 +419,9 @@
         "xp": "XP gained",
         "level": "Level",
         "total": "Total XP"
-      }
+      },
+      "today": "Today, as of last logout",
+      "spanDays": "{n} days"
     },
     "partyHunt": {
       "title": "Latest party hunt",
@@ -494,7 +496,8 @@
         "invalidKind": "Invalid image slot.",
         "missingFile": "Choose an image first.",
         "tooSmallAvatar": "The photo must be at least 400×400 pixels.",
-        "tooSmallBanner": "The banner must be at least 1000 pixels wide."
+        "tooSmallBanner": "The banner must be at least 1000 pixels wide.",
+        "imageHidden": "This image was hidden after reports. It can't be replaced or removed for now."
       },
       "bannerHint": "Click or drop here · 1500×400, JPG, PNG or WebP up to 5 MB",
       "uploading": "Uploading image…",
@@ -505,6 +508,22 @@
       "removedAvatar": "Photo removed.",
       "removedBanner": "Banner removed.",
       "ownerHint": "Click the camera or drop an image on the photo or the banner."
+    },
+    "timeline": {
+      "title": "Timeline",
+      "subtitle": "What happened in game, at the time it happened",
+      "filterLabel": "Filter the timeline",
+      "filters": {
+        "all": "All",
+        "achievements": "Achievements",
+        "bestiary": "Bestiary",
+        "bosses": "Bosses",
+        "progress": "Level and skills"
+      },
+      "emptyFilter": "Nothing of this kind yet.",
+      "noName": "Name not read from the screenshot",
+      "source": "Sent by the TibiaRise Companion",
+      "more": "See more"
     }
   },
   "ExperienceByWorldPage": {
@@ -1310,7 +1329,8 @@
       "nameRequired": "Enter the boss name.",
       "minOneMechanic": "The boss needs at least one mechanic.",
       "defaultMechanicName": "Mechanic {number}",
-      "defaultVoiceAlert": "Mechanic {number} in five seconds!"
+      "defaultVoiceAlert": "Mechanic {number} in five seconds!",
+      "invalidMechanics": "Check the mechanics: each needs a name and a warning (up to 100 characters), a whole-second interval from 1 to {max}, and a warning time shorter than the interval."
     },
     "roomMeta": {
       "title": "Temporary Boss Companion Room | TibiaRise",
@@ -1411,8 +1431,77 @@
         "streak": "Streak",
         "streakDays": "{days}d",
         "viewProfile": "View profile",
-        "add": "Add character"
+        "add": "Add character",
+        "previousOwner": {
+          "title": "Previous owner's data",
+          "body": "This character had another owner on TibiaRise. Their photos, parties, profit records and XP history are still here.",
+          "button": "Delete previous owner's data",
+          "confirmTitle": "Delete the previous owner's data?",
+          "confirmBody": "This removes the photos, party memberships, overlay and profit records from before your verification. Anything you added since stays. This can't be undone.",
+          "historyLabel": "Also delete the XP history",
+          "historyHint": "Streak, record and averages start over from your verification. Current XP doesn't change.",
+          "confirm": "Delete",
+          "cancel": "Cancel",
+          "done": "Previous owner's data deleted.",
+          "failed": "Couldn't delete it right now. Try again."
+        }
       }
+    },
+    "Onboarding": {
+      "welcome": {
+        "eyebrow": "Welcome to TibiaRise",
+        "title": "Start by verifying a character",
+        "body": "Verifying proves the character is yours. It takes a few minutes: you put a code in the character's comment on tibia.com, then confirm here.",
+        "whyTitle": "What it unlocks",
+        "why": {
+          "xp": "Daily XP, streak and goals tracked on your account",
+          "companion": "Companion events, which only reach verified characters",
+          "tools": "Parties, the stream overlay and Profit Manager"
+        },
+        "verify": "Verify my first character",
+        "later": "See the steps first",
+        "skip": "Skip guide",
+        "close": "Close"
+      },
+      "checklist": {
+        "title": "Getting started",
+        "progress": "{completed} of {total}",
+        "progressLabel": "Guide progress",
+        "skip": "Skip guide",
+        "finish": "Finish",
+        "done": "Done",
+        "locked": "Needs a verified character",
+        "allDone": "All set. You've tried everything the guide covers.",
+        "steps": {
+          "verify": {
+            "title": "Verify your first character",
+            "body": "Put a code in the character's comment on tibia.com and confirm. Only verified characters get Companion events, parties, the overlay and profit.",
+            "cta": "Verify now"
+          },
+          "companion": {
+            "title": "Connect the Companion",
+            "body": "The Windows app sends your achievements, bestiary, bosses and level-ups to your profile.",
+            "cta": "Open Companion"
+          },
+          "overlay": {
+            "title": "Set up your stream overlay",
+            "body": "Level, goal and latest achievement on your stream, as a browser source in OBS.",
+            "cta": "Open overlay"
+          },
+          "party": {
+            "title": "Create or join a party",
+            "body": "Split the loot and see the team's balance after every hunt.",
+            "cta": "Open parties"
+          },
+          "profit": {
+            "title": "Log a hunt",
+            "body": "See your real profit after prey wildcards and boosts.",
+            "cta": "Open Profit Manager"
+          }
+        }
+      },
+      "reopen": "Getting started",
+      "saveFailed": "Couldn't save that. Try again."
     },
     "VerifyCharacterPage": {
       "list": {
@@ -1481,7 +1570,11 @@
         "verificationFailed": "Verification failed. Please wait some few minutes before try again and make sure the character has the verification code on comment.",
         "requestCodeFailed": "Failed to get verification code. Please try again.",
         "loadFailed": "We could not load your characters. Try again.",
-        "nameRequired": "Enter a character name."
+        "nameRequired": "Enter a character name.",
+        "codeExpired": "This code has expired. Request a new one.",
+        "tooManyCodes": "You have too many open codes. Finish or wait for one to expire first.",
+        "rateLimited": "Too many attempts. Wait a minute and try again.",
+        "conflict": "Something changed while verifying. Try again."
       },
       "buttons": {
         "requestingCode": "Requesting code...",
@@ -1512,7 +1605,8 @@
         "selectCharacter": "Please select a character.",
         "invalidSession": "We couldn't read that text. Paste the full Session Analyzer output.",
         "addFailed": "Failed to add profit entry. Please try again.",
-        "deleteFailed": "Failed to delete profit entry. Please try again."
+        "deleteFailed": "Failed to delete profit entry. Please try again.",
+        "tcPriceUnavailable": "Couldn't get the Tibia Coin price for your world right now. Try again in a few minutes, or save the hunt without wildcards and boosts."
       },
       "form": {
         "characterSelect": {
@@ -1906,7 +2000,7 @@
         "title": "Invite to party",
         "copyLink": "Copy invite link",
         "description": "Share this link with friends so they can join {name}.",
-        "instructions": "Anyone with this link can join. The link does not expire.",
+        "instructions": "Anyone with this link can join for 24 hours. Removing a member invalidates every link sent before.",
         "inviteCopied": "Invite link copied.",
         "joinTitle": "Join {partyName}",
         "selectCharacter": "Select character",
@@ -1915,7 +2009,9 @@
         "alreadyMember": "You are already a member of this party.",
         "noCharacters": "No verified characters found. Please verify a character first.",
         "success": "You have joined the party.",
-        "error": "Could not join the party. Please try again."
+        "error": "Could not join the party. Please try again.",
+        "partyFull": "This party is full.",
+        "expired": "This invite link has expired or was replaced. Ask the party leader for a new one."
       },
       "inviteError": "Failed to generate invite link.",
       "inviteCopied": "Link copied to clipboard.",
@@ -1983,7 +2079,8 @@
       "profit": "Profit",
       "parties": "Parties",
       "settings": "Settings",
-      "overlay": "For streamers"
+      "overlay": "For streamers",
+      "companion": "Companion"
     },
     "Overlay": {
       "title": "For streamers",
@@ -2074,6 +2171,43 @@
       "generateLink": "Create link",
       "generateHint": "The link is created with the options on the side. You can change the style later and keep the same link.",
       "linkCreated": "Link created. Copy it into OBS."
+    },
+    "Companion": {
+      "badge": "New · for Windows",
+      "title": "TibiaRise Companion",
+      "intro": "Runs next to Tibia and brings your achievements, bestiary, bosses and level-ups to your profile and your stream, without typing anything. It only reads the screenshots the client already saves.",
+      "download": "Download for Windows",
+      "downloadSoon": "Download coming soon",
+      "platforms": "Windows 10 and 11 · macOS and Linux later",
+      "connectTitle": "Connect the app",
+      "codeLabel": "Code shown in the app",
+      "confirm": "Confirm",
+      "connectHint": "Type the code the app shows. Only your verified characters receive events.",
+      "connected": "App connected",
+      "devicesTitle": "Connected devices",
+      "noDevices": "No device connected yet.",
+      "deviceName": "Windows PC",
+      "onlineNow": "Online now",
+      "lastSeen": "Seen {when}",
+      "neverSeen": "Not seen yet",
+      "disconnect": "Disconnect",
+      "disconnected": "Device disconnected",
+      "errors": {
+        "invalidCode": "This code doesn't exist. Check what the app shows.",
+        "expired": "This code expired. The app already shows a new one.",
+        "alreadyUsed": "This code was already used.",
+        "rateLimited": "Too many tries. Wait a few minutes.",
+        "failed": "Something went wrong. Try again."
+      },
+      "timelineTitle": "Profile timeline",
+      "timelineHint": "What visitors see on your profile",
+      "character": "Character",
+      "noCharacters": "Verify a character to show its timeline.",
+      "alertsTitle": "Live alerts",
+      "alertsHint": "They pop up at the top of your stream overlay",
+      "alertsEnabled": "Show alerts on stream",
+      "goToOverlay": "Stream overlay",
+      "noOverlay": "Create your overlay link first, under For Streamers."
     }
   },
   "Badges": {
@@ -2417,7 +2551,9 @@
     "syncError": "Could not sync with the room.",
     "roomUpdated": "The leader updated the room.",
     "newMechanicName": "New mechanic",
-    "newMechanicVoice": "Warning in five seconds"
+    "newMechanicVoice": "Warning in five seconds",
+    "invalidMechanics": "Check the mechanics: each needs a name and a warning (up to 100 characters), a whole-second interval from 1 to {max}, and a warning time shorter than the interval.",
+    "roomClosed": "This room has expired. Create a new one from the lobby."
   },
   "bosses": {
     "bakragore": {
@@ -2516,7 +2652,22 @@
     "achievementName": "{name} · {tier}",
     "pageTitle": "{name}'s overlay · TibiaRise",
     "builderTitle": "For streamers · TibiaRise",
-    "previewEmpty": "Pick a character with tracked history to preview it with real data."
+    "previewEmpty": "Pick a character with tracked history to preview it with real data.",
+    "alerts": {
+      "heading": {
+        "ACHIEVEMENT": "Achievement unlocked",
+        "BESTIARY_UNLOCKED": "Bestiary unlocked",
+        "BESTIARY_COMPLETED": "Bestiary completed",
+        "BOSS_DEFEATED": "Boss defeated",
+        "LEVEL_UP": "Level up!",
+        "SKILL_UP": "Skill up",
+        "TREASURE_FOUND": "Treasure found",
+        "DEATH_PVE": "Died",
+        "DEATH_PVP": "Died in PvP"
+      },
+      "source": "via TibiaRise Companion",
+      "queued": "+{count} queued"
+    }
   },
   "LoginPage": {
     "metaTitle": "Sign in · TibiaRise",
@@ -2758,6 +2909,190 @@
       "text": "Achievements changed: Performance now compares you with characters of a similar vocation and level, and the frame depends on 3 achievements.",
       "link": "See the achievements",
       "close": "Close"
+    }
+  },
+  "CompanionEvents": {
+    "types": {
+      "ACHIEVEMENT": "Achievements",
+      "BESTIARY_UNLOCKED": "Bestiary unlocked",
+      "BESTIARY_COMPLETED": "Bestiary completed",
+      "BOSS_DEFEATED": "Bosses defeated",
+      "LEVEL_UP": "Level up",
+      "SKILL_UP": "Skill up",
+      "TREASURE_FOUND": "Treasures",
+      "DEATH_PVE": "Deaths (PvE)",
+      "DEATH_PVP": "Deaths (PvP)"
+    }
+  },
+  "CompanionLanding": {
+    "meta": {
+      "title": "TibiaRise Companion: your Tibia, tracked for you",
+      "description": "A free Windows app that turns Tibia's auto screenshots into a profile timeline, live stream alerts and saved hunts. It never touches the client."
+    },
+    "hero": {
+      "eyebrow": "New · for Windows",
+      "title": "You play.",
+      "titleAccent": "TibiaRise keeps score.",
+      "subtitle": "A small app that sits in the Windows tray. It reads the screenshots Tibia already saves and turns every level, boss and achievement into a timeline on your profile and an alert on your stream.",
+      "download": "Download for Windows",
+      "watch": "Watch in 42 seconds",
+      "note": "Free · Windows 10 and 11 · never touches the Tibia client",
+      "live": "Live on your stream",
+      "now": "now"
+    },
+    "events": {
+      "levelUp": "Level up",
+      "achievement": "Achievement",
+      "boss": "Boss defeated",
+      "bestiary": "Bestiary completed",
+      "skill": "Skill up"
+    },
+    "video": {
+      "eyebrow": "In 42 seconds",
+      "title": "See the Companion at work",
+      "subtitle": "From screenshot to stream, without taking your hands off the game.",
+      "play": "Play the video",
+      "unavailable": "The video didn't load. Try again in a moment."
+    },
+    "compare": {
+      "title": "Less note-taking, more hunting.",
+      "without": "Without the Companion",
+      "withoutItems": [
+        "Copy the hunt log and paste it on the site",
+        "Write down every achievement and boss",
+        "Announce the level up in your stream chat"
+      ],
+      "withoutFooter": "Every hunt, again.",
+      "with": "With the Companion",
+      "stat": "0",
+      "statLabel": "clicks after you install it",
+      "withItems": [
+        "Events land on your profile on their own",
+        "Alerts show up on stream within seconds",
+        "Copied hunts become party sessions or profit"
+      ]
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "Ready in two minutes.",
+      "items": [
+        {
+          "title": "Download and install",
+          "text": "It installs for your Windows user only, without admin rights."
+        },
+        {
+          "title": "Type the code",
+          "text": "The app shows a code. Type it under My account › Companion and you're done."
+        },
+        {
+          "title": "Turn on screenshots and play",
+          "text": "Enable Auto Screenshots in the client. The rest happens in the tray."
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "What it does",
+      "title": "Everything the game already records, in the right place.",
+      "timeline": {
+        "title": "A timeline on your profile",
+        "text": "Achievements, bestiary, bosses, levels and skills, with date and time. You choose what's public, and deaths start hidden."
+      },
+      "overlay": {
+        "title": "Live alerts in OBS",
+        "text": "The overlay shows the level up or the boss within seconds. Old imports never become alerts.",
+        "banner": "Level up!"
+      },
+      "party": {
+        "title": "Party Hunt Analyser becomes a session",
+        "text": "Copied the analyser? Pick the party and the session is saved, with no duplicates.",
+        "saved": "Saved to party"
+      },
+      "profit": {
+        "title": "Hunt Analyser becomes profit",
+        "text": "Copied a solo hunt? It goes to your character's profit, with wildcards and boosts.",
+        "balance": "Balance"
+      },
+      "history": {
+        "title": "Your history, once",
+        "text": "The first time, it finds your old screenshots and asks whether to import them.",
+        "found": "screenshots found"
+      },
+      "ocr": {
+        "title": "Names read on your PC",
+        "text": "Achievement and creature names are read with OCR on your computer. The images never leave it."
+      }
+    },
+    "trust": {
+      "eyebrow": "Safety",
+      "title": "Built not to put your account at risk.",
+      "items": [
+        {
+          "title": "Never touches Tibia",
+          "text": "No memory reading, no screen capture, no keystrokes. It only reads files the client already saves."
+        },
+        {
+          "title": "Only your verified characters",
+          "text": "Events only count for characters verified on your account."
+        },
+        {
+          "title": "You're in control",
+          "text": "Pause it, change the folder or disconnect the device from the site whenever you want."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "safetyTitle": "Safety and Tibia's rules",
+      "safety": [
+        {
+          "q": "Is it safe to use the Companion alongside Tibia?",
+          "a": "It's built to stay away from the game. It doesn't open the Tibia process, read its memory, inject code, capture the screen or send keystrokes or clicks. It reads only two things: the image files the client itself writes to the screenshots folder, and the text you copy from the Hunt Analyser."
+        },
+        {
+          "q": "Is it against Tibia's rules?",
+          "a": "Tibia's rules forbid using unofficial software to play or to manipulate the client. The Companion doesn't play, automate anything or touch the client. Auto Screenshots and copying the Hunt Analyser are features of the game itself, and the app only reads what they produce, like an image viewer would. TibiaRise isn't affiliated with CipSoft and doesn't speak for it: when in doubt, the official rules always come first."
+        },
+        {
+          "q": "Can I get banned for using it?",
+          "a": "We can't promise anything on behalf of CipSoft or BattlEye. What we can promise is what the app does: none of the things anti-cheat tools look for, such as reading memory, injecting code or controlling your character. To the game, it's like opening the screenshots folder in File Explorer."
+        },
+        {
+          "q": "Can the app see my password, account or chat?",
+          "a": "No. It never asks for or knows your Tibia password. Screenshots may show your chat, but the images never leave your PC: only the event type, the time and the achievement or creature name are sent. The clipboard is only read while that option is on, and any text that isn't a Hunt Analyser is dropped right away."
+        }
+      ],
+      "generalTitle": "Using it",
+      "general": [
+        {
+          "q": "Why does Windows show a warning when I install it?",
+          "a": "The installer isn't code-signed yet, so SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway."
+        },
+        {
+          "q": "Does it work on Mac or Linux?",
+          "a": "For now, only on Windows 10 and 11. Mac and Linux are planned."
+        },
+        {
+          "q": "Does the app need to stay open?",
+          "a": "Yes. It sits in the tray and starts with Windows. While it's closed, events from that time aren't sent."
+        },
+        {
+          "q": "Which events does it send?",
+          "a": "Level ups, skill ups, achievements, bestiary, bosses defeated, treasures and deaths. Deaths stay hidden on your profile until you turn them on."
+        },
+        {
+          "q": "How do I stop using it?",
+          "a": "Disconnect the device under My account › Companion and uninstall it from Windows. Its token stops working right away."
+        },
+        {
+          "q": "How much does it cost?",
+          "a": "Nothing. The Companion is free, like the rest of TibiaRise."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Your next level can show up on stream.",
+      "subtitle": "Download it, type the code and get back to your hunt.",
+      "note": "Version {version} · {size} · Windows 10 and 11"
     }
   }
 }

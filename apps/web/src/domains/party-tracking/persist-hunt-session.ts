@@ -1,9 +1,15 @@
+import { z } from "zod";
 import { parseSessionData } from "@/services/loot-split/parse-players-data";
-import { validatePartyPlayerMappings } from "./player-mapping";
+import { summarizeHuntSession } from "./hunt-session-summary";
+import {
+  type PartyRosterMember,
+  type StoredPlayerMappings,
+  validatePartyPlayerMappings,
+} from "./player-mapping";
 
-// Mapping input comes from the client, so callers need to tell an invalid
-// payload apart from a genuine failure and answer with a validation error
-// instead of a 500.
+// Hunt session input comes from the client, so callers need to tell an
+// invalid payload apart from a genuine failure and answer with a validation
+// error instead of a 500.
 export class HuntSessionValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -11,16 +17,24 @@ export class HuntSessionValidationError extends Error {
   }
 }
 
-export interface AddHuntSessionInput {
-  huntName: string;
-  huntDate?: string;
-  duration?: number;
-  loot: number;
-  supplies: number;
-  balance: number;
-  rawSessionData?: string;
-  playerMappings?: Record<string, string>;
-}
+const goldAmount = z.number().int().nonnegative().safe();
+
+export const addHuntSessionSchema = z
+  .object({
+    huntName: z.string().trim().min(1).max(255),
+    huntDate: z.string().datetime({ offset: true }).optional(),
+    // One week, in minutes.
+    duration: z.number().int().min(0).max(10_080).optional(),
+    // Only used for a session without a log. With rawSessionData the totals
+    // always come from the log.
+    loot: goldAmount.optional(),
+    supplies: goldAmount.optional(),
+    rawSessionData: z.string().max(100_000).optional(),
+    playerMappings: z.record(z.string(), z.string()).optional(),
+  })
+  .strict();
+
+export type AddHuntSessionInput = z.input<typeof addHuntSessionSchema>;
 
 interface HuntSessionCreateArgs {
   data: {
@@ -32,19 +46,47 @@ interface HuntSessionCreateArgs {
     supplies: bigint;
     balance: bigint;
     rawSessionData: string | undefined;
-    playerMappings: Record<string, string> | undefined;
+    playerMappings: StoredPlayerMappings | undefined;
+    sessionKey?: string;
   };
 }
 
 export async function persistHuntSession(
   create: (args: HuntSessionCreateArgs) => Promise<unknown>,
   partyId: string,
-  partyMemberNames: string[],
-  input: AddHuntSessionInput,
+  partyMembers: Array<string | PartyRosterMember>,
+  rawInput: unknown,
+  /** Set by the companion app so one copied session is saved once. */
+  options: { sessionKey?: string } = {},
 ) {
-  let playerMappings: Record<string, string> | undefined;
-  if (input.playerMappings) {
-    const parsedSession = parseSessionData(input.rawSessionData ?? "");
+  const parsedInput = addHuntSessionSchema.safeParse(rawInput);
+  if (!parsedInput.success) {
+    throw new HuntSessionValidationError("Invalid hunt session input");
+  }
+  const input = parsedInput.data;
+  const rawSessionData = input.rawSessionData?.trim() || undefined;
+
+  let loot: number;
+  let supplies: number;
+  let balance: number;
+  let duration = input.duration;
+
+  if (rawSessionData) {
+    const summary = summarizeHuntSession(rawSessionData);
+    if (!summary) {
+      throw new HuntSessionValidationError("Invalid session data");
+    }
+    ({ loot, supplies, balance } = summary);
+    duration ??= summary.durationMinutes;
+  } else {
+    loot = input.loot ?? 0;
+    supplies = input.supplies ?? 0;
+    balance = loot - supplies;
+  }
+
+  let playerMappings: StoredPlayerMappings | undefined;
+  if (input.playerMappings && Object.keys(input.playerMappings).length > 0) {
+    const parsedSession = parseSessionData(rawSessionData ?? "");
     if (typeof parsedSession === "string") {
       throw new HuntSessionValidationError(
         "Player mappings require valid session data",
@@ -53,7 +95,7 @@ export async function persistHuntSession(
     try {
       playerMappings = validatePartyPlayerMappings(
         parsedSession.players,
-        partyMemberNames,
+        partyMembers,
         input.playerMappings,
       );
     } catch (error) {
@@ -68,12 +110,13 @@ export async function persistHuntSession(
       partyId,
       huntName: input.huntName,
       huntDate: input.huntDate ? new Date(input.huntDate) : new Date(),
-      duration: input.duration,
-      loot: BigInt(input.loot),
-      supplies: BigInt(input.supplies),
-      balance: BigInt(input.balance),
-      rawSessionData: input.rawSessionData,
+      duration,
+      loot: BigInt(loot),
+      supplies: BigInt(supplies),
+      balance: BigInt(balance),
+      rawSessionData,
       playerMappings,
+      ...(options.sessionKey ? { sessionKey: options.sessionKey } : {}),
     },
   });
 }
