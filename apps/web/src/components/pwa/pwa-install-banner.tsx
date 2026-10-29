@@ -44,8 +44,8 @@ export function PwaInstallBanner() {
       aria-label="Instalação do aplicativo"
       className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-300 md:bottom-6 md:right-6 md:left-auto"
     >
-      <div className="flex items-center gap-3.5 rounded-2xl border border-[rgba(240,237,232,0.12)] bg-[#24211a]/95 p-3.5 shadow-2xl backdrop-blur-md">
-        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[rgba(240,237,232,0.1)] bg-[#16120e]">
+      <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-paper-2/95 p-3.5 shadow-2xl backdrop-blur-md">
+        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-paper-3">
           <Image
             src="/icons/icon-192x192.png"
             alt="TibiaRise icon"
@@ -56,10 +56,10 @@ export function PwaInstallBanner() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-medium text-[#f0ede8]">
+          <h2 className="truncate text-sm font-medium text-ink">
             Instalar TibiaRise
           </h2>
-          <p className="truncate text-xs text-[#aaa59c]">
+          <p className="truncate text-xs text-ink-2">
             Acesse direto da sua tela inicial e use offline
           </p>
         </div>
@@ -68,7 +68,7 @@ export function PwaInstallBanner() {
           <button
             type="button"
             onClick={handleInstall}
-            className="flex items-center gap-1.5 rounded-lg bg-[#4a6741] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#3d5536] active:scale-95"
+            className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-[#0d0e10] transition-[filter,transform] hover:brightness-105 active:scale-95"
           >
             <DownloadSimple size={14} weight="bold" />
             <span>Instalar</span>
@@ -78,7 +78,7 @@ export function PwaInstallBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label="Fechar banner de instalação"
-            className="rounded-lg p-1.5 text-[#aaa59c] transition-colors hover:bg-[rgba(240,237,232,0.08)] hover:text-[#f0ede8]"
+            className="rounded-lg p-1.5 text-ink-2 transition-colors hover:bg-paper-3 hover:text-ink"
           >
             <X size={14} />
           </button>

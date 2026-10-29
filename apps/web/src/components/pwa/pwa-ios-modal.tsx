@@ -18,20 +18,20 @@ export function PwaIosModal() {
       onClick={() => setShowIosModal(false)}
     >
       <div
-        className="relative w-full max-w-sm rounded-2xl border border-[rgba(240,237,232,0.12)] bg-[#24211a] p-6 text-left shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-sm rounded-2xl border border-border bg-paper-2 p-6 text-left shadow-2xl animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => setShowIosModal(false)}
           aria-label="Fechar"
-          className="absolute top-4 right-4 rounded-lg p-1.5 text-[#aaa59c] hover:bg-[rgba(240,237,232,0.08)] hover:text-[#f0ede8]"
+          className="absolute top-4 right-4 rounded-lg p-1.5 text-ink-2 hover:bg-paper-3 hover:text-ink"
         >
           <X size={16} />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[rgba(240,237,232,0.1)] bg-[#16120e]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-paper-3">
             <Image
               src="/icons/icon-192x192.png"
               alt="TibiaRise icon"
@@ -43,54 +43,54 @@ export function PwaIosModal() {
           <div>
             <h2
               id="ios-install-title"
-              className="text-base font-semibold text-[#f0ede8]"
+              className="text-base font-semibold text-ink"
             >
               Instalar no iPhone / iPad
             </h2>
-            <p className="text-xs text-[#aaa59c]">
+            <p className="text-xs text-ink-2">
               Siga os passos abaixo no Safari
             </p>
           </div>
         </div>
 
         <div className="mt-5 space-y-3.5">
-          <div className="flex items-start gap-3 rounded-xl border border-[rgba(240,237,232,0.08)] bg-[#1b1915] p-3 text-xs leading-relaxed text-[#f0ede8]">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#4a6741]/20 text-[#7aad6e]">
+          <div className="flex items-start gap-3 rounded-xl border border-border bg-paper-3 p-3 text-xs leading-relaxed text-ink">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-text">
               <Export size={16} weight="bold" />
             </div>
             <div>
               <span className="font-semibold text-white">
                 1. Toque em Compartilhar
               </span>
-              <p className="text-[#aaa59c]">
+              <p className="text-ink-2">
                 Na barra inferior do Safari, clique no ícone de compartilhamento
                 (quadrado com seta para cima).
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl border border-[rgba(240,237,232,0.08)] bg-[#1b1915] p-3 text-xs leading-relaxed text-[#f0ede8]">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#4a6741]/20 text-[#7aad6e]">
+          <div className="flex items-start gap-3 rounded-xl border border-border bg-paper-3 p-3 text-xs leading-relaxed text-ink">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-text">
               <PlusSquare size={16} weight="bold" />
             </div>
             <div>
               <span className="font-semibold text-white">
                 2. Adicionar à Tela de Início
               </span>
-              <p className="text-[#aaa59c]">
+              <p className="text-ink-2">
                 Role para baixo na lista de opções e selecione "Adicionar à Tela
                 de Início".
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl border border-[rgba(240,237,232,0.08)] bg-[#1b1915] p-3 text-xs leading-relaxed text-[#f0ede8]">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#4a6741]/20 text-[#7aad6e] font-mono text-xs">
+          <div className="flex items-start gap-3 rounded-xl border border-border bg-paper-3 p-3 text-xs leading-relaxed text-ink">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-text font-mono text-xs">
               3
             </div>
             <div>
               <span className="font-semibold text-white">3. Confirmar</span>
-              <p className="text-[#aaa59c]">
+              <p className="text-ink-2">
                 Toque em "Adicionar" no canto superior direito. O TibiaRise
                 funcionará como um app nativo!
               </p>
@@ -101,7 +101,7 @@ export function PwaIosModal() {
         <button
           type="button"
           onClick={() => setShowIosModal(false)}
-          className="mt-5 w-full rounded-xl bg-[#4a6741] py-2.5 text-center text-xs font-medium text-white transition-colors hover:bg-[#3d5536]"
+          className="mt-5 w-full rounded-xl bg-brand py-2.5 text-center text-xs font-medium text-[#0d0e10] transition-[filter] hover:brightness-105"
         >
           Entendido
         </button>
