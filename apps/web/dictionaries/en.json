@@ -2744,7 +2744,8 @@
       "eyebrow": "In 42 seconds",
       "title": "See the Companion at work",
       "subtitle": "From screenshot to stream, without taking your hands off the game.",
-      "play": "Play the video"
+      "play": "Play the video",
+      "unavailable": "The video didn't load. Try again in a moment."
     },
     "compare": {
       "title": "Less note-taking, more hunting.",

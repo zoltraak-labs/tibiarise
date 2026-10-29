@@ -2744,7 +2744,8 @@
       "eyebrow": "En 42 segundos",
       "title": "Mira el Companion en acción",
       "subtitle": "De la captura al stream, sin sacar las manos del juego.",
-      "play": "Ver el video"
+      "play": "Ver el video",
+      "unavailable": "El video no cargó. Inténtalo de nuevo en un momento."
     },
     "compare": {
       "title": "Menos anotar, más hunt.",
