@@ -103,3 +103,52 @@ export const POST = createVerifyCharacterPost({
   getSession: auth,
   limit: (key) => rateLimit(key, 5, 60_000),
 });
+
+/** Open (unexpired) verifications of the signed-in user, newest first. */
+export function createVerifyCharacterGet({
+  db,
+  now,
+  getSession,
+}: Pick<VerifyRouteDependencies, "db" | "now" | "getSession">) {
+  return async function GET() {
+    try {
+      const session = await getSession();
+      const email = session?.user?.email;
+      if (!email) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      const rows = await db.verifyCharacter.findMany({
+        where: { userId: email, expiresAt: { gt: new Date(now()) } },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          characterName: true,
+          verificationCode: true,
+          expiresAt: true,
+        },
+      });
+
+      return NextResponse.json(
+        rows.map((row) => ({
+          id: row.id,
+          characterName: row.characterName,
+          code: row.verificationCode,
+          expiresAt: row.expiresAt.toISOString(),
+        })),
+      );
+    } catch (error) {
+      console.error("Error listing verifications:", error);
+      return NextResponse.json(
+        { error: "Failed to list verifications" },
+        { status: 500 },
+      );
+    }
+  };
+}
+
+export const GET = createVerifyCharacterGet({
+  db: prisma,
+  now: Date.now,
+  getSession: auth,
+});
