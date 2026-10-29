@@ -28,6 +28,11 @@ const ITEMS = [
     match: (path: string) => path.startsWith("/dashboard/overlay"),
   },
   {
+    href: "/dashboard/companion",
+    key: "companion",
+    match: (path: string) => path.startsWith("/dashboard/companion"),
+  },
+  {
     href: "/dashboard/settings",
     key: "settings",
     match: (path: string) => path.startsWith("/dashboard/settings"),

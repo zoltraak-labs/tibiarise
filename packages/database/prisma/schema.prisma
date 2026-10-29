@@ -45,6 +45,9 @@ model Character {
     /// Last time the rename sweep asked TibiaData whether this character,
     /// absent from the latest highscores, now goes by another name.
     renameCheckedAt            DateTime?
+    /// Event types the owner keeps off the public timeline.
+    timelineHiddenTypes        CharacterEventType[] @default([DEATH_PVE, DEATH_PVP])
+    events                     CharacterEvent[]
 
     @@index([world])
     @@index([userId])
@@ -95,6 +98,9 @@ model OverlayConfig {
     style       String    @default("glass")
     color       String    @default("vocation")
     blocks      Json      @default("{}")
+    /// Live alerts fed by the companion app.
+    alertsEnabled Boolean              @default(true)
+    alertTypes    CharacterEventType[] @default([LEVEL_UP, ACHIEVEMENT, BOSS_DEFEATED, BESTIARY_COMPLETED])
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
     user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -123,6 +129,7 @@ model User {
     createdParties   Party[]       @relation("CreatedParties")
     partyMembership  PartyMember[]
     overlayConfig    OverlayConfig?
+    companionDevices CompanionDevice[]
 }
 
 model ProfitEntry {
@@ -146,8 +153,12 @@ model ProfitEntry {
     createdAt      DateTime  @default(now())
     updatedAt      DateTime  @updatedAt
     huntDuration   Int?
+    /// Identifies a solo Hunt Analyser session the companion saved, so the
+    /// same copy saves once. Null for entries made on the site.
+    sessionKey     String?
     character      Character @relation(fields: [characterId], references: [id])
 
+    @@unique([characterId, sessionKey])
     @@index([characterId])
     @@index([createdAt])
 }
@@ -254,10 +265,14 @@ model HuntSession {
     balance        BigInt   @default(0)
     rawSessionData String?
     playerMappings Json?
+    /// Hash of the analyser's time range and leader. Set by the companion so
+    /// the same copied session is saved once. Null for sessions saved on the site.
+    sessionKey     String?
     createdAt      DateTime @default(now())
     updatedAt      DateTime @updatedAt
     party          Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
 
+    @@unique([partyId, sessionKey])
     @@index([partyId, huntDate])
 }
 
@@ -351,6 +366,69 @@ model RateLimitBucket {
     windowStart DateTime @default(now())
 
     @@index([windowStart])
+}
+
+enum CompanionDeviceStatus {
+    PENDING
+    PAIRED
+    REVOKED
+}
+
+/// A desktop companion app. It starts PENDING with a pairing code, becomes
+/// PAIRED when the signed-in user confirms the code, and REVOKED for good
+/// when the user disconnects it. Only hashes of the code, the claim secret
+/// and the device token are stored.
+model CompanionDevice {
+    id              String                @id @default(uuid())
+    userId          String?
+    status          CompanionDeviceStatus @default(PENDING)
+    pairingCodeHash String?               @unique
+    pairingExpires  DateTime?
+    claimSecretHash String?
+    /// Set once, when the app claims its token after the user confirms.
+    tokenHash       String?               @unique
+    appVersion      String?
+    lastSeenAt      DateTime?
+    createdAt       DateTime              @default(now())
+    revokedAt       DateTime?
+    user            User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+    events          CharacterEvent[]
+
+    @@index([userId])
+    @@index([status, createdAt])
+}
+
+enum CharacterEventType {
+    ACHIEVEMENT
+    BESTIARY_UNLOCKED
+    BESTIARY_COMPLETED
+    BOSS_DEFEATED
+    LEVEL_UP
+    SKILL_UP
+    DEATH_PVE
+    DEATH_PVP
+    TREASURE_FOUND
+}
+
+/// An in-game event the companion read from an auto screenshot.
+model CharacterEvent {
+    id          String             @id @default(uuid())
+    characterId String
+    deviceId    String?
+    type        CharacterEventType
+    /// In-game time from the screenshot file name, in UTC.
+    occurredAt  DateTime
+    receivedAt  DateTime           @default(now())
+    /// Achievement or creature name read by OCR. Null when it was not found.
+    name        String?
+    /// Imported from screenshots that existed before pairing. Never alerted.
+    backfill    Boolean            @default(false)
+    character   Character          @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    device      CompanionDevice?   @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+    @@unique([characterId, occurredAt, type])
+    @@index([characterId, occurredAt(sort: Desc)])
+    @@index([characterId, receivedAt])
 }
 
 model LoginCode {
