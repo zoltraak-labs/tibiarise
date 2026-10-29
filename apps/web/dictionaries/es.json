@@ -1582,6 +1582,16 @@
         "vocation": "Vocación",
         "level": "Nivel",
         "world": "Mundo"
+      },
+      "pending": {
+        "badge": "Verificación pendiente",
+        "check": "Comprobar",
+        "checking": "Comprobando...",
+        "hint": "Pon este código en el comentario del personaje en tibia.com y luego comprueba.",
+        "copied": "Código copiado.",
+        "remove": "Quitar",
+        "removing": "Quitando...",
+        "removeFailed": "No se pudo quitar. Inténtalo de nuevo."
       }
     },
     "ProfitManagerPage": {

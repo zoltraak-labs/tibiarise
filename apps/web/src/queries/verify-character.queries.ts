@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -27,6 +27,27 @@ async function errorCode(response: Response): Promise<string> {
   } | null;
   return typeof body?.error === "string" ? body.error : "failed";
 }
+
+export interface PendingVerification {
+  id: string;
+  characterName: string;
+  code: string;
+  expiresAt: string;
+}
+
+export const PENDING_VERIFICATIONS_KEY = ["user", "pendingVerifications"];
+
+export const useGetPendingVerifications = (enabled = true) =>
+  useQuery<PendingVerification[]>({
+    queryKey: PENDING_VERIFICATIONS_KEY,
+    queryFn: async () => {
+      const res = await fetch("/api/verify-character");
+      if (!res.ok) throw new Error("Failed to fetch pending verifications");
+      return res.json();
+    },
+    enabled,
+    retry: 1,
+  });
 
 interface CreateVerificationCodeParams {
   email: string;
@@ -82,11 +103,15 @@ export const updateVerificationCode = async (code: string) => {
 
 export const useCreateVerificationCode = () => {
   const t = useTranslations("Dashboard.VerifyCharacterPage.errors");
+  const queryClient = useQueryClient();
   return useMutation<VerificationCode, Error, CreateVerificationCodeParams>({
     mutationKey: ["user", "verification"],
     mutationFn: ({ email, characterName }) =>
       createVerificationCode({ email, characterName }),
     retry: false,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PENDING_VERIFICATIONS_KEY });
+    },
     onError: (error) => {
       toast.error(t(verificationErrorKey(error, "requestCodeFailed")));
     },

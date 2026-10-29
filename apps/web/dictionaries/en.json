@@ -1582,6 +1582,16 @@
         "vocation": "Vocation",
         "level": "Level",
         "world": "World"
+      },
+      "pending": {
+        "badge": "Pending verification",
+        "check": "Check",
+        "checking": "Checking...",
+        "hint": "Put this code in the character's comment on tibia.com, then check.",
+        "copied": "Code copied.",
+        "remove": "Remove",
+        "removing": "Removing...",
+        "removeFailed": "Couldn't remove. Try again."
       }
     },
     "ProfitManagerPage": {

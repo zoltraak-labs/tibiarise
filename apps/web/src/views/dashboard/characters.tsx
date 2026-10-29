@@ -25,6 +25,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { CharacterGrid } from "@/components/dashboard/character-grid";
+import { PendingVerifications } from "@/components/dashboard/pending-verifications";
 import { HowToVerify } from "@/components/verify-characters/how-to-verify";
 import { StepIndicator } from "@/components/verify-characters/step-indicator";
 import { Link } from "@/i18n/routing";
@@ -33,8 +34,10 @@ import { cn } from "@/lib/utils";
 import { useGetCharacterDataByName } from "@/queries/character-data.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 import {
+  PENDING_VERIFICATIONS_KEY,
   useCheckVerificationCode,
   useCreateVerificationCode,
+  useGetPendingVerifications,
   useUpdateVerificationCode,
   verificationErrorKey,
 } from "@/queries/verify-character.queries";
@@ -93,6 +96,9 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
     isError: charactersError,
     refetch: refetchCharacters,
   } = useGetUserCharacters(session.data?.user?.email || "");
+
+  const email = session.data?.user?.email || "";
+  const { data: pendingVerifications } = useGetPendingVerifications(!!email);
 
   const handleCharacterNameChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -263,6 +269,7 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
         queryClient.invalidateQueries({
           queryKey: ["user", session.data?.user?.email || "", "characters"],
         });
+        queryClient.invalidateQueries({ queryKey: PENDING_VERIFICATIONS_KEY });
       },
       onError: (error) => {
         setVerificationState({
@@ -377,6 +384,8 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
           onAdd={() => setShowVerificationForm(true)}
         />
       )}
+
+      <PendingVerifications items={pendingVerifications ?? []} email={email} />
 
       {/* Verification Dialog */}
       <Dialog
