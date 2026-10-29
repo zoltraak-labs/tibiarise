@@ -13,6 +13,7 @@ function createHarness(
   return {
     jobs: {
       seed: async () => ({ success: true }),
+      achievements: async () => ({ success: true }),
       cleanup: async () => ({ success: true }),
       ...jobs,
     },
@@ -60,6 +61,9 @@ describe("cron runner", () => {
     assert.deepEqual(
       harness.logs.map(({ event, result }) => ({ event, result })),
       [
+        { event: "cron.job.started", result: "started" },
+        { event: "cron.job.completed", result: "success" },
+        // Seed hands over to the achievements job.
         { event: "cron.job.started", result: "started" },
         { event: "cron.job.completed", result: "success" },
       ],
@@ -132,6 +136,15 @@ describe("cron runner", () => {
     assert.equal(invalidHarness.logs[0]?.result, "invalid_command");
   });
 
+  it("skips achievements when the seed fails", async () => {
+    const harness = createHarness({
+      seed: async () => ({ success: false }),
+    });
+
+    assert.equal(await executeCommand("seed", harness), 1);
+    assert.ok(harness.logs.every(({ job }) => job === "seed"));
+  });
+
   it("runs all concrete jobs without a synthetic job", async () => {
     const harness = createHarness();
 
@@ -142,7 +155,8 @@ describe("cron runner", () => {
         .map(({ job, jobRunId }) => ({ job, jobRunId }))
         .sort((left, right) => left.job.localeCompare(right.job)),
       [
-        { job: "cleanup", jobRunId: "run-2" },
+        { job: "achievements", jobRunId: "run-2" },
+        { job: "cleanup", jobRunId: "run-3" },
         { job: "seed", jobRunId: "run-1" },
       ],
     );

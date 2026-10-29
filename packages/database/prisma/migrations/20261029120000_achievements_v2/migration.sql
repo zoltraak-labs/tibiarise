@@ -3,6 +3,7 @@ ALTER TABLE "Character" ADD COLUMN "activeDays" INTEGER NOT NULL DEFAULT 0,
 ADD COLUMN "bestStreak" INTEGER NOT NULL DEFAULT 0,
 ADD COLUMN "trackedDays" INTEGER NOT NULL DEFAULT 0,
 ADD COLUMN "frameTier" TEXT,
+ADD COLUMN "achievementsCursor" TEXT,
 ADD COLUMN "featuredAchievements" TEXT[] DEFAULT ARRAY[]::TEXT[];
 
 -- AlterTable

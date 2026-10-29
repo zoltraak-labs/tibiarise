@@ -176,3 +176,34 @@ export function bestStreakOf(daysWithXp: string[]): number {
   }
   return best;
 }
+
+export interface PerformanceMetrics {
+  predador: Mark;
+  ascensao: Mark;
+  /** Null until the character has 10 hunts with XP. */
+  elite: { current: number; best: Mark } | null;
+  huntsWithXp: number;
+}
+
+/**
+ * Performance marks of a character. Only days played in the current PvP
+ * family count; earlier days stay in the collection achievements.
+ */
+export function performanceMetrics(input: {
+  days: DayXp[];
+  hunts: Hunt[];
+  family: PvpFamily;
+  familyOfWorld: (world: string) => PvpFamily;
+}): PerformanceMetrics {
+  const counted = daysForPerformance(
+    input.days,
+    input.family,
+    input.familyOfWorld,
+  );
+  return {
+    predador: predadorMark(counted, input.family),
+    ascensao: ascensaoMark(counted, input.family),
+    elite: eliteMark(input.hunts, input.family),
+    huntsWithXp: huntsWithXp(input.hunts).length,
+  };
+}
