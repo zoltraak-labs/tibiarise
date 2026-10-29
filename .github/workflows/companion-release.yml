@@ -2,8 +2,9 @@ name: Companion release
 
 # Builds the Windows installer for apps/companion and attaches it to a
 # GitHub release. Run it by hand or push a tag like companion-v0.1.0.
-# The installer is not code-signed yet and the app has no auto-updater:
-# both wait until the download can be public (see apps/companion/README.md).
+# The installer is not code-signed yet and the app has no auto-updater.
+# It is also uploaded to the site's Vercel Blob store, which serves the
+# public download link (the repository is private).
 
 on:
   workflow_dispatch:
@@ -58,3 +59,8 @@ jobs:
           releaseBody: Windows installer for TibiaRise Companion. It is not code-signed yet, so Windows SmartScreen shows a warning on first run.
           releaseDraft: true
           prerelease: false
+
+      - name: Upload the installer to Vercel Blob
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node apps/companion/scripts/upload-installer.mjs

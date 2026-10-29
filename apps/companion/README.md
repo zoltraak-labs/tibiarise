@@ -10,7 +10,7 @@ It never opens, reads or changes the Tibia process. It only looks at the screens
 
 ## Install
 
-1. Download `TibiaRise Companion_x.y.z_x64-setup.exe` from the latest `companion-v*` release. The link is also on the site under **My account › Companion**.
+1. On tibiarise.app, go to **My account › Companion** and click **Download for Windows**.
 2. Run it. It installs for your Windows user only, so it doesn't ask for admin rights.
 3. Windows may show **"Windows protected your PC"** (SmartScreen). The installer isn't code-signed yet. Click **More info**, then **Run anyway**.
 
@@ -54,7 +54,8 @@ TIBIARISE_SERVER_URL=http://localhost:3000 npm run tauri dev --workspace=@tibiar
 - `TIBIARISE_SERVER_URL` points the app at a local or preview site. Without it the app talks to `https://tibiarise.app`. You can also set `serverUrl` in `settings.json` in the app's data folder.
 - `core/` holds the logic and its tests: `cd apps/companion && cargo test --workspace`. The OCR test runs on real models when `OCRS_MODELS_DIR` points to an absolute path to `src-tauri/resources/models`.
 - `src-tauri/` is the desktop shell, and `src/` holds the React windows.
-- Releases are built by `.github/workflows/companion-release.yml` on `windows-latest`. Run it by hand or push a `companion-v*` tag. It creates a draft release.
+- Releases are built by `.github/workflows/companion-release.yml` on `windows-latest`. Run it by hand or push a `companion-v*` tag. It creates a draft GitHub release and uploads the installer to the site's Vercel Blob store (`scripts/upload-installer.mjs`), which needs the `BLOB_READ_WRITE_TOKEN` repository secret.
+- The site's download button reads `NEXT_PUBLIC_COMPANION_DOWNLOAD_URL`. Point it at the stable Blob link the workflow prints (`…/companion/TibiaRise-Companion-x64-setup.exe`). It is overwritten on every release and cached for 5 minutes.
 
 Not done yet:
 - Code signing. It needs a certificate or Azure Artifact Signing.
