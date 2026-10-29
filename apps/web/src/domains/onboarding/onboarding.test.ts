@@ -4,6 +4,7 @@ import {
   getOnboardingView,
   type OnboardingProgress,
   type OnboardingState,
+  toOnboardingProgress,
 } from "./onboarding";
 
 const nothing: OnboardingProgress = {
@@ -153,4 +154,45 @@ test("with everything done no step is current", () => {
     false,
   );
   assert.equal(view.completed, 5);
+});
+
+test("progress reads each step from the account's records", () => {
+  const none = {
+    verifiedCharacters: 0,
+    pairedDevices: 0,
+    overlayConfigs: 0,
+    activeParties: 0,
+    profitEntries: 0,
+  };
+  assert.deepEqual(toOnboardingProgress(none), nothing);
+  assert.deepEqual(
+    toOnboardingProgress({
+      verifiedCharacters: 2,
+      pairedDevices: 1,
+      overlayConfigs: 1,
+      activeParties: 3,
+      profitEntries: 7,
+    }),
+    { verify: true, companion: true, overlay: true, party: true, profit: true },
+  );
+  assert.deepEqual(toOnboardingProgress({ ...none, verifiedCharacters: 1 }), {
+    ...nothing,
+    verify: true,
+  });
+  assert.deepEqual(toOnboardingProgress({ ...none, pairedDevices: 1 }), {
+    ...nothing,
+    companion: true,
+  });
+  assert.deepEqual(toOnboardingProgress({ ...none, overlayConfigs: 1 }), {
+    ...nothing,
+    overlay: true,
+  });
+  assert.deepEqual(toOnboardingProgress({ ...none, activeParties: 1 }), {
+    ...nothing,
+    party: true,
+  });
+  assert.deepEqual(toOnboardingProgress({ ...none, profitEntries: 1 }), {
+    ...nothing,
+    profit: true,
+  });
 });

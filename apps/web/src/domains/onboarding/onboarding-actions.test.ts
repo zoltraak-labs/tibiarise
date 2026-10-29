@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getOnboardingView } from "./onboarding";
-import { createOnboardingActions, type OnboardingDb } from "./onboarding-actions";
+import {
+  createOnboardingActions,
+  type OnboardingDb,
+} from "./onboarding-actions";
 
 type StoredUser = {
   email: string;
@@ -36,11 +39,8 @@ const T0 = new Date("2026-10-28T20:00:00.000Z");
 const T1 = new Date("2026-10-29T20:00:00.000Z");
 const EMAIL = "new.player@example.test";
 
-const actionsFor = (
-  db: OnboardingDb,
-  email: string | null = EMAIL,
-  now = T1,
-) => createOnboardingActions({ db, getEmail: async () => email, now: () => now });
+const actionsFor = (db: OnboardingDb, email: string | null = EMAIL, now = T1) =>
+  createOnboardingActions({ db, getEmail: async () => email, now: () => now });
 
 const asState = (user: StoredUser | undefined, verify = false) => ({
   started: Boolean(user?.onboardingStartedAt),
