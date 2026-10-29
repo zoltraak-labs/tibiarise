@@ -303,28 +303,37 @@
       "nextTier": "Próximo: {tier} · {target}",
       "unlocksAt": "Libera com {target}",
       "complete": "Tier máximo alcançado · {target}",
-      "summary": "{n} de {total} desbloqueadas · a moldura acompanha seu maior tier",
+      "summary": "{n} de {total} desbloqueadas · a moldura vem de 3 conquistas no mesmo tier",
       "currentFrame": "Moldura atual · {tier}",
       "howTo": "Como obter",
-      "howToText": "Cada conquista tem cinco tiers: Novato, Caçador, Veterano, Mestre e Lendário. Elas sobem sozinhas com o histórico de XP que rastreamos depois de cada server save. A moldura do perfil acompanha o maior tier que você já tem.",
+      "howToText": "Cada conquista tem cinco tiers: Novato, Caçador, Veterano, Mestre e Lendário. Desempenho compara você com quem tem vocação e level parecidos. Coleção usa números fixos. A melhor marca fica, e a moldura vem do tier que você tem em pelo menos 3 conquistas.",
       "locked": "Bloqueada",
-      "units": {
-        "sem_intervalo": "{n, plural, one {# dia seguido} other {# dias seguidos}}",
-        "presenca": "{n, plural, one {# dia rastreado} other {# dias rastreados}}",
-        "ascensao": "{n, plural, one {# level em 7 dias} other {# levels em 7 dias}}",
-        "a_grande_conta": "{n} de XP",
-        "predador": "{n}× a média",
-        "cacador_de_ouro": "{n} de profit",
-        "forca_do_grupo": "{n, plural, one {# sessão em party} other {# sessões em party}}"
-      },
       "items": {
-        "sem_intervalo": "Dias seguidos com XP",
-        "presenca": "Total de dias rastreados",
-        "ascensao": "Levels ganhos nos últimos 7 dias",
-        "a_grande_conta": "XP total acumulado",
-        "predador": "Melhor dia comparado à média de 30 dias",
-        "cacador_de_ouro": "Profit no Profit Manager",
-        "forca_do_grupo": "Sessões no Party Tracker"
+        "predador": "Maior XP em um único server save, comparado com a sua faixa.",
+        "ascensao": "XP somada em 7 server saves seguidos, comparada com a sua faixa.",
+        "elite": "XP por hora média das últimas 10 hunts com XP registrada.",
+        "a_grande_conta": "XP total acumulada pelo personagem.",
+        "presenca": "Server saves em que o personagem ganhou XP.",
+        "sem_intervalo": "Melhor sequência de server saves seguidos com XP.",
+        "cacador_de_ouro": "Profit líquido público no Profit Manager.",
+        "forca_do_grupo": "Hunts em party registradas no Party Tracker."
+      },
+      "notYet": "Sem tier ainda",
+      "viewAll": "Ver todas as conquistas",
+      "topShare": "top {pct}%",
+      "lock": {
+        "need_hunts": "Registre mais {n} hunts com XP",
+        "small_cohort": "Poucos personagens na sua faixa para comparar"
+      },
+      "amounts": {
+        "sem_intervalo": "{n} dias seguidos",
+        "presenca": "{n} server saves",
+        "a_grande_conta": "{n} de XP",
+        "cacador_de_ouro": "{n} de profit",
+        "forca_do_grupo": "{n} hunts em party",
+        "predador": "{n} de XP",
+        "ascensao": "{n} de XP",
+        "elite": "{n} XP/h"
       }
     },
     "last30Days": "Últimos 30 dias",
@@ -347,7 +356,8 @@
         "a_grande_conta": "{tier} da Grande conta",
         "predador": "{tier} Predador",
         "cacador_de_ouro": "{tier} do Ouro",
-        "forca_do_grupo": "{tier} da Força do Grupo"
+        "forca_do_grupo": "{tier} da Força do Grupo",
+        "elite": "{tier} Elite"
       },
       "levelUp": "Upou ontem · {from} → {to}",
       "levelUpOn": "Upou em {date} · {from} → {to}",
@@ -381,7 +391,8 @@
         "a_grande_conta": "A grande conta",
         "predador": "Predador",
         "cacador_de_ouro": "Caçador de Ouro",
-        "forca_do_grupo": "Força do Grupo"
+        "forca_do_grupo": "Força do Grupo",
+        "elite": "Elite"
       },
       "levelLabel": "Level"
     },
@@ -460,7 +471,8 @@
     "nextAchievement": {
       "title": "Próxima conquista",
       "progress": "{current} de {target}",
-      "remaining": "Faltam {target}"
+      "remaining": "Faltam {target}",
+      "enterTop": "Entrar no top {pct}%"
     },
     "images": {
       "addBanner": "Adicionar banner",
@@ -2607,6 +2619,145 @@
       "open": "Abrir RiseCard",
       "recap": "Baixar recap",
       "signature": "Assinatura"
+    }
+  },
+  "AchievementsPage": {
+    "meta": {
+      "title": "Conquistas de {name} | TibiaRise",
+      "description": "Conquistas, tiers e moldura de {name} no TibiaRise."
+    },
+    "breadcrumb": "Conquistas",
+    "hero": {
+      "frame": "Moldura {tier}",
+      "noFrame": "Sem moldura ainda",
+      "title": "Conquistas de {name}",
+      "line": "{vocation} · {world} · level {level} · {days} server saves acompanhados"
+    },
+    "nextFrame": {
+      "title": "Rumo à moldura {tier} · {have} de {needed}",
+      "needsPerformance": "Falta uma conquista de Desempenho no Lendário.",
+      "closest": "Mais perto: {name} · faltam {remaining}{pace}",
+      "enterTop": "entrar no top da faixa",
+      "pace": ", uns {months} meses no seu ritmo",
+      "top": "Você já tem a moldura mais alta."
+    },
+    "kpis": {
+      "label": "Resumo das conquistas",
+      "unlocked": "Desbloqueadas",
+      "rarest": "Mais rara",
+      "nextUp": "Próxima a subir",
+      "tierSum": "Tiers somados"
+    },
+    "performance": {
+      "title": "Desempenho",
+      "subtitle": "{family} entre os levels {min} e {max}, {worlds}.",
+      "noVocation": "Sem vocação conhecida, não há faixa para comparar.",
+      "cohort": "{n} personagens na faixa",
+      "worldsHardcore": "dos mundos Hardcore",
+      "worldsRegular": "dos mundos que não são Hardcore",
+      "families": {
+        "knight": "Knights e Elite Knights",
+        "paladin": "Paladins e Royal Paladins",
+        "sorcerer": "Sorcerers e Master Sorcerers",
+        "druid": "Druids e Elder Druids",
+        "monk": "Monks e Exalted Monks"
+      }
+    },
+    "outliers": {
+      "title": "{n, plural, =0 {Nenhum server save fora da curva} one {# server save fora da curva} other {# server saves fora da curva}}",
+      "text": "Em mundos Hardcore PvP, matar jogadores dá XP e dá para combinar mortes. Um server save acima de 3× a mediana dos seus dias com XP não conta para Predador nem Ascensão. Ele continua valendo para A grande conta.",
+      "chart": "XP dos últimos 30 server saves, com os dias fora da curva hachurados",
+      "outlier": "fora da curva",
+      "legendCounts": "Dia que conta",
+      "legendOutlier": "Dia fora da curva (hachurado)",
+      "legendLimit": "Limite: 3× a mediana (linha tracejada)"
+    },
+    "collection": {
+      "title": "Coleção",
+      "subtitle": "Números fixos, iguais para todos os personagens."
+    },
+    "rules": {
+      "title": "Como as conquistas são contadas",
+      "r1": "Desempenho compara você com personagens da mesma vocação e com level a até 10% do seu.",
+      "r2": "Coleção usa limites fixos, iguais para todo mundo.",
+      "r3": "A melhor marca fica: uma semana pior não derruba o seu tier.",
+      "r4": "Mestre pede 30 server saves acompanhados e Lendário pede 90.",
+      "r5": "A moldura é o tier que você tem em pelo menos 3 conquistas. O Prisma pede 3 lendárias, uma delas de Desempenho."
+    },
+    "frames": {
+      "title": "Molduras",
+      "subtitle": "A moldura do perfil vem do conjunto das conquistas.",
+      "note": "Percentuais refeitos a cada server save.",
+      "names": {
+        "none": "Sem moldura",
+        "novato": "Bronze",
+        "cacador": "Prata",
+        "veterano": "Ouro",
+        "mestre": "Safira",
+        "lendario": "Prisma"
+      },
+      "requirements": {
+        "none": "Nenhuma conquista",
+        "novato": "1 conquista no Novato",
+        "cacador": "3 conquistas no Caçador",
+        "veterano": "3 conquistas no Veterano",
+        "mestre": "3 conquistas no Mestre",
+        "lendario": "3 no Lendário, uma de Desempenho"
+      }
+    },
+    "cards": {
+      "top": "top {pct}%",
+      "topShort": "top {pct}",
+      "nextTop": "{tier}: entrar no top {pct}%",
+      "nextLimit": "{tier}: {target}",
+      "remaining": "faltam {n}",
+      "gate": "{tier} libera com {n} server saves acompanhados",
+      "locked": {
+        "need_hunts": "Registre mais {n} hunts com XP",
+        "small_cohort": "Poucos personagens na sua faixa para comparar",
+        "no_data": "Ainda não há dados para comparar"
+      },
+      "rule": {
+        "predador": "Maior XP em um único server save, comparado com a sua faixa.",
+        "ascensao": "XP somada em 7 server saves seguidos, comparada com a sua faixa.",
+        "elite": "XP por hora média das últimas 10 hunts com XP registrada.",
+        "a_grande_conta": "XP total acumulada pelo personagem.",
+        "presenca": "Server saves em que o personagem ganhou XP.",
+        "sem_intervalo": "Melhor sequência de server saves seguidos com XP.",
+        "cacador_de_ouro": "Profit líquido público no Profit Manager.",
+        "forca_do_grupo": "Hunts em party registradas no Party Tracker."
+      },
+      "detail": {
+        "predador": "melhor server save",
+        "ascensao": "melhor semana",
+        "elite": "melhor média de 10 hunts",
+        "a_grande_conta": "XP total",
+        "presenca": "server saves com XP",
+        "sem_intervalo": "melhor sequência",
+        "cacador_de_ouro": "profit líquido",
+        "forca_do_grupo": "hunts em party"
+      },
+      "unit": {
+        "predador": "de XP",
+        "ascensao": "de XP",
+        "elite": "XP/h",
+        "a_grande_conta": "de XP",
+        "presenca": "server saves",
+        "sem_intervalo": "dias seguidos",
+        "cacador_de_ouro": "de profit",
+        "forca_do_grupo": "hunts em party"
+      }
+    },
+    "feature": {
+      "pin": "Destacar no perfil",
+      "pinned": "Em destaque",
+      "full": "Você já destacou {max} conquistas",
+      "error": "Não deu para salvar"
+    },
+    "notice": {
+      "text": "As conquistas mudaram: Desempenho agora compara com quem tem vocação e level parecidos, e a moldura depende de 3 conquistas.",
+      "link": "Ver as conquistas",
+      "close": "Fechar"
     }
   }
 }

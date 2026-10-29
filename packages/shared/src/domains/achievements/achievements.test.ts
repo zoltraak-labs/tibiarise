@@ -3,18 +3,18 @@ import { describe, it } from "node:test";
 import {
   ascensaoMark,
   bestStreakOf,
-  capTierByTrackedDays,
   COLLECTION_TIERS,
+  capTierByTrackedDays,
   type DayXp,
   eliteMark,
-  flagOutlierDays,
   type FrameBadge,
+  flagOutlierDays,
   getFrameProgress,
   getFrameTier,
   type Hunt,
+  type PvpFamily,
   performanceMetrics,
   predadorMark,
-  type PvpFamily,
   tierForPercentile,
   tierForValue,
   vocationFamilyOf,
@@ -38,9 +38,19 @@ const badge = (
 describe("tier limits", () => {
   it("promotes at the exact limit and not just below it", () => {
     for (const [id, limits] of Object.entries(COLLECTION_TIERS)) {
-      for (const tier of ["novato", "cacador", "veterano", "mestre", "lendario"] as const) {
+      for (const tier of [
+        "novato",
+        "cacador",
+        "veterano",
+        "mestre",
+        "lendario",
+      ] as const) {
         assert.equal(tierForValue(limits[tier], limits), tier, `${id} ${tier}`);
-        assert.notEqual(tierForValue(limits[tier] - 1, limits), tier, `${id} below ${tier}`);
+        assert.notEqual(
+          tierForValue(limits[tier] - 1, limits),
+          tier,
+          `${id} below ${tier}`,
+        );
       }
     }
   });
@@ -74,7 +84,9 @@ describe("hardcore outliers", () => {
   it("flags nothing with fewer than 7 days with XP", () => {
     const result = flagOutlierDays(days([100, 100, 100, 100, 100, 1000]));
     assert.ok(result.every((day) => !day.outlier));
-    const zeros = flagOutlierDays(days([0, 0, 0, 0, 100, 100, 100, 100, 100, 5000]));
+    const zeros = flagOutlierDays(
+      days([0, 0, 0, 0, 100, 100, 100, 100, 100, 5000]),
+    );
     assert.ok(zeros.every((day) => !day.outlier));
   });
 
@@ -100,7 +112,13 @@ describe("elite", () => {
   });
 
   it("stays locked below ten hunts with XP", () => {
-    assert.equal(eliteMark(Array.from({ length: 9 }, (_, i) => hunt(i, 100)), "regular"), null);
+    assert.equal(
+      eliteMark(
+        Array.from({ length: 9 }, (_, i) => hunt(i, 100)),
+        "regular",
+      ),
+      null,
+    );
     const noXp = Array.from({ length: 12 }, (_, i) => hunt(i, 0));
     assert.equal(eliteMark(noXp, "regular"), null);
   });
@@ -116,7 +134,10 @@ describe("elite", () => {
   });
 
   it("drops a hardcore hunt above 3× the median XP/h", () => {
-    const hunts = [...Array.from({ length: 9 }, (_, i) => hunt(i, 100)), hunt(9, 5000)];
+    const hunts = [
+      ...Array.from({ length: 9 }, (_, i) => hunt(i, 100)),
+      hunt(9, 5000),
+    ];
     assert.equal(eliteMark(hunts, "hardcore")?.best.value, 100);
     assert.ok((eliteMark(hunts, "regular")?.best.value ?? 0) > 100);
   });
@@ -124,7 +145,16 @@ describe("elite", () => {
 
 describe("streak and vocation", () => {
   it("finds the longest run of consecutive days", () => {
-    assert.equal(bestStreakOf(["2026-01-01", "2026-01-02", "2026-01-04", "2026-01-05", "2026-01-06"]), 3);
+    assert.equal(
+      bestStreakOf([
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-04",
+        "2026-01-05",
+        "2026-01-06",
+      ]),
+      3,
+    );
     assert.equal(bestStreakOf([]), 0);
   });
 
@@ -144,12 +174,19 @@ describe("getFrameTier", () => {
   });
 
   it("needs three achievements for higher tiers", () => {
-    const two = [badge("presenca", "veterano"), badge("sem_intervalo", "veterano")];
+    const two = [
+      badge("presenca", "veterano"),
+      badge("sem_intervalo", "veterano"),
+    ];
     assert.equal(getFrameTier(two), "novato");
   });
 
   it("counts achievements above the tier too", () => {
-    const list = [badge("presenca", "mestre"), badge("sem_intervalo", "veterano"), badge("a_grande_conta", "veterano")];
+    const list = [
+      badge("presenca", "mestre"),
+      badge("sem_intervalo", "veterano"),
+      badge("a_grande_conta", "veterano"),
+    ];
     assert.equal(getFrameTier(list), "veterano");
   });
 
@@ -210,8 +247,14 @@ describe("world family transfers", () => {
     world === "Hardia" ? "hardcore" : "regular";
 
   it("leaves days from another family out of performance", () => {
-    const old = days([9000, 8000, 7000], "2026-01-01").map((day) => ({ ...day, world: "Hardia" }));
-    const recent = days([100, 120, 90], "2026-02-01").map((day) => ({ ...day, world: "Antica" }));
+    const old = days([9000, 8000, 7000], "2026-01-01").map((day) => ({
+      ...day,
+      world: "Hardia",
+    }));
+    const recent = days([100, 120, 90], "2026-02-01").map((day) => ({
+      ...day,
+      world: "Antica",
+    }));
     const metrics = performanceMetrics({
       days: [...old, ...recent],
       hunts: [],

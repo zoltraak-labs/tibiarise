@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ActiveIndicator,
   Button,
-  getHighestTier,
   Logo,
   ProfileFrame,
   VocationAvatar,
@@ -19,7 +18,7 @@ import { cn } from "@/lib/utils";
 import type { CharacterData } from "@/models/character-data.model";
 import { getCharacterData } from "@/queries/character-data.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
-import { calculateBadges } from "@/utils/calculate-badges";
+import { calculateBadges, frameTierOf } from "@/utils/calculate-badges";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { SwitchTheme } from "../utils/switch-theme";
 import { CommandPalette } from "./command-palette";
@@ -59,9 +58,7 @@ function useAccountCharacter(email: string) {
     retry: 1,
   });
 
-  const tier = data
-    ? getHighestTier(calculateBadges(data).map((badge) => badge.tier))
-    : "none";
+  const tier = data ? frameTierOf(calculateBadges(data)) : "none";
 
   return {
     name: first?.name,

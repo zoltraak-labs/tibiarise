@@ -304,28 +304,37 @@
       "nextTier": "Siguiente: {tier} · {target}",
       "unlocksAt": "Se desbloquea con {target}",
       "complete": "Tier máximo alcanzado · {target}",
-      "summary": "{n} de {total} desbloqueados · el marco sigue tu tier más alto",
+      "summary": "{n} de {total} desbloqueadas · el marco sale de 3 logros en el mismo tier",
       "currentFrame": "Marco actual · {tier}",
       "howTo": "Cómo obtener",
-      "howToText": "Cada logro tiene cinco tiers: Novato, Cazador, Veterano, Maestro y Legendario. Suben solos con el historial de XP que rastreamos después de cada server save. El marco del perfil sigue el tier más alto que tengas.",
+      "howToText": "Cada logro tiene cinco tiers: Novato, Cazador, Veterano, Maestro y Legendario. Rendimiento te compara con personajes de vocación y nivel parecidos. Colección usa números fijos. Tu mejor marca se queda, y el marco sale del tier que tienes en al menos 3 logros.",
       "locked": "Bloqueado",
-      "units": {
-        "sem_intervalo": "{n, plural, one {# día seguido} other {# días seguidos}}",
-        "presenca": "{n, plural, one {# día rastreado} other {# días rastreados}}",
-        "ascensao": "{n, plural, one {# level en 7 días} other {# levels en 7 días}}",
-        "a_grande_conta": "{n} de XP",
-        "predador": "{n}× el promedio",
-        "cacador_de_ouro": "{n} de profit",
-        "forca_do_grupo": "{n, plural, one {# sesión en party} other {# sesiones en party}}"
-      },
       "items": {
-        "sem_intervalo": "Días seguidos con XP",
-        "presenca": "Total de días rastreados",
-        "ascensao": "Levels ganados en los últimos 7 días",
-        "a_grande_conta": "XP total acumulado",
-        "predador": "Mejor día comparado con el promedio de 30 días",
-        "cacador_de_ouro": "Profit en el Profit Manager",
-        "forca_do_grupo": "Sesiones en el Party Tracker"
+        "predador": "Mayor XP en un solo server save, comparada con tu franja.",
+        "ascensao": "XP sumada en 7 server saves seguidos, comparada con tu franja.",
+        "elite": "XP por hora promedio de tus últimas 10 hunts con XP registrada.",
+        "a_grande_conta": "XP total acumulada por el personaje.",
+        "presenca": "Server saves en los que el personaje ganó XP.",
+        "sem_intervalo": "Mejor racha de server saves seguidos con XP.",
+        "cacador_de_ouro": "Profit neto público en el Profit Manager.",
+        "forca_do_grupo": "Hunts en party registradas en el Party Tracker."
+      },
+      "notYet": "Sin tier aún",
+      "viewAll": "Ver todos los logros",
+      "topShare": "top {pct}%",
+      "lock": {
+        "need_hunts": "Registra {n} hunts más con XP",
+        "small_cohort": "Pocos personajes en tu franja para comparar"
+      },
+      "amounts": {
+        "sem_intervalo": "{n} días seguidos",
+        "presenca": "{n} server saves",
+        "a_grande_conta": "{n} de XP",
+        "cacador_de_ouro": "{n} de profit",
+        "forca_do_grupo": "{n} hunts en party",
+        "predador": "{n} de XP",
+        "ascensao": "{n} de XP",
+        "elite": "{n} XP/h"
       }
     },
     "last30Days": "Últimos 30 días",
@@ -347,7 +356,8 @@
         "a_grande_conta": "{tier} de la Gran cuenta",
         "predador": "{tier} Depredador",
         "cacador_de_ouro": "{tier} del Oro",
-        "forca_do_grupo": "{tier} de la Fuerza del Grupo"
+        "forca_do_grupo": "{tier} de la Fuerza del Grupo",
+        "elite": "{tier} Élite"
       },
       "levelUp": "Subió ayer · {from} → {to}",
       "levelUpOn": "Subió el {date} · {from} → {to}",
@@ -381,7 +391,8 @@
         "a_grande_conta": "La Gran Cuenta",
         "predador": "Depredador",
         "cacador_de_ouro": "Cazador de Oro",
-        "forca_do_grupo": "Fuerza del Grupo"
+        "forca_do_grupo": "Fuerza del Grupo",
+        "elite": "Élite"
       },
       "levelLabel": "Nivel"
     },
@@ -460,7 +471,8 @@
     "nextAchievement": {
       "title": "Próximo logro",
       "progress": "{current} de {target}",
-      "remaining": "Faltan {target}"
+      "remaining": "Faltan {target}",
+      "enterTop": "Entrar en el top {pct}%"
     },
     "images": {
       "addBanner": "Agregar banner",
@@ -2607,6 +2619,145 @@
       "open": "Abrir RiseCard",
       "recap": "Descargar resumen",
       "signature": "Firma"
+    }
+  },
+  "AchievementsPage": {
+    "meta": {
+      "title": "Logros de {name} | TibiaRise",
+      "description": "Logros, tiers y marco de {name} en TibiaRise."
+    },
+    "breadcrumb": "Logros",
+    "hero": {
+      "frame": "Marco {tier}",
+      "noFrame": "Aún sin marco",
+      "title": "Logros de {name}",
+      "line": "{vocation} · {world} · nivel {level} · {days} server saves seguidos"
+    },
+    "nextFrame": {
+      "title": "Rumbo al marco {tier} · {have} de {needed}",
+      "needsPerformance": "Falta un logro de Rendimiento en Legendario.",
+      "closest": "Más cerca: {name} · faltan {remaining}{pace}",
+      "enterTop": "entrar en el top de la franja",
+      "pace": ", unos {months} meses a tu ritmo",
+      "top": "Ya tienes el marco más alto."
+    },
+    "kpis": {
+      "label": "Resumen de logros",
+      "unlocked": "Desbloqueados",
+      "rarest": "El más raro",
+      "nextUp": "Próximo en subir",
+      "tierSum": "Tiers sumados"
+    },
+    "performance": {
+      "title": "Rendimiento",
+      "subtitle": "{family} entre los niveles {min} y {max}, {worlds}.",
+      "noVocation": "Sin vocación conocida no hay franja para comparar.",
+      "cohort": "{n} personajes en la franja",
+      "worldsHardcore": "de los mundos Hardcore",
+      "worldsRegular": "de los mundos que no son Hardcore",
+      "families": {
+        "knight": "Knights y Elite Knights",
+        "paladin": "Paladins y Royal Paladins",
+        "sorcerer": "Sorcerers y Master Sorcerers",
+        "druid": "Druids y Elder Druids",
+        "monk": "Monks y Exalted Monks"
+      }
+    },
+    "outliers": {
+      "title": "{n, plural, =0 {Ningún server save fuera de la curva} one {# server save fuera de la curva} other {# server saves fuera de la curva}}",
+      "text": "En mundos Hardcore PvP, matar jugadores da XP y se pueden pactar muertes. Un server save por encima de 3× la mediana de tus días con XP no cuenta para Depredador ni Ascensión. Sigue valiendo para La gran cuenta.",
+      "chart": "XP de los últimos 30 server saves, con los días fuera de la curva rayados",
+      "outlier": "fuera de la curva",
+      "legendCounts": "Día que cuenta",
+      "legendOutlier": "Día fuera de la curva (rayado)",
+      "legendLimit": "Límite: 3× la mediana (línea discontinua)"
+    },
+    "collection": {
+      "title": "Colección",
+      "subtitle": "Números fijos, iguales para todos los personajes."
+    },
+    "rules": {
+      "title": "Cómo se cuentan los logros",
+      "r1": "Rendimiento te compara con personajes de la misma vocación y con nivel a menos de 10% del tuyo.",
+      "r2": "Colección usa límites fijos, iguales para todos.",
+      "r3": "La mejor marca se queda: una semana peor no baja tu tier.",
+      "r4": "Maestro pide 30 server saves seguidos y Legendario pide 90.",
+      "r5": "El marco es el tier que tienes en al menos 3 logros. Prisma pide 3 legendarios, uno de Rendimiento."
+    },
+    "frames": {
+      "title": "Marcos",
+      "subtitle": "El marco del perfil sale del conjunto de logros.",
+      "note": "Porcentajes recalculados en cada server save.",
+      "names": {
+        "none": "Sin marco",
+        "novato": "Bronce",
+        "cacador": "Plata",
+        "veterano": "Oro",
+        "mestre": "Zafiro",
+        "lendario": "Prisma"
+      },
+      "requirements": {
+        "none": "Ningún logro",
+        "novato": "1 logro en Novato",
+        "cacador": "3 logros en Cazador",
+        "veterano": "3 logros en Veterano",
+        "mestre": "3 logros en Maestro",
+        "lendario": "3 en Legendario, uno de Rendimiento"
+      }
+    },
+    "cards": {
+      "top": "top {pct}%",
+      "topShort": "top {pct}",
+      "nextTop": "{tier}: entrar en el top {pct}%",
+      "nextLimit": "{tier}: {target}",
+      "remaining": "faltan {n}",
+      "gate": "{tier} se abre con {n} server saves seguidos",
+      "locked": {
+        "need_hunts": "Registra {n} hunts más con XP",
+        "small_cohort": "Pocos personajes en tu franja para comparar",
+        "no_data": "Aún no hay datos para comparar"
+      },
+      "rule": {
+        "predador": "Mayor XP en un solo server save, comparada con tu franja.",
+        "ascensao": "XP sumada en 7 server saves seguidos, comparada con tu franja.",
+        "elite": "XP por hora promedio de tus últimas 10 hunts con XP registrada.",
+        "a_grande_conta": "XP total acumulada por el personaje.",
+        "presenca": "Server saves en los que el personaje ganó XP.",
+        "sem_intervalo": "Mejor racha de server saves seguidos con XP.",
+        "cacador_de_ouro": "Profit neto público en el Profit Manager.",
+        "forca_do_grupo": "Hunts en party registradas en el Party Tracker."
+      },
+      "detail": {
+        "predador": "mejor server save",
+        "ascensao": "mejor semana",
+        "elite": "mejor promedio de 10 hunts",
+        "a_grande_conta": "XP total",
+        "presenca": "server saves con XP",
+        "sem_intervalo": "mejor racha",
+        "cacador_de_ouro": "profit neto",
+        "forca_do_grupo": "hunts en party"
+      },
+      "unit": {
+        "predador": "de XP",
+        "ascensao": "de XP",
+        "elite": "XP/h",
+        "a_grande_conta": "de XP",
+        "presenca": "server saves",
+        "sem_intervalo": "días seguidos",
+        "cacador_de_ouro": "de profit",
+        "forca_do_grupo": "hunts en party"
+      }
+    },
+    "feature": {
+      "pin": "Destacar en el perfil",
+      "pinned": "Destacado",
+      "full": "Ya destacaste {max} logros",
+      "error": "No se pudo guardar"
+    },
+    "notice": {
+      "text": "Los logros cambiaron: Rendimiento ahora te compara con personajes de vocación y nivel parecidos, y el marco depende de 3 logros.",
+      "link": "Ver los logros",
+      "close": "Cerrar"
     }
   }
 }

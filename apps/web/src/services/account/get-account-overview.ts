@@ -6,16 +6,9 @@ import {
   type BadgeId,
   type BadgeTier,
   calculateBadges,
+  frameTierOf,
+  sortByTier,
 } from "@/utils/calculate-badges";
-
-const TIER_ORDER: BadgeTier[] = [
-  "none",
-  "novato",
-  "cacador",
-  "veterano",
-  "mestre",
-  "lendario",
-];
 
 const SHOWCASE_SIZE = 3;
 
@@ -27,7 +20,7 @@ export interface OverviewCharacter {
   level: number;
   streak: number;
   avatarUrl: string | null;
-  /** Highest tier held in any achievement; drives the profile frame. */
+  /** Profile frame: the tier held in at least three achievements. */
   tier: BadgeTier;
   /** XP gained on the latest snapshot day, null when there is no history. */
   lastDayXp: number | null;
@@ -119,11 +112,16 @@ export async function getAccountOverview(): Promise<AccountOverview> {
       );
       if (!profile) return base;
 
-      const badges = calculateBadges(profile)
-        .filter((badge) => badge.tier !== "none")
-        .sort(
-          (a, b) => TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier),
-        );
+      const all = calculateBadges(profile);
+      const earned = sortByTier(all).filter((badge) => badge.tier !== "none");
+      // The owner's pinned achievements come first, the best ones fill the rest.
+      const pinned = (profile.achievements?.featured ?? [])
+        .map((id) => earned.find((badge) => badge.id === id))
+        .filter((badge): badge is NonNullable<typeof badge> => Boolean(badge));
+      const badges = [
+        ...pinned,
+        ...earned.filter((badge) => !pinned.includes(badge)),
+      ];
       const overlay = buildOverlayPayload(profile);
 
       return {
@@ -131,7 +129,7 @@ export async function getAccountOverview(): Promise<AccountOverview> {
         level: profile.character.level,
         streak: profile.character.streak,
         avatarUrl: profile.character.images?.avatarUrl ?? null,
-        tier: badges[0]?.tier ?? "none",
+        tier: frameTierOf(all),
         lastDayXp: overlay.lastDayXp,
         goal: profile.experienceTable.length > 0 ? overlay.goal : null,
         showcase: badges

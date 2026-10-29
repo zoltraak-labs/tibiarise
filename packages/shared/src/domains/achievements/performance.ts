@@ -151,13 +151,16 @@ export function eliteMark(
   hunts: Hunt[],
   family: PvpFamily,
 ): { current: number; best: Mark } | null {
-  const usable = huntsWithXp(hunts).sort((a, b) => a.date.localeCompare(b.date));
+  const usable = huntsWithXp(hunts).sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
   if (usable.length < ELITE_WINDOW) return null;
   let best: Mark = { value: 0, at: null };
   for (let i = 0; i + ELITE_WINDOW <= usable.length; i++) {
     const window = usable.slice(i, i + ELITE_WINDOW);
     const value = eliteAverage(window, family);
-    if (value > best.value) best = { value, at: window[window.length - 1].date };
+    if (value > best.value)
+      best = { value, at: window[window.length - 1].date };
   }
   const current = eliteAverage(usable.slice(-ELITE_WINDOW), family);
   return { current, best };

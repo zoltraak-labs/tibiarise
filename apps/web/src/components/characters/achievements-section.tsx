@@ -9,12 +9,9 @@ import {
 } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-  type AppLocale,
-  formatCompact,
-  formatGoldKk,
-  formatNumber,
-} from "@/lib/format";
+import { Link } from "@/i18n/routing";
+import { limitText } from "@/lib/achievements-ui";
+import type { AppLocale } from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { BADGE_GLYPHS } from "@/utils/badge-glyphs";
 import {
@@ -22,50 +19,24 @@ import {
   type BadgeId,
   type BadgeTier,
   calculateBadges,
+  frameProgressOf,
+  frameTierOf,
+  sortByTier,
 } from "@/utils/calculate-badges";
 
 type Translate = ReturnType<typeof useTranslations>;
 
-/** A badge amount with its unit: "7 dias seguidos", "10 bi de XP", "4× a média". */
+/** A badge amount with its unit, from the limit tables ("100 server saves", "10 bi"). */
 function badgeAmount(
   t: Translate,
   id: BadgeId,
   value: number,
   locale: AppLocale,
 ): string {
-  if (id === "a_grande_conta") {
-    return t("achievements.units.a_grande_conta", {
-      n: formatCompact(value, locale),
-    });
-  }
-  if (id === "cacador_de_ouro") {
-    return t("achievements.units.cacador_de_ouro", {
-      n: formatGoldKk(value, locale),
-    });
-  }
-  if (id === "predador") {
-    return t("achievements.units.predador", {
-      n: formatNumber(Math.round(value * 10) / 10, locale),
-    });
-  }
-  return t(`achievements.units.${id}`, { n: Math.ceil(value) });
+  return t(`achievements.amounts.${id}`, { n: limitText(id, value, locale) });
 }
 
 const GLYPHS = BADGE_GLYPHS;
-
-/**
- * Display order. Caçador de Ouro shows only when the owner shares profit,
- * and Elite stays out until hunt logs carry XP.
- */
-const ORDER: BadgeId[] = [
-  "sem_intervalo",
-  "presenca",
-  "ascensao",
-  "a_grande_conta",
-  "predador",
-  "cacador_de_ouro",
-  "forca_do_grupo",
-];
 
 const NEXT_TIER: Record<BadgeTier, BadgeTier | null> = {
   none: "novato",
@@ -75,15 +46,6 @@ const NEXT_TIER: Record<BadgeTier, BadgeTier | null> = {
   mestre: "lendario",
   lendario: null,
 };
-
-const TIER_RANK: BadgeTier[] = [
-  "none",
-  "novato",
-  "cacador",
-  "veterano",
-  "mestre",
-  "lendario",
-];
 
 /** Gold for Veterano, muted for locked, plain ink for the rest. */
 function tierTextClass(tier: BadgeTier): string {
@@ -101,8 +63,13 @@ function tierPillClass(tier: BadgeTier): string {
 /** Where the badge stands: the next tier, what unlocks it, or the top tier reached. */
 function badgeStatus(t: Translate, badge: Badge, locale: AppLocale): string {
   const next = NEXT_TIER[badge.tier];
-  const target = badgeAmount(t, badge.id, badge.threshold, locale);
+  const target =
+    badge.category === "desempenho"
+      ? t("achievements.topShare", { pct: badge.threshold * 100 })
+      : badgeAmount(t, badge.id, badge.threshold, locale);
   if (next === null) return t("achievements.complete", { target });
+  if (badge.locked)
+    return t(`achievements.lock.${badge.lock}`, { n: badge.missing ?? 10 });
   if (!badge.unlocked) return t("achievements.unlocksAt", { target });
   return t("achievements.nextTier", {
     tier: t(`header.tiers.${next}`),
@@ -124,7 +91,9 @@ function BadgeGlyph({
   const locale = useLocale() as AppLocale;
   const tier = badge.unlocked
     ? t(`header.tiers.${badge.tier}`)
-    : t("achievements.locked");
+    : badge.locked
+      ? t("achievements.locked")
+      : t("achievements.notYet");
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -132,7 +101,7 @@ function BadgeGlyph({
           <AchievementBadge
             glyph={GLYPHS[badge.id]}
             tier={badge.tier as AchievementTier}
-            locked={!badge.unlocked}
+            locked={!badge.unlocked && badge.locked}
             size={size}
             label={label}
           />
@@ -160,17 +129,17 @@ export function HeroShowcase() {
   if (!data) return null;
 
   const badges = calculateBadges(data);
-  const showcase = badges
-    .filter((badge) => badge.unlocked)
-    .sort(
-      (a, b) =>
-        TIER_RANK.indexOf(b.tier) - TIER_RANK.indexOf(a.tier) ||
-        ORDER.indexOf(a.id) - ORDER.indexOf(b.id),
-    )
-    .slice(0, 3);
-  const next = badges
-    .filter((badge) => badge.tier !== "lendario")
-    .sort((a, b) => b.progress - a.progress)[0];
+  const earned = sortByTier(badges).filter((badge) => badge.unlocked);
+  // The verified owner's pinned achievements come first; the best fill the rest.
+  const pinned = (data.achievements?.featured ?? [])
+    .map((id) => earned.find((badge) => badge.id === id))
+    .filter((badge): badge is Badge => Boolean(badge));
+  const showcase = [
+    ...pinned,
+    ...earned.filter((badge) => !pinned.includes(badge)),
+  ].slice(0, 3);
+  const closestId = frameProgressOf(badges).closest[0]?.id;
+  const next = badges.find((badge) => badge.id === closestId);
   if (showcase.length === 0 && !next) return null;
 
   const nextTier = next ? NEXT_TIER[next.tier] : null;
@@ -233,14 +202,18 @@ export function HeroShowcase() {
               />
             </div>
             <div className="mt-1.5 text-[12px] text-ink-3">
-              {t("nextAchievement.remaining", {
-                target: badgeAmount(
-                  t,
-                  next.id,
-                  Math.max(next.threshold - next.current, 0),
-                  locale,
-                ),
-              })}
+              {next.category === "desempenho"
+                ? t("nextAchievement.enterTop", {
+                    pct: next.threshold * 100,
+                  })
+                : t("nextAchievement.remaining", {
+                    target: badgeAmount(
+                      t,
+                      next.id,
+                      Math.max(next.threshold - next.current, 0),
+                      locale,
+                    ),
+                  })}
             </div>
           </div>
         </div>
@@ -257,18 +230,9 @@ export function AchievementsSection() {
 
   if (!data) return null;
 
-  const all = calculateBadges(data);
-  const badges = ORDER.map((id) => all.find((b) => b.id === id)).filter(
-    (badge): badge is Badge => Boolean(badge),
-  );
+  const badges = calculateBadges(data);
   const unlocked = badges.filter((badge) => badge.unlocked);
-  const top = unlocked.reduce<BadgeTier>(
-    (best, badge) =>
-      TIER_RANK.indexOf(badge.tier) > TIER_RANK.indexOf(best)
-        ? badge.tier
-        : best,
-    "none",
-  );
+  const top = frameTierOf(badges);
 
   return (
     <section
@@ -300,6 +264,12 @@ export function AchievementsSection() {
               })}
             </span>
           )}
+          <Link
+            href={`/character/${encodeURIComponent(data.character.name)}/conquistas`}
+            className="press inline-flex min-h-11 items-center rounded-full bg-paper-3 px-3 text-[13px] text-ink"
+          >
+            {t("achievements.viewAll")}
+          </Link>
           <button
             type="button"
             aria-expanded={showHowTo}
@@ -341,7 +311,9 @@ export function AchievementsSection() {
                   >
                     {badge.unlocked
                       ? t(`header.tiers.${badge.tier}`)
-                      : t("achievements.locked")}
+                      : badge.locked
+                        ? t("achievements.locked")
+                        : t("achievements.notYet")}
                   </span>
                 </div>
                 <div className="mt-0.5 text-[12px] text-ink-3">

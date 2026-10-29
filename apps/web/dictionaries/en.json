@@ -303,28 +303,37 @@
       "nextTier": "Next: {tier} · {target}",
       "unlocksAt": "Unlocks at {target}",
       "complete": "Top tier reached · {target}",
-      "summary": "{n} of {total} unlocked · your frame follows your highest tier",
+      "summary": "{n} of {total} unlocked · the frame comes from 3 achievements at the same tier",
       "currentFrame": "Current frame · {tier}",
       "howTo": "How to earn",
-      "howToText": "Each achievement has five tiers: Novice, Hunter, Veteran, Master and Legendary. They level up on their own from the XP history we track after every server save. Your profile frame follows the highest tier you hold.",
+      "howToText": "Each achievement has five tiers: Novice, Hunter, Veteran, Master and Legendary. Performance compares you with characters of a similar vocation and level. Collection uses fixed numbers. Your best mark stays, and the frame comes from the tier you hold in at least 3 achievements.",
       "locked": "Locked",
-      "units": {
-        "sem_intervalo": "{n, plural, one {# day in a row} other {# days in a row}}",
-        "presenca": "{n, plural, one {# tracked day} other {# tracked days}}",
-        "ascensao": "{n, plural, one {# level in 7 days} other {# levels in 7 days}}",
-        "a_grande_conta": "{n} XP",
-        "predador": "{n}× the average",
-        "cacador_de_ouro": "{n} profit",
-        "forca_do_grupo": "{n, plural, one {# party session} other {# party sessions}}"
-      },
       "items": {
-        "sem_intervalo": "Consecutive days with XP",
-        "presenca": "Total days tracked",
-        "ascensao": "Levels gained in the last 7 days",
-        "a_grande_conta": "Total accumulated XP",
-        "predador": "Best day compared to the 30-day average",
-        "cacador_de_ouro": "Profit in the Profit Manager",
-        "forca_do_grupo": "Sessions in the Party Tracker"
+        "predador": "Highest XP in a single server save, compared with your cohort.",
+        "ascensao": "XP over 7 consecutive server saves, compared with your cohort.",
+        "elite": "Average XP per hour of your last 10 hunts with logged XP.",
+        "a_grande_conta": "Total XP the character has earned.",
+        "presenca": "Server saves in which the character gained XP.",
+        "sem_intervalo": "Best run of consecutive server saves with XP.",
+        "cacador_de_ouro": "Public net profit in the Profit Manager.",
+        "forca_do_grupo": "Party hunts logged in the Party Tracker."
+      },
+      "notYet": "No tier yet",
+      "viewAll": "See all achievements",
+      "topShare": "top {pct}%",
+      "lock": {
+        "need_hunts": "Log {n} more hunts with XP",
+        "small_cohort": "Too few characters in your cohort to compare"
+      },
+      "amounts": {
+        "sem_intervalo": "{n} days in a row",
+        "presenca": "{n} server saves",
+        "a_grande_conta": "{n} XP",
+        "cacador_de_ouro": "{n} profit",
+        "forca_do_grupo": "{n} party hunts",
+        "predador": "{n} XP",
+        "ascensao": "{n} XP",
+        "elite": "{n} XP/h"
       }
     },
     "last30Days": "Last 30 days",
@@ -347,7 +356,8 @@
         "a_grande_conta": "{tier} of the Big Account",
         "predador": "Predator {tier}",
         "cacador_de_ouro": "{tier} of Gold",
-        "forca_do_grupo": "{tier} of Party Power"
+        "forca_do_grupo": "{tier} of Party Power",
+        "elite": "{tier} Elite"
       },
       "levelUp": "Leveled up yesterday · {from} → {to}",
       "levelUpOn": "Leveled up on {date} · {from} → {to}",
@@ -381,7 +391,8 @@
         "a_grande_conta": "The Big Account",
         "predador": "Predator",
         "cacador_de_ouro": "Gold Hunter",
-        "forca_do_grupo": "Party Power"
+        "forca_do_grupo": "Party Power",
+        "elite": "Elite"
       },
       "levelLabel": "Level"
     },
@@ -460,7 +471,8 @@
     "nextAchievement": {
       "title": "Next achievement",
       "progress": "{current} of {target}",
-      "remaining": "{target} to go"
+      "remaining": "{target} to go",
+      "enterTop": "Reach the top {pct}%"
     },
     "images": {
       "addBanner": "Add banner",
@@ -2607,6 +2619,145 @@
       "open": "Open RiseCard",
       "recap": "Download recap",
       "signature": "Signature"
+    }
+  },
+  "AchievementsPage": {
+    "meta": {
+      "title": "{name}'s achievements | TibiaRise",
+      "description": "Achievements, tiers and frame of {name} on TibiaRise."
+    },
+    "breadcrumb": "Achievements",
+    "hero": {
+      "frame": "{tier} frame",
+      "noFrame": "No frame yet",
+      "title": "{name}'s achievements",
+      "line": "{vocation} · {world} · level {level} · {days} tracked server saves"
+    },
+    "nextFrame": {
+      "title": "Towards the {tier} frame · {have} of {needed}",
+      "needsPerformance": "You still need a Performance achievement at Legendary.",
+      "closest": "Closest: {name} · {remaining} to go{pace}",
+      "enterTop": "reach the top of the cohort",
+      "pace": ", about {months} months at your pace",
+      "top": "You already wear the highest frame."
+    },
+    "kpis": {
+      "label": "Achievements summary",
+      "unlocked": "Unlocked",
+      "rarest": "Rarest",
+      "nextUp": "Next to level up",
+      "tierSum": "Tiers combined"
+    },
+    "performance": {
+      "title": "Performance",
+      "subtitle": "{family} between levels {min} and {max}, {worlds}.",
+      "noVocation": "Without a known vocation there is no cohort to compare.",
+      "cohort": "{n} characters in the cohort",
+      "worldsHardcore": "from Hardcore worlds",
+      "worldsRegular": "from non-Hardcore worlds",
+      "families": {
+        "knight": "Knights and Elite Knights",
+        "paladin": "Paladins and Royal Paladins",
+        "sorcerer": "Sorcerers and Master Sorcerers",
+        "druid": "Druids and Elder Druids",
+        "monk": "Monks and Exalted Monks"
+      }
+    },
+    "outliers": {
+      "title": "{n, plural, =0 {No out-of-curve server saves} one {# out-of-curve server save} other {# out-of-curve server saves}}",
+      "text": "On Hardcore PvP worlds, killing players gives XP and deaths can be arranged. A server save above 3× the median of your days with XP does not count for Predator or Ascension. It still counts for The big account.",
+      "chart": "XP of the last 30 server saves, with out-of-curve days hatched",
+      "outlier": "out of the curve",
+      "legendCounts": "Day that counts",
+      "legendOutlier": "Out-of-curve day (hatched)",
+      "legendLimit": "Limit: 3× the median (dashed line)"
+    },
+    "collection": {
+      "title": "Collection",
+      "subtitle": "Fixed numbers, the same for every character."
+    },
+    "rules": {
+      "title": "How achievements are counted",
+      "r1": "Performance compares you with characters of the same vocation and a level within 10% of yours.",
+      "r2": "Collection uses fixed limits, the same for everyone.",
+      "r3": "Your best mark stays: a worse week does not lower your tier.",
+      "r4": "Master needs 30 tracked server saves and Legendary needs 90.",
+      "r5": "The frame is the tier you hold in at least 3 achievements. Prisma needs 3 Legendary ones, one of them Performance."
+    },
+    "frames": {
+      "title": "Frames",
+      "subtitle": "The profile frame comes from the set of achievements.",
+      "note": "Percentages rebuilt after every server save.",
+      "names": {
+        "none": "No frame",
+        "novato": "Bronze",
+        "cacador": "Silver",
+        "veterano": "Gold",
+        "mestre": "Sapphire",
+        "lendario": "Prisma"
+      },
+      "requirements": {
+        "none": "No achievements",
+        "novato": "1 achievement at Novice",
+        "cacador": "3 achievements at Hunter",
+        "veterano": "3 achievements at Veteran",
+        "mestre": "3 achievements at Master",
+        "lendario": "3 at Legendary, one Performance"
+      }
+    },
+    "cards": {
+      "top": "top {pct}%",
+      "topShort": "top {pct}",
+      "nextTop": "{tier}: reach the top {pct}%",
+      "nextLimit": "{tier}: {target}",
+      "remaining": "{n} to go",
+      "gate": "{tier} unlocks with {n} tracked server saves",
+      "locked": {
+        "need_hunts": "Log {n} more hunts with XP",
+        "small_cohort": "Too few characters in your cohort to compare",
+        "no_data": "No data to compare yet"
+      },
+      "rule": {
+        "predador": "Highest XP in a single server save, compared with your cohort.",
+        "ascensao": "XP over 7 consecutive server saves, compared with your cohort.",
+        "elite": "Average XP per hour of your last 10 hunts with logged XP.",
+        "a_grande_conta": "Total XP the character has earned.",
+        "presenca": "Server saves in which the character gained XP.",
+        "sem_intervalo": "Best run of consecutive server saves with XP.",
+        "cacador_de_ouro": "Public net profit in the Profit Manager.",
+        "forca_do_grupo": "Party hunts logged in the Party Tracker."
+      },
+      "detail": {
+        "predador": "best server save",
+        "ascensao": "best week",
+        "elite": "best 10-hunt average",
+        "a_grande_conta": "total XP",
+        "presenca": "server saves with XP",
+        "sem_intervalo": "best run",
+        "cacador_de_ouro": "net profit",
+        "forca_do_grupo": "party hunts"
+      },
+      "unit": {
+        "predador": "XP",
+        "ascensao": "XP",
+        "elite": "XP/h",
+        "a_grande_conta": "XP",
+        "presenca": "server saves",
+        "sem_intervalo": "days in a row",
+        "cacador_de_ouro": "profit",
+        "forca_do_grupo": "party hunts"
+      }
+    },
+    "feature": {
+      "pin": "Feature on profile",
+      "pinned": "Featured",
+      "full": "You already featured {max} achievements",
+      "error": "Could not save"
+    },
+    "notice": {
+      "text": "Achievements changed: Performance now compares you with characters of a similar vocation and level, and the frame depends on 3 achievements.",
+      "link": "See the achievements",
+      "close": "Close"
     }
   }
 }
