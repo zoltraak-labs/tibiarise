@@ -42,6 +42,7 @@ import {
   type BadgeId,
   type BadgeTier,
   calculateBadges,
+  frameTierOf,
 } from "@/utils/calculate-badges";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -79,13 +80,7 @@ function getStats(c: CharacterData) {
 }
 
 function topTier(c: CharacterData): FrameTier {
-  return calculateBadges(c).reduce<BadgeTier>(
-    (best, badge) =>
-      TIER_ORDER.indexOf(badge.tier) > TIER_ORDER.indexOf(best)
-        ? badge.tier
-        : best,
-    "none",
-  );
+  return frameTierOf(calculateBadges(c));
 }
 
 // ── Header column ────────────────────────────────────────────────────────────

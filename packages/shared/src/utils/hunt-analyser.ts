@@ -11,11 +11,22 @@ export function parseGroupedInteger(value: string): number | null {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
+/**
+ * "XP Gain: 1,234,567" from the Hunt Analyser header. "Raw XP Gain" (before
+ * bonuses) is a different line and is ignored.
+ */
+export function extractXpGain(sessionData: string): number | null {
+  const match = sessionData.match(/(?<!Raw )XP Gain: ([\d.,]+)/);
+  return match ? parseGroupedInteger(match[1]) : null;
+}
+
 export function extractSessionData(sessionData: string): {
   /** Calendar day of the hunt as printed, `YYYY-MM-DD`. */
   date: string;
   grossProfit: string;
   duration: number;
+  /** XP of the player who logged the session; null when the log has none. */
+  xpGained: number | null;
   /** A Party Hunt Analyser log; its balance was split evenly per player. */
   party: boolean;
 } | null {
@@ -64,6 +75,7 @@ export function extractSessionData(sessionData: string): {
       return {
         date: `${year}-${month}-${day}`,
         duration: huntDuration,
+        xpGained: extractXpGain(sessionData),
         grossProfit: String(grossProfit),
         party: isPartyHunt,
       };

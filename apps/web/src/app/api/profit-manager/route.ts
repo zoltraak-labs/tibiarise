@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
       huntName,
       huntDate,
       huntDuration,
+      xpGained,
       profit,
       preyCardsUsed,
       boostsValue,
@@ -70,6 +71,7 @@ export async function POST(request: NextRequest) {
         huntName,
         huntDate,
         huntDuration,
+        xpGained: xpGained === undefined ? null : BigInt(xpGained),
         ...amounts,
         character: {
           connect: { id: characterId },

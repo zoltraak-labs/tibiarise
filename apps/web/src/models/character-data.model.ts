@@ -1,3 +1,5 @@
+import type { BadgeId, BadgeTier } from "@tibiarise/shared";
+
 export type ExperienceTableValue = {
   /** Observation timestamp. Display `day` instead. */
   date: string;
@@ -28,14 +30,34 @@ export type LastPartyHunt = {
   party: { name: string; slug: string };
 };
 
-export type AchievementStats = {
-  /**
-   * Net profit summed from the Profit Manager. Null unless the owner chose to
-   * share profit publicly (User.showProfitOnHome).
-   */
-  profitTotal: number | null;
-  /** Hunt sessions logged in parties this character belongs to. */
-  partySessions: number;
+/** One persisted achievement, as the cron saved it. */
+export type PersistedAchievement = {
+  id: BadgeId;
+  tier: BadgeTier;
+  /** Best mark: XP, days, party hunts, gold or XP/h, depending on the badge. */
+  bestValue: number;
+  bestAt: string | null;
+  /** Performance only: 0.021 is the top 2.1%. */
+  percentile: number | null;
+  cohortSize: number | null;
+  /** Where the character stands in the cohort today (may be below the best). */
+  currentPercentile: number | null;
+  /** Why a performance achievement has no mark yet. */
+  lock: "small_cohort" | "need_hunts" | null;
+  /** Hunts still missing for Elite. */
+  missing: number | null;
+};
+
+export type AchievementData = {
+  items: PersistedAchievement[];
+  /** Server saves the character has been tracked for. */
+  trackedDays: number;
+  /** PvP family of the character's world. */
+  pvpFamily: "hardcore" | "regular";
+  /** The owner keeps profit private: Caçador de Ouro stays out of everything. */
+  profitHidden: boolean;
+  /** Achievements the verified owner pinned to the profile, in order. */
+  featured: BadgeId[];
 };
 
 export type CharacterData = {
@@ -48,8 +70,8 @@ export type CharacterData = {
   bestDayEver: { xp: number; date: string } | null;
   /** Optional: only on page one, and only for public parties. */
   lastPartyHunt?: LastPartyHunt | null;
-  /** Inputs for the Caçador de Ouro and Força do Grupo achievements. */
-  achievementStats?: AchievementStats;
+  /** Persisted achievements; calculated by the cron after each server save. */
+  achievements?: AchievementData;
   pagination: {
     page: number;
     pageSize: number;

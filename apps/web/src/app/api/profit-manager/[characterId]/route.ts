@@ -148,6 +148,14 @@ export async function PATCH(
         ...(updateData.huntDuration !== undefined
           ? { huntDuration: updateData.huntDuration }
           : {}),
+        ...(updateData.xpGained !== undefined
+          ? {
+              xpGained:
+                updateData.xpGained === null
+                  ? null
+                  : BigInt(updateData.xpGained),
+            }
+          : {}),
         profit,
         preyWildcards,
         boostTibiaCoins,

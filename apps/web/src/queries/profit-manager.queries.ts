@@ -8,6 +8,7 @@ export interface ProfitEntry {
   huntName: string;
   huntDate: string;
   huntDuration: number;
+  xpGained: string | null;
   profit: string;
   /** Gold spent on Prey Wildcards. */
   preyCardsUsed: string;
@@ -40,6 +41,7 @@ interface AddProfitEntryParams {
   /** Calendar day of the hunt, `YYYY-MM-DD`. */
   huntDate: string;
   huntDuration: number;
+  xpGained?: number;
   profit: string;
   /** Number of Prey Wildcards used. */
   preyCardsUsed: string;

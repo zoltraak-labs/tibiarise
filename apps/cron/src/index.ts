@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { runAchievements } from "./achievements";
 import { backfillSnapshots } from "./backfill-snapshots";
 import { checkCharacterOwnership } from "./check-character-ownership";
 import { cleanup } from "./cleanup";
@@ -12,6 +13,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
   return executeCommand(args[0] ?? "seed", {
     jobs: {
       seed: seedPlayersExperience,
+      achievements: () => runAchievements(),
       cleanup,
       ownership: checkCharacterOwnership,
       renames: mergeRenamedCharacters,
