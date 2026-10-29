@@ -39,8 +39,7 @@ function countAtOrAbove(badges: FrameBadge[], tier: BadgeTier): number {
 function hasPerformanceAt(badges: FrameBadge[], tier: BadgeTier): boolean {
   return badges.some(
     (badge) =>
-      badge.category === "desempenho" &&
-      tierRank(badge.tier) >= tierRank(tier),
+      badge.category === "desempenho" && tierRank(badge.tier) >= tierRank(tier),
   );
 }
 
@@ -78,7 +77,9 @@ export interface FrameProgress {
 export function getFrameProgress(badges: FrameBadge[]): FrameProgress {
   const list = counted(badges);
   const current = getFrameTier(badges);
-  const next = BADGE_TIER_ORDER[tierRank(current) + 1] as RankedTier | undefined;
+  const next = BADGE_TIER_ORDER[tierRank(current) + 1] as
+    | RankedTier
+    | undefined;
   if (!next) {
     return {
       current,
@@ -104,7 +105,8 @@ export function getFrameProgress(badges: FrameBadge[]): FrameProgress {
     next,
     needed: FRAME_REQUIRED[next],
     have: countAtOrAbove(list, next),
-    needsPerformance: next === "lendario" && !hasPerformanceAt(list, "lendario"),
+    needsPerformance:
+      next === "lendario" && !hasPerformanceAt(list, "lendario"),
     closest,
   };
 }

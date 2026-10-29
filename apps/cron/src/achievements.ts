@@ -322,9 +322,16 @@ async function applyPercentiles(): Promise<number> {
       bestAt: true,
       bestValue: true,
       unlockedAt: true,
+      cohortSize: true,
+      meta: true,
     },
   });
+  const snapshot = new Map<string, string>();
   for (const row of current) {
+    snapshot.set(
+      `${row.characterId}:${row.badgeId}`,
+      `${row.cohortSize}|${JSON.stringify(row.meta ?? null)}`,
+    );
     stored.set(`${row.characterId}:${row.badgeId}`, {
       tier: row.tier as BadgeTier,
       bestValue: Number(row.bestValue),
@@ -356,6 +363,18 @@ async function applyPercentiles(): Promise<number> {
               (previous?.percentile == null ||
                 percentile < previous.percentile)));
         changed += better ? 1 : 0;
+        const meta = {
+          lock: small ? "small_cohort" : null,
+          currentPercentile: small ? null : percentile,
+        };
+        // Nothing moved for this character: skip the write.
+        if (
+          !better &&
+          snapshot.get(`${row.characterId}:${row.badgeId}`) ===
+            `${row.cohort}|${JSON.stringify(meta)}`
+        ) {
+          return Promise.resolve(null);
+        }
         return prisma.characterAchievement.update({
           where: {
             characterId_badgeId: {
@@ -365,10 +384,7 @@ async function applyPercentiles(): Promise<number> {
           },
           data: {
             cohortSize: row.cohort,
-            meta: {
-              lock: small ? "small_cohort" : null,
-              currentPercentile: small ? null : percentile,
-            },
+            meta,
             ...(better
               ? {
                   tier,

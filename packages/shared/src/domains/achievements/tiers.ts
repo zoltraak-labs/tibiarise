@@ -85,7 +85,8 @@ export function percentileProgress(
   tier: BadgeTier,
 ): TierProgress {
   const next = nextTierOf(tier);
-  if (!next) return { next: null, threshold: PERCENTILE_TIERS.lendario, progress: 1 };
+  if (!next)
+    return { next: null, threshold: PERCENTILE_TIERS.lendario, progress: 1 };
   const target = PERCENTILE_TIERS[next];
   const from = tier === "none" ? 1 : PERCENTILE_TIERS[tier as RankedTier];
   const p = Math.max(percentile, 1e-9);
