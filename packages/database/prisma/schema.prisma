@@ -125,6 +125,12 @@ model User {
     id               String        @id @default(uuid())
     email            String        @unique
     showProfitOnHome Boolean       @default(false)
+    /// When the user first left the onboarding welcome. The checklist shows
+    /// while this is set and the guide isn't dismissed.
+    onboardingStartedAt   DateTime?
+    /// When the user finished or skipped the onboarding guide. Cleared when
+    /// they reopen it from the dashboard.
+    onboardingDismissedAt DateTime?
     characters       Character[]
     createdParties   Party[]       @relation("CreatedParties")
     partyMembership  PartyMember[]
