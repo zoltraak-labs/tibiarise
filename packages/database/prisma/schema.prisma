@@ -225,11 +225,8 @@ model DailyExperience {
     character   Character @relation(fields: [characterId], references: [id])
 
     @@unique([characterId, dateKey])
-    @@index([characterId])
-    @@index([characterId, createdAt])
     @@index([characterId, date(sort: Desc)])
     @@index([date])
-    @@index([world, createdAt])
     @@index([world, dateKey])
     @@index([dateKey, xpGained(sort: Desc)])
 }
