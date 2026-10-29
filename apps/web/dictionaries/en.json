@@ -1448,7 +1448,8 @@
         },
         "verify": "Verify my first character",
         "later": "See the steps first",
-        "skip": "Skip guide"
+        "skip": "Skip guide",
+        "close": "Close"
       },
       "checklist": {
         "title": "Getting started",
