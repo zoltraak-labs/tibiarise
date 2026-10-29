@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { runAchievements } from "./achievements";
 import { deleteOldExperience } from "./delete-old-experience";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
@@ -9,6 +10,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
   return executeCommand(args[0] ?? "seed", {
     jobs: {
       seed: seedPlayersExperience,
+      achievements: () => runAchievements(),
       cleanup: deleteOldExperience,
     },
     log,

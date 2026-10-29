@@ -12,7 +12,9 @@ import {
   getFrameProgress,
   getFrameTier,
   type Hunt,
+  performanceMetrics,
   predadorMark,
+  type PvpFamily,
   tierForPercentile,
   tierForValue,
   vocationFamilyOf,
@@ -200,5 +202,33 @@ describe("getFrameTier", () => {
     assert.equal(progress.next, "veterano");
     assert.equal(progress.have, 2);
     assert.equal(progress.closest[0].id, "a_grande_conta");
+  });
+});
+
+describe("world family transfers", () => {
+  const familyOfWorld = (world: string): PvpFamily =>
+    world === "Hardia" ? "hardcore" : "regular";
+
+  it("leaves days from another family out of performance", () => {
+    const old = days([9000, 8000, 7000], "2026-01-01").map((day) => ({ ...day, world: "Hardia" }));
+    const recent = days([100, 120, 90], "2026-02-01").map((day) => ({ ...day, world: "Antica" }));
+    const metrics = performanceMetrics({
+      days: [...old, ...recent],
+      hunts: [],
+      family: "regular",
+      familyOfWorld,
+    });
+    assert.equal(metrics.predador.value, 120);
+    assert.equal(metrics.elite, null);
+  });
+
+  it("counts days with an unknown world as the current family", () => {
+    const metrics = performanceMetrics({
+      days: days([500]),
+      hunts: [],
+      family: "regular",
+      familyOfWorld,
+    });
+    assert.equal(metrics.predador.value, 500);
   });
 });

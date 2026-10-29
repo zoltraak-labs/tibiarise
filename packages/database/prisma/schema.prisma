@@ -34,6 +34,8 @@ model Character {
     trackedDays     Int               @default(0)
     /// Cached profile frame (BadgeTier), recomputed after each server save.
     frameTier       String?
+    /// Last dateKey already counted into the achievement counters.
+    achievementsCursor String?
     /// BadgeIds the verified owner pinned to the profile, in order.
     featuredAchievements String[]     @default([])
 
