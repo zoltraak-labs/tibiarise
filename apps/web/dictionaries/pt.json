@@ -1448,7 +1448,8 @@
         },
         "verify": "Verificar meu primeiro personagem",
         "later": "Ver os passos antes",
-        "skip": "Pular guia"
+        "skip": "Pular guia",
+        "close": "Fechar"
       },
       "checklist": {
         "title": "Primeiros passos",
