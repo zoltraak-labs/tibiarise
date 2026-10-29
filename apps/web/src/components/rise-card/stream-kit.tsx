@@ -1,9 +1,11 @@
 "use client";
 
+import { Skeleton } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { riseCardUrls, SECONDARY_BUTTON } from "./share-kit";
 
 type Asset = {
@@ -25,6 +27,7 @@ const ASSETS: Asset[] = [
  * latest snapshot, so the copied URL never goes stale.
  */
 export function StreamKit({ name }: { name: string }) {
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   const t = useTranslations("Dashboard.Overlay.kit");
   const locale = useLocale();
   // Read after mount so the server and first client render agree.
@@ -73,7 +76,13 @@ export function StreamKit({ name }: { name: string }) {
               key={asset.id}
               className="flex min-w-0 flex-col gap-3 rounded-[22px] bg-paper-3 p-4"
             >
-              <div className="flex h-[150px] items-center justify-center overflow-hidden rounded-[14px] bg-[#0b0c11] p-2">
+              <div
+                aria-busy={!loaded[asset.id]}
+                className="relative flex h-[150px] items-center justify-center overflow-hidden rounded-[14px] bg-[#0b0c11] p-2"
+              >
+                {!loaded[asset.id] && (
+                  <Skeleton className="absolute inset-2 rounded-[10px]" />
+                )}
                 {origin && (
                   // biome-ignore lint/performance/noImgElement: server-rendered PNG previews
                   <img
@@ -82,7 +91,16 @@ export function StreamKit({ name }: { name: string }) {
                     width={asset.width}
                     height={asset.height}
                     loading="lazy"
-                    className="h-auto max-h-full w-auto max-w-full"
+                    onLoad={() =>
+                      setLoaded((prev) => ({ ...prev, [asset.id]: true }))
+                    }
+                    onError={() =>
+                      setLoaded((prev) => ({ ...prev, [asset.id]: true }))
+                    }
+                    className={cn(
+                      "h-auto max-h-full w-auto max-w-full transition-opacity",
+                      loaded[asset.id] ? "opacity-100" : "opacity-0",
+                    )}
                   />
                 )}
               </div>
