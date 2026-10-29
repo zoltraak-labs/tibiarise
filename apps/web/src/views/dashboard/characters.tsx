@@ -21,7 +21,7 @@ import {
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { CharacterGrid } from "@/components/dashboard/character-grid";
@@ -58,7 +58,9 @@ interface CharacterVerificationState {
   currentStep: number;
 }
 
-export const CharactersView: React.FC = () => {
+export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
+  openVerify = false,
+}) => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");
   const locale = useLocale() as AppLocale;
   const session = useSession();
@@ -75,7 +77,15 @@ export const CharactersView: React.FC = () => {
     });
 
   const [characterExistsModal, setCharacterExistsModal] = useState(false);
-  const [showVerificationForm, setShowVerificationForm] = useState(false);
+  const [showVerificationForm, setShowVerificationForm] = useState(openVerify);
+
+  // Drop ?verify=1 once the dialog is open, so going back to this page
+  // doesn't open it again.
+  useEffect(() => {
+    if (openVerify) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [openVerify]);
 
   const {
     data: verifiedCharacters,

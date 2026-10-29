@@ -1435,6 +1435,62 @@
         }
       }
     },
+    "Onboarding": {
+      "welcome": {
+        "eyebrow": "Te damos la bienvenida a TibiaRise",
+        "title": "Empieza verificando un personaje",
+        "body": "La verificación prueba que el personaje es tuyo. Tarda unos minutos: pones un código en el comentario del personaje en tibia.com y lo confirmas aquí.",
+        "whyTitle": "Lo que desbloquea",
+        "why": {
+          "xp": "XP diario, racha y metas registrados en tu cuenta",
+          "companion": "Eventos del Companion, que solo llegan a personajes verificados",
+          "tools": "Parties, el overlay para stream y el Profit Manager"
+        },
+        "verify": "Verificar mi primer personaje",
+        "later": "Ver los pasos antes",
+        "skip": "Saltar guía",
+        "close": "Cerrar"
+      },
+      "checklist": {
+        "title": "Primeros pasos",
+        "progress": "{completed} de {total}",
+        "progressLabel": "Progreso de la guía",
+        "skip": "Saltar guía",
+        "finish": "Terminar",
+        "done": "Hecho",
+        "locked": "Necesita un personaje verificado",
+        "allDone": "Todo listo. Ya probaste todo lo que cubre la guía.",
+        "steps": {
+          "verify": {
+            "title": "Verifica tu primer personaje",
+            "body": "Pon un código en el comentario del personaje en tibia.com y confírmalo. Solo los personajes verificados reciben eventos del Companion, parties, overlay y profit.",
+            "cta": "Verificar ahora"
+          },
+          "companion": {
+            "title": "Conecta el Companion",
+            "body": "La app para Windows envía tus logros, bestiario, bosses y subidas de nivel a tu perfil.",
+            "cta": "Abrir Companion"
+          },
+          "overlay": {
+            "title": "Prepara tu overlay para stream",
+            "body": "Nivel, meta y último logro en tu stream, como fuente de navegador en OBS.",
+            "cta": "Abrir overlay"
+          },
+          "party": {
+            "title": "Crea o únete a una party",
+            "body": "Reparte el loot y mira el balance del equipo después de cada hunt.",
+            "cta": "Abrir parties"
+          },
+          "profit": {
+            "title": "Registra una hunt",
+            "body": "Mira tu profit real después de prey wildcards y boosts.",
+            "cta": "Abrir Profit Manager"
+          }
+        }
+      },
+      "reopen": "Primeros pasos",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    },
     "VerifyCharacterPage": {
       "list": {
         "title": "Mis personajes",

@@ -1435,6 +1435,62 @@
         }
       }
     },
+    "Onboarding": {
+      "welcome": {
+        "eyebrow": "Welcome to TibiaRise",
+        "title": "Start by verifying a character",
+        "body": "Verifying proves the character is yours. It takes a few minutes: you put a code in the character's comment on tibia.com, then confirm here.",
+        "whyTitle": "What it unlocks",
+        "why": {
+          "xp": "Daily XP, streak and goals tracked on your account",
+          "companion": "Companion events, which only reach verified characters",
+          "tools": "Parties, the stream overlay and Profit Manager"
+        },
+        "verify": "Verify my first character",
+        "later": "See the steps first",
+        "skip": "Skip guide",
+        "close": "Close"
+      },
+      "checklist": {
+        "title": "Getting started",
+        "progress": "{completed} of {total}",
+        "progressLabel": "Guide progress",
+        "skip": "Skip guide",
+        "finish": "Finish",
+        "done": "Done",
+        "locked": "Needs a verified character",
+        "allDone": "All set. You've tried everything the guide covers.",
+        "steps": {
+          "verify": {
+            "title": "Verify your first character",
+            "body": "Put a code in the character's comment on tibia.com and confirm. Only verified characters get Companion events, parties, the overlay and profit.",
+            "cta": "Verify now"
+          },
+          "companion": {
+            "title": "Connect the Companion",
+            "body": "The Windows app sends your achievements, bestiary, bosses and level-ups to your profile.",
+            "cta": "Open Companion"
+          },
+          "overlay": {
+            "title": "Set up your stream overlay",
+            "body": "Level, goal and latest achievement on your stream, as a browser source in OBS.",
+            "cta": "Open overlay"
+          },
+          "party": {
+            "title": "Create or join a party",
+            "body": "Split the loot and see the team's balance after every hunt.",
+            "cta": "Open parties"
+          },
+          "profit": {
+            "title": "Log a hunt",
+            "body": "See your real profit after prey wildcards and boosts.",
+            "cta": "Open Profit Manager"
+          }
+        }
+      },
+      "reopen": "Getting started",
+      "saveFailed": "Couldn't save that. Try again."
+    },
     "VerifyCharacterPage": {
       "list": {
         "title": "Your characters",
