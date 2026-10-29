@@ -2716,5 +2716,176 @@
       "DEATH_PVE": "Deaths (PvE)",
       "DEATH_PVP": "Deaths (PvP)"
     }
+  },
+  "CompanionLanding": {
+    "meta": {
+      "title": "TibiaRise Companion: your Tibia, tracked for you",
+      "description": "A free Windows app that turns Tibia's auto screenshots into a profile timeline, live stream alerts and saved hunts. It never touches the client."
+    },
+    "hero": {
+      "eyebrow": "New · for Windows",
+      "title": "You play.",
+      "titleAccent": "TibiaRise keeps score.",
+      "subtitle": "A small app that sits in the Windows tray. It reads the screenshots Tibia already saves and turns every level, boss and achievement into a timeline on your profile and an alert on your stream.",
+      "download": "Download for Windows",
+      "watch": "Watch in 42 seconds",
+      "note": "Free · Windows 10 and 11 · never touches the Tibia client",
+      "live": "Live on your stream",
+      "now": "now"
+    },
+    "events": {
+      "levelUp": "Level up",
+      "achievement": "Achievement",
+      "boss": "Boss defeated",
+      "bestiary": "Bestiary completed",
+      "skill": "Skill up"
+    },
+    "video": {
+      "eyebrow": "In 42 seconds",
+      "title": "See the Companion at work",
+      "subtitle": "From screenshot to stream, without taking your hands off the game.",
+      "play": "Play the video",
+      "unavailable": "The video didn't load. Try again in a moment."
+    },
+    "compare": {
+      "title": "Less note-taking, more hunting.",
+      "without": "Without the Companion",
+      "withoutItems": [
+        "Copy the hunt log and paste it on the site",
+        "Write down every achievement and boss",
+        "Announce the level up in your stream chat"
+      ],
+      "withoutFooter": "Every hunt, again.",
+      "with": "With the Companion",
+      "stat": "0",
+      "statLabel": "clicks after you install it",
+      "withItems": [
+        "Events land on your profile on their own",
+        "Alerts show up on stream within seconds",
+        "Copied hunts become party sessions or profit"
+      ]
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "Ready in two minutes.",
+      "items": [
+        {
+          "title": "Download and install",
+          "text": "It installs for your Windows user only, without admin rights."
+        },
+        {
+          "title": "Type the code",
+          "text": "The app shows a code. Type it under My account › Companion and you're done."
+        },
+        {
+          "title": "Turn on screenshots and play",
+          "text": "Enable Auto Screenshots in the client. The rest happens in the tray."
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "What it does",
+      "title": "Everything the game already records, in the right place.",
+      "timeline": {
+        "title": "A timeline on your profile",
+        "text": "Achievements, bestiary, bosses, levels and skills, with date and time. You choose what's public, and deaths start hidden."
+      },
+      "overlay": {
+        "title": "Live alerts in OBS",
+        "text": "The overlay shows the level up or the boss within seconds. Old imports never become alerts.",
+        "banner": "Level up!"
+      },
+      "party": {
+        "title": "Party Hunt Analyser becomes a session",
+        "text": "Copied the analyser? Pick the party and the session is saved, with no duplicates.",
+        "saved": "Saved to party"
+      },
+      "profit": {
+        "title": "Hunt Analyser becomes profit",
+        "text": "Copied a solo hunt? It goes to your character's profit, with wildcards and boosts.",
+        "balance": "Balance"
+      },
+      "history": {
+        "title": "Your history, once",
+        "text": "The first time, it finds your old screenshots and asks whether to import them.",
+        "found": "screenshots found"
+      },
+      "ocr": {
+        "title": "Names read on your PC",
+        "text": "Achievement and creature names are read with OCR on your computer. The images never leave it."
+      }
+    },
+    "trust": {
+      "eyebrow": "Safety",
+      "title": "Built not to put your account at risk.",
+      "items": [
+        {
+          "title": "Never touches Tibia",
+          "text": "No memory reading, no screen capture, no keystrokes. It only reads files the client already saves."
+        },
+        {
+          "title": "Only your verified characters",
+          "text": "Events only count for characters verified on your account."
+        },
+        {
+          "title": "You're in control",
+          "text": "Pause it, change the folder or disconnect the device from the site whenever you want."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "safetyTitle": "Safety and Tibia's rules",
+      "safety": [
+        {
+          "q": "Is it safe to use the Companion alongside Tibia?",
+          "a": "It's built to stay away from the game. It doesn't open the Tibia process, read its memory, inject code, capture the screen or send keystrokes or clicks. It reads only two things: the image files the client itself writes to the screenshots folder, and the text you copy from the Hunt Analyser."
+        },
+        {
+          "q": "Is it against Tibia's rules?",
+          "a": "Tibia's rules forbid using unofficial software to play or to manipulate the client. The Companion doesn't play, automate anything or touch the client. Auto Screenshots and copying the Hunt Analyser are features of the game itself, and the app only reads what they produce, like an image viewer would. TibiaRise isn't affiliated with CipSoft and doesn't speak for it: when in doubt, the official rules always come first."
+        },
+        {
+          "q": "Can I get banned for using it?",
+          "a": "We can't promise anything on behalf of CipSoft or BattlEye. What we can promise is what the app does: none of the things anti-cheat tools look for, such as reading memory, injecting code or controlling your character. To the game, it's like opening the screenshots folder in File Explorer."
+        },
+        {
+          "q": "Can the app see my password, account or chat?",
+          "a": "No. It never asks for or knows your Tibia password. Screenshots may show your chat, but the images never leave your PC: only the event type, the time and the achievement or creature name are sent. The clipboard is only read while that option is on, and any text that isn't a Hunt Analyser is dropped right away."
+        }
+      ],
+      "generalTitle": "Using it",
+      "general": [
+        {
+          "q": "Why does Windows show a warning when I install it?",
+          "a": "The installer isn't code-signed yet, so SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway."
+        },
+        {
+          "q": "Does it work on Mac or Linux?",
+          "a": "For now, only on Windows 10 and 11. Mac and Linux are planned."
+        },
+        {
+          "q": "Does the app need to stay open?",
+          "a": "Yes. It sits in the tray and starts with Windows. While it's closed, events from that time aren't sent."
+        },
+        {
+          "q": "Which events does it send?",
+          "a": "Level ups, skill ups, achievements, bestiary, bosses defeated, treasures and deaths. Deaths stay hidden on your profile until you turn them on."
+        },
+        {
+          "q": "How do I stop using it?",
+          "a": "Disconnect the device under My account › Companion and uninstall it from Windows. Its token stops working right away."
+        },
+        {
+          "q": "How much does it cost?",
+          "a": "Nothing. The Companion is free, like the rest of TibiaRise."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Your next level can show up on stream.",
+      "subtitle": "Download it, type the code and get back to your hunt.",
+      "note": "Version {version} · {size} · Windows 10 and 11"
+    }
   }
 }

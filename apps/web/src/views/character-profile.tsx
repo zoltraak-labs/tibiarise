@@ -57,13 +57,13 @@ function CharacterPageBody() {
       <ProfileHero />
       <CharacterKpis />
       <AchievementsSection />
-      <CompanionTimeline />
       <RiseCardSection />
 
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
           <ProgressTimeline />
           <ExperienceTable />
+          <CompanionTimeline />
           <PartnershipCard placement="character-progress" />
         </div>
         <CharacterSide />
