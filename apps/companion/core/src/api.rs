@@ -419,11 +419,11 @@ mod tests {
         assert!(matches!(api(401, "{}").account(), Err(ApiError::Unauthorized)));
         assert!(matches!(api(503, "{}").account(), Err(ApiError::Status(503))));
         assert!(matches!(
-            api(401, "{}").save_hunt("p1", "Session data"),
+            api(401, "{}").save_hunt("p1", None, "Session data"),
             Err(ApiError::Unauthorized)
         ));
         assert!(matches!(
-            api(403, "{}").save_hunt("p1", "Session data"),
+            api(403, "{}").save_hunt("p1", None, "Session data"),
             Err(ApiError::Status(403))
         ));
     }
