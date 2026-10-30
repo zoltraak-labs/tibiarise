@@ -49,7 +49,9 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       api_host:
         process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
       person_profiles: "always", // or 'always' to create profiles for anonymous users as well
-      capture_pageview: hasConsent,
+      // PostHogPageView below captures every route, the first one included;
+      // the automatic capture would count the first page twice.
+      capture_pageview: false,
       capture_heatmaps: hasConsent,
       capture_pageleave: hasConsent,
       capture_performance: hasConsent,

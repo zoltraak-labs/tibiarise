@@ -5,8 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { AchievementBadge, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 
 // "Predador" claws, the locked glyph used on the not-found state.
 const CLAWS = [
@@ -38,6 +39,10 @@ export default function CharacterNotFound() {
   const pathname = usePathname();
   const router = useRouter();
   const requested = nameFromPath(pathname);
+
+  useEffect(() => {
+    track("character_not_found");
+  }, []);
   const [query, setQuery] = useState(requested);
 
   const { data: suggestions } = useQuery<Suggestion[]>({
@@ -56,7 +61,8 @@ export default function CharacterNotFound() {
     event.preventDefault();
     const trimmed = query.trim();
     if (trimmed.length >= 2)
-      router.push(`/character/${encodeURIComponent(trimmed)}`);
+      track("character_searched", { source: "not_found" });
+    router.push(`/character/${encodeURIComponent(trimmed)}`);
   };
 
   return (

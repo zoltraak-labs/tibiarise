@@ -1,0 +1,89 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useTheme } from "next-themes";
+import posthog from "posthog-js";
+import { useEffect, useRef, useState } from "react";
+import {
+  identify,
+  registerContext,
+  resetAnalytics,
+  takeLoginMethod,
+  track,
+} from "@/lib/analytics";
+
+const LOCALES = ["en", "pt", "es"];
+
+/**
+ * Keeps PostHog's idea of the visitor in step with the site: who is signed in
+ * (an id that is not the email), and the context every event carries. Runs
+ * again when the visitor accepts analytics cookies.
+ */
+export function AnalyticsIdentity() {
+  const { data: session, status } = useSession();
+  const pathname = usePathname();
+  const { resolvedTheme } = useTheme();
+  const identified = useRef<string | null>(null);
+  // Bumped when consent changes so the effects below run again.
+  const [consentVersion, setConsentVersion] = useState(0);
+
+  useEffect(() => {
+    const bump = () => setConsentVersion((value) => value + 1);
+    window.addEventListener("tibiarise-consent-updated", bump);
+    return () => window.removeEventListener("tibiarise-consent-updated", bump);
+  }, []);
+
+  const email = session?.user?.email ?? null;
+  const locale = pathname?.split("/")[1];
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: consentVersion re-registers the context after consent is given.
+  useEffect(() => {
+    // Child effects run before PostHogProvider's init; wait a tick for it.
+    const timer = setTimeout(() => {
+      registerContext({
+        // While the session loads, keep the last known value.
+        ...(status === "loading"
+          ? {}
+          : { logged_in: status === "authenticated" }),
+        locale: LOCALES.includes(locale ?? "") ? locale : "en",
+        theme: resolvedTheme ?? "unknown",
+        is_pwa: window.matchMedia("(display-mode: standalone)").matches,
+      });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [status, locale, resolvedTheme, consentVersion]);
+
+  useEffect(() => {
+    if (status === "loading") return;
+    if (status === "unauthenticated") {
+      if (posthog.get_property?.("$user_state") === "identified") {
+        resetAnalytics();
+      }
+      identified.current = null;
+      return;
+    }
+    if (!email || identified.current === `${email}:${consentVersion}`) return;
+    identified.current = `${email}:${consentVersion}`;
+
+    let cancelled = false;
+    fetch("/api/user/analytics", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then(
+        (
+          body: { id: string; traits: Record<string, unknown> | null } | null,
+        ) => {
+          if (cancelled || !body) return;
+          identify(body.id, body.traits);
+          const method = takeLoginMethod();
+          if (method) track("login_completed", { method });
+        },
+      )
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [status, email, consentVersion]);
+
+  return null;
+}

@@ -7,6 +7,7 @@ import {
   DEFAULT_LAYOUT,
   isOverlayColor,
   LAST_HUNT_MAX_AGE_MS,
+  overlaySnapshot,
   parseColor,
   parseLayout,
   parseLook,
@@ -203,4 +204,32 @@ test("the middle positions are kept", () => {
   });
   assert.equal(layout.goal.corner, "ur");
   assert.equal(layout.lastHunt.corner, "ll");
+});
+
+test("the analytics snapshot lists the blocks on, where and how big", () => {
+  const snapshot = overlaySnapshot(
+    {
+      style: "solid",
+      color: "#ff6fae",
+      opacity: 70,
+      blocks: {
+        ...DEFAULT_LAYOUT,
+        goal: { on: true, size: "l", corner: "ur" },
+        latestAchievement: { on: false, size: "m", corner: "br" },
+      },
+      alertsEnabled: true,
+      alertTypes: ["LEVEL_UP", "ACHIEVEMENT"],
+    },
+    { companionPaired: true, overlayCount: 2 },
+  );
+  assert.deepEqual(snapshot.blocks_on, ["characterBar", "goal"]);
+  assert.deepEqual(snapshot.block_positions, {
+    characterBar: "bl",
+    goal: "ur",
+  });
+  assert.deepEqual(snapshot.block_sizes, { characterBar: "m", goal: "l" });
+  assert.equal(snapshot.color_type, "custom");
+  assert.equal(snapshot.bar_variant, "classic");
+  assert.equal(snapshot.alert_types_count, 2);
+  assert.equal(snapshot.overlay_count, 2);
 });

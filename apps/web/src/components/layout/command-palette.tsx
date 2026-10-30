@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTitle, Input } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useId, useState } from "react";
 import { useRouter } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 interface CommandPaletteProps {
@@ -50,6 +51,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     if (!item) return;
     onOpenChange(false);
     setQuery("");
+    if (item.href.startsWith("/character/")) {
+      track("character_searched", { source: "palette" });
+    }
     router.push(item.href);
   };
 
