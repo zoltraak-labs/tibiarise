@@ -18,6 +18,7 @@ import {
   tierRank,
 } from "@tibiarise/shared";
 import { advanceCounters } from "./lib/achievement-counters";
+import { rankInCohorts } from "./lib/percentile-cohorts";
 import { loadWorldFamilies, syncWorlds } from "./lib/worlds";
 
 const CHARACTER_BATCH = 300;
@@ -285,20 +286,23 @@ async function processBatch(
 
 /**
  * Percentile of each performance best mark inside its cohort: same PvP and
- * vocation family, level within ±10% of the character's own level. The
- * ranking is a range join in SQL, never an in-memory pairwise loop.
+ * vocation family, level within ±10% of the character's own level. SQL loads
+ * one row per mark; the ranking is a sliding window per group, never a
+ * pairwise join (that join filled the database temp disk).
  */
 async function applyPercentiles(): Promise<number> {
-  const rows = await prisma.$queryRaw<
+  const marks = await prisma.$queryRaw<
     {
       characterId: string;
       badgeId: string;
-      cohort: number;
-      greater: number;
+      v: number;
+      level: number;
       trackedDays: number;
+      family: string;
+      voc: string;
     }[]
   >`
-    WITH base AS (
+    SELECT * FROM (
       SELECT ca."characterId", ca."badgeId", ca."bestValue"::float8 AS v,
              c.level, c."trackedDays",
              COALESCE(w.family, 'regular') AS family,
@@ -313,16 +317,21 @@ async function applyPercentiles(): Promise<number> {
       JOIN "Character" c ON c.id = ca."characterId"
       LEFT JOIN "World" w ON w.name = c.world
       WHERE ca."badgeId" IN ('predador', 'ascensao', 'elite') AND ca."bestValue" > 0
-    )
-    SELECT a."characterId", a."badgeId", a."trackedDays",
-           count(*)::int AS cohort,
-           (count(*) FILTER (WHERE b.v > a.v))::int AS greater
-    FROM base a
-    JOIN base b
-      ON b."badgeId" = a."badgeId" AND b.family = a.family AND b.voc = a.voc
-     AND b.level BETWEEN a.level * 0.9 AND a.level * 1.1
-    WHERE a.voc IS NOT NULL
-    GROUP BY a."characterId", a."badgeId", a."trackedDays"`;
+    ) base
+    WHERE voc IS NOT NULL`;
+  const ranks = rankInCohorts(
+    marks.map((mark) => ({
+      group: `${mark.badgeId}|${mark.family}|${mark.voc}`,
+      level: mark.level,
+      value: mark.v,
+    })),
+  );
+  const rows = marks.map((mark, index) => ({
+    characterId: mark.characterId,
+    badgeId: mark.badgeId,
+    trackedDays: mark.trackedDays,
+    ...ranks[index],
+  }));
 
   const stored = new Map<string, Stored>();
   const current = await prisma.characterAchievement.findMany({
