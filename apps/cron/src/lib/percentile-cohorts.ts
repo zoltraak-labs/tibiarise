@@ -31,6 +31,7 @@ export function rankInCohorts(marks: CohortMark[]): CohortRank[] {
       (a, b) => a - b,
     );
     const rankOf = new Map(values.map((value, rank) => [value, rank + 1]));
+    const rankAt = indexes.map((i) => rankOf.get(marks[i].value) as number);
     const tree = new Int32Array(values.length + 1);
     const add = (rank: number, delta: number) => {
       for (let i = rank; i < tree.length; i += i & -i) tree[i] += delta;
@@ -44,25 +45,22 @@ export function rankInCohorts(marks: CohortMark[]): CohortRank[] {
     // Integer forms of `level BETWEEN a.level * 0.9 AND a.level * 1.1`.
     let low = 0;
     let high = 0;
-    for (const index of indexes) {
+    indexes.forEach((index, position) => {
       const level = marks[index].level;
       while (
         high < indexes.length &&
         10 * marks[indexes[high]].level <= 11 * level
       ) {
-        add(rankOf.get(marks[indexes[high]].value) as number, 1);
+        add(rankAt[high], 1);
         high++;
       }
       while (10 * marks[indexes[low]].level < 9 * level) {
-        add(rankOf.get(marks[indexes[low]].value) as number, -1);
+        add(rankAt[low], -1);
         low++;
       }
       const cohort = high - low;
-      result[index] = {
-        cohort,
-        greater: cohort - atMost(rankOf.get(marks[index].value) as number),
-      };
-    }
+      result[index] = { cohort, greater: cohort - atMost(rankAt[position]) };
+    });
   }
   return result;
 }

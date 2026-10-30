@@ -295,14 +295,15 @@ async function applyPercentiles(): Promise<number> {
     {
       characterId: string;
       badgeId: string;
-      v: number;
+      group: string;
       level: number;
+      value: number;
       trackedDays: number;
-      family: string;
-      voc: string;
     }[]
   >`
-    SELECT * FROM (
+    SELECT "characterId", "badgeId", "badgeId" || '|' || family || '|' || voc AS "group",
+           level, v AS value, "trackedDays"
+    FROM (
       SELECT ca."characterId", ca."badgeId", ca."bestValue"::float8 AS v,
              c.level, c."trackedDays",
              COALESCE(w.family, 'regular') AS family,
@@ -319,19 +320,8 @@ async function applyPercentiles(): Promise<number> {
       WHERE ca."badgeId" IN ('predador', 'ascensao', 'elite') AND ca."bestValue" > 0
     ) base
     WHERE voc IS NOT NULL`;
-  const ranks = rankInCohorts(
-    marks.map((mark) => ({
-      group: `${mark.badgeId}|${mark.family}|${mark.voc}`,
-      level: mark.level,
-      value: mark.v,
-    })),
-  );
-  const rows = marks.map((mark, index) => ({
-    characterId: mark.characterId,
-    badgeId: mark.badgeId,
-    trackedDays: mark.trackedDays,
-    ...ranks[index],
-  }));
+  const ranks = rankInCohorts(marks);
+  const rows = marks.map((mark, index) => ({ ...mark, ...ranks[index] }));
 
   const stored = new Map<string, Stored>();
   const current = await prisma.characterAchievement.findMany({
