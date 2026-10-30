@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import type { LastHunt } from "@/domains/overlay";
 import { AlertLayer } from "./alert-layer";
 import {
   OVERLAY_HEIGHT,
@@ -15,9 +16,19 @@ async function fetchOverlay(token: string): Promise<OverlayData> {
   return response.json() as Promise<OverlayData>;
 }
 
+async function fetchLastHunt(token: string): Promise<LastHunt | null> {
+  const response = await fetch(
+    `/api/overlay/${encodeURIComponent(token)}/hunt`,
+  );
+  if (!response.ok) throw new Error("hunt");
+  return ((await response.json()) as { lastHunt: LastHunt | null }).lastHunt;
+}
+
 /**
  * Overlay for OBS. Transparent page. The scene is polled every 5 minutes
- * (values only change on a server save); live companion alerts sit on top.
+ * (values only change on a server save), the last hunt every 30 seconds
+ * (the companion saves it as soon as the analyser is copied); live companion
+ * alerts sit on top.
  */
 export function OverlayPanel({ token }: { token: string }) {
   const { data } = useQuery({
@@ -25,6 +36,14 @@ export function OverlayPanel({ token }: { token: string }) {
     queryFn: () => fetchOverlay(token),
     refetchInterval: 5 * 60 * 1000,
     staleTime: 60 * 1000,
+    retry: 1,
+  });
+  const huntOn = data?.blocks.lastHunt.on === true;
+  const { data: lastHunt } = useQuery({
+    queryKey: ["overlay-hunt", token],
+    queryFn: () => fetchLastHunt(token),
+    enabled: huntOn,
+    refetchInterval: 30 * 1000,
     retry: 1,
   });
 
@@ -35,7 +54,7 @@ export function OverlayPanel({ token }: { token: string }) {
       className="relative"
       style={{ width: OVERLAY_WIDTH, height: OVERLAY_HEIGHT }}
     >
-      <OverlayScene data={data} />
+      <OverlayScene data={{ ...data, lastHunt: lastHunt ?? null }} />
       <AlertLayer token={token} />
     </div>
   );

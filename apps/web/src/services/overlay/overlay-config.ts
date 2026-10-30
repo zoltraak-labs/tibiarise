@@ -1,84 +1,159 @@
 import { randomBytes } from "node:crypto";
+import type { CharacterEventType } from "@prisma/client";
+import {
+  buildLastHunt,
+  type LastHunt,
+  MAX_OVERLAYS,
+  type OverlayColor,
+  type OverlayLayout,
+  type OverlayStyle,
+  parseColor,
+  parseLook,
+} from "@/domains/overlay";
 import { prisma } from "@/lib/db";
 
-/** glass, solid and minimal style the block layout; card and banner swap it for the RiseCard. */
-export const OVERLAY_STYLES = [
-  "glass",
-  "solid",
-  "minimal",
-  "card",
-  "banner",
-] as const;
-export const OVERLAY_COLORS = ["vocation", "brand", "gold", "green"] as const;
-export const OVERLAY_BLOCKS = [
-  "characterBar",
-  "goal",
-  "latestAchievement",
-  "personalRecord",
-] as const;
-
-export type OverlayStyle = (typeof OVERLAY_STYLES)[number];
-export type OverlayColor = (typeof OVERLAY_COLORS)[number];
-export type OverlayBlocks = Partial<
-  Record<(typeof OVERLAY_BLOCKS)[number], boolean>
->;
-
 export type OverlayConfigInput = {
+  name: string;
   characterId: string;
   style: OverlayStyle;
   color: OverlayColor;
-  blocks: OverlayBlocks;
+  opacity: number;
+  blocks: OverlayLayout;
+  alertsEnabled: boolean;
+  alertTypes: CharacterEventType[];
 };
+
+const SELECT = {
+  id: true,
+  name: true,
+  token: true,
+  characterId: true,
+  style: true,
+  color: true,
+  opacity: true,
+  blocks: true,
+  alertsEnabled: true,
+  alertTypes: true,
+} as const;
+
+type Row = {
+  id: string;
+  name: string;
+  token: string;
+  characterId: string;
+  style: string;
+  color: string;
+  opacity: number;
+  blocks: unknown;
+  alertsEnabled: boolean;
+  alertTypes: CharacterEventType[];
+};
+
+/** A stored overlay with its loose columns read into the studio's types. */
+export function toOverlay(row: Row) {
+  return {
+    ...row,
+    ...parseLook(row.style, row.blocks),
+    color: parseColor(row.color),
+  };
+}
+
+export type SavedOverlay = ReturnType<typeof toOverlay>;
 
 /** Random secret that goes in the OBS browser-source URL. */
 export function newOverlayToken(): string {
   return randomBytes(24).toString("base64url");
 }
 
-export function sanitizeBlocks(input: unknown): OverlayBlocks {
-  if (!input || typeof input !== "object") return {};
-  const source = input as Record<string, unknown>;
-  return Object.fromEntries(
-    OVERLAY_BLOCKS.map((key) => [key, source[key] === true]),
-  ) as OverlayBlocks;
+export async function listOverlays(userId: string): Promise<SavedOverlay[]> {
+  const rows = await prisma.overlayConfig.findMany({
+    where: { userId },
+    select: SELECT,
+    orderBy: { createdAt: "asc" },
+  });
+  return rows.map(toOverlay);
 }
 
-/** Saves the user's overlay; the token is created once and kept on later saves. */
-export async function saveOverlayConfig(
+/** Null when the account already has the most overlays it can keep. */
+export async function createOverlay(
   userId: string,
   input: OverlayConfigInput,
-) {
-  const data = {
-    characterId: input.characterId,
-    style: input.style,
-    color: input.color,
-    blocks: sanitizeBlocks(input.blocks),
-  };
-  return prisma.overlayConfig.upsert({
-    where: { userId },
-    create: { userId, token: newOverlayToken(), ...data },
-    update: data,
-    select: {
-      token: true,
-      characterId: true,
-      style: true,
-      color: true,
-      blocks: true,
-    },
+): Promise<SavedOverlay | null> {
+  const count = await prisma.overlayConfig.count({ where: { userId } });
+  if (count >= MAX_OVERLAYS) return null;
+  const row = await prisma.overlayConfig.create({
+    data: { userId, token: newOverlayToken(), ...input },
+    select: SELECT,
   });
+  return toOverlay(row);
 }
 
-/**
- * Replaces the token; the old OBS link stops working. Null when the user has
- * no overlay saved yet.
- */
+/** The token is kept, so the OBS link keeps working. Null when not the user's. */
+export async function updateOverlay(
+  userId: string,
+  id: string,
+  input: OverlayConfigInput,
+): Promise<SavedOverlay | null> {
+  const { count } = await prisma.overlayConfig.updateMany({
+    where: { id, userId },
+    data: input,
+  });
+  if (count === 0) return null;
+  const row = await prisma.overlayConfig.findUniqueOrThrow({
+    where: { id },
+    select: SELECT,
+  });
+  return toOverlay(row);
+}
+
+export async function deleteOverlay(userId: string, id: string) {
+  const { count } = await prisma.overlayConfig.deleteMany({
+    where: { id, userId },
+  });
+  return count > 0;
+}
+
+/** Replaces the token; the old OBS link stops working. */
 export async function regenerateOverlayToken(
   userId: string,
+  id: string,
 ): Promise<{ token: string } | null> {
   const token = newOverlayToken();
   const { count } = await prisma.overlayConfig.updateMany({
-    where: { userId },
+    where: { id, userId },
     data: { token },
   });
   return count > 0 ? { token } : null;
+}
+
+/** Queues a test alert the OBS overlay shows on its next poll. */
+export async function fireTestAlert(
+  userId: string,
+  id: string,
+  type: CharacterEventType,
+) {
+  const { count } = await prisma.overlayConfig.updateMany({
+    where: { id, userId },
+    data: { testAlertAt: new Date(), testAlertType: type },
+  });
+  return count > 0;
+}
+
+/** The character's latest saved Hunt Analyser session, if it is recent. */
+export async function getLastHunt(
+  characterId: string,
+  now = Date.now(),
+): Promise<LastHunt | null> {
+  const entry = await prisma.profitEntry.findFirst({
+    where: { characterId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      huntName: true,
+      huntDuration: true,
+      xpGained: true,
+      netProfit: true,
+      createdAt: true,
+    },
+  });
+  return buildLastHunt(entry, now);
 }

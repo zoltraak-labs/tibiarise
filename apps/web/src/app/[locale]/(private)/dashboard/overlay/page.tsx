@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
-import { getUserCharacters } from "@/app/actions/dashboard";
-import { accountTitle } from "@/services/account/account-title";
-import { OverlayView } from "@/views/dashboard/overlay";
+import { redirect } from "@/i18n/routing";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: await accountTitle("overlay") };
-}
-
-export default async function OverlayPage() {
-  const characters = await getUserCharacters();
-  return <OverlayView characters={characters} />;
+/** The overlay settings moved to the streaming studio. */
+export default async function OverlayPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect({ href: "/streamers/studio", locale });
 }

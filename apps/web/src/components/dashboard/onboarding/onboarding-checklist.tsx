@@ -25,7 +25,7 @@ export const VERIFY_HREF = {
 const STEP_HREF: Record<OnboardingStepId, Href> = {
   verify: VERIFY_HREF,
   companion: "/dashboard/companion",
-  overlay: "/dashboard/overlay",
+  overlay: "/streamers/studio",
   party: "/dashboard/party",
   profit: "/dashboard/profit-manager",
 };
