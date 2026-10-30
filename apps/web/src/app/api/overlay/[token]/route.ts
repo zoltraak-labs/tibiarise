@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseColor, parseLook } from "@/domains/overlay";
 import { buildRiseCard } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
@@ -17,6 +18,7 @@ export async function GET(
       characterId: true,
       style: true,
       color: true,
+      opacity: true,
       blocks: true,
     },
   });
@@ -39,9 +41,9 @@ export async function GET(
     {
       ...buildOverlayPayload(profile),
       card: buildRiseCard(profile),
-      style: config.style,
-      color: config.color,
-      blocks: config.blocks,
+      ...parseLook(config.style, config.blocks),
+      color: parseColor(config.color),
+      opacity: config.opacity,
     },
     { headers: { "Cache-Control": "public, max-age=300" } },
   );

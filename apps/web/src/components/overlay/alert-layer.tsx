@@ -39,8 +39,6 @@ function look(type: string) {
  * alert for a few seconds, oldest first.
  */
 export function AlertLayer({ token }: { token: string }) {
-  const t = useTranslations("Overlay.alerts");
-  const tTypes = useTranslations("CompanionEvents.types");
   const [queue, setQueue] = useState<AlertQueueState>(emptyAlertQueue);
   const cursor = useRef<string | null>(null);
 
@@ -83,6 +81,19 @@ export function AlertLayer({ token }: { token: string }) {
 
   const current = queue.current?.alert;
   if (!current) return null;
+  return <AlertCard alert={current} waiting={queue.waiting.length} />;
+}
+
+/** One live alert at the top of the 1920×1080 scene. The studio preview shows it too. */
+export function AlertCard({
+  alert: current,
+  waiting = 0,
+}: {
+  alert: LiveAlert;
+  waiting?: number;
+}) {
+  const t = useTranslations("Overlay.alerts");
+  const tTypes = useTranslations("CompanionEvents.types");
   const { icon, color } = look(current.type);
 
   return (
@@ -145,7 +156,7 @@ export function AlertLayer({ token }: { token: string }) {
           {t("source")}
         </span>
       </span>
-      {queue.waiting.length > 0 && (
+      {waiting > 0 && (
         <span
           className="self-start rounded-full"
           style={{
@@ -155,7 +166,7 @@ export function AlertLayer({ token }: { token: string }) {
             color: "#9A9DA5",
           }}
         >
-          {t("queued", { count: queue.waiting.length })}
+          {t("queued", { count: waiting })}
         </span>
       )}
     </div>

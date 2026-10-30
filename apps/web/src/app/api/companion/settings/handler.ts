@@ -38,8 +38,9 @@ export function createSettingsGet({ db, getUserId }: SettingsDependencies) {
         select: { id: true, name: true, timelineHiddenTypes: true },
         orderBy: { level: "desc" },
       }),
-      db.overlayConfig.findUnique({
+      db.overlayConfig.findFirst({
         where: { userId },
+        orderBy: { createdAt: "asc" },
         select: { alertsEnabled: true, alertTypes: true },
       }),
     ]);

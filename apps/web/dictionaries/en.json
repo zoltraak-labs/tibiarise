@@ -4,7 +4,8 @@
       "explore": "Explore",
       "rankings": "Rankings",
       "arsenal": "Arsenal",
-      "account": "My account"
+      "account": "My account",
+      "streamers": "Streamers"
     },
     "searchPlaceholder": "Search character",
     "login": "Log in",
@@ -2101,28 +2102,22 @@
       "profit": "Profit",
       "parties": "Parties",
       "settings": "Settings",
-      "overlay": "For streamers",
+      "overlay": "Stream studio",
       "companion": "Companion"
     },
     "Overlay": {
-      "title": "For streamers",
-      "intro": "Everything for your stream: the overlay with level, goal and achievements, the holographic card and banner, and images ready for OBS and Discord.",
+      "title": "Stream studio",
+      "intro": "Build as many overlays as you like, one per scene or character: pick the blocks, the corner and size of each, the colour and the background. With the Companion, alerts show up right away.",
       "character": "Character",
-      "style": "Style",
       "color": "Color",
       "blocks": "What shows",
       "blockLabels": {
         "characterBar": "Character bar",
         "goal": "Goal",
         "latestAchievement": "Latest achievement",
-        "personalRecord": "Personal record"
-      },
-      "styles": {
-        "glass": "Glass",
-        "solid": "Solid",
-        "minimal": "Minimal",
-        "card": "Card",
-        "banner": "Banner"
+        "personalRecord": "Personal record",
+        "lastHunt": "Last hunt",
+        "riseCard": "Holo card"
       },
       "colors": {
         "vocation": "Vocation colour",
@@ -2133,7 +2128,6 @@
       "save": "Save",
       "copy": "Copy link",
       "regenerate": "Regenerate link",
-      "steps": "How to add in OBS",
       "step1": "In OBS, add a Browser Source",
       "step2": "Paste the link and use 1920 × 1080",
       "step3": "Done: the data updates on every server save",
@@ -2145,10 +2139,12 @@
       "forStreamers": "Twitch and OBS",
       "config": "Settings",
       "blockDescs": {
-        "characterBar": "Level, progress and last day's XP",
+        "characterBar": "Level, progress and last day's XP, as a bar or the holo banner",
         "goal": "Target level with a progress bar",
         "latestAchievement": "The last unlocked badge, in the corner of the screen",
-        "personalRecord": "Your best XP day"
+        "personalRecord": "Your best XP day",
+        "lastHunt": "XP/h and profit/h from the hunt the Companion saved in the last 12h",
+        "riseCard": "Your compact RiseCard, framed by your top achievement"
       },
       "colorVocationHint": "Vocation colour ({vocation})",
       "previewTitle": "Preview · 1920 × 1080",
@@ -2159,9 +2155,6 @@
       "linkPlaceholder": "[secret-key]",
       "noCharacters": "Verify a character to set up the overlay.",
       "characterMeta": "{vocation} · {level}",
-      "pickCharacter": "Choose character",
-      "styleLabel": "Style",
-      "riseStyleHint": "The card and the banner wear your top achievement's frame, shine on their own and celebrate when a new level shows up.",
       "kit": {
         "title": "Stream kit",
         "intro": "Images that redraw on every highscore refresh. Use them as an OBS Image source, a Twitch panel or a Discord post.",
@@ -2191,8 +2184,88 @@
         }
       },
       "generateLink": "Create link",
-      "generateHint": "The link is created with the options on the side. You can change the style later and keep the same link.",
-      "linkCreated": "Link created. Copy it into OBS."
+      "generateHint": "The link is created with the options you picked. You can change everything later: the link stays the same.",
+      "linkCreated": "Link created. Copy it into OBS.",
+      "name": "Overlay name",
+      "namePlaceholder": "E.g. Solo hunt, Party scene",
+      "size": "Size",
+      "sizeOf": "Size of {block}",
+      "sizes": {
+        "s": "S",
+        "m": "M",
+        "l": "L"
+      },
+      "corner": "Position",
+      "cornerOf": "Position of {block}",
+      "corners": {
+        "tl": "Top left",
+        "ul": "Upper middle left",
+        "ll": "Lower middle left",
+        "bl": "Bottom left",
+        "tr": "Top right",
+        "ur": "Upper middle right",
+        "lr": "Lower middle right",
+        "br": "Bottom right"
+      },
+      "surfaceLabel": "Background",
+      "surfaces": {
+        "glass": "Glass",
+        "solid": "Solid",
+        "minimal": "None"
+      },
+      "surfaceHints": {
+        "glass": "See-through, with a light rim and sheen. OBS does not let the browser see the game, so glass cannot blur the scene: it lets the game show through.",
+        "solid": "Opaque panel. Easier to read on busy scenes.",
+        "minimal": "Text only, with a shadow. For the lightest touch on screen."
+      },
+      "opacity": "Opacity",
+      "customColor": "Custom colour",
+      "hex": "Colour code",
+      "colorCustomHint": "Custom colour ({hex})",
+      "sceneLabel": "Preview scene",
+      "scenes": {
+        "game": "Game",
+        "plain": "Plain"
+      },
+      "tabsLabel": "Studio sections",
+      "tabs": {
+        "overlay": "Overlay",
+        "alerts": "Alerts",
+        "kit": "Stream kit"
+      },
+      "howItWorks": "How it works",
+      "newOverlay": "New overlay",
+      "unsaved": "not saved",
+      "unsavedChanges": "Unsaved changes",
+      "allSaved": "All saved",
+      "delete": "Delete",
+      "deleted": "Overlay deleted. Its link stopped working.",
+      "deleteConfirm": "Delete \"{name}\"? Its OBS link stops working.",
+      "discardConfirm": "Discard the unsaved changes?",
+      "create": "Create overlay",
+      "limitError": "You reached the overlay limit. Delete one to create another.",
+      "verifyCharacter": "Verify a character",
+      "step3Live": "Done: data on every server save, alerts and hunts right away through the Companion",
+      "alerts": {
+        "title": "Live alerts",
+        "intro": "The Companion reads Tibia's auto screenshots and the alert shows at the top of the overlay within seconds. Each overlay has its own alerts.",
+        "paired": "Companion connected. Alerts arrive live.",
+        "notPaired": "Without the Companion the overlay shows server save data but has no live alerts.",
+        "manage": "Manage",
+        "download": "Get the Companion",
+        "enabled": "Show alerts on this overlay",
+        "testTitle": "Test an alert",
+        "testHint": "Shows in the preview and in your real OBS, so you can check its place before going live.",
+        "testType": "Alert type",
+        "test": "Fire test",
+        "testSent": "Test alert sent. It shows in OBS within 3 seconds.",
+        "testPreviewOnly": "Create the overlay to test the alert in OBS. For now, preview only."
+      },
+      "barVariant": "Look",
+      "barVariants": {
+        "classic": "Bar",
+        "holo": "Holo"
+      }
     },
     "Companion": {
       "badge": "New · for Windows",
@@ -2226,10 +2299,8 @@
       "character": "Character",
       "noCharacters": "Verify a character to show its timeline.",
       "alertsTitle": "Live alerts",
-      "alertsHint": "They pop up at the top of your stream overlay",
-      "alertsEnabled": "Show alerts on stream",
-      "goToOverlay": "Stream overlay",
-      "noOverlay": "Create your overlay link first, under For Streamers."
+      "alertsHint": "Alerts now live in each overlay, in the Stream studio: pick the types and test them in OBS.",
+      "goToOverlay": "Open the Stream studio"
     }
   },
   "Badges": {
@@ -2673,7 +2744,7 @@
     "latestAchievement": "Latest achievement",
     "achievementName": "{name} · {tier}",
     "pageTitle": "{name}'s overlay · TibiaRise",
-    "builderTitle": "For streamers · TibiaRise",
+    "builderTitle": "Stream studio · TibiaRise",
     "previewEmpty": "Pick a character with tracked history to preview it with real data.",
     "alerts": {
       "heading": {
@@ -2689,7 +2760,18 @@
       },
       "source": "via TibiaRise Companion",
       "queued": "+{count} queued"
-    }
+    },
+    "hunt": {
+      "title": "Last hunt",
+      "duration": "{hours}h{minutes}",
+      "xpPerHour": "XP/h",
+      "xp": "XP",
+      "profitPerHour": "Profit/h",
+      "profit": "Profit",
+      "empty": "Copy the Hunt Analyser with the Companion open and the hunt shows here."
+    },
+    "emptyAchievement": "No achievement yet. It shows here once the character unlocks the first one.",
+    "emptyRecord": "No record yet. It shows after the first tracked XP day."
   },
   "LoginPage": {
     "metaTitle": "Sign in · TibiaRise",
@@ -3115,6 +3197,144 @@
       "title": "Your next level can show up on stream.",
       "subtitle": "Download it, type the code and get back to your hunt.",
       "note": "Version {version} · {size} · Windows 10 and 11"
+    }
+  },
+  "StreamersLanding": {
+    "meta": {
+      "title": "TibiaRise for Streamers: a Tibia overlay for OBS",
+      "description": "Free OBS overlay with level, stream goal, achievements, record and your last hunt. Real-time level up, boss and achievement alerts with the TibiaRise Companion."
+    },
+    "hero": {
+      "eyebrow": "For Streamers",
+      "title": "Your Tibia on the stream.",
+      "titleAccent": "Your way.",
+      "subtitle": "Level, goal, achievements and the hunt you just did, in an OBS overlay you build in minutes. With the Companion, a level up hits the screen the moment it happens.",
+      "cta": "Build my overlay",
+      "secondary": "See how it works",
+      "note": "Free. Works in OBS, Streamlabs and any app with a browser source."
+    },
+    "demo": {
+      "surface": "Demo background",
+      "color": "Demo colour",
+      "customColor": "Custom colour",
+      "note": "Demo with a sample character. Switch the background and colour to see how it looks."
+    },
+    "modes": {
+      "eyebrow": "Two ways to use it",
+      "title": "Works with nothing to install. Goes live with the Companion.",
+      "subtitle": "The overlay is a web page: paste the link into OBS and you are done. The optional Companion brings what happens in game in real time.",
+      "web": {
+        "label": "Just the link",
+        "title": "Data on every server save",
+        "items": [
+          "Level, progress and last day's XP",
+          "Stream goal up to the next round level",
+          "Latest achievement and personal record",
+          "Holographic card and banner"
+        ],
+        "footer": "Highscore XP only changes when the character logs out, so these numbers are from the last server save."
+      },
+      "live": {
+        "label": "With the Companion",
+        "title": "What happens in game, right away",
+        "items": [
+          "Level up, boss, achievement and bestiary alerts within seconds",
+          "Your last hunt with XP/h and profit/h as soon as you copy the Hunt Analyser",
+          "A test button to place the alerts before going live",
+          "Never touches the client: it only reads auto screenshots"
+        ],
+        "link": "Meet the Companion"
+      }
+    },
+    "features": {
+      "eyebrow": "In the studio",
+      "title": "Every piece of the overlay is yours",
+      "items": {
+        "blocks": {
+          "title": "Blocks you switch on and off",
+          "text": "Character bar, goal, achievement, record, last hunt, card and banner, mixed however you like."
+        },
+        "corners": {
+          "title": "Position and size per block",
+          "text": "Eight spots, four down each side of the screen, at S, M or L, so it never covers the party list or minimap."
+        },
+        "color": {
+          "title": "Any colour",
+          "text": "Your vocation colour, TibiaRise colours or your brand's hex."
+        },
+        "goal": {
+          "title": "Background your way",
+          "text": "Glass, solid or none, with the opacity that suits your scene."
+        },
+        "hunt": {
+          "title": "Last hunt",
+          "text": "XP/h and profit/h from the hunt the Companion saved, refreshed every 30 seconds."
+        },
+        "achievement": {
+          "title": "Live alerts",
+          "text": "Level ups, bosses and achievements show at the top of the screen, one at a time."
+        },
+        "scenes": {
+          "title": "Several overlays",
+          "text": "One for solo hunts, one for party, one for your maker. Each with its own link."
+        },
+        "kit": {
+          "title": "Stream kit",
+          "text": "Card, banner, forum strip and weekly recap, ready for Twitch panels and Discord."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "In three steps",
+      "title": "From the studio to OBS",
+      "items": [
+        {
+          "title": "Build it in the studio",
+          "text": "Sign in with Google, pick a verified character and arrange the blocks in the preview."
+        },
+        {
+          "title": "Copy the link",
+          "text": "Each overlay has a secret link. In OBS, add a Browser source at 1920 × 1080 and paste it."
+        },
+        {
+          "title": "Go live",
+          "text": "The background is transparent. Change the style anytime: the link stays the same."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Questions",
+      "items": [
+        {
+          "q": "Do I need to install anything?",
+          "a": "No. The overlay is a web page that runs in OBS. The Companion is only needed for live alerts and the last hunt."
+        },
+        {
+          "q": "Does it work in Streamlabs and Twitch Studio?",
+          "a": "Yes. Any app with a browser source works. Use 1920 × 1080 and keep the background transparent."
+        },
+        {
+          "q": "How often do the numbers change?",
+          "a": "Level and XP change on every server save, since they come from the highscore. Alerts arrive in seconds and the last hunt within 30 seconds, both through the Companion."
+        },
+        {
+          "q": "Why doesn't glass blur the game?",
+          "a": "OBS does not let a browser source see what is behind it. So glass is see-through with a rim and sheen instead of blurred."
+        },
+        {
+          "q": "My link leaked. What now?",
+          "a": "In the studio, click New link. The old one stops working at once."
+        },
+        {
+          "q": "Can I have one overlay per character?",
+          "a": "Yes. Create up to 10 overlays, each with its own character, blocks and link."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Your next level up deserves to be on screen.",
+      "subtitle": "Build the overlay in minutes and paste it into OBS.",
+      "button": "Open the studio"
     }
   }
 }
