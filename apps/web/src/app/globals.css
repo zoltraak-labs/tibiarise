@@ -476,3 +476,13 @@
 @utility page-in {
   animation: tr-page-in 420ms var(--ease-out) backwards;
 }
+
+/* A native select with its own chevron, inset from the pill's rounded edge. */
+@utility select-pill {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238a8f98' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2.5 4.5 6 8l3.5-3.5'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+}

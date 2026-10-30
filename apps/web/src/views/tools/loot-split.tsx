@@ -378,7 +378,7 @@ export default function LootSplitView() {
                         onChange={(e) =>
                           handlePlayerMapping(player.name, e.target.value)
                         }
-                        className="h-9 w-[180px] shrink-0 rounded-full border-0 bg-paper-3 px-3 text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
+                        className="select-pill h-9 w-[180px] shrink-0 rounded-full border-0 bg-paper-3 pl-3.5 text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
                       >
                         <option value={player.name}>
                           {t("form.advanced.ownCharacter")}
