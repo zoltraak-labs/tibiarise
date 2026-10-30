@@ -1,9 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   COMPANION_DOWNLOAD_URL,
-  COMPANION_SIZE,
-  COMPANION_VERSION,
   companionVideo,
+  getCompanionRelease,
 } from "@/lib/companion-download";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import CompanionLandingView from "@/views/companion-landing";
@@ -34,12 +33,13 @@ export default async function CompanionLandingPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const release = await getCompanionRelease();
 
   return (
     <CompanionLandingView
       downloadUrl={COMPANION_DOWNLOAD_URL}
-      version={COMPANION_VERSION}
-      size={COMPANION_SIZE}
+      version={release.version}
+      size={release.size}
       video={companionVideo(locale)}
     />
   );
