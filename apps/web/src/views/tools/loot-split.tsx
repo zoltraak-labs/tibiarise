@@ -250,7 +250,12 @@ export default function LootSplitView() {
             value={rawText}
             placeholder={t("form.session.placeholder")}
             onChange={handleTextChange}
-            onPaste={(e) => applyText(e.clipboardData.getData("text"))}
+            onPaste={(e) => {
+              // applyText already puts the text in the box; letting the
+              // browser insert it too pasted it twice.
+              e.preventDefault();
+              applyText(e.clipboardData.getData("text"));
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
