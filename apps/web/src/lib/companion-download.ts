@@ -9,7 +9,7 @@ export const COMPANION_DOWNLOAD_URL =
   "https://ayfukl2ruksosunb.public.blob.vercel-storage.com/companion/TibiaRise-Companion-x64-setup.exe";
 
 /** Shown next to the download button. Update together with a release. */
-export const COMPANION_VERSION = "0.1.0";
+export const COMPANION_VERSION = "0.2.0";
 export const COMPANION_SIZE = "16 MB";
 
 /** The explainer exists in Portuguese and English; Spanish gets English. */
