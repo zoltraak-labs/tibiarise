@@ -203,6 +203,12 @@
         "name": "Boss Companion",
         "desc": "Voice timers for your party"
       }
+    },
+    "companion": {
+      "eyebrow": "New · for Windows",
+      "title": "TibiaRise Companion",
+      "description": "Your Tibia, counted for you: level ups, bosses and hunts on your profile and on your stream.",
+      "cta": "Learn more"
     }
   },
   "CharacterPage": {
