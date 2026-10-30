@@ -40,11 +40,11 @@ const DISPLAY = { fontVariationSettings: "'SOFT' 100, 'opsz' 144" };
 const VIEWPORT = { once: true, margin: "0px 0px -12% 0px" } as const;
 const STUDIO = "/streamers/studio";
 
-/** A made-up streamer for the demo, so the page needs no data. */
+/** The demo streamer: the character in the background clip, so the page needs no data. */
 const SAMPLE: Omit<OverlayData, "style" | "color" | "opacity" | "blocks"> = {
-  name: "Aldren Vale",
+  name: "Gui",
   vocation: "Master Sorcerer",
-  world: "Antica",
+  world: "Descubra",
   avatarUrl: null,
   frameTier: "veterano",
   level: 1369,
@@ -54,7 +54,7 @@ const SAMPLE: Omit<OverlayData, "style" | "color" | "opacity" | "blocks"> = {
   latestAchievement: { id: "a_grande_conta", tier: "veterano" },
   personalRecord: { xp: 407_550_000, date: "2026-10-12" },
   lastHunt: {
-    name: "Falcon Bastion",
+    name: "Unhallowed Crypt",
     minutes: 95,
     xp: 23_400_000,
     xpPerHour: 14_780_000,
