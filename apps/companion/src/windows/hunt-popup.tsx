@@ -1,7 +1,10 @@
 import { listen } from "@tauri-apps/api/event";
 import {
+  applyPlayerMappings,
   calculateTransfers,
   extractSessionData,
+  getAvailableMappingDestinations,
+  isMappingDestination,
   parseSessionData,
   type SessionData,
   transferCommand,
@@ -76,10 +79,40 @@ function Actions({
 /** Who pays whom to even out the party, one copyable command per transfer. */
 function Transfers({ session }: { session: SessionData }) {
   const [copied, setCopied] = useState<number | null>(null);
-  const { transfers, profitEach } = useMemo(
-    () => calculateTransfers(session.players),
-    [session.players],
+  const [grouping, setGrouping] = useState(false);
+  const [mappings, setMappings] = useState<Record<string, string>>({});
+  const [expenses, setExpenses] = useState<Record<string, number>>({});
+
+  // Characters played by the same person count as one participant: the
+  // balance of each one is added to the character it is counted under.
+  const { transfers, profitEach } = useMemo(() => {
+    const merged = applyPlayerMappings(
+      session.players,
+      grouping ? mappings : undefined,
+    );
+    return calculateTransfers(
+      merged.map((player) => ({
+        ...player,
+        balance: player.balance - (expenses[player.name] || 0),
+      })),
+    );
+  }, [session.players, grouping, mappings, expenses]);
+
+  const names = useMemo(
+    () =>
+      applyPlayerMappings(session.players, grouping ? mappings : undefined).map(
+        (player) => player.name,
+      ),
+    [session.players, grouping, mappings],
   );
+
+  const setMapping = (source: string, destination: string) =>
+    setMappings((current) => {
+      const next = { ...current };
+      if (destination === source) delete next[source];
+      else next[source] = destination;
+      return next;
+    });
 
   const copy = (command: string, index: number) => {
     navigator.clipboard
@@ -91,29 +124,105 @@ function Transfers({ session }: { session: SessionData }) {
       .catch(() => {});
   };
 
-  if (transfers.length === 0) return null;
   return (
     <section className="transfers">
       <p className="row-label">
         Transfers · cada um fica com{" "}
         <span className="mono">{formatGold(profitEach)}</span>
       </p>
-      <ul className="players">
-        {transfers.map((transfer, index) => (
-          <li key={`${transfer.from}-${transfer.to}`}>
-            <span className="transfer-who">
-              <strong>{transfer.from}</strong> → {transfer.to}
-              <code className="mono">{transferCommand(transfer)}</code>
-            </span>
-            <button
-              className="button ghost"
-              onClick={() => copy(transferCommand(transfer), index)}
-            >
-              {copied === index ? "Copiado" : "Copiar"}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {transfers.length === 0 ? (
+        <p className="muted">Ninguém precisa transferir.</p>
+      ) : (
+        <ul className="players">
+          {transfers.map((transfer, index) => (
+            <li key={`${transfer.from}-${transfer.to}`}>
+              <span className="transfer-who">
+                <strong>{transfer.from}</strong> → {transfer.to}
+                <code className="mono">{transferCommand(transfer)}</code>
+              </span>
+              <button
+                className="button ghost"
+                onClick={() => copy(transferCommand(transfer), index)}
+              >
+                {copied === index ? "Copiado" : "Copiar"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <details className="advanced">
+        <summary>Avançado</summary>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={grouping}
+            onChange={(event) => {
+              setGrouping(event.target.checked);
+              if (!event.target.checked) setMappings({});
+            }}
+          />
+          <span>
+            Agrupar personagens
+            <small className="muted">
+              Redireciona o balance de um personagem para outro, para quem joga
+              com mais de um na party.
+            </small>
+          </span>
+        </label>
+        {grouping && (
+          <ul className="players">
+            {session.players.map((player) => (
+              <li key={player.name}>
+                <span>{player.name}</span>
+                <select
+                  aria-label={`Contabilizar ${player.name} em`}
+                  value={mappings[player.name] || player.name}
+                  disabled={isMappingDestination(player.name, mappings)}
+                  onChange={(event) =>
+                    setMapping(player.name, event.target.value)
+                  }
+                >
+                  <option value={player.name}>Próprio (separado)</option>
+                  {getAvailableMappingDestinations(
+                    session.players,
+                    mappings,
+                    player.name,
+                  ).map((destination) => (
+                    <option key={destination.name} value={destination.name}>
+                      {destination.name}
+                    </option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p className="row-label">Gastos extras (gp)</p>
+        <ul className="players">
+          {names.map((name) => (
+            <li key={name}>
+              <span>{name}</span>
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                placeholder="0"
+                aria-label={`Gasto extra de ${name}`}
+                value={expenses[name] || ""}
+                onChange={(event) => {
+                  const value = parseInt(event.target.value, 10);
+                  setExpenses((current) => ({
+                    ...current,
+                    [name]: Number.isNaN(value) ? 0 : Math.max(0, value),
+                  }));
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

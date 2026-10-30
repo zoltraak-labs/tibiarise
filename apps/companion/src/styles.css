@@ -672,3 +672,41 @@ input:focus-visible {
   font-size: 12px;
   text-overflow: ellipsis;
 }
+
+.advanced {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.advanced summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.advanced[open] summary {
+  margin-bottom: 8px;
+}
+
+.advanced .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.advanced .check span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.advanced select,
+.advanced input[type="number"] {
+  width: 140px;
+  padding: 5px 8px;
+  border: 1px solid var(--paper-4);
+  border-radius: 8px;
+  background: var(--paper-2);
+  user-select: text;
+}
