@@ -914,7 +914,13 @@
         "step2": "2. Paste log here or click Paste button"
       },
       "advanced": {
-        "title": "Adjustments"
+        "title": "Adjustments",
+        "aggregationLabel": "Group characters",
+        "description": "Redirect the balance of one character to another, for people who play more than one character in the party, so they count as one participant in the split.",
+        "mappingLabel": "Count {name} under",
+        "ownCharacter": "Self (separate)",
+        "awaitingSession": "Paste a valid Party Hunt log to configure its characters.",
+        "summary": "{count, plural, one {# grouping applied} other {# groupings applied}}"
       },
       "result": {
         "restoreFor": "Add back {name} to the split",

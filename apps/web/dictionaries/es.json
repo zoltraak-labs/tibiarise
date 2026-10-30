@@ -914,7 +914,13 @@
         "step2": "2. Pega el log aquí o haz clic en el botón de pegar"
       },
       "advanced": {
-        "title": "Ajustes"
+        "title": "Ajustes",
+        "aggregationLabel": "Agrupar personajes",
+        "description": "Redirige el balance de un personaje a otro, para quien juega con más de un personaje en la party, y cuenta como una sola participación en el split.",
+        "mappingLabel": "Contabilizar {name} en",
+        "ownCharacter": "Propio (separado)",
+        "awaitingSession": "Pega un Party Hunt válido para configurar los personajes.",
+        "summary": "{count, plural, one {# agrupación aplicada} other {# agrupaciones aplicadas}}"
       },
       "result": {
         "restoreFor": "Volver a poner a {name} en el reparto",
