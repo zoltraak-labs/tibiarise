@@ -34,6 +34,7 @@ const SELECT = {
   blocks: true,
   alertsEnabled: true,
   alertTypes: true,
+  lastSeenAt: true,
 } as const;
 
 type Row = {
@@ -47,6 +48,7 @@ type Row = {
   blocks: unknown;
   alertsEnabled: boolean;
   alertTypes: CharacterEventType[];
+  lastSeenAt: Date | null;
 };
 
 /** A stored overlay with its loose columns read into the studio's types. */

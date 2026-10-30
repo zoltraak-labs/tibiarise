@@ -42,9 +42,11 @@ import {
   type OverlayColor,
   type OverlayLayout,
   type OverlayStyle,
+  overlaySnapshot,
 } from "@/domains/overlay";
 import type { RiseCardData } from "@/domains/rise-card";
 import { Link } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 
@@ -61,9 +63,11 @@ type Overlay = {
   blocks: OverlayLayout;
   alertsEnabled: boolean;
   alertTypes: EventType[];
+  /** Last time OBS loaded this overlay, ISO. */
+  lastSeenAt: string | null;
 };
 
-type Draft = Omit<Overlay, "id" | "token">;
+type Draft = Omit<Overlay, "id" | "token" | "lastSeenAt">;
 
 type Preview = OverlayPayload & {
   card?: RiseCardData;
@@ -107,7 +111,30 @@ function newDraft(characterId: string): Draft {
   };
 }
 
-const toDraft = ({ id: _id, token: _token, ...draft }: Overlay): Draft => draft;
+const toDraft = ({
+  id: _id,
+  token: _token,
+  lastSeenAt: _lastSeenAt,
+  ...draft
+}: Overlay): Draft => draft;
+
+/** OBS reloads the data every 5 minutes, so a recent mark means it is open now. */
+const ON_AIR_MS = 15 * 60 * 1000;
+
+function useObsStatus(lastSeenAt: string | null | undefined) {
+  const t = useTranslations("Dashboard.Overlay");
+  const locale = useLocale();
+  if (!lastSeenAt) return { live: false, text: t("obsNever") };
+  const ago = Date.now() - Date.parse(lastSeenAt);
+  if (ago < ON_AIR_MS) return { live: true, text: t("obsLive") };
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const hours = Math.round(ago / 3_600_000);
+  const time =
+    hours < 24
+      ? rtf.format(-hours, "hour")
+      : rtf.format(-Math.round(hours / 24), "day");
+  return { live: false, text: t("obsSeen", { time }) };
+}
 
 /** Scales the fixed 1920×1080 scene to the width of its 16:9 frame. */
 function ScaledScene({
@@ -360,6 +387,13 @@ export function StreamersStudioView({
       setSelectedId(overlay.id);
       setDraft(toDraft(overlay));
       toast.success(t(selected ? "saved" : "linkCreated"));
+      track(
+        selected ? "overlay_saved" : "overlay_created",
+        overlaySnapshot(overlay, {
+          companionPaired,
+          overlayCount: (overlays?.length ?? 0) + (selected ? 0 : 1),
+        }),
+      );
     } finally {
       setSaving(false);
     }
@@ -384,6 +418,7 @@ export function StreamersStudioView({
     setSelectedId(rest[0]?.id ?? null);
     setDraft(rest[0] ? toDraft(rest[0]) : newDraft(firstCharacter));
     toast.success(t("deleted"));
+    track("overlay_deleted", { overlay_count: rest.length });
   };
 
   const regenerate = async () => {
@@ -401,10 +436,16 @@ export function StreamersStudioView({
         ),
       );
       toast.success(t("regenerated"));
+      track("overlay_link_regenerated");
     }
   };
 
   const fireTest = async () => {
+    track("overlay_test_alert_fired", {
+      type: testType,
+      companion_paired: companionPaired,
+      saved: Boolean(selected),
+    });
     setTestAlert({
       id: `preview-${Date.now()}`,
       type: testType,
@@ -439,6 +480,8 @@ export function StreamersStudioView({
   const shownLink = linkBase
     ? `${linkBase.replace(/^https?:\/\//, "")}${selected?.token ?? t("linkPlaceholder")}`
     : "";
+
+  const obsStatus = useObsStatus(selected?.lastSeenAt);
 
   const sceneData: OverlayData | null = useMemo(
     () =>
@@ -906,6 +949,9 @@ export function StreamersStudioView({
             onClick={() => {
               void navigator.clipboard?.writeText(link);
               toast.success(t("copied"));
+              track("overlay_link_copied", {
+                overlay_count: overlays?.length ?? 0,
+              });
             }}
             className="h-11 cursor-pointer rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0D0E10]"
           >
@@ -922,6 +968,18 @@ export function StreamersStudioView({
           </button>
         )}
       </div>
+      {selected && (
+        <p className="flex items-center gap-2 text-[13px] text-ink-3">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "size-2 rounded-full",
+              obsStatus.live ? "bg-[#3CCB7F]" : "bg-ink-3/50",
+            )}
+          />
+          {obsStatus.text}
+        </p>
+      )}
       {!selected && (
         <p className="text-[13px] text-ink-3">{t("generateHint")}</p>
       )}
@@ -981,7 +1039,10 @@ export function StreamersStudioView({
             key={value}
             type="button"
             aria-pressed={tab === value}
-            onClick={() => setTab(value)}
+            onClick={() => {
+              setTab(value);
+              track("studio_tab_changed", { tab: value });
+            }}
             className={cn(
               "h-11 cursor-pointer whitespace-nowrap rounded-full px-4 text-[14px] transition-colors sm:h-9",
               tab === value

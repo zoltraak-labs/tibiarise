@@ -1,0 +1,130 @@
+"use client";
+
+import { getCookie } from "cookies-next/client";
+import posthog from "posthog-js";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  hasAnalyticsConsent,
+} from "@/lib/analytics-consent";
+
+/**
+ * Every product event TibiaRise sends, with its properties. Names are
+ * object_action in snake_case. Properties never hold an email, a character
+ * name or an overlay token.
+ */
+export type AnalyticsEvents = {
+  // Activation funnel
+  character_searched: { source: "home" | "palette" | "not_found" };
+  character_not_found: Record<string, never>;
+  login_completed: { method: LoginMethod };
+  character_verified: Record<string, never>;
+  profit_entry_added: {
+    source: "site";
+    has_xp: boolean;
+    has_duration: boolean;
+    with_prey_or_boost: boolean;
+  };
+  party_created: Record<string, never>;
+  onboarding_dismissed: Record<string, never>;
+
+  // Streamers landing
+  streamers_cta_clicked: {
+    location: "hero" | "modes" | "final";
+    target: "studio" | "companion";
+  };
+  streamers_demo_changed: { control: "surface" | "color"; value: string };
+
+  // Stream studio
+  studio_tab_changed: { tab: string };
+  overlay_created: OverlaySnapshot;
+  overlay_saved: OverlaySnapshot;
+  overlay_link_copied: { overlay_count: number };
+  overlay_test_alert_fired: {
+    type: string;
+    companion_paired: boolean;
+    saved: boolean;
+  };
+  overlay_link_regenerated: Record<string, never>;
+  overlay_deleted: { overlay_count: number };
+  stream_kit_asset_used: { asset: string; action: "copy" | "download" };
+};
+
+export type LoginMethod = "google" | "discord" | "email";
+
+export type OverlaySnapshot = {
+  blocks_on: string[];
+  block_positions: Record<string, string>;
+  block_sizes: Record<string, string>;
+  bar_variant: string;
+  style: string;
+  opacity: number;
+  color_type: "preset" | "custom";
+  color: string;
+  alerts_enabled: boolean;
+  alert_types_count: number;
+  companion_paired: boolean;
+  overlay_count: number;
+};
+
+/** Sends only after PostHog loaded and the visitor accepted analytics cookies. */
+function ready() {
+  return (
+    Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY) &&
+    posthog.__loaded &&
+    hasAnalyticsConsent(getCookie(ANALYTICS_CONSENT_COOKIE))
+  );
+}
+
+export function track<E extends keyof AnalyticsEvents>(
+  event: E,
+  ...[properties]: AnalyticsEvents[E] extends Record<string, never>
+    ? []
+    : [AnalyticsEvents[E]]
+) {
+  if (!ready()) return;
+  posthog.capture(event, properties);
+}
+
+/** Ties this browser to the signed-in person and updates their properties. */
+export function identify(id: string, traits: Record<string, unknown> | null) {
+  if (!ready()) return;
+  posthog.identify(id, traits ?? undefined);
+}
+
+/** Properties added to every event from here on. */
+export function registerContext(context: Record<string, unknown>) {
+  if (!ready()) return;
+  posthog.register(context);
+}
+
+/** On sign out: the next visitor on this browser is anonymous again. */
+export function resetAnalytics() {
+  if (!ready()) return;
+  posthog.reset();
+}
+
+const LOGIN_METHOD_KEY = "tibiarise-login-method";
+
+/**
+ * Login leaves the site (Google, Discord) or reloads it (email code), so the
+ * method is kept for the page where the session shows up.
+ */
+export function rememberLoginMethod(method: LoginMethod) {
+  try {
+    sessionStorage.setItem(LOGIN_METHOD_KEY, method);
+  } catch {
+    // Private mode: the login still works, it just is not tracked.
+  }
+}
+
+export function takeLoginMethod(): LoginMethod | null {
+  try {
+    const value = sessionStorage.getItem(LOGIN_METHOD_KEY);
+    sessionStorage.removeItem(LOGIN_METHOD_KEY);
+    return value === "google" || value === "discord" || value === "email"
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}

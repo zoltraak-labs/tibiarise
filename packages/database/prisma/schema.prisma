@@ -122,6 +122,8 @@ model OverlayConfig {
     /// A test alert the owner fired from the studio; the OBS overlay shows it once.
     testAlertAt   DateTime?
     testAlertType CharacterEventType?
+    /// Last time OBS loaded this overlay's data, written at most every 10 minutes.
+    lastSeenAt    DateTime?
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
     user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)

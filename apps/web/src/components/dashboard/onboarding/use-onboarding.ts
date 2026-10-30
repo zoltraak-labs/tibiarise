@@ -13,6 +13,7 @@ import {
   type OnboardingState,
 } from "@/domains/onboarding/onboarding";
 import type { OnboardingActionResult } from "@/domains/onboarding/onboarding-actions";
+import { track } from "@/lib/analytics";
 
 /**
  * The guide's state on the overview. Buttons update it at once and save in
@@ -37,7 +38,10 @@ export function useOnboarding(initial: OnboardingState) {
   return {
     view: getOnboardingView({ ...flags, progress: initial.progress }),
     start: () => save({ ...flags, started: true }, startOnboardingAction),
-    dismiss: () => save({ ...flags, dismissed: true }, dismissOnboardingAction),
+    dismiss: () => {
+      track("onboarding_dismissed");
+      return save({ ...flags, dismissed: true }, dismissOnboardingAction);
+    },
     reopen: () =>
       save({ started: true, dismissed: false }, reopenOnboardingAction),
   };

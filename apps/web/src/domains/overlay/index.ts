@@ -248,3 +248,40 @@ export function withTestAlert<A extends { id: string }>(
     cursor: test.at > poll.cursor ? test.at : poll.cursor,
   };
 }
+
+/**
+ * What an overlay looks like, for product analytics: which blocks are on and
+ * where, and the look. No name, character or token.
+ */
+export function overlaySnapshot(
+  overlay: {
+    style: OverlayStyle;
+    color: OverlayColor;
+    opacity: number;
+    blocks: OverlayLayout;
+    alertsEnabled: boolean;
+    alertTypes: readonly string[];
+  },
+  context: { companionPaired: boolean; overlayCount: number },
+) {
+  const on = OVERLAY_BLOCKS.filter((block) => overlay.blocks[block].on);
+  const custom = overlay.color.startsWith("#");
+  return {
+    blocks_on: on,
+    block_positions: Object.fromEntries(
+      on.map((block) => [block, overlay.blocks[block].corner]),
+    ),
+    block_sizes: Object.fromEntries(
+      on.map((block) => [block, overlay.blocks[block].size]),
+    ),
+    bar_variant: overlay.blocks.characterBar.variant,
+    style: overlay.style,
+    opacity: overlay.opacity,
+    color_type: custom ? ("custom" as const) : ("preset" as const),
+    color: overlay.color,
+    alerts_enabled: overlay.alertsEnabled,
+    alert_types_count: overlay.alertTypes.length,
+    companion_paired: context.companionPaired,
+    overlay_count: context.overlayCount,
+  };
+}

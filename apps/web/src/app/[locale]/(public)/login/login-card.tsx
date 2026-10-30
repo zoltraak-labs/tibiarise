@@ -10,6 +10,7 @@ import {
   verifyLoginCodeAction,
 } from "@/app/actions/auth.action";
 import { Link } from "@/i18n/routing";
+import { rememberLoginMethod, takeLoginMethod } from "@/lib/analytics";
 
 const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
 const GRID_MASK = "radial-gradient(70% 80% at 50% 0%, #000, transparent 75%)";
@@ -76,8 +77,12 @@ function EmailCodeForm({ callbackUrl }: { callbackUrl: string }) {
   const verify = () =>
     startTransition(async () => {
       setError(null);
+      rememberLoginMethod("email");
       const { ok } = await verifyLoginCodeAction(email, code, callbackUrl);
-      if (!ok) setError(t("codeError"));
+      if (!ok) {
+        takeLoginMethod();
+        setError(t("codeError"));
+      }
     });
 
   return (
@@ -219,7 +224,10 @@ export function LoginCard({ callbackUrl }: { callbackUrl: string }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() => startTransition(() => signInGoogleAction(callbackUrl))}
+          onClick={() => {
+            rememberLoginMethod("google");
+            startTransition(() => signInGoogleAction(callbackUrl));
+          }}
           className="press relative inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-brand px-6 text-[16px] font-semibold text-[#0d0e10] transition-[filter,transform] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] disabled:cursor-wait disabled:opacity-70"
         >
           <span className="flex size-7 items-center justify-center rounded-full bg-white">
@@ -231,9 +239,10 @@ export function LoginCard({ callbackUrl }: { callbackUrl: string }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() =>
-            startTransition(() => signInDiscordAction(callbackUrl))
-          }
+          onClick={() => {
+            rememberLoginMethod("discord");
+            startTransition(() => signInDiscordAction(callbackUrl));
+          }}
           className={PROVIDER_BUTTON}
         >
           <span className="flex size-7 items-center justify-center rounded-full bg-white">
