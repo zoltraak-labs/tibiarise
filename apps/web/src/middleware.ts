@@ -52,6 +52,7 @@ export const config = {
     "/character/:path*",
     "/party/:path*",
     "/world/:path*",
+    "/companion",
     "/privacy",
     "/terms",
     "/support",
