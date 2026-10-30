@@ -1,8 +1,10 @@
 import { listen } from "@tauri-apps/api/event";
 import {
+  calculateTransfers,
   extractSessionData,
   parseSessionData,
   type SessionData,
+  transferCommand,
 } from "@tibiarise/shared/utils";
 import { useEffect, useMemo, useState } from "react";
 import { commands, formatGold, type HuntOffer } from "../lib/companion";
@@ -71,6 +73,51 @@ function Actions({
   );
 }
 
+/** Who pays whom to even out the party, one copyable command per transfer. */
+function Transfers({ session }: { session: SessionData }) {
+  const [copied, setCopied] = useState<number | null>(null);
+  const { transfers, profitEach } = useMemo(
+    () => calculateTransfers(session.players),
+    [session.players],
+  );
+
+  const copy = (command: string, index: number) => {
+    navigator.clipboard
+      .writeText(command)
+      .then(() => {
+        setCopied(index);
+        setTimeout(() => setCopied(null), 1800);
+      })
+      .catch(() => {});
+  };
+
+  if (transfers.length === 0) return null;
+  return (
+    <section className="transfers">
+      <p className="row-label">
+        Transfers · cada um fica com{" "}
+        <span className="mono">{formatGold(profitEach)}</span>
+      </p>
+      <ul className="players">
+        {transfers.map((transfer, index) => (
+          <li key={`${transfer.from}-${transfer.to}`}>
+            <span className="transfer-who">
+              <strong>{transfer.from}</strong> → {transfer.to}
+              <code className="mono">{transferCommand(transfer)}</code>
+            </span>
+            <button
+              className="button ghost"
+              onClick={() => copy(transferCommand(transfer), index)}
+            >
+              {copied === index ? "Copiado" : "Copiar"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PartyForm({
   offer,
   session,
@@ -123,6 +170,8 @@ function PartyForm({
           ))}
         </ul>
       </section>
+
+      <Transfers session={session} />
 
       {offer.parties.length === 0 ? (
         <p className="notice">
