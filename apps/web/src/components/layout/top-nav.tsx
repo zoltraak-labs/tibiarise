@@ -36,6 +36,11 @@ export const NAV_ITEMS = [
     isActive: (path: string) => path.startsWith("/tools"),
   },
   {
+    href: "/streamers",
+    key: "streamers",
+    isActive: (path: string) => path.startsWith("/streamers"),
+  },
+  {
     href: "/dashboard",
     key: "account",
     isActive: (path: string) => path.startsWith("/dashboard"),

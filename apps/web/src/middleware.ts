@@ -53,6 +53,8 @@ export const config = {
     "/party/:path*",
     "/world/:path*",
     "/companion",
+    "/streamers",
+    "/streamers/:path*",
     "/privacy",
     "/terms",
     "/support",

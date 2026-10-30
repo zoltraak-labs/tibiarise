@@ -56,7 +56,7 @@ test("settings read the owner's verified characters and overlay", async () => {
         },
       },
       overlayConfig: {
-        findUnique: async () => ({
+        findFirst: async () => ({
           alertsEnabled: true,
           alertTypes: ["LEVEL_UP"],
         }),

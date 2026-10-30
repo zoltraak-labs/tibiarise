@@ -14,13 +14,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { CHARACTER_EVENT_TYPES } from "@/domains/companion/accept-events";
 import { Link } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
 
 type EventType = (typeof CHARACTER_EVENT_TYPES)[number];
 
 interface Settings {
   characters: { id: string; name: string; timelineHiddenTypes: EventType[] }[];
-  overlay: { alertsEnabled: boolean; alertTypes: EventType[] } | null;
 }
 
 const CARD = "rounded-[32px] bg-paper-2 px-6 py-2 shadow-[var(--shadow)]";
@@ -30,13 +28,11 @@ function TypeSwitch({
   id,
   label,
   checked,
-  disabled,
   onChange,
 }: {
   id: string;
   label: string;
   checked: boolean;
-  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
@@ -45,12 +41,7 @@ function TypeSwitch({
       className="flex cursor-pointer items-center justify-between gap-3 border-b border-border py-3 last:border-b-0"
     >
       <span className="font-medium text-ink">{label}</span>
-      <Switch
-        id={id}
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={onChange}
-      />
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </label>
   );
 }
@@ -94,14 +85,6 @@ export function CompanionSettings() {
                 }
               : character,
           ),
-          overlay: current.overlay && {
-            alertsEnabled:
-              (body.alertsEnabled as boolean | undefined) ??
-              current.overlay.alertsEnabled,
-            alertTypes:
-              (body.alertTypes as EventType[] | undefined) ??
-              current.overlay.alertTypes,
-          },
         };
       });
     },
@@ -113,7 +96,6 @@ export function CompanionSettings() {
     data?.characters.find((item) => item.id === characterId) ??
     data?.characters[0];
   const hidden = new Set(character?.timelineHiddenTypes ?? []);
-  const alertTypes = new Set(data?.overlay?.alertTypes ?? []);
 
   return (
     <>
@@ -168,56 +150,19 @@ export function CompanionSettings() {
       </section>
 
       <section aria-labelledby="companion-alerts" className={CARD}>
-        <div className="mt-4 flex items-baseline justify-between gap-3">
-          <h2
-            id="companion-alerts"
-            className="text-[18px] font-semibold tracking-[-0.02em] text-ink"
-          >
-            {t("alertsTitle")}
-          </h2>
-          <Link
-            href="/dashboard/overlay"
-            className="text-[13px] text-ink-3 hover:text-ink"
-          >
-            {t("goToOverlay")}
-          </Link>
-        </div>
-        <p className="mb-2 mt-0.5 text-[13px] text-ink-3">{t("alertsHint")}</p>
-        {data && !data.overlay && (
-          <p className="pb-4 text-[13px] text-ink-3">{t("noOverlay")}</p>
-        )}
-        {data?.overlay && (
-          <>
-            <TypeSwitch
-              id="alerts-enabled"
-              label={t("alertsEnabled")}
-              checked={data.overlay.alertsEnabled}
-              onChange={(enabled) => save.mutate({ alertsEnabled: enabled })}
-            />
-            <div
-              className={cn(!data.overlay.alertsEnabled && "opacity-50")}
-              aria-disabled={!data.overlay.alertsEnabled}
-            >
-              {CHARACTER_EVENT_TYPES.map((type) => (
-                <TypeSwitch
-                  key={type}
-                  id={`alert-${type}`}
-                  label={tTypes(type)}
-                  checked={alertTypes.has(type)}
-                  disabled={!data.overlay?.alertsEnabled}
-                  onChange={(on) =>
-                    save.mutate({
-                      alertTypes: on
-                        ? [...alertTypes, type]
-                        : [...alertTypes].filter((value) => value !== type),
-                    })
-                  }
-                />
-              ))}
-            </div>
-          </>
-        )}
-        <div className="h-2" />
+        <h2
+          id="companion-alerts"
+          className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-ink"
+        >
+          {t("alertsTitle")}
+        </h2>
+        <p className="mb-3 mt-0.5 text-[13px] text-ink-3">{t("alertsHint")}</p>
+        <Link
+          href="/streamers/studio"
+          className="mb-4 inline-flex h-11 items-center rounded-full bg-paper-3 px-4 text-[13px] text-ink hover:bg-paper-4"
+        >
+          {t("goToOverlay")}
+        </Link>
       </section>
     </>
   );

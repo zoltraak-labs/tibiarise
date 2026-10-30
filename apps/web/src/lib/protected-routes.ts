@@ -1,5 +1,9 @@
 /** Sections that need a signed-in user, without the locale prefix. */
-export const PROTECTED_ROUTES = ["/dashboard", "/settings"];
+export const PROTECTED_ROUTES = [
+  "/dashboard",
+  "/settings",
+  "/streamers/studio",
+];
 
 /**
  * Whether a path is a protected section or below it, with or without a
