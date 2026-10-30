@@ -49,6 +49,22 @@ Internal UI components in `packages/ui/src/components/`:
 - Mobile safe area: `pb-[calc(6rem+env(safe-area-inset-bottom))]`
 - Tables: horizontal scroll in named regions with `overflow-x-auto`
 
+## Loading States
+
+Every wait gets feedback within 150ms. Pick the state by what is already on screen:
+
+| Situation | Pattern |
+| --- | --- |
+| Route has nothing to show yet | `loading.tsx` with a `Skeleton` shaped like the final layout (same cards, same row heights) |
+| Component's first fetch | Same: a layout-shaped `Skeleton`, wrapped in `role="status"` with a label |
+| Filter, tab, period or page change with data on screen | Keep the old result, wrap it in `Pending` (dims after 150ms, `LoadingBar` above, `aria-busy`) |
+| Button that submits or mutates | Disable it and show the in-flight label or spinner on the button itself |
+| Clicked control | Shows its new selected state immediately, before the data lands |
+
+- Never blank the page or swap to a skeleton when the user changes a filter; the old data is the best placeholder.
+- Filters that live in the URL update it with `window.history.pushState` and fetch on the client (React Query with `placeholderData: keepPreviousData`). `router.push` re-renders the server page and gives no feedback until it finishes. When a server round trip is needed, wrap it in `useTransition` and drive `Pending` from `isPending`.
+- Headings and counts describe the rows on screen, not the filter that is still loading.
+
 ## Reduced Motion
 
 - `motion-reduce:animate-none` on all decorative animations

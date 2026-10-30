@@ -634,7 +634,8 @@
     "breadcrumbHome": "Home",
     "tableTitle": "{world} · {period}",
     "tableMeta": "{count} characters · updated {date}",
-    "showMore": "Show {n} more"
+    "showMore": "Show {n} more",
+    "loading": "Loading ranking"
   },
   "SupportPage": {
     "title": "Support <brand>TibiaRise</brand>",
