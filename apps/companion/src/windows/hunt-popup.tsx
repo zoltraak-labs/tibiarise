@@ -227,6 +227,48 @@ function Transfers({ session }: { session: SessionData }) {
   );
 }
 
+/**
+ * The hunt name, with a box to keep it: a kept name is filled in the next
+ * time a session is copied, until the player changes it.
+ */
+function HuntNameField({
+  name,
+  preferred,
+  placeholder,
+  onName,
+  onPreferred,
+}: {
+  name: string;
+  preferred: boolean;
+  placeholder: string;
+  onName: (name: string) => void;
+  onPreferred: (preferred: boolean) => void;
+}) {
+  return (
+    <div className="name-field">
+      <label className="field">
+        <span className="row-label">Nome da hunt</span>
+        <input
+          type="text"
+          maxLength={255}
+          placeholder={placeholder}
+          value={name}
+          onChange={(event) => onName(event.target.value)}
+        />
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={preferred}
+          disabled={!name.trim()}
+          onChange={(event) => onPreferred(event.target.checked)}
+        />
+        <span>Usar sempre este nome</span>
+      </label>
+    </div>
+  );
+}
+
 function PartyForm({
   offer,
   session,
@@ -235,6 +277,10 @@ function PartyForm({
   session: SessionData;
 }) {
   const [partyId, setPartyId] = useState(offer.defaultPartyId ?? "");
+  const [huntName, setHuntName] = useState(offer.preferredPartyHuntName ?? "");
+  const [preferred, setPreferred] = useState(
+    Boolean(offer.preferredPartyHuntName),
+  );
   const { saving, error, run } = useSaving(partyErrors);
 
   return (
@@ -304,12 +350,28 @@ function PartyForm({
         </label>
       )}
 
+      <HuntNameField
+        name={huntName}
+        preferred={preferred}
+        placeholder={`Hunt ${session.dateFrom.slice(0, 10)}`}
+        onName={setHuntName}
+        onPreferred={setPreferred}
+      />
+
       {error && <p className="notice warn">{error}</p>}
 
       <Actions
         saving={saving}
         canSave={Boolean(partyId)}
-        onSave={() => run(() => commands.saveHunt(partyId))}
+        onSave={() =>
+          run(() =>
+            commands.saveHunt(
+              partyId,
+              huntName.trim() || null,
+              preferred && Boolean(huntName.trim()),
+            ),
+          )
+        }
       />
     </>
   );
@@ -332,7 +394,10 @@ function SoloForm({
   session: SoloSession;
 }) {
   const [character, setCharacter] = useState(offer.defaultCharacter ?? "");
-  const [huntName, setHuntName] = useState("");
+  const [huntName, setHuntName] = useState(offer.preferredSoloHuntName ?? "");
+  const [preferred, setPreferred] = useState(
+    Boolean(offer.preferredSoloHuntName),
+  );
   const [wildcards, setWildcards] = useState("0");
   const [boosts, setBoosts] = useState("0");
   const { saving, error, run } = useSaving(soloErrors);
@@ -384,16 +449,13 @@ function SoloForm({
               ))}
             </select>
           </label>
-          <label className="field">
-            <span className="row-label">Nome da hunt</span>
-            <input
-              type="text"
-              maxLength={255}
-              placeholder={`Hunt ${session.date}`}
-              value={huntName}
-              onChange={(event) => setHuntName(event.target.value)}
-            />
-          </label>
+          <HuntNameField
+            name={huntName}
+            preferred={preferred}
+            placeholder={`Hunt ${session.date}`}
+            onName={setHuntName}
+            onPreferred={setPreferred}
+          />
           <div className="field-row">
             <label className="field">
               <span className="row-label">Prey Wildcards</span>
@@ -443,6 +505,7 @@ function SoloForm({
               huntName: huntName.trim() || null,
               preyWildcards: preyWildcards ?? 0,
               boostTibiaCoins: boostTibiaCoins ?? 0,
+              preferred: preferred && Boolean(huntName.trim()),
             }),
           )
         }

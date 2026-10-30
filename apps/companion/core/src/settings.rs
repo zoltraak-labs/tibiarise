@@ -20,6 +20,11 @@ pub struct Settings {
     pub last_party_id: Option<String>,
     /// The character a solo hunt was last saved to.
     pub last_character: Option<String>,
+    /// The hunt name the popup fills in for party sessions until the player
+    /// changes it, set when they mark it as the preferred one.
+    pub preferred_party_hunt_name: Option<String>,
+    /// The same for solo sessions.
+    pub preferred_solo_hunt_name: Option<String>,
     /// Only changed for development against a local server.
     pub server_url: Option<String>,
 }
@@ -34,9 +39,19 @@ impl Default for Settings {
             autostart_initialized: false,
             last_party_id: None,
             last_character: None,
+            preferred_party_hunt_name: None,
+            preferred_solo_hunt_name: None,
             server_url: None,
         }
     }
+}
+
+/// The hunt name to keep as the preferred one after a save: the trimmed name
+/// when the player marked it, nothing (so the choice is forgotten) otherwise.
+pub fn preferred_hunt_name(name: Option<&str>, preferred: bool) -> Option<String> {
+    name.map(str::trim)
+        .filter(|name| preferred && !name.is_empty())
+        .map(str::to_string)
 }
 
 impl Settings {
@@ -112,6 +127,14 @@ mod tests {
         let partial = Settings::load(&path);
         assert!(partial.paused);
         assert!(partial.clipboard_enabled);
+    }
+
+    #[test]
+    fn a_hunt_name_is_kept_only_when_marked_preferred() {
+        assert_eq!(preferred_hunt_name(Some("  Thais Demons "), true).as_deref(), Some("Thais Demons"));
+        assert_eq!(preferred_hunt_name(Some("Thais Demons"), false), None);
+        assert_eq!(preferred_hunt_name(Some("   "), true), None);
+        assert_eq!(preferred_hunt_name(None, true), None);
     }
 
     #[test]
