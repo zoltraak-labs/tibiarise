@@ -634,7 +634,8 @@
     "breadcrumbHome": "Inicio",
     "tableTitle": "{world} · {period}",
     "tableMeta": "{count} personajes · actualizado {date}",
-    "showMore": "Mostrar {n} más"
+    "showMore": "Mostrar {n} más",
+    "loading": "Cargando ranking"
   },
   "SupportPage": {
     "title": "Apoya a <brand>TibiaRise</brand>",

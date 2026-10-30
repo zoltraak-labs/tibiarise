@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { createContext, createElement, useContext } from "react";
 import type { ExperienceByWorld } from "@/models/experience-by-world.model";
@@ -39,18 +39,50 @@ const getExperienceByWorld = async (world: string, filter: string) => {
   return experienceByWorld;
 };
 
-export const useGetExperienceByWorld = () => {
+/**
+ * The ranking the page is asking for: the URL first (filters update it in
+ * place), else what the server resolved (remembered or default world).
+ */
+export const useRankingParams = () => {
   const searchParams = useSearchParams();
   const serverRanking = useContext(RankingContext);
-  const world = serverRanking?.world || searchParams.get("world");
-  const filter = serverRanking?.period || searchParams.get("filter");
+  return {
+    world: searchParams.get("world") || serverRanking?.world || "",
+    period: (
+      searchParams.get("filter") ||
+      serverRanking?.period ||
+      "daily"
+    ).toLowerCase(),
+  };
+};
+
+/**
+ * Switches world or period without a server round trip: Next syncs
+ * useSearchParams with the native history API, the query below fetches the
+ * new key, and the last result stays on screen (isPlaceholderData) until
+ * the new one lands.
+ */
+export const setRankingParams = (world: string, period: string) => {
+  const url = `${window.location.pathname}?world=${encodeURIComponent(world)}&filter=${period}`;
+  window.history.pushState(null, "", url);
+};
+
+export const useGetExperienceByWorld = () => {
+  const serverRanking = useContext(RankingContext);
+  const { world, period } = useRankingParams();
+  const fromServer =
+    serverRanking?.initialData &&
+    serverRanking.world === world &&
+    serverRanking.period.toLowerCase() === period;
 
   return useQuery<ExperienceByWorld>({
-    queryKey: ["world", world, filter?.toLowerCase()],
-    queryFn: () =>
-      getExperienceByWorld(String(world), String(filter).toLowerCase()),
-    enabled: !!world && !!filter,
-    initialData: serverRanking?.initialData ?? undefined,
+    queryKey: ["world", world, period],
+    queryFn: () => getExperienceByWorld(world, period),
+    enabled: !!world && !!period,
+    initialData: fromServer
+      ? (serverRanking.initialData ?? undefined)
+      : undefined,
+    placeholderData: keepPreviousData,
     retry: 1,
     staleTime: 1000 * 60 * 5,
   });
