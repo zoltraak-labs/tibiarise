@@ -9,6 +9,7 @@ import {
   LAST_HUNT_MAX_AGE_MS,
   parseColor,
   parseLayout,
+  parseLook,
   withTestAlert,
 } from ".";
 
@@ -152,4 +153,27 @@ test("the cursor never moves back for a test alert", () => {
   );
   assert.equal(result.cursor, later);
   assert.equal(result.alerts.length, 2);
+});
+
+test("the old card and banner styles become a RiseCard block", () => {
+  const card = parseLook("card", { characterBar: true, goal: true });
+  assert.equal(card.style, "glass");
+  assert.deepEqual(card.blocks.riseCard, { on: true, size: "m", corner: "bl" });
+  assert.equal(card.blocks.characterBar.on, false);
+  assert.equal(card.blocks.goal.on, false);
+
+  const banner = parseLook("banner", {});
+  assert.equal(banner.blocks.riseBanner.on, true);
+  assert.equal(banner.blocks.riseCard.on, false);
+
+  const solid = parseLook("solid", { goal: true });
+  assert.equal(solid.style, "solid");
+  assert.equal(solid.blocks.goal.on, true);
+  assert.equal(parseLook("weird", null).style, "glass");
+});
+
+test("old rows have the RiseCard blocks off", () => {
+  const layout = parseLayout({ characterBar: true });
+  assert.equal(layout.riseCard.on, false);
+  assert.equal(layout.riseBanner.on, false);
 });

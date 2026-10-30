@@ -3,14 +3,8 @@
  * scene. Pure: no database, no React.
  */
 
-/** glass, solid and minimal style the blocks; card and banner swap them for the RiseCard. */
-export const OVERLAY_STYLES = [
-  "glass",
-  "solid",
-  "minimal",
-  "card",
-  "banner",
-] as const;
+/** The blocks' background. */
+export const OVERLAY_STYLES = ["glass", "solid", "minimal"] as const;
 export const COLOR_PRESETS = ["vocation", "brand", "gold", "green"] as const;
 export const OVERLAY_BLOCKS = [
   "characterBar",
@@ -18,6 +12,8 @@ export const OVERLAY_BLOCKS = [
   "latestAchievement",
   "personalRecord",
   "lastHunt",
+  "riseCard",
+  "riseBanner",
 ] as const;
 export const BLOCK_SIZES = ["s", "m", "l"] as const;
 export const CORNERS = ["tl", "tr", "bl", "br"] as const;
@@ -43,6 +39,8 @@ const HOME_CORNER: Record<OverlayBlock, Corner> = {
   latestAchievement: "br",
   personalRecord: "bl",
   lastHunt: "tl",
+  riseCard: "bl",
+  riseBanner: "bl",
 };
 
 /** What a new overlay starts with. */
@@ -52,6 +50,8 @@ export const DEFAULT_LAYOUT: OverlayLayout = {
   latestAchievement: { on: true, size: "m", corner: "br" },
   personalRecord: { on: false, size: "m", corner: "bl" },
   lastHunt: { on: false, size: "m", corner: "tl" },
+  riseCard: { on: false, size: "m", corner: "bl" },
+  riseBanner: { on: false, size: "m", corner: "bl" },
 };
 
 const SCALE: Record<BlockSize, number> = { s: 0.8, m: 1, l: 1.25 };
@@ -112,8 +112,33 @@ export function parseColor(value: unknown): OverlayColor {
     : "vocation";
 }
 
-export function parseStyle(value: unknown): OverlayStyle {
-  return oneOf(OVERLAY_STYLES, value) ?? "glass";
+/**
+ * Reads a stored style and layout together. Card and banner used to be
+ * styles that replaced every block; such overlays become the glass style
+ * with only that RiseCard block on, where it used to sit.
+ */
+export function parseLook(
+  style: unknown,
+  blocks: unknown,
+): { style: OverlayStyle; blocks: OverlayLayout } {
+  const legacy =
+    style === "card" ? "riseCard" : style === "banner" ? "riseBanner" : null;
+  if (!legacy) {
+    return {
+      style: oneOf(OVERLAY_STYLES, style) ?? "glass",
+      blocks: parseLayout(blocks),
+    };
+  }
+  const off = Object.fromEntries(
+    OVERLAY_BLOCKS.map((block) => [
+      block,
+      { on: false, size: "m", corner: HOME_CORNER[block] },
+    ]),
+  ) as OverlayLayout;
+  return {
+    style: "glass",
+    blocks: { ...off, [legacy]: { on: true, size: "m", corner: "bl" } },
+  };
 }
 
 export function clampOpacity(value: unknown): number {

@@ -2116,7 +2116,9 @@
         "goal": "Meta da live",
         "latestAchievement": "Conquista mais recente",
         "personalRecord": "Recorde pessoal",
-        "lastHunt": "Última hunt"
+        "lastHunt": "Última hunt",
+        "riseCard": "Carta holográfica",
+        "riseBanner": "Banner holográfico"
       },
       "colors": {
         "vocation": "Cor da vocação",
@@ -2142,7 +2144,9 @@
         "goal": "Level alvo com barra de progresso",
         "latestAchievement": "O último badge desbloqueado, no canto da tela",
         "personalRecord": "Seu melhor dia de XP",
-        "lastHunt": "XP/h e lucro/h da hunt salva pelo Companion nas últimas 12h"
+        "lastHunt": "XP/h e lucro/h da hunt salva pelo Companion nas últimas 12h",
+        "riseCard": "Sua RiseCard compacta, com a moldura da maior conquista",
+        "riseBanner": "A RiseCard em faixa larga, boa como rodapé da live"
       },
       "colorVocationHint": "Cor da vocação ({vocation})",
       "previewTitle": "Prévia · 1920 × 1080",
@@ -2153,7 +2157,6 @@
       "linkPlaceholder": "[chave-secreta]",
       "noCharacters": "Verifique um personagem para configurar o overlay.",
       "characterMeta": "{vocation} · {level}",
-      "riseStyleHint": "A carta e o banner usam a moldura da sua maior conquista, brilham sozinhos e comemoram quando um level novo aparece.",
       "kit": {
         "title": "Kit de stream",
         "intro": "Imagens que se refazem a cada atualização do highscore. Use como Fonte de imagem no OBS, painel da Twitch ou post no Discord.",
@@ -2187,12 +2190,6 @@
       "linkCreated": "Link criado. Copie e cole no OBS.",
       "name": "Nome do overlay",
       "namePlaceholder": "Ex.: Hunt solo, Cena da party",
-      "kindLabel": "Tipo",
-      "kinds": {
-        "blocks": "Blocos",
-        "card": "Carta",
-        "banner": "Banner"
-      },
       "size": "Tamanho",
       "sizeOf": "Tamanho de {block}",
       "sizes": {
@@ -2765,7 +2762,9 @@
       "profitPerHour": "Lucro/h",
       "profit": "Lucro",
       "empty": "Copie o Hunt Analyser com o Companion aberto e a hunt aparece aqui."
-    }
+    },
+    "emptyAchievement": "Ainda sem conquista. Ela aparece aqui quando o personagem desbloquear a primeira.",
+    "emptyRecord": "Ainda sem recorde. Ele aparece depois do primeiro dia de XP registrado."
   },
   "LoginPage": {
     "metaTitle": "Entrar · TibiaRise",
@@ -3246,7 +3245,7 @@
       "items": {
         "blocks": {
           "title": "Blocos que você liga e desliga",
-          "text": "Barra do personagem, meta, conquista, recorde e última hunt."
+          "text": "Barra do personagem, meta, conquista, recorde, última hunt, carta e banner, combinados como você quiser."
         },
         "corners": {
           "title": "Canto e tamanho de cada bloco",

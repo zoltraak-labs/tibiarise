@@ -70,7 +70,6 @@ type Preview = OverlayPayload & {
 
 const TABS = ["overlay", "alerts", "kit"] as const;
 type Tab = (typeof TABS)[number];
-const KINDS = ["blocks", "card", "banner"] as const;
 const SURFACES = ["glass", "solid", "minimal"] as const;
 const SCENES = ["grass", "cave"] as const;
 const DEFAULT_ALERTS: EventType[] = [
@@ -471,10 +470,7 @@ export function StreamersStudioView({
   );
 
   const vocationName = character?.vocation ?? "";
-  const kind: (typeof KINDS)[number] =
-    draft.style === "card" || draft.style === "banner" ? draft.style : "blocks";
-  const surface =
-    kind === "blocks" ? (draft.style as (typeof SURFACES)[number]) : "glass";
+  const surface = draft.style;
   const customColor = draft.color.startsWith("#") ? draft.color : null;
 
   useEffect(() => {
@@ -567,186 +563,166 @@ export function StreamersStudioView({
       </div>
 
       <div>
-        <div className={LABEL}>{t("kindLabel")}</div>
+        <div className="mb-1 text-[13px] text-ink-3">{t("blocks")}</div>
+        {OVERLAY_BLOCKS.map((block) => {
+          const value = draft.blocks[block];
+          return (
+            <div
+              key={block}
+              className="border-b border-border py-3 last:border-b-0"
+            >
+              <label
+                htmlFor={`overlay-${block}`}
+                className="flex cursor-pointer items-center justify-between gap-3"
+              >
+                <span>
+                  <span className="block font-medium text-ink">
+                    {t(`blockLabels.${block}`)}
+                  </span>
+                  <span className="block text-[12px] text-ink-3">
+                    {t(`blockDescs.${block}`)}
+                  </span>
+                </span>
+                <Switch
+                  id={`overlay-${block}`}
+                  checked={value.on}
+                  onCheckedChange={(on) => updateBlock(block, { on })}
+                />
+              </label>
+              {value.on && (
+                <div className="mt-3 flex items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 text-[12px] text-ink-3">
+                      {t("size")}
+                    </div>
+                    <Segmented
+                      size="sm"
+                      label={t("sizeOf", {
+                        block: t(`blockLabels.${block}`),
+                      })}
+                      values={BLOCK_SIZES}
+                      value={value.size}
+                      onChange={(size) => updateBlock(block, { size })}
+                      text={(size) => t(`sizes.${size}`)}
+                    />
+                  </div>
+                  <div>
+                    <div className="mb-1 text-[12px] text-ink-3">
+                      {t("corner")}
+                    </div>
+                    <CornerPicker
+                      label={t("cornerOf", {
+                        block: t(`blockLabels.${block}`),
+                      })}
+                      value={value.corner}
+                      onChange={(corner) => updateBlock(block, { corner })}
+                      text={(corner) => t(`corners.${corner}`)}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div>
+        <div className={LABEL}>{t("surfaceLabel")}</div>
         <Segmented
-          label={t("kindLabel")}
-          values={KINDS}
-          value={kind}
-          onChange={(value) =>
-            update({ style: value === "blocks" ? "glass" : value })
-          }
-          text={(value) => t(`kinds.${value}`)}
+          label={t("surfaceLabel")}
+          values={SURFACES}
+          value={surface}
+          onChange={(style) => update({ style })}
+          text={(value) => t(`surfaces.${value}`)}
         />
-        {kind !== "blocks" && (
-          <p className="mt-2 text-[12px] text-ink-3">{t("riseStyleHint")}</p>
+        <p className="mt-2 text-[12px] text-ink-3">
+          {t(`surfaceHints.${surface}`)}
+        </p>
+        {surface !== "minimal" && (
+          <label className="mt-3 flex items-center gap-3">
+            <span className="w-20 shrink-0 text-[12px] text-ink-3">
+              {t("opacity")}
+            </span>
+            <input
+              type="range"
+              min={20}
+              max={100}
+              step={5}
+              value={draft.opacity}
+              onChange={(event) =>
+                update({ opacity: Number(event.target.value) })
+              }
+              className="h-11 flex-1 accent-[var(--brand)]"
+            />
+            <span className="w-10 text-right font-mono text-[12px] text-ink-3">
+              {draft.opacity}%
+            </span>
+          </label>
         )}
       </div>
 
-      {kind === "blocks" && (
-        <>
-          <div>
-            <div className="mb-1 text-[13px] text-ink-3">{t("blocks")}</div>
-            {OVERLAY_BLOCKS.map((block) => {
-              const value = draft.blocks[block];
-              return (
-                <div
-                  key={block}
-                  className="border-b border-border py-3 last:border-b-0"
-                >
-                  <label
-                    htmlFor={`overlay-${block}`}
-                    className="flex cursor-pointer items-center justify-between gap-3"
-                  >
-                    <span>
-                      <span className="block font-medium text-ink">
-                        {t(`blockLabels.${block}`)}
-                      </span>
-                      <span className="block text-[12px] text-ink-3">
-                        {t(`blockDescs.${block}`)}
-                      </span>
-                    </span>
-                    <Switch
-                      id={`overlay-${block}`}
-                      checked={value.on}
-                      onCheckedChange={(on) => updateBlock(block, { on })}
-                    />
-                  </label>
-                  {value.on && (
-                    <div className="mt-3 flex items-center justify-between gap-4">
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-1 text-[12px] text-ink-3">
-                          {t("size")}
-                        </div>
-                        <Segmented
-                          size="sm"
-                          label={t("sizeOf", {
-                            block: t(`blockLabels.${block}`),
-                          })}
-                          values={BLOCK_SIZES}
-                          value={value.size}
-                          onChange={(size) => updateBlock(block, { size })}
-                          text={(size) => t(`sizes.${size}`)}
-                        />
-                      </div>
-                      <div>
-                        <div className="mb-1 text-[12px] text-ink-3">
-                          {t("corner")}
-                        </div>
-                        <CornerPicker
-                          label={t("cornerOf", {
-                            block: t(`blockLabels.${block}`),
-                          })}
-                          value={value.corner}
-                          onChange={(corner) => updateBlock(block, { corner })}
-                          text={(corner) => t(`corners.${corner}`)}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div>
-            <div className={LABEL}>{t("surfaceLabel")}</div>
-            <Segmented
-              label={t("surfaceLabel")}
-              values={SURFACES}
-              value={surface}
-              onChange={(style) => update({ style })}
-              text={(value) => t(`surfaces.${value}`)}
+      <div>
+        <div className={LABEL}>{t("color")}</div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {COLOR_PRESETS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={t(`colors.${value}`)}
+              aria-pressed={draft.color === value}
+              onClick={() => update({ color: value })}
+              className={cn(
+                "size-11 cursor-pointer rounded-full border-[3px]",
+                draft.color === value ? "border-ink" : "border-transparent",
+              )}
+              style={{ background: overlayAccent(value, vocationName) }}
             />
-            <p className="mt-2 text-[12px] text-ink-3">
-              {t(`surfaceHints.${surface}`)}
-            </p>
-            {surface !== "minimal" && (
-              <label className="mt-3 flex items-center gap-3">
-                <span className="w-20 shrink-0 text-[12px] text-ink-3">
-                  {t("opacity")}
-                </span>
-                <input
-                  type="range"
-                  min={20}
-                  max={100}
-                  step={5}
-                  value={draft.opacity}
-                  onChange={(event) =>
-                    update({ opacity: Number(event.target.value) })
-                  }
-                  className="h-11 flex-1 accent-[var(--brand)]"
-                />
-                <span className="w-10 text-right font-mono text-[12px] text-ink-3">
-                  {draft.opacity}%
-                </span>
-              </label>
+          ))}
+          <label
+            className={cn(
+              "relative size-11 cursor-pointer overflow-hidden rounded-full border-[3px]",
+              customColor ? "border-ink" : "border-transparent",
             )}
-          </div>
-
-          <div>
-            <div className={LABEL}>{t("color")}</div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              {COLOR_PRESETS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-label={t(`colors.${value}`)}
-                  aria-pressed={draft.color === value}
-                  onClick={() => update({ color: value })}
-                  className={cn(
-                    "size-11 cursor-pointer rounded-full border-[3px]",
-                    draft.color === value ? "border-ink" : "border-transparent",
-                  )}
-                  style={{ background: overlayAccent(value, vocationName) }}
-                />
-              ))}
-              <label
-                className={cn(
-                  "relative size-11 cursor-pointer overflow-hidden rounded-full border-[3px]",
-                  customColor ? "border-ink" : "border-transparent",
-                )}
-                style={{
-                  background:
-                    customColor ??
-                    "conic-gradient(#ff5f6d, #ffc371, #f6d365, #3ccb7f, #4fc3f7, #8c8dff, #d36bff, #ff5f6d)",
-                }}
-              >
-                <span className="sr-only">{t("customColor")}</span>
-                <input
-                  type="color"
-                  value={customColor ?? "#8c8dff"}
-                  onChange={(event) =>
-                    update({ color: event.target.value as OverlayColor })
-                  }
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                />
-              </label>
-              <input
-                aria-label={t("hex")}
-                value={hexInput}
-                placeholder="#8C8DFF"
-                maxLength={7}
-                onChange={(event) => {
-                  const value = event.target.value.trim();
-                  setHexInput(value);
-                  const hex = value.startsWith("#") ? value : `#${value}`;
-                  if (isOverlayColor(hex)) {
-                    update({ color: hex.toLowerCase() as OverlayColor });
-                  }
-                }}
-                className="h-11 w-[104px] rounded-full bg-paper-3 px-4 font-mono text-[13px] uppercase text-ink outline-none focus-visible:outline-2 focus-visible:outline-brand"
-              />
-            </div>
-            <div className="mt-1.5 text-[12px] text-ink-3">
-              {customColor
-                ? t("colorCustomHint", { hex: customColor.toUpperCase() })
-                : draft.color === "vocation"
-                  ? t("colorVocationHint", { vocation: vocationName || "—" })
-                  : t(`colors.${draft.color}`)}
-            </div>
-          </div>
-        </>
-      )}
+            style={{
+              background:
+                customColor ??
+                "conic-gradient(#ff5f6d, #ffc371, #f6d365, #3ccb7f, #4fc3f7, #8c8dff, #d36bff, #ff5f6d)",
+            }}
+          >
+            <span className="sr-only">{t("customColor")}</span>
+            <input
+              type="color"
+              value={customColor ?? "#8c8dff"}
+              onChange={(event) =>
+                update({ color: event.target.value as OverlayColor })
+              }
+              className="absolute inset-0 cursor-pointer opacity-0"
+            />
+          </label>
+          <input
+            aria-label={t("hex")}
+            value={hexInput}
+            placeholder="#8C8DFF"
+            maxLength={7}
+            onChange={(event) => {
+              const value = event.target.value.trim();
+              setHexInput(value);
+              const hex = value.startsWith("#") ? value : `#${value}`;
+              if (isOverlayColor(hex)) {
+                update({ color: hex.toLowerCase() as OverlayColor });
+              }
+            }}
+            className="h-11 w-[104px] rounded-full bg-paper-3 px-4 font-mono text-[13px] uppercase text-ink outline-none focus-visible:outline-2 focus-visible:outline-brand"
+          />
+        </div>
+        <div className="mt-1.5 text-[12px] text-ink-3">
+          {customColor
+            ? t("colorCustomHint", { hex: customColor.toUpperCase() })
+            : draft.color === "vocation"
+              ? t("colorVocationHint", { vocation: vocationName || "—" })
+              : t(`colors.${draft.color}`)}
+        </div>
+      </div>
     </section>
   );
 
