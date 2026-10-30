@@ -2116,7 +2116,9 @@
         "goal": "Goal",
         "latestAchievement": "Latest achievement",
         "personalRecord": "Personal record",
-        "lastHunt": "Last hunt"
+        "lastHunt": "Last hunt",
+        "riseCard": "Holo card",
+        "riseBanner": "Holo banner"
       },
       "colors": {
         "vocation": "Vocation colour",
@@ -2142,7 +2144,9 @@
         "goal": "Target level with a progress bar",
         "latestAchievement": "The last unlocked badge, in the corner of the screen",
         "personalRecord": "Your best XP day",
-        "lastHunt": "XP/h and profit/h from the hunt the Companion saved in the last 12h"
+        "lastHunt": "XP/h and profit/h from the hunt the Companion saved in the last 12h",
+        "riseCard": "Your compact RiseCard, framed by your top achievement",
+        "riseBanner": "The RiseCard as a wide strip, good as a lower third"
       },
       "colorVocationHint": "Vocation colour ({vocation})",
       "previewTitle": "Preview · 1920 × 1080",
@@ -2153,7 +2157,6 @@
       "linkPlaceholder": "[secret-key]",
       "noCharacters": "Verify a character to set up the overlay.",
       "characterMeta": "{vocation} · {level}",
-      "riseStyleHint": "The card and the banner wear your top achievement's frame, shine on their own and celebrate when a new level shows up.",
       "kit": {
         "title": "Stream kit",
         "intro": "Images that redraw on every highscore refresh. Use them as an OBS Image source, a Twitch panel or a Discord post.",
@@ -2187,12 +2190,6 @@
       "linkCreated": "Link created. Copy it into OBS.",
       "name": "Overlay name",
       "namePlaceholder": "E.g. Solo hunt, Party scene",
-      "kindLabel": "Type",
-      "kinds": {
-        "blocks": "Blocks",
-        "card": "Card",
-        "banner": "Banner"
-      },
       "size": "Size",
       "sizeOf": "Size of {block}",
       "sizes": {
@@ -2765,7 +2762,9 @@
       "profitPerHour": "Profit/h",
       "profit": "Profit",
       "empty": "Copy the Hunt Analyser with the Companion open and the hunt shows here."
-    }
+    },
+    "emptyAchievement": "No achievement yet. It shows here once the character unlocks the first one.",
+    "emptyRecord": "No record yet. It shows after the first tracked XP day."
   },
   "LoginPage": {
     "metaTitle": "Sign in · TibiaRise",
@@ -3246,7 +3245,7 @@
       "items": {
         "blocks": {
           "title": "Blocks you switch on and off",
-          "text": "Character bar, goal, achievement, record and last hunt."
+          "text": "Character bar, goal, achievement, record, last hunt, card and banner, mixed however you like."
         },
         "corners": {
           "title": "Corner and size per block",

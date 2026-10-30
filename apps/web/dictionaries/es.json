@@ -2116,7 +2116,9 @@
         "goal": "Meta del directo",
         "latestAchievement": "Logro más reciente",
         "personalRecord": "Récord personal",
-        "lastHunt": "Última hunt"
+        "lastHunt": "Última hunt",
+        "riseCard": "Carta holográfica",
+        "riseBanner": "Banner holográfico"
       },
       "colors": {
         "vocation": "Color de la vocación",
@@ -2142,7 +2144,9 @@
         "goal": "Nivel objetivo con barra de progreso",
         "latestAchievement": "La última insignia desbloqueada, en la esquina",
         "personalRecord": "Tu mejor día de XP",
-        "lastHunt": "XP/h y ganancia/h de la hunt que el Companion guardó en las últimas 12h"
+        "lastHunt": "XP/h y ganancia/h de la hunt que el Companion guardó en las últimas 12h",
+        "riseCard": "Tu RiseCard compacta, con el marco de tu mayor logro",
+        "riseBanner": "La RiseCard en franja ancha, ideal como pie del directo"
       },
       "colorVocationHint": "Color de la vocación ({vocation})",
       "previewTitle": "Vista previa · 1920 × 1080",
@@ -2153,7 +2157,6 @@
       "linkPlaceholder": "[clave-secreta]",
       "noCharacters": "Verifica un personaje para configurar el overlay.",
       "characterMeta": "{vocation} · {level}",
-      "riseStyleHint": "La carta y el banner usan el marco de tu mayor logro, brillan solos y celebran cuando aparece un level nuevo.",
       "kit": {
         "title": "Kit de stream",
         "intro": "Imágenes que se rehacen en cada actualización del highscore. Úsalas como Fuente de imagen en OBS, panel de Twitch o post en Discord.",
@@ -2187,12 +2190,6 @@
       "linkCreated": "Enlace creado. Cópialo en OBS.",
       "name": "Nombre del overlay",
       "namePlaceholder": "Ej.: Hunt solo, Escena de party",
-      "kindLabel": "Tipo",
-      "kinds": {
-        "blocks": "Bloques",
-        "card": "Carta",
-        "banner": "Banner"
-      },
       "size": "Tamaño",
       "sizeOf": "Tamaño de {block}",
       "sizes": {
@@ -2765,7 +2762,9 @@
       "profitPerHour": "Ganancia/h",
       "profit": "Ganancia",
       "empty": "Copia el Hunt Analyser con el Companion abierto y la hunt aparece aquí."
-    }
+    },
+    "emptyAchievement": "Aún sin logro. Aparece aquí cuando el personaje desbloquee el primero.",
+    "emptyRecord": "Aún sin récord. Aparece después del primer día de XP registrado."
   },
   "LoginPage": {
     "metaTitle": "Entrar · TibiaRise",
@@ -3246,7 +3245,7 @@
       "items": {
         "blocks": {
           "title": "Bloques que activas y desactivas",
-          "text": "Barra del personaje, meta, logro, récord y última hunt."
+          "text": "Barra del personaje, meta, logro, récord, última hunt, carta y banner, combinados como quieras."
         },
         "corners": {
           "title": "Esquina y tamaño por bloque",

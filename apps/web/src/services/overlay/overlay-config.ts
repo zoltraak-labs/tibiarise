@@ -8,8 +8,7 @@ import {
   type OverlayLayout,
   type OverlayStyle,
   parseColor,
-  parseLayout,
-  parseStyle,
+  parseLook,
 } from "@/domains/overlay";
 import { prisma } from "@/lib/db";
 
@@ -54,9 +53,8 @@ type Row = {
 export function toOverlay(row: Row) {
   return {
     ...row,
-    style: parseStyle(row.style),
+    ...parseLook(row.style, row.blocks),
     color: parseColor(row.color),
-    blocks: parseLayout(row.blocks),
   };
 }
 

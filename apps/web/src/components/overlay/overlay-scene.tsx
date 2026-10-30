@@ -25,7 +25,7 @@ import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 import { BADGE_GLYPHS } from "@/utils/badge-glyphs";
 import type { BadgeId } from "@/utils/calculate-badges";
-import { RiseCardScene } from "./rise-card-scene";
+import { LevelBurst, RiseCardBlock } from "./rise-card-scene";
 
 export type OverlayData = OverlayPayload & {
   /** RiseCard numbers, for the card and banner styles. */
@@ -144,17 +144,6 @@ export function OverlayScene({
   const t = useTranslations("Overlay");
   const badges = useTranslations("CharacterPage.header.badges");
   const locale = useLocale() as AppLocale;
-
-  if ((data.style === "card" || data.style === "banner") && data.card) {
-    return (
-      <div
-        className="dark relative overflow-hidden text-[#F2F2EF]"
-        style={{ width: OVERLAY_WIDTH, height: OVERLAY_HEIGHT }}
-      >
-        <RiseCardScene card={data.card} layout={data.style} />
-      </div>
-    );
-  }
 
   const accent = overlayAccent(data.color, data.vocation);
   const surface = overlaySurface(data.style, data.opacity, accent);
@@ -311,6 +300,24 @@ export function OverlayScene({
     </div>
   );
 
+  // In the studio a block without data still shows, dashed, so it can be
+  // placed and sized; on stream it stays hidden until there is data.
+  const placeholder = (title: string, text: string) => (
+    <div
+      style={{
+        width: 400,
+        padding: "18px 22px",
+        borderRadius: 28,
+        ...surface,
+        outline: "2px dashed rgba(255,255,255,0.2)",
+        outlineOffset: -2,
+      }}
+    >
+      <div style={{ fontSize: 16, color: MUTED }}>{title}</div>
+      <div style={{ fontSize: 20, marginTop: 6, color: "#C9CBD1" }}>{text}</div>
+    </div>
+  );
+
   const record = data.personalRecord && (
     <div style={{ padding: "16px 24px", borderRadius: 28, ...surface }}>
       <div style={{ fontSize: 15, color: MUTED }}>{t("record")}</div>
@@ -406,29 +413,27 @@ export function OverlayScene({
       </div>
     </div>
   ) : preview ? (
-    <div
-      style={{
-        width: 400,
-        padding: "18px 22px",
-        borderRadius: 28,
-        ...surface,
-        outline: "2px dashed rgba(255,255,255,0.2)",
-        outlineOffset: -2,
-      }}
-    >
-      <div style={{ fontSize: 16, color: MUTED }}>{t("hunt.title")}</div>
-      <div style={{ fontSize: 20, marginTop: 6, color: "#C9CBD1" }}>
-        {t("hunt.empty")}
-      </div>
-    </div>
+    placeholder(t("hunt.title"), t("hunt.empty"))
   ) : null;
 
   const content: Record<OverlayBlock, ReactNode> = {
     characterBar,
     goal,
-    latestAchievement: achievement,
-    personalRecord: recordInBar ? null : record,
+    latestAchievement:
+      achievement ||
+      (preview
+        ? placeholder(t("latestAchievement"), t("emptyAchievement"))
+        : null),
+    personalRecord: showRecordInBar
+      ? null
+      : record || (preview ? placeholder(t("record"), t("emptyRecord")) : null),
     lastHunt,
+    riseCard: data.card ? (
+      <RiseCardBlock card={data.card} layout="card" />
+    ) : null,
+    riseBanner: data.card ? (
+      <RiseCardBlock card={data.card} layout="banner" />
+    ) : null,
   };
 
   return (
@@ -468,6 +473,9 @@ export function OverlayScene({
           </div>
         );
       })}
+      {data.card && (layout.riseCard.on || layout.riseBanner.on) && (
+        <LevelBurst level={data.card.level} />
+      )}
     </div>
   );
 }
