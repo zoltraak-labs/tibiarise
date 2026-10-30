@@ -29,6 +29,8 @@ export default async function Home({
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
+      <CompanionBanner />
+
       <section className="relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[36px] bg-paper-2 px-4 pb-[60px] pt-20 text-center shadow-[var(--shadow)] sm:px-8">
         <div
           aria-hidden="true"
@@ -81,8 +83,6 @@ export default async function Home({
           </Suspense>
         </div>
       </section>
-
-      <CompanionBanner />
 
       <h2 className="sr-only">{t("today.title")}</h2>
       <TodayKpis
