@@ -2994,7 +2994,7 @@
       "items": [
         {
           "title": "Baixe e instale",
-          "text": "Instala só para o seu usuário, sem pedir administrador."
+          "text": "Instala só para o seu usuário, sem pedir administrador. Se o Windows avisar “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo: o instalador ainda não tem assinatura de código."
         },
         {
           "title": "Digite o código",

@@ -2994,7 +2994,7 @@
       "items": [
         {
           "title": "Download and install",
-          "text": "It installs for your Windows user only, without admin rights."
+          "text": "It installs for your Windows user only, without admin rights. If Windows says “Windows protected your PC”, click More info, then Run anyway: the installer isn't code-signed yet."
         },
         {
           "title": "Type the code",
