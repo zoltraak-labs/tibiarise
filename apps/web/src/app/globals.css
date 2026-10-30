@@ -326,6 +326,17 @@
     @apply bg-background text-foreground;
   }
 
+  /*
+   * While a Radix menu or dialog is open, react-remove-scroll sets
+   * overflow: hidden on body and Lenis sets overflow: clip on html. Together
+   * they turn body into the scroll container, so the sticky top bar scrolls
+   * away with the page. The stopped html already blocks scrolling, so body
+   * can stay visible.
+   */
+  html.lenis-stopped body[data-scroll-locked] {
+    overflow: visible !important;
+  }
+
   /* Solid indigo so a selected value reads clearly on soft fields too. */
   ::selection {
     background: var(--brand);
