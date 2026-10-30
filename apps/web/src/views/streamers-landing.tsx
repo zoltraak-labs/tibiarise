@@ -20,6 +20,7 @@ import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AlertCard } from "@/components/overlay/alert-layer";
+import { GameScene } from "@/components/overlay/game-scene";
 import {
   OVERLAY_HEIGHT,
   OVERLAY_WIDTH,
@@ -38,15 +39,6 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const DISPLAY = { fontVariationSettings: "'SOFT' 100, 'opsz' 144" };
 const VIEWPORT = { once: true, margin: "0px 0px -12% 0px" } as const;
 const STUDIO = "/streamers/studio";
-
-const GAME_SCENE = [
-  "radial-gradient(circle at 22% 38%, rgba(255,255,255,0.18) 0 60px, transparent 61px)",
-  "radial-gradient(circle at 70% 64%, rgba(30,60,20,0.35) 0 90px, transparent 91px)",
-  "linear-gradient(100deg, transparent 0 46%, #B9A06A 46% 54%, transparent 54%)",
-  "repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 64px)",
-  "repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 64px)",
-  "linear-gradient(160deg, #7DBA4E, #4F8F35 60%, #3E7A2B)",
-].join(", ");
 
 /** A made-up streamer for the demo, so the page needs no data. */
 const SAMPLE: Omit<OverlayData, "style" | "color" | "opacity" | "blocks"> = {
@@ -183,8 +175,8 @@ function Stage({ children }: { children: ReactNode }) {
     <div
       ref={frame}
       className="relative aspect-video overflow-hidden rounded-[24px] border border-white/10 shadow-[0_40px_120px_-40px_rgba(140,141,255,0.5)]"
-      style={{ background: GAME_SCENE }}
     >
+      <GameScene />
       <div
         className="absolute left-0 top-0 origin-top-left"
         style={{

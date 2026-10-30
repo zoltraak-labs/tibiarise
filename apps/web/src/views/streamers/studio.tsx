@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import type { Character } from "@/components/dashboard/character-grid";
 import { AlertCard } from "@/components/overlay/alert-layer";
 import type { LiveAlert } from "@/components/overlay/alert-queue";
+import { GameScene } from "@/components/overlay/game-scene";
 import {
   OVERLAY_HEIGHT,
   OVERLAY_WIDTH,
@@ -72,7 +73,7 @@ type Preview = OverlayPayload & {
 const TABS = ["overlay", "alerts", "kit"] as const;
 type Tab = (typeof TABS)[number];
 const SURFACES = ["glass", "solid", "minimal"] as const;
-const SCENES = ["grass", "cave"] as const;
+const SCENES = ["game", "plain"] as const;
 const DEFAULT_ALERTS: EventType[] = [
   "LEVEL_UP",
   "ACHIEVEMENT",
@@ -89,26 +90,9 @@ const SECONDARY =
   "h-11 rounded-full bg-paper-3 px-4 text-[13px] text-ink cursor-pointer hover:bg-paper-4 disabled:opacity-50";
 const LABEL = "mb-2 text-[13px] text-ink-3";
 
-/**
- * Painted stand-ins for a game scene, so the preview shows how see-through
- * the blocks are. Grass is bright like most hunts; cave is dark.
- */
-const SCENE_BACKGROUND: Record<(typeof SCENES)[number], string> = {
-  grass: [
-    "radial-gradient(circle at 22% 38%, rgba(255,255,255,0.18) 0 60px, transparent 61px)",
-    "radial-gradient(circle at 70% 64%, rgba(30,60,20,0.35) 0 90px, transparent 91px)",
-    "linear-gradient(100deg, transparent 0 46%, #B9A06A 46% 54%, transparent 54%)",
-    "repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 64px)",
-    "repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 64px)",
-    "linear-gradient(160deg, #7DBA4E, #4F8F35 60%, #3E7A2B)",
-  ].join(", "),
-  cave: [
-    "radial-gradient(circle at 60% 40%, rgba(255,170,90,0.25) 0 120px, transparent 260px)",
-    "repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0 2px, transparent 2px 64px)",
-    "repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0 2px, transparent 2px 64px)",
-    "linear-gradient(160deg, #4A433C, #2C2824 60%, #1E1B18)",
-  ].join(", "),
-};
+/** Dark stripes, for checking the blocks without the game behind them. */
+const PLAIN_SCENE =
+  "repeating-linear-gradient(135deg, #1A1C20 0 12px, #17191C 12px 24px)";
 
 function newDraft(characterId: string): Draft {
   return {
@@ -127,10 +111,10 @@ const toDraft = ({ id: _id, token: _token, ...draft }: Overlay): Draft => draft;
 
 /** Scales the fixed 1920×1080 scene to the width of its 16:9 frame. */
 function ScaledScene({
-  background,
+  game,
   children,
 }: {
-  background: string;
+  game: boolean;
   children: React.ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -150,8 +134,9 @@ function ScaledScene({
     <div
       ref={frame}
       className="relative aspect-video overflow-hidden rounded-[20px]"
-      style={{ background }}
+      style={{ background: PLAIN_SCENE }}
     >
+      {game && <GameScene />}
       <div
         className="absolute left-0 top-0 origin-top-left"
         style={{
@@ -274,7 +259,7 @@ export function StreamersStudioView({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(() => newDraft(firstCharacter));
   const [saving, setSaving] = useState(false);
-  const [scene, setScene] = useState<(typeof SCENES)[number]>("grass");
+  const [scene, setScene] = useState<(typeof SCENES)[number]>("game");
   const [testType, setTestType] = useState<EventType>("LEVEL_UP");
   const [testAlert, setTestAlert] = useState<LiveAlert | null>(null);
   const [hexInput, setHexInput] = useState("");
@@ -883,7 +868,7 @@ export function StreamersStudioView({
         </div>
       </div>
       <div role="img" aria-label={t("previewAria")}>
-        <ScaledScene background={SCENE_BACKGROUND[scene]}>
+        <ScaledScene game={scene === "game"}>
           {!sceneData && (
             <span
               className="absolute inset-0 flex items-center justify-center text-center text-white"

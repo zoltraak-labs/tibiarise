@@ -2224,8 +2224,8 @@
       "colorCustomHint": "Cor personalizada ({hex})",
       "sceneLabel": "Cena da prévia",
       "scenes": {
-        "grass": "Grama",
-        "cave": "Caverna"
+        "game": "Jogo",
+        "plain": "Neutro"
       },
       "tabsLabel": "Seções do estúdio",
       "tabs": {

@@ -2224,8 +2224,8 @@
       "colorCustomHint": "Color personalizado ({hex})",
       "sceneLabel": "Escena de la vista previa",
       "scenes": {
-        "grass": "Pasto",
-        "cave": "Cueva"
+        "game": "Juego",
+        "plain": "Neutro"
       },
       "tabsLabel": "Secciones del estudio",
       "tabs": {

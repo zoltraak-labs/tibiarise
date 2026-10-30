@@ -2224,8 +2224,8 @@
       "colorCustomHint": "Custom colour ({hex})",
       "sceneLabel": "Preview scene",
       "scenes": {
-        "grass": "Grass",
-        "cave": "Cave"
+        "game": "Game",
+        "plain": "Plain"
       },
       "tabsLabel": "Studio sections",
       "tabs": {
