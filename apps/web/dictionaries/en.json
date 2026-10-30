@@ -2117,8 +2117,7 @@
         "latestAchievement": "Latest achievement",
         "personalRecord": "Personal record",
         "lastHunt": "Last hunt",
-        "riseCard": "Holo card",
-        "riseBanner": "Holo banner"
+        "riseCard": "Holo card"
       },
       "colors": {
         "vocation": "Vocation colour",
@@ -2140,13 +2139,12 @@
       "forStreamers": "Twitch and OBS",
       "config": "Settings",
       "blockDescs": {
-        "characterBar": "Level, progress and last day's XP",
+        "characterBar": "Level, progress and last day's XP, as a bar or the holo banner",
         "goal": "Target level with a progress bar",
         "latestAchievement": "The last unlocked badge, in the corner of the screen",
         "personalRecord": "Your best XP day",
         "lastHunt": "XP/h and profit/h from the hunt the Companion saved in the last 12h",
-        "riseCard": "Your compact RiseCard, framed by your top achievement",
-        "riseBanner": "The RiseCard as a wide strip, good as a lower third"
+        "riseCard": "Your compact RiseCard, framed by your top achievement"
       },
       "colorVocationHint": "Vocation colour ({vocation})",
       "previewTitle": "Preview · 1920 × 1080",
@@ -2258,6 +2256,11 @@
         "test": "Fire test",
         "testSent": "Test alert sent. It shows in OBS within 3 seconds.",
         "testPreviewOnly": "Create the overlay to test the alert in OBS. For now, preview only."
+      },
+      "barVariant": "Look",
+      "barVariants": {
+        "classic": "Bar",
+        "holo": "Holo"
       }
     },
     "Companion": {

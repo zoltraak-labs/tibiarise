@@ -13,10 +13,11 @@ export const OVERLAY_BLOCKS = [
   "personalRecord",
   "lastHunt",
   "riseCard",
-  "riseBanner",
 ] as const;
 export const BLOCK_SIZES = ["s", "m", "l"] as const;
 export const CORNERS = ["tl", "tr", "bl", "br"] as const;
+/** The character bar is either the classic bar or the holographic RiseCard banner. */
+export const BAR_VARIANTS = ["classic", "holo"] as const;
 
 /** How many overlays one account keeps. */
 export const MAX_OVERLAYS = 10;
@@ -30,8 +31,11 @@ export type OverlayColor = ColorPreset | `#${string}`;
 export type OverlayBlock = (typeof OVERLAY_BLOCKS)[number];
 export type BlockSize = (typeof BLOCK_SIZES)[number];
 export type Corner = (typeof CORNERS)[number];
+export type BarVariant = (typeof BAR_VARIANTS)[number];
 export type BlockLayout = { on: boolean; size: BlockSize; corner: Corner };
-export type OverlayLayout = Record<OverlayBlock, BlockLayout>;
+export type OverlayLayout = Record<OverlayBlock, BlockLayout> & {
+  characterBar: BlockLayout & { variant: BarVariant };
+};
 
 const HOME_CORNER: Record<OverlayBlock, Corner> = {
   characterBar: "bl",
@@ -40,18 +44,16 @@ const HOME_CORNER: Record<OverlayBlock, Corner> = {
   personalRecord: "bl",
   lastHunt: "tl",
   riseCard: "bl",
-  riseBanner: "bl",
 };
 
 /** What a new overlay starts with. */
 export const DEFAULT_LAYOUT: OverlayLayout = {
-  characterBar: { on: true, size: "m", corner: "bl" },
+  characterBar: { on: true, size: "m", corner: "bl", variant: "classic" },
   goal: { on: true, size: "m", corner: "tr" },
   latestAchievement: { on: true, size: "m", corner: "br" },
   personalRecord: { on: false, size: "m", corner: "bl" },
   lastHunt: { on: false, size: "m", corner: "tl" },
   riseCard: { on: false, size: "m", corner: "bl" },
-  riseBanner: { on: false, size: "m", corner: "bl" },
 };
 
 const SCALE: Record<BlockSize, number> = { s: 0.8, m: 1, l: 1.25 };
@@ -75,7 +77,7 @@ export function parseLayout(input: unknown): OverlayLayout {
     input && typeof input === "object"
       ? (input as Record<string, unknown>)
       : {};
-  return Object.fromEntries(
+  const layout = Object.fromEntries(
     OVERLAY_BLOCKS.map((block) => {
       const raw = source[block];
       const home = { size: "m" as const, corner: HOME_CORNER[block] };
@@ -93,7 +95,16 @@ export function parseLayout(input: unknown): OverlayLayout {
         },
       ];
     }),
-  ) as OverlayLayout;
+  ) as Record<OverlayBlock, BlockLayout>;
+  const bar = source.characterBar;
+  const variant =
+    bar && typeof bar === "object"
+      ? oneOf(BAR_VARIANTS, (bar as Record<string, unknown>).variant)
+      : undefined;
+  return {
+    ...layout,
+    characterBar: { ...layout.characterBar, variant: variant ?? "classic" },
+  };
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -115,29 +126,29 @@ export function parseColor(value: unknown): OverlayColor {
 /**
  * Reads a stored style and layout together. Card and banner used to be
  * styles that replaced every block; such overlays become the glass style
- * with only that RiseCard block on, where it used to sit.
+ * with only the card, or the character bar in its holo variant, on in the
+ * bottom-left corner where it used to sit.
  */
 export function parseLook(
   style: unknown,
   blocks: unknown,
 ): { style: OverlayStyle; blocks: OverlayLayout } {
-  const legacy =
-    style === "card" ? "riseCard" : style === "banner" ? "riseBanner" : null;
-  if (!legacy) {
+  if (style !== "card" && style !== "banner") {
     return {
       style: oneOf(OVERLAY_STYLES, style) ?? "glass",
       blocks: parseLayout(blocks),
     };
   }
-  const off = Object.fromEntries(
-    OVERLAY_BLOCKS.map((block) => [
-      block,
-      { on: false, size: "m", corner: HOME_CORNER[block] },
-    ]),
-  ) as OverlayLayout;
+  const off = parseLayout(
+    Object.fromEntries(OVERLAY_BLOCKS.map((block) => [block, false])),
+  );
+  const home = { on: true, size: "m", corner: "bl" } as const;
   return {
     style: "glass",
-    blocks: { ...off, [legacy]: { on: true, size: "m", corner: "bl" } },
+    blocks:
+      style === "card"
+        ? { ...off, riseCard: home }
+        : { ...off, characterBar: { ...home, variant: "holo" } },
   };
 }
 

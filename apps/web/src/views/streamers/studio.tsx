@@ -26,6 +26,7 @@ import {
 import { StreamKit } from "@/components/rise-card/stream-kit";
 import { CHARACTER_EVENT_TYPES } from "@/domains/companion/accept-events";
 import {
+  BAR_VARIANTS,
   BLOCK_SIZES,
   COLOR_PRESETS,
   CORNERS,
@@ -589,6 +590,32 @@ export function StreamersStudioView({
                   onCheckedChange={(on) => updateBlock(block, { on })}
                 />
               </label>
+              {value.on && block === "characterBar" && (
+                <div className="mt-3">
+                  <div className="mb-1 text-[12px] text-ink-3">
+                    {t("barVariant")}
+                  </div>
+                  <Segmented
+                    size="sm"
+                    label={t("barVariant")}
+                    values={BAR_VARIANTS}
+                    value={draft.blocks.characterBar.variant}
+                    onChange={(variant) =>
+                      setDraft((current) => ({
+                        ...current,
+                        blocks: {
+                          ...current.blocks,
+                          characterBar: {
+                            ...current.blocks.characterBar,
+                            variant,
+                          },
+                        },
+                      }))
+                    }
+                    text={(variant) => t(`barVariants.${variant}`)}
+                  />
+                </div>
+              )}
               {value.on && (
                 <div className="mt-3 flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
