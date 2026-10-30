@@ -74,6 +74,9 @@ export type HuntOffer = {
   /** Picked by the app: the last party or character used, if still there. */
   defaultPartyId: string | null;
   defaultCharacter: string | null;
+  /** Filled in the name field first, until the player changes it. */
+  preferredPartyHuntName: string | null;
+  preferredSoloHuntName: string | null;
 };
 
 export type ProfitInput = {
@@ -81,6 +84,8 @@ export type ProfitInput = {
   huntName: string | null;
   preyWildcards: number;
   boostTibiaCoins: number;
+  /** Keep the name as the one filled in next time. */
+  preferred: boolean;
 };
 
 export const commands = {
@@ -95,7 +100,8 @@ export const commands = {
   answerBackfill: (doImport: boolean) =>
     invoke<UiState>("answer_backfill", { import: doImport }),
   getHunt: () => invoke<HuntOffer>("get_hunt"),
-  saveHunt: (partyId: string) => invoke<string>("save_hunt", { partyId }),
+  saveHunt: (partyId: string, huntName: string | null, preferred: boolean) =>
+    invoke<string>("save_hunt", { partyId, huntName, preferred }),
   saveProfit: (input: ProfitInput) => invoke<string>("save_profit", input),
   dismissHunt: () => invoke<void>("dismiss_hunt"),
   openSite: (path: string) => invoke<void>("open_site", { path }),

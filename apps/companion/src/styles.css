@@ -689,16 +689,23 @@ input:focus-visible {
   margin-bottom: 8px;
 }
 
-.advanced .check {
+.check {
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  font-size: 13px;
 }
 
-.advanced .check span {
+.check span {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .advanced select,

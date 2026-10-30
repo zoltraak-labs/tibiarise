@@ -87,6 +87,9 @@ pub struct HuntOffer {
     /// Selected first: the last party or character used, if still there.
     default_party_id: Option<String>,
     default_character: Option<String>,
+    /// Filled in the name field first, until the player changes it.
+    preferred_party_hunt_name: Option<String>,
+    preferred_solo_hunt_name: Option<String>,
 }
 
 #[tauri::command]
@@ -103,15 +106,25 @@ pub fn get_hunt(app: App) -> HuntOffer {
         kind: inner.pending_hunt.as_ref().map(|(_, kind)| *kind),
         default_party_id: inner.settings.default_party(&party_ids),
         default_character: inner.settings.default_character(&characters),
+        preferred_party_hunt_name: inner.settings.preferred_party_hunt_name.clone(),
+        preferred_solo_hunt_name: inner.settings.preferred_solo_hunt_name.clone(),
         parties,
         characters,
     }
 }
 
 #[tauri::command]
-pub async fn save_hunt(app: App<'_>, handle: AppHandle, party_id: String) -> Result<String, String> {
+pub async fn save_hunt(
+    app: App<'_>,
+    handle: AppHandle,
+    party_id: String,
+    hunt_name: Option<String>,
+    preferred: bool,
+) -> Result<String, String> {
     let companion = app.inner().clone();
-    let outcome = tauri::async_runtime::spawn_blocking(move || companion.save_hunt(&party_id))
+    let outcome = tauri::async_runtime::spawn_blocking(move || {
+        companion.save_hunt(&party_id, hunt_name.as_deref(), preferred)
+    })
         .await
         .map_err(|_| "offline".to_string())??;
     crate::windows::close_hunt_popup(&handle);
@@ -126,6 +139,7 @@ pub async fn save_profit(
     hunt_name: Option<String>,
     prey_wildcards: u32,
     boost_tibia_coins: u32,
+    preferred: bool,
 ) -> Result<String, String> {
     let companion = app.inner().clone();
     let input = ProfitInput {
@@ -134,7 +148,7 @@ pub async fn save_profit(
         prey_wildcards,
         boost_tibia_coins,
     };
-    let outcome = tauri::async_runtime::spawn_blocking(move || companion.save_profit(&input))
+    let outcome = tauri::async_runtime::spawn_blocking(move || companion.save_profit(&input, preferred))
         .await
         .map_err(|_| "offline".to_string())??;
     crate::windows::close_hunt_popup(&handle);

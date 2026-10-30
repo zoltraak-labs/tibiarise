@@ -18,7 +18,7 @@ use tibiarise_companion_core::filename::{self, ScreenshotEvent};
 use tibiarise_companion_core::ocr::{self, OcrEngine, OcrsEngine};
 use tibiarise_companion_core::pairing::{self, PairingState};
 use tibiarise_companion_core::queue::{backoff, EventQueue, QueuedEvent, SendError};
-use tibiarise_companion_core::settings::Settings;
+use tibiarise_companion_core::settings::{preferred_hunt_name, Settings};
 use tibiarise_companion_core::watcher::{self, WatchHandle};
 
 use crate::state::{Inner, Phase, RecentEvent, UiState};
@@ -509,25 +509,37 @@ impl Companion {
         }
     }
 
-    pub fn save_hunt(self: &Arc<Self>, party_id: &str) -> Result<&'static str, String> {
+    pub fn save_hunt(
+        self: &Arc<Self>,
+        party_id: &str,
+        hunt_name: Option<&str>,
+        preferred: bool,
+    ) -> Result<&'static str, String> {
         let raw = self.pending(SessionKind::Party)?;
-        let outcome = self.api().save_hunt(party_id, &raw).map_err(|error| self.save_error(error))?;
+        let hunt_name = hunt_name.map(str::trim).filter(|name| !name.is_empty());
+        let outcome = self
+            .api()
+            .save_hunt(party_id, hunt_name, &raw)
+            .map_err(|error| self.save_error(error))?;
         {
             let mut inner = self.lock();
             inner.pending_hunt = None;
             inner.settings.last_party_id = Some(party_id.to_string());
+            inner.settings.preferred_party_hunt_name = preferred_hunt_name(hunt_name, preferred);
         }
         self.save_settings();
         Ok(Self::saved(outcome))
     }
 
-    pub fn save_profit(self: &Arc<Self>, input: &ProfitInput) -> Result<&'static str, String> {
+    pub fn save_profit(self: &Arc<Self>, input: &ProfitInput, preferred: bool) -> Result<&'static str, String> {
         let raw = self.pending(SessionKind::Solo)?;
         let outcome = self.api().save_profit(input, &raw).map_err(|error| self.save_error(error))?;
         {
             let mut inner = self.lock();
             inner.pending_hunt = None;
             inner.settings.last_character = Some(input.character_name.clone());
+            inner.settings.preferred_solo_hunt_name =
+                preferred_hunt_name(input.hunt_name.as_deref(), preferred);
         }
         self.save_settings();
         Ok(Self::saved(outcome))

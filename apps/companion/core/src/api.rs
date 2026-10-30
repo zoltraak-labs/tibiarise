@@ -197,10 +197,21 @@ impl Api {
         Ok(Self::check(response)?.json()?)
     }
 
-    pub fn save_hunt(&self, party_id: &str, raw_session: &str) -> Result<HuntSaveResult, ApiError> {
+    /// Saves a Party Hunt Analyser session to a party. `hunt_name` is left out
+    /// of the request when there is none, so the site names it by its date.
+    pub fn save_hunt(
+        &self,
+        party_id: &str,
+        hunt_name: Option<&str>,
+        raw_session: &str,
+    ) -> Result<HuntSaveResult, ApiError> {
+        let mut body = json!({ "partyId": party_id, "rawSessionData": raw_session });
+        if let Some(name) = hunt_name {
+            body["huntName"] = json!(name);
+        }
         let response = self
             .authed(self.client.post(self.url("/api/companion/hunt-sessions")))
-            .json(&json!({ "partyId": party_id, "rawSessionData": raw_session }))
+            .json(&body)
             .send()?;
         let response = Self::check(response)?;
         #[derive(Deserialize)]
@@ -438,11 +449,11 @@ mod tests {
     #[test]
     fn a_hunt_already_saved_answers_duplicate() {
         assert_eq!(
-            api(200, r#"{"status":"duplicate"}"#).save_hunt("p1", "x").unwrap(),
+            api(200, r#"{"status":"duplicate"}"#).save_hunt("p1", None, "x").unwrap(),
             HuntSaveResult::Duplicate
         );
         assert_eq!(
-            api(201, r#"{"status":"accepted","id":"h1"}"#).save_hunt("p1", "x").unwrap(),
+            api(201, r#"{"status":"accepted","id":"h1"}"#).save_hunt("p1", None, "x").unwrap(),
             HuntSaveResult::Saved
         );
     }
@@ -503,7 +514,7 @@ mod tests {
         let (base, rx) = capturing_server(201, r#"{"status":"accepted","id":"h1"}"#);
         Api::new(&base, "0.1.0")
             .with_token(Some("device-token".into()))
-            .save_hunt("p1", "Session data: party")
+            .save_hunt("p1", None, "Session data: party")
             .unwrap();
         let (line, head, body) = sent(rx);
         assert!(line.starts_with("POST /api/companion/hunt-sessions "));
@@ -511,6 +522,24 @@ mod tests {
         assert_eq!(
             body,
             serde_json::json!({ "partyId": "p1", "rawSessionData": "Session data: party" })
+        );
+    }
+
+    #[test]
+    fn a_named_party_hunt_sends_its_name() {
+        let (base, rx) = capturing_server(201, r#"{"status":"accepted","id":"h1"}"#);
+        Api::new(&base, "0.1.0")
+            .with_token(Some("device-token".into()))
+            .save_hunt("p1", Some("Thais Demons"), "Session data: party")
+            .unwrap();
+        let (_, _, body) = sent(rx);
+        assert_eq!(
+            body,
+            serde_json::json!({
+                "partyId": "p1",
+                "rawSessionData": "Session data: party",
+                "huntName": "Thais Demons",
+            })
         );
     }
 
