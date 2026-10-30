@@ -195,3 +195,12 @@ test("the bar keeps a valid variant and drops the rest", () => {
     "classic",
   );
 });
+
+test("the middle positions are kept", () => {
+  const layout = parseLayout({
+    goal: { on: true, size: "m", corner: "ur" },
+    lastHunt: { on: true, size: "s", corner: "ll" },
+  });
+  assert.equal(layout.goal.corner, "ur");
+  assert.equal(layout.lastHunt.corner, "ll");
+});

@@ -2195,12 +2195,16 @@
         "m": "M",
         "l": "L"
       },
-      "corner": "Corner",
-      "cornerOf": "Corner of {block}",
+      "corner": "Position",
+      "cornerOf": "Position of {block}",
       "corners": {
         "tl": "Top left",
-        "tr": "Top right",
+        "ul": "Upper middle left",
+        "ll": "Lower middle left",
         "bl": "Bottom left",
+        "tr": "Top right",
+        "ur": "Upper middle right",
+        "lr": "Lower middle right",
         "br": "Bottom right"
       },
       "surfaceLabel": "Background",
@@ -3251,8 +3255,8 @@
           "text": "Character bar, goal, achievement, record, last hunt, card and banner, mixed however you like."
         },
         "corners": {
-          "title": "Corner and size per block",
-          "text": "Put each block in a corner, at S, M or L, so it never covers the party list or minimap."
+          "title": "Position and size per block",
+          "text": "Eight spots, four down each side of the screen, at S, M or L, so it never covers the party list or minimap."
         },
         "color": {
           "title": "Any colour",

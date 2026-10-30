@@ -61,21 +61,22 @@ const DISPLAY = {
 const MUTED = "#9A9DA5";
 const GOLD = "#F6D365";
 const EDGE = 40;
+/** The middle slots start a quarter of the way in from the top or bottom. */
+const MIDDLE = OVERLAY_HEIGHT / 4 + EDGE / 2;
+const LEFT: CSSProperties = { left: EDGE, alignItems: "flex-start" };
+const RIGHT: CSSProperties = { right: EDGE, alignItems: "flex-end" };
+// Top slots stack downward; bottom slots stack upward.
+const DOWN = { justifyContent: "flex-start" } as const;
+const UP = { justifyContent: "flex-end" } as const;
 const POSITION: Record<Corner, CSSProperties> = {
-  tl: { top: EDGE, left: EDGE, alignItems: "flex-start" },
-  tr: { top: EDGE, right: EDGE, alignItems: "flex-end" },
-  bl: {
-    bottom: EDGE,
-    left: EDGE,
-    alignItems: "flex-start",
-    justifyContent: "flex-end",
-  },
-  br: {
-    bottom: EDGE,
-    right: EDGE,
-    alignItems: "flex-end",
-    justifyContent: "flex-end",
-  },
+  tl: { top: EDGE, ...LEFT, ...DOWN },
+  tr: { top: EDGE, ...RIGHT, ...DOWN },
+  ul: { top: MIDDLE, ...LEFT, ...DOWN },
+  ur: { top: MIDDLE, ...RIGHT, ...DOWN },
+  ll: { bottom: MIDDLE, ...LEFT, ...UP },
+  lr: { bottom: MIDDLE, ...RIGHT, ...UP },
+  bl: { bottom: EDGE, ...LEFT, ...UP },
+  br: { bottom: EDGE, ...RIGHT, ...UP },
 };
 
 /**

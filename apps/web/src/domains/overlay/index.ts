@@ -15,7 +15,21 @@ export const OVERLAY_BLOCKS = [
   "riseCard",
 ] as const;
 export const BLOCK_SIZES = ["s", "m", "l"] as const;
-export const CORNERS = ["tl", "tr", "bl", "br"] as const;
+/**
+ * Where a block sits: four slots down each side of the screen (top, upper
+ * middle, lower middle, bottom), listed row by row as the picker draws them.
+ * The ids kept from the four-corner layout (tl, tr, bl, br) mean the same.
+ */
+export const CORNERS = [
+  "tl",
+  "tr",
+  "ul",
+  "ur",
+  "ll",
+  "lr",
+  "bl",
+  "br",
+] as const;
 /** The character bar is either the classic bar or the holographic RiseCard banner. */
 export const BAR_VARIANTS = ["classic", "holo"] as const;
 
