@@ -76,7 +76,10 @@ export function CompanionTimeline() {
   if (filter === "all" && query.isSuccess && events.length === 0) return null;
   if (!query.data) return null;
 
-  const days = groupTimelineByDay(events);
+  // next-intl formats in the server's time zone (UTC) unless told otherwise,
+  // so use the viewer's: the events load on the client, after mount.
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const days = groupTimelineByDay(events, timeZone);
 
   return (
     <section
@@ -130,6 +133,7 @@ export function CompanionTimeline() {
               weekday: "long",
               day: "numeric",
               month: "short",
+              timeZone,
             })}
           </h3>
           {day.events.map((event) => (
@@ -174,6 +178,7 @@ export function CompanionTimeline() {
                 {format.dateTime(new Date(event.occurredAt), {
                   hour: "2-digit",
                   minute: "2-digit",
+                  timeZone,
                 })}
               </time>
             </div>
