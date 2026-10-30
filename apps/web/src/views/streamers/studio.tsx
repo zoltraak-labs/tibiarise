@@ -209,7 +209,7 @@ function Segmented<T extends string>({
   );
 }
 
-/** Four buttons laid out like the screen; the pressed one is the block's corner. */
+/** Eight buttons laid out like the screen, four down each side; the pressed one is the block's spot. */
 function CornerPicker({
   label,
   value,
@@ -225,7 +225,7 @@ function CornerPicker({
     <div
       role="group"
       aria-label={label}
-      className="grid aspect-video w-[76px] grid-cols-2 gap-1 rounded-[10px] bg-paper-3 p-1"
+      className="grid h-[68px] w-[88px] grid-cols-2 grid-rows-4 gap-0.5 rounded-[10px] bg-paper-3 p-1"
     >
       {CORNERS.map((corner) => (
         <button
@@ -235,15 +235,14 @@ function CornerPicker({
           aria-pressed={value === corner}
           onClick={() => onChange(corner)}
           className={cn(
-            "flex cursor-pointer rounded-[6px] p-1 transition-colors",
-            corner.startsWith("t") ? "items-start" : "items-end",
+            "flex cursor-pointer items-center rounded-[5px] px-1 transition-colors",
             corner.endsWith("l") ? "justify-start" : "justify-end",
             value === corner ? "bg-brand/25" : "hover:bg-paper-4",
           )}
         >
           <span
             className={cn(
-              "block size-2 rounded-[2px]",
+              "block h-1.5 w-2.5 rounded-[2px]",
               value === corner ? "bg-brand" : "bg-ink-3/50",
             )}
           />

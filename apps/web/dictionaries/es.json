@@ -2195,12 +2195,16 @@
         "m": "M",
         "l": "G"
       },
-      "corner": "Esquina",
-      "cornerOf": "Esquina de {block}",
+      "corner": "Posición",
+      "cornerOf": "Posición de {block}",
       "corners": {
         "tl": "Arriba a la izquierda",
-        "tr": "Arriba a la derecha",
+        "ul": "Medio superior a la izquierda",
+        "ll": "Medio inferior a la izquierda",
         "bl": "Abajo a la izquierda",
+        "tr": "Arriba a la derecha",
+        "ur": "Medio superior a la derecha",
+        "lr": "Medio inferior a la derecha",
         "br": "Abajo a la derecha"
       },
       "surfaceLabel": "Fondo",
@@ -3251,8 +3255,8 @@
           "text": "Barra del personaje, meta, logro, récord, última hunt, carta y banner, combinados como quieras."
         },
         "corners": {
-          "title": "Esquina y tamaño por bloque",
-          "text": "Pon cada bloque en una esquina, en P, M o G, para no tapar la party list ni el minimapa."
+          "title": "Posición y tamaño por bloque",
+          "text": "Ocho posiciones, cuatro a cada lado de la pantalla, en P, M o G, para no tapar la party list ni el minimapa."
         },
         "color": {
           "title": "Cualquier color",

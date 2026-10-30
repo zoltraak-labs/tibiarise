@@ -2195,12 +2195,16 @@
         "m": "M",
         "l": "G"
       },
-      "corner": "Canto",
-      "cornerOf": "Canto de {block}",
+      "corner": "Posição",
+      "cornerOf": "Posição de {block}",
       "corners": {
         "tl": "Em cima à esquerda",
-        "tr": "Em cima à direita",
+        "ul": "Meio de cima à esquerda",
+        "ll": "Meio de baixo à esquerda",
         "bl": "Embaixo à esquerda",
+        "tr": "Em cima à direita",
+        "ur": "Meio de cima à direita",
+        "lr": "Meio de baixo à direita",
         "br": "Embaixo à direita"
       },
       "surfaceLabel": "Fundo",
@@ -3251,8 +3255,8 @@
           "text": "Barra do personagem, meta, conquista, recorde, última hunt, carta e banner, combinados como você quiser."
         },
         "corners": {
-          "title": "Canto e tamanho de cada bloco",
-          "text": "Coloque cada bloco num canto, em P, M ou G, para não cobrir a party list ou o minimapa."
+          "title": "Posição e tamanho de cada bloco",
+          "text": "Oito posições, quatro de cada lado da tela, em P, M ou G, para não cobrir a party list ou o minimapa."
         },
         "color": {
           "title": "Qualquer cor",
