@@ -45,7 +45,7 @@ const ACCOUNT_LINKS = [
   { key: "overview", href: "/dashboard", exact: true },
   { key: "profit", href: "/dashboard/profit-manager" },
   { key: "parties", href: "/dashboard/party" },
-  { key: "overlay", href: "/dashboard/overlay" },
+  { key: "overlay", href: "/streamers/studio" },
   { key: "settings", href: "/dashboard/settings" },
 ] as const;
 

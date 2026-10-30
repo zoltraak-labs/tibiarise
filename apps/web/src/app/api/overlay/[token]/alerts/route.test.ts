@@ -104,3 +104,28 @@ test("with nothing new the cursor stays where it was", async () => {
   const response = await get(request(after), params);
   assert.deepEqual(await response.json(), { alerts: [], cursor: after });
 });
+
+test("a test alert fired from the studio shows once, after the real ones", async () => {
+  const after = new Date(NOW - 60_000).toISOString();
+  const testAt = new Date(NOW - 5_000);
+  const withTest = {
+    ...config,
+    testAlertAt: testAt,
+    testAlertType: "BOSS_DEFEATED",
+  };
+  const get = createAlertsGet({
+    db: {
+      overlayConfig: { findUnique: async () => withTest },
+      character: { findFirst: async () => ({ id: "char-gui" }) },
+      characterEvent: { findMany: async () => [] },
+    } as never,
+    now: () => NOW,
+  });
+  const first = await (await get(request(after), params)).json();
+  assert.equal(first.alerts.length, 1);
+  assert.equal(first.alerts[0].type, "BOSS_DEFEATED");
+  assert.equal(first.cursor, testAt.toISOString());
+
+  const second = await (await get(request(first.cursor), params)).json();
+  assert.deepEqual(second.alerts, []);
+});

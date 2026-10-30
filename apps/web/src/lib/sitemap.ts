@@ -11,6 +11,7 @@ export const STATIC_SITEMAP_PATHS = [
   "/companion",
   "/partners",
   "/privacy",
+  "/streamers",
   "/support",
   "/terms",
   "/tools",

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { selectAlerts } from "@/domains/companion/alert-filter";
+import { withTestAlert } from "@/domains/overlay";
 import { prisma } from "@/lib/db";
 
 const MAX_ALERTS = 20;
@@ -28,6 +29,8 @@ export function createAlertsGet({ db, now }: AlertsDependencies) {
         characterId: true,
         alertsEnabled: true,
         alertTypes: true,
+        testAlertAt: true,
+        testAlertType: true,
       },
     });
     if (!config) {
@@ -74,20 +77,34 @@ export function createAlertsGet({ db, now }: AlertsDependencies) {
       take: MAX_ALERTS,
     });
 
-    const cursor = events.length
-      ? events[events.length - 1].receivedAt.toISOString()
-      : afterDate.toISOString();
+    const alerts = selectAlerts(events, config).map((event) => ({
+      id: event.id,
+      type: event.type as string,
+      name: event.name,
+      occurredAt: event.occurredAt.toISOString(),
+    }));
+    const result = withTestAlert(
+      {
+        alerts,
+        cursor: events.length
+          ? events[events.length - 1].receivedAt
+          : afterDate,
+        full: events.length === MAX_ALERTS,
+      },
+      config.testAlertAt && config.testAlertType
+        ? { at: config.testAlertAt, type: config.testAlertType }
+        : null,
+      afterDate,
+      (test) => ({
+        id: `test-${test.at.getTime()}`,
+        type: test.type,
+        name: null,
+        occurredAt: test.at.toISOString(),
+      }),
+    );
 
     return NextResponse.json(
-      {
-        alerts: selectAlerts(events, config).map((event) => ({
-          id: event.id,
-          type: event.type,
-          name: event.name,
-          occurredAt: event.occurredAt.toISOString(),
-        })),
-        cursor,
-      },
+      { alerts: result.alerts, cursor: result.cursor.toISOString() },
       { headers: NO_STORE },
     );
   };

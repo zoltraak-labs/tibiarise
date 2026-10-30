@@ -102,20 +102,31 @@ model CharacterImage {
     @@index([status])
 }
 
+/// A streamer's OBS overlay. A user can keep several (one per scene or character).
 model OverlayConfig {
     id          String    @id @default(uuid())
-    userId      String    @unique
+    userId      String
+    name        String    @default("Overlay")
     characterId String
     token       String    @unique
     style       String    @default("glass")
+    /// A preset (vocation, brand, gold, green) or a #rrggbb colour.
     color       String    @default("vocation")
+    /// Background opacity of the glass and solid styles, 0-100.
+    opacity     Int       @default(85)
+    /// Per block: { on, size, corner }. Older rows hold plain booleans.
     blocks      Json      @default("{}")
     /// Live alerts fed by the companion app.
     alertsEnabled Boolean              @default(true)
     alertTypes    CharacterEventType[] @default([LEVEL_UP, ACHIEVEMENT, BOSS_DEFEATED, BESTIARY_COMPLETED])
+    /// A test alert the owner fired from the studio; the OBS overlay shows it once.
+    testAlertAt   DateTime?
+    testAlertType CharacterEventType?
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
     user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
 }
 
 model CharacterImageReport {
@@ -147,7 +158,7 @@ model User {
     characters       Character[]
     createdParties   Party[]       @relation("CreatedParties")
     partyMembership  PartyMember[]
-    overlayConfig    OverlayConfig?
+    overlayConfigs   OverlayConfig[]
     companionDevices CompanionDevice[]
 }
 
