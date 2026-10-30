@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { stripLoginRequiredParam } from "@/lib/safe-redirect";
 
 const RECENT_KEY = "tibiarise:recent-searches";
@@ -70,6 +71,7 @@ export function HomeSearch() {
     }
     setError(null);
     writeRecent(trimmed);
+    track("character_searched", { source: "home" });
     router.push(`/character/${encodeURIComponent(trimmed)}`);
   };
 

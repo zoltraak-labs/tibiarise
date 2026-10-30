@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { TooltipProvider } from "@tibiarise/ui";
 import { SessionProvider } from "next-auth/react";
+import { AnalyticsIdentity } from "../analytics-identity";
 import { PostHogProvider } from "../posthog";
 
 function makeQueryClient() {
@@ -39,6 +40,7 @@ export default function Providers({ children }: Readonly<ProvidersProps>) {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <PostHogProvider>
+          <AnalyticsIdentity />
           <TooltipProvider>{children}</TooltipProvider>
         </PostHogProvider>
       </SessionProvider>

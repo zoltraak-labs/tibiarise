@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 
 interface VerificationCode {
   code: string;
@@ -134,6 +135,7 @@ export const useUpdateVerificationCode = () => {
     mutationKey: ["user", "verification"],
     mutationFn: (code: string) => updateVerificationCode(code),
     retry: false,
+    onSuccess: () => track("character_verified"),
     onError: (error) => {
       toast.error(t(verificationErrorKey(error, "verificationFailed")));
     },
