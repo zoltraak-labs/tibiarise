@@ -2994,7 +2994,7 @@
       "items": [
         {
           "title": "Descarga e instala",
-          "text": "Se instala solo para tu usuario, sin pedir administrador."
+          "text": "Se instala solo para tu usuario, sin pedir administrador. Si Windows muestra “Windows protegió tu PC”, haz clic en Más información y luego en Ejecutar de todas formas: el instalador aún no tiene firma de código."
         },
         {
           "title": "Escribe el código",
