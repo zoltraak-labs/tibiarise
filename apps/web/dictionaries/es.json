@@ -2359,12 +2359,36 @@
   },
   "Footer": {
     "madeWith": "Desarrollado por",
-    "discord": "Únete a nuestro servidor de Discord",
     "tibia": "<tibia>Tibia</tibia> es una marca registrada de <cip>CipSoft GmbH</cip>. Tibia y todos los contenidos asociados son marcas y propiedades intelectuales con copyright.",
     "thanks": "Agradecimientos especiales a <data>TibiaData</data>, <wiki>TibiaWiki</wiki> y <trade>TibiaTrade</trade> por proveer datos y recursos inestimables.",
-    "privacy": "Política de privacidad",
-    "terms": "Términos de uso",
-    "cookies": "Preferencias de cookies"
+    "homeLabel": "TibiaRise, página de inicio",
+    "tagline": "Sigue tu progreso en Tibia hunt tras hunt: experiencia, ganancias, parties y las herramientas para planear el próximo nivel.",
+    "sitemapLabel": "Mapa del sitio",
+    "groups": {
+      "product": "Producto",
+      "tools": "Herramientas",
+      "community": "Comunidad",
+      "legal": "Legal"
+    },
+    "links": {
+      "explore": "Explorar",
+      "rankings": "Rankings",
+      "streamers": "Streamers",
+      "companion": "Companion",
+      "partners": "Socios",
+      "arsenal": "Todas las herramientas",
+      "charmFinder": "Charm finder",
+      "lootSplit": "Divisor de loot",
+      "compare": "Comparar personajes",
+      "simulator": "Simulador de experiencia",
+      "bossCompanion": "Boss companion",
+      "support": "Soporte",
+      "discord": "Discord",
+      "contact": "Contacto",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "cookies": "Cookies"
+    }
   },
   "DataTable": {
     "noData": "Ningún registro encontrado",
