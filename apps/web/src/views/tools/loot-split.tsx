@@ -10,6 +10,11 @@ import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
+  applyPlayerMappings,
+  getAvailableMappingDestinations,
+  isMappingDestination,
+} from "@/services/loot-split/aggregate-players";
+import {
   calculateTransfers,
   type Transfer,
 } from "@/services/loot-split/calculate-transfer";
@@ -33,8 +38,21 @@ export default function LootSplitView() {
   const [copiedFull, setCopiedFull] = useState(false);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
   const [removedPlayerNames, setRemovedPlayerNames] = useState<string[]>([]);
+  const [aggregationEnabled, setAggregationEnabled] = useState(false);
+  const [playerMappings, setPlayerMappings] = useState<Record<string, string>>(
+    {},
+  );
 
-  const players = (sessionData?.players ?? []).map((player) => ({
+  // Characters played by the same person count as one participant: the
+  // balance of each source is added to the character it is counted under.
+  const mappedPlayers = applyPlayerMappings(
+    sessionData?.players ?? [],
+    aggregationEnabled ? playerMappings : undefined,
+  );
+  const appliedMappings = aggregationEnabled
+    ? Object.entries(playerMappings)
+    : [];
+  const players = mappedPlayers.map((player) => ({
     ...player,
     enabled: !removedPlayerNames.includes(player.name),
   }));
@@ -79,6 +97,7 @@ export default function LootSplitView() {
     setSessionData(parsed);
     setExpenses({});
     setRemovedPlayerNames([]);
+    setPlayerMappings({});
   }
 
   async function handleClipboardPaste() {
@@ -98,6 +117,7 @@ export default function LootSplitView() {
       setSessionData(undefined);
       setExpenses({});
       setRemovedPlayerNames([]);
+      setPlayerMappings({});
       return;
     }
     const parsed = parseSessionData(text);
@@ -108,6 +128,7 @@ export default function LootSplitView() {
     setSessionData(parsed);
     setExpenses({});
     setRemovedPlayerNames([]);
+    setPlayerMappings({});
   }
 
   function handleClear() {
@@ -116,6 +137,7 @@ export default function LootSplitView() {
     setPasteError(false);
     setExpenses({});
     setRemovedPlayerNames([]);
+    setPlayerMappings({});
   }
 
   function handleDrop(e: React.DragEvent) {
@@ -131,6 +153,18 @@ export default function LootSplitView() {
         ? current.filter((playerName) => playerName !== name)
         : [...current, name],
     );
+  }
+
+  function handlePlayerMapping(source: string, destination: string) {
+    setPlayerMappings((current) => {
+      const updated = { ...current };
+      if (destination === source) {
+        delete updated[source];
+      } else {
+        updated[source] = destination;
+      }
+      return updated;
+    });
   }
 
   function handleAddExtraExpense(name: string, value: number) {
@@ -284,6 +318,103 @@ export default function LootSplitView() {
                 aria-describedby="extra-expenses-description"
               />
             </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label
+                  htmlFor="character-aggregation"
+                  className="text-[14px] font-medium text-ink"
+                >
+                  {t("form.advanced.aggregationLabel")}
+                </Label>
+                <p
+                  id="character-aggregation-description"
+                  className="text-[12px] text-ink-3"
+                >
+                  {t("form.advanced.description")}
+                </p>
+              </div>
+              <Switch
+                id="character-aggregation"
+                checked={aggregationEnabled}
+                onCheckedChange={(checked) => {
+                  setAggregationEnabled(checked);
+                  if (!checked) setPlayerMappings({});
+                }}
+                aria-describedby="character-aggregation-description"
+              />
+            </div>
+            {aggregationEnabled && !sessionData && (
+              <p className="text-[12px] text-ink-3">
+                {t("form.advanced.awaitingSession")}
+              </p>
+            )}
+            {aggregationEnabled && sessionData && (
+              <ul className="flex flex-col gap-2">
+                {sessionData.players.map((player) => {
+                  const isDestination = isMappingDestination(
+                    player.name,
+                    playerMappings,
+                  );
+                  return (
+                    <li
+                      key={player.name}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <span className="min-w-0 truncate text-[13px] text-ink">
+                        {player.name}
+                      </span>
+                      <select
+                        aria-label={t("form.advanced.mappingLabel", {
+                          name: player.name,
+                        })}
+                        value={playerMappings[player.name] || player.name}
+                        disabled={isDestination}
+                        onChange={(e) =>
+                          handlePlayerMapping(player.name, e.target.value)
+                        }
+                        className="h-9 w-[180px] shrink-0 rounded-full border-0 bg-paper-3 px-3 text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
+                      >
+                        <option value={player.name}>
+                          {t("form.advanced.ownCharacter")}
+                        </option>
+                        {getAvailableMappingDestinations(
+                          sessionData.players,
+                          playerMappings,
+                          player.name,
+                        ).map((destination) => (
+                          <option
+                            key={destination.name}
+                            value={destination.name}
+                          >
+                            {destination.name}
+                          </option>
+                        ))}
+                      </select>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {appliedMappings.length > 0 && (
+              <div aria-live="polite">
+                <p className="mb-2 text-[12px] text-ink-3">
+                  {t("form.advanced.summary", {
+                    count: appliedMappings.length,
+                  })}
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {appliedMappings.map(([source, destination]) => (
+                    <li
+                      key={source}
+                      className="rounded-full bg-brand-tint px-2.5 py-1 text-[12px] text-brand-text"
+                    >
+                      {source} → {destination}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </section>
 

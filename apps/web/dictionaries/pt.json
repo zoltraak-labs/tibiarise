@@ -914,7 +914,13 @@
         "step2": "2. Cole o log aqui ou clique no botão de colar"
       },
       "advanced": {
-        "title": "Ajustes"
+        "title": "Ajustes",
+        "aggregationLabel": "Agrupar personagens",
+        "description": "Redirecione o balance de um personagem para outro, para quem joga com mais de um personagem na party, e conte como uma única participação no split.",
+        "mappingLabel": "Contabilizar {name} em",
+        "ownCharacter": "Próprio (separado)",
+        "awaitingSession": "Cole um Party Hunt válido para configurar os personagens.",
+        "summary": "{count, plural, one {# agrupamento aplicado} other {# agrupamentos aplicados}}"
       },
       "result": {
         "restoreFor": "Voltar {name} para a divisão",
