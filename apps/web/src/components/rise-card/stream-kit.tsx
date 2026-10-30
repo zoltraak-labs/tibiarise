@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { riseCardUrls, SECONDARY_BUTTON } from "./share-kit";
 
@@ -116,13 +117,25 @@ export function StreamKit({ name }: { name: string }) {
                 <a
                   href={url}
                   download={`${asset.id}-${name}.png`}
+                  onClick={() =>
+                    track("stream_kit_asset_used", {
+                      asset: asset.id,
+                      action: "download",
+                    })
+                  }
                   className={SECONDARY_BUTTON}
                 >
                   {t("download")}
                 </a>
                 <button
                   type="button"
-                  onClick={() => void copy(url)}
+                  onClick={() => {
+                    track("stream_kit_asset_used", {
+                      asset: asset.id,
+                      action: "copy",
+                    });
+                    void copy(url);
+                  }}
                   disabled={!origin}
                   className={SECONDARY_BUTTON}
                 >

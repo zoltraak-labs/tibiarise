@@ -33,6 +33,7 @@ import {
   type OverlayLayout,
 } from "@/domains/overlay";
 import { Link } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -139,14 +140,19 @@ function SectionHeading({
 
 function StudioButton({
   label,
+  location,
   className,
 }: {
   label: string;
+  location: "hero" | "final";
   className?: string;
 }) {
   return (
     <Link
       href={STUDIO}
+      onClick={() =>
+        track("streamers_cta_clicked", { location, target: "studio" })
+      }
       className={cn(
         "press inline-flex h-[52px] items-center gap-2.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-[#0D0E10] shadow-[0_8px_32px_-8px_rgba(140,141,255,0.7)] hover:shadow-[0_10px_44px_-6px_rgba(140,141,255,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         className,
@@ -252,7 +258,10 @@ function Playground() {
               key={value}
               type="button"
               aria-pressed={surface === value}
-              onClick={() => setSurface(value)}
+              onClick={() => {
+                setSurface(value);
+                track("streamers_demo_changed", { control: "surface", value });
+              }}
               className={cn(
                 "h-10 cursor-pointer rounded-full px-4 text-[13px] transition-colors",
                 surface === value
@@ -279,7 +288,10 @@ function Playground() {
                   ? t("customColor")
                   : tStudio(`colors.${value}`)
               }
-              onClick={() => setColor(value)}
+              onClick={() => {
+                setColor(value);
+                track("streamers_demo_changed", { control: "color", value });
+              }}
               className={cn(
                 "size-8 cursor-pointer rounded-full border-2",
                 color === value ? "border-ink" : "border-transparent",
@@ -349,7 +361,7 @@ function Hero() {
           transition={{ duration: 0.8, ease: EASE, delay: 0.42 }}
           className="flex flex-wrap items-center justify-center gap-3"
         >
-          <StudioButton label={t("cta")} />
+          <StudioButton label={t("cta")} location="hero" />
           <a
             href="#modes"
             className="press inline-flex h-[52px] items-center gap-2 rounded-full border border-border-strong px-5 text-[15px] font-medium text-ink hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -446,6 +458,12 @@ function Modes() {
           </ul>
           <Link
             href="/companion"
+            onClick={() =>
+              track("streamers_cta_clicked", {
+                location: "modes",
+                target: "companion",
+              })
+            }
             className="relative mt-auto inline-flex items-center gap-1.5 self-start text-[14px] font-medium text-brand-text hover:underline"
           >
             {t("live.link")}
@@ -606,7 +624,7 @@ function FinalCta() {
         <p className="max-w-[480px] text-[17px] text-[#9A9DA5]">
           {t("subtitle")}
         </p>
-        <StudioButton label={t("button")} />
+        <StudioButton label={t("button")} location="final" />
       </Reveal>
     </section>
   );

@@ -21,6 +21,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { createParty } from "@/app/actions/party.actions";
 import { Link } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { useInvalidatePartyData } from "@/queries/party.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 
@@ -57,6 +58,7 @@ export function CreatePartyDialog() {
         return;
       }
       toast.success(t("createSuccess"));
+      track("party_created");
       invalidateParties();
       setOpen(false);
       setName("");

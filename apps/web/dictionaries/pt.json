@@ -2265,7 +2265,10 @@
       "barVariants": {
         "classic": "Barra",
         "holo": "Holográfica"
-      }
+      },
+      "obsLive": "Aberto no OBS agora",
+      "obsSeen": "Último sinal do OBS {time}",
+      "obsNever": "Ainda não foi aberto no OBS"
     },
     "Companion": {
       "badge": "Novo · para Windows",
