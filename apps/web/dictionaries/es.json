@@ -203,6 +203,12 @@
         "name": "Boss Companion",
         "desc": "Temporizadores con voz para la party"
       }
+    },
+    "companion": {
+      "eyebrow": "Nuevo · para Windows",
+      "title": "TibiaRise Companion",
+      "description": "Tu Tibia, contado solo: level ups, bosses y hunts en tu perfil y en tu stream.",
+      "cta": "Conocer"
     }
   },
   "CharacterPage": {

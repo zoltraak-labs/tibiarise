@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getHomeStats } from "@/app/actions/home";
 import { ArsenalShortcuts } from "@/components/home/arsenal-shortcuts";
 import { CommunityHunts } from "@/components/home/community-hunts";
+import { CompanionBanner } from "@/components/home/companion-banner";
 import { HomeSearch } from "@/components/home/home-search";
 import { MyCharactersCard } from "@/components/home/my-characters-card";
 import { TodayKpis } from "@/components/home/today-kpis";
@@ -80,6 +81,8 @@ export default async function Home({
           </Suspense>
         </div>
       </section>
+
+      <CompanionBanner />
 
       <h2 className="sr-only">{t("today.title")}</h2>
       <TodayKpis
