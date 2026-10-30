@@ -2117,8 +2117,7 @@
         "latestAchievement": "Logro más reciente",
         "personalRecord": "Récord personal",
         "lastHunt": "Última hunt",
-        "riseCard": "Carta holográfica",
-        "riseBanner": "Banner holográfico"
+        "riseCard": "Carta holográfica"
       },
       "colors": {
         "vocation": "Color de la vocación",
@@ -2140,13 +2139,12 @@
       "forStreamers": "Twitch y OBS",
       "config": "Configuración",
       "blockDescs": {
-        "characterBar": "Nivel, progreso y XP del último día",
+        "characterBar": "Nivel, progreso y XP del último día, en barra o en el banner holográfico",
         "goal": "Nivel objetivo con barra de progreso",
         "latestAchievement": "La última insignia desbloqueada, en la esquina",
         "personalRecord": "Tu mejor día de XP",
         "lastHunt": "XP/h y ganancia/h de la hunt que el Companion guardó en las últimas 12h",
-        "riseCard": "Tu RiseCard compacta, con el marco de tu mayor logro",
-        "riseBanner": "La RiseCard en franja ancha, ideal como pie del directo"
+        "riseCard": "Tu RiseCard compacta, con el marco de tu mayor logro"
       },
       "colorVocationHint": "Color de la vocación ({vocation})",
       "previewTitle": "Vista previa · 1920 × 1080",
@@ -2258,6 +2256,11 @@
         "test": "Lanzar prueba",
         "testSent": "Alerta de prueba enviada. Aparece en OBS en hasta 3 segundos.",
         "testPreviewOnly": "Crea el overlay para probar la alerta en OBS. Por ahora, solo en la vista previa."
+      },
+      "barVariant": "Estilo",
+      "barVariants": {
+        "classic": "Barra",
+        "holo": "Holográfica"
       }
     },
     "Companion": {

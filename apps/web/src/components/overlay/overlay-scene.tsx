@@ -151,7 +151,9 @@ export function OverlayScene({
   const bar = minimal ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.1)";
   const layout = data.blocks;
   // The record rides inside the character bar when both sit in one corner.
+  const holoBar = layout.characterBar.variant === "holo";
   const recordInBar =
+    !holoBar &&
     layout.characterBar.on &&
     layout.personalRecord.on &&
     layout.characterBar.corner === layout.personalRecord.corner;
@@ -417,7 +419,14 @@ export function OverlayScene({
   ) : null;
 
   const content: Record<OverlayBlock, ReactNode> = {
-    characterBar,
+    // The holo variant is the RiseCard banner; without card data the
+    // classic bar stands in.
+    characterBar:
+      holoBar && data.card ? (
+        <RiseCardBlock card={data.card} layout="banner" />
+      ) : (
+        characterBar
+      ),
     goal,
     latestAchievement:
       achievement ||
@@ -430,9 +439,6 @@ export function OverlayScene({
     lastHunt,
     riseCard: data.card ? (
       <RiseCardBlock card={data.card} layout="card" />
-    ) : null,
-    riseBanner: data.card ? (
-      <RiseCardBlock card={data.card} layout="banner" />
     ) : null,
   };
 
@@ -473,9 +479,10 @@ export function OverlayScene({
           </div>
         );
       })}
-      {data.card && (layout.riseCard.on || layout.riseBanner.on) && (
-        <LevelBurst level={data.card.level} />
-      )}
+      {data.card &&
+        (layout.riseCard.on || (layout.characterBar.on && holoBar)) && (
+          <LevelBurst level={data.card.level} />
+        )}
     </div>
   );
 }

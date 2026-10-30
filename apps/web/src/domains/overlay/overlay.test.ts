@@ -163,7 +163,12 @@ test("the old card and banner styles become a RiseCard block", () => {
   assert.equal(card.blocks.goal.on, false);
 
   const banner = parseLook("banner", {});
-  assert.equal(banner.blocks.riseBanner.on, true);
+  assert.deepEqual(banner.blocks.characterBar, {
+    on: true,
+    size: "m",
+    corner: "bl",
+    variant: "holo",
+  });
   assert.equal(banner.blocks.riseCard.on, false);
 
   const solid = parseLook("solid", { goal: true });
@@ -172,8 +177,21 @@ test("the old card and banner styles become a RiseCard block", () => {
   assert.equal(parseLook("weird", null).style, "glass");
 });
 
-test("old rows have the RiseCard blocks off", () => {
+test("old rows have the card off and the classic bar", () => {
   const layout = parseLayout({ characterBar: true });
   assert.equal(layout.riseCard.on, false);
-  assert.equal(layout.riseBanner.on, false);
+  assert.equal(layout.characterBar.variant, "classic");
+});
+
+test("the bar keeps a valid variant and drops the rest", () => {
+  assert.equal(
+    parseLayout({ characterBar: { on: true, variant: "holo" } }).characterBar
+      .variant,
+    "holo",
+  );
+  assert.equal(
+    parseLayout({ characterBar: { on: true, variant: "neon" } }).characterBar
+      .variant,
+    "classic",
+  );
 });
