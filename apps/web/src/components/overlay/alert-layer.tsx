@@ -9,6 +9,7 @@ import {
   type LiveAlert,
   tickAlerts,
 } from "./alert-queue";
+import { ALERT_EVENT } from "./overlay-pet";
 
 const POLL_MS = 3000;
 const TICK_MS = 250;
@@ -80,6 +81,13 @@ export function AlertLayer({ token }: { token: string }) {
   }, [token]);
 
   const current = queue.current?.alert;
+  // The pet on the overlay cheers for level ups and bosses.
+  useEffect(() => {
+    if (!current) return;
+    window.dispatchEvent(
+      new CustomEvent(ALERT_EVENT, { detail: { type: current.type } }),
+    );
+  }, [current]);
   if (!current) return null;
   return <AlertCard alert={current} waiting={queue.waiting.length} />;
 }
