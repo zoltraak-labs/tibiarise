@@ -3,6 +3,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { FaiscaNote } from "@/components/pet/faisca-note";
 import {
   groupTimelineByDay,
   TIMELINE_FILTERS,
@@ -123,7 +124,10 @@ export function CompanionTimeline() {
       </div>
 
       {events.length === 0 && (
-        <p className="text-[14px] text-ink-3">{t("emptyFilter")}</p>
+        <div>
+          <p className="text-[14px] text-ink-3">{t("emptyFilter")}</p>
+          <FaiscaNote kind="timeline" />
+        </div>
       )}
 
       {days.map((day) => (
