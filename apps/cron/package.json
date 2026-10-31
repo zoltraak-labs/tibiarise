@@ -10,10 +10,13 @@
     "seed": "tsx src/index.ts seed",
     "cleanup": "tsx src/index.ts cleanup",
     "achievements": "tsx src/index.ts achievements",
+    "pet-feed": "tsx src/index.ts pet-feed",
+    "pet-calibrate": "tsx src/pet-calibrate.ts",
     "backfill:achievements": "tsx src/backfill-achievements.ts",
     "calibrate:outliers": "tsx src/calibrate-outliers.ts",
     "report:frames": "tsx src/report-frames.ts",
     "test": "node ../../scripts/run-node-tests.js .test.ts",
+    "test:integration": "node ../../scripts/run-node-tests.js .integration.test.ts",
     "ownership": "tsx src/index.ts ownership",
     "renames": "tsx src/index.ts renames",
     "backfill": "tsx src/index.ts backfill"
