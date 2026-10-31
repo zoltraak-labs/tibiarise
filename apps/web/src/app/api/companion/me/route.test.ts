@@ -61,3 +61,23 @@ test("me lists only verified characters and active parties of the device owner",
     party: { isActive: true },
   });
 });
+
+test("me leaves the pet out with Riselings off and sends null without a pet", async () => {
+  const db = {
+    character: { findMany: async () => [] },
+    partyMember: { findMany: async () => [] },
+    user: { findUnique: async () => ({ email: "a@example.test" }) },
+    pet: { findFirst: async () => null },
+  } as never;
+  const authenticate = async () => ({ id: "d", userId: "u" });
+
+  const off = await createMeGet({ db, authenticate, riselings: () => false })(
+    request(),
+  );
+  assert.equal("pet" in (await off.json()), false);
+
+  const on = await createMeGet({ db, authenticate, riselings: () => true })(
+    request(),
+  );
+  assert.equal((await on.json()).pet, null);
+});
