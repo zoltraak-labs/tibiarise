@@ -1,4 +1,4 @@
-/** The evolution card (OG image) for the signed-in owner's main character. */
+/** The evolution card (OG image) of the owner's main character. */
 export function evolutionCardUrl(character: string, locale: string): string {
-  return `/api/og/evolution?${new URLSearchParams({ character, locale })}`;
+  return `/api/og/evolution/${encodeURIComponent(character)}?locale=${encodeURIComponent(locale)}`;
 }
