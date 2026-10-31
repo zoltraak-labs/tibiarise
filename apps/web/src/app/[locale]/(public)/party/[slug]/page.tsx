@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { PartyPack } from "@/components/pet/party-pack";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { getPartyPack } from "@/domains/pet/party-pack";
+import { prisma } from "@/lib/db";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import { getPublicParty } from "@/services/party/get-public-party";
 import {
@@ -54,11 +58,18 @@ export default async function PublicPartyPage({
       ? focusWorldRanking(await getWorldPartyRanking(world), data.party.slug)
       : [];
 
+  const pack = isRiselingsEnabled()
+    ? await getPartyPack(prisma, { slug: data.party.slug }).catch(() => [])
+    : [];
+
   return (
-    <PublicPartyView
-      slug={data.party.slug}
-      initialData={data}
-      worldRanking={worldRanking}
-    />
+    <>
+      <PartyPack members={pack} />
+      <PublicPartyView
+        slug={data.party.slug}
+        initialData={data}
+        worldRanking={worldRanking}
+      />
+    </>
   );
 }
