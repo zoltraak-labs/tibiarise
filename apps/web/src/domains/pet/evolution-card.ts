@@ -95,3 +95,42 @@ export async function getEvolutionCard(
     next: nextStageOf(level, aura),
   };
 }
+
+export interface RecapPet {
+  card: EvolutionCardData;
+  /** Sparks eaten in the last seven closed cycles. */
+  sparks: number;
+  /** Boss events the Companion sent for the owner's characters this week. */
+  bosses: number;
+}
+
+/** What the pet needs to narrate the weekly recap. Null when it may not show. */
+export async function getRecapPet(
+  db: Db & Pick<PrismaClient, "petFeed" | "characterEvent">,
+  characterName: string,
+  now: Date = new Date(),
+): Promise<RecapPet | null> {
+  const card = await getEvolutionCard(db, characterName, now);
+  if (!card) return null;
+  const pet = await db.pet.findFirst({
+    where: { user: { characters: { some: { name: characterName } } } },
+    select: { id: true, userId: true },
+  });
+  if (!pet) return null;
+  const week = new Date(now.getTime() - 7 * 86_400_000);
+  const [feeds, bosses] = await Promise.all([
+    db.petFeed.aggregate({
+      where: { petId: pet.id, cycleDate: { gte: week } },
+      _sum: { sparks: true },
+    }),
+    db.characterEvent.count({
+      where: {
+        type: "BOSS_DEFEATED",
+        backfill: false,
+        occurredAt: { gte: week },
+        character: { userId: pet.userId, verified: true },
+      },
+    }),
+  ]);
+  return { card, sparks: feeds._sum.sparks ?? 0, bosses };
+}
