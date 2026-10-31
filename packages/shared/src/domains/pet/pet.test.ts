@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { addDays } from "../server-save";
 import {
   accessoryMaterial,
+  characterCycleInput,
   crackLevel,
   levelFromSparks,
   levelProgress,
@@ -267,4 +269,29 @@ test("welcome back needs three closed cycles with zero sparks", () => {
     shouldWelcomeBack([...zero(3), { cycleDate: "x", sparks: 4 }]),
     false,
   );
+});
+
+test("characterCycleInput averages the 30 snapshots before the cycle", () => {
+  const rows = Array.from({ length: 40 }, (_, i) => ({
+    dateKey: addDays("2026-01-01", i),
+    xpGained: 1000,
+    spanDays: 1,
+    streak: i + 1,
+  }));
+  const cycle = rows[39];
+  const input = characterCycleInput(rows, cycle.dateKey);
+  assert.equal(input.snapshots, 30);
+  assert.equal(input.average30, 1000);
+  assert.equal(input.gain, 1000);
+  assert.equal(input.streak, 40);
+});
+
+test("characterCycleInput normalises a span and handles a missing row", () => {
+  const rows = [
+    { dateKey: "2026-03-01", xpGained: 2000, spanDays: 2, streak: 1 },
+    { dateKey: "2026-03-02", xpGained: 1000, spanDays: 1, streak: 2 },
+  ];
+  assert.equal(characterCycleInput(rows, "2026-03-03").average30, 1000);
+  assert.equal(characterCycleInput(rows, "2026-03-03").gain, 0);
+  assert.equal(characterCycleInput([], "2026-03-03").average30, null);
 });
