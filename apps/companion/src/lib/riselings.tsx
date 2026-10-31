@@ -56,6 +56,7 @@ export function Sprite({
         ? { "aria-hidden": true as const }
         : { role: "img" as const, "aria-label": label })}
     >
+      {/* biome-ignore lint/performance/noImgElement: a strip is sliced by CSS */}
       <img
         className="rl-strip"
         src={`/riselings/${strip}.png`}

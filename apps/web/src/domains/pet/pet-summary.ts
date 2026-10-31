@@ -14,7 +14,7 @@ export interface PetSummary {
 }
 
 export function toPetSummary(state: PetState | null): PetSummary | null {
-  if (!state || !state.hatched || state.hidden) return null;
+  if (!state?.hatched || state.hidden) return null;
   return {
     species: state.species,
     name: state.name,
