@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { getEvolutionCard } from "@/domains/pet/evolution-card";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { prisma } from "@/lib/db";
-import { STRIPS, type StripKey } from "@/lib/riselings/strips.generated";
+import type { StripKey } from "@/lib/riselings/strips.generated";
+import { firstFrame } from "../../_lib/pet-sprite";
 import {
   BRAND,
   DISPLAY,
@@ -137,39 +138,4 @@ function Stat({ label, value }: { label: string; value: string }) {
       <span style={{ ...DISPLAY, fontSize: 36, fontWeight: 600 }}>{value}</span>
     </div>
   );
-}
-
-/**
- * First frame of a strip as a pixel-exact PNG data URI at `size` px, or null
- * when the strip cannot be loaded (the card then shows no sprite).
- */
-async function firstFrame(
-  key: StripKey,
-  origin: string,
-  size: number,
-): Promise<string | null> {
-  try {
-    const response = await fetch(`${origin}/riselings/${key}.png`, {
-      signal: AbortSignal.timeout(5_000),
-    });
-    if (!response.ok) return null;
-    const { default: sharp } = await import("sharp");
-    const source = Buffer.from(await response.arrayBuffer());
-    const { frames, cellsWide, cellsHigh } = STRIPS[key];
-    const meta = await sharp(source).metadata();
-    const frameWidth = Math.floor((meta.width ?? 0) / frames);
-    const frameHeight = meta.height ?? 0;
-    const png = await sharp(source)
-      .extract({ left: 0, top: 0, width: frameWidth, height: frameHeight })
-      .resize({
-        width: size * cellsWide,
-        height: size * cellsHigh,
-        kernel: "nearest",
-      })
-      .png()
-      .toBuffer();
-    return `data:image/png;base64,${png.toString("base64")}`;
-  } catch {
-    return null;
-  }
 }

@@ -338,10 +338,13 @@ export function CardImage({
   data,
   locale,
   art,
+  petSprite,
 }: {
   data: RiseCardData;
   locale: ShareLocale;
   art: RiseCardArt;
+  /** The owner's pet in the corner, as a data URI, when it may show on cards. */
+  petSprite?: string | null;
 }) {
   const l = RISE_CARD_LABELS[locale];
   const color = vocationGlow(data.vocationKey);
@@ -366,6 +369,16 @@ export function CardImage({
           boxShadow: "0 40px 80px -30px rgba(0,0,0,0.8)",
         }}
       >
+        {petSprite && (
+          // biome-ignore lint/performance/noImgElement: Satori renders plain img
+          <img
+            src={petSprite}
+            width={192}
+            height={192}
+            alt=""
+            style={{ position: "absolute", right: -48, bottom: -36 }}
+          />
+        )}
         <div
           style={{
             position: "absolute",
@@ -761,11 +774,14 @@ export function RecapImage({
   recap,
   locale,
   art,
+  narration,
 }: {
   data: RiseCardData;
   recap: WeeklyRecap;
   locale: ShareLocale;
   art: RiseCardArt;
+  /** The pet telling the week in the first person plural, when it may show. */
+  narration?: { text: string; by: string; sprite: string | null } | null;
 }) {
   const l = RISE_CARD_LABELS[locale];
   const color = vocationGlow(data.vocationKey);
@@ -845,6 +861,21 @@ export function RecapImage({
             <span style={{ fontSize: 28, color: MUTED }}>{range}</span>
           </div>
         </div>
+
+        {narration && (
+          <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+            {narration.sprite && (
+              // biome-ignore lint/performance/noImgElement: Satori renders plain img
+              <img src={narration.sprite} width={160} height={160} alt="" />
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <span style={{ fontSize: 34, lineHeight: 1.3 }}>
+                {narration.text}
+              </span>
+              <span style={{ fontSize: 24, color: MUTED }}>{narration.by}</span>
+            </div>
+          </div>
+        )}
 
         <div
           style={{ display: "flex", flexDirection: "column", marginTop: 30 }}
