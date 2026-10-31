@@ -2119,7 +2119,8 @@
         "latestAchievement": "Conquista mais recente",
         "personalRecord": "Recorde pessoal",
         "lastHunt": "Última hunt",
-        "riseCard": "Carta holográfica"
+        "riseCard": "Carta holográfica",
+        "pet": "Mostrar o pet"
       },
       "colors": {
         "vocation": "Cor da vocação",
@@ -2146,7 +2147,8 @@
         "latestAchievement": "O último badge desbloqueado, no canto da tela",
         "personalRecord": "Seu melhor dia de XP",
         "lastHunt": "XP/h e lucro/h da hunt salva pelo Companion nas últimas 12h",
-        "riseCard": "Sua RiseCard compacta, com a moldura da maior conquista"
+        "riseCard": "Sua RiseCard compacta, com a moldura da maior conquista",
+        "pet": "O pet anda em cima do widget do personagem e reage aos alertas do Companion"
       },
       "colorVocationHint": "Cor da vocação ({vocation})",
       "previewTitle": "Prévia · 1920 × 1080",

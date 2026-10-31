@@ -2119,7 +2119,8 @@
         "latestAchievement": "Latest achievement",
         "personalRecord": "Personal record",
         "lastHunt": "Last hunt",
-        "riseCard": "Holo card"
+        "riseCard": "Holo card",
+        "pet": "Show the pet"
       },
       "colors": {
         "vocation": "Vocation colour",
@@ -2146,7 +2147,8 @@
         "latestAchievement": "The last unlocked badge, in the corner of the screen",
         "personalRecord": "Your best XP day",
         "lastHunt": "XP/h and profit/h from the hunt the Companion saved in the last 12h",
-        "riseCard": "Your compact RiseCard, framed by your top achievement"
+        "riseCard": "Your compact RiseCard, framed by your top achievement",
+        "pet": "The pet walks along the character widget and reacts to Companion alerts"
       },
       "colorVocationHint": "Vocation colour ({vocation})",
       "previewTitle": "Preview · 1920 × 1080",

@@ -7,6 +7,7 @@
 export const OVERLAY_STYLES = ["glass", "solid", "minimal"] as const;
 export const COLOR_PRESETS = ["vocation", "brand", "gold", "green"] as const;
 export const OVERLAY_BLOCKS = [
+  "pet",
   "characterBar",
   "goal",
   "latestAchievement",
@@ -52,6 +53,7 @@ export type OverlayLayout = Record<OverlayBlock, BlockLayout> & {
 };
 
 const HOME_CORNER: Record<OverlayBlock, Corner> = {
+  pet: "bl",
   characterBar: "bl",
   goal: "tr",
   latestAchievement: "br",
@@ -62,6 +64,7 @@ const HOME_CORNER: Record<OverlayBlock, Corner> = {
 
 /** What a new overlay starts with. */
 export const DEFAULT_LAYOUT: OverlayLayout = {
+  pet: { on: false, size: "m", corner: "bl" },
   characterBar: { on: true, size: "m", corner: "bl", variant: "classic" },
   goal: { on: true, size: "m", corner: "tr" },
   latestAchievement: { on: true, size: "m", corner: "br" },
