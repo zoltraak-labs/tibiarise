@@ -31,7 +31,7 @@ const keys = Object.keys(manifest).sort();
 const rows = keys
   .map((key) => {
     const { n, tick, w, h } = manifest[key];
-    return `  ${JSON.stringify(key)}: { frames: ${n}, tick: ${tick}, cellsWide: ${w / 32}, cellsHigh: ${h / 32} },`;
+    return `  ${key}: { frames: ${n}, tick: ${tick}, cellsWide: ${w / 32}, cellsHigh: ${h / 32} },`;
   })
   .join("\n");
 
@@ -72,7 +72,7 @@ for (const key of bundled) {
 const companionRows = bundled
   .map((key) => {
     const { n, tick, w, h } = manifest[key];
-    return `  ${JSON.stringify(key)}: { frames: ${n}, tick: ${tick}, cellsWide: ${w / 32}, cellsHigh: ${h / 32} },`;
+    return `  ${key}: { frames: ${n}, tick: ${tick}, cellsWide: ${w / 32}, cellsHigh: ${h / 32} },`;
   })
   .join("\n");
 writeFileSync(

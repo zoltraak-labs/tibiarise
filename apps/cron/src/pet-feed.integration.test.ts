@@ -74,7 +74,7 @@ test("pet-feed feeds a closed cycle once, however often it runs", {
       data: {
         userId: user.id,
         species: "brie",
-        hatchedAt: new Date(addDays(closed, -3) + "T12:00:00.000Z"),
+        hatchedAt: new Date(`${addDays(closed, -3)}T12:00:00.000Z`),
       },
     });
 
