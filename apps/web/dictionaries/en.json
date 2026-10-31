@@ -3364,5 +3364,336 @@
       "subtitle": "Build the overlay in minutes and paste it into OBS.",
       "button": "Open the studio"
     }
+  },
+  "Riselings": {
+    "name": "Riselings",
+    "faisca": {
+      "alt": "The Faísca, the little star in the logo's R"
+    },
+    "species": {
+      "brie": {
+        "name": "Brie",
+        "kind": "Squire mouse",
+        "voc": "Knight",
+        "lore": "The only rat in Rookgaard that outlived ten thousand newbies. It learned from them how to hold a sword.",
+        "young": "Sir Brie",
+        "adult": "Brie the Unbreakable"
+      },
+      "pipo": {
+        "name": "Pipo",
+        "kind": "Haloed owlet",
+        "voc": "Paladin",
+        "lore": "Born in a watchtower. It spots loot three screens away and never misses the first arrow.",
+        "young": "Pipo the Archer",
+        "adult": "Pipo the Sentinel"
+      },
+      "brasa": {
+        "name": "Brasa",
+        "kind": "Apprentice dragonling",
+        "voc": "Sorcerer",
+        "lore": "It ate an SD rune thinking it was candy. It has puffed smoke whenever it sneezes ever since.",
+        "young": "Apprentice Brasa",
+        "adult": "Arcane Brasa"
+      },
+      "musgo": {
+        "name": "Musgo",
+        "kind": "Sprout turtle",
+        "voc": "Druid",
+        "lore": "Sleeps 23 hours a day. In the 24th, it heals the whole party.",
+        "young": "Flowering Musgo",
+        "adult": "Elder Musgo"
+      },
+      "bo": {
+        "name": "Bô",
+        "kind": "Monk frog",
+        "voc": "Monk",
+        "lore": "Arrived with the fifth vocation and swears it was always there. It meditates so much it forgot to blink.",
+        "young": "Bô the Disciple",
+        "adult": "Master Bô"
+      }
+    },
+    "stage": {
+      "egg": "Egg",
+      "baby": "Hatchling",
+      "young": "Young",
+      "adult": "Adult",
+      "aura": "Aura"
+    },
+    "mood": {
+      "comendo": "eating",
+      "trofeu": "trophy",
+      "radiante": "radiant",
+      "chamas": "on fire",
+      "curativo": "bandaged",
+      "normal": "calm",
+      "cochilando": "napping"
+    },
+    "alt": {
+      "pet": "{name}, {kind}, level {level}",
+      "egg": "{name}'s egg",
+      "eggCracked": "{name}'s egg with {cracks, plural, one {# crack} other {# cracks}}",
+      "hatching": "{name}'s egg hatching",
+      "evolving": "{from} evolving into {to}",
+      "silhouette": "Silhouette of the next stage"
+    },
+    "level": "Lv {level}",
+    "petLevel": "Pet Lv {level}",
+    "sparksOf": "{into} of {span} sparks",
+    "sparksToLevel": "{into} of {span} sparks to Lv {next}",
+    "sparksTotal": "{count} in total",
+    "picker": {
+      "label": "Pick an egg",
+      "who": "WHO WILL COME OUT?",
+      "chosen": "{name}, {kind}",
+      "affinity": "Affinity with {voc}: if your main character is a {voc}, it gets one extra animation.",
+      "nameLabel": "Pet name (optional)",
+      "namePlaceholder": "Leave blank to use the species name",
+      "swap": "You can swap eggs until it hatches. After that it stays with you and grows at your pace.",
+      "confirm": "Pick this egg",
+      "saved": "Egg picked",
+      "hatchedNow": "{name} hatched",
+      "failed": "Could not save the egg. Try again."
+    },
+    "welcome": {
+      "eyebrow": "Welcome to TibiaRise",
+      "title": "Pick your egg",
+      "faisca": "Hi, I'm the Faísca. After every server save I gather the XP left in the air and hatch eggs with it. Pick one: it hatches when you verify one of your characters."
+    },
+    "verify": {
+      "eggAlt": "{name}'s egg",
+      "caption": {
+        "0": "The egg is still whole.",
+        "1": "The egg got its first crack.",
+        "2": "Another crack. Almost there.",
+        "3": "Light is leaking out. Confirm to hatch it."
+      },
+      "intro": "Each step cracks the egg a little. On confirmation, it hatches.",
+      "hatched": {
+        "title": "{character} verified",
+        "headline": "{pet} hatched",
+        "body": "From now on it eats at the close of every server save. The more {character} (or any verified character of yours) levels at your own pace, the more sparks it earns.",
+        "level": "Pet",
+        "sparks": "Sparks",
+        "firstMeal": "First meal",
+        "firstMealAt": "tomorrow, {time}",
+        "toPanel": "Go to the dashboard"
+      }
+    },
+    "dashboard": {
+      "pet": "{name} · Pet Lv {level}",
+      "justHatched": "Just hatched",
+      "firstMealIn": "first meal in {time}",
+      "mood": "Mood: {mood}",
+      "offer": {
+        "title": "Pick your pet's egg",
+        "body": "You already have a verified character, so the egg hatches right away at Lv 1. Nothing retroactive: it starts eating at the next server save."
+      },
+      "explain": {
+        "title": "The Faísca explains",
+        "body": "{name} eats once a day, at the {time} server save. It eats more when one of your characters levels above its own average.",
+        "fine": "For the first 3 days performance is a flat 5, because there is no average yet. Dying never takes anything away.",
+        "how": "How it grows"
+      },
+      "reward": {
+        "verify": "The egg hatched.",
+        "companion": "{name} starts reacting to level ups and bosses, and earns up to 5 more sparks per cycle.",
+        "overlay": "{name} sits on the overlay and celebrates with you live.",
+        "party": "{name} joins the Pack, the party's line of pets.",
+        "profit": "Counts toward the Gold Hunter achievement, which becomes {name}'s gold pouch."
+      }
+    },
+    "meal": {
+      "eyebrow": "{time} server save · first meal",
+      "eyebrowNext": "{time} server save",
+      "title": "{name} ate {sparks, plural, one {# spark} other {# sparks}}",
+      "presence": "Presence",
+      "presenceHint": "{character} gained XP in the cycle",
+      "performance": "Performance",
+      "performanceFixed": "flat until there are 3 days of history",
+      "performanceRatio": "{ratio}x the 30-day average",
+      "companion": "Companion",
+      "companionNone": "connect it to earn up to 5",
+      "companionEvents": "{levelUps, plural, one {# level up} other {# level ups}}, {bosses, plural, one {# boss} other {# bosses}}",
+      "streak": "Streak",
+      "streakHint": "+1 for every 7 days in a row",
+      "streakDays": "{days} days in a row",
+      "levelLine": "{into} of {span} sparks to Lv {next}",
+      "oneMoreDay": "One more day like this and it reaches Lv {next}.",
+      "leveledUp": "Reached Lv {level}.",
+      "viewPet": "See {name}",
+      "ok": "Ok",
+      "total": "Total"
+    },
+    "petPage": {
+      "title": "Pet",
+      "tab": "Pet",
+      "moodOfDay": "Mood of the day: {mood}",
+      "affinity": "{voc} affinity",
+      "hatchedOn": "{kind} · {stage} · hatched on {date} with {character}",
+      "hatchedOnSolo": "{kind} · {stage} · hatched on {date}",
+      "share": "Share RiseCard",
+      "rename": "Rename",
+      "hide": "Hide pet",
+      "show": "Show pet",
+      "recentTitle": "Last 7 server saves",
+      "recentCap": "cap of {cap} per cycle",
+      "recentEmpty": "Server saves show up here after the first meal.",
+      "zeroNote": "{date} stayed at 0: no character gained XP. {name} just slept and lost nothing.",
+      "todayTitle": "Today",
+      "stagesTitle": "Stages",
+      "stagesPace": "Adult in ~{days} days at your pace. The aura also comes with any Legendary achievement.",
+      "stagesAura": "The aura comes at Lv 60 or with any Legendary achievement.",
+      "accessoriesTitle": "Accessories",
+      "accessoriesBody": "Each achievement becomes an accessory. The tier sets the material. Up to 2 visible.",
+      "accessoryVisible": "Visible",
+      "accessoryLocked": "locked",
+      "accessoryMax": "Two are already visible. Hide one to show another.",
+      "renameLabel": "Pet name",
+      "renameSave": "Save name",
+      "hiddenNote": "Your pet is hidden. It keeps eating at the save and nothing is lost.",
+      "noPet": "You do not have a pet yet. Pick an egg to start.",
+      "eggWaiting": "The egg hatches when you verify a character.",
+      "verifyCta": "Verify a character",
+      "saveFailed": "Could not save. Try again."
+    },
+    "accessory": {
+      "fang-necklace": "Fang necklace",
+      "tiny-wings": "Tiny wings",
+      "champion-sash": "Champion sash",
+      "record-scroll": "Record scroll",
+      "pocket-watch": "Pocket watch",
+      "growing-scarf": "Growing scarf",
+      "gold-pouch": "Gold pouch",
+      "party-pennant": "Party pennant"
+    },
+    "material": {
+      "wood": "wood",
+      "iron": "iron",
+      "silver": "silver",
+      "gold": "gold",
+      "crystal": "crystal"
+    },
+    "achievement": {
+      "predador": "Predator",
+      "ascensao": "Ascent",
+      "elite": "Elite",
+      "a_grande_conta": "The big account",
+      "presenca": "Presence",
+      "sem_intervalo": "No breaks",
+      "cacador_de_ouro": "Gold Hunter",
+      "forca_do_grupo": "Group strength"
+    },
+    "evolution": {
+      "eyebrow": "Pet Lv {level} · {date} server save",
+      "title": "{from} became {to}",
+      "titleAura": "{name} gained an aura",
+      "body": {
+        "young": "Reached the Young stage. It took {days} days of sparks to get here, and {character} leveled on {active} of them.",
+        "adult": "Reached the Adult stage. It took {days} days of sparks to get here.",
+        "adult_aura": "Golden outline and glints, like the RiseCard foil. The body stays the same."
+      },
+      "next": "{stage} at Lv {level}",
+      "discord": "Send to Discord",
+      "view": "See my pet",
+      "close": "Close",
+      "once": "Plays once. If you do not open the site that day, the evolution waits."
+    },
+    "profile": {
+      "chip": "with {name} · Pet Lv {level}",
+      "title": "Riseling",
+      "line": "{name} · Lv {level}",
+      "untilAdult": "{kind}. {levels} levels to Adult.",
+      "adult": "{kind}. Already an adult.",
+      "accessories": "Accessories: {list}",
+      "accessoryItem": "{item}, {material}"
+    },
+    "party": {
+      "title": "The Pack",
+      "subtitle": "{hunts, plural, one {# hunt together} other {# hunts together}} · pets walk in party order",
+      "member": "{voc} · {pet}"
+    },
+    "welcomeBack": {
+      "eyebrow": "Welcome back",
+      "title": "{name} slept while you were away",
+      "body": "That was {cycles} server saves without XP. Nothing was lost: it is still Lv {level} with {sparks} sparks. It wakes up at the next save where one of your characters gains XP.",
+      "view": "See {name}",
+      "ok": "Ok"
+    },
+    "notFound": {
+      "code": "404",
+      "title": "This page fell into a hole and nobody brought a rope.",
+      "alt": "The Faísca peering into a hole"
+    },
+    "empty": {
+      "party": "Copy the Hunt Analyser with the Companion open and the hunt shows up here.",
+      "tracking": "Until then the profile shows only what tibia.com already has.",
+      "timeline": "Connect the Companion and level ups, bosses and achievements show up here."
+    },
+    "settings": {
+      "title": "Pet",
+      "show": "Show the pet",
+      "showHint": "Hides it from the dashboard, profile, RiseCard and overlay. It keeps eating at the save and nothing is lost.",
+      "name": "Name",
+      "where": "Where it appears",
+      "profile": "Public profile",
+      "riseCard": "RiseCard",
+      "overlay": "Live overlay",
+      "party": "Party Pack",
+      "accessories": "Visible accessories",
+      "accessoriesMax": "up to 2",
+      "accessoriesPlaceholder": "Accessory art does not exist yet: the slots already keep your choice.",
+      "death": "Show the bandage when I die",
+      "deathHint": "Only applies if your deaths are public on the timeline. Off, a death day becomes a normal mood.",
+      "motion": "Animations",
+      "motionHint": "Still shows a single frame, everywhere.",
+      "motionSystem": "Follow the system",
+      "motionAlways": "Always animated",
+      "motionStatic": "Still",
+      "preview": "Preview on the public profile",
+      "previewLine": "{vocation} · with {name}",
+      "never": "The pet never appears in the tools, rankings or tables, with or without this option.",
+      "none": "Pick an egg on the pet page to unlock these options.",
+      "saved": "Pet preferences saved"
+    },
+    "home": {
+      "nextSave": "The Faísca is hungry",
+      "eyebrow": "New · Riselings",
+      "title": "Your progress becomes a pet",
+      "body": "Pick an egg. It hatches when you verify your character and eats your real XP, once a day, at the server save. It never goes hungry and never loses a level.",
+      "cta": "Pick my egg",
+      "how": "How it works",
+      "openPet": "See my pet"
+    },
+    "card": {
+      "eyebrow": "Evolution · {date}",
+      "owner": "{character}'s pet · {vocation} · {world}",
+      "reached": "reached Lv {level}",
+      "days": "Days since the egg",
+      "sparks": "Sparks eaten",
+      "next": "Next stage",
+      "nextValue": "{stage} · Lv {level}",
+      "max": "Full aura"
+    },
+    "recap": {
+      "narration": "We gained {levels, plural, one {# level} other {# levels}}, took down {bosses, plural, one {# boss} other {# bosses}} and I ate {sparks} sparks.",
+      "narrationQuiet": "We rested this week and I ate {sparks} sparks. Nothing was lost.",
+      "by": "{name}, {character}'s pet",
+      "sparks": "Sparks",
+      "petLevel": "{name} at Lv {level}"
+    },
+    "overlay": {
+      "toggle": "Show the pet",
+      "toggleHint": "The pet walks along the character widget and reacts to Companion alerts.",
+      "block": "Pet",
+      "line": "{name} · {level}"
+    },
+    "companion": {
+      "pairingFaisca": "The Faísca only reads the Tibia screenshot folder and the text you copy from the Party Hunt Analyser. The app never touches the client.",
+      "sparkNext": "+{count, plural, one {# spark} other {# sparks}} at the next save",
+      "ate": "{name} celebrated. {spark}.",
+      "sawBoss": "{name} saw the boss",
+      "napped": "{name} dozed off"
+    },
+    "analytics": {}
   }
 }

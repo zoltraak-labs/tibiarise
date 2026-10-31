@@ -17,7 +17,8 @@ export type AnalyticsEvents = {
   character_searched: { source: "home" | "palette" | "not_found" };
   character_not_found: Record<string, never>;
   login_completed: { method: LoginMethod };
-  character_verified: Record<string, never>;
+  /** `had_egg` splits the login → verification funnel by whether the account picked a pet first. */
+  character_verified: { had_egg: boolean };
   profit_entry_added: {
     source: "site";
     has_xp: boolean;
@@ -26,6 +27,19 @@ export type AnalyticsEvents = {
   };
   party_created: Record<string, never>;
   onboarding_dismissed: Record<string, never>;
+
+  // Riselings
+  pet_egg_chosen: {
+    species: string;
+    place: "welcome" | "dashboard" | "home" | "pet_page";
+    before_verification: boolean;
+    named: boolean;
+  };
+  pet_hatched: { species: string };
+  pet_meal_seen: { sparks: number; level: number };
+  pet_evolved: { species: string; stage: string };
+  pet_hidden: { hidden: boolean };
+  pet_settings_changed: { setting: string };
 
   // Streamers landing
   streamers_cta_clicked: {
