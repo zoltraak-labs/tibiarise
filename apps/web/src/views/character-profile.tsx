@@ -12,6 +12,7 @@ import { ProfileHero } from "@/components/characters/profile-hero";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { RiseCardSection } from "@/components/characters/rise-card-section";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { FaiscaNote } from "@/components/pet/faisca-note";
 import { ProfilePet } from "@/components/pet/profile-pet";
 import type { PublicPet } from "@/domains/pet/pet-state";
 import { Link } from "@/i18n/routing";
@@ -44,6 +45,7 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
           <p className="text-[13px] text-ink-3">
             {t("CharacterPage.untracked.description")}
           </p>
+          <FaiscaNote kind="tracking" />
           <Button asChild size="sm">
             <Link href="/dashboard/characters">
               {t("CharacterPage.untracked.trackButton")}

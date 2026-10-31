@@ -4,11 +4,13 @@ import { getHomeStats } from "@/app/actions/home";
 import { ArsenalShortcuts } from "@/components/home/arsenal-shortcuts";
 import { CommunityHunts } from "@/components/home/community-hunts";
 import { CompanionBanner } from "@/components/home/companion-banner";
+import { HomeEggs } from "@/components/home/home-eggs";
 import { HomeSearch } from "@/components/home/home-search";
 import { MyCharactersCard } from "@/components/home/my-characters-card";
 import { TodayKpis } from "@/components/home/today-kpis";
 import { TopGainersCard } from "@/components/home/top-gainers-card";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { type AppLocale, formatNumber } from "@/lib/format";
 
 export const revalidate = 600;
@@ -26,6 +28,7 @@ export default async function Home({
   const t = await getTranslations("Homepage");
   const stats = await getHomeStats();
   const leader = stats.topGainers[0];
+  const riselings = isRiselingsEnabled();
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
@@ -86,6 +89,7 @@ export default async function Home({
 
       <h2 className="sr-only">{t("today.title")}</h2>
       <TodayKpis
+        riselings={riselings}
         trackedCharacters={stats.error ? null : stats.totalCharacters}
         topLevel={
           stats.topLevel
@@ -106,6 +110,8 @@ export default async function Home({
             : null
         }
       />
+
+      {riselings && <HomeEggs />}
 
       <div className="flex flex-wrap items-stretch gap-4">
         <TopGainersCard gainers={stats.topGainers} />
