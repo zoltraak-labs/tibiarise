@@ -26,6 +26,7 @@ import {
   deleteUserAccountAction,
   exportUserDataAction,
 } from "@/app/actions/user";
+import { PetSettings } from "@/components/pet/pet-settings";
 import { cn } from "@/lib/utils";
 
 export interface FrameCharacter {
@@ -36,6 +37,10 @@ export interface FrameCharacter {
 }
 
 interface SettingsViewProps {
+  /** Riselings are on; the pet section shows with its state, or an empty note. */
+  petSettings?: {
+    pet: import("@/domains/pet/pet-state").PetState | null;
+  } | null;
   initialShowProfitOnHome: boolean;
   onToggle: (currentState: boolean) => Promise<boolean>;
   /** Character whose earned tier sets the frame; null when the user has none. */
@@ -166,6 +171,7 @@ export function SettingsView({
   initialShowProfitOnHome,
   onToggle,
   frame,
+  petSettings = null,
 }: SettingsViewProps) {
   const [showProfitOnHome, setShowProfitOnHome] = useState(
     initialShowProfitOnHome,
@@ -238,6 +244,8 @@ export function SettingsView({
       </div>
 
       {frame && <FrameSection frame={frame} />}
+
+      {petSettings && <PetSettings pet={petSettings.pet} />}
 
       <Section id="settings-privacy" label={t("page.privacyTitle")}>
         <label
