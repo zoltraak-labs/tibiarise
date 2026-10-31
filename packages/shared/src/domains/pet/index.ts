@@ -378,3 +378,44 @@ export function shouldWelcomeBack(
   if (feeds.length < WELCOME_BACK_CYCLES) return false;
   return feeds.every((feed) => feed.sparks === 0);
 }
+
+export interface SnapshotRow {
+  dateKey: string;
+  /** Signed XP Gain of the row. */
+  xpGained: number;
+  spanDays: number;
+  /** Progression Streak stored on the row, null on legacy rows. */
+  streak: number | null;
+}
+
+export const AVERAGE_WINDOW = 30;
+
+/**
+ * One character's input for the cycle closed by `cycleDate`. The average is
+ * the per-cycle gain over up to 30 snapshots before the cycle, so a big day
+ * compares against the player's own baseline, not against itself. A cycle
+ * with no snapshot row counts as no gain.
+ */
+export function characterCycleInput(
+  rows: readonly SnapshotRow[],
+  cycleDate: string,
+): CycleCharacterInput {
+  const sorted = [...rows].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  const current = sorted.find((row) => row.dateKey === cycleDate);
+  const prior = sorted.filter((row) => row.dateKey < cycleDate);
+  const window = prior.slice(-AVERAGE_WINDOW);
+  const average =
+    window.length === 0
+      ? null
+      : window.reduce(
+          (sum, row) => sum + row.xpGained / Math.max(1, row.spanDays),
+          0,
+        ) / window.length;
+  return {
+    gain: current?.xpGained ?? 0,
+    span: current?.spanDays ?? 1,
+    average30: average,
+    snapshots: window.length,
+    streak: current?.streak ?? 0,
+  };
+}
