@@ -46,10 +46,27 @@ pub struct Party {
     pub member_count: i64,
 }
 
+/// The account's Riseling, as `/api/companion/me` describes it. Servers
+/// without Riselings leave it out, and the app then shows the R mark.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Pet {
+    pub species: String,
+    pub name: Option<String>,
+    pub level: i64,
+    pub stage: String,
+    pub aura: bool,
+    pub mood: String,
+    /// Key of the idle strip bundled with the app.
+    pub sprite: String,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Account {
     pub characters: Vec<Character>,
     pub parties: Vec<Party>,
+    #[serde(default)]
+    pub pet: Option<Pet>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -319,6 +336,24 @@ mod tests {
         let account: Account = serde_json::from_str(body).unwrap();
         assert_eq!(account.characters[0].name, "Gui");
         assert_eq!(account.parties[0].member_count, 4);
+    }
+
+    #[test]
+    fn an_older_server_without_a_pet_still_parses() {
+        let body = r#"{"characters":[],"parties":[]}"#;
+        let account: Account = serde_json::from_str(body).unwrap();
+        assert_eq!(account.pet, None);
+    }
+
+    #[test]
+    fn the_pet_parses_from_the_me_route() {
+        let body = r#"{"pet":{"species":"brie","name":null,"level":14,"stage":"young","aura":false,"mood":"radiante","sprite":"idle_brie_1"},"characters":[],"parties":[]}"#;
+        let account: Account = serde_json::from_str(body).unwrap();
+        let pet = account.pet.unwrap();
+        assert_eq!(pet.species, "brie");
+        assert_eq!(pet.name, None);
+        assert_eq!(pet.level, 14);
+        assert_eq!(pet.sprite, "idle_brie_1");
     }
 
     #[test]
