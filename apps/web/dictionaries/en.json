@@ -2104,7 +2104,8 @@
       "parties": "Parties",
       "settings": "Settings",
       "overlay": "Stream studio",
-      "companion": "Companion"
+      "companion": "Companion",
+      "pet": "Pet"
     },
     "Overlay": {
       "title": "Stream studio",

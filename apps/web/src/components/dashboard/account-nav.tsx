@@ -13,6 +13,11 @@ const ITEMS = [
       path === "/dashboard" || path.startsWith("/dashboard/characters"),
   },
   {
+    href: "/dashboard/pet",
+    key: "pet",
+    match: (path: string) => path.startsWith("/dashboard/pet"),
+  },
+  {
     href: "/dashboard/profit-manager",
     key: "profit",
     match: (path: string) => path.startsWith("/dashboard/profit-manager"),
@@ -40,10 +45,11 @@ type Crumb = { label: string; href?: string };
  * Breadcrumb plus the pill navigation of the account area ("Minha conta").
  * It lives in the account layout so every account page gets exactly one trail.
  */
-export function AccountNav() {
+export function AccountNav({ showPet = false }: { showPet?: boolean }) {
   const t = useTranslations("Dashboard.Account");
   const pathname = usePathname();
-  const active = ITEMS.find((item) => item.match(pathname));
+  const items = ITEMS.filter((item) => showPet || item.key !== "pet");
+  const active = items.find((item) => item.match(pathname));
 
   const crumbs: Crumb[] = [{ label: t("home"), href: "/" }];
   if (!active || active.key === "overview") {
@@ -97,7 +103,7 @@ export function AccountNav() {
       >
         <ActiveIndicator className="bg-paper-3" />
         <ul className="flex w-max gap-0.5 rounded-full bg-paper-2 p-1 shadow-[var(--shadow)]">
-          {ITEMS.map((item) => {
+          {items.map((item) => {
             const current = item === active;
             return (
               <li key={item.href}>

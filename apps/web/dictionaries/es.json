@@ -2104,7 +2104,8 @@
       "parties": "Parties",
       "settings": "Configuración",
       "overlay": "Estudio de stream",
-      "companion": "Companion"
+      "companion": "Companion",
+      "pet": "Mascota"
     },
     "Overlay": {
       "title": "Estudio de stream",

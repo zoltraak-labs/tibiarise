@@ -52,6 +52,7 @@ export default async function SettingsPage() {
       initialShowProfitOnHome={user.showProfitOnHome}
       onToggle={toggleShowProfitOnHome}
       frame={frame}
+      petSettings={overview.riselings ? { pet: overview.pet } : null}
     />
   );
 }
