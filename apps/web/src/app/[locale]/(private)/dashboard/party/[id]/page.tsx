@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PartyPack } from "@/components/pet/party-pack";
 import { requirePartyMembership } from "@/domains/party-tracking/authenticated-party";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { getPartyPack } from "@/domains/pet/party-pack";
 import { prisma } from "@/lib/db";
 import { accountTitle } from "@/services/account/account-title";
 import { PartyDashboardView } from "@/views/dashboard/party-dashboard";
@@ -25,6 +28,23 @@ export async function generateMetadata({
   };
 }
 
-export default function Page() {
-  return <PartyDashboardView />;
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  // Same rule as the API: only members see the party.
+  const access = isRiselingsEnabled()
+    ? await requirePartyMembership(id).catch(() => null)
+    : null;
+  const pack = access?.allowed
+    ? await getPartyPack(prisma, { id }).catch(() => [])
+    : [];
+  return (
+    <>
+      <PartyPack members={pack} />
+      <PartyDashboardView />
+    </>
+  );
 }
