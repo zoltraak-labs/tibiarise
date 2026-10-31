@@ -7,6 +7,7 @@ import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
 import { executeCommand, parseBerlinHours } from "./lib/runner";
 import { mergeRenamedCharacters } from "./merge-renamed-characters";
+import { runPetFeed } from "./pet-feed";
 import { seedPlayersExperience } from "./seed-experience";
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
@@ -14,6 +15,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
     jobs: {
       seed: seedPlayersExperience,
       achievements: () => runAchievements(),
+      "pet-feed": () => runPetFeed(),
       cleanup,
       ownership: checkCharacterOwnership,
       renames: mergeRenamedCharacters,

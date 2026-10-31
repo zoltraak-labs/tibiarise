@@ -18,6 +18,7 @@ function createHarness(
     jobs: {
       seed: async () => ({ success: true }),
       achievements: async () => ({ success: true }),
+      "pet-feed": async () => ({ success: true }),
       cleanup: async () => ({ success: true }),
       ownership: async () => ({ success: true }),
       renames: async () => ({ success: true }),
@@ -70,7 +71,9 @@ describe("cron runner", () => {
       [
         { event: "cron.job.started", result: "started" },
         { event: "cron.job.completed", result: "success" },
-        // Seed hands over to the achievements job.
+        // Seed hands over to the achievements job, then to the pet feed.
+        { event: "cron.job.started", result: "started" },
+        { event: "cron.job.completed", result: "success" },
         { event: "cron.job.started", result: "started" },
         { event: "cron.job.completed", result: "success" },
       ],
@@ -221,7 +224,8 @@ describe("cron runner", () => {
         .sort((left, right) => left.job.localeCompare(right.job)),
       [
         { job: "achievements", jobRunId: "run-2" },
-        { job: "cleanup", jobRunId: "run-3" },
+        { job: "cleanup", jobRunId: "run-4" },
+        { job: "pet-feed", jobRunId: "run-3" },
         { job: "seed", jobRunId: "run-1" },
       ],
     );
