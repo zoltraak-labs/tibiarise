@@ -162,6 +162,7 @@ model User {
     partyMembership  PartyMember[]
     overlayConfigs   OverlayConfig[]
     companionDevices CompanionDevice[]
+    pet              Pet?
 }
 
 model ProfitEntry {
@@ -520,4 +521,68 @@ model AchievementRarity {
     updatedAt  DateTime @updatedAt
 
     @@unique([kind, key, tier])
+}
+
+enum PetSpecies {
+    brie
+    pipo
+    brasa
+    musgo
+    bo
+}
+
+enum PetMotion {
+    system
+    always
+    static
+}
+
+/// A Riseling, the account's pet. Level, stage and aura are derived from
+/// `sparks` and the achievements, never stored.
+model Pet {
+    id          String     @id @default(uuid())
+    userId      String     @unique
+    species     PetSpecies
+    name        String?
+    chosenAt    DateTime   @default(now())
+    /// Set when the first character is verified. Null while it is an egg.
+    hatchedAt   DateTime?
+    /// Running total of PetFeed.sparks. Can be rebuilt from the feeds.
+    sparks      Int        @default(0)
+    hidden      Boolean    @default(false)
+    /// Badge ids shown on the pet, at most two.
+    accessories String[]   @default([])
+    /// Last cycle whose meal the owner already saw.
+    lastMealSeenCycle DateTime? @db.Date
+    /// Last stage the owner saw, decides the evolution modal.
+    lastStageSeen     String?
+    /// Last dashboard visit, decides the welcome-back banner.
+    lastVisitAt       DateTime?
+    showOnProfile     Boolean  @default(true)
+    showOnRiseCard    Boolean  @default(true)
+    showOnOverlay     Boolean  @default(true)
+    showInParty       Boolean  @default(true)
+    /// Show the bandage mood after a death. Off unless the owner opts in.
+    showDeathMood     Boolean  @default(false)
+    motion            PetMotion @default(system)
+    feeds       PetFeed[]
+    user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// What the pet ate in one closed Server-Save Cycle.
+model PetFeed {
+    id          String   @id @default(uuid())
+    petId       String
+    /// Date of the server save that closes the cycle, same key as DailyExperience.dateKey.
+    cycleDate   DateTime @db.Date
+    sparks      Int
+    /// { presence, performance, companion, streak }
+    breakdown   Json
+    /// Best character of the cycle.
+    characterId String?
+    mood        String
+    createdAt   DateTime @default(now())
+    pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+    @@unique([petId, cycleDate])
 }
