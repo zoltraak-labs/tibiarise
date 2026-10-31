@@ -266,3 +266,46 @@
     animation: none;
   }
 }
+
+/* Riselings sprite strips (PetSprite). A strip is a row of frames inside a
+   window with overflow hidden; the strip slides one frame per step. Loops
+   run forever, one-shot strips stop on the last frame. Motion off, from the
+   system or from the owner's setting, shows the resting frame: the first
+   frame of a loop, the last frame (the result) of a one-shot strip. */
+@keyframes rl-play {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes rl-once {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--rl-rest));
+  }
+}
+.rl-strip {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  transform: translateX(var(--rl-rest, 0));
+  animation-name: rl-play;
+  animation-iteration-count: infinite;
+}
+.rl-strip[data-once="true"] {
+  animation-name: rl-once;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+.rl-strip[data-motion="static"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-strip[data-motion="system"] {
+    animation: none;
+  }
+}
