@@ -868,7 +868,15 @@ export function RecapImage({
               // biome-ignore lint/performance/noImgElement: Satori renders plain img
               <img src={narration.sprite} width={160} height={160} alt="" />
             )}
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                flex: 1,
+                maxWidth: 740,
+              }}
+            >
               <span style={{ fontSize: 34, lineHeight: 1.3 }}>
                 {narration.text}
               </span>
