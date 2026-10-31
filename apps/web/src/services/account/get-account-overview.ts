@@ -3,6 +3,8 @@ import {
   type OnboardingState,
   toOnboardingProgress,
 } from "@/domains/onboarding/onboarding";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { getPetState, type PetState } from "@/domains/pet/pet-state";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
@@ -46,9 +48,14 @@ export interface AccountOverview {
   profit: { entries: number; totalNet: number };
   parties: OverviewParty[];
   onboarding: OnboardingState;
+  /** Riselings are on (RISELINGS_ENABLED). */
+  riselings: boolean;
+  /** The account's pet, null without one or with the feature off. */
+  pet: PetState | null;
 }
 
-const EMPTY_OVERVIEW: AccountOverview = {
+const EMPTY_OVERVIEW: Omit<AccountOverview, "riselings"> = {
+  pet: null,
   characters: [],
   profit: { entries: 0, totalNet: 0 },
   parties: [],
@@ -71,8 +78,17 @@ const EMPTY_OVERVIEW: AccountOverview = {
  * Character numbers come from the same cached profile the public page uses.
  */
 export async function getAccountOverview(): Promise<AccountOverview> {
+  const riselings = isRiselingsEnabled();
+  const overview = await loadOverview(riselings);
+  return { ...overview, riselings };
+}
+
+async function loadOverview(
+  riselings: boolean,
+): Promise<Omit<AccountOverview, "riselings">> {
   const session = await auth();
   if (!session?.user?.email) return EMPTY_OVERVIEW;
+  const email = session.user.email;
 
   const user = await prisma.user.findUnique({
     where: { email: session.user.email },
@@ -165,7 +181,10 @@ export async function getAccountOverview(): Promise<AccountOverview> {
     }),
   );
 
+  const pet = riselings ? await getPetState(prisma, email) : null;
+
   return {
+    pet,
     characters: overviewCharacters,
     profit: {
       entries: profit._count,
