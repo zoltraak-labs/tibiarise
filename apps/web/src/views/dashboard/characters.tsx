@@ -10,6 +10,7 @@ import {
   UserCheckIcon as UserCheck,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
+import type { PetSpecies } from "@tibiarise/shared";
 import {
   Dialog,
   DialogContent,
@@ -26,9 +27,11 @@ import { toast } from "sonner";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { CharacterGrid } from "@/components/dashboard/character-grid";
 import { PendingVerifications } from "@/components/dashboard/pending-verifications";
+import { HatchResult, VerifyEggPanel } from "@/components/pet/verify-egg";
 import { HowToVerify } from "@/components/verify-characters/how-to-verify";
 import { StepIndicator } from "@/components/verify-characters/step-indicator";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useGetCharacterDataByName } from "@/queries/character-data.queries";
@@ -61,9 +64,11 @@ interface CharacterVerificationState {
   currentStep: number;
 }
 
-export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
-  openVerify = false,
-}) => {
+export const CharactersView: React.FC<{
+  openVerify?: boolean;
+  /** The account's unhatched egg, when Riselings are on. */
+  egg?: { species: PetSpecies; name: string | null } | null;
+}> = ({ openVerify = false, egg = null }) => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");
   const locale = useLocale() as AppLocale;
   const session = useSession();
@@ -81,6 +86,9 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
 
   const [characterExistsModal, setCharacterExistsModal] = useState(false);
   const [showVerificationForm, setShowVerificationForm] = useState(openVerify);
+  const [copied, setCopied] = useState(false);
+  const [hatch, setHatch] = useState<{ character: string } | null>(null);
+  const router = useRouter();
 
   // Drop ?verify=1 once the dialog is open, so going back to this page
   // doesn't open it again.
@@ -253,7 +261,14 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
     });
 
     updateVerificationCode.mutate(verificationState.receivedCode!, {
-      onSuccess: (_data) => {
+      onSuccess: (data) => {
+        if (egg && data?.hatched) {
+          // Keep the dialog open: the egg hatches in front of the player.
+          setHatch({
+            character: (verificationState.characterName ?? "").trim(),
+          });
+          track("pet_hatched", { species: egg.species });
+        }
         setVerificationState({
           ...verificationState, // Keep existing state, but update specific fields
           verificationCode: "",
@@ -263,7 +278,7 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
           currentStep: 2,
           isCodeRequesting: false,
         });
-        setShowVerificationForm(false); // Hide the form after successful verification
+        if (!(egg && data?.hatched)) setShowVerificationForm(false); // Hide the form after successful verification
         // The server just linked the verified character to this user; refetch
         // immediately instead of waiting for a window focus refetch.
         queryClient.invalidateQueries({
@@ -298,6 +313,13 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
   };
 
   const step = verificationState.currentStep;
+  const crack: 0 | 1 | 2 | 3 = verificationState.isVerifying
+    ? 3
+    : copied && step === 1
+      ? 2
+      : step === 1
+        ? 1
+        : 0;
   const stepKey =
     step === 0 ? "firstStep" : step === 1 ? "secondStep" : "thirdStep";
 
@@ -403,193 +425,218 @@ export const CharactersView: React.FC<{ openVerify?: boolean }> = ({
           </DialogHeader>
 
           <div className="flex min-w-0 flex-col gap-4">
-            <StepIndicator verificationState={verificationState} />
-            <HowToVerify />
+            {egg && !hatch && (
+              <VerifyEggPanel
+                species={egg.species}
+                name={egg.name}
+                crack={crack}
+              />
+            )}
+            {egg && hatch && (
+              <HatchResult
+                species={egg.species}
+                name={egg.name}
+                character={hatch.character}
+                onContinue={() => {
+                  setShowVerificationForm(false);
+                  router.push("/dashboard");
+                }}
+              />
+            )}
+            {!hatch && <StepIndicator verificationState={verificationState} />}
+            {!hatch && (
+              <>
+                <HowToVerify />
 
-            <section
-              aria-labelledby="verify-step-title"
-              className="flex flex-col gap-4 rounded-[20px] bg-paper-3 p-4 sm:p-5"
-            >
-              <div>
-                <h3
-                  id="verify-step-title"
-                  className="text-[18px] font-semibold tracking-[-0.02em] text-ink"
+                <section
+                  aria-labelledby="verify-step-title"
+                  className="flex flex-col gap-4 rounded-[20px] bg-paper-3 p-4 sm:p-5"
                 >
-                  {t(`steps.${stepKey}.title`)}
-                </h3>
-                <p className="mt-1 text-[14px] text-ink-2">
-                  {t(`steps.${stepKey}.description`)}
-                </p>
-              </div>
-
-              {verificationState.error && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-[16px] bg-paper-2 px-4 py-3 text-[14px] text-danger"
-                >
-                  <AlertCircle
-                    className="mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <p>{verificationState.error}</p>
-                </div>
-              )}
-
-              {verificationState.isVerified ? (
-                <div className="flex flex-col items-center gap-4 py-4">
-                  <span className="inline-flex size-16 items-center justify-center rounded-full bg-brand-tint">
-                    <CheckCircle
-                      className="size-8 text-brand-text"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <p className="text-center text-[17px] font-medium text-ink">
-                    {t("steps.thirdStep.successMessage")}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  {step === 0 && (
-                    <label
-                      htmlFor="characterName"
-                      className="flex flex-col gap-1.5"
+                  <div>
+                    <h3
+                      id="verify-step-title"
+                      className="text-[18px] font-semibold tracking-[-0.02em] text-ink"
                     >
-                      <span className="text-[13px] text-ink-2">
-                        {t("steps.firstStep.inputLabel")}
-                      </span>
-                      <Input
-                        id="characterName"
-                        placeholder={t("steps.firstStep.inputPlaceholder")}
-                        value={verificationState.characterName}
-                        onChange={handleCharacterNameChange}
-                        disabled={verificationState.isCodeRequesting}
-                        className="bg-paper-2"
-                      />
-                    </label>
-                  )}
+                      {t(`steps.${stepKey}.title`)}
+                    </h3>
+                    <p className="mt-1 text-[14px] text-ink-2">
+                      {t(`steps.${stepKey}.description`)}
+                    </p>
+                  </div>
 
-                  {step === 1 && (
-                    <div className="flex flex-col gap-2">
-                      <div>
-                        <h4 className="text-[15px] font-medium text-ink">
-                          {t("steps.secondStep.verificationCodeLabel")}
-                        </h4>
-                        <p className="mt-0.5 text-[13px] text-ink-2">
-                          {t("steps.secondStep.verificationCodeDetails")}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <code className="min-w-0 flex-1 select-all break-all rounded-[20px] bg-paper-2 px-4 py-3 text-center font-mono text-[14px] tracking-[0.04em] text-ink sm:text-[16px]">
-                          {verificationState.receivedCode}
-                        </code>
-                        <button
-                          type="button"
-                          aria-label={t("steps.secondStep.copyLabel")}
-                          className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-paper-2 text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                          onClick={() => {
-                            navigator.clipboard.writeText(
-                              verificationState.receivedCode || "",
-                            );
-                            toast.info(
-                              t("steps.secondStep.verificationCopiedMessage"),
-                            );
-                          }}
-                        >
-                          <ClipboardIcon
-                            className="size-5"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
+                  {verificationState.error && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-[16px] bg-paper-2 px-4 py-3 text-[14px] text-danger"
+                    >
+                      <AlertCircle
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <p>{verificationState.error}</p>
                     </div>
                   )}
-                </>
-              )}
-            </section>
 
-            <div
-              className={cn(
-                "flex flex-wrap items-center gap-2",
-                step === 1 && !verificationState.isVerified
-                  ? "justify-between"
-                  : "justify-end",
-              )}
-            >
-              {step === 1 && !verificationState.isVerified && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVerificationState({
-                      ...verificationState,
-                      currentStep: 0,
-                    })
-                  }
-                  disabled={verificationState.isVerifying}
-                  className={SECONDARY_BUTTON}
-                >
-                  <ArrowLeft className="size-4" aria-hidden="true" />
-                  {t("steps.secondStep.backButton")}
-                </button>
-              )}
+                  {verificationState.isVerified ? (
+                    <div className="flex flex-col items-center gap-4 py-4">
+                      <span className="inline-flex size-16 items-center justify-center rounded-full bg-brand-tint">
+                        <CheckCircle
+                          className="size-8 text-brand-text"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <p className="text-center text-[17px] font-medium text-ink">
+                        {t("steps.thirdStep.successMessage")}
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      {step === 0 && (
+                        <label
+                          htmlFor="characterName"
+                          className="flex flex-col gap-1.5"
+                        >
+                          <span className="text-[13px] text-ink-2">
+                            {t("steps.firstStep.inputLabel")}
+                          </span>
+                          <Input
+                            id="characterName"
+                            placeholder={t("steps.firstStep.inputPlaceholder")}
+                            value={verificationState.characterName}
+                            onChange={handleCharacterNameChange}
+                            disabled={verificationState.isCodeRequesting}
+                            className="bg-paper-2"
+                          />
+                        </label>
+                      )}
 
-              {verificationState.isVerified ? (
-                <button
-                  type="button"
-                  onClick={resetVerification}
-                  className={PRIMARY_BUTTON}
+                      {step === 1 && (
+                        <div className="flex flex-col gap-2">
+                          <div>
+                            <h4 className="text-[15px] font-medium text-ink">
+                              {t("steps.secondStep.verificationCodeLabel")}
+                            </h4>
+                            <p className="mt-0.5 text-[13px] text-ink-2">
+                              {t("steps.secondStep.verificationCodeDetails")}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <code className="min-w-0 flex-1 select-all break-all rounded-[20px] bg-paper-2 px-4 py-3 text-center font-mono text-[14px] tracking-[0.04em] text-ink sm:text-[16px]">
+                              {verificationState.receivedCode}
+                            </code>
+                            <button
+                              type="button"
+                              aria-label={t("steps.secondStep.copyLabel")}
+                              className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-paper-2 text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                              onClick={() => {
+                                navigator.clipboard.writeText(
+                                  verificationState.receivedCode || "",
+                                );
+                                setCopied(true);
+                                toast.info(
+                                  t(
+                                    "steps.secondStep.verificationCopiedMessage",
+                                  ),
+                                );
+                              }}
+                            >
+                              <ClipboardIcon
+                                className="size-5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+
+                <div
+                  className={cn(
+                    "flex flex-wrap items-center gap-2",
+                    step === 1 && !verificationState.isVerified
+                      ? "justify-between"
+                      : "justify-end",
+                  )}
                 >
-                  <UserCheck className="size-4" aria-hidden="true" />
-                  {t("steps.thirdStep.button2Label")}
-                </button>
-              ) : (
-                <>
-                  {step === 0 && (
+                  {step === 1 && !verificationState.isVerified && (
                     <button
                       type="button"
-                      onClick={requestVerificationCode}
-                      disabled={
-                        verificationState.isCodeRequesting ||
-                        !verificationState.characterName
+                      onClick={() =>
+                        setVerificationState({
+                          ...verificationState,
+                          currentStep: 0,
+                        })
                       }
-                      className={PRIMARY_BUTTON}
+                      disabled={verificationState.isVerifying}
+                      className={SECONDARY_BUTTON}
                     >
-                      {verificationState.isCodeRequesting ? (
-                        <>
-                          <Loader2
-                            className="size-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                          {t("buttons.requestingCode")}
-                        </>
-                      ) : (
-                        t("steps.firstStep.buttonLabel")
-                      )}
+                      <ArrowLeft className="size-4" aria-hidden="true" />
+                      {t("steps.secondStep.backButton")}
                     </button>
                   )}
 
-                  {step === 1 && (
+                  {verificationState.isVerified ? (
                     <button
                       type="button"
-                      onClick={verifyCharacter}
-                      disabled={verificationState.isVerifying}
+                      onClick={resetVerification}
                       className={PRIMARY_BUTTON}
                     >
-                      {verificationState.isVerifying ? (
-                        <>
-                          <Loader2
-                            className="size-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                          {t("buttons.verifyingButtonLabel")}
-                        </>
-                      ) : (
-                        t("steps.secondStep.buttonLabel")
-                      )}
+                      <UserCheck className="size-4" aria-hidden="true" />
+                      {t("steps.thirdStep.button2Label")}
                     </button>
+                  ) : (
+                    <>
+                      {step === 0 && (
+                        <button
+                          type="button"
+                          onClick={requestVerificationCode}
+                          disabled={
+                            verificationState.isCodeRequesting ||
+                            !verificationState.characterName
+                          }
+                          className={PRIMARY_BUTTON}
+                        >
+                          {verificationState.isCodeRequesting ? (
+                            <>
+                              <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                              {t("buttons.requestingCode")}
+                            </>
+                          ) : (
+                            t("steps.firstStep.buttonLabel")
+                          )}
+                        </button>
+                      )}
+
+                      {step === 1 && (
+                        <button
+                          type="button"
+                          onClick={verifyCharacter}
+                          disabled={verificationState.isVerifying}
+                          className={PRIMARY_BUTTON}
+                        >
+                          {verificationState.isVerifying ? (
+                            <>
+                              <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                              {t("buttons.verifyingButtonLabel")}
+                            </>
+                          ) : (
+                            t("steps.secondStep.buttonLabel")
+                          )}
+                        </button>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
