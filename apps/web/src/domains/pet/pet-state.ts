@@ -317,3 +317,27 @@ export async function loadPublicPets(
 }
 
 export { closedSnapshotDateKey };
+
+/**
+ * The pet to show on a public profile: only the owner's main character (the
+ * verified one with the most experience), and only if the pet is visible
+ * on profiles.
+ */
+export async function getProfilePet(
+  db: Pick<PrismaClient, "pet" | "character" | "characterAchievement">,
+  characterName: string,
+): Promise<PublicPet | null> {
+  const character = await db.character.findFirst({
+    where: { name: characterName, verified: true, userId: { not: null } },
+    select: { id: true, userId: true },
+  });
+  if (!character?.userId) return null;
+  const main = await db.character.findFirst({
+    where: { userId: character.userId, verified: true },
+    orderBy: { experience: "desc" },
+    select: { id: true },
+  });
+  if (main?.id !== character.id) return null;
+  const pets = await loadPublicPets(db, [character.userId], "profile");
+  return pets.get(character.userId) ?? null;
+}
