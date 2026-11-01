@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ProfilePageJsonLd } from "@/components/seo/profile-page-json-ld";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { getProfilePet } from "@/domains/pet/pet-state";
+import { prisma } from "@/lib/db";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import CharacterProfileView from "@/views/character-profile";
@@ -71,11 +74,19 @@ export default async function CharacterProfile({ params }: CharacterPageProps) {
     permanentRedirect(`/${locale}${characterPath(character.name)}`);
   }
 
+  const pet = isRiselingsEnabled()
+    ? await getProfilePet(prisma, character.name).catch(() => null)
+    : null;
+
   const canonicalUrl = `${SITE_URL}/${locale}${characterPath(character.name)}`;
 
   return (
     <>
-      <CharacterProfileView name={character.name} initialData={profile} />
+      <CharacterProfileView
+        name={character.name}
+        initialData={profile}
+        pet={pet}
+      />
       {profile.indexEligible && (
         <ProfilePageJsonLd
           name={character.name}

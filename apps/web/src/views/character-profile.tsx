@@ -12,6 +12,9 @@ import { ProfileHero } from "@/components/characters/profile-hero";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { RiseCardSection } from "@/components/characters/rise-card-section";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
+import { FaiscaNote } from "@/components/pet/faisca-note";
+import { ProfilePet } from "@/components/pet/profile-pet";
+import type { PublicPet } from "@/domains/pet/pet-state";
 import { Link } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
 import {
@@ -22,7 +25,7 @@ import {
 const PAGE_CLASS =
   "mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8";
 
-function CharacterPageBody() {
+function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
   const t = useTranslations();
   const { data } = useGetCharacterData();
   const isTracked = (data?.experienceTable.length ?? 0) > 0;
@@ -42,6 +45,7 @@ function CharacterPageBody() {
           <p className="text-[13px] text-ink-3">
             {t("CharacterPage.untracked.description")}
           </p>
+          <FaiscaNote kind="tracking" />
           <Button asChild size="sm">
             <Link href="/dashboard/characters">
               {t("CharacterPage.untracked.trackButton")}
@@ -55,6 +59,7 @@ function CharacterPageBody() {
   return (
     <div className={PAGE_CLASS} style={accent}>
       <ProfileHero />
+      {pet && <ProfilePet pet={pet} />}
       <CharacterKpis />
       <AchievementsSection />
       <RiseCardSection />
@@ -75,9 +80,11 @@ function CharacterPageBody() {
 export default function CharacterProfileView({
   name,
   initialData,
+  pet = null,
 }: {
   name: string;
   initialData: CharacterData;
+  pet?: PublicPet | null;
 }) {
   const t = useTranslations("General");
 
@@ -86,7 +93,7 @@ export default function CharacterProfileView({
       <Suspense
         fallback={<div className="p-8 text-sm text-ink-3">{t("loading")}</div>}
       >
-        <CharacterPageBody />
+        <CharacterPageBody pet={pet} />
       </Suspense>
     </CharacterDataProvider>
   );

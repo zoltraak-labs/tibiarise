@@ -1,6 +1,12 @@
+import { petSprite } from "@tibiarise/shared";
 import { ImageResponse } from "next/og";
+import { getEvolutionCard } from "@/domains/pet/evolution-card";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { nameFromRiseCardSlug } from "@/domains/rise-card";
+import { prisma } from "@/lib/db";
+import type { StripKey } from "@/lib/riselings/strips.generated";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
+import { firstFrame } from "../../_lib/pet-sprite";
 import {
   CARD_IMAGE,
   CardImage,
@@ -33,8 +39,29 @@ export async function GET(
     ["card"],
   );
 
+  // The pet in the corner, only if its owner lets it show on RiseCards.
+  const pet = isRiselingsEnabled()
+    ? await getEvolutionCard(prisma, bundle.card.name).catch(() => null)
+    : null;
+  const sprite = pet
+    ? await firstFrame(
+        petSprite({
+          species: pet.species,
+          stage: pet.stage,
+          aura: pet.aura,
+        }).key as StripKey,
+        new URL(request.url).origin,
+        192,
+      )
+    : null;
+
   return new ImageResponse(
-    <CardImage data={bundle.card} locale={locale} art={art} />,
+    <CardImage
+      data={bundle.card}
+      locale={locale}
+      art={art}
+      petSprite={sprite}
+    />,
     {
       ...CARD_IMAGE,
       fonts: fonts.length ? fonts : undefined,

@@ -25,6 +25,7 @@ import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 import { BADGE_GLYPHS } from "@/utils/badge-glyphs";
 import type { BadgeId } from "@/utils/calculate-badges";
+import { OverlayPet, type OverlayPetData } from "./overlay-pet";
 import { LevelBurst, RiseCardBlock } from "./rise-card-scene";
 
 export type OverlayData = OverlayPayload & {
@@ -36,6 +37,8 @@ export type OverlayData = OverlayPayload & {
   opacity: number;
   blocks: OverlayLayout;
   lastHunt?: LastHunt | null;
+  /** The owner's pet, when Riselings are on and it may show on the overlay. */
+  pet?: OverlayPetData | null;
 };
 
 export const OVERLAY_WIDTH = 1920;
@@ -420,6 +423,7 @@ export function OverlayScene({
   ) : null;
 
   const content: Record<OverlayBlock, ReactNode> = {
+    pet: data.pet ? <OverlayPet pet={data.pet} /> : null,
     // The holo variant is the RiseCard banner; without card data the
     // classic bar stands in.
     characterBar:

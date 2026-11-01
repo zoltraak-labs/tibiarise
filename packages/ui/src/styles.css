@@ -266,3 +266,75 @@
     animation: none;
   }
 }
+
+/* Riselings sprite strips (PetSprite). A strip is a row of frames inside a
+   window with overflow hidden; the strip slides one frame per step. Loops
+   run forever, one-shot strips stop on the last frame. Motion off, from the
+   system or from the owner's setting, shows the resting frame: the first
+   frame of a loop, the last frame (the result) of a one-shot strip. */
+@keyframes rl-play {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes rl-once {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--rl-rest));
+  }
+}
+.rl-strip {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  transform: translateX(var(--rl-rest, 0));
+  animation-name: rl-play;
+  animation-iteration-count: infinite;
+}
+.rl-strip[data-once="true"] {
+  animation-name: rl-once;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+.rl-strip[data-motion="static"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-strip[data-motion="system"] {
+    animation: none;
+  }
+}
+
+/* The overlay pet's 14 s routine: stands, walks right, looks around, jumps
+   after a spark, comes back, turns and sits. The strip animates the body;
+   this moves the whole sprite. Still pets stay in place. */
+@keyframes rl-walk-route {
+  0%,
+  5.71% {
+    transform: translateX(0);
+  }
+  34.29%,
+  51.43% {
+    transform: translateX(520px);
+  }
+  80%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.rl-walk-route {
+  animation: rl-walk-route 14s linear infinite;
+}
+.rl-walk-route[data-motion="static"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-walk-route[data-motion="system"] {
+    animation: none;
+  }
+}

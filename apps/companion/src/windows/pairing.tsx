@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { commands, type UiState } from "../lib/companion";
+import { Sprite } from "../lib/riselings";
 import { Mark } from "./mark";
 
 function useSecondsLeft(expiresAt: string | null) {
@@ -27,6 +28,9 @@ export function Pairing({ state }: { state: UiState }) {
       </header>
 
       <section className="pairing-body">
+        <div className="pairing-faisca">
+          <Sprite strip="faisca_fala" size={64} label="A Faísca" />
+        </div>
         <h1 className="display">Conecte à sua conta</h1>
         <p className="muted">
           No site, abra <strong>Minha conta › Companion</strong> e digite este

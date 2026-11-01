@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { getPetState, type PetStateDb } from "@/domains/pet/pet-state";
+import { toPetSummary } from "@/domains/pet/pet-summary";
 import {
   type AuthenticatedDevice,
   authenticateDevice,
@@ -6,7 +9,9 @@ import {
 import { prisma } from "@/lib/db";
 
 type MeRouteDependencies = {
-  db: Pick<typeof prisma, "character" | "partyMember">;
+  db: Pick<typeof prisma, "character" | "partyMember" | "user"> & PetStateDb;
+  /** Riselings are on; off, the response has no `pet` field at all. */
+  riselings?: () => boolean;
   authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
 };
 
@@ -14,7 +19,11 @@ type MeRouteDependencies = {
  * What the app needs about its owner: the verified characters it may send
  * events for, and the active parties a copied hunt can be saved to.
  */
-export function createMeGet({ db, authenticate }: MeRouteDependencies) {
+export function createMeGet({
+  db,
+  authenticate,
+  riselings = isRiselingsEnabled,
+}: MeRouteDependencies) {
   return async function GET(request: Request) {
     const device = await authenticate(request);
     if (!device) {
@@ -42,8 +51,19 @@ export function createMeGet({ db, authenticate }: MeRouteDependencies) {
       }),
     ]);
 
+    // Old apps ignore the field; with the feature off it is left out.
+    let pet: ReturnType<typeof toPetSummary> | undefined;
+    if (riselings()) {
+      const owner = await db.user.findUnique({
+        where: { id: device.userId },
+        select: { email: true },
+      });
+      pet = owner ? toPetSummary(await getPetState(db, owner.email)) : null;
+    }
+
     return NextResponse.json(
       {
+        ...(pet === undefined ? {} : { pet }),
         characters,
         parties: memberships.map(({ party }) => ({
           id: party.id,

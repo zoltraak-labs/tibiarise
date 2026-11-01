@@ -2104,7 +2104,8 @@
       "parties": "Parties",
       "settings": "Configurações",
       "overlay": "Estúdio de stream",
-      "companion": "Companion"
+      "companion": "Companion",
+      "pet": "Pet"
     },
     "Overlay": {
       "title": "Estúdio de stream",
@@ -2118,7 +2119,8 @@
         "latestAchievement": "Conquista mais recente",
         "personalRecord": "Recorde pessoal",
         "lastHunt": "Última hunt",
-        "riseCard": "Carta holográfica"
+        "riseCard": "Carta holográfica",
+        "pet": "Mostrar o pet"
       },
       "colors": {
         "vocation": "Cor da vocação",
@@ -2145,7 +2147,8 @@
         "latestAchievement": "O último badge desbloqueado, no canto da tela",
         "personalRecord": "Seu melhor dia de XP",
         "lastHunt": "XP/h e lucro/h da hunt salva pelo Companion nas últimas 12h",
-        "riseCard": "Sua RiseCard compacta, com a moldura da maior conquista"
+        "riseCard": "Sua RiseCard compacta, com a moldura da maior conquista",
+        "pet": "O pet anda em cima do widget do personagem e reage aos alertas do Companion"
       },
       "colorVocationHint": "Cor da vocação ({vocation})",
       "previewTitle": "Prévia · 1920 × 1080",
@@ -3364,5 +3367,342 @@
       "subtitle": "Monte o overlay em minutos e cole no OBS.",
       "button": "Abrir o estúdio"
     }
+  },
+  "Riselings": {
+    "name": "Riselings",
+    "faisca": {
+      "alt": "A Faísca, a estrelinha do R do logo"
+    },
+    "species": {
+      "brie": {
+        "name": "Brie",
+        "kind": "Ratinho escudeiro",
+        "voc": "Knight",
+        "lore": "O único rato de Rookgaard que sobreviveu a dez mil novatos. Aprendeu com eles a segurar uma espada.",
+        "young": "Sir Brie",
+        "adult": "Brie, o Inquebrável"
+      },
+      "pipo": {
+        "name": "Pipo",
+        "kind": "Corujinha de auréola",
+        "voc": "Paladin",
+        "lore": "Nasceu numa torre de vigia. Enxerga loot a três telas de distância e nunca erra a primeira flecha.",
+        "young": "Pipo Arqueiro",
+        "adult": "Pipo Sentinela"
+      },
+      "brasa": {
+        "name": "Brasa",
+        "kind": "Dragãozinho aprendiz",
+        "voc": "Sorcerer",
+        "lore": "Comeu uma runa de SD achando que era bala. Desde então solta fumaça quando espirra.",
+        "young": "Brasa Aprendiz",
+        "adult": "Brasa Arcana"
+      },
+      "musgo": {
+        "name": "Musgo",
+        "kind": "Tartaruga-broto",
+        "voc": "Druid",
+        "lore": "Dorme 23 horas por dia. Na vigésima quarta, cura a party inteira.",
+        "young": "Musgo Florido",
+        "adult": "Musgo Ancião"
+      },
+      "bo": {
+        "name": "Bô",
+        "kind": "Sapo-monge",
+        "voc": "Monk",
+        "lore": "Chegou junto com a quinta vocação e jura que sempre esteve lá. Medita tanto que esqueceu de piscar.",
+        "young": "Bô Discípulo",
+        "adult": "Mestre Bô"
+      }
+    },
+    "stage": {
+      "egg": "Ovo",
+      "baby": "Filhote",
+      "young": "Jovem",
+      "adult": "Adulto",
+      "aura": "Aura"
+    },
+    "mood": {
+      "comendo": "comendo",
+      "trofeu": "troféu",
+      "radiante": "radiante",
+      "chamas": "em chamas",
+      "curativo": "curativo",
+      "normal": "normal",
+      "cochilando": "cochilando"
+    },
+    "alt": {
+      "pet": "{name}, {kind}, nível {level}",
+      "egg": "Ovo do {name}",
+      "eggCracked": "Ovo do {name} com {cracks, plural, one {# rachadura} other {# rachaduras}}",
+      "hatching": "O ovo do {name} chocando",
+      "evolving": "{from} evoluindo para {to}",
+      "silhouette": "Silhueta do próximo estágio"
+    },
+    "level": "Lv {level}",
+    "petLevel": "Pet Lv {level}",
+    "sparksOf": "{into} de {span} faíscas",
+    "sparksToLevel": "{into} de {span} faíscas pro Lv {next}",
+    "sparksTotal": "{count} no total",
+    "picker": {
+      "label": "Escolha um ovo",
+      "who": "QUEM VAI SAIR DAÍ?",
+      "chosen": "{name}, {kind}",
+      "affinity": "Afinidade com {voc}: se o seu personagem principal for {voc}, ele ganha uma animação a mais.",
+      "nameLabel": "Nome do pet (opcional)",
+      "namePlaceholder": "Deixe em branco pra usar o nome da espécie",
+      "swap": "Dá pra trocar de ovo até ele chocar. Depois disso ele fica com você e cresce com o seu ritmo.",
+      "confirm": "Escolher este ovo",
+      "saved": "Ovo escolhido",
+      "hatchedNow": "{name} saiu do ovo",
+      "failed": "Não deu pra salvar o ovo. Tente de novo."
+    },
+    "welcome": {
+      "eyebrow": "Boas-vindas ao TibiaRise",
+      "title": "Escolha seu ovo",
+      "faisca": "Oi, eu sou a Faísca. Todo server save eu junto a XP que sobra no ar e choco ovos com ela. Escolhe um: ele choca quando você verificar um personagem seu."
+    },
+    "verify": {
+      "eggAlt": "Ovo do {name}",
+      "caption": {
+        "0": "O ovo ainda está inteiro.",
+        "1": "O ovo ganhou a primeira rachadura.",
+        "2": "Mais uma rachadura. Falta pouco.",
+        "3": "Está vazando luz. Confirme pra ele chocar."
+      },
+      "intro": "Cada passo racha o ovo um pouco. Na confirmação, ele choca.",
+      "hatched": {
+        "title": "{character} verificado",
+        "headline": "{pet} saiu do ovo",
+        "body": "A partir de agora ele come no fechamento de cada server save. Quanto mais o {character} (ou qualquer personagem verificado seu) upar no seu ritmo, mais faíscas ele ganha.",
+        "level": "Pet",
+        "sparks": "Faíscas",
+        "firstMeal": "Primeira refeição",
+        "firstMealAt": "amanhã, {time}",
+        "toPanel": "Ir pro painel"
+      }
+    },
+    "dashboard": {
+      "pet": "{name} · Pet Lv {level}",
+      "justHatched": "Recém-chocado",
+      "firstMealIn": "primeira refeição em {time}",
+      "mood": "Humor: {mood}",
+      "offer": {
+        "title": "Escolha o ovo do seu pet",
+        "body": "Você já tem personagem verificado, então o ovo choca na hora e começa no Lv 1. Nada retroativo: ele come a partir do próximo server save.",
+        "bodyUnverified": "Escolha agora: ele choca quando você verificar um personagem seu. Dá pra trocar de ovo até lá."
+      },
+      "explain": {
+        "title": "A Faísca explica",
+        "body": "{name} come uma vez por dia, no server save das {time}. Ele come mais quando algum personagem seu upa acima da própria média.",
+        "fine": "Nos 3 primeiros dias o desempenho vale 5 fixo, porque ainda não tem média. Morte nunca tira nada.",
+        "how": "Como ele cresce"
+      },
+      "reward": {
+        "verify": "O ovo chocou.",
+        "companion": "{name} passa a reagir a level up e boss, e ganha até 5 faíscas a mais por ciclo.",
+        "overlay": "{name} senta no overlay e comemora com você ao vivo.",
+        "party": "{name} entra na Matilha, a fila de pets da party.",
+        "profit": "Conta pra conquista Caçador de Ouro, que vira a bolsinha de gold de {name}."
+      },
+      "petFallback": "Seu pet"
+    },
+    "meal": {
+      "eyebrow": "Server save das {time} · primeira refeição",
+      "eyebrowNext": "Server save das {time}",
+      "title": "{name} comeu {sparks, plural, one {# faísca} other {# faíscas}}",
+      "presence": "Presença",
+      "presenceHint": "{character} ganhou XP no ciclo",
+      "performance": "Desempenho",
+      "performanceFixed": "fixo até ter 3 dias de histórico",
+      "performanceRatio": "{ratio}x a média de 30 dias",
+      "companion": "Companion",
+      "companionNone": "conecte pra ganhar até 5",
+      "companionEvents": "{levelUps, plural, one {# level up} other {# level ups}}, {bosses, plural, one {# boss} other {# bosses}}",
+      "streak": "Sequência",
+      "streakHint": "+1 a cada 7 dias seguidos",
+      "streakDays": "{days} dias seguidos",
+      "levelLine": "{into} de {span} faíscas pro Lv {next}",
+      "oneMoreDay": "Mais um dia assim e ele sobe pro Lv {next}.",
+      "leveledUp": "Subiu pro Lv {level}.",
+      "viewPet": "Ver {name}",
+      "ok": "Ok",
+      "total": "Total"
+    },
+    "petPage": {
+      "title": "Pet",
+      "tab": "Pet",
+      "moodOfDay": "Humor do dia: {mood}",
+      "affinity": "Afinidade {voc}",
+      "hatchedOn": "{kind} · {stage} · chocou em {date} com o {character}",
+      "hatchedOnSolo": "{kind} · {stage} · chocou em {date}",
+      "share": "Compartilhar RiseCard",
+      "rename": "Renomear",
+      "hide": "Esconder pet",
+      "show": "Mostrar pet",
+      "recentTitle": "Últimos 7 server saves",
+      "recentCap": "teto de {cap} por ciclo",
+      "recentEmpty": "Os server saves aparecem aqui depois da primeira refeição.",
+      "zeroNote": "{date} ficou em 0: nenhum personagem ganhou XP. {name} só dormiu, não perdeu nada.",
+      "todayTitle": "Hoje",
+      "stagesTitle": "Estágios",
+      "stagesPace": "Adulto em ~{days} dias no seu ritmo. A aura também vem com qualquer conquista em Lendário.",
+      "stagesAura": "A aura vem no Lv 60 ou com qualquer conquista em Lendário.",
+      "accessoriesTitle": "Acessórios",
+      "accessoriesBody": "Cada conquista vira um acessório. O tier muda o material. Até 2 visíveis.",
+      "accessoryVisible": "Visível",
+      "accessoryLocked": "bloqueado",
+      "accessoryMax": "Já são 2 visíveis. Tire um pra mostrar outro.",
+      "renameLabel": "Nome do pet",
+      "renameSave": "Salvar nome",
+      "hiddenNote": "O pet está escondido. Ele continua comendo no save e nada se perde.",
+      "noPet": "Você ainda não tem um pet. Escolha um ovo pra começar.",
+      "eggWaiting": "O ovo choca quando você verificar um personagem.",
+      "verifyCta": "Verificar um personagem",
+      "saveFailed": "Não deu pra salvar. Tente de novo.",
+      "accessoryShow": "Mostrar",
+      "accessoryHide": "Esconder",
+      "accessoryCount": "{count} de {max} visíveis",
+      "accessoryFull": "Já são {max} visíveis. Esconda um pra mostrar outro."
+    },
+    "accessory": {
+      "fang-necklace": "Colar de presa",
+      "tiny-wings": "Asinhas nas costas",
+      "champion-sash": "Faixa de campeão",
+      "record-scroll": "Pergaminho de recordes",
+      "pocket-watch": "Relógio de bolso",
+      "growing-scarf": "Cachecol que cresce",
+      "gold-pouch": "Bolsinha de gold",
+      "party-pennant": "Bandeirinha da party"
+    },
+    "material": {
+      "wood": "madeira",
+      "iron": "ferro",
+      "silver": "prata",
+      "gold": "ouro",
+      "crystal": "cristal"
+    },
+    "achievement": {
+      "predador": "Predador",
+      "ascensao": "Ascensão",
+      "elite": "Elite",
+      "a_grande_conta": "A grande conta",
+      "presenca": "Presença",
+      "sem_intervalo": "Sem intervalo",
+      "cacador_de_ouro": "Caçador de Ouro",
+      "forca_do_grupo": "Força do grupo"
+    },
+    "evolution": {
+      "eyebrow": "Pet Lv {level} · server save de {date}",
+      "title": "{from} virou {to}",
+      "titleAura": "{name} ganhou aura",
+      "body": {
+        "young": "Chegou ao estágio Jovem. Foram {days} dias de faíscas pra chegar aqui, e o {character} upou em {active} deles.",
+        "adult": "Chegou ao estágio Adulto. Foram {days} dias de faíscas pra chegar aqui.",
+        "adult_aura": "Contorno dourado e brilhos, como o foil do RiseCard. O corpo continua o mesmo."
+      },
+      "next": "{stage} no Lv {level}",
+      "discord": "Mandar no Discord",
+      "view": "Ver meu pet",
+      "close": "Fechar",
+      "once": "Toca uma vez. Se você não abrir o site no dia, a evolução espera."
+    },
+    "profile": {
+      "chip": "com {name} · Pet Lv {level}",
+      "title": "Riseling",
+      "line": "{name} · Lv {level}",
+      "untilAdult": "{kind}. Faltam {levels} níveis pro Adulto.",
+      "adult": "{kind}. Já é adulto.",
+      "accessories": "Acessórios: {list}",
+      "accessoryItem": "{item} de {material}"
+    },
+    "party": {
+      "title": "A Matilha",
+      "subtitle": "{hunts, plural, one {# hunt junto} other {# hunts juntos}} · os pets andam na ordem da party",
+      "member": "{voc} · {pet}"
+    },
+    "welcomeBack": {
+      "eyebrow": "Bem-vindo de volta",
+      "title": "{name} dormiu enquanto você tava fora",
+      "body": "Foram {cycles} server saves sem XP. Nada foi perdido: ele continua no Lv {level}, com {sparks} faíscas. Ele acorda no próximo save em que algum personagem seu ganhar XP.",
+      "view": "Ver {name}",
+      "ok": "Ok"
+    },
+    "notFound": {
+      "code": "404",
+      "title": "Essa página caiu num buraco e ninguém trouxe corda.",
+      "alt": "A Faísca olhando pra um buraco"
+    },
+    "empty": {
+      "party": "Copie o Hunt Analyser com o Companion aberto e a hunt aparece aqui.",
+      "tracking": "Até lá o perfil mostra só o que o tibia.com já tem.",
+      "timeline": "Conecte o Companion e os level ups, bosses e conquistas aparecem aqui."
+    },
+    "settings": {
+      "title": "Pet",
+      "show": "Mostrar o pet",
+      "showHint": "Esconde do painel, do perfil, do RiseCard e do overlay. Ele continua comendo no save e nada se perde.",
+      "name": "Nome",
+      "where": "Onde ele aparece",
+      "profile": "Perfil público",
+      "riseCard": "RiseCard",
+      "overlay": "Overlay da live",
+      "party": "Matilha da party",
+      "accessories": "Acessórios visíveis",
+      "accessoriesMax": "até 2",
+      "accessoriesPlaceholder": "A arte dos acessórios ainda não existe: os espaços já guardam a sua escolha.",
+      "death": "Mostrar curativo quando eu morrer",
+      "deathHint": "Só vale se suas mortes estiverem públicas na linha do tempo. Desligado, o dia de morte vira humor normal.",
+      "motion": "Animações",
+      "motionHint": "Parado mostra só o primeiro frame, em todo lugar.",
+      "motionSystem": "Seguir o sistema",
+      "motionAlways": "Sempre animado",
+      "motionStatic": "Parado",
+      "preview": "Prévia no perfil público",
+      "previewLine": "{vocation} · com {name}",
+      "never": "O pet nunca aparece nas ferramentas, nos rankings ou em tabelas, com ou sem esta opção.",
+      "none": "Escolha um ovo na página do pet pra liberar estas opções.",
+      "saved": "Preferências do pet salvas"
+    },
+    "home": {
+      "nextSave": "A Faísca tá com fome",
+      "eyebrow": "Novo · Riselings",
+      "title": "Seu progresso vira um pet",
+      "body": "Escolha um ovo. Ele choca quando você verifica seu personagem e come a sua XP de verdade, uma vez por dia, no server save. Nunca passa fome e nunca perde nível.",
+      "cta": "Escolher meu ovo",
+      "how": "Como funciona",
+      "openPet": "Ver meu pet"
+    },
+    "card": {
+      "eyebrow": "Evolução · {date}",
+      "owner": "Pet do {character} · {vocation} · {world}",
+      "reached": "chegou ao Lv {level}",
+      "days": "Dias desde o ovo",
+      "sparks": "Faíscas comidas",
+      "next": "Próximo estágio",
+      "nextValue": "{stage} · Lv {level}",
+      "max": "Aura completa"
+    },
+    "recap": {
+      "narration": "A gente subiu {levels, plural, one {# nível} other {# níveis}}, derrubou {bosses, plural, one {# boss} other {# bosses}} e eu comi {sparks} faíscas.",
+      "narrationQuiet": "A gente descansou esta semana e eu comi {sparks} faíscas. Nada se perdeu.",
+      "by": "{name}, o pet do {character}",
+      "sparks": "Faíscas",
+      "petLevel": "{name} no Lv {level}"
+    },
+    "overlay": {
+      "toggle": "Mostrar o pet",
+      "toggleHint": "O pet anda em cima do widget do personagem e reage aos alertas do Companion.",
+      "block": "Pet",
+      "line": "{name} · {level}"
+    },
+    "companion": {
+      "pairingFaisca": "A Faísca só lê a pasta de screenshots do Tibia e o texto que você copia do Party Hunt Analyser. O app nunca mexe no cliente.",
+      "sparkNext": "+{count, plural, one {# faísca} other {# faíscas}} no próximo save",
+      "ate": "{name} comemorou. {spark}.",
+      "sawBoss": "{name} viu o boss",
+      "napped": "{name} cochilou"
+    },
+    "analytics": {}
   }
 }

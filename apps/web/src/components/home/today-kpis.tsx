@@ -3,6 +3,7 @@
 import { nextServerSave as nextSharedServerSave } from "@tibiarise/shared/server-save";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Faisca } from "@/components/pet/riseling";
 import { CountUp } from "@/components/shared/count-up";
 import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 
@@ -17,6 +18,8 @@ interface Highlight {
 }
 
 interface TodayKpisProps {
+  /** Riselings are on: the Faísca appears in the next server save card. */
+  riselings?: boolean;
   /** Null when the stats could not be loaded. */
   trackedCharacters: number | null;
   topLevel: (Highlight & { level: number }) | null;
@@ -28,8 +31,10 @@ export function TodayKpis({
   trackedCharacters,
   topLevel,
   topGain,
+  riselings = false,
 }: TodayKpisProps) {
   const t = useTranslations("Homepage.today");
+  const tp = useTranslations("Riselings.home");
   const locale = useLocale() as AppLocale;
   const [saveAt, setSaveAt] = useState<Date | null>(null);
 
@@ -93,6 +98,7 @@ export function TodayKpis({
       label: t("nextSave"),
       value: saveAt ? clock(undefined) : clock("UTC"),
       sub: t("nextSaveSub", { utc: clock("UTC") }),
+      faisca: true,
     },
   ];
 
@@ -119,6 +125,12 @@ export function TodayKpis({
           </div>
           {item.sub && (
             <div className="truncate text-[13px] text-ink-2">{item.sub}</div>
+          )}
+          {riselings && "faisca" in item && (
+            <div className="mt-1 flex items-center gap-1.5 text-[13px] font-medium text-brand-text">
+              <Faisca variant="faisca_save" size={32} />
+              {tp("nextSave")}
+            </div>
           )}
         </div>
       ))}

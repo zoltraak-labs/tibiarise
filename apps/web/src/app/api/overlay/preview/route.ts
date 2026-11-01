@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { loadPublicPets } from "@/domains/pet/pet-state";
 import { buildRiseCard } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import { getSessionUserId } from "@/lib/session-user";
@@ -27,8 +29,22 @@ export async function GET(request: NextRequest) {
   if (!profile)
     return NextResponse.json({ error: "notFound" }, { status: 404 });
 
+  const pet = isRiselingsEnabled()
+    ? (await loadPublicPets(prisma, [userId], "overlay")).get(userId)
+    : undefined;
+
   return NextResponse.json({
     ...buildOverlayPayload(profile),
+    pet: pet
+      ? {
+          species: pet.species,
+          stage: pet.stage,
+          aura: pet.aura,
+          name: pet.name,
+          level: pet.level,
+          motion: pet.motion,
+        }
+      : null,
     card: buildRiseCard(profile),
     lastHunt,
   });

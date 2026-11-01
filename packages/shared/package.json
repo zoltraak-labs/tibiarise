@@ -12,7 +12,8 @@
     "./character-progression": "./src/domains/character-progression/index.ts",
     "./tibiadata": "./src/domains/tibiadata/index.ts",
     "./server-save": "./src/domains/server-save/index.ts",
-    "./achievements": "./src/domains/achievements/index.ts"
+    "./achievements": "./src/domains/achievements/index.ts",
+    "./pet": "./src/domains/pet/index.ts"
   },
   "scripts": {
     "build": "tsc",
