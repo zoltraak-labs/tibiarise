@@ -3503,7 +3503,8 @@
         "overlay": "{name} sits on the overlay and celebrates with you live.",
         "party": "{name} joins the Pack, the party's line of pets.",
         "profit": "Counts toward the Gold Hunter achievement, which becomes {name}'s gold pouch."
-      }
+      },
+      "petFallback": "Your pet"
     },
     "meal": {
       "eyebrow": "{time} server save · first meal",

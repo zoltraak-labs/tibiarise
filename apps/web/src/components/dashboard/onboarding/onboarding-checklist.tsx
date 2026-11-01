@@ -158,7 +158,7 @@ export function OnboardingChecklist({
                 {riselings && (step.id !== "verify" || step.done) && (
                   <p className="mt-0.5 text-[12px] text-brand-text">
                     {tp(`dashboard.reward.${step.id}`, {
-                      name: petName ?? tp("name"),
+                      name: petName ?? tp("dashboard.petFallback"),
                     })}
                   </p>
                 )}

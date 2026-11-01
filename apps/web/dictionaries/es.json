@@ -3503,7 +3503,8 @@
         "overlay": "{name} se sienta en el overlay y celebra contigo en directo.",
         "party": "{name} entra en la Manada, la fila de mascotas de la party.",
         "profit": "Cuenta para el logro Cazador de Oro, que se vuelve la bolsita de oro de {name}."
-      }
+      },
+      "petFallback": "Tu mascota"
     },
     "meal": {
       "eyebrow": "Server save de las {time} · primera comida",
