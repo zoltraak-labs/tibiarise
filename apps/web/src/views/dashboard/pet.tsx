@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon } from "@phosphor-icons/react";
 import {
   ADULT_LEVEL,
   AURA_LEVEL,
@@ -129,10 +130,26 @@ function Accessories({ pet }: { pet: PetState }) {
       aria-labelledby="pet-accessories"
       className="flex flex-col gap-3 rounded-[32px] bg-paper-2 p-6 shadow-[var(--shadow)]"
     >
-      <h2 id="pet-accessories" className="text-lg font-semibold text-ink">
-        {t("petPage.accessoriesTitle")}
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="pet-accessories" className="text-lg font-semibold text-ink">
+          {t("petPage.accessoriesTitle")}
+        </h2>
+        <span
+          aria-live="polite"
+          className="rounded-full bg-paper-3 px-3 py-1 text-[12px] font-medium text-ink-2"
+        >
+          {t("petPage.accessoryCount", {
+            count: visible.length,
+            max: MAX_VISIBLE_ACCESSORIES,
+          })}
+        </span>
+      </div>
       <p className="text-[13px] text-ink-2">{t("petPage.accessoriesBody")}</p>
+      {visible.length >= MAX_VISIBLE_ACCESSORIES && (
+        <p className="text-[12px] text-ink-3">
+          {t("petPage.accessoryFull", { max: MAX_VISIBLE_ACCESSORIES })}
+        </p>
+      )}
       <ul className="grid gap-2 sm:grid-cols-2">
         {pet.accessories.map((item) => {
           const material = accessoryMaterial(item.tier);
@@ -141,13 +158,26 @@ function Accessories({ pet }: { pet: PetState }) {
           return (
             <li
               key={item.badgeId}
-              className="flex items-center gap-3 rounded-[18px] bg-paper-3 p-3"
+              className={cn(
+                "flex items-center gap-3 rounded-[18px] p-3 transition-colors",
+                item.visible ? "bg-brand-tint ring-2 ring-brand" : "bg-paper-3",
+                full && "opacity-50",
+              )}
             >
               <span
                 aria-hidden="true"
-                className="inline-flex size-10 items-center justify-center rounded-[12px] bg-paper-2 text-ink-3"
+                className={cn(
+                  "inline-flex size-10 items-center justify-center rounded-[12px]",
+                  item.visible
+                    ? "bg-brand text-[#0d0e10]"
+                    : "bg-paper-2 text-ink-3",
+                )}
               >
-                ·
+                {item.visible ? (
+                  <CheckIcon className="size-4" weight="bold" />
+                ) : (
+                  "·"
+                )}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-medium text-ink">
@@ -161,16 +191,17 @@ function Accessories({ pet }: { pet: PetState }) {
               <button
                 type="button"
                 disabled={pending || full}
-                aria-pressed={item.visible}
                 title={full ? t("petPage.accessoryMax") : undefined}
                 onClick={() => toggle(item.badgeId, !item.visible)}
                 className={cn(
                   RAISED_BUTTON,
-                  "h-11",
-                  item.visible && "text-brand-text",
+                  "h-11 min-w-[104px]",
+                  item.visible && "bg-brand text-[#0d0e10] hover:bg-brand",
                 )}
               >
-                {t("petPage.accessoryVisible")}
+                {item.visible
+                  ? t("petPage.accessoryHide")
+                  : t("petPage.accessoryShow")}
               </button>
             </li>
           );

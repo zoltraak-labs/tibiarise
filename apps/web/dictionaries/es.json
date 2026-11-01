@@ -3558,7 +3558,11 @@
       "noPet": "Aún no tienes una mascota. Elige un huevo para empezar.",
       "eggWaiting": "El huevo eclosiona cuando verifiques un personaje.",
       "verifyCta": "Verificar un personaje",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "accessoryShow": "Mostrar",
+      "accessoryHide": "Ocultar",
+      "accessoryCount": "{count} de {max} visibles",
+      "accessoryFull": "Ya hay {max} visibles. Oculta uno para mostrar otro."
     },
     "accessory": {
       "fang-necklace": "Collar de colmillo",
