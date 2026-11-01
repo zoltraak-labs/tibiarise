@@ -295,3 +295,19 @@ test("characterCycleInput normalises a span and handles a missing row", () => {
   assert.equal(characterCycleInput(rows, "2026-03-03").gain, 0);
   assert.equal(characterCycleInput([], "2026-03-03").average30, null);
 });
+
+test("petSprite picks the strips for meals, walks and tray icons", () => {
+  assert.equal(
+    petSprite({ species: "pipo", stage: "young", action: "feed" }).key,
+    "feed_pipo_1",
+  );
+  assert.equal(
+    petSprite({ species: "bo", stage: "adult", aura: true, action: "walk" })
+      .key,
+    "walk_bo_3",
+  );
+  assert.equal(
+    petSprite({ species: "brasa", stage: "baby", action: "tray" }).key,
+    "tray_brasa_0_32",
+  );
+});

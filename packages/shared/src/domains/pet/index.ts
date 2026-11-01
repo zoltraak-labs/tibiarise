@@ -354,7 +354,7 @@ export function petSprite(
   } else if (action === "walk") {
     key = `walk_${species}_${body}`;
   } else if (action === "tray") {
-    key = `tray_${species}_${body}`;
+    key = `tray_${species}_${body}_32`;
   } else if (input.mood && input.mood !== "normal") {
     key = `mood_${input.mood}_${species}_${body}`;
   }
