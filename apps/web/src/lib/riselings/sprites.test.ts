@@ -35,3 +35,31 @@ test("the hatch strip plays once", () => {
   assert.equal(choice.key, "hatch_bo");
   assert.equal(choice.once, true);
 });
+
+test("every body has its meal, walk, tray icons and the five common moods", () => {
+  const common = ["normal", "radiante", "comendo", "cochilando", "curativo"];
+  for (const species of PET_SPECIES) {
+    for (let body = 0; body <= 3; body += 1) {
+      assert.ok(hasStrip(`feed_${species}_${body}`), `feed_${species}_${body}`);
+      assert.ok(hasStrip(`walk_${species}_${body}`), `walk_${species}_${body}`);
+      assert.ok(hasStrip(`tray_${species}_${body}_32`));
+      assert.ok(hasStrip(`tray_${species}_${body}_16`));
+      for (const mood of common) {
+        assert.ok(
+          hasStrip(`mood_${mood}_${species}_${body}`),
+          `${mood} ${species} ${body}`,
+        );
+      }
+    }
+  }
+});
+
+test("a trophy or flame the rules could not draw falls back to the idle", () => {
+  const choice = chooseStrip({
+    species: "musgo",
+    stage: "adult",
+    mood: "chamas",
+  });
+  assert.equal(choice.key, "idle_musgo_2");
+  assert.equal(choice.fellBack, true);
+});

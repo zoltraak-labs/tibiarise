@@ -1,11 +1,11 @@
-// Copies the animation strips to the web app and writes the typed manifest
-// the site reads, so frame counts and timings are never typed by hand.
+// Writes the typed manifest the site reads from the strip manifest, so frame
+// counts and timings are never typed by hand, and bundles the strips the
+// Companion draws. Run it after the generator (scripts/riselings/regenerate.sh).
 //
 //   node scripts/riselings/sync-strips.mjs
 import {
   copyFileSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -14,18 +14,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const from = join(root, ".specs/features/riselings/anim/strips");
-const publicDir = join(root, "apps/web/public/riselings");
+const from = join(root, "apps/web/public/riselings");
 const out = join(root, "apps/web/src/lib/riselings/strips.generated.ts");
 
 const manifest = JSON.parse(readFileSync(join(from, "manifest.json"), "utf8"));
-
-rmSync(publicDir, { recursive: true, force: true });
-mkdirSync(publicDir, { recursive: true });
-for (const file of readdirSync(from)) {
-  if (file.endsWith(".png"))
-    copyFileSync(join(from, file), join(publicDir, file));
-}
 
 const keys = Object.keys(manifest).sort();
 const rows = keys
