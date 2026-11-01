@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { auth } from "@/auth";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { prisma } from "@/lib/db";
 import { accountTitle } from "@/services/account/account-title";
 import { CharactersView } from "@/views/dashboard/characters";
 
@@ -13,5 +16,13 @@ export default async function Page({
 }) {
   // The onboarding guide links here with ?verify=1 to open the dialog.
   const { verify } = await searchParams;
-  return <CharactersView openVerify={verify === "1"} />;
+  // The unhatched egg sits beside the verification steps and hatches on success.
+  const email = isRiselingsEnabled() ? (await auth())?.user?.email : null;
+  const pet = email
+    ? await prisma.pet.findFirst({
+        where: { user: { email }, hatchedAt: null },
+        select: { species: true, name: true },
+      })
+    : null;
+  return <CharactersView openVerify={verify === "1"} egg={pet} />;
 }

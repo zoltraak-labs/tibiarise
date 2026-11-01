@@ -2104,7 +2104,8 @@
       "parties": "Parties",
       "settings": "Configuración",
       "overlay": "Estudio de stream",
-      "companion": "Companion"
+      "companion": "Companion",
+      "pet": "Mascota"
     },
     "Overlay": {
       "title": "Estudio de stream",
@@ -2118,7 +2119,8 @@
         "latestAchievement": "Logro más reciente",
         "personalRecord": "Récord personal",
         "lastHunt": "Última hunt",
-        "riseCard": "Carta holográfica"
+        "riseCard": "Carta holográfica",
+        "pet": "Mostrar la mascota"
       },
       "colors": {
         "vocation": "Color de la vocación",
@@ -2145,7 +2147,8 @@
         "latestAchievement": "La última insignia desbloqueada, en la esquina",
         "personalRecord": "Tu mejor día de XP",
         "lastHunt": "XP/h y ganancia/h de la hunt que el Companion guardó en las últimas 12h",
-        "riseCard": "Tu RiseCard compacta, con el marco de tu mayor logro"
+        "riseCard": "Tu RiseCard compacta, con el marco de tu mayor logro",
+        "pet": "La mascota camina sobre el widget del personaje y reacciona a las alertas del Companion"
       },
       "colorVocationHint": "Color de la vocación ({vocation})",
       "previewTitle": "Vista previa · 1920 × 1080",
@@ -3364,5 +3367,342 @@
       "subtitle": "Arma el overlay en minutos y pégalo en OBS.",
       "button": "Abrir el estudio"
     }
+  },
+  "Riselings": {
+    "name": "Riselings",
+    "faisca": {
+      "alt": "La Faísca, la estrellita de la R del logo"
+    },
+    "species": {
+      "brie": {
+        "name": "Brie",
+        "kind": "Ratoncito escudero",
+        "voc": "Knight",
+        "lore": "La única rata de Rookgaard que sobrevivió a diez mil novatos. Aprendió de ellos a sostener una espada.",
+        "young": "Sir Brie",
+        "adult": "Brie, el Inquebrantable"
+      },
+      "pipo": {
+        "name": "Pipo",
+        "kind": "Búho con aureola",
+        "voc": "Paladin",
+        "lore": "Nació en una torre de vigía. Ve el loot a tres pantallas de distancia y nunca falla la primera flecha.",
+        "young": "Pipo Arquero",
+        "adult": "Pipo Centinela"
+      },
+      "brasa": {
+        "name": "Brasa",
+        "kind": "Dragoncito aprendiz",
+        "voc": "Sorcerer",
+        "lore": "Se comió una runa de SD creyendo que era un caramelo. Desde entonces suelta humo cuando estornuda.",
+        "young": "Brasa Aprendiz",
+        "adult": "Brasa Arcana"
+      },
+      "musgo": {
+        "name": "Musgo",
+        "kind": "Tortuga brote",
+        "voc": "Druid",
+        "lore": "Duerme 23 horas al día. En la 24, cura a toda la party.",
+        "young": "Musgo Florido",
+        "adult": "Musgo Anciano"
+      },
+      "bo": {
+        "name": "Bô",
+        "kind": "Sapo monje",
+        "voc": "Monk",
+        "lore": "Llegó junto con la quinta vocación y jura que siempre estuvo ahí. Medita tanto que olvidó parpadear.",
+        "young": "Bô Discípulo",
+        "adult": "Maestro Bô"
+      }
+    },
+    "stage": {
+      "egg": "Huevo",
+      "baby": "Cría",
+      "young": "Joven",
+      "adult": "Adulto",
+      "aura": "Aura"
+    },
+    "mood": {
+      "comendo": "comiendo",
+      "trofeu": "trofeo",
+      "radiante": "radiante",
+      "chamas": "en llamas",
+      "curativo": "vendado",
+      "normal": "tranquilo",
+      "cochilando": "dormitando"
+    },
+    "alt": {
+      "pet": "{name}, {kind}, nivel {level}",
+      "egg": "Huevo de {name}",
+      "eggCracked": "Huevo de {name} con {cracks, plural, one {# grieta} other {# grietas}}",
+      "hatching": "El huevo de {name} eclosionando",
+      "evolving": "{from} evolucionando a {to}",
+      "silhouette": "Silueta de la siguiente etapa"
+    },
+    "level": "Nv {level}",
+    "petLevel": "Mascota Nv {level}",
+    "sparksOf": "{into} de {span} chispas",
+    "sparksToLevel": "{into} de {span} chispas para el Nv {next}",
+    "sparksTotal": "{count} en total",
+    "picker": {
+      "label": "Elige un huevo",
+      "who": "¿QUIÉN VA A SALIR?",
+      "chosen": "{name}, {kind}",
+      "affinity": "Afinidad con {voc}: si tu personaje principal es {voc}, gana una animación extra.",
+      "nameLabel": "Nombre de la mascota (opcional)",
+      "namePlaceholder": "Déjalo vacío para usar el nombre de la especie",
+      "swap": "Puedes cambiar de huevo hasta que eclosione. Después se queda contigo y crece a tu ritmo.",
+      "confirm": "Elegir este huevo",
+      "saved": "Huevo elegido",
+      "hatchedNow": "{name} salió del huevo",
+      "failed": "No se pudo guardar el huevo. Inténtalo de nuevo."
+    },
+    "welcome": {
+      "eyebrow": "Te damos la bienvenida a TibiaRise",
+      "title": "Elige tu huevo",
+      "faisca": "Hola, soy la Faísca. En cada server save junto la XP que queda en el aire y incubo huevos con ella. Elige uno: eclosiona cuando verifiques un personaje tuyo."
+    },
+    "verify": {
+      "eggAlt": "Huevo de {name}",
+      "caption": {
+        "0": "El huevo sigue entero.",
+        "1": "El huevo tiene su primera grieta.",
+        "2": "Otra grieta. Falta poco.",
+        "3": "Se escapa la luz. Confirma para que eclosione."
+      },
+      "intro": "Cada paso agrieta un poco el huevo. Al confirmar, eclosiona.",
+      "hatched": {
+        "title": "{character} verificado",
+        "headline": "{pet} salió del huevo",
+        "body": "A partir de ahora come al cierre de cada server save. Cuanto más suba {character} (o cualquier personaje verificado tuyo) a tu ritmo, más chispas gana.",
+        "level": "Mascota",
+        "sparks": "Chispas",
+        "firstMeal": "Primera comida",
+        "firstMealAt": "mañana, {time}",
+        "toPanel": "Ir al panel"
+      }
+    },
+    "dashboard": {
+      "pet": "{name} · Mascota Nv {level}",
+      "justHatched": "Recién nacido",
+      "firstMealIn": "primera comida en {time}",
+      "mood": "Ánimo: {mood}",
+      "offer": {
+        "title": "Elige el huevo de tu mascota",
+        "body": "Ya tienes un personaje verificado, así que el huevo eclosiona al instante en el Nv 1. Nada retroactivo: empieza a comer en el próximo server save.",
+        "bodyUnverified": "Elige uno ahora: eclosiona cuando verifiques un personaje tuyo. Puedes cambiar de huevo hasta entonces."
+      },
+      "explain": {
+        "title": "La Faísca explica",
+        "body": "{name} come una vez al día, en el server save de las {time}. Come más cuando alguno de tus personajes sube por encima de su propia media.",
+        "fine": "Los 3 primeros días el rendimiento vale 5 fijo, porque aún no hay media. Morir nunca quita nada.",
+        "how": "Cómo crece"
+      },
+      "reward": {
+        "verify": "El huevo eclosionó.",
+        "companion": "{name} empieza a reaccionar a level ups y bosses, y gana hasta 5 chispas más por ciclo.",
+        "overlay": "{name} se sienta en el overlay y celebra contigo en directo.",
+        "party": "{name} entra en la Manada, la fila de mascotas de la party.",
+        "profit": "Cuenta para el logro Cazador de Oro, que se vuelve la bolsita de oro de {name}."
+      },
+      "petFallback": "Tu mascota"
+    },
+    "meal": {
+      "eyebrow": "Server save de las {time} · primera comida",
+      "eyebrowNext": "Server save de las {time}",
+      "title": "{name} comió {sparks, plural, one {# chispa} other {# chispas}}",
+      "presence": "Presencia",
+      "presenceHint": "{character} ganó XP en el ciclo",
+      "performance": "Rendimiento",
+      "performanceFixed": "fijo hasta tener 3 días de historial",
+      "performanceRatio": "{ratio}x la media de 30 días",
+      "companion": "Companion",
+      "companionNone": "conéctalo para ganar hasta 5",
+      "companionEvents": "{levelUps, plural, one {# level up} other {# level ups}}, {bosses, plural, one {# boss} other {# bosses}}",
+      "streak": "Racha",
+      "streakHint": "+1 por cada 7 días seguidos",
+      "streakDays": "{days} días seguidos",
+      "levelLine": "{into} de {span} chispas para el Nv {next}",
+      "oneMoreDay": "Un día más así y sube al Nv {next}.",
+      "leveledUp": "Subió al Nv {level}.",
+      "viewPet": "Ver a {name}",
+      "ok": "Ok",
+      "total": "Total"
+    },
+    "petPage": {
+      "title": "Mascota",
+      "tab": "Mascota",
+      "moodOfDay": "Ánimo del día: {mood}",
+      "affinity": "Afinidad {voc}",
+      "hatchedOn": "{kind} · {stage} · eclosionó el {date} con {character}",
+      "hatchedOnSolo": "{kind} · {stage} · eclosionó el {date}",
+      "share": "Compartir RiseCard",
+      "rename": "Renombrar",
+      "hide": "Ocultar mascota",
+      "show": "Mostrar mascota",
+      "recentTitle": "Últimos 7 server saves",
+      "recentCap": "tope de {cap} por ciclo",
+      "recentEmpty": "Los server saves aparecen aquí tras la primera comida.",
+      "zeroNote": "{date} se quedó en 0: ningún personaje ganó XP. {name} solo durmió y no perdió nada.",
+      "todayTitle": "Hoy",
+      "stagesTitle": "Etapas",
+      "stagesPace": "Adulto en ~{days} días a tu ritmo. El aura también llega con cualquier logro Legendario.",
+      "stagesAura": "El aura llega en el Nv 60 o con cualquier logro Legendario.",
+      "accessoriesTitle": "Accesorios",
+      "accessoriesBody": "Cada logro se vuelve un accesorio. El tier cambia el material. Hasta 2 visibles.",
+      "accessoryVisible": "Visible",
+      "accessoryLocked": "bloqueado",
+      "accessoryMax": "Ya hay 2 visibles. Oculta uno para mostrar otro.",
+      "renameLabel": "Nombre de la mascota",
+      "renameSave": "Guardar nombre",
+      "hiddenNote": "La mascota está oculta. Sigue comiendo en el save y no se pierde nada.",
+      "noPet": "Aún no tienes una mascota. Elige un huevo para empezar.",
+      "eggWaiting": "El huevo eclosiona cuando verifiques un personaje.",
+      "verifyCta": "Verificar un personaje",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "accessoryShow": "Mostrar",
+      "accessoryHide": "Ocultar",
+      "accessoryCount": "{count} de {max} visibles",
+      "accessoryFull": "Ya hay {max} visibles. Oculta uno para mostrar otro."
+    },
+    "accessory": {
+      "fang-necklace": "Collar de colmillo",
+      "tiny-wings": "Alitas en la espalda",
+      "champion-sash": "Banda de campeón",
+      "record-scroll": "Pergamino de récords",
+      "pocket-watch": "Reloj de bolsillo",
+      "growing-scarf": "Bufanda que crece",
+      "gold-pouch": "Bolsita de oro",
+      "party-pennant": "Banderín de la party"
+    },
+    "material": {
+      "wood": "madera",
+      "iron": "hierro",
+      "silver": "plata",
+      "gold": "oro",
+      "crystal": "cristal"
+    },
+    "achievement": {
+      "predador": "Depredador",
+      "ascensao": "Ascenso",
+      "elite": "Élite",
+      "a_grande_conta": "La gran cuenta",
+      "presenca": "Presencia",
+      "sem_intervalo": "Sin descanso",
+      "cacador_de_ouro": "Cazador de Oro",
+      "forca_do_grupo": "Fuerza del grupo"
+    },
+    "evolution": {
+      "eyebrow": "Mascota Nv {level} · server save del {date}",
+      "title": "{from} se convirtió en {to}",
+      "titleAura": "{name} ganó un aura",
+      "body": {
+        "young": "Llegó a la etapa Joven. Fueron {days} días de chispas para llegar aquí, y {character} subió en {active} de ellos.",
+        "adult": "Llegó a la etapa Adulta. Fueron {days} días de chispas para llegar aquí.",
+        "adult_aura": "Contorno dorado y destellos, como el foil de la RiseCard. El cuerpo sigue igual."
+      },
+      "next": "{stage} en el Nv {level}",
+      "discord": "Enviar a Discord",
+      "view": "Ver mi mascota",
+      "close": "Cerrar",
+      "once": "Suena una vez. Si no abres el sitio ese día, la evolución espera."
+    },
+    "profile": {
+      "chip": "con {name} · Mascota Nv {level}",
+      "title": "Riseling",
+      "line": "{name} · Nv {level}",
+      "untilAdult": "{kind}. Faltan {levels} niveles para Adulto.",
+      "adult": "{kind}. Ya es adulto.",
+      "accessories": "Accesorios: {list}",
+      "accessoryItem": "{item} de {material}"
+    },
+    "party": {
+      "title": "La Manada",
+      "subtitle": "{hunts, plural, one {# hunt juntos} other {# hunts juntos}} · las mascotas van en el orden de la party",
+      "member": "{voc} · {pet}"
+    },
+    "welcomeBack": {
+      "eyebrow": "Te damos la bienvenida de nuevo",
+      "title": "{name} durmió mientras no estabas",
+      "body": "Fueron {cycles} server saves sin XP. No se perdió nada: sigue en el Nv {level}, con {sparks} chispas. Despierta en el próximo save en el que algún personaje tuyo gane XP.",
+      "view": "Ver a {name}",
+      "ok": "Ok"
+    },
+    "notFound": {
+      "code": "404",
+      "title": "Esta página cayó en un agujero y nadie trajo cuerda.",
+      "alt": "La Faísca mirando un agujero"
+    },
+    "empty": {
+      "party": "Copia el Hunt Analyser con el Companion abierto y la hunt aparece aquí.",
+      "tracking": "Hasta entonces el perfil muestra solo lo que ya tiene tibia.com.",
+      "timeline": "Conecta el Companion y los level ups, bosses y logros aparecen aquí."
+    },
+    "settings": {
+      "title": "Mascota",
+      "show": "Mostrar la mascota",
+      "showHint": "La oculta del panel, del perfil, de la RiseCard y del overlay. Sigue comiendo en el save y no se pierde nada.",
+      "name": "Nombre",
+      "where": "Dónde aparece",
+      "profile": "Perfil público",
+      "riseCard": "RiseCard",
+      "overlay": "Overlay del directo",
+      "party": "Manada de la party",
+      "accessories": "Accesorios visibles",
+      "accessoriesMax": "hasta 2",
+      "accessoriesPlaceholder": "El arte de los accesorios aún no existe: los espacios ya guardan tu elección.",
+      "death": "Mostrar la venda cuando muera",
+      "deathHint": "Solo vale si tus muertes son públicas en la línea de tiempo. Desactivado, el día de la muerte pasa a ánimo normal.",
+      "motion": "Animaciones",
+      "motionHint": "Quieto muestra un solo frame, en todas partes.",
+      "motionSystem": "Seguir el sistema",
+      "motionAlways": "Siempre animado",
+      "motionStatic": "Quieto",
+      "preview": "Vista previa en el perfil público",
+      "previewLine": "{vocation} · con {name}",
+      "never": "La mascota nunca aparece en las herramientas, los rankings ni las tablas, con o sin esta opción.",
+      "none": "Elige un huevo en la página de la mascota para desbloquear estas opciones.",
+      "saved": "Preferencias de la mascota guardadas"
+    },
+    "home": {
+      "nextSave": "La Faísca tiene hambre",
+      "eyebrow": "Nuevo · Riselings",
+      "title": "Tu progreso se vuelve una mascota",
+      "body": "Elige un huevo. Eclosiona cuando verificas tu personaje y come tu XP de verdad, una vez al día, en el server save. Nunca pasa hambre y nunca pierde nivel.",
+      "cta": "Elegir mi huevo",
+      "how": "Cómo funciona",
+      "openPet": "Ver mi mascota"
+    },
+    "card": {
+      "eyebrow": "Evolución · {date}",
+      "owner": "Mascota de {character} · {vocation} · {world}",
+      "reached": "llegó al Nv {level}",
+      "days": "Días desde el huevo",
+      "sparks": "Chispas comidas",
+      "next": "Siguiente etapa",
+      "nextValue": "{stage} · Nv {level}",
+      "max": "Aura completa"
+    },
+    "recap": {
+      "narration": "Subimos {levels, plural, one {# nivel} other {# niveles}}, derribamos {bosses, plural, one {# boss} other {# bosses}} y me comí {sparks} chispas.",
+      "narrationQuiet": "Descansamos esta semana y me comí {sparks} chispas. No se perdió nada.",
+      "by": "{name}, la mascota de {character}",
+      "sparks": "Chispas",
+      "petLevel": "{name} en el Nv {level}"
+    },
+    "overlay": {
+      "toggle": "Mostrar la mascota",
+      "toggleHint": "La mascota camina sobre el widget del personaje y reacciona a las alertas del Companion.",
+      "block": "Mascota",
+      "line": "{name} · {level}"
+    },
+    "companion": {
+      "pairingFaisca": "La Faísca solo lee la carpeta de capturas de Tibia y el texto que copias del Party Hunt Analyser. La app nunca toca el cliente.",
+      "sparkNext": "+{count, plural, one {# chispa} other {# chispas}} en el próximo save",
+      "ate": "{name} celebró. {spark}.",
+      "sawBoss": "{name} vio al boss",
+      "napped": "{name} se quedó dormido"
+    },
+    "analytics": {}
   }
 }

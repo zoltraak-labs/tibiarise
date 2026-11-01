@@ -33,6 +33,17 @@ export type Character = {
 
 export type Party = { id: string; name: string; memberCount: number };
 
+/** Mirrors `Pet` in core/src/api.rs. Absent on servers without Riselings. */
+export type Pet = {
+  species: string;
+  name: string | null;
+  level: number;
+  stage: string;
+  aura: boolean;
+  mood: string;
+  sprite: string;
+};
+
 export type CharacterCount = {
   name: string;
   verified: boolean;
@@ -48,7 +59,11 @@ export type UiState = {
   phase: "starting" | "pairing" | "ready";
   pairingCode: string | null;
   pairingExpiresAt: string | null;
-  account: { characters: Character[]; parties: Party[] } | null;
+  account: {
+    characters: Character[];
+    parties: Party[];
+    pet?: Pet | null;
+  } | null;
   folder: string | null;
   folderExists: boolean;
   watching: boolean;

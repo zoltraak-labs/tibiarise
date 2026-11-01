@@ -10,6 +10,7 @@ import {
 export type ConcreteJob =
   | "seed"
   | "achievements"
+  | "pet-feed"
   | "cleanup"
   | "ownership"
   | "renames"
@@ -81,6 +82,7 @@ function isCommand(command: string): command is Command {
   return (
     command === "seed" ||
     command === "achievements" ||
+    command === "pet-feed" ||
     command === "cleanup" ||
     command === "ownership" ||
     command === "renames" ||
@@ -188,7 +190,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, achievements, cleanup, ownership, renames, backfill, all`,
+    `Unknown job: ${command}. Available jobs: seed, achievements, pet-feed, cleanup, ownership, renames, backfill, all`,
   );
 
   dependencies.log({
@@ -225,6 +227,7 @@ export async function executeCommand(
     const results = [
       await runConcreteJob("seed", dependencies),
       await runConcreteJob("achievements", dependencies),
+      await runConcreteJob("pet-feed", dependencies),
       await runConcreteJob("cleanup", dependencies),
     ];
     exitCode = results.some((result) => result !== 0) ? 1 : 0;
@@ -233,6 +236,9 @@ export async function executeCommand(
     exitCode = await runConcreteJob("seed", dependencies);
     if (exitCode === 0) {
       exitCode = await runConcreteJob("achievements", dependencies);
+    }
+    if (exitCode === 0) {
+      exitCode = await runConcreteJob("pet-feed", dependencies);
     }
   } else {
     exitCode = await runConcreteJob(command, dependencies);

@@ -38,6 +38,7 @@ import { PartyMembersCard } from "@/components/party/party-members-card";
 import { PartyOverviewTab } from "@/components/party/party-overview-tab";
 import { PartyPublicViewSelect } from "@/components/party/party-public-view-select";
 import { PartyVisibilityToggle } from "@/components/party/party-visibility-toggle";
+import { FaiscaNote } from "@/components/pet/faisca-note";
 import { CountUp } from "@/components/shared/count-up";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatGoldKk } from "@/lib/format";
@@ -262,9 +263,12 @@ function PartyDashboardTab({
               )}
             </div>
             {topSessions.length === 0 ? (
-              <p className="py-8 text-center text-[13px] text-ink-3">
-                {t("dashboardTab.noSessionsYet")}
-              </p>
+              <div className="py-8 text-center">
+                <p className="text-[13px] text-ink-3">
+                  {t("dashboardTab.noSessionsYet")}
+                </p>
+                <FaiscaNote kind="party" />
+              </div>
             ) : (
               <ol className="mt-3.5 flex flex-col gap-1.5">
                 {topSessions.map((s, i) => {

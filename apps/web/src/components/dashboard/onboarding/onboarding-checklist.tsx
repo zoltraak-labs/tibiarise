@@ -63,6 +63,9 @@ interface OnboardingChecklistProps {
   onFinish: () => void;
   /** Receives focus when the guide is reopened. */
   headingRef?: Ref<HTMLHeadingElement>;
+  /** Riselings are on: each step also says what the pet gains. */
+  riselings?: boolean;
+  petName?: string;
 }
 
 /** The guide on the overview: verify first, then what verification unlocks. */
@@ -71,8 +74,11 @@ export function OnboardingChecklist({
   onSkip,
   onFinish,
   headingRef,
+  riselings = false,
+  petName,
 }: OnboardingChecklistProps) {
   const t = useTranslations("Dashboard.Onboarding.checklist");
+  const tp = useTranslations("Riselings");
   const reduceMotion = useReducedMotion();
   const allDone = view.completed === view.total;
 
@@ -147,6 +153,13 @@ export function OnboardingChecklist({
                 {!step.done && (
                   <p className="mt-0.5 text-[13px] text-ink-2">
                     {t(`steps.${step.id}.body`)}
+                  </p>
+                )}
+                {riselings && (step.id !== "verify" || step.done) && (
+                  <p className="mt-0.5 text-[12px] text-brand-text">
+                    {tp(`dashboard.reward.${step.id}`, {
+                      name: petName ?? tp("dashboard.petFallback"),
+                    })}
                   </p>
                 )}
                 {step.locked && (

@@ -26,6 +26,7 @@ export * from "./components/Logo";
 export * from "./components/MetricBox";
 export * from "./components/PartnerSlot";
 export * from "./components/Pending";
+export * from "./components/PetSprite";
 export * from "./components/Popover";
 export * from "./components/ProfileFrame";
 export * from "./components/ProgressBar";

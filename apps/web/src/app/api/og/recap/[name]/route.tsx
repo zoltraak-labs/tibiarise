@@ -1,6 +1,13 @@
+import { petSprite } from "@tibiarise/shared";
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
+import { getRecapPet } from "@/domains/pet/evolution-card";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { nameFromRiseCardSlug } from "@/domains/rise-card";
+import { prisma } from "@/lib/db";
+import type { StripKey } from "@/lib/riselings/strips.generated";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
+import { firstFrame } from "../../_lib/pet-sprite";
 import {
   RECAP_IMAGE,
   RecapImage,
@@ -20,6 +27,12 @@ export async function GET(
     loadShareFonts(),
   ]);
   if (!bundle?.recap) return new Response("Not found", { status: 404 });
+  const narration = await petNarration(
+    bundle.card.name,
+    bundle.recap.levelsGained,
+    locale,
+    new URL(request.url).origin,
+  );
   const art = await resolveRiseCardArt(
     bundle.card,
     new URL(request.url).origin,
@@ -31,6 +44,7 @@ export async function GET(
       recap={bundle.recap}
       locale={locale}
       art={art}
+      narration={narration}
     />,
     {
       ...RECAP_IMAGE,
@@ -40,4 +54,38 @@ export async function GET(
       },
     },
   );
+}
+
+/** The pet's first-person-plural line, or null with Riselings off or no visible pet. */
+async function petNarration(
+  character: string,
+  levels: number,
+  locale: "pt" | "en" | "es",
+  origin: string,
+) {
+  if (!isRiselingsEnabled()) return null;
+  const recap = await getRecapPet(prisma, character).catch(() => null);
+  if (!recap) return null;
+  const t = await getTranslations({ locale, namespace: "Riselings" });
+  const { card } = recap;
+  const name = card.name || t(`species.${card.species}.name`);
+  const levelsGained = Math.max(0, levels);
+  const text =
+    levelsGained > 0 || recap.bosses > 0
+      ? t("recap.narration", {
+          levels: levelsGained,
+          bosses: recap.bosses,
+          sparks: recap.sparks,
+        })
+      : t("recap.narrationQuiet", { sparks: recap.sparks });
+  const key = petSprite({
+    species: card.species,
+    stage: card.stage,
+    aura: card.aura,
+  }).key as StripKey;
+  return {
+    text,
+    by: t("recap.by", { name, character }),
+    sprite: await firstFrame(key, origin, 160),
+  };
 }

@@ -131,11 +131,12 @@ export const useCheckVerificationCode = (characterName: string) => {
 
 export const useUpdateVerificationCode = () => {
   const t = useTranslations("Dashboard.VerifyCharacterPage.errors");
-  return useMutation<{ message: string }, Error, string>({
+  return useMutation<{ message: string; hatched?: boolean }, Error, string>({
     mutationKey: ["user", "verification"],
     mutationFn: (code: string) => updateVerificationCode(code),
     retry: false,
-    onSuccess: () => track("character_verified"),
+    onSuccess: (data) =>
+      track("character_verified", { had_egg: data.hatched === true }),
     onError: (error) => {
       toast.error(t(verificationErrorKey(error, "verificationFailed")));
     },

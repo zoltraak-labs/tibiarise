@@ -717,3 +717,50 @@ input:focus-visible {
   background: var(--paper-2);
   user-select: text;
 }
+
+/* Riseling strips: a window one frame wide, the strip sliding behind it. */
+@keyframes rl-play {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+.rl-window {
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+}
+.rl-strip {
+  display: block;
+  max-width: none;
+  height: 100%;
+  image-rendering: pixelated;
+  animation-name: rl-play;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-strip {
+    animation: none;
+  }
+}
+.pet-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.05));
+}
+.pet-card strong {
+  display: block;
+}
+.pet-card small {
+  color: var(--muted, #9a9da5);
+}
+.pairing-faisca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

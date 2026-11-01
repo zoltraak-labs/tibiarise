@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { parseColor, parseLook } from "@/domains/overlay";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { loadPublicPets } from "@/domains/pet/pet-state";
 import { buildRiseCard } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
@@ -53,9 +55,26 @@ export async function GET(
     return NextResponse.json({ error: "notFound" }, { status: 404 });
   }
 
+  // The pet shows only if it may appear on the overlay (not hidden, allowed).
+  const pet = isRiselingsEnabled()
+    ? (await loadPublicPets(prisma, [config.userId], "overlay")).get(
+        config.userId,
+      )
+    : undefined;
+
   return NextResponse.json(
     {
       ...buildOverlayPayload(profile),
+      pet: pet
+        ? {
+            species: pet.species,
+            stage: pet.stage,
+            aura: pet.aura,
+            name: pet.name,
+            level: pet.level,
+            motion: pet.motion,
+          }
+        : null,
       card: buildRiseCard(profile),
       ...parseLook(config.style, config.blocks),
       color: parseColor(config.color),

@@ -6,6 +6,13 @@ import {
   isToday,
   type UiState,
 } from "../lib/companion";
+import {
+  petReaction,
+  petStrip,
+  Sprite,
+  usePetNow,
+  useShowPet,
+} from "../lib/riselings";
 import { Backfill } from "./backfill";
 import { Mark } from "./mark";
 
@@ -95,6 +102,9 @@ export function Status({ state, onState }: Props) {
     commands.getAutostart().then(setAutostart);
   }, []);
 
+  const [showPet, setShowPet] = useShowPet();
+  const now = usePetNow();
+  const pet = state.account?.pet ?? null;
   const today = state.recent.filter((event) => isToday(event.occurredAt));
   const characters = state.account?.characters ?? [];
 
@@ -105,6 +115,31 @@ export function Status({ state, onState }: Props) {
         <span>TibiaRise Companion</span>
         <StatusPill state={state} />
       </header>
+
+      {pet && showPet && (
+        <section className="pet-card" aria-label="Seu pet">
+          <Sprite
+            strip={petStrip(
+              pet,
+              petReaction(
+                pet,
+                state.recent,
+                state.hint === "noScreenshots",
+                now,
+              ),
+            )}
+            size={64}
+            label={pet.name ?? pet.species}
+          />
+          <div>
+            <strong>{pet.name ?? pet.species}</strong>
+            <small>
+              Pet Lv {pet.level}
+              {state.hint === "noScreenshots" ? " · cochilando" : ""}
+            </small>
+          </div>
+        </section>
+      )}
 
       <Hint state={state} />
 
@@ -193,6 +228,14 @@ export function Status({ state, onState }: Props) {
           checked={state.clipboardEnabled}
           onChange={(enabled) => commands.setClipboard(enabled).then(onState)}
         />
+        {pet && (
+          <Toggle
+            label="Mostrar o pet"
+            detail="Nesta janela. Desligado, aparece só a marca do R."
+            checked={showPet}
+            onChange={setShowPet}
+          />
+        )}
         <Toggle
           label="Abrir com o computador"
           detail="Começa minimizado na bandeja."

@@ -3,7 +3,9 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { PwaGate } from "@/components/layout/pwa-gate";
+import { RiselingsFlag } from "@/components/pet/riselings-flag";
 import { ThemeProvider } from "@/components/utils/providers/theme-provider";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -98,7 +100,9 @@ export default async function LocaleLayout({
           defaultTheme="dark"
           disableTransitionOnChange
         >
-          <PwaGate>{children}</PwaGate>
+          <RiselingsFlag enabled={isRiselingsEnabled()}>
+            <PwaGate>{children}</PwaGate>
+          </RiselingsFlag>
         </ThemeProvider>
       </body>
     </html>

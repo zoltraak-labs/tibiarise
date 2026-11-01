@@ -2,6 +2,8 @@ import { tibiaDataEndpoint } from "@tibiarise/shared";
 import { revalidateTag } from "next/cache";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { isRiselingsEnabled } from "@/domains/pet/flag";
+import { hatchPetOnVerification } from "@/domains/pet/hatch";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import type { TibiaDataCharacter } from "@/models/tibia-data.model";
@@ -198,6 +200,7 @@ export async function PUT(
       lapsedOwnerId: null,
     };
 
+    let hatched = false;
     try {
       const updatedCharacter = await prisma.$transaction(async (tx) => {
         let character: { name: string } | null = null;
@@ -261,6 +264,10 @@ export async function PUT(
         await tx.verifyCharacter.deleteMany({
           where: { id: verification.id },
         });
+        // The verified character is what hatches the account's egg.
+        if (isRiselingsEnabled()) {
+          hatched = (await hatchPetOnVerification(tx, user.id)).hatched;
+        }
         return character;
       });
 
@@ -293,6 +300,7 @@ export async function PUT(
 
     return NextResponse.json({
       message: "Verification code accepted. Character verified.",
+      hatched,
     });
   } catch (error) {
     console.error("Error validating verification:", error);
