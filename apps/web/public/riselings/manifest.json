@@ -1,1604 +1,1604 @@
 {
-  "idle_brie_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brie_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brie_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brie_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brie_0": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brie_1": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brie_2": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brie_3": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "hatch_brie": {
-    "n": 48,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_brie_0": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_brie_1": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_brie_2": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "idle_pipo_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_pipo_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_pipo_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_pipo_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "egg_pipo_0": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_pipo_1": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_pipo_2": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_pipo_3": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "hatch_pipo": {
-    "n": 48,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_pipo_0": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_pipo_1": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_pipo_2": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brasa_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brasa_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brasa_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_brasa_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brasa_0": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brasa_1": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brasa_2": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_brasa_3": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "hatch_brasa": {
-    "n": 48,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_brasa_0": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_brasa_1": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_brasa_2": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "idle_musgo_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_musgo_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_musgo_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_musgo_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "egg_musgo_0": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_musgo_1": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_musgo_2": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_musgo_3": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "hatch_musgo": {
-    "n": 48,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_musgo_0": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_musgo_1": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_musgo_2": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "idle_bo_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_bo_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_bo_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "idle_bo_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "egg_bo_0": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_bo_1": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_bo_2": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "egg_bo_3": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "hatch_bo": {
-    "n": 48,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_bo_0": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_bo_1": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "evo_bo_2": {
-    "n": 59,
-    "tick": 90,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "faisca_idle": {
-    "n": 16,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "faisca_fala": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "faisca_save": {
-    "n": 24,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brie": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "mood_normal_brie_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brie_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brie_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brie_0": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brie_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_brie_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_brie_0": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brie_0": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brie_0": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brie_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brie_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brie_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brie_1": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brie_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_brie_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_brie_1": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brie_1": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brie_1": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brie_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brie_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brie_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brie_2": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brie_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brie_2": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brie_2": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brie_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brie_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brie_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brie_3": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brie_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brie_3": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brie_3": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_pipo_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_pipo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_pipo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_pipo_0": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_pipo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_pipo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_pipo_0": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_pipo_0": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_pipo_0": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_pipo_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_pipo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_pipo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_pipo_1": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_pipo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_pipo_1": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_pipo_1": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_pipo_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_pipo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_pipo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_pipo_2": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_pipo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_pipo_2": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_pipo_2": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_pipo_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_pipo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_pipo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_pipo_3": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_pipo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_pipo_3": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_pipo_3": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brasa_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brasa_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brasa_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brasa_0": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brasa_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_brasa_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_brasa_0": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brasa_0": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brasa_0": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brasa_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brasa_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brasa_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brasa_1": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brasa_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brasa_1": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brasa_1": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brasa_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brasa_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brasa_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brasa_2": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brasa_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brasa_2": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brasa_2": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_brasa_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_brasa_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_brasa_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_brasa_3": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_brasa_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_brasa_3": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_brasa_3": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_musgo_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_musgo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_musgo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_musgo_0": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_musgo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_musgo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_musgo_0": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_musgo_0": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_musgo_0": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_musgo_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_musgo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_musgo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_musgo_1": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_musgo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_musgo_1": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_musgo_1": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_musgo_1": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_musgo_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_musgo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_musgo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_musgo_2": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_musgo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_musgo_2": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_musgo_2": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_musgo_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_musgo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_musgo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_musgo_3": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_musgo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_musgo_3": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_musgo_3": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_bo_0": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_bo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_bo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_bo_0": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_bo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_bo_0": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_bo_0": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_bo_0": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_bo_0": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_bo_1": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_bo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_bo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_bo_1": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_bo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_trofeu_bo_1": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_chamas_bo_1": {
-    "n": 8,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_bo_1": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_bo_1": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_bo_2": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_bo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_bo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_bo_2": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_bo_2": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_bo_2": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_bo_2": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "mood_normal_bo_3": {
-    "n": 16,
-    "tick": 120,
-    "w": 32,
-    "h": 32
-  },
-  "mood_radiante_bo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_comendo_bo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "mood_cochilando_bo_3": {
-    "n": 16,
-    "tick": 160,
-    "w": 32,
-    "h": 32
-  },
-  "mood_curativo_bo_3": {
-    "n": 12,
-    "tick": 110,
-    "w": 32,
-    "h": 32
-  },
-  "feed_bo_3": {
-    "n": 44,
-    "tick": 100,
-    "w": 64,
-    "h": 32
-  },
-  "walk_bo_3": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brie_0_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brie_0_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brie_1_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brie_1_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brie_2_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brie_2_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brie_3_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brie_3_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_pipo_0_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_pipo_0_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_pipo_1_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_pipo_1_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_pipo_2_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_pipo_2_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_pipo_3_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_pipo_3_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brasa_0_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brasa_0_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brasa_1_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brasa_1_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brasa_2_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brasa_2_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_brasa_3_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_brasa_3_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_musgo_0_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_musgo_0_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_musgo_1_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_musgo_1_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_musgo_2_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_musgo_2_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_musgo_3_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_musgo_3_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_bo_0_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_bo_0_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_bo_1_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_bo_1_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_bo_2_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_bo_2_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "tray_bo_3_32": {
-    "n": 3,
-    "tick": 0,
-    "w": 32,
-    "h": 32
-  },
-  "tray_bo_3_16": {
-    "n": 3,
-    "tick": 0,
-    "w": 16,
-    "h": 16
-  },
-  "walk_brie": {
-    "n": 140,
-    "tick": 100,
-    "w": 32,
-    "h": 32
-  }
+ "idle_brie_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brie_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brie_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brie_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brie_0": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brie_1": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brie_2": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brie_3": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "hatch_brie": {
+  "n": 48,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_brie_0": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_brie_1": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_brie_2": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "idle_pipo_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_pipo_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_pipo_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_pipo_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "egg_pipo_0": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_pipo_1": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_pipo_2": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_pipo_3": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "hatch_pipo": {
+  "n": 48,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_pipo_0": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_pipo_1": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_pipo_2": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brasa_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brasa_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brasa_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_brasa_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brasa_0": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brasa_1": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brasa_2": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_brasa_3": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "hatch_brasa": {
+  "n": 48,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_brasa_0": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_brasa_1": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_brasa_2": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "idle_musgo_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_musgo_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_musgo_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_musgo_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "egg_musgo_0": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_musgo_1": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_musgo_2": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_musgo_3": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "hatch_musgo": {
+  "n": 48,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_musgo_0": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_musgo_1": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_musgo_2": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "idle_bo_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_bo_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_bo_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "idle_bo_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "egg_bo_0": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_bo_1": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_bo_2": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "egg_bo_3": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "hatch_bo": {
+  "n": 48,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_bo_0": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_bo_1": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "evo_bo_2": {
+  "n": 59,
+  "tick": 90,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "faisca_idle": {
+  "n": 16,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "faisca_fala": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "faisca_save": {
+  "n": 24,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brie": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "mood_normal_brie_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brie_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brie_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brie_0": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brie_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_brie_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_brie_0": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brie_0": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brie_0": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brie_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brie_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brie_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brie_1": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brie_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_brie_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_brie_1": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brie_1": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brie_1": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brie_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brie_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brie_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brie_2": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brie_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brie_2": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brie_2": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brie_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brie_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brie_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brie_3": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brie_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brie_3": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brie_3": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_pipo_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_pipo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_pipo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_pipo_0": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_pipo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_pipo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_pipo_0": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_pipo_0": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_pipo_0": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_pipo_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_pipo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_pipo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_pipo_1": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_pipo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_pipo_1": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_pipo_1": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_pipo_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_pipo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_pipo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_pipo_2": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_pipo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_pipo_2": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_pipo_2": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_pipo_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_pipo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_pipo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_pipo_3": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_pipo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_pipo_3": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_pipo_3": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brasa_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brasa_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brasa_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brasa_0": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brasa_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_brasa_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_brasa_0": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brasa_0": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brasa_0": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brasa_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brasa_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brasa_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brasa_1": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brasa_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brasa_1": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brasa_1": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brasa_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brasa_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brasa_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brasa_2": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brasa_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brasa_2": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brasa_2": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_brasa_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_brasa_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_brasa_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_brasa_3": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_brasa_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_brasa_3": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_brasa_3": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_musgo_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_musgo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_musgo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_musgo_0": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_musgo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_musgo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_musgo_0": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_musgo_0": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_musgo_0": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_musgo_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_musgo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_musgo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_musgo_1": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_musgo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_musgo_1": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_musgo_1": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_musgo_1": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_musgo_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_musgo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_musgo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_musgo_2": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_musgo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_musgo_2": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_musgo_2": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_musgo_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_musgo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_musgo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_musgo_3": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_musgo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_musgo_3": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_musgo_3": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_bo_0": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_bo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_bo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_bo_0": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_bo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_bo_0": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_bo_0": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_bo_0": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_bo_0": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_bo_1": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_bo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_bo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_bo_1": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_bo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_trofeu_bo_1": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_chamas_bo_1": {
+  "n": 8,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_bo_1": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_bo_1": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_bo_2": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_bo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_bo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_bo_2": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_bo_2": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_bo_2": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_bo_2": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "mood_normal_bo_3": {
+  "n": 16,
+  "tick": 120,
+  "w": 32,
+  "h": 32
+ },
+ "mood_radiante_bo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_comendo_bo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "mood_cochilando_bo_3": {
+  "n": 16,
+  "tick": 160,
+  "w": 32,
+  "h": 32
+ },
+ "mood_curativo_bo_3": {
+  "n": 12,
+  "tick": 110,
+  "w": 32,
+  "h": 32
+ },
+ "feed_bo_3": {
+  "n": 44,
+  "tick": 100,
+  "w": 64,
+  "h": 32
+ },
+ "walk_bo_3": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brie_0_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brie_0_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brie_1_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brie_1_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brie_2_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brie_2_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brie_3_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brie_3_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_pipo_0_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_pipo_0_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_pipo_1_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_pipo_1_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_pipo_2_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_pipo_2_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_pipo_3_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_pipo_3_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brasa_0_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brasa_0_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brasa_1_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brasa_1_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brasa_2_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brasa_2_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_brasa_3_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_brasa_3_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_musgo_0_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_musgo_0_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_musgo_1_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_musgo_1_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_musgo_2_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_musgo_2_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_musgo_3_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_musgo_3_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_bo_0_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_bo_0_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_bo_1_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_bo_1_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_bo_2_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_bo_2_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "tray_bo_3_32": {
+  "n": 3,
+  "tick": 0,
+  "w": 32,
+  "h": 32
+ },
+ "tray_bo_3_16": {
+  "n": 3,
+  "tick": 0,
+  "w": 16,
+  "h": 16
+ },
+ "walk_brie": {
+  "n": 140,
+  "tick": 100,
+  "w": 32,
+  "h": 32
+ }
 }
