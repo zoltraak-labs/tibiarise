@@ -81,7 +81,7 @@ export function PetWelcome({
           event.preventDefault();
           onClosed();
         }}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[600px]"
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-hidden sm:max-w-[600px]"
       >
         <DialogHeader className="pr-10 text-left sm:text-left">
           <p className="text-[13px] font-medium text-brand-text">
@@ -98,34 +98,38 @@ export function PetWelcome({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-start gap-3 rounded-[20px] bg-paper-3 p-4">
-          <Faisca variant="faisca_fala" size={64} alt={t("faisca.alt")} />
-          <p className="text-[14px] text-ink">{t("welcome.faisca")}</p>
+        {/* Only this part scrolls: the title and the buttons stay in view. */}
+        <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+          <div className="flex items-start gap-3 rounded-[20px] bg-paper-3 p-4">
+            <Faisca variant="faisca_fala" size={64} alt={t("faisca.alt")} />
+            <p className="text-[14px] text-ink">{t("welcome.faisca")}</p>
+          </div>
+
+          <EggPicker value={species} onChange={setSpecies} />
+          <EggStory species={species} />
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] text-ink-2">
+              {t("picker.nameLabel")}
+            </span>
+            <input
+              value={name}
+              maxLength={24}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t("picker.namePlaceholder")}
+              className="h-11 rounded-[14px] bg-paper-3 px-3 text-[14px] text-ink"
+            />
+          </label>
+
+          <ul className="flex flex-col gap-1 text-[13px] text-ink-2 [@media(max-height:820px)]:hidden">
+            {UNLOCKS.map((key) => (
+              <li key={key}>{tw(`why.${key}`)}</li>
+            ))}
+          </ul>
+          <p className="text-[12px] text-ink-3">{t("picker.swap")}</p>
         </div>
 
-        <EggPicker value={species} onChange={setSpecies} />
-        <EggStory species={species} />
-
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] text-ink-2">
-            {t("picker.nameLabel")}
-          </span>
-          <input
-            value={name}
-            maxLength={24}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t("picker.namePlaceholder")}
-            className="h-11 rounded-[14px] bg-paper-3 px-3 text-[14px] text-ink"
-          />
-        </label>
-
-        <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
-          {UNLOCKS.map((key) => (
-            <li key={key}>{tw(`why.${key}`)}</li>
-          ))}
-        </ul>
-
-        <div className="flex flex-col gap-2">
+        <div className="flex shrink-0 flex-col gap-2">
           <button
             type="button"
             onClick={withEgg(onVerify)}
@@ -145,7 +149,6 @@ export function PetWelcome({
               {tw("later")}
             </button>
           </div>
-          <p className="text-[12px] text-ink-3">{t("picker.swap")}</p>
         </div>
       </DialogContent>
     </Dialog>
