@@ -8,6 +8,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updatePetAction } from "@/app/actions/pet";
 import { SECONDARY_BUTTON } from "@/components/dashboard/onboarding/buttons";
+import { ACCESSORY_ART_READY } from "@/domains/pet/accessories-flag";
 import type { PetState } from "@/domains/pet/pet-state";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -156,56 +157,60 @@ export function PetSettings({ pet }: { pet: PetState | null }) {
           </ul>
         </div>
 
-        <div className="py-3">
-          <p className="font-medium text-ink">
-            {t("settings.accessories")}{" "}
-            <span className="text-[13px] font-normal text-ink-3">
-              {t("settings.accessoriesMax")}
-            </span>
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {state.accessories.length === 0 && (
-              <li className="text-[13px] text-ink-3">
-                {t("settings.accessoriesPlaceholder")}
-              </li>
-            )}
-            {state.accessories.map((item) => {
-              const full =
-                visible.length >= MAX_VISIBLE_ACCESSORIES && !item.visible;
-              return (
-                <li key={item.badgeId}>
-                  <button
-                    type="button"
-                    aria-pressed={item.visible}
-                    disabled={pending || full}
-                    onClick={() => {
-                      const next = item.visible
-                        ? visible.filter((v) => v.badgeId !== item.badgeId)
-                        : [...visible, item];
-                      save(
-                        "accessories",
-                        { accessories: next.map((v) => v.badgeId) },
-                        (s) => ({
-                          ...s,
-                          accessories: s.accessories.map((a) => ({
-                            ...a,
-                            visible: next.some((v) => v.badgeId === a.badgeId),
-                          })),
-                        }),
-                      );
-                    }}
-                    className={cn(
-                      SECONDARY_BUTTON,
-                      item.visible && "bg-brand-tint text-brand-text",
-                    )}
-                  >
-                    {t(`accessory.${item.item}`)}
-                  </button>
+        {ACCESSORY_ART_READY && (
+          <div className="py-3">
+            <p className="font-medium text-ink">
+              {t("settings.accessories")}{" "}
+              <span className="text-[13px] font-normal text-ink-3">
+                {t("settings.accessoriesMax")}
+              </span>
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {state.accessories.length === 0 && (
+                <li className="text-[13px] text-ink-3">
+                  {t("settings.accessoriesPlaceholder")}
                 </li>
-              );
-            })}
-          </ul>
-        </div>
+              )}
+              {state.accessories.map((item) => {
+                const full =
+                  visible.length >= MAX_VISIBLE_ACCESSORIES && !item.visible;
+                return (
+                  <li key={item.badgeId}>
+                    <button
+                      type="button"
+                      aria-pressed={item.visible}
+                      disabled={pending || full}
+                      onClick={() => {
+                        const next = item.visible
+                          ? visible.filter((v) => v.badgeId !== item.badgeId)
+                          : [...visible, item];
+                        save(
+                          "accessories",
+                          { accessories: next.map((v) => v.badgeId) },
+                          (s) => ({
+                            ...s,
+                            accessories: s.accessories.map((a) => ({
+                              ...a,
+                              visible: next.some(
+                                (v) => v.badgeId === a.badgeId,
+                              ),
+                            })),
+                          }),
+                        );
+                      }}
+                      className={cn(
+                        SECONDARY_BUTTON,
+                        item.visible && "bg-brand-tint text-brand-text",
+                      )}
+                    >
+                      {t(`accessory.${item.item}`)}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
 
         <Row
           id="pet-death"

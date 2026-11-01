@@ -26,6 +26,7 @@ import { EggOffer } from "@/components/pet/egg-offer";
 import { MealBreakdown } from "@/components/pet/pet-banners";
 import { PetMotionProvider, Riseling } from "@/components/pet/riseling";
 import { usePetCopy } from "@/components/pet/use-pet-copy";
+import { ACCESSORY_ART_READY } from "@/domains/pet/accessories-flag";
 import type { PetState } from "@/domains/pet/pet-state";
 import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
@@ -485,7 +486,7 @@ export function PetView({
         )}
 
         <Stages pet={pet} />
-        <Accessories pet={pet} />
+        {ACCESSORY_ART_READY && <Accessories pet={pet} />}
       </div>
     </PetMotionProvider>
   );
