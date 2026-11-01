@@ -20,7 +20,7 @@ import { hasUnseenEvolution, type PetStageKey, stageKeyOf } from "./pet-input";
 
 export type PetStateDb = Pick<
   PrismaClient,
-  "pet" | "character" | "verifyCharacter" | "characterAchievement"
+  "pet" | "character" | "verifyCharacter" | "characterAchievement" | "petFeed"
 >;
 
 export interface PetAccessory {
@@ -64,6 +64,9 @@ export interface PetState {
     mood: PetMood;
   } | null;
   recent: PetCycleSummary[];
+  /** Cycles the pet has eaten in, and those with at least one spark. */
+  fedDays: number;
+  activeDays: number;
   accessories: PetAccessory[];
   /** Species that matches the main character's vocation, if any. */
   mainVocation: string | null;
@@ -128,6 +131,10 @@ export async function getPetState(
   });
   if (!pet) return null;
 
+  const [fedDays, activeDays] = await Promise.all([
+    db.petFeed.count({ where: { petId: pet.id } }),
+    db.petFeed.count({ where: { petId: pet.id, sparks: { gt: 0 } } }),
+  ]);
   const [characters, pending] = await Promise.all([
     db.character.findMany({
       where: { user: { email }, verified: true },
@@ -232,6 +239,8 @@ export async function getPetState(
       sparks: feed.sparks,
       mood: asMood(feed.mood),
     })),
+    fedDays,
+    activeDays,
     accessories,
     mainVocation: characters[0]?.vocation ?? null,
     showMeal,
