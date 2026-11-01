@@ -2,14 +2,17 @@
 
 import { Skeleton, VocationAvatar } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { deleteParty } from "@/app/actions/party.actions";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { InviteDialog } from "@/components/party/invite-dialog";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
 import { isPartyOwner } from "@/lib/party-ownership";
 import { cn } from "@/lib/utils";
-import type { Party } from "@/queries/party.queries";
+import { type Party, useInvalidatePartyData } from "@/queries/party.queries";
 import { formatShortDate } from "./party-format";
 
 const MAX_AVATARS = 5;
@@ -44,6 +47,21 @@ export function PartyCard({ party }: PartyCardProps) {
   const p = useTranslations("Dashboard.PartyTrackerPage.panel");
   const locale = useLocale() as AppLocale;
   const [showInvite, setShowInvite] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
+  const [deleting, startDelete] = useTransition();
+  const { invalidateParties } = useInvalidatePartyData();
+
+  const remove = () =>
+    startDelete(async () => {
+      const result = await deleteParty(party.id).catch(() => ({ ok: false }));
+      if (!result.ok) {
+        toast.error(p("delete.failed"));
+        return;
+      }
+      toast.success(p("delete.done"));
+      setShowDelete(false);
+      await invalidateParties();
+    });
 
   // Only the leader can generate invite links, so members who merely joined the
   // party never see a button that the server action would reject.
@@ -160,6 +178,27 @@ export function PartyCard({ party }: PartyCardProps) {
           </button>
         )}
       </div>
+      {isOwner && (
+        <>
+          <button
+            type="button"
+            onClick={() => setShowDelete(true)}
+            className="cursor-pointer self-start text-[13px] text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+          >
+            {p("delete.button")}
+          </button>
+          <ConfirmDeleteDialog
+            open={showDelete}
+            onOpenChange={setShowDelete}
+            title={p("delete.confirmTitle", { name: party.name })}
+            body={p("delete.confirmBody")}
+            confirmLabel={p("delete.confirm")}
+            cancelLabel={p("delete.cancel")}
+            pending={deleting}
+            onConfirm={remove}
+          />
+        </>
+      )}
       {isOwner && showInvite && (
         <InviteDialog
           partyId={party.id}
