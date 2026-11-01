@@ -27,7 +27,7 @@ export function EggPicker({
   return (
     <fieldset className={cn("m-0 min-w-0 border-0 p-0", className)}>
       <legend className="sr-only">{t("picker.label")}</legend>
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {PET_SPECIES.map((species) => {
           const selected = species === value;
           return (
