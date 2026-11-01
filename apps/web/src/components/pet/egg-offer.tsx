@@ -16,8 +16,11 @@ import { EggPicker, EggStory, useEggChoice } from "./egg-picker";
  */
 export function EggOffer({
   place = "dashboard",
+  verified = true,
 }: {
   place?: "dashboard" | "pet_page";
+  /** The account has a verified character: the egg then hatches at once. */
+  verified?: boolean;
 }) {
   const t = useTranslations("Riselings");
   const router = useRouter();
@@ -36,7 +39,7 @@ export function EggOffer({
       track("pet_egg_chosen", {
         species,
         place,
-        before_verification: false,
+        before_verification: !verified,
         named: name.trim() !== "",
       });
       if (result.hatched) track("pet_hatched", { species });
@@ -57,7 +60,9 @@ export function EggOffer({
           {t("dashboard.offer.title")}
         </h2>
         <p className="mt-1 text-[14px] text-ink-2">
-          {t("dashboard.offer.body")}
+          {verified
+            ? t("dashboard.offer.body")
+            : t("dashboard.offer.bodyUnverified")}
         </p>
       </div>
       <EggPicker value={species} onChange={setSpecies} />

@@ -277,7 +277,9 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
               onSeen={() => setSeen((value) => ({ ...value, back: true }))}
             />
           )}
-          {riselings && !pet && onboarding.view.steps[0]?.done && <EggOffer />}
+          {riselings && !pet && !onboarding.view.showWelcome && (
+            <EggOffer verified={Boolean(onboarding.view.steps[0]?.done)} />
+          )}
           {pet && !pet.hidden && <PetLine pet={pet} />}
           <AnimatePresence initial={false}>
             {showChecklist && (

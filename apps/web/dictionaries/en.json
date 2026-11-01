@@ -3489,7 +3489,8 @@
       "mood": "Mood: {mood}",
       "offer": {
         "title": "Pick your pet's egg",
-        "body": "You already have a verified character, so the egg hatches right away at Lv 1. Nothing retroactive: it starts eating at the next server save."
+        "body": "You already have a verified character, so the egg hatches right away at Lv 1. Nothing retroactive: it starts eating at the next server save.",
+        "bodyUnverified": "Pick one now: it hatches when you verify one of your characters. You can swap eggs until then."
       },
       "explain": {
         "title": "The Faísca explains",
