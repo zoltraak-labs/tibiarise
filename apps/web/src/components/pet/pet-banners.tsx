@@ -185,7 +185,15 @@ export function EvolutionModal({
           <p className="text-[13px] font-medium text-brand-text">
             {t("eyebrow", {
               level: pet.level,
-              date: pet.lastFeed?.cycleDate ?? "",
+              date: pet.lastFeed
+                ? new Date(
+                    `${pet.lastFeed.cycleDate}T12:00:00Z`,
+                  ).toLocaleDateString(locale, {
+                    day: "numeric",
+                    month: "short",
+                    timeZone: "UTC",
+                  })
+                : "",
             })}
           </p>
           <DialogTitle
@@ -198,8 +206,8 @@ export function EvolutionModal({
           </DialogTitle>
           <DialogDescription className="text-[14px] text-ink-2">
             {t(`body.${key === "baby" ? "young" : key}`, {
-              days: Math.max(1, pet.recent.length),
-              active: pet.recent.filter((r) => r.sparks > 0).length,
+              days: Math.max(1, pet.fedDays),
+              active: pet.activeDays,
               character: character ?? "",
             })}
           </DialogDescription>
