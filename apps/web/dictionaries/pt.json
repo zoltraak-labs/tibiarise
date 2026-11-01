@@ -3503,7 +3503,8 @@
         "overlay": "{name} senta no overlay e comemora com você ao vivo.",
         "party": "{name} entra na Matilha, a fila de pets da party.",
         "profit": "Conta pra conquista Caçador de Ouro, que vira a bolsinha de gold de {name}."
-      }
+      },
+      "petFallback": "Seu pet"
     },
     "meal": {
       "eyebrow": "Server save das {time} · primeira refeição",
