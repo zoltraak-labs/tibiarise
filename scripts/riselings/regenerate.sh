@@ -14,3 +14,5 @@ cd "$ROOT/scripts/riselings/gen"
 "$PYTHON" walk.py "$OUT"
 cd "$ROOT"
 node scripts/riselings/sync-strips.mjs
+# The generator writes plain JSON; keep it in the repository format so lint passes.
+npx biome format --write "$OUT/manifest.json" "$OUT/fallbacks.json" apps/web/src/lib/riselings/strips.generated.ts apps/companion/src/lib/riselings.generated.ts
