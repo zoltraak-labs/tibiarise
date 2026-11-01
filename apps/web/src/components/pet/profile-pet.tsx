@@ -2,6 +2,7 @@
 
 import { ADULT_LEVEL, YOUNG_LEVEL } from "@tibiarise/shared";
 import { useTranslations } from "next-intl";
+import { ACCESSORY_ART_READY } from "@/domains/pet/accessories-flag";
 import type { PublicPet } from "@/domains/pet/pet-state";
 import { cn } from "@/lib/utils";
 import { PetMotionProvider, Riseling } from "./riseling";
@@ -18,7 +19,9 @@ export function ProfilePet({ pet }: { pet: PublicPet }) {
     { level: ADULT_LEVEL, stage: "adult" },
   ] as const;
   const toAdult = Math.max(0, ADULT_LEVEL - pet.level);
-  const worn = pet.accessories.map((id) => t(`accessory.${id}`));
+  const worn = ACCESSORY_ART_READY
+    ? pet.accessories.map((id) => t(`accessory.${id}`))
+    : [];
   return (
     <PetMotionProvider motion={pet.motion}>
       <section
