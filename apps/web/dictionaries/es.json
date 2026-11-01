@@ -1458,6 +1458,15 @@
           "cancel": "Cancelar",
           "done": "Datos del dueño anterior borrados.",
           "failed": "No se pudo borrar ahora. Inténtalo de nuevo."
+        },
+        "remove": {
+          "button": "Quitar personaje",
+          "confirmTitle": "¿Quitar a {name}?",
+          "confirmBody": "El personaje sale de tu cuenta junto con sus fotos, participaciones en parties, overlays y registros de ganancias. El historial público de XP se queda y puedes verificarlo de nuevo. No se puede deshacer.",
+          "confirm": "Quitar",
+          "cancel": "Cancelar",
+          "done": "{name} quitado.",
+          "failed": "No se pudo quitar el personaje. Inténtalo de nuevo."
         }
       }
     },
@@ -2090,7 +2099,16 @@
         "openPanel": "Abrir panel",
         "copyLink": "Copiar link",
         "downloadImage": "Descargar imagen",
-        "metaTitle": "Panel de la party"
+        "metaTitle": "Panel de la party",
+        "delete": {
+          "button": "Eliminar party",
+          "confirmTitle": "¿Eliminar {name}?",
+          "confirmBody": "La party desaparece para todos los miembros, incluida su página pública y el enlace de invitación. No se puede deshacer.",
+          "confirm": "Eliminar",
+          "cancel": "Cancelar",
+          "done": "Party eliminada.",
+          "failed": "No se pudo eliminar la party. Inténtalo de nuevo."
+        }
       }
     },
     "Account": {

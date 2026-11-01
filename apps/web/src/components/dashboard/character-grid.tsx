@@ -16,8 +16,12 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { clearPreviousOwnerDataAction } from "@/app/actions/character-ownership";
+import {
+  clearPreviousOwnerDataAction,
+  removeCharacterAction,
+} from "@/app/actions/character-ownership";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -125,6 +129,7 @@ export function CharacterGrid({
               {t("viewProfile")} →
             </span>
           </Link>
+          <RemoveCharacter character={character} />
           {character.hasPreviousOwnerData && (
             <PreviousOwnerNotice characterId={character.id} />
           )}
@@ -154,6 +159,50 @@ const DANGER_BUTTON =
   "inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-danger px-5 text-[14px] font-semibold text-paper transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY_BUTTON =
   "inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-paper-3 px-4 text-[14px] text-ink transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60";
+
+/** Releases the character from the account, after a confirmation. */
+function RemoveCharacter({ character }: { character: Character }) {
+  const t = useTranslations("Dashboard.Home.card.remove");
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  const remove = () =>
+    startTransition(async () => {
+      const result = await removeCharacterAction(character.id).catch(() => ({
+        ok: false,
+      }));
+      if (!result.ok) {
+        toast.error(t("failed"));
+        return;
+      }
+      toast.success(t("done", { name: character.name }));
+      setOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["user"] });
+    });
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="cursor-pointer self-center text-[13px] text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+      >
+        {t("button")}
+      </button>
+      <ConfirmDeleteDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t("confirmTitle", { name: character.name })}
+        body={t("confirmBody")}
+        confirmLabel={t("confirm")}
+        cancelLabel={t("cancel")}
+        pending={pending}
+        onConfirm={remove}
+      />
+    </>
+  );
+}
 
 /**
  * Shown when a character came with an earlier owner's data (a Char Bazaar

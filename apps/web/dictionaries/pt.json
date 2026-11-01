@@ -1458,6 +1458,15 @@
           "cancel": "Cancelar",
           "done": "Dados do dono anterior apagados.",
           "failed": "Não deu para apagar agora. Tente de novo."
+        },
+        "remove": {
+          "button": "Remover personagem",
+          "confirmTitle": "Remover {name}?",
+          "confirmBody": "O personagem sai da sua conta junto com fotos, participações em parties, overlays e registros de lucro. O histórico público de XP fica, e você pode verificar de novo depois. Não dá para desfazer.",
+          "confirm": "Remover",
+          "cancel": "Cancelar",
+          "done": "{name} removido.",
+          "failed": "Não deu para remover o personagem. Tente de novo."
         }
       }
     },
@@ -2090,7 +2099,16 @@
         "openPanel": "Abrir painel",
         "copyLink": "Copiar link",
         "downloadImage": "Baixar imagem",
-        "metaTitle": "Painel da party"
+        "metaTitle": "Painel da party",
+        "delete": {
+          "button": "Excluir party",
+          "confirmTitle": "Excluir {name}?",
+          "confirmBody": "A party some para todos os membros, incluindo a página pública e o link de convite. Não dá para desfazer.",
+          "confirm": "Excluir",
+          "cancel": "Cancelar",
+          "done": "Party excluída.",
+          "failed": "Não deu para excluir a party. Tente de novo."
+        }
       }
     },
     "Account": {

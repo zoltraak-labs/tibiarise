@@ -1458,6 +1458,15 @@
           "cancel": "Cancel",
           "done": "Previous owner's data deleted.",
           "failed": "Couldn't delete it right now. Try again."
+        },
+        "remove": {
+          "button": "Remove character",
+          "confirmTitle": "Remove {name}?",
+          "confirmBody": "The character leaves your account along with its photos, party memberships, overlays and profit records. Public XP history stays, and you can verify it again later. This can't be undone.",
+          "confirm": "Remove",
+          "cancel": "Cancel",
+          "done": "{name} removed.",
+          "failed": "Couldn't remove the character. Try again."
         }
       }
     },
@@ -2090,7 +2099,16 @@
         "openPanel": "Open panel",
         "copyLink": "Copy link",
         "downloadImage": "Download image",
-        "metaTitle": "Party panel"
+        "metaTitle": "Party panel",
+        "delete": {
+          "button": "Delete party",
+          "confirmTitle": "Delete {name}?",
+          "confirmBody": "The party disappears for every member, including its public page and invite link. This can't be undone.",
+          "confirm": "Delete",
+          "cancel": "Cancel",
+          "done": "Party deleted.",
+          "failed": "Couldn't delete the party. Try again."
+        }
       }
     },
     "Account": {
