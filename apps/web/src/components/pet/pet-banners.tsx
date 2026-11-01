@@ -167,6 +167,8 @@ export function EvolutionModal({
     step === 0 ? "baby" : step === 1 ? "young" : "adult",
   );
   const to = copy.bodyName(pet.species, pet.stage);
+  // The name the owner gave wins over the form's name.
+  const who = pet.name || from;
 
   useEffect(() => {
     if (key) track("pet_evolved", { species: pet.species, stage: key });
@@ -201,8 +203,8 @@ export function EvolutionModal({
             style={DISPLAY_FONT}
           >
             {key === "adult_aura"
-              ? t("titleAura", { name: to })
-              : t("title", { from, to })}
+              ? t("titleAura", { name: pet.name || to })
+              : t("title", { from: who, to })}
           </DialogTitle>
           <DialogDescription className="text-[14px] text-ink-2">
             {t(`body.${key === "baby" ? "young" : key}`, {
@@ -220,7 +222,7 @@ export function EvolutionModal({
             action="evolve"
             evolution={step}
             size={128}
-            alt={t("title", { from, to })}
+            alt={t("title", { from: who, to })}
           />
         </div>
         <div className="flex flex-wrap gap-2">

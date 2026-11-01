@@ -21,6 +21,7 @@ Companion draws into `apps/companion/public/riselings/` with its own manifest.
 - `gen/px.py`: primitives (shift, overlay, silhouette, halo, eyes, blink, star, strip export).
 - `gen/gen.py`: egg, hatch, idle and evolution for the five species, the Sir Brie moods, the Faísca and the Brie meal.
 - `gen/walk.py`: the original Sir Brie overlay walk (`walk_brie`).
+- `gen/headroom.py`: one-off fix that gave headroom to the adult and aura stills of Brie, Pipo and Brasa, whose plume, halo and hat tip were cut by the top row. The untouched originals are in `orig/`.
 - `gen/extra.py`: the rules for the other bodies. Layers are anchored to each body's top (`bbox`) and mouth (`eyes()`), not to Brie's coordinates:
   - `mood_{humor}_{species}_{body}`: the seven moods for the 20 bodies.
   - `feed_{species}_{body}`: the Faísca throws a spark, the pet eats it (64 × 32).

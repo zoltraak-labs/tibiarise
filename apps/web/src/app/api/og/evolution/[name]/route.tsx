@@ -47,8 +47,10 @@ export async function GET(
   const colors = vocationColors(card.vocation);
   const SPRITE = 320;
   const label = card.name || tr(`species.${card.species}.name`);
-  const stageName =
-    card.stage === "young"
+  // The name the owner gave wins over the form's name.
+  const stageName = card.name
+    ? card.name
+    : card.stage === "young"
       ? tr(`species.${card.species}.young`)
       : card.stage === "adult"
         ? tr(`species.${card.species}.adult`)
