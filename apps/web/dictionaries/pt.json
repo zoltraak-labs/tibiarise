@@ -3489,7 +3489,8 @@
       "mood": "Humor: {mood}",
       "offer": {
         "title": "Escolha o ovo do seu pet",
-        "body": "Você já tem personagem verificado, então o ovo choca na hora e começa no Lv 1. Nada retroativo: ele come a partir do próximo server save."
+        "body": "Você já tem personagem verificado, então o ovo choca na hora e começa no Lv 1. Nada retroativo: ele come a partir do próximo server save.",
+        "bodyUnverified": "Escolha agora: ele choca quando você verificar um personagem seu. Dá pra trocar de ovo até lá."
       },
       "explain": {
         "title": "A Faísca explica",

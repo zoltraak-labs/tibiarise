@@ -28,7 +28,6 @@ import { PetMotionProvider, Riseling } from "@/components/pet/riseling";
 import { usePetCopy } from "@/components/pet/use-pet-copy";
 import { ACCESSORY_ART_READY } from "@/domains/pet/accessories-flag";
 import type { PetState } from "@/domains/pet/pet-state";
-import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -278,16 +277,7 @@ export function PetView({
           {t("petPage.title")}
         </h1>
         <p className="text-ink-2">{t("petPage.noPet")}</p>
-        {hasVerified ? (
-          <EggOffer place="pet_page" />
-        ) : (
-          <Link
-            href={{ pathname: "/dashboard/characters", query: { verify: "1" } }}
-            className={cn(PRIMARY_BUTTON, "self-start")}
-          >
-            {t("petPage.verifyCta")}
-          </Link>
-        )}
+        <EggOffer place="pet_page" verified={hasVerified} />
       </div>
     );
   }

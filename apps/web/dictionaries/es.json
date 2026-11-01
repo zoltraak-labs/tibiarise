@@ -3489,7 +3489,8 @@
       "mood": "Ánimo: {mood}",
       "offer": {
         "title": "Elige el huevo de tu mascota",
-        "body": "Ya tienes un personaje verificado, así que el huevo eclosiona al instante en el Nv 1. Nada retroactivo: empieza a comer en el próximo server save."
+        "body": "Ya tienes un personaje verificado, así que el huevo eclosiona al instante en el Nv 1. Nada retroactivo: empieza a comer en el próximo server save.",
+        "bodyUnverified": "Elige uno ahora: eclosiona cuando verifiques un personaje tuyo. Puedes cambiar de huevo hasta entonces."
       },
       "explain": {
         "title": "La Faísca explica",
