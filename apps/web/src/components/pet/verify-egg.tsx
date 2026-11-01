@@ -2,6 +2,7 @@
 
 import type { PetSpecies } from "@tibiarise/shared";
 import { useTranslations } from "next-intl";
+import { useSaveTime } from "@/lib/riselings/use-save-time";
 import { Riseling } from "./riseling";
 import { usePetCopy } from "./use-pet-copy";
 
@@ -54,6 +55,7 @@ export function HatchResult({
   const ta = useTranslations("Riselings.alt");
   const tl = useTranslations("Riselings");
   const copy = usePetCopy();
+  const saveTime = useSaveTime();
   const label = name || copy.speciesName(species);
   return (
     <div className="flex flex-col items-center gap-3 text-center">
@@ -89,7 +91,7 @@ export function HatchResult({
         <div className="rounded-[16px] bg-paper-2 p-2">
           <dt className="text-[12px] text-ink-2">{t("hatched.firstMeal")}</dt>
           <dd className="font-semibold text-ink">
-            {t("hatched.firstMealAt", { time: "05:00" })}
+            {t("hatched.firstMealAt", { time: saveTime })}
           </dd>
         </div>
       </dl>

@@ -24,6 +24,7 @@ import type { PetState } from "@/domains/pet/pet-state";
 import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { evolutionCardUrl } from "@/lib/riselings/links";
+import { useSaveTime } from "@/lib/riselings/use-save-time";
 import { Riseling } from "./riseling";
 import { usePetCopy } from "./use-pet-copy";
 
@@ -74,6 +75,7 @@ export function MealBanner({
 }) {
   const t = useTranslations("Riselings.meal");
   const copy = usePetCopy();
+  const saveTime = useSaveTime();
   const marked = useRef(false);
   const feed = pet.lastFeed;
 
@@ -102,7 +104,7 @@ export function MealBanner({
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div>
           <p className="text-[13px] font-medium text-brand-text">
-            {t("eyebrowNext", { time: "05:00" })}
+            {t("eyebrowNext", { time: saveTime })}
           </p>
           <h2
             id="pet-meal-title"
