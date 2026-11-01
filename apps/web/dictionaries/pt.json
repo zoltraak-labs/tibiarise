@@ -3558,7 +3558,11 @@
       "noPet": "Você ainda não tem um pet. Escolha um ovo pra começar.",
       "eggWaiting": "O ovo choca quando você verificar um personagem.",
       "verifyCta": "Verificar um personagem",
-      "saveFailed": "Não deu pra salvar. Tente de novo."
+      "saveFailed": "Não deu pra salvar. Tente de novo.",
+      "accessoryShow": "Mostrar",
+      "accessoryHide": "Esconder",
+      "accessoryCount": "{count} de {max} visíveis",
+      "accessoryFull": "Já são {max} visíveis. Esconda um pra mostrar outro."
     },
     "accessory": {
       "fang-necklace": "Colar de presa",

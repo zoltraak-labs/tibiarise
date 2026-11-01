@@ -3558,7 +3558,11 @@
       "noPet": "You do not have a pet yet. Pick an egg to start.",
       "eggWaiting": "The egg hatches when you verify a character.",
       "verifyCta": "Verify a character",
-      "saveFailed": "Could not save. Try again."
+      "saveFailed": "Could not save. Try again.",
+      "accessoryShow": "Show",
+      "accessoryHide": "Hide",
+      "accessoryCount": "{count} of {max} visible",
+      "accessoryFull": "{max} are already visible. Hide one to show another."
     },
     "accessory": {
       "fang-necklace": "Fang necklace",
