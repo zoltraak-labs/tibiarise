@@ -60,6 +60,7 @@ interface HuntSessionsTabProps {
   partyId: string;
   period?: string;
   members?: PartyMember[];
+  partyPlayerMappings?: StoredPlayerMappings | null;
 }
 
 // The roster the mapping helpers expect: renamed members are recognised by
@@ -76,6 +77,7 @@ export function HuntSessionsTab({
   partyId,
   period,
   members = [],
+  partyPlayerMappings,
 }: HuntSessionsTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale() as AppLocale;
@@ -258,6 +260,7 @@ export function HuntSessionsTab({
                       const unrecognized = findUnrecognizedPlayerNames(
                         parsedData.players,
                         toRoster(members),
+                        partyPlayerMappings,
                       );
                       setUnrecognizedPlayers(unrecognized);
                       const initialMappings: Record<string, string> = {};

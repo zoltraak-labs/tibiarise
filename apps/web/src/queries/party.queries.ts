@@ -39,6 +39,7 @@ export interface Party {
   publicView: "XP" | "PROFIT";
   isActive: boolean;
   maxMembers: number;
+  playerMappings?: StoredPlayerMappings | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;

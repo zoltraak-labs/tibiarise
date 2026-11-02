@@ -36,6 +36,7 @@ export const PARTY_VIEW_SELECT = {
   publicView: true,
   isActive: true,
   maxMembers: true,
+  playerMappings: true,
   createdBy: true,
   createdAt: true,
   updatedAt: true,
