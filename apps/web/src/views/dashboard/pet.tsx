@@ -376,7 +376,7 @@ export function PetView({
             <div className="flex flex-wrap gap-2">
               {character && pet.hatched && (
                 <a
-                  href={`/${locale}/character/${encodeURIComponent(character)}/rise-card`}
+                  href={`/${locale}/card/${encodeURIComponent(character)}`}
                   className={PRIMARY_BUTTON}
                 >
                   {t("petPage.share")}
