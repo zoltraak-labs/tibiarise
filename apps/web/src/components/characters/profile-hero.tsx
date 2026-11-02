@@ -47,6 +47,13 @@ const GRID_LINE = "color-mix(in srgb, var(--ink) 6%, transparent)";
  * "Compartilhar": copies the page link (it carries the level-up OG image)
  * and offers the same image as a download.
  */
+/** Steps the hero name down for long names so it fits on one line. */
+function nameSizeClass(name: string) {
+  if (name.length > 22) return "text-[28px] sm:text-[40px]";
+  if (name.length > 16) return "text-[34px] sm:text-[46px]";
+  return "text-[44px] sm:text-[68px]";
+}
+
 function ShareMenu({ name }: { name: string }) {
   const t = useTranslations("CharacterPage.header.actions");
   const locale = useLocale();
@@ -268,36 +275,36 @@ function HeroBody() {
               </div>
             )}
 
-            <div className="flex items-center gap-2.5">
+            <div>
               <h1
-                className="min-w-0 break-words font-display text-[44px] font-semibold leading-[0.95] tracking-[-0.03em] text-ink sm:text-[68px]"
+                className={`min-w-0 break-words font-display font-semibold leading-[0.95] tracking-[-0.03em] text-ink ${nameSizeClass(character.name)}`}
                 style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
               >
                 {character.name}
-              </h1>
-              {character.isVerified && (
-                <span
-                  role="img"
-                  aria-label={t("verified")}
-                  title={t("verified")}
-                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-full"
-                  style={{ background: "var(--voc)" }}
-                >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="#0D0E10"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                {character.isVerified && (
+                  <span
+                    role="img"
+                    aria-label={t("verified")}
+                    title={t("verified")}
+                    className="ml-2.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle"
+                    style={{ background: "var(--voc)" }}
                   >
-                    <path d={CHECK} />
-                  </svg>
-                </span>
-              )}
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="#0D0E10"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d={CHECK} />
+                    </svg>
+                  </span>
+                )}
+              </h1>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
