@@ -389,7 +389,8 @@
         "cacador": "Caçador",
         "veterano": "Veterano",
         "mestre": "Mestre",
-        "lendario": "Lendário"
+        "lendario": "Lendário",
+        "none": "Nenhum"
       },
       "badges": {
         "sem_intervalo": "Sem intervalo",
