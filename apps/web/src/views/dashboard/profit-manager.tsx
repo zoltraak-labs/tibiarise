@@ -25,8 +25,8 @@ import { SoloHuntDetailDialog } from "@/components/profit-timeline/solo-hunt-det
 import { UnifiedProfitTimeline } from "@/components/profit-timeline/unified-profit-timeline";
 import type { UnifiedProfitEntry } from "@/domains/profit/unified-profit";
 import { Link } from "@/i18n/routing";
-import { useGetUserCharacters } from "@/queries/user-data.query";
 import { useUnifiedProfit } from "@/queries/profit-manager.queries";
+import { useGetUserCharacters } from "@/queries/user-data.query";
 import { profitHistoryStore } from "@/stores/profit-history.store";
 
 export const ProfitManagerView = () => {
