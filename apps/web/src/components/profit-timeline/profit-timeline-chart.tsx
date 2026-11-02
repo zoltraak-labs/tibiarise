@@ -152,11 +152,15 @@ export function ProfitTimelineChart({
   }, [pathD, points.length, getX, getY]);
 
   const activePoint =
-    hoveredIndex !== null && points[hoveredIndex]
-      ? points[hoveredIndex]
-      : points.length > 0
-        ? points[points.length - 1]
-        : null;
+    hoveredIndex !== null && points[hoveredIndex] ? points[hoveredIndex] : null;
+
+  const activePct =
+    activePoint && points.length > 0
+      ? (getX(activePoint.index) / CHART_WIDTH) * 100
+      : 50;
+
+  const tooltipShift =
+    activePct < 20 ? "-10%" : activePct > 80 ? "-90%" : "-50%";
 
   const formatAxis = (val: number) => {
     if (metric === "time") return formatDuration(val);
@@ -188,7 +192,10 @@ export function ProfitTimelineChart({
       </div>
 
       {/* Chart Canvas Area */}
-      <div className="relative mt-2.5 h-[200px] rounded-[20px] bg-gradient-to-b from-white/[0.02] to-transparent p-3 pt-4 select-none">
+      <div
+        className="relative mt-2.5 h-[200px] rounded-[20px] bg-gradient-to-b from-white/[0.02] to-transparent p-3 pt-4 select-none"
+        onMouseLeave={() => setHoveredIndex(null)}
+      >
         {/* Y Axis Labels and Dashed Lines */}
         <div
           className="pointer-events-none absolute left-0 w-12 text-right font-mono text-[10px] text-ink-3 leading-tight"
@@ -226,63 +233,63 @@ export function ProfitTimelineChart({
           style={{ top: 148 }}
         />
 
-        {/* Rich Tooltip Popover */}
-        {activePoint && (
-          <div
-            className="pointer-events-none absolute z-10 min-w-[215px] -translate-x-1/2 rounded-[18px] border border-border-strong bg-paper-3 px-3.5 py-2.5 shadow-[var(--shadow-lg)] transition-all duration-150"
-            style={{
-              left: `${Math.max(120, Math.min(520, (getX(activePoint.index) / CHART_WIDTH) * 100))}%`,
-              top: 6,
-            }}
-          >
-            <div className="flex items-center justify-between gap-2 text-[12px] text-ink-2">
-              <span className="font-semibold text-ink">
-                {activePoint.label} · {activePoint.totalCount}{" "}
-                {activePoint.totalCount === 1 ? "hunt" : "hunts"}
-              </span>
-              <span className="font-mono text-[11px]">
-                {formatDuration(activePoint.duration)}
-                {activePoint.rate !== 0 &&
-                  ` · ${formatGoldKk(activePoint.rate, locale)}/h`}
-              </span>
-            </div>
-
-            <div className="mt-1 text-[13px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
-              Lucro líquido:{" "}
-              <strong
-                className={cn(
-                  activePoint.netProfit < 0
-                    ? "text-danger"
-                    : modality === "party"
-                      ? "text-brand-text"
-                      : "text-[var(--voc-text,#7fe3ac)]",
-                )}
-              >
-                {activePoint.netProfit > 0 ? "+" : ""}
-                {formatGoldKk(activePoint.netProfit, locale)} gp
-              </strong>
-            </div>
-
-            {modality === "all" &&
-              (activePoint.partyCount > 0 || activePoint.soloCount > 0) && (
-                <div className="mt-1.5 flex items-center justify-between gap-2.5 border-t border-line pt-1.5 font-mono text-[11px] text-ink-2">
-                  <span className="text-brand-text">
-                    ● Party: {activePoint.partyProfit > 0 ? "+" : ""}
-                    {formatGoldKk(activePoint.partyProfit, locale)} (
-                    {activePoint.partyCount})
-                  </span>
-                  <span className="text-[var(--voc-text,#7fe3ac)]">
-                    ● Solo: {activePoint.soloProfit > 0 ? "+" : ""}
-                    {formatGoldKk(activePoint.soloProfit, locale)} (
-                    {activePoint.soloCount})
-                  </span>
-                </div>
-              )}
-          </div>
-        )}
-
         {/* SVG Graphic */}
         <div className="relative ml-14 h-[146px] w-[calc(100%-56px)]">
+          {/* Rich Tooltip Popover */}
+          {activePoint && (
+            <div
+              className="pointer-events-none absolute z-20 min-w-[215px] rounded-[18px] border border-border-strong bg-paper-3 px-3.5 py-2.5 shadow-[var(--shadow-lg)] transition-[left,transform] duration-75"
+              style={{
+                left: `${activePct}%`,
+                top: 4,
+                transform: `translateX(${tooltipShift})`,
+              }}
+            >
+              <div className="flex items-center justify-between gap-2 text-[12px] text-ink-2">
+                <span className="font-semibold text-ink">
+                  {activePoint.label} · {activePoint.totalCount}{" "}
+                  {activePoint.totalCount === 1 ? "hunt" : "hunts"}
+                </span>
+                <span className="font-mono text-[11px]">
+                  {formatDuration(activePoint.duration)}
+                  {activePoint.rate !== 0 &&
+                    ` · ${formatGoldKk(activePoint.rate, locale)}/h`}
+                </span>
+              </div>
+
+              <div className="mt-1 text-[13px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
+                Lucro líquido:{" "}
+                <strong
+                  className={cn(
+                    activePoint.netProfit < 0
+                      ? "text-danger"
+                      : modality === "party"
+                        ? "text-brand-text"
+                        : "text-[var(--voc-text,#7fe3ac)]",
+                  )}
+                >
+                  {activePoint.netProfit > 0 ? "+" : ""}
+                  {formatGoldKk(activePoint.netProfit, locale)} gp
+                </strong>
+              </div>
+
+              {modality === "all" &&
+                (activePoint.partyCount > 0 || activePoint.soloCount > 0) && (
+                  <div className="mt-1.5 flex items-center justify-between gap-2.5 border-t border-line pt-1.5 font-mono text-[11px] text-ink-2">
+                    <span className="text-brand-text">
+                      ● Party: {activePoint.partyProfit > 0 ? "+" : ""}
+                      {formatGoldKk(activePoint.partyProfit, locale)} (
+                      {activePoint.partyCount})
+                    </span>
+                    <span className="text-[var(--voc-text,#7fe3ac)]">
+                      ● Solo: {activePoint.soloProfit > 0 ? "+" : ""}
+                      {formatGoldKk(activePoint.soloProfit, locale)} (
+                      {activePoint.soloCount})
+                    </span>
+                  </div>
+                )}
+            </div>
+          )}
           <svg
             viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT + 10}`}
             preserveAspectRatio="none"
