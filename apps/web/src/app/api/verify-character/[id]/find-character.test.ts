@@ -59,7 +59,29 @@ test("exact former names hit first, preferring the current world", async () => {
     formerNames: ["Old"],
   });
   assert.equal(found, current);
-  assert.deepEqual(calls, ["unique", "insensitive", "formerExact"]);
+  assert.deepEqual(calls, ["unique", "formerExact"]);
+});
+
+test("only the former name exists: no insensitive query runs", async () => {
+  const row = { id: "d", world: "Antica" };
+  const { db, calls } = fakeDb({ many: [[row]] });
+  const found = await findCharacterForVerification(db, {
+    ...input,
+    formerNames: ["Old"],
+  });
+  assert.equal(found, row);
+  assert.ok(!calls.some((c) => c.includes("nsensitive")));
+});
+
+test("insensitive current name runs before insensitive former names", async () => {
+  const row = { id: "e" };
+  const { db, calls } = fakeDb({ first: row, many: [[]] });
+  const found = await findCharacterForVerification(db, {
+    ...input,
+    formerNames: ["Old"],
+  });
+  assert.equal(found, row);
+  assert.deepEqual(calls, ["unique", "formerExact", "insensitive"]);
 });
 
 test("former names fall back to insensitive only when exact is empty", async () => {
@@ -72,8 +94,8 @@ test("former names fall back to insensitive only when exact is empty", async () 
   assert.equal(found, row);
   assert.deepEqual(calls, [
     "unique",
-    "insensitive",
     "formerExact",
+    "insensitive",
     "formerInsensitive",
   ]);
 });

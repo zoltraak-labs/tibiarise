@@ -20,32 +20,39 @@ export async function findCharacterForVerification(
     formerNames,
   }: { name: string; world: string; formerNames: string[] },
 ) {
-  const byName =
-    (await db.character.findUnique({
-      where: { name },
-      include: withHistoryCount,
-    })) ??
-    (await db.character.findFirst({
-      where: { name: { equals: name, mode: "insensitive" } },
-      include: withHistoryCount,
-    }));
-  if (byName || formerNames.length === 0) return byName;
+  const pick = <T extends { world: string }>(rows: T[]): T | null =>
+    rows.find((row) => row.world === world) ?? rows[0] ?? null;
 
-  let byFormerName = await db.character.findMany({
-    where: { name: { in: formerNames } },
+  // Every exact lookup hits the unique index, so all of them run before
+  // any case-insensitive scan.
+  const exactName = await db.character.findUnique({
+    where: { name },
     include: withHistoryCount,
   });
-  if (byFormerName.length === 0) {
-    byFormerName = await db.character.findMany({
+  if (exactName) return exactName;
+
+  if (formerNames.length > 0) {
+    const exactFormer = await db.character.findMany({
+      where: { name: { in: formerNames } },
+      include: withHistoryCount,
+    });
+    if (exactFormer.length > 0) return pick(exactFormer);
+  }
+
+  const insensitiveName = await db.character.findFirst({
+    where: { name: { equals: name, mode: "insensitive" } },
+    include: withHistoryCount,
+  });
+  if (insensitiveName || formerNames.length === 0) return insensitiveName;
+
+  return pick(
+    await db.character.findMany({
       where: {
         OR: formerNames.map((former) => ({
           name: { equals: former, mode: "insensitive" as const },
         })),
       },
       include: withHistoryCount,
-    });
-  }
-  return (
-    byFormerName.find((row) => row.world === world) ?? byFormerName[0] ?? null
+    }),
   );
 }
