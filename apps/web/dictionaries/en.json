@@ -1597,7 +1597,8 @@
         "codeExpired": "This code has expired. Request a new one.",
         "tooManyCodes": "You have too many open codes. Finish or wait for one to expire first.",
         "rateLimited": "Too many attempts. Wait a minute and try again.",
-        "conflict": "Something changed while verifying. Try again."
+        "conflict": "Something changed while verifying. Try again.",
+        "tibiaDataTimeout": "TibiaData is taking too long to respond. Try again in a moment."
       },
       "buttons": {
         "requestingCode": "Requesting code...",
