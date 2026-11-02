@@ -53,9 +53,7 @@ function StreakDots() {
         {days.map((day, index) => {
           const active = day.experience > 0;
           const date = calendarDay(day.day);
-          const weekday = new Intl.DateTimeFormat(locale, {
-            weekday: "narrow",
-          }).format(date);
+          const weekday = formatDate(date, locale, { weekday: "narrow" });
           const full = formatDate(date, locale, {
             day: "2-digit",
             month: "2-digit",
@@ -131,6 +129,13 @@ function NextGoal() {
   const days =
     average > 0 && remainingXp > 0 ? Math.ceil(remainingXp / average) : null;
   const eta = days === null ? null : moment().add(days, "days").toDate();
+  const forecast = eta
+    ? formatDate(eta, locale, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
 
   return (
     <section aria-labelledby="goal-title" data-reveal="" className={cardClass}>
@@ -183,16 +188,14 @@ function NextGoal() {
               {t("daysValue", { n: days })}
             </div>
           </div>
-          <div className="flex-1 rounded-2xl bg-paper-3 px-3.5 py-3">
-            <div className="text-[12px] text-ink-3">{t("forecast")}</div>
-            <div className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
-              {formatDate(eta, locale, {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
+          {forecast ? (
+            <div className="flex-1 rounded-2xl bg-paper-3 px-3.5 py-3">
+              <div className="text-[12px] text-ink-3">{t("forecast")}</div>
+              <div className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+                {forecast}
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
       )}
     </section>
@@ -206,6 +209,11 @@ function PersonalRecord() {
   const { data } = useGetCharacterData();
   const record = data?.bestDayEver;
   if (!record) return null;
+  const recordDate = formatDate(calendarDay(record.date), locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
   return (
     <section
@@ -256,15 +264,11 @@ function PersonalRecord() {
           <path d={SPARK} />
         </svg>
       </div>
-      <div className="text-[13px] text-ink-3">
-        {t("subtitle", {
-          date: formatDate(calendarDay(record.date), locale, {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          }),
-        })}
-      </div>
+      {recordDate ? (
+        <div className="text-[13px] text-ink-3">
+          {t("subtitle", { date: recordDate })}
+        </div>
+      ) : null}
     </section>
   );
 }

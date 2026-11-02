@@ -50,15 +50,18 @@ function formatDecimal(value: number, locale: AppLocale): string {
   }).format(value);
 }
 
-/** Date in the locale's own format, e.g. 26/10/2026 in pt-BR. */
+/**
+ * Date in the locale's own format, e.g. 26/10/2026 in pt-BR. Returns an empty
+ * string for a missing or invalid date: Intl throws a RangeError on those.
+ */
 export function formatDate(
   date: Date | string | number,
   locale: AppLocale,
   options: Intl.DateTimeFormatOptions = { dateStyle: "medium" },
 ): string {
-  return new Intl.DateTimeFormat(toIntlLocale(locale), options).format(
-    new Date(date),
-  );
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat(toIntlLocale(locale), options).format(parsed);
 }
 
 /**
