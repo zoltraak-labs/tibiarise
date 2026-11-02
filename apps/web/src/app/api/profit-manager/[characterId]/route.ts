@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { getCharacterUnifiedProfit } from "@/services/profit/get-unified-profit";
 import {
   boostCost,
   needsTibiaCoinPrice,
@@ -13,9 +14,9 @@ import {
 import { getTibiaCoinPrice } from "@/utils/profit-manager/tibia-coin-price";
 import { serializeProfitEntry } from "../serialize-profit-entry";
 
-// GET - List all profits for a character
+// GET - List all profits for a character (supports unified=true)
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ characterId: string }> },
 ) {
   const { characterId } = await params;
@@ -36,6 +37,15 @@ export async function GET(
         { error: "Character not found or unauthorized" },
         { status: 403 },
       );
+    }
+
+    const isUnified = request.nextUrl.searchParams.get("unified") === "true";
+    if (isUnified) {
+      const unifiedResult = await getCharacterUnifiedProfit({
+        characterId,
+        isViewerOwner: true,
+      });
+      return NextResponse.json(unifiedResult);
     }
 
     const profits = await prisma.profitEntry.findMany({
@@ -94,15 +104,11 @@ export async function PATCH(
     const body = await request.json().catch(() => undefined);
     const updateData = updateProfitSchema.parse(body);
 
-    // Same inputs and arithmetic as POST: preyCardsUsed / boostsValue arrive
-    // as counts and are stored as gold, and netProfit is always recomputed.
     const preyWildcards =
       updateData.preyCardsUsed ?? existingEntry.preyWildcards;
     const boostTibiaCoins =
       updateData.boostsValue ?? existingEntry.boostTibiaCoins;
 
-    // The price saved with the entry keeps old hunts priced as they were. An
-    // entry saved without one (no costs back then) gets today's price.
     let tibiaCoinPrice = existingEntry.tibiaCoinValue;
     if (
       tibiaCoinPrice <= BigInt(0) &&
@@ -121,8 +127,6 @@ export async function PATCH(
       tibiaCoinPrice = price;
     }
 
-    // Entries created before the counts were stored only know the gold
-    // cost: it is kept unless a new count replaces it.
     const preyCardsUsed =
       preyWildcards === null
         ? existingEntry.preyCardsUsed
