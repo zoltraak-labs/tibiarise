@@ -10,6 +10,10 @@ import type { TibiaDataCharacter } from "@/models/tibia-data.model";
 import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
+import { findCharacterForVerification } from "./find-character";
+
+// TibiaData is capped at 5s below; the rest covers the database work.
+export const maxDuration = 30;
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -22,6 +26,21 @@ type TibiaDataCharacterResponse = {
     account_information?: { created?: string } | null;
   };
 };
+
+function isAbortError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === "TimeoutError" || error.name === "AbortError")
+  );
+}
+
+function logStep(step: string, startedAt: number, character?: string) {
+  console.info(
+    `[verify-character] ${step} ${Date.now() - startedAt}ms${
+      character ? ` character=${character}` : ""
+    }`,
+  );
+}
 
 function isUniqueConstraintViolation(error: unknown): boolean {
   return (
@@ -122,18 +141,43 @@ export async function PUT(
     }
 
     // Fetch character data from TibiaData API
-    const response = await fetch(
-      tibiaDataEndpoint.character(
-        verification.characterName.trim(),
-        TIBIA_DATA_API_URL,
-      ),
-    );
+    const requestedName = verification.characterName.trim();
+    const tibiaDataStart = Date.now();
+    let response: Response;
+    try {
+      response = await fetch(
+        tibiaDataEndpoint.character(requestedName, TIBIA_DATA_API_URL),
+        { signal: AbortSignal.timeout(5000) },
+      );
+    } catch (error) {
+      logStep("tibiadata failed", tibiaDataStart, requestedName);
+      if (isAbortError(error)) {
+        return NextResponse.json(
+          { error: "tibiaDataTimeout" },
+          { status: 504 },
+        );
+      }
+      throw error;
+    }
 
     if (!response.ok) {
       throw new Error(`TibiaData API returned ${response.status}`);
     }
 
-    const data: TibiaDataCharacterResponse = await response.json();
+    let data: TibiaDataCharacterResponse;
+    try {
+      data = await response.json();
+    } catch (error) {
+      // The timeout signal also covers reading the body.
+      if (isAbortError(error)) {
+        return NextResponse.json(
+          { error: "tibiaDataTimeout" },
+          { status: 504 },
+        );
+      }
+      throw error;
+    }
+    logStep("tibiadata", tibiaDataStart, requestedName);
     const characterData = data.character?.character;
 
     if (!characterData?.name) {
@@ -168,26 +212,17 @@ export async function PUT(
     // TibiaData's spelling is canonical; the typed name may differ in case
     // or carry stray spaces.
     const canonicalName = characterData.name;
-    const byName = await prisma.character.findFirst({
-      where: { name: { equals: canonicalName, mode: "insensitive" } },
-      include: { _count: { select: { dailyExperience: true } } },
-    });
     // A renamed character the highscores cron has not caught up with yet
-    // still sits under an old name. Claim that row instead of starting an
-    // empty one, preferring the current world since old names are reusable.
+    // still sits under an old name. The lookup claims that row instead of
+    // starting an empty one.
     const formerNames = characterData.former_names ?? [];
-    const byFormerName =
-      byName || formerNames.length === 0
-        ? []
-        : await prisma.character.findMany({
-            where: { name: { in: formerNames } },
-            include: { _count: { select: { dailyExperience: true } } },
-          });
-    const characterExists =
-      byName ??
-      byFormerName.find((row) => row.world === characterData.world) ??
-      byFormerName[0] ??
-      null;
+    const lookupStart = Date.now();
+    const characterExists = await findCharacterForVerification(prisma, {
+      name: canonicalName,
+      world: characterData.world,
+      formerNames,
+    });
+    logStep("lookups", lookupStart, canonicalName);
 
     // Baseline for the ownership cron, which watches for a later sale.
     const ownershipBaseline = {
@@ -201,6 +236,7 @@ export async function PUT(
     };
 
     let hatched = false;
+    const transactionStart = Date.now();
     try {
       const updatedCharacter = await prisma.$transaction(async (tx) => {
         let character: { name: string } | null = null;
@@ -270,6 +306,8 @@ export async function PUT(
         }
         return character;
       });
+
+      logStep("transaction", transactionStart, canonicalName);
 
       if (characterExists && updatedCharacter) {
         const historyEligible = characterExists._count.dailyExperience > 1;
