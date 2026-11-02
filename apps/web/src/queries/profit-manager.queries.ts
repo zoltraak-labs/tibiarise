@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
+import type { UnifiedProfitResult } from "@/services/profit/get-unified-profit";
 
 export interface ProfitEntry {
   id: string;
@@ -35,6 +36,31 @@ export const getProfitHistoryData = async (characterId: string) => {
 
   const profitData: ProfitEntry[] = await data.json();
   return profitData;
+};
+
+export const getUnifiedProfitData = async (
+  characterId: string,
+): Promise<UnifiedProfitResult> => {
+  const data = await fetch(`/api/profit-manager/${characterId}?unified=true`);
+
+  if (!data.ok) {
+    throw new Error("Failed to fetch unified profit data");
+  }
+
+  return data.json();
+};
+
+export const getPublicCharacterProfitData = async (
+  name: string,
+): Promise<UnifiedProfitResult | { hidden: boolean } | null> => {
+  const data = await fetch(`/api/character/${encodeURIComponent(name)}/profit`);
+
+  if (!data.ok) {
+    if (data.status === 404) return null;
+    throw new Error("Failed to fetch character profit data");
+  }
+
+  return data.json();
 };
 
 interface AddProfitEntryParams {
@@ -101,6 +127,27 @@ export const useProfitHistory = (characterId: string) => {
     retry: 1,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
+  });
+};
+
+export const useUnifiedProfit = (characterId: string) => {
+  return useQuery<UnifiedProfitResult>({
+    queryKey: ["unifiedCharacterProfit", characterId],
+    queryFn: () => getUnifiedProfitData(characterId),
+    enabled: !!characterId,
+    retry: 1,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
+};
+
+export const usePublicCharacterProfit = (name: string) => {
+  return useQuery<UnifiedProfitResult | { hidden: boolean } | null>({
+    queryKey: ["publicCharacterProfit", name.toLowerCase()],
+    queryFn: () => getPublicCharacterProfitData(name),
+    enabled: !!name,
+    retry: 1,
+    staleTime: 1000 * 60 * 5,
   });
 };
 
