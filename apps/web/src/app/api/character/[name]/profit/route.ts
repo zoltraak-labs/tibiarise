@@ -1,0 +1,75 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/db";
+import { getCharacterUnifiedProfit } from "@/services/profit/get-unified-profit";
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ name: string }> },
+) {
+  const { name } = await params;
+  const requestedName = decodeURIComponent(name);
+
+  try {
+    const session = await auth();
+    const character = await prisma.character.findFirst({
+      where: {
+        name: {
+          equals: requestedName,
+          mode: "insensitive",
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        user: {
+          select: {
+            email: true,
+            showProfitOnHome: true,
+          },
+        },
+      },
+    });
+
+    if (!character) {
+      return NextResponse.json(
+        { error: "Character not found" },
+        { status: 404 },
+      );
+    }
+
+    const isViewerOwner = Boolean(
+      session?.user?.email &&
+        character.user?.email &&
+        session.user.email === character.user.email,
+    );
+
+    // If profit is hidden and viewer is not the owner, don't expose profit
+    if (!isViewerOwner && !character.user?.showProfitOnHome) {
+      return NextResponse.json(
+        { hidden: true, message: "Profit is private for this character" },
+        { status: 200 },
+      );
+    }
+
+    const result = await getCharacterUnifiedProfit({
+      characterId: character.id,
+      isViewerOwner,
+    });
+
+    if (!result) {
+      return NextResponse.json(
+        { error: "Character profit not found" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("Error fetching character profit:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch character profit" },
+      { status: 500 },
+    );
+  }
+}

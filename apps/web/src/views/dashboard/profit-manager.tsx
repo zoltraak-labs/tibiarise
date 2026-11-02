@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AchievementBadge,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -15,32 +14,35 @@ import {
   Skeleton,
   VocationAvatar,
 } from "@tibiarise/ui";
+import { useSetAtom } from "jotai";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import {
-  DISPLAY_FONT,
-  GOLD_HUNTER_GLYPH,
-} from "@/components/dashboard/account-glyphs";
+import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { AddProfitEntry } from "@/components/profit-manager/add-profit-entry";
 import { ProfitManagerCards } from "@/components/profit-manager/profit-manager-cards";
-import { ProfitTable } from "@/components/profit-manager/profit-table/profit-table";
+import { SoloHuntDetailDialog } from "@/components/profit-timeline/solo-hunt-detail-dialog";
+import { UnifiedProfitTimeline } from "@/components/profit-timeline/unified-profit-timeline";
+import type { UnifiedProfitEntry } from "@/domains/profit/unified-profit";
 import { Link } from "@/i18n/routing";
-import { useProfitHistory } from "@/queries/profit-manager.queries";
+import { useUnifiedProfit } from "@/queries/profit-manager.queries";
 import { useGetUserCharacters } from "@/queries/user-data.query";
-
-const HERO_GLOW =
-  "radial-gradient(70% 100% at 0% 100%, color-mix(in srgb, var(--gold-text) 16%, transparent), transparent 60%)";
+import { profitHistoryStore } from "@/stores/profit-history.store";
 
 export const ProfitManagerView = () => {
   const session = useSession();
   const t = useTranslations("Dashboard.ProfitManagerPage");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedSoloEntry, setSelectedSoloEntry] =
+    useState<UnifiedProfitEntry | null>(null);
+
   const { data: characters, isLoading: isLoadingCharacters } =
     useGetUserCharacters(session.data?.user?.email || "");
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(
     null,
   );
+
+  const setProfitHistory = useSetAtom(profitHistoryStore);
 
   useEffect(() => {
     if (characters && characters.length > 0 && !selectedCharacter) {
@@ -48,17 +50,29 @@ export const ProfitManagerView = () => {
     }
   }, [characters, selectedCharacter]);
 
-  const { data: history, isLoading: isLoadingHistory } = useProfitHistory(
-    selectedCharacter || "",
-  );
+  const {
+    data: unifiedData,
+    isLoading: isLoadingUnified,
+    refetch: refetchUnified,
+  } = useUnifiedProfit(selectedCharacter || "");
+
+  // Keep top 4 KPI cards synchronized with the unified entries
+  useEffect(() => {
+    if (unifiedData?.entries) {
+      setProfitHistory({ history: unifiedData.entries });
+    } else {
+      setProfitHistory({ history: [] });
+    }
+  }, [unifiedData, setProfitHistory]);
+
   const current = characters?.find((c) => c.id === selectedCharacter);
   const noCharacters =
     !isLoadingCharacters && (!characters || characters.length === 0);
   const isPageLoading =
     session.status === "loading" ||
     isLoadingCharacters ||
-    Boolean(selectedCharacter && isLoadingHistory);
-  const isEmpty = !history || history.length === 0;
+    Boolean(selectedCharacter && isLoadingUnified);
+  const isEmpty = !unifiedData?.entries || unifiedData.entries.length === 0;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
@@ -128,7 +142,10 @@ export const ProfitManagerView = () => {
                 </DialogHeader>
                 <AddProfitEntry
                   character={selectedCharacter ?? undefined}
-                  setIsDialogOpen={setIsDialogOpen}
+                  setIsDialogOpen={(open) => {
+                    setIsDialogOpen(open);
+                    if (!open) refetchUnified();
+                  }}
                 />
               </DialogContent>
             </Dialog>
@@ -165,66 +182,28 @@ export const ProfitManagerView = () => {
               <Skeleton key={i} className="h-[118px] rounded-[24px]" />
             ))}
           </div>
-          <Skeleton className="h-[360px] rounded-[32px]" />
+          <Skeleton className="h-[520px] rounded-[32px]" />
         </>
       ) : (
         <>
+          {/* Top 4 KPIs */}
           <ProfitManagerCards empty={isEmpty} />
 
-          {isEmpty ? (
-            <section
-              data-reveal=""
-              aria-labelledby="profit-empty"
-              className="flex flex-wrap items-center gap-8 rounded-[36px] bg-paper-2 p-6 shadow-[var(--shadow)] sm:p-10"
-              style={{ backgroundImage: HERO_GLOW }}
-            >
-              <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5">
-                <AchievementBadge
-                  glyph={GOLD_HUNTER_GLYPH}
-                  tier="none"
-                  locked
-                  size={72}
-                  label={t("empty.badge")}
-                />
-                <h2
-                  id="profit-empty"
-                  className="font-display text-[clamp(28px,4vw,34px)] font-semibold leading-[1.15] tracking-[-0.015em] text-ink"
-                  style={DISPLAY_FONT}
-                >
-                  {current
-                    ? t("empty.titleFor", { name: current.name })
-                    : t("empty.title")}
-                </h2>
-                <p className="max-w-[440px] text-ink-3">
-                  {t("empty.description")}
-                </p>
-                <ol className="mt-1 flex flex-col gap-2">
-                  {(["step1", "step2", "step3"] as const).map((step, i) => (
-                    <li
-                      key={step}
-                      className="flex items-center gap-3 text-[14px] text-ink"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-full bg-paper-3 text-[12px] font-semibold"
-                      >
-                        {i + 1}
-                      </span>
-                      {t(`empty.${step}`)}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div className="min-w-0 flex-[1_1_420px] rounded-[28px] bg-paper-2 p-5 shadow-[var(--shadow)]">
-                <AddProfitEntry
-                  character={selectedCharacter ?? undefined}
-                  setIsDialogOpen={setIsDialogOpen}
-                />
-              </div>
-            </section>
-          ) : (
-            <ProfitTable character={String(selectedCharacter)} />
-          )}
+          {/* Unified Financial Module Card */}
+          <UnifiedProfitTimeline
+            data={unifiedData}
+            isLoading={isLoadingUnified}
+            onOpenAddSolo={() => setIsDialogOpen(true)}
+            onEditSoloEntry={(entry) => setSelectedSoloEntry(entry)}
+          />
+
+          {/* Modal for viewing details / deleting solo hunt */}
+          <SoloHuntDetailDialog
+            entry={selectedSoloEntry}
+            open={Boolean(selectedSoloEntry)}
+            onOpenChange={(open) => !open && setSelectedSoloEntry(null)}
+            onDeleted={() => refetchUnified()}
+          />
         </>
       )}
     </div>
