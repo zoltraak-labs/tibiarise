@@ -49,8 +49,8 @@ const GRID_LINE = "color-mix(in srgb, var(--ink) 6%, transparent)";
  */
 /** Steps the hero name down for long names so it fits on one line. */
 function nameSizeClass(name: string) {
-  if (name.length > 22) return "text-[28px] sm:text-[40px]";
-  if (name.length > 16) return "text-[34px] sm:text-[46px]";
+  if (name.length > 22) return "text-[26px] sm:text-[40px]";
+  if (name.length > 16) return "text-[30px] sm:text-[46px]";
   return "text-[44px] sm:text-[68px]";
 }
 
