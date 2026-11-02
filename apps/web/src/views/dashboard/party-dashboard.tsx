@@ -698,6 +698,7 @@ export const PartyDashboardView = () => {
             partyId={partyId}
             period={period}
             members={party.members}
+            partyPlayerMappings={party.playerMappings}
           />
         )}
         {activeTab === "drops" && (
@@ -708,6 +709,7 @@ export const PartyDashboardView = () => {
             partyId={partyId}
             period={period}
             members={party.members}
+            partyPlayerMappings={party.playerMappings}
           />
         )}
       </div>

@@ -31,7 +31,7 @@ export function PartyPack({
   return (
     <section
       aria-labelledby="party-pack"
-      className="mx-auto w-full max-w-[1200px] px-4 sm:px-8"
+      className="mx-auto w-full max-w-[1200px] px-4 sm:px-8 mb-4"
     >
       <div className="flex flex-col gap-3 rounded-[28px] bg-paper-2 p-5 shadow-[var(--shadow)]">
         <div>

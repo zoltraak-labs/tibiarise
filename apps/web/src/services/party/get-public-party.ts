@@ -1,6 +1,5 @@
 import { unstable_cache } from "next/cache";
 import {
-  applyPartyPlayerMappings,
   prepareMappedHuntSessions,
   type StoredPlayerMappings,
 } from "@/domains/party-tracking/player-mapping";
@@ -142,19 +141,19 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
     name: member.character.name,
     formerNames: member.character.formerNames,
   }));
-  const sessionPlayers = record.recentSessions.map(
-    (session) =>
-      prepareMappedHuntSessions(
-        [
-          {
-            rawSessionData: session.rawSessionData ?? null,
-            playerMappings:
-              (session.playerMappings as StoredPlayerMappings | null) ?? null,
-          },
-        ],
-        roster,
-      ).sessions[0]?.players ?? null,
+  const partyMappings =
+    (record.playerMappings as StoredPlayerMappings | null) ?? null;
+  const prepared = prepareMappedHuntSessions(
+    record.recentSessions.map((session) => ({
+      ...session,
+      rawSessionData: session.rawSessionData ?? null,
+      playerMappings:
+        (session.playerMappings as StoredPlayerMappings | null) ?? null,
+    })),
+    roster,
+    partyMappings,
   );
+  const sessionPlayers = prepared.sessions.map((s) => s.players);
 
   const recentSessions = record.recentSessions.map((session, index) => ({
     huntName: session.huntName,
@@ -166,10 +165,7 @@ function publicProjection(record: ProjectableParty): PublicPartyData {
     participants: sessionPlayers[index]?.length ?? null,
   }));
 
-  const lootSplit = applyPartyPlayerMappings(
-    sessionPlayers.flatMap((players) => players ?? []),
-    undefined,
-  )
+  const lootSplit = prepared.aggregatePlayers
     .map((player) => ({ name: player.name, balance: player.balance }))
     .sort((left, right) => right.balance - left.balance);
 
@@ -216,6 +212,7 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
       slug: true,
       createdAt: true,
       publicView: true,
+      playerMappings: true,
       members: {
         select: {
           isLeader: true,

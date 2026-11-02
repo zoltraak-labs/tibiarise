@@ -269,3 +269,49 @@ test("validates destinations by character id and offers ids as options", () => {
     { value: "char-teus", label: "Teus" },
   ]);
 });
+
+test("inherits player mappings across sessions within the same party", () => {
+  const prepared = prepareMappedHuntSessions([
+    {
+      id: "session-1",
+      rawSessionData: rawSession,
+      playerMappings: { Boleight: "Gui" },
+    },
+    {
+      id: "session-2",
+      rawSessionData: rawSession,
+      playerMappings: null,
+    },
+  ]);
+
+  assert.equal(prepared.sessions[0].players[0].name, "Gui");
+  assert.equal(prepared.sessions[1].players[0].name, "Gui");
+  assert.equal(prepared.aggregatePlayers.length, 1);
+  assert.equal(prepared.aggregatePlayers[0].name, "Gui");
+  assert.equal(prepared.aggregatePlayers[0].balance, 1400);
+});
+
+test("applies partyPlayerMappings across all sessions and ignores unrecognized", () => {
+  const prepared = prepareMappedHuntSessions(
+    [
+      {
+        id: "session-1",
+        rawSessionData: rawSession,
+        playerMappings: null,
+      },
+    ],
+    members,
+    { Boleight: "Olifans" },
+  );
+
+  assert.equal(
+    prepared.sessions[0].players.find((p) => p.name === "Olifans")?.balance,
+    400,
+  );
+  assert.deepEqual(
+    findUnrecognizedPlayerNames([player("Boleight", 1)], members, {
+      Boleight: "Olifans",
+    }),
+    [],
+  );
+});

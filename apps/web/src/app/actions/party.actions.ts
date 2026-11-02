@@ -1,5 +1,6 @@
 "use server";
 
+import { tibiaDataEndpoint } from "@tibiarise/shared";
 import { revalidatePath, updateTag } from "next/cache";
 import type { z } from "zod";
 import {
@@ -35,6 +36,9 @@ import {
   type PartyActionResult,
   partyActionOk as succeed,
 } from "./party-action-result";
+
+const TIBIA_DATA_API_URL =
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
 
 // Every action below returns a PartyActionResult: see party-action-result.ts
 // for why denials are values rather than exceptions.
@@ -353,6 +357,31 @@ export async function addHuntSession(
       data,
     );
 
+    // Merge session player mappings into the party so future sessions automatically recognize them
+    if (
+      session.playerMappings &&
+      typeof session.playerMappings === "object" &&
+      Object.keys(session.playerMappings).length > 0
+    ) {
+      const party = await prisma.party.findUnique({
+        where: { id: partyId },
+        select: { playerMappings: true },
+      });
+      const currentPartyMappings =
+        party?.playerMappings && typeof party.playerMappings === "object"
+          ? (party.playerMappings as Record<string, unknown>)
+          : {};
+      await prisma.party.update({
+        where: { id: partyId },
+        data: {
+          playerMappings: {
+            ...currentPartyMappings,
+            ...(session.playerMappings as Record<string, unknown>),
+          },
+        },
+      });
+    }
+
     revalidatePath(`/dashboard/party/${partyId}`);
     return succeed(serializeBigInt(session));
   } catch (error) {
@@ -524,4 +553,64 @@ export async function updatePartyPublicView(
   revalidatePath(`/dashboard/party/${partyId}`);
   updateTag("public-party");
   return succeed(serializeBigInt(updated));
+}
+
+export async function syncPartyMembersRenames(
+  partyId: string,
+): Promise<PartyActionResult<{ updatedCount: number }>> {
+  const access = await requirePartyMembership(partyId);
+  if (!access.allowed) return denied(access);
+
+  const members = await prisma.partyMember.findMany({
+    where: { partyId },
+    select: {
+      characterId: true,
+      character: { select: { id: true, name: true, formerNames: true } },
+    },
+  });
+
+  let updatedCount = 0;
+  for (const m of members) {
+    try {
+      const res = await fetch(
+        tibiaDataEndpoint.character(m.character.name, TIBIA_DATA_API_URL),
+        { next: { revalidate: 300 } },
+      );
+      if (!res.ok) continue;
+      const json = await res.json();
+      const live = json?.character?.character;
+      if (!live) continue;
+
+      const liveFormer: string[] = live.former_names ?? [];
+      const allNames = new Set(
+        [
+          m.character.name,
+          live.name,
+          ...(m.character.formerNames ?? []),
+          ...liveFormer,
+        ].filter(Boolean),
+      );
+      allNames.delete(live.name);
+      const newFormerNames = [...allNames];
+
+      if (
+        newFormerNames.length !== (m.character.formerNames ?? []).length ||
+        live.name !== m.character.name
+      ) {
+        await prisma.character.update({
+          where: { id: m.character.id },
+          data: {
+            name: live.name,
+            formerNames: newFormerNames,
+          },
+        });
+        updatedCount++;
+      }
+    } catch {
+      // Continue next member on error
+    }
+  }
+
+  revalidatePath(`/dashboard/party/${partyId}`);
+  return succeed({ updatedCount });
 }
