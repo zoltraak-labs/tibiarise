@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { AchievementsSection } from "@/components/characters/achievements-section";
 import { CharacterKpis } from "@/components/characters/character-kpis";
+import { CharacterProfitSection } from "@/components/characters/character-profit-section";
 import { CharacterSide } from "@/components/characters/character-side";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
 import { CompanionTimeline } from "@/components/characters/companion-timeline";
@@ -67,6 +68,7 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
           <ProgressTimeline />
+          <CharacterProfitSection />
           <ExperienceTable />
           <CompanionTimeline />
           <PartnershipCard placement="character-progress" />
