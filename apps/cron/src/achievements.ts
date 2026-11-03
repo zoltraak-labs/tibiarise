@@ -18,6 +18,7 @@ import {
   tierRank,
 } from "@tibiarise/shared";
 import { advanceCounters } from "./lib/achievement-counters";
+import { settleCharacterWrites } from "./lib/character-writes";
 import { rankInCohorts } from "./lib/percentile-cohorts";
 import { loadWorldFamilies, syncWorlds } from "./lib/worlds";
 
@@ -279,7 +280,12 @@ async function processBatch(
         },
       }),
     );
-    await Promise.all(writes);
+    if (!(await settleCharacterWrites(writes))) {
+      logProgress(
+        "count",
+        `character ${character.id} deleted mid-run, skipped`,
+      );
+    }
   }
   return characters.length;
 }
