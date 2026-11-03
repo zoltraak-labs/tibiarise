@@ -37,6 +37,7 @@ import { summarizeHuntSession } from "@/domains/party-tracking/hunt-session-summ
 import {
   findUnrecognizedPlayerNames,
   getPlayerMappingOptions,
+  type StoredPlayerMappings,
   UNASSIGNED_PLAYER_MAPPING,
 } from "@/domains/party-tracking/player-mapping";
 import { type AppLocale, formatNumber } from "@/lib/format";

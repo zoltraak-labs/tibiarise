@@ -1,5 +1,6 @@
 "use server";
 
+import type { Prisma } from "@tibiarise/database";
 import { tibiaDataEndpoint } from "@tibiarise/shared";
 import { revalidatePath, updateTag } from "next/cache";
 import type { z } from "zod";
@@ -358,26 +359,34 @@ export async function addHuntSession(
     );
 
     // Merge session player mappings into the party so future sessions automatically recognize them
+    const sessionObj = session as { playerMappings?: unknown } | null;
     if (
-      session.playerMappings &&
-      typeof session.playerMappings === "object" &&
-      Object.keys(session.playerMappings).length > 0
+      sessionObj?.playerMappings &&
+      typeof sessionObj.playerMappings === "object" &&
+      !Array.isArray(sessionObj.playerMappings) &&
+      Object.keys(sessionObj.playerMappings).length > 0
     ) {
       const party = await prisma.party.findUnique({
         where: { id: partyId },
         select: { playerMappings: true },
       });
       const currentPartyMappings =
-        party?.playerMappings && typeof party.playerMappings === "object"
+        party?.playerMappings &&
+        typeof party.playerMappings === "object" &&
+        !Array.isArray(party.playerMappings)
           ? (party.playerMappings as Record<string, unknown>)
           : {};
+      const newSessionMappings = sessionObj.playerMappings as Record<
+        string,
+        unknown
+      >;
       await prisma.party.update({
         where: { id: partyId },
         data: {
           playerMappings: {
             ...currentPartyMappings,
-            ...(session.playerMappings as Record<string, unknown>),
-          },
+            ...newSessionMappings,
+          } as Prisma.InputJsonValue,
         },
       });
     }
