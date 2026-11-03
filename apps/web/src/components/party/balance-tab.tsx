@@ -5,7 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CountUp } from "@/components/shared/count-up";
-import { prepareMappedHuntSessions } from "@/domains/party-tracking/player-mapping";
+import {
+  prepareMappedHuntSessions,
+  type StoredPlayerMappings,
+} from "@/domains/party-tracking/player-mapping";
 import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
 import {
   type PartyMember,
@@ -22,9 +25,15 @@ interface BalanceTabProps {
   partyId: string;
   period?: string;
   members?: PartyMember[];
+  partyPlayerMappings?: StoredPlayerMappings | null;
 }
 
-export function BalanceTab({ partyId, period, members = [] }: BalanceTabProps) {
+export function BalanceTab({
+  partyId,
+  period,
+  members = [],
+  partyPlayerMappings,
+}: BalanceTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale() as AppLocale;
   const fmt = (n: number) => formatGoldKk(n, locale);
@@ -73,6 +82,7 @@ export function BalanceTab({ partyId, period, members = [] }: BalanceTabProps) {
         name: member.character.name,
         formerNames: member.character.formerNames,
       })),
+      partyPlayerMappings,
     );
   const playersToProcess = aggregatePlayers;
   const totalTransfersData =

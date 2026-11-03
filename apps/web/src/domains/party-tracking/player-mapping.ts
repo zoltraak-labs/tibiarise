@@ -128,12 +128,19 @@ function currentNameMappings(
 export function findUnrecognizedPlayerNames(
   players: PlayerData[],
   partyMembers: RosterInput,
+  partyPlayerMappings?: StoredPlayerMappings | null,
 ) {
   const { byName } = indexRoster(partyMembers);
+  const known = new Set(
+    Object.keys(partyPlayerMappings ?? {}).map(normalizeName),
+  );
 
   return players
     .map((player) => player.name)
-    .filter((name) => !byName.has(normalizeName(name)));
+    .filter(
+      (name) =>
+        !byName.has(normalizeName(name)) && !known.has(normalizeName(name)),
+    );
 }
 
 export function getPlayerMappingOptions(
@@ -207,16 +214,59 @@ type HuntSessionWithRawData = {
 export function prepareMappedHuntSessions<T extends HuntSessionWithRawData>(
   sessions: T[],
   partyMembers: RosterInput = [],
+  partyPlayerMappings?: StoredPlayerMappings | null,
 ) {
   const index = indexRoster(partyMembers);
+
+  // Inherit explicit mappings across sessions within the same party as fallback,
+  // so mapping a player or former name in any hunt session applies to other
+  // sessions in the same party that do not have their own explicit mapping.
+  const inheritedSessionMappings: Record<string, unknown> = {};
+  for (const session of sessions) {
+    if (session.playerMappings && typeof session.playerMappings === "object") {
+      for (const [source, destination] of Object.entries(
+        session.playerMappings,
+      )) {
+        const key = normalizeName(source);
+        if (destination && !inheritedSessionMappings[key]) {
+          inheritedSessionMappings[key] = destination;
+        }
+      }
+    }
+  }
+
+  const effectivePartyMappings: Record<string, unknown> = {
+    ...inheritedSessionMappings,
+    ...(partyPlayerMappings && typeof partyPlayerMappings === "object"
+      ? Object.fromEntries(
+          Object.entries(partyPlayerMappings).map(([k, v]) => [
+            normalizeName(k),
+            v,
+          ]),
+        )
+      : {}),
+  };
+
   const preparedSessions = sessions.flatMap((session) => {
     if (!session.rawSessionData) return [];
     const parsed = parseSessionData(session.rawSessionData);
     if (typeof parsed === "string") return [];
 
+    const sessionSpecific =
+      session.playerMappings && typeof session.playerMappings === "object"
+        ? session.playerMappings
+        : {};
+
+    const mergedMappings = {
+      ...effectivePartyMappings,
+      ...Object.fromEntries(
+        Object.entries(sessionSpecific).map(([k, v]) => [normalizeName(k), v]),
+      ),
+    };
+
     const players = applyPartyPlayerMappings(
       parsed.players,
-      currentNameMappings(parsed.players, session.playerMappings, index),
+      currentNameMappings(parsed.players, mergedMappings, index),
     );
 
     return [
