@@ -11,7 +11,8 @@ export function isRiselingsEnabled(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
   const value = env.RISELINGS_ENABLED?.trim().toLowerCase();
-  return value === "1" || value === "true";
+  if (value === "0" || value === "false") return false;
+  return true;
 }
 
 type PetDb = Db & Pick<typeof prisma, "pet" | "petFeed">;
