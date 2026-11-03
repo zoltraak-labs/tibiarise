@@ -1766,8 +1766,8 @@
         "description": "Manage how your data is displayed publicly."
       },
       "profitVisibility": {
-        "label": "Show profits on homepage",
-        "description": "Allow your recent hunt profits to appear in the live ticker on the homepage."
+        "label": "Show profit publicly",
+        "description": "Allow your hunt profits to appear on the homepage feed and on your public character profile."
       },
       "gdpr": {
         "title": "Personal data & privacy",

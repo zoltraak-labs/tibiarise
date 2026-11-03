@@ -1766,8 +1766,8 @@
         "description": "Ajuste o que será exibido publicamente sobre seus dados."
       },
       "profitVisibility": {
-        "label": "Mostrar profit no feed público",
-        "description": "Permite que os profits de suas hunts apareçam no live ticker público da homepage."
+        "label": "Mostrar profit público",
+        "description": "Permite que os profits de suas hunts apareçam no feed da homepage e no perfil público dos seus personagens."
       },
       "gdpr": {
         "title": "Dados pessoais & privacidade",

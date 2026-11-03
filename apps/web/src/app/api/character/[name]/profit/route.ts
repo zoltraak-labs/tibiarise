@@ -44,8 +44,9 @@ export async function GET(
         session.user.email === character.user.email,
     );
 
-    // If profit is hidden and viewer is not the owner, don't expose profit
-    if (!isViewerOwner && !character.user?.showProfitOnHome) {
+    // Profit on the character profile is opt-in; require showProfitOnHome regardless of viewer
+    // (owners manage private profit via /dashboard/profit-manager)
+    if (!character.user?.showProfitOnHome) {
       return NextResponse.json(
         { hidden: true, message: "Profit is private for this character" },
         { status: 200 },
