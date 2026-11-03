@@ -23,24 +23,41 @@ async function _getHomeStats() {
 
     if (latestKey) {
       const result: any[] = await prisma.$queryRaw`
-            SELECT
-                c.id,
-                c.name as "characterName",
-                de."xpGained" as "value",
-                de.level,
-                c.vocation as "vocation",
-                ci.id as "photoId",
-                ci.url as "photoUrl"
-            FROM "DailyExperience" de
-            JOIN "Character" c ON de."characterId" = c.id
-            LEFT JOIN "CharacterImage" ci
-                ON ci."characterId" = c.id
-                AND ci.kind = 'avatar'
-                AND ci.status = 'visible'
-            WHERE de."dateKey" = ${latestKey}
-              AND de."spanDays" = 1
-              AND de."xpGained" > 0
-            ORDER BY de."xpGained" DESC
+            WITH top_candidates AS (
+              SELECT
+                  c.id,
+                  c.name as "characterName",
+                  de."xpGained" as "value",
+                  de.level,
+                  c.vocation as "vocation",
+                  ci.id as "photoId",
+                  ci.url as "photoUrl"
+              FROM "DailyExperience" de
+              JOIN "Character" c ON de."characterId" = c.id
+              LEFT JOIN "CharacterImage" ci
+                  ON ci."characterId" = c.id
+                  AND ci.kind = 'avatar'
+                  AND ci.status = 'visible'
+              WHERE de."dateKey" = ${latestKey}
+                AND de."spanDays" = 1
+                AND de."xpGained" > 0
+              ORDER BY de."xpGained" DESC
+              LIMIT 30
+            ),
+            deduped AS (
+              SELECT DISTINCT ON (lower("characterName"))
+                  id,
+                  "characterName",
+                  "value",
+                  level,
+                  "vocation",
+                  "photoId",
+                  "photoUrl"
+              FROM top_candidates
+              ORDER BY lower("characterName"), "value" DESC
+            )
+            SELECT * FROM deduped
+            ORDER BY "value" DESC
             LIMIT 3;
         `;
       topGainers = result;
