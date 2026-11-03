@@ -255,6 +255,7 @@ model Party {
     inviteCode   String        @unique @default(cuid())
     isActive     Boolean       @default(true)
     maxMembers   Int           @default(5)
+    playerMappings Json?
     createdBy    String
     createdAt    DateTime      @default(now())
     updatedAt    DateTime      @updatedAt
