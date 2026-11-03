@@ -51,14 +51,14 @@ interface HuntSessionCreateArgs {
   };
 }
 
-export async function persistHuntSession(
-  create: (args: HuntSessionCreateArgs) => Promise<unknown>,
+export async function persistHuntSession<T = unknown>(
+  create: (args: HuntSessionCreateArgs) => Promise<T>,
   partyId: string,
   partyMembers: Array<string | PartyRosterMember>,
   rawInput: unknown,
   /** Set by the companion app so one copied session is saved once. */
   options: { sessionKey?: string } = {},
-) {
+): Promise<T> {
   const parsedInput = addHuntSessionSchema.safeParse(rawInput);
   if (!parsedInput.success) {
     throw new HuntSessionValidationError("Invalid hunt session input");

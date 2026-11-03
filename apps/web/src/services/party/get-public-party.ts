@@ -74,6 +74,7 @@ interface ProjectableParty {
   slug: string;
   createdAt: Date | string;
   publicView?: PartyKind | null;
+  playerMappings?: unknown;
   members: Array<{
     isLeader: boolean;
     character: {
