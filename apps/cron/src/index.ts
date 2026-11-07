@@ -11,11 +11,13 @@ import { runMergeDuplicates } from "./merge-duplicate-characters";
 import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { runPetFeed } from "./pet-feed";
 import { seedPlayersExperience } from "./seed-experience";
+import { computeWorldRankings } from "./world-rankings";
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
   return executeCommand(args[0] ?? "seed", {
     jobs: {
       seed: seedPlayersExperience,
+      rankings: () => computeWorldRankings(),
       achievements: () => runAchievements(),
       "pet-feed": () => runPetFeed(),
       cleanup,
