@@ -4,8 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
-import { OMIT_FROM_PRIVATE, omitMessages } from "@/i18n/client-messages";
 import Providers from "@/components/utils/providers/providers";
+import { OMIT_FROM_PRIVATE, omitMessages } from "@/i18n/client-messages";
 
 /**
  * Fallback title for account pages that declare none ("Minha conta ·

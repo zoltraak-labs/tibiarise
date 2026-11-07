@@ -48,9 +48,7 @@ export default async function PublicLayout({
   const messages = await getMessages();
 
   return (
-    <NextIntlClientProvider
-      messages={omitMessages(messages, OMIT_FROM_PUBLIC)}
-    >
+    <NextIntlClientProvider messages={omitMessages(messages, OMIT_FROM_PUBLIC)}>
       <WebsiteJsonLd />
       <Providers>
         <UnifiedShell>
