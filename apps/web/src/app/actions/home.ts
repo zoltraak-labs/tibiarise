@@ -8,6 +8,36 @@ import {
   characterImageUrl,
 } from "@/services/character-images/storage";
 
+const ALL_WORLDS = "all";
+
+/** TibiaData pvp_type values in the order the home filter lists them. */
+const PVP_TYPE_ORDER = [
+  "Open PvP",
+  "Optional PvP",
+  "Hardcore PvP",
+  "Retro Open PvP",
+  "Retro Hardcore PvP",
+];
+
+function pvpTypeRank(pvpType: string): number {
+  const index = PVP_TYPE_ORDER.indexOf(pvpType);
+  return index === -1 ? PVP_TYPE_ORDER.length : index;
+}
+
+export interface TopGainer {
+  id: string;
+  characterName: string;
+  value: number;
+  level: number;
+  vocation: string | null;
+  photoUrl: string | null;
+}
+
+export interface PvpTypeGainers {
+  pvpType: string;
+  gainers: TopGainer[];
+}
+
 async function _getHomeStats() {
   try {
     // 1. Top 3 gainers of the newest closed server-save cycle. Open cycles
@@ -19,49 +49,80 @@ async function _getHomeStats() {
     `;
     const latestKey = latest?.key ?? null;
 
-    let topGainers: any[] = [];
+    // One top 3 for all worlds plus one per PvP type, so the card can filter
+    // without another request. Each lateral reads the (dateKey, xpGained)
+    // index and stops after 30 rows of its group.
+    let gainerRows: any[] = [];
 
     if (latestKey) {
-      const result: any[] = await prisma.$queryRaw`
-            WITH top_candidates AS (
-              SELECT
-                  c.id,
-                  c.name as "characterName",
-                  de."xpGained" as "value",
-                  de.level,
-                  c.vocation as "vocation",
-                  ci.id as "photoId",
-                  ci.url as "photoUrl"
-              FROM "DailyExperience" de
-              JOIN "Character" c ON de."characterId" = c.id
-              LEFT JOIN "CharacterImage" ci
-                  ON ci."characterId" = c.id
-                  AND ci.kind = 'avatar'
-                  AND ci.status = 'visible'
-              WHERE de."dateKey" = ${latestKey}
-                AND de."spanDays" = 1
-                AND de."xpGained" > 0
-              ORDER BY de."xpGained" DESC
-              LIMIT 30
-            ),
-            deduped AS (
-              SELECT DISTINCT ON (lower("characterName"))
-                  id,
-                  "characterName",
-                  "value",
-                  level,
-                  "vocation",
-                  "photoId",
-                  "photoUrl"
-              FROM top_candidates
-              ORDER BY lower("characterName"), "value" DESC
+      gainerRows = await prisma.$queryRaw`
+            WITH groups AS (
+              SELECT ${ALL_WORLDS}::text AS "pvpType"
+              UNION ALL
+              SELECT DISTINCT "pvpType" FROM "World"
             )
-            SELECT * FROM deduped
-            ORDER BY "value" DESC
-            LIMIT 3;
+            SELECT g."pvpType" AS "group", top.*
+            FROM groups g
+            CROSS JOIN LATERAL (
+              SELECT * FROM (
+                SELECT DISTINCT ON (lower(c.name))
+                    c.id,
+                    c.name AS "characterName",
+                    de."xpGained" AS "value",
+                    de.level,
+                    c.vocation AS "vocation",
+                    ci.id AS "photoId",
+                    ci.url AS "photoUrl"
+                FROM (
+                  SELECT d."characterId", d."xpGained", d.level
+                  FROM "DailyExperience" d
+                  WHERE d."dateKey" = ${latestKey}
+                    AND d."spanDays" = 1
+                    AND d."xpGained" > 0
+                    AND (
+                      g."pvpType" = ${ALL_WORLDS}
+                      OR d.world IN (
+                        SELECT w.name FROM "World" w
+                        WHERE w."pvpType" = g."pvpType"
+                      )
+                    )
+                  ORDER BY d."xpGained" DESC
+                  LIMIT 30
+                ) de
+                JOIN "Character" c ON de."characterId" = c.id
+                LEFT JOIN "CharacterImage" ci
+                    ON ci."characterId" = c.id
+                    AND ci.kind = 'avatar'
+                    AND ci.status = 'visible'
+                ORDER BY lower(c.name), de."xpGained" DESC
+              ) deduped
+              ORDER BY "value" DESC
+              LIMIT 3
+            ) top
+            ORDER BY g."pvpType", top."value" DESC;
         `;
-      topGainers = result;
     }
+
+    const gainersByGroup = new Map<string, TopGainer[]>();
+    for (const g of gainerRows) {
+      const list = gainersByGroup.get(g.group) ?? [];
+      list.push({
+        id: g.id,
+        characterName: g.characterName,
+        value: Number(g.value),
+        level: g.level,
+        vocation: (g.vocation as string | null) ?? null,
+        photoUrl: g.photoId
+          ? characterImageUrl({ id: g.photoId, url: g.photoUrl })
+          : null,
+      });
+      gainersByGroup.set(g.group, list);
+    }
+    const topGainers = gainersByGroup.get(ALL_WORLDS) ?? [];
+    gainersByGroup.delete(ALL_WORLDS);
+    const topGainersByPvpType = [...gainersByGroup]
+      .map(([pvpType, gainers]) => ({ pvpType, gainers }))
+      .sort((a, b) => pvpTypeRank(a.pvpType) - pvpTypeRank(b.pvpType));
 
     // 2. Highest Level
     const topLevelChar = await prisma.character.findFirst({
@@ -102,16 +163,8 @@ async function _getHomeStats() {
     });
 
     return {
-      topGainers: topGainers.map((g) => ({
-        id: g.id,
-        characterName: g.characterName,
-        value: Number(g.value),
-        level: g.level,
-        vocation: (g.vocation as string | null) ?? null,
-        photoUrl: g.photoId
-          ? characterImageUrl({ id: g.photoId, url: g.photoUrl })
-          : null,
-      })),
+      topGainers,
+      topGainersByPvpType,
       topLevel: topLevelChar
         ? {
             characterName: topLevelChar.name,
@@ -141,7 +194,7 @@ const getCachedHomeStats = unstable_cache(
   async () => {
     return _getHomeStats();
   },
-  ["home-stats-daily"],
+  ["home-stats-daily-v2"],
   {
     revalidate: 600, // Keep cached for 10 minutes
     tags: [CHARACTER_IMAGES_TAG],
@@ -153,7 +206,8 @@ export async function getHomeStats() {
     return await getCachedHomeStats();
   } catch {
     return {
-      topGainers: [],
+      topGainers: [] as TopGainer[],
+      topGainersByPvpType: [] as PvpTypeGainers[],
       topLevel: null,
       totalCharacters: 0,
       recentHunts: [],
