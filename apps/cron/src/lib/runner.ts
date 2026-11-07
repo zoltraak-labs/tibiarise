@@ -39,7 +39,17 @@ export type CronPostHog = {
   flush: () => Promise<void>;
 };
 
+/**
+ * Returns a release function when the job's lock was acquired, `null` when
+ * another run of the same job holds it.
+ */
+export type JobLock = (
+  job: ConcreteJob,
+) => Promise<(() => Promise<void>) | null>;
+
 export type RunnerDependencies = {
+  // Keeps two runs of the same job from overlapping. Omitted: no locking.
+  acquireLock?: JobLock;
   jobs: Record<ConcreteJob, () => Promise<JobResult>>;
   log: (record: LogRecord) => void;
   posthog?: CronPostHog;
@@ -107,6 +117,57 @@ async function runConcreteJob(
 ): Promise<number> {
   const now = dependencies.now ?? Date.now;
   const run = createJobRun(job, now, dependencies.createId);
+
+  let release: (() => Promise<void>) | null = null;
+  if (dependencies.acquireLock) {
+    try {
+      release = await dependencies.acquireLock(job);
+    } catch (error) {
+      dependencies.log({
+        ...run,
+        level: "error",
+        event: "cron.job.failed",
+        result: "exception",
+        durationMs: Math.max(0, now() - run.startedAt),
+        error,
+      });
+      dependencies.posthog?.captureException(error, {
+        job,
+        jobRunId: run.jobRunId,
+        result: "exception",
+        ...scheduleProperties(dependencies),
+      });
+      return 1;
+    }
+    if (!release) {
+      dependencies.log({
+        ...run,
+        level: "info",
+        event: "cron.job.skipped",
+        result: "skipped",
+        details: { reason: "skipped: already running" },
+      });
+      return 0;
+    }
+  }
+
+  try {
+    return await executeLockedJob(job, run, dependencies);
+  } finally {
+    try {
+      await release?.();
+    } catch (error) {
+      console.error(`Releasing the ${job} lock failed`, error);
+    }
+  }
+}
+
+async function executeLockedJob(
+  job: ConcreteJob,
+  run: JobRun,
+  dependencies: RunnerDependencies,
+): Promise<number> {
+  const now = dependencies.now ?? Date.now;
 
   dependencies.log({
     ...run,

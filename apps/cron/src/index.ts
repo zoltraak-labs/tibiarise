@@ -3,6 +3,7 @@ import { runAchievements } from "./achievements";
 import { backfillSnapshots } from "./backfill-snapshots";
 import { checkCharacterOwnership } from "./check-character-ownership";
 import { cleanup } from "./cleanup";
+import { createAdvisoryJobLock } from "./lib/job-lock";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
 import { executeCommand, parseBerlinHours } from "./lib/runner";
@@ -25,6 +26,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
     },
     log,
     posthog,
+    acquireLock: createAdvisoryJobLock(),
     scheduleLabel: process.env.CRON_SCHEDULE_LABEL,
     berlinHours: parseBerlinHours(args.slice(1)),
   });
