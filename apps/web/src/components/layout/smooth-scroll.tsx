@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -50,12 +51,14 @@ function RouteReset() {
  * prefers-reduced-motion turns the smoothing off.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
+  const reduceMotion = useReducedMotion();
   return (
     <ReactLenis
       root
       options={{
         lerp: 0.11,
-        smoothWheel: true,
+        // Reduced motion: native wheel scrolling, no easing.
+        smoothWheel: !reduceMotion,
         allowNestedScroll: true,
         anchors: { offset: -88 },
       }}

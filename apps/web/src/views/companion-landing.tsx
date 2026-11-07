@@ -262,7 +262,7 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
       />
       <div className="flex flex-col items-start gap-6">
         <motion.span
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 1, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE }}
           className="inline-flex items-center gap-2 rounded-full border border-border bg-paper-2 px-3 py-[5px] text-[13px] text-ink-3"
@@ -280,7 +280,7 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
               {/* The accent sentence always starts on its own line. */}
               {index === accentFrom && <br />}
               <motion.span
-                initial={{ opacity: 0, y: "0.4em", filter: "blur(8px)" }}
+                initial={{ opacity: 1, y: "0.4em", filter: "blur(8px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{
                   duration: 0.8,
@@ -298,7 +298,7 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
           ))}
         </h1>
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.5 }}
           className="max-w-[560px] text-[18px] leading-relaxed text-ink-3"
@@ -306,7 +306,7 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
           {t("subtitle")}
         </motion.p>
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.62 }}
           className="flex flex-wrap items-center gap-3"
@@ -325,7 +325,7 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
           </a>
         </motion.div>
         <motion.p
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.8 }}
           className="text-[13px] text-ink-3"
@@ -335,7 +335,7 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
       </div>
       <motion.div
         style={{ y: stackY }}
-        initial={{ opacity: 0, y: 40 }}
+        initial={{ opacity: 1, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: EASE, delay: 0.35 }}
         className="mx-auto w-full max-w-[460px]"
