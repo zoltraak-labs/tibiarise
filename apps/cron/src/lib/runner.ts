@@ -12,6 +12,7 @@ import {
  */
 export type ConcreteJob =
   | "seed"
+  | "rankings"
   | "achievements"
   | "pet-feed"
   | "cleanup"
@@ -39,7 +40,17 @@ export type CronPostHog = {
   flush: () => Promise<void>;
 };
 
+/**
+ * Returns a release function when the job's lock was acquired, `null` when
+ * another run of the same job holds it.
+ */
+export type JobLock = (
+  job: ConcreteJob,
+) => Promise<(() => Promise<void>) | null>;
+
 export type RunnerDependencies = {
+  // Keeps two runs of the same job from overlapping. Omitted: no locking.
+  acquireLock?: JobLock;
   jobs: Record<ConcreteJob, () => Promise<JobResult>>;
   log: (record: LogRecord) => void;
   posthog?: CronPostHog;
@@ -85,6 +96,7 @@ function scheduleProperties(
 function isCommand(command: string): command is Command {
   return (
     command === "seed" ||
+    command === "rankings" ||
     command === "achievements" ||
     command === "pet-feed" ||
     command === "cleanup" ||
@@ -104,9 +116,68 @@ function classifyResult(result: JobResult): CronResult {
 async function runConcreteJob(
   job: ConcreteJob,
   dependencies: RunnerDependencies,
+  // `chain` lists the jobs that would follow this one. When the lock is held
+  // they are not run, and `outcome.skipped` tells the caller.
+  chain: ConcreteJob[] = [],
+  outcome: { skipped: boolean } = { skipped: false },
 ): Promise<number> {
   const now = dependencies.now ?? Date.now;
   const run = createJobRun(job, now, dependencies.createId);
+
+  let release: (() => Promise<void>) | null = null;
+  if (dependencies.acquireLock) {
+    try {
+      release = await dependencies.acquireLock(job);
+    } catch (error) {
+      dependencies.log({
+        ...run,
+        level: "error",
+        event: "cron.job.failed",
+        result: "exception",
+        durationMs: Math.max(0, now() - run.startedAt),
+        error,
+      });
+      dependencies.posthog?.captureException(error, {
+        job,
+        jobRunId: run.jobRunId,
+        result: "exception",
+        ...scheduleProperties(dependencies),
+      });
+      return 1;
+    }
+    if (!release) {
+      dependencies.log({
+        ...run,
+        level: "info",
+        event: "cron.job.skipped",
+        result: "skipped",
+        details: {
+          reason: "skipped: already running",
+          ...(chain.length > 0 ? { chainSkipped: chain } : {}),
+        },
+      });
+      outcome.skipped = true;
+      return 0;
+    }
+  }
+
+  try {
+    return await executeLockedJob(job, run, dependencies);
+  } finally {
+    try {
+      await release?.();
+    } catch (error) {
+      console.error(`Releasing the ${job} lock failed`, error);
+    }
+  }
+}
+
+async function executeLockedJob(
+  job: ConcreteJob,
+  run: JobRun,
+  dependencies: RunnerDependencies,
+): Promise<number> {
+  const now = dependencies.now ?? Date.now;
 
   dependencies.log({
     ...run,
@@ -195,7 +266,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, achievements, pet-feed, cleanup, ownership, renames, backfill, merge-duplicates, all`,
+    `Unknown job: ${command}. Available jobs: seed, rankings, achievements, pet-feed, cleanup, ownership, renames, backfill, merge-duplicates, all`,
   );
 
   dependencies.log({
@@ -231,6 +302,7 @@ export async function executeCommand(
   } else if (command === "all") {
     const results = [
       await runConcreteJob("seed", dependencies),
+      await runConcreteJob("rankings", dependencies),
       await runConcreteJob("achievements", dependencies),
       await runConcreteJob("pet-feed", dependencies),
       await runConcreteJob("cleanup", dependencies),
@@ -238,12 +310,24 @@ export async function executeCommand(
     exitCode = results.some((result) => result !== 0) ? 1 : 0;
   } else if (command === "seed") {
     // The server save is the trigger: count it right after it is ingested.
-    exitCode = await runConcreteJob("seed", dependencies);
-    if (exitCode === 0) {
+    // A seed skipped because another run holds its lock is still being
+    // written by that run, whose own chain counts it once it finishes.
+    const seedOutcome = { skipped: false };
+    exitCode = await runConcreteJob(
+      "seed",
+      dependencies,
+      ["rankings", "achievements", "pet-feed"],
+      seedOutcome,
+    );
+    if (!seedOutcome.skipped && exitCode === 0) {
+      // A failed ranking rebuild keeps the previous rankings: it must not
+      // hold back the achievements and the pet feed, but it fails the command.
+      const rankingsExit = await runConcreteJob("rankings", dependencies);
       exitCode = await runConcreteJob("achievements", dependencies);
-    }
-    if (exitCode === 0) {
-      exitCode = await runConcreteJob("pet-feed", dependencies);
+      if (exitCode === 0) {
+        exitCode = await runConcreteJob("pet-feed", dependencies);
+      }
+      if (rankingsExit !== 0) exitCode = rankingsExit;
     }
   } else {
     exitCode = await runConcreteJob(command, dependencies);

@@ -1,10 +1,8 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSessionUserId } from "@/lib/session-user";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
-import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
+import { revalidateCharacters } from "@/services/character/character-cache";
 import {
   clearOwnerData,
   clearPreviousOwnerData,
@@ -41,8 +39,7 @@ export async function clearPreviousOwnerDataAction(
   });
   if (keys === null) return { ok: false };
 
-  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+  await revalidateCharacters([characterId]);
   await deleteStoredImages(keys);
   return { ok: true };
 }
@@ -81,8 +78,7 @@ export async function removeCharacterAction(
   });
   if (keys === null) return { ok: false };
 
-  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+  await revalidateCharacters([characterId]);
   await deleteStoredImages(keys);
   return { ok: true };
 }
