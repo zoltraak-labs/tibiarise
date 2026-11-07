@@ -1,5 +1,4 @@
 import { tibiaDataEndpoint } from "@tibiarise/shared";
-import { revalidateTag } from "next/cache";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
@@ -7,7 +6,7 @@ import { hatchPetOnVerification } from "@/domains/pet/hatch";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import type { TibiaDataCharacter } from "@/models/tibia-data.model";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { revalidateCharacterNames } from "@/services/character/character-cache";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
 import { findCharacterForVerification } from "./find-character";
@@ -334,7 +333,7 @@ export async function PUT(
       throw error;
     }
 
-    revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+    revalidateCharacterNames([canonicalName, ...formerNames]);
 
     return NextResponse.json({
       message: "Verification code accepted. Character verified.",

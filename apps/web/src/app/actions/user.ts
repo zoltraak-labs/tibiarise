@@ -1,10 +1,9 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
-import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
+import { revalidateCharacters } from "@/services/character/character-cache";
 import {
   clearOwnerData,
   clearPreviousOwnerData,
@@ -192,6 +191,19 @@ export async function deleteUserAccountAction() {
   // 2. Delete the user's own data and unlink their characters. Characters are
   // public, cron-scraped Tibia data with experience history that other
   // visitors still read, so they stay, just without an owner.
+  // Characters whose cached profile changes: theirs, and the ones they sold.
+  const affectedCharacterIds = (
+    await prisma.character.findMany({
+      where: {
+        OR: [
+          { userId },
+          { previousOwnerId: userId },
+          { lapsedOwnerId: userId },
+        ],
+      },
+      select: { id: true },
+    })
+  ).map((character) => character.id);
   const blobKeys = await prisma.$transaction(async (tx) => {
     // A. Find all parties created by this user
     const userParties = await tx.party.findMany({
@@ -277,8 +289,7 @@ export async function deleteUserAccountAction() {
 
   // Files go only after the commit, so a rollback keeps them.
   await deleteStoredImages(blobKeys);
-  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+  await revalidateCharacters(affectedCharacterIds);
 
   return { success: true };
 }

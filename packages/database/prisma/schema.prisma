@@ -64,6 +64,7 @@ model Character {
     @@index([world])
     @@index([userId])
     @@index([formerNames], type: Gin)
+    @@index([level(sort: Desc)])
 }
 
 enum CharacterImageKind {
@@ -243,6 +244,42 @@ model DailyExperience {
     @@index([date])
     @@index([world, dateKey])
     @@index([dateKey, xpGained(sort: Desc)])
+}
+
+/// Top 100 gainers of a world and period (daily | weekly | monthly), rebuilt
+/// by the `rankings` cron job after each server save. The site reads this
+/// instead of aggregating DailyExperience per request. No relation to
+/// Character on purpose: a merge or delete must never be blocked by it, and
+/// the next run drops stale rows.
+model WorldRanking {
+    id               String   @id @default(uuid())
+    world            String
+    period           String
+    rank             Int
+    characterId      String
+    characterName    String
+    vocation         String?
+    level            Int
+    experienceGained BigInt
+    computedAt       DateTime @default(now())
+
+    @@unique([world, period, rank])
+    @@index([characterId])
+}
+
+/// One row per (world, period) the job computed, even when nobody gained
+/// XP. Tells readers "computed, empty" apart from "never computed", where
+/// they fall back to the live query.
+model WorldRankingRun {
+    world           String
+    period          String
+    /// Closing dateKey of the window the rows cover.
+    toKey           String
+    /// Newest DailyExperience.updatedAt inside the window.
+    sourceUpdatedAt DateTime?
+    computedAt      DateTime  @default(now())
+
+    @@id([world, period])
 }
 
 model Party {

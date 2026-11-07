@@ -23,6 +23,7 @@ import type {
 } from "@/models/character-data.model";
 import type { TibiaDataCharacterEndpoint } from "@/models/tibia-data.model";
 import { characterImageUrl } from "@/services/character-images/storage";
+import { characterTag } from "./character-cache";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -295,10 +296,17 @@ async function fetchCharacterProfile(
   };
 }
 
-export const CHARACTER_PROFILE_TAG = "character-profile";
-
-export const getCharacterProfile = unstable_cache(
-  fetchCharacterProfile,
-  ["character-profile"],
-  { revalidate: 300, tags: [CHARACTER_PROFILE_TAG] },
-);
+/**
+ * Cached per character: the tag is `character:<name>`, so an upload or a
+ * verification expires that one profile instead of all of them. The cache is
+ * built per call because `unstable_cache` tags are fixed when it is created.
+ */
+export function getCharacterProfile(
+  name: string,
+  page = 1,
+): Promise<CharacterProfileData | null> {
+  return unstable_cache(fetchCharacterProfile, ["character-profile"], {
+    revalidate: 300,
+    tags: [characterTag(name)],
+  })(name, page);
+}
