@@ -55,12 +55,6 @@ export function getCharacterImageStore(): CharacterImageStore | null {
 }
 
 /** Public URL for a stored image row, whichever backend holds it. */
-/**
- * Cache tag for lists that show character photos (rankings, home). The image
- * route revalidates it so a new or removed photo shows up right away.
- */
-export const CHARACTER_IMAGES_TAG = "character-images";
-
 export function characterImageUrl(row: {
   id: string;
   url: string | null;

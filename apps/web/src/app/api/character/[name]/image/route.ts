@@ -1,17 +1,15 @@
-import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { getSessionUserId } from "@/lib/session-user";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { revalidateCharacters } from "@/services/character/character-cache";
 import {
   CharacterImageError,
   type CharacterImageKind,
   processCharacterImage,
 } from "@/services/character-images/process-image";
 import {
-  CHARACTER_IMAGES_TAG,
   characterImageUrl,
   getCharacterImageStore,
 } from "@/services/character-images/storage";
@@ -153,8 +151,7 @@ export async function POST(
 
     // Expire now: the old file is already gone, so a stale profile would
     // point at a broken image.
-    revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-    revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+    await revalidateCharacters([characterId]);
     return NextResponse.json({ id: saved.id, url: characterImageUrl(saved) });
   } catch (error) {
     // Stored but not saved: remove the file so it doesn't linger.
@@ -212,7 +209,6 @@ export async function DELETE(
       });
     }
   }
-  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-  revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+  await revalidateCharacters([owned.character.id]);
   return NextResponse.json({ ok: true });
 }
