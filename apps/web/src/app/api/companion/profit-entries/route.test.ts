@@ -30,11 +30,7 @@ const request = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
-type Where = {
-  userId?: string;
-  verified?: boolean;
-  name?: { equals?: string; mode?: string };
-};
+type Where = { id?: string; userId?: string; verified?: boolean };
 
 // user-1 owns the verified character "Local Knight" on Antica. The fake
 // answers like the database would for that query.
@@ -49,13 +45,15 @@ function setup({
     db: {
       character: {
         findFirst: async ({ where }: { where: Where }) =>
+          where.id === "char-1" &&
           where.userId === "user-1" &&
-          where.verified === true &&
-          where.name?.mode === "insensitive" &&
-          where.name.equals?.toLowerCase() === "local knight"
+          where.verified === true
             ? { id: "char-1", world: "Antica" }
             : null,
       },
+      // lower("name") = lower($1): "Local Knight" whatever the casing.
+      $queryRaw: async (_query: TemplateStringsArray, name: string) =>
+        name.toLowerCase() === "local knight" ? [{ id: "char-1" }] : [],
       profitEntry: {
         create: async (args: { data: Record<string, unknown> }) => {
           if (existing) {

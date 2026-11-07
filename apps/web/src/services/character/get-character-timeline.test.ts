@@ -12,8 +12,9 @@ function fakeDb(rows: Row[], hidden: string[] = ["DEATH_PVE", "DEATH_PVP"]) {
   let query: { where: Record<string, unknown>; take: number } | undefined;
   const db = {
     character: {
-      findFirst: async () => ({ id: "c1", timelineHiddenTypes: hidden }),
+      findUnique: async () => ({ id: "c1", timelineHiddenTypes: hidden }),
     },
+    $queryRaw: async () => [{ id: "c1" }],
     characterEvent: {
       findMany: async (args: {
         where: Record<string, unknown>;
@@ -30,7 +31,7 @@ function fakeDb(rows: Row[], hidden: string[] = ["DEATH_PVE", "DEATH_PVP"]) {
 const at = (minute: number) => new Date(Date.UTC(2026, 9, 28, 21, minute));
 
 test("an unknown character has no timeline", async () => {
-  const db = { character: { findFirst: async () => null } } as never;
+  const db = { $queryRaw: async () => [] } as never;
   assert.equal(await getCharacterTimeline("Nobody", {}, db), null);
 });
 
