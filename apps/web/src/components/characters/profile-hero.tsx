@@ -15,6 +15,7 @@ import moment from "moment";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import {
   type AppLocale,
   calendarDay,
@@ -60,6 +61,10 @@ function ShareMenu({ name }: { name: string }) {
   const imageUrl = `/api/og/levelup/${encodeURIComponent(name)}?locale=${locale}`;
 
   const copyLink = async () => {
+    track("share_action", {
+      surface: "character_profile",
+      action: "copy_link",
+    });
     try {
       await navigator.clipboard.writeText(window.location.href);
       toast.success(t("copied"));
@@ -88,7 +93,16 @@ function ShareMenu({ name }: { name: string }) {
           {t("copyLink")}
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="min-h-11">
-          <a href={imageUrl} download={`tibiarise-${name}.png`}>
+          <a
+            href={imageUrl}
+            download={`tibiarise-${name}.png`}
+            onClick={() =>
+              track("share_action", {
+                surface: "og_card",
+                action: "download",
+              })
+            }
+          >
             {t("downloadImage")}
           </a>
         </DropdownMenuItem>

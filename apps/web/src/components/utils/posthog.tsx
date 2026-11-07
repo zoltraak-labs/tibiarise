@@ -45,10 +45,16 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     // surveys from popping up on top of it: only one prompt at a time.
     const consentDecided = isConsentDecided(consentCookie);
 
+    // Starts opted out and in memory: no cookie or localStorage is written and
+    // nothing is sent until the visitor accepts. Events go through the
+    // first-party /ingest rewrite (next.config.mjs) so ad blockers do not drop
+    // them.
     posthog.init(key, {
-      api_host:
-        process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
-      person_profiles: "always", // or 'always' to create profiles for anonymous users as well
+      api_host: "/ingest",
+      ui_host: "https://us.posthog.com",
+      person_profiles: "identified_only",
+      opt_out_capturing_by_default: true,
+      persistence: hasConsent ? "localStorage+cookie" : "memory",
       // PostHogPageView below captures every route, the first one included;
       // the automatic capture would count the first page twice.
       capture_pageview: false,
@@ -63,8 +69,11 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       },
     });
 
-    if (!hasConsent) {
-      posthog.opt_out_capturing();
+    // opt_out_capturing_by_default also applies to returning visitors who
+    // already accepted. posthog-js remembers an opt-in itself, and every
+    // opt_in_capturing() call sends an $opt_in event, so only call it once.
+    if (hasConsent && !posthog.has_opted_in_capturing()) {
+      posthog.opt_in_capturing();
     }
 
     // Listen to updates
@@ -74,9 +83,16 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       // The banner is gone now; surveys may show from here on.
       posthog.set_config({ disable_surveys_automatic_display: false });
       if (consentActive) {
-        posthog.opt_in_capturing();
+        posthog.set_config({
+          persistence: "localStorage+cookie",
+          capture_heatmaps: true,
+          capture_pageleave: true,
+          capture_performance: true,
+        });
+        if (!posthog.has_opted_in_capturing()) posthog.opt_in_capturing();
       } else {
         posthog.opt_out_capturing();
+        posthog.set_config({ persistence: "memory" });
       }
     };
 

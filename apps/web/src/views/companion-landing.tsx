@@ -32,6 +32,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { CountUp } from "@/components/shared/count-up";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -93,15 +94,18 @@ function Reveal({
 function DownloadButton({
   href,
   label,
+  location,
   className,
 }: {
   href: string;
   label: string;
+  location: "hero" | "final";
   className?: string;
 }) {
   return (
     <a
       href={href}
+      onClick={() => track("companion_download_clicked", { location })}
       className={cn(
         "press group inline-flex h-[52px] items-center gap-2.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-[#0D0E10] shadow-[0_8px_32px_-8px_rgba(140,141,255,0.7)] hover:shadow-[0_10px_44px_-6px_rgba(140,141,255,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         className,
@@ -307,7 +311,11 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
           transition={{ duration: 0.8, ease: EASE, delay: 0.62 }}
           className="flex flex-wrap items-center gap-3"
         >
-          <DownloadButton href={downloadUrl} label={t("download")} />
+          <DownloadButton
+            href={downloadUrl}
+            label={t("download")}
+            location="hero"
+          />
           <a
             href="#video"
             className="press inline-flex h-[52px] items-center gap-2 rounded-full border border-border-strong px-5 text-[15px] font-medium text-ink hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -1014,7 +1022,11 @@ function FinalCta({ downloadUrl, version, size }: Omit<Props, "video">) {
         <p className="max-w-[480px] text-[17px] text-[#9A9DA5]">
           {t("cta.subtitle")}
         </p>
-        <DownloadButton href={downloadUrl} label={t("hero.download")} />
+        <DownloadButton
+          href={downloadUrl}
+          label={t("hero.download")}
+          location="final"
+        />
         <p className="text-[13px] text-[#9A9DA5]">
           {t("cta.note", { version, size })}
         </p>
