@@ -5,6 +5,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { TooltipProvider } from "@tibiarise/ui";
+import { MotionConfig } from "framer-motion";
 import { SessionProvider } from "next-auth/react";
 import { AnalyticsIdentity } from "../analytics-identity";
 import { PostHogProvider } from "../posthog";
