@@ -12,7 +12,7 @@ import {
 } from "@/domains/party-tracking/player-mapping";
 import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
-import { indexableCutoffDateKey, isCharacterIndexable } from "@/lib/indexing";
+import { isCharacterIndexable } from "@/lib/indexing";
 import { getSeoContractCharacterProfile } from "@/lib/seo-contract-fixtures";
 import type {
   AchievementData,
@@ -204,7 +204,6 @@ async function fetchCharacterProfile(
     imageRows,
     lastPartyHunt,
     achievements,
-    recentSnapshots,
   ] = await Promise.all([
     prisma.dailyExperience.findMany({
       where: { characterId: character.id },
@@ -237,12 +236,6 @@ async function fetchCharacterProfile(
       character.trackedDays,
       character.featuredAchievements,
     ).catch(() => undefined),
-    prisma.dailyExperience.count({
-      where: {
-        characterId: character.id,
-        dateKey: { gte: indexableCutoffDateKey() },
-      },
-    }),
   ]);
 
   const days = mapExperienceTable(rawRows.slice(0, PAGE_SIZE + 1).reverse());
@@ -294,7 +287,11 @@ async function fetchCharacterProfile(
     achievements,
     pagination: { page, pageSize: PAGE_SIZE, total, hasMore },
     indexEligible:
-      experienceTable.length > 0 && isCharacterIndexable(recentSnapshots),
+      experienceTable.length > 0 &&
+      isCharacterIndexable({
+        trackedDays: character.trackedDays,
+        updatedAt: character.updatedAt,
+      }),
   };
 }
 
