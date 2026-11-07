@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { track } from "@/lib/analytics";
 
 export interface CompanionDevice {
   id: string;
@@ -57,7 +58,10 @@ export function useConfirmCompanionCode() {
       });
       if (!response.ok) return failWith(response);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: DEVICES_KEY }),
+    onSuccess: () => {
+      track("companion_paired");
+      return queryClient.invalidateQueries({ queryKey: DEVICES_KEY });
+    },
   });
 }
 

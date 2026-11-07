@@ -26,6 +26,7 @@ import {
   MECHANIC_MAX_INTERVAL_SECONDS,
   PARTICIPANT_HEARTBEAT_MS,
 } from "@/domains/boss-room";
+import { track } from "@/lib/analytics";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 
 const MECHANIC_COLORS = ["#FF8FC4", "#8C8DFF", "#F6D365"] as const;
@@ -296,7 +297,10 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
     else
       joinRoom()
         .then((next) => {
-          if (!cancelled && next) setSeat(next);
+          if (!cancelled && next) {
+            setSeat(next);
+            track("boss_room_joined", { via: "invite_link" });
+          }
         })
         .catch(() => {});
 

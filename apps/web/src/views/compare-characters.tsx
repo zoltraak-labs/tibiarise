@@ -29,6 +29,7 @@ import {
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
+import { track } from "@/lib/analytics";
 import {
   type AppLocale,
   formatCompact,
@@ -365,6 +366,7 @@ export default function CompareCharactersView() {
   const locale = useLocale() as AppLocale;
 
   const onSubmit = (data: FormValues) => {
+    track("tool_used", { tool: "compare_characters" });
     setSwapped(false);
     setFirstCharacter(data.firstCharacter.trim());
     setSecondCharacter(data.secondCharacter.trim());
