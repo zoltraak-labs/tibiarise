@@ -302,7 +302,7 @@ function RankingSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3">
-        {[228, 260, 228].map((height, i) => (
+        {[282, 319, 282].map((height, i) => (
           <Skeleton
             key={i}
             className={cn(
@@ -315,7 +315,7 @@ function RankingSkeleton({ label }: { label: string }) {
       </div>
       <div className="flex flex-col gap-1 rounded-[32px] bg-paper-2 px-4 pb-5 pt-4 shadow-[var(--shadow)]">
         <Skeleton className="mb-3 ml-2.5 mt-1.5 h-5 w-56" />
-        {Array.from({ length: 8 }).map((_, i) => (
+        {Array.from({ length: 12 }).map((_, i) => (
           <Skeleton key={i} className="h-[50px] w-full" />
         ))}
       </div>
