@@ -31,6 +31,7 @@ import { getCreatureDetails } from "@/app/actions/charm-finder";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { CHARMS } from "@/data/charms";
+import { track } from "@/lib/analytics";
 import { normalizeCreature } from "@/lib/charm-finder/normalize";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -244,6 +245,7 @@ export default function CharmFinderView() {
       return;
     }
 
+    track("tool_used", { tool: "charm_finder" });
     setIsAnalyzing(true);
     setHasAnalyzed(true);
     setAnalysisError(null);

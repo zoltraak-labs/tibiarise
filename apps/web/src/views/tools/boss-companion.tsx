@@ -11,6 +11,7 @@ import {
   MECHANIC_MAX_INTERVAL_SECONDS,
 } from "@/domains/boss-room";
 import { useRouter } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 
 interface DraftMechanic {
   name: string;
@@ -101,6 +102,9 @@ export default function BossCompanionView() {
       // Keep the host token locally so this browser is recognised as the host.
       localStorage.setItem(`rise-host-${data.inviteCode}`, data.hostToken);
 
+      track("boss_room_created", {
+        mechanics_count: parsed.data.mechanics.length,
+      });
       const roomPath = `/tools/boss-companion/${data.inviteCode}`;
       try {
         await navigator.clipboard.writeText(
@@ -128,6 +132,7 @@ export default function BossCompanionView() {
       toast.error(tl("joinError"));
       return;
     }
+    track("boss_room_joined", { via: "code" });
     router.push(`/tools/boss-companion/${ROOM_CODE_PREFIX}${suffix}`);
   };
 

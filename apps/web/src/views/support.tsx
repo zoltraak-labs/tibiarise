@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { track } from "@/lib/analytics";
 
 const KOFI_URL = "https://ko-fi.com/gitlherme";
 const DISCORD_URL = "https://discord.gg/BAZDE29Eyf";
@@ -118,6 +119,11 @@ export default function SupportView() {
                   href={w.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    track("support_link_clicked", {
+                      target: w.key === "kofi" ? "kofi" : "discord",
+                    })
+                  }
                   className={`${card} lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
                 >
                   {body}

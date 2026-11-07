@@ -147,6 +147,7 @@ export default function RiseCardView({
               imageUrl={urls.recap}
               pageUrl={urls.page}
               fileName={`recap-${card.name}.png`}
+              surface="recap"
               title={t("recap.title")}
             />
           )}

@@ -61,7 +61,39 @@ export type AnalyticsEvents = {
   overlay_link_regenerated: Record<string, never>;
   overlay_deleted: { overlay_count: number };
   stream_kit_asset_used: { asset: string; action: "copy" | "download" };
+
+  // Tools
+  tool_used: { tool: ToolName };
+  boss_room_created: { mechanics_count: number };
+  boss_room_joined: { via: "code" | "invite_link" };
+
+  // Companion
+  companion_download_clicked: { location: "hero" | "final" };
+  companion_paired: Record<string, never>;
+
+  // Sharing
+  share_action: {
+    surface: ShareSurface;
+    action: "download" | "share" | "copy_link" | "copy_embed";
+  };
+
+  // Support and partners
+  support_link_clicked: { target: "kofi" | "discord" };
+  partnership_impression: { campaign_id: string; placement: string };
+  partnership_click: { campaign_id: string; placement: string };
 };
+
+export type ToolName =
+  | "charm_finder"
+  | "loot_split"
+  | "compare_characters"
+  | "xp_simulator";
+
+export type ShareSurface =
+  | "rise_card"
+  | "og_card"
+  | "character_profile"
+  | "recap";
 
 export type LoginMethod = "google" | "discord" | "email";
 
@@ -97,6 +129,15 @@ export function track<E extends keyof AnalyticsEvents>(
 ) {
   if (!ready()) return;
   posthog.capture(event, properties);
+}
+
+const toolsSeen = new Set<ToolName>();
+
+/** A tool counts once per page load, however often the visitor tweaks inputs. */
+export function trackToolUsedOnce(tool: ToolName) {
+  if (toolsSeen.has(tool)) return;
+  toolsSeen.add(tool);
+  track("tool_used", { tool });
 }
 
 /** Ties this browser to the signed-in person and updates their properties. */
