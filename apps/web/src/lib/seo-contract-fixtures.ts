@@ -116,7 +116,10 @@ export function getSeoContractCharacterProfile(name: string) {
       total: experienceTable.length,
       hasMore: false,
     },
-    indexEligible: character.verified && experienceTable.length > 0,
+    // The "Unverified" fixture stands for a character with too little history.
+    indexEligible:
+      experienceTable.length > 0 &&
+      character.name !== "SEO Contract Unverified",
   };
 }
 
