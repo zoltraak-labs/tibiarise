@@ -23,6 +23,7 @@ function createHarness(
       ownership: async () => ({ success: true }),
       renames: async () => ({ success: true }),
       backfill: async () => ({ success: true }),
+      "merge-duplicates": async () => ({ success: true }),
       ...jobs,
     },
     log: (record) => logs.push(record),

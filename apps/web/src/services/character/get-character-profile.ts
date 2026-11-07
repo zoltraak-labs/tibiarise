@@ -10,6 +10,7 @@ import {
   prepareMappedHuntSessions,
   type StoredPlayerMappings,
 } from "@/domains/party-tracking/player-mapping";
+import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
 import { getSeoContractCharacterProfile } from "@/lib/seo-contract-fixtures";
 import type {
@@ -177,9 +178,12 @@ async function fetchCharacterProfile(
 
   let character = await prisma.character.findFirst({ where: { name } });
   if (!character) {
-    character = await prisma.character.findFirst({
-      where: { name: { equals: name, mode: "insensitive" } },
-    });
+    const insensitiveId = await findCharacterIdByName(prisma, name);
+    if (insensitiveId) {
+      character = await prisma.character.findUnique({
+        where: { id: insensitiveId },
+      });
+    }
   }
   if (!character) {
     // An old name: the page redirects to the current one.

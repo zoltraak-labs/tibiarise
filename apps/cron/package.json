@@ -19,7 +19,8 @@
     "test:integration": "node ../../scripts/run-node-tests.js .integration.test.ts",
     "ownership": "tsx src/index.ts ownership",
     "renames": "tsx src/index.ts renames",
-    "backfill": "tsx src/index.ts backfill"
+    "backfill": "tsx src/index.ts backfill",
+    "merge-duplicates": "tsx src/index.ts merge-duplicates"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",

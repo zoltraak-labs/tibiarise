@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
 import { getCharacterUnifiedProfit } from "@/services/profit/get-unified-profit";
 
@@ -12,24 +13,22 @@ export async function GET(
 
   try {
     const session = await auth();
-    const character = await prisma.character.findFirst({
-      where: {
-        name: {
-          equals: requestedName,
-          mode: "insensitive",
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        user: {
+    const characterId = await findCharacterIdByName(prisma, requestedName);
+    const character = characterId
+      ? await prisma.character.findUnique({
+          where: { id: characterId },
           select: {
-            email: true,
-            showProfitOnHome: true,
+            id: true,
+            name: true,
+            user: {
+              select: {
+                email: true,
+                showProfitOnHome: true,
+              },
+            },
           },
-        },
-      },
-    });
+        })
+      : null;
 
     if (!character) {
       return NextResponse.json(
