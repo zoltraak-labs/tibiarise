@@ -114,6 +114,10 @@ function classifyResult(result: JobResult): CronResult {
 async function runConcreteJob(
   job: ConcreteJob,
   dependencies: RunnerDependencies,
+  // `chain` lists the jobs that would follow this one. When the lock is held
+  // they are not run, and `outcome.skipped` tells the caller.
+  chain: ConcreteJob[] = [],
+  outcome: { skipped: boolean } = { skipped: false },
 ): Promise<number> {
   const now = dependencies.now ?? Date.now;
   const run = createJobRun(job, now, dependencies.createId);
@@ -145,8 +149,12 @@ async function runConcreteJob(
         level: "info",
         event: "cron.job.skipped",
         result: "skipped",
-        details: { reason: "skipped: already running" },
+        details: {
+          reason: "skipped: already running",
+          ...(chain.length > 0 ? { chainSkipped: chain } : {}),
+        },
       });
+      outcome.skipped = true;
       return 0;
     }
   }
@@ -299,12 +307,22 @@ export async function executeCommand(
     exitCode = results.some((result) => result !== 0) ? 1 : 0;
   } else if (command === "seed") {
     // The server save is the trigger: count it right after it is ingested.
-    exitCode = await runConcreteJob("seed", dependencies);
-    if (exitCode === 0) {
-      exitCode = await runConcreteJob("achievements", dependencies);
-    }
-    if (exitCode === 0) {
-      exitCode = await runConcreteJob("pet-feed", dependencies);
+    // A seed skipped because another run holds its lock is still being
+    // written by that run, whose own chain counts it once it finishes.
+    const seedOutcome = { skipped: false };
+    exitCode = await runConcreteJob(
+      "seed",
+      dependencies,
+      ["achievements", "pet-feed"],
+      seedOutcome,
+    );
+    if (!seedOutcome.skipped) {
+      if (exitCode === 0) {
+        exitCode = await runConcreteJob("achievements", dependencies);
+      }
+      if (exitCode === 0) {
+        exitCode = await runConcreteJob("pet-feed", dependencies);
+      }
     }
   } else {
     exitCode = await runConcreteJob(command, dependencies);

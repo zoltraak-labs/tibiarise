@@ -78,6 +78,26 @@ describe("cron runner job lock", () => {
     });
   });
 
+  it("does not chain achievements and pet-feed when seed is skipped", async () => {
+    const ran: string[] = [];
+    const track = (name: string) => async (): Promise<JobResult> => {
+      ran.push(name);
+      return { success: true };
+    };
+    const harness = createHarness(async () => null, {
+      seed: track("seed"),
+      achievements: track("achievements"),
+      "pet-feed": track("pet-feed"),
+    });
+    assert.equal(await executeCommand("seed", harness), 0);
+    assert.deepEqual(ran, []);
+    assert.equal(harness.logs.length, 1);
+    assert.deepEqual(harness.logs[0].details, {
+      reason: "skipped: already running",
+      chainSkipped: ["achievements", "pet-feed"],
+    });
+  });
+
   it("releases the lock when the job throws", async () => {
     let released = false;
     const harness = createHarness(
