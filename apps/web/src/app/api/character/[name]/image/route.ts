@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
+import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { getSessionUserId } from "@/lib/session-user";
@@ -21,10 +22,13 @@ async function ownedVerifiedCharacter(name: string) {
   const userId = await getSessionUserId();
   if (!userId) return { error: "unauthorized" as const };
 
-  const character = await prisma.character.findFirst({
-    where: { name: { equals: name, mode: "insensitive" } },
-    select: { id: true, userId: true, verified: true },
-  });
+  const characterId = await findCharacterIdByName(prisma, name);
+  const character = characterId
+    ? await prisma.character.findUnique({
+        where: { id: characterId },
+        select: { id: true, userId: true, verified: true },
+      })
+    : null;
   if (!character || character.userId !== userId || !character.verified) {
     return { error: "forbidden" as const };
   }
