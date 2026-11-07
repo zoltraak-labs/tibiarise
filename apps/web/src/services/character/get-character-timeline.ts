@@ -4,9 +4,13 @@ import {
   type TimelineFilter,
   type TimelinePage,
 } from "@/domains/companion/timeline";
+import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
 
-type TimelineDb = Pick<typeof prisma, "character" | "characterEvent">;
+type TimelineDb = Pick<
+  typeof prisma,
+  "character" | "characterEvent" | "$queryRaw"
+>;
 
 /**
  * A character's public companion timeline, newest first. Types the owner
@@ -17,10 +21,13 @@ export async function getCharacterTimeline(
   options: { filter?: TimelineFilter; cursor?: string | null } = {},
   db: TimelineDb = prisma,
 ): Promise<TimelinePage | null> {
-  const character = await db.character.findFirst({
-    where: { name: { equals: name, mode: "insensitive" } },
-    select: { id: true, timelineHiddenTypes: true },
-  });
+  const characterId = await findCharacterIdByName(db, name);
+  const character = characterId
+    ? await db.character.findUnique({
+        where: { id: characterId },
+        select: { id: true, timelineHiddenTypes: true },
+      })
+    : null;
   if (!character) return null;
 
   const hidden = new Set(character.timelineHiddenTypes);

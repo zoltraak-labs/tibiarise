@@ -2,6 +2,7 @@ import { extractSessionData } from "@tibiarise/shared";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { soloSessionKey } from "@/domains/companion/solo-session-key";
+import { findCharacterIdByName } from "@/lib/character-name";
 import {
   type AuthenticatedDevice,
   authenticateDevice,
@@ -25,7 +26,7 @@ const bodySchema = z.object({
 });
 
 type ProfitEntriesDependencies = {
-  db: Pick<typeof prisma, "character" | "profitEntry">;
+  db: Pick<typeof prisma, "character" | "profitEntry" | "$queryRaw">;
   authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
   tibiaCoinPrice: (world: string) => Promise<bigint | null>;
 };
@@ -58,14 +59,13 @@ export function createProfitEntriesPost({
     }
     const { characterName, preyWildcards, boostTibiaCoins } = parsed.data;
 
-    const character = await db.character.findFirst({
-      where: {
-        userId: device.userId,
-        verified: true,
-        name: { equals: characterName, mode: "insensitive" },
-      },
-      select: { id: true, world: true },
-    });
+    const characterId = await findCharacterIdByName(db, characterName);
+    const character = characterId
+      ? await db.character.findFirst({
+          where: { id: characterId, userId: device.userId, verified: true },
+          select: { id: true, world: true },
+        })
+      : null;
     if (!character) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
