@@ -5,27 +5,19 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 import {
   type PartnershipPlacement,
   resolvePartnership,
   withPartnershipAttribution,
 } from "@/lib/partnerships";
 
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 function trackPartnershipEvent(
   event: "partnership_impression" | "partnership_click",
   campaignId: string,
   placement: PartnershipPlacement,
 ) {
-  window.gtag?.("event", event, {
-    campaign_id: campaignId,
-    placement_id: placement,
-  });
+  track(event, { campaign_id: campaignId, placement });
 }
 
 const LINK_CLASS =

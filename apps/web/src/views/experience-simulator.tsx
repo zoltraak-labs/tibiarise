@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { CountUp } from "@/components/shared/count-up";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
+import { trackToolUsedOnce } from "@/lib/analytics";
 import {
   type AppLocale,
   formatCompact,
@@ -197,7 +198,10 @@ export default function ExperienceSimulatorView() {
       id: "sim-current",
       label: t("form.currentLevel.label"),
       value: currentInput,
-      onChange: setCurrentInput,
+      onChange: (value: string) => {
+        trackToolUsedOnce("xp_simulator");
+        setCurrentInput(value);
+      },
       unit: t("units.level"),
       hint:
         hasExactXp && levelsToGo >= 0
@@ -211,7 +215,10 @@ export default function ExperienceSimulatorView() {
       id: "sim-goal",
       label: t("form.goalLevel.label"),
       value: goalInput,
-      onChange: setGoalInput,
+      onChange: (value: string) => {
+        trackToolUsedOnce("xp_simulator");
+        setGoalInput(value);
+      },
       unit: t("units.level"),
       hint:
         levelsToGo > 0
@@ -314,6 +321,7 @@ export default function ExperienceSimulatorView() {
                     : formatNumber(perDay, locale)
                 }
                 onChange={(e) => {
+                  trackToolUsedOnce("xp_simulator");
                   setManualXpInput(digitsOnly(e.target.value));
                   setMode("manual");
                 }}

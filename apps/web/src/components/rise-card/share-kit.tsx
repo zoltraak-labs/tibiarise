@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { riseCardSlug } from "@/domains/rise-card";
+import { type ShareSurface, track } from "@/lib/analytics";
 
 /**
  * URLs for every RiseCard asset of a character. With an empty origin they
@@ -50,16 +51,19 @@ export function ImageActions({
   pageUrl,
   fileName,
   title,
+  surface = "rise_card",
 }: {
   imageUrl: string;
   pageUrl: string;
   fileName: string;
   title: string;
+  surface?: ShareSurface;
 }) {
   const t = useTranslations("RiseCardPage.actions");
   const [sharing, setSharing] = useState(false);
 
   const share = async () => {
+    track("share_action", { surface, action: "share" });
     setSharing(true);
     try {
       const url = absolute(pageUrl);
@@ -84,7 +88,12 @@ export function ImageActions({
 
   return (
     <div className="flex flex-wrap gap-2">
-      <a href={imageUrl} download={fileName} className={PRIMARY_BUTTON}>
+      <a
+        href={imageUrl}
+        download={fileName}
+        onClick={() => track("share_action", { surface, action: "download" })}
+        className={PRIMARY_BUTTON}
+      >
         {t("download")}
       </a>
       <button
@@ -97,9 +106,10 @@ export function ImageActions({
       </button>
       <button
         type="button"
-        onClick={() =>
-          void copy(absolute(pageUrl), t("linkCopied"), t("copyFailed"))
-        }
+        onClick={() => {
+          track("share_action", { surface, action: "copy_link" });
+          void copy(absolute(pageUrl), t("linkCopied"), t("copyFailed"));
+        }}
         className={SECONDARY_BUTTON}
       >
         {t("copyLink")}
@@ -151,9 +161,13 @@ export function EmbedCodes({
             </code>
             <button
               type="button"
-              onClick={() =>
-                void copy(entry.code, t("copied"), t("copyFailed"))
-              }
+              onClick={() => {
+                track("share_action", {
+                  surface: "rise_card",
+                  action: "copy_embed",
+                });
+                void copy(entry.code, t("copied"), t("copyFailed"));
+              }}
               className={SECONDARY_BUTTON}
             >
               {t("copy")}
