@@ -11,7 +11,7 @@ import {
   VocationAvatar,
   vocationCssVars,
 } from "@tibiarise/ui";
-import moment from "moment";
+import { isSameDay, subDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
@@ -21,6 +21,7 @@ import {
   formatDate,
   formatNumber,
 } from "@/lib/format";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import {
   calculateBadges,
@@ -123,6 +124,7 @@ function HeroBody() {
   const locale = useLocale() as AppLocale;
   const { data } = useGetCharacterData();
   const upload = useCharacterImageUpload();
+  const hydrated = useHydrated();
 
   if (!data) return null;
 
@@ -155,9 +157,13 @@ function HeroBody() {
   const previous = experienceTable[1];
   const leveledUp =
     latest && previous && latest.level > previous.level ? previous : null;
-  const latestDay = latest ? moment(calendarDay(latest.day)) : null;
+  const latestDay = latest ? calendarDay(latest.day) : null;
+  // "Yesterday" depends on the viewer's clock: decide it after hydration so
+  // cached HTML and the client agree on the first render (React #418).
   const leveledUpYesterday =
-    latestDay?.isSame(moment().subtract(1, "day"), "day") ?? false;
+    hydrated && latestDay
+      ? isSameDay(latestDay, subDays(new Date(), 1))
+      : false;
 
   const currentLevelXp = levelExperience(character.level);
   const nextLevelXp = levelExperience(character.level + 1);
@@ -263,7 +269,7 @@ function HeroBody() {
                           to: formatNumber(latest?.level ?? 0, locale),
                         })
                       : t("levelUpOn", {
-                          date: formatDate(latestDay.toDate(), locale, {
+                          date: formatDate(latestDay, locale, {
                             day: "numeric",
                             month: "short",
                           }),
