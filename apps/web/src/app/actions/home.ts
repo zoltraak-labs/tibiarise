@@ -3,10 +3,7 @@
 import { closedSnapshotDateKey } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import {
-  CHARACTER_IMAGES_TAG,
-  characterImageUrl,
-} from "@/services/character-images/storage";
+import { characterImageUrl } from "@/services/character-images/storage";
 
 const ALL_WORLDS = "all";
 
@@ -49,13 +46,14 @@ async function _getHomeStats() {
     `;
     const latestKey = latest?.key ?? null;
 
+    // The queries are independent: run them together instead of one by one.
+    // Exact numbers stay exact; the whole result is cached for 10 minutes.
     // One top 3 for all worlds plus one per PvP type, so the card can filter
     // without another request. Each lateral reads the (dateKey, xpGained)
     // index and stops after 30 rows of its group.
-    let gainerRows: any[] = [];
-
-    if (latestKey) {
-      gainerRows = await prisma.$queryRaw`
+    const topGainersQuery = async (): Promise<any[]> => {
+      if (!latestKey) return [];
+      return prisma.$queryRaw`
             WITH groups AS (
               SELECT ${ALL_WORLDS}::text AS "pvpType"
               UNION ALL
@@ -101,7 +99,29 @@ async function _getHomeStats() {
             ) top
             ORDER BY g."pvpType", top."value" DESC;
         `;
-    }
+    };
+
+    const [
+      gainerRows,
+      // Served by the Character(level DESC) index.
+      topLevelChar,
+      totalCharacters,
+      recentHunts,
+      totalProfit,
+    ] = await Promise.all([
+      topGainersQuery(),
+      prisma.character.findFirst({ orderBy: { level: "desc" } }),
+      prisma.character.count(),
+      prisma.profitEntry.findMany({
+        take: 20,
+        orderBy: { createdAt: "desc" },
+        where: { character: { user: { showProfitOnHome: true } } },
+        include: {
+          character: { select: { name: true, vocation: true, level: true } },
+        },
+      }),
+      prisma.profitEntry.aggregate({ _sum: { netProfit: true } }),
+    ]);
 
     const gainersByGroup = new Map<string, TopGainer[]>();
     for (const g of gainerRows) {
@@ -123,44 +143,6 @@ async function _getHomeStats() {
     const topGainersByPvpType = [...gainersByGroup]
       .map(([pvpType, gainers]) => ({ pvpType, gainers }))
       .sort((a, b) => pvpTypeRank(a.pvpType) - pvpTypeRank(b.pvpType));
-
-    // 2. Highest Level
-    const topLevelChar = await prisma.character.findFirst({
-      orderBy: { level: "desc" },
-    });
-
-    // 3. Total Community Characters
-    const totalCharacters = await prisma.character.count();
-
-    // 4. Recent Profit/Hunts
-    const recentHunts = await prisma.profitEntry.findMany({
-      take: 20,
-      orderBy: {
-        createdAt: "desc",
-      },
-      where: {
-        character: {
-          user: {
-            showProfitOnHome: true,
-          },
-        },
-      },
-      include: {
-        character: {
-          select: {
-            name: true,
-            vocation: true,
-            level: true,
-          },
-        },
-      },
-    });
-
-    const totalProfit = await prisma.profitEntry.aggregate({
-      _sum: {
-        netProfit: true,
-      },
-    });
 
     return {
       topGainers,
@@ -196,8 +178,9 @@ const getCachedHomeStats = unstable_cache(
   },
   ["home-stats-daily-v2"],
   {
-    revalidate: 600, // Keep cached for 10 minutes
-    tags: [CHARACTER_IMAGES_TAG],
+    // Changes at most once per server save, so it expires on time and is
+    // not tied to photo uploads or verifications.
+    revalidate: 600,
   },
 );
 

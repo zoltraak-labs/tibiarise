@@ -3,7 +3,7 @@ import "dotenv/config";
 
 // Configuration
 const DAYS_TO_KEEP = 365; // Keep 1 year of data
-const _BATCH_SIZE = 1000; // Delete in batches to avoid long-running transactions
+const BATCH_SIZE = 5000; // Delete in batches so a backlog does not hold a long lock
 
 export async function deleteOldExperience(): Promise<{
   success: boolean;
@@ -50,25 +50,25 @@ export async function deleteOldExperience(): Promise<{
     let batchCount = 0;
 
     while (true) {
-      const result = await prisma.dailyExperience.deleteMany({
-        where: {
-          date: {
-            lt: cutoffDateStr,
-          },
-        },
-        // Note: Prisma doesn't support LIMIT in deleteMany, so we'll delete all at once
-        // If this becomes an issue, we can switch to findMany + delete in loops
-      });
+      // Prisma's deleteMany has no LIMIT: delete by id through a subquery.
+      const count = await prisma.$executeRaw`
+        DELETE FROM "DailyExperience"
+        WHERE id IN (
+          SELECT id FROM "DailyExperience"
+          WHERE date < ${cutoffDateStr}
+          LIMIT ${BATCH_SIZE}
+        )
+      `;
 
-      totalDeleted += result.count;
+      totalDeleted += count;
       batchCount++;
 
       console.log(
-        `Batch ${batchCount}: Deleted ${result.count} records (Total: ${totalDeleted})`,
+        `Batch ${batchCount}: Deleted ${count} records (Total: ${totalDeleted})`,
       );
 
-      // If we deleted less than BATCH_SIZE, we're done
-      if (result.count === 0) {
+      // A short batch means nothing is left
+      if (count < BATCH_SIZE) {
         break;
       }
     }

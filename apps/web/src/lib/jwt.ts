@@ -1,10 +1,11 @@
 import { jwtVerify, SignJWT } from "jose";
 
 function getSigningKey(): Uint8Array {
-  const secret = process.env.NEXTAUTH_SECRET;
+  // next-auth v5 reads AUTH_SECRET; NEXTAUTH_SECRET is the legacy name.
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
   if (!secret) {
     throw new Error(
-      "NEXTAUTH_SECRET is not set. Invite tokens cannot be signed or verified.",
+      "AUTH_SECRET (or NEXTAUTH_SECRET) is not set. Invite tokens cannot be signed or verified.",
     );
   }
   return new TextEncoder().encode(secret);

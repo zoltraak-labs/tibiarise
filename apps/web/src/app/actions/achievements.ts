@@ -1,11 +1,11 @@
 "use server";
 
 import { BADGE_ORDER, type BadgeId } from "@tibiarise/shared";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { FEATURED_MAX } from "@/lib/achievements-ui";
 import { prisma } from "@/lib/db";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { revalidateCharacterNames } from "@/services/character/character-cache";
 
 export type FeatureResult =
   | { ok: true; featured: BadgeId[] }
@@ -60,7 +60,7 @@ export async function setFeaturedAchievements(
     where: { id: characterId },
     data: { featuredAchievements: unique },
   });
-  revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
+  revalidateCharacterNames([character.name]);
   revalidatePath(`/character/${character.name}`);
   return { ok: true, featured: unique as BadgeId[] };
 }

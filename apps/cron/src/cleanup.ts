@@ -37,7 +37,6 @@ export async function cleanup(): Promise<{
   message: string;
   steps: Record<string, { success: boolean; message: string }>;
 }> {
-  // Old days are only deleted once the achievement counters have seen them.
   const counters = await countNewDays().then(
     (processed) => ({
       success: true,
@@ -50,12 +49,9 @@ export async function cleanup(): Promise<{
   );
   const steps = {
     achievementCounters: counters,
-    experience: counters.success
-      ? await deleteOldExperience()
-      : {
-          success: false,
-          message: "Skipped: achievement counters are not up to date",
-        },
+    // Retention does not depend on the counters: a failing counter run is
+    // reported above and must not let the table grow unbounded.
+    experience: await deleteOldExperience(),
     bossRooms: await cleanupBossRooms(),
     verifications: await cleanupVerifications(),
     rateLimits: await cleanupRateLimitBuckets(),
