@@ -6,7 +6,10 @@ import {
   type LogRecord,
 } from "./observability";
 
-/** `backfill` is manual: it is never part of `all` and is not scheduled. */
+/**
+ * `backfill` and `merge-duplicates` are manual: never part of `all`, not
+ * scheduled.
+ */
 export type ConcreteJob =
   | "seed"
   | "achievements"
@@ -14,7 +17,8 @@ export type ConcreteJob =
   | "cleanup"
   | "ownership"
   | "renames"
-  | "backfill";
+  | "backfill"
+  | "merge-duplicates";
 export type Command = ConcreteJob | "all";
 export type JobResult = {
   success: boolean;
@@ -87,6 +91,7 @@ function isCommand(command: string): command is Command {
     command === "ownership" ||
     command === "renames" ||
     command === "backfill" ||
+    command === "merge-duplicates" ||
     command === "all"
   );
 }
@@ -190,7 +195,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, achievements, pet-feed, cleanup, ownership, renames, backfill, all`,
+    `Unknown job: ${command}. Available jobs: seed, achievements, pet-feed, cleanup, ownership, renames, backfill, merge-duplicates, all`,
   );
 
   dependencies.log({

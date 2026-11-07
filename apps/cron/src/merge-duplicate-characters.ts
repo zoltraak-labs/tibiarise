@@ -1,508 +1,479 @@
 import "dotenv/config";
-import type { PoolClient } from "pg";
-import { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
+import { Pool as PgPool } from "pg";
+import type { JobResult } from "./lib/runner";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  console.error("DATABASE_URL is required");
-  process.exit(1);
+/**
+ * Joins Character rows whose names differ only by case ("Foo Bar" and
+ * "foo bar"). The highscore cron matched names exactly, so a name whose casing
+ * drifted got a second row and the experience history was split in two.
+ *
+ *   npm run merge-duplicates --workspace=@tibiarise/cron              dry run
+ *   npm run merge-duplicates --workspace=@tibiarise/cron -- --apply   merge
+ *   ... -- --only="foo bar,other name"                                limit to names
+ *
+ * Nothing is written without `--apply`; the dry run only reads.
+ *
+ * Survivor (see `chooseSurvivor`): the row with an owner, then a verified
+ * one, then the one with the most DailyExperience rows, then the higher
+ * experience, then the oldest, then the lowest id. The survivor keeps its id
+ * and its name; the next highscore run corrects the casing like any rename.
+ *
+ * Each group is one transaction, with its Character rows locked. Every
+ * relation to Character moves to the survivor. Where both rows hold a value
+ * under a unique key, one is kept and the other deleted:
+ *   - DailyExperience (cycle): the newer observation, the survivor on a tie.
+ *   - CharacterImage (kind): the survivor's, else the most recently updated.
+ *   - CharacterAchievement (badge): the higher bestValue.
+ *   - ProfitEntry (sessionKey), CharacterEvent (occurredAt, type), PartyMember
+ *     (party): the survivor's.
+ * The absorbed row is then deleted. The foreign keys without ON DELETE
+ * CASCADE make that fail, and the group roll back, if a relation was missed.
+ *
+ * A group whose rows belong to two different users is skipped and reported:
+ * which owner wins is a decision for a person.
+ *
+ * Streaks and xpGained on the joined history are not recomputed; run
+ * `backfill` for the survivors if they matter.
+ */
+
+export type CandidateRow = {
+  id: string;
+  name: string;
+  userId: string | null;
+  verified: boolean | null;
+  /** DailyExperience rows the character has. */
+  history: number;
+  experience: bigint;
+  createdAt: Date;
+};
+
+/** The row that keeps its id. The rule is documented above. */
+export function chooseSurvivor<T extends CandidateRow>(rows: T[]): T {
+  if (rows.length === 0) throw new Error("A duplicate group needs rows");
+  return [...rows].sort((left, right) => {
+    const owned = Number(right.userId !== null) - Number(left.userId !== null);
+    if (owned !== 0) return owned;
+    const verified =
+      Number(right.verified === true) - Number(left.verified === true);
+    if (verified !== 0) return verified;
+    if (right.history !== left.history) return right.history - left.history;
+    if (right.experience !== left.experience) {
+      return right.experience > left.experience ? 1 : -1;
+    }
+    const age = left.createdAt.getTime() - right.createdAt.getTime();
+    if (age !== 0) return age;
+    return left.id < right.id ? -1 : 1;
+  })[0];
 }
 
-const pool = new Pool({
-  connectionString,
-  max: 10,
-  idleTimeoutMillis: 30000,
-});
+/** Distinct owners of a group, when there is more than one. */
+export function ownerConflict(rows: CandidateRow[]): string[] | null {
+  const owners = [
+    ...new Set(rows.map((row) => row.userId).filter((id) => id !== null)),
+  ];
+  return owners.length > 1 ? (owners as string[]) : null;
+}
 
-async function processOneBatch(client: PoolClient, batch: string[]) {
+type RawRow = {
+  id: string;
+  name: string;
+  key: string;
+  userId: string | null;
+  verified: boolean | null;
+  history: string;
+  experience: string;
+  createdAt: Date;
+};
+
+function toCandidate(row: RawRow): CandidateRow & { key: string } {
+  return {
+    id: row.id,
+    name: row.name,
+    key: row.key,
+    userId: row.userId,
+    verified: row.verified,
+    history: Number(row.history),
+    experience: BigInt(row.experience),
+    createdAt: row.createdAt,
+  };
+}
+
+const CANDIDATE_COLUMNS = `
+  c.id, c.name, lower(c.name) AS key, c."userId", c.verified, c."createdAt",
+  c.experience::text AS experience,
+  (SELECT count(*) FROM "DailyExperience" d WHERE d."characterId" = c.id)::text AS history`;
+
+/** Tables that point at a Character, what moves and how conflicts resolve. */
+const MOVED_TABLES = [
+  "DailyExperience",
+  "CharacterImage",
+  "CharacterAchievement",
+  "ProfitEntry",
+  "CharacterEvent",
+  "PartyMember",
+  "OverlayConfig",
+  "PetFeed",
+] as const;
+type MovedTable = (typeof MOVED_TABLES)[number];
+
+export type Group = {
+  key: string;
+  survivor: CandidateRow;
+  absorbed: CandidateRow[];
+  /** Rows per table that move off the absorbed characters (before conflicts). */
+  absorbedRows: Record<MovedTable, number>;
+  conflictingOwners: string[] | null;
+};
+
+export type MergeSummary = {
+  success: boolean;
+  apply: boolean;
+  groups: number;
+  absorbedCharacters: number;
+  skippedOwnerConflicts: number;
+  merged: number;
+  failed: number;
+  remainingDuplicateNames: number;
+  details: Group[];
+  droppedStorageKeys: string[];
+};
+
+type Log = (message: string) => void;
+
+async function findKeys(
+  client: PoolClient,
+  only: string[] | undefined,
+): Promise<string[]> {
+  const { rows } = await client.query<{ key: string }>(
+    `SELECT lower(name) AS key FROM "Character"
+     WHERE ($1::text[] IS NULL OR lower(name) = ANY($1))
+     GROUP BY lower(name) HAVING count(*) > 1
+     ORDER BY lower(name)`,
+    [only ? only.map((name) => name.toLowerCase()) : null],
+  );
+  return rows.map((row) => row.key);
+}
+
+async function loadGroup(
+  client: PoolClient,
+  key: string,
+  lock: boolean,
+): Promise<Group | null> {
+  const { rows } = await client.query<RawRow>(
+    `SELECT ${CANDIDATE_COLUMNS} FROM "Character" c
+     WHERE lower(c.name) = $1 ORDER BY c.id ${lock ? "FOR UPDATE OF c" : ""}`,
+    [key],
+  );
+  if (rows.length < 2) return null;
+  const candidates = rows.map(toCandidate);
+  const survivor = chooseSurvivor(candidates);
+  const absorbed = candidates.filter((row) => row.id !== survivor.id);
+  const absorbedIds = absorbed.map((row) => row.id);
+
+  const absorbedRows = {} as Record<MovedTable, number>;
+  for (const table of MOVED_TABLES) {
+    const { rows: counts } = await client.query<{ count: string }>(
+      `SELECT count(*) FROM "${table}" WHERE "characterId" = ANY($1)`,
+      [absorbedIds],
+    );
+    absorbedRows[table] = Number(counts[0].count);
+  }
+  return {
+    key,
+    survivor,
+    absorbed,
+    absorbedRows,
+    conflictingOwners: ownerConflict(candidates),
+  };
+}
+
+/**
+ * Deletes, among the rows of the group, those that lose a unique-key conflict
+ * with a row of ANOTHER character in the group. `cycle` is the SQL expression
+ * of the unique key, `rank` orders the winner first. `ties` is appended so
+ * the choice is deterministic.
+ */
+async function resolveConflicts(
+  client: PoolClient,
+  table: MovedTable,
+  groupIds: string[],
+  survivorId: string,
+  {
+    key,
+    rank,
+    survivorFirst = false,
+    returning,
+  }: {
+    key: string;
+    rank: string;
+    /** The survivor's row wins outright; otherwise it only wins ties. */
+    survivorFirst?: boolean;
+    returning?: string;
+  },
+): Promise<Record<string, unknown>[]> {
+  const { rows } = await client.query(
+    `DELETE FROM "${table}" WHERE id IN (
+       SELECT id FROM (
+         SELECT t.id,
+           row_number() OVER (
+             PARTITION BY ${key}
+             ORDER BY ${
+               survivorFirst
+                 ? `("characterId" = $2) DESC, ${rank}`
+                 : `${rank}, ("characterId" = $2) DESC`
+}, t.id
+           ) AS rn,
+           min("characterId") OVER (PARTITION BY ${key})
+             <> max("characterId") OVER (PARTITION BY ${key}) AS crosses
+         FROM "${table}" t
+         WHERE "characterId" = ANY($1)
+       ) ranked
+       WHERE crosses AND rn > 1
+     ) ${returning ? `RETURNING ${returning}` : ""}`,
+    [groupIds, survivorId],
+  );
+  return rows;
+}
+
+async function mergeGroup(
+  client: PoolClient,
+  key: string,
+  droppedStorageKeys: string[],
+): Promise<Group | null> {
   await client.query("BEGIN");
   try {
+    const group = await loadGroup(client, key, true);
+    if (!group || group.conflictingOwners) {
+      await client.query("ROLLBACK");
+      return group;
+    }
+    const survivorId = group.survivor.id;
+    const absorbedIds = group.absorbed.map((row) => row.id);
+    const groupIds = [survivorId, ...absorbedIds];
+
+    // Newer observation wins; the survivor on a tie. Legacy rows without a
+    // dateKey belong to the cycle of their run date.
+    await resolveConflicts(client, "DailyExperience", groupIds, survivorId, {
+      key: `COALESCE(t."dateKey", substring(t.date from 1 for 10))`,
+      rank: `COALESCE(t."observedAt", t.date::timestamptz) DESC`,
+    });
+    // The survivor's picture is the one the owner chose; else the newest.
+    const droppedImages = await resolveConflicts(
+      client,
+      "CharacterImage",
+      groupIds,
+      survivorId,
+      {
+        key: `t.kind`,
+        rank: `t."updatedAt" DESC`,
+        survivorFirst: true,
+        returning: `"storageKey"`,
+      },
+    );
+    for (const image of droppedImages) {
+      if (typeof image.storageKey === "string") {
+        droppedStorageKeys.push(image.storageKey);
+      }
+    }
+    await resolveConflicts(
+      client,
+      "CharacterAchievement",
+      groupIds,
+      survivorId,
+      {
+        key: `t."badgeId"`,
+        rank: `t."bestValue" DESC, t."unlockedAt" ASC NULLS LAST`,
+      },
+    );
+    // Same hunt copied twice: keep the survivor's. Entries without a
+    // sessionKey (made on the site) never conflict.
     await client.query(
-      `
-      CREATE TEMP TABLE temp_survivor_map ON COMMIT DROP AS
-      WITH ranked AS (
-        SELECT
-          id,
-          name,
-          lower(name) as lname,
-          ROW_NUMBER() OVER (
-            PARTITION BY lower(name)
-            ORDER BY
-              (CASE WHEN "userId" IS NOT NULL THEN 1 ELSE 0 END) DESC,
-              (CASE WHEN verified = true THEN 1 ELSE 0 END) DESC,
-              level DESC,
-              experience DESC,
-              "createdAt" ASC,
-              id ASC
-          ) as rn
-        FROM "Character"
-        WHERE lower(name) = ANY($1)
-      ),
-      survivors AS (
-        SELECT lname, id as survivor_id, name as canonical_name
-        FROM ranked
-        WHERE rn = 1
-      ),
-      absorbed AS (
-        SELECT lname, id as absorbed_id
-        FROM ranked
-        WHERE rn > 1
-      )
-      SELECT a.absorbed_id, s.survivor_id, s.canonical_name
-      FROM absorbed a
-      JOIN survivors s ON a.lname = s.lname;
-    `,
-      [batch],
+      `DELETE FROM "ProfitEntry" WHERE id IN (
+         SELECT id FROM (
+           SELECT t.id,
+             row_number() OVER (
+               PARTITION BY t."sessionKey"
+               ORDER BY ("characterId" = $2) DESC, t.id
+             ) AS rn,
+             min("characterId") OVER (PARTITION BY t."sessionKey")
+               <> max("characterId") OVER (PARTITION BY t."sessionKey") AS crosses
+           FROM "ProfitEntry" t
+           WHERE "characterId" = ANY($1) AND t."sessionKey" IS NOT NULL
+         ) ranked WHERE crosses AND rn > 1
+       )`,
+      [groupIds, survivorId],
     );
-
-    await client.query("CREATE INDEX ON temp_survivor_map(absorbed_id);");
-    await client.query("CREATE INDEX ON temp_survivor_map(survivor_id);");
-
-    // 1. CharacterAchievement
-    await client.query(`
-      DELETE FROM "CharacterAchievement" ca
-      USING temp_survivor_map m, "CharacterAchievement" s
-      WHERE ca."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND ca."badgeId" = s."badgeId";
-    `);
-    await client.query(`
-      DELETE FROM "CharacterAchievement" ca
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, ca2."badgeId"
-                 ORDER BY ca2."bestValue" DESC NULLS LAST, ca2."unlockedAt" ASC, ca2.id ASC
-               ) as rn
-        FROM "CharacterAchievement" ca2
-        JOIN temp_survivor_map m ON ca2."characterId" = m.absorbed_id
-      ) dups
-      WHERE ca.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      UPDATE "CharacterAchievement" ca
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE ca."characterId" = m.absorbed_id
-        AND NOT EXISTS (
-          SELECT 1 FROM "CharacterAchievement" s
-          WHERE s."characterId" = m.survivor_id
-            AND s."badgeId" = ca."badgeId"
-        );
-    `);
-    await client.query(`
-      DELETE FROM "CharacterAchievement" ca
-      WHERE ca."characterId" IN (SELECT absorbed_id FROM temp_survivor_map);
-    `);
-
-    // 2. DailyExperience
-    await client.query(`
-      DELETE FROM "DailyExperience" de
-      USING temp_survivor_map m, "DailyExperience" s
-      WHERE de."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND de."dateKey" IS NOT NULL
-        AND s."dateKey" IS NOT NULL
-        AND de."dateKey" = s."dateKey";
-    `);
-    await client.query(`
-      DELETE FROM "DailyExperience" de
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, de2."dateKey"
-                 ORDER BY de2."xpGained" DESC NULLS LAST, de2.id ASC
-               ) as rn
-        FROM "DailyExperience" de2
-        JOIN temp_survivor_map m ON de2."characterId" = m.absorbed_id
-        WHERE de2."dateKey" IS NOT NULL
-      ) dups
-      WHERE de.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      DELETE FROM "DailyExperience" de
-      USING temp_survivor_map m, "DailyExperience" s
-      WHERE de."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND de."dateKey" IS NULL
-        AND s."dateKey" IS NULL
-        AND de.date = s.date;
-    `);
-    await client.query(`
-      DELETE FROM "DailyExperience" de
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, de2.date
-                 ORDER BY de2."xpGained" DESC NULLS LAST, de2.id ASC
-               ) as rn
-        FROM "DailyExperience" de2
-        JOIN temp_survivor_map m ON de2."characterId" = m.absorbed_id
-        WHERE de2."dateKey" IS NULL
-      ) dups
-      WHERE de.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      UPDATE "DailyExperience" de
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE de."characterId" = m.absorbed_id
-        AND (
-          de."dateKey" IS NULL
-          OR NOT EXISTS (
-            SELECT 1 FROM "DailyExperience" s
-            WHERE s."characterId" = m.survivor_id
-              AND s."dateKey" IS NOT NULL
-              AND s."dateKey" = de."dateKey"
-          )
-        );
-    `);
-    await client.query(`
-      DELETE FROM "DailyExperience" de
-      WHERE de."characterId" IN (SELECT absorbed_id FROM temp_survivor_map);
-    `);
-
-    // 3. PartyMember
-    await client.query(`
-      UPDATE "PartyMember" pm
-      SET "isLeader" = true
-      FROM temp_survivor_map m, "PartyMember" s
-      WHERE pm."characterId" = m.survivor_id
-        AND s."characterId" = m.absorbed_id
-        AND pm."partyId" = s."partyId"
-        AND s."isLeader" = true;
-    `);
-    await client.query(`
-      DELETE FROM "PartyMember" pm
-      USING temp_survivor_map m, "PartyMember" s
-      WHERE pm."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND pm."partyId" = s."partyId";
-    `);
-    await client.query(`
-      DELETE FROM "PartyMember" pm
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, pm2."partyId"
-                 ORDER BY (CASE WHEN pm2."isLeader" THEN 1 ELSE 0 END) DESC, pm2.id ASC
-               ) as rn
-        FROM "PartyMember" pm2
-        JOIN temp_survivor_map m ON pm2."characterId" = m.absorbed_id
-      ) dups
-      WHERE pm.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      UPDATE "PartyMember" pm
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE pm."characterId" = m.absorbed_id
-        AND NOT EXISTS (
-          SELECT 1 FROM "PartyMember" s
-          WHERE s."characterId" = m.survivor_id
-            AND s."partyId" = pm."partyId"
-        );
-    `);
-    await client.query(`
-      DELETE FROM "PartyMember" pm
-      WHERE pm."characterId" IN (SELECT absorbed_id FROM temp_survivor_map);
-    `);
-
-    // 4. ProfitEntry
-    await client.query(`
-      DELETE FROM "ProfitEntry" pe
-      USING temp_survivor_map m, "ProfitEntry" s
-      WHERE pe."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND pe."sessionKey" IS NOT NULL
-        AND s."sessionKey" IS NOT NULL
-        AND pe."sessionKey" = s."sessionKey";
-    `);
-    await client.query(`
-      DELETE FROM "ProfitEntry" pe
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, pe2."sessionKey"
-                 ORDER BY pe2.id ASC
-               ) as rn
-        FROM "ProfitEntry" pe2
-        JOIN temp_survivor_map m ON pe2."characterId" = m.absorbed_id
-        WHERE pe2."sessionKey" IS NOT NULL
-      ) dups
-      WHERE pe.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      UPDATE "ProfitEntry" pe
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE pe."characterId" = m.absorbed_id
-        AND (
-          pe."sessionKey" IS NULL
-          OR NOT EXISTS (
-            SELECT 1 FROM "ProfitEntry" s
-            WHERE s."characterId" = m.survivor_id
-              AND s."sessionKey" IS NOT NULL
-              AND s."sessionKey" = pe."sessionKey"
-          )
-        );
-    `);
-    await client.query(`
-      DELETE FROM "ProfitEntry" pe
-      WHERE pe."characterId" IN (SELECT absorbed_id FROM temp_survivor_map);
-    `);
-
-    // 5. OverlayConfig
-    await client.query(`
-      UPDATE "OverlayConfig" oc
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE oc."characterId" = m.absorbed_id;
-    `);
-
-    // 6. CharacterImage
-    await client.query(`
-      DELETE FROM "CharacterImage" ci
-      USING temp_survivor_map m, "CharacterImage" s
-      WHERE ci."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND ci.kind = s.kind;
-    `);
-    await client.query(`
-      DELETE FROM "CharacterImage" ci
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, ci2.kind
-                 ORDER BY ci2."updatedAt" DESC NULLS LAST, ci2.id ASC
-               ) as rn
-        FROM "CharacterImage" ci2
-        JOIN temp_survivor_map m ON ci2."characterId" = m.absorbed_id
-      ) dups
-      WHERE ci.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      UPDATE "CharacterImage" ci
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE ci."characterId" = m.absorbed_id
-        AND NOT EXISTS (
-          SELECT 1 FROM "CharacterImage" s
-          WHERE s."characterId" = m.survivor_id
-            AND s.kind = ci.kind
-        );
-    `);
-    await client.query(`
-      DELETE FROM "CharacterImage" ci
-      WHERE ci."characterId" IN (SELECT absorbed_id FROM temp_survivor_map);
-    `);
-
-    // 7. CharacterEvent
-    await client.query(`
-      DELETE FROM "CharacterEvent" ce
-      USING temp_survivor_map m, "CharacterEvent" s
-      WHERE ce."characterId" = m.absorbed_id
-        AND s."characterId" = m.survivor_id
-        AND ce."occurredAt" = s."occurredAt"
-        AND ce.type = s.type;
-    `);
-    await client.query(`
-      DELETE FROM "CharacterEvent" ce
-      USING (
-        SELECT id,
-               ROW_NUMBER() OVER (
-                 PARTITION BY m.survivor_id, ce2."occurredAt", ce2.type
-                 ORDER BY ce2.id ASC
-               ) as rn
-        FROM "CharacterEvent" ce2
-        JOIN temp_survivor_map m ON ce2."characterId" = m.absorbed_id
-      ) dups
-      WHERE ce.id = dups.id AND dups.rn > 1;
-    `);
-    await client.query(`
-      UPDATE "CharacterEvent" ce
-      SET "characterId" = m.survivor_id
-      FROM temp_survivor_map m
-      WHERE ce."characterId" = m.absorbed_id
-        AND NOT EXISTS (
-          SELECT 1 FROM "CharacterEvent" s
-          WHERE s."characterId" = m.survivor_id
-            AND s."occurredAt" = ce."occurredAt"
-            AND s.type = ce.type
-        );
-    `);
-    await client.query(`
-      DELETE FROM "CharacterEvent" ce
-      WHERE ce."characterId" IN (SELECT absorbed_id FROM temp_survivor_map);
-    `);
-
-    // 8. Delete absorbed Character rows
-    const delRes = await client.query(`
-      DELETE FROM "Character" c
-      USING temp_survivor_map m
-      WHERE c.id = m.absorbed_id;
-    `);
-
-    await client.query("COMMIT");
-    return delRes.rowCount ?? 0;
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
-  }
-}
-
-export async function mergeDuplicateCharacters(
-  options: { batchSize?: number; concurrency?: number } = {},
-) {
-  const batchSize = options.batchSize ?? 100;
-  const concurrency = options.concurrency ?? 5;
-
-  console.log(
-    `=== Starting duplicate character consolidation (concurrency: ${concurrency}, batchSize: ${batchSize}) ===`,
-  );
-  const startTime = Date.now();
-
-  const initClient = await pool.connect();
-  let dupeNames: string[] = [];
-  try {
-    const dupeNamesRes = await initClient.query<{ lname: string }>(
-      `SELECT lower(name) as lname
-       FROM "Character"
-       GROUP BY lower(name)
-       HAVING count(*) > 1
-       ORDER BY lower(name);`,
+    await resolveConflicts(client, "CharacterEvent", groupIds, survivorId, {
+      key: `t."occurredAt", t.type`,
+      rank: `t."receivedAt" DESC`,
+      survivorFirst: true,
+    });
+    // Both rows in one party: keep one membership, and the leader flag if
+    // either held it.
+    await client.query(
+      `UPDATE "PartyMember" SET "isLeader" = true
+       WHERE "characterId" = $2 AND "partyId" IN (
+         SELECT "partyId" FROM "PartyMember"
+         WHERE "characterId" = ANY($1) AND "isLeader"
+       )`,
+      [absorbedIds, survivorId],
     );
-    dupeNames = dupeNamesRes.rows.map((r) => r.lname);
-  } finally {
-    initClient.release();
-  }
+    await resolveConflicts(client, "PartyMember", groupIds, survivorId, {
+      key: `t."partyId"`,
+      rank: `t."isLeader" DESC`,
+      survivorFirst: true,
+    });
 
-  const totalDupes = dupeNames.length;
-  console.log(
-    `Found ${totalDupes} character names with duplicates in the database.`,
-  );
-
-  if (totalDupes === 0) {
-    console.log("No duplicate characters found!");
-  } else {
-    // Partition into batches
-    const batches: string[][] = [];
-    for (let i = 0; i < totalDupes; i += batchSize) {
-      batches.push(dupeNames.slice(i, i + batchSize));
+    for (const table of MOVED_TABLES) {
+      await client.query(
+        `UPDATE "${table}" SET "characterId" = $2 WHERE "characterId" = ANY($1)`,
+        [absorbedIds, survivorId],
+      );
     }
 
-    const totalBatches = batches.length;
-    console.log(`Divided work into ${totalBatches} batches.`);
-
-    let nextBatchIndex = 0;
-    let completedBatches = 0;
-    let totalDeletedChars = 0;
-
-    const worker = async (workerId: number) => {
-      const client = await pool.connect();
-      try {
-        while (true) {
-          const currentBatchIdx = nextBatchIndex++;
-          if (currentBatchIdx >= totalBatches) {
-            break;
-          }
-
-          const batch = batches[currentBatchIdx];
-          const batchNum = currentBatchIdx + 1;
-          const t0 = Date.now();
-
-          let attempts = 0;
-          let deletedCount = 0;
-          while (attempts < 3) {
-            try {
-              attempts++;
-              deletedCount = await processOneBatch(client, batch);
-              break;
-            } catch (batchErr) {
-              if (attempts >= 3) {
-                console.error(
-                  `Worker ${workerId} failed batch ${batchNum} after 3 attempts:`,
-                  batchErr,
-                );
-                throw batchErr;
-              }
-              console.warn(
-                `Worker ${workerId} retrying batch ${batchNum} (attempt ${attempts}):`,
-                (batchErr as Error).message,
-              );
-              await new Promise((r) => setTimeout(r, 1000 * attempts));
-            }
-          }
-
-          totalDeletedChars += deletedCount;
-          completedBatches++;
-
-          const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(0);
-          const percent = ((completedBatches / totalBatches) * 100).toFixed(1);
-          console.log(
-            `[${percent}%] Batch ${batchNum}/${totalBatches} completed by worker ${workerId} in ${Date.now() - t0}ms (${completedBatches}/${totalBatches} done, ${totalDeletedChars} deleted, ${elapsedSec}s elapsed)`,
-          );
-        }
-      } finally {
-        client.release();
-      }
-    };
-
-    const workerPromises = Array.from({ length: concurrency }, (_, i) =>
-      worker(i + 1),
-    );
-    await Promise.all(workerPromises);
-  }
-
-  // 2. Validate that zero duplicate names remain
-  const checkClient = await pool.connect();
-  try {
-    const verifyDupes = await checkClient.query<{ count: string }>(`
-      SELECT count(*) as count
-      FROM (
-        SELECT name FROM "Character" GROUP BY name HAVING count(*) > 1
-      ) t;
-    `);
-    console.log(
-      `Post-merge duplicate count by name: ${verifyDupes.rows[0].count}`,
+    // The survivor takes the best of the cached counters and what the
+    // absorbed rows know about ownership and names.
+    await client.query(
+      `UPDATE "Character" s SET
+         level = x.level,
+         experience = x.experience,
+         "activeDays" = x."activeDays",
+         "bestStreak" = x."bestStreak",
+         "trackedDays" = x."trackedDays",
+         "formerNames" = x."formerNames",
+         "previousOwnerId" = COALESCE(s."previousOwnerId", x."previousOwnerId"),
+         "lapsedOwnerId" = COALESCE(s."lapsedOwnerId", x."lapsedOwnerId")
+       FROM (
+         SELECT
+           (array_agg(level ORDER BY experience DESC))[1] AS level,
+           max(experience) AS experience,
+           max("activeDays") AS "activeDays",
+           max("bestStreak") AS "bestStreak",
+           max("trackedDays") AS "trackedDays",
+           (array_agg("previousOwnerId") FILTER (WHERE "previousOwnerId" IS NOT NULL))[1] AS "previousOwnerId",
+           (array_agg("lapsedOwnerId") FILTER (WHERE "lapsedOwnerId" IS NOT NULL))[1] AS "lapsedOwnerId",
+           COALESCE((
+             SELECT array_agg(DISTINCT n) FROM "Character" c2,
+               unnest(c2."formerNames") AS n
+             WHERE c2.id = ANY($1) AND lower(n) <> $3
+           ), '{}') AS "formerNames"
+         FROM "Character" WHERE id = ANY($1)
+       ) x
+       WHERE s.id = $2`,
+      [groupIds, survivorId, key],
     );
 
-    // 3. Rebuild unique index Character_name_key
-    console.log("Rebuilding unique index Character_name_key...");
-    await checkClient.query(`DROP INDEX IF EXISTS "Character_name_key";`);
-    await checkClient.query(
-      `CREATE UNIQUE INDEX "Character_name_key" ON "Character"("name");`,
-    );
-
-    // 4. Verify index validity
-    const indexCheck = await checkClient.query<{ indisvalid: boolean }>(
-      `SELECT c.indisvalid
-       FROM pg_index c
-       JOIN pg_class i ON i.oid = c.indexrelid
-       WHERE i.relname = 'Character_name_key';`,
-    );
-    const isValid = indexCheck.rows[0]?.indisvalid ?? false;
-    console.log(`Index Character_name_key valid: ${isValid}`);
-
-    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-    console.log(`=== Duplicate consolidation completed in ${elapsed}s ===`);
-    return { success: true, isValid, elapsed };
-  } finally {
-    checkClient.release();
+    await client.query(`DELETE FROM "Character" WHERE id = ANY($1)`, [
+      absorbedIds,
+    ]);
+    await client.query("COMMIT");
+    return group;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
   }
 }
 
-if (process.argv[1]?.endsWith("merge-duplicate-characters.ts")) {
-  mergeDuplicateCharacters()
-    .then((res) => {
-      console.log("Result:", res);
-      process.exit(res.success && res.isValid ? 0 : 1);
-    })
-    .catch((err) => {
-      console.error("Fatal error during merge:", err);
-      process.exit(1);
-    })
-    .finally(() => {
-      pool.end();
+export async function mergeDuplicateCharacters(options: {
+  pool: Pool;
+  apply?: boolean;
+  /** Names (any casing) to limit the merge to. */
+  only?: string[];
+  log?: Log;
+}): Promise<MergeSummary> {
+  const { pool, apply = false, only, log = console.log } = options;
+  const client = await pool.connect();
+  const summary: MergeSummary = {
+    success: true,
+    apply,
+    groups: 0,
+    absorbedCharacters: 0,
+    skippedOwnerConflicts: 0,
+    merged: 0,
+    failed: 0,
+    remainingDuplicateNames: 0,
+    details: [],
+    droppedStorageKeys: [],
+  };
+  try {
+    const keys = await findKeys(client, only);
+    summary.groups = keys.length;
+    log(
+      `${apply ? "APPLY" : "DRY RUN"}: ${keys.length} character names exist in more than one casing`,
+    );
+
+    for (const key of keys) {
+      try {
+        const group = apply
+          ? await mergeGroup(client, key, summary.droppedStorageKeys)
+          : await loadGroup(client, key, false);
+        if (!group) continue;
+        summary.details.push(group);
+        summary.absorbedCharacters += group.absorbed.length;
+        const absorbedNames = group.absorbed.map((row) => `"${row.name}"`);
+        if (group.conflictingOwners) {
+          summary.skippedOwnerConflicts++;
+          log(
+            `SKIP "${group.survivor.name}": owned by different users (${group.conflictingOwners.join(", ")}), needs a manual decision`,
+          );
+          continue;
+        }
+        if (apply) summary.merged++;
+        log(
+          `${apply ? "MERGED" : "WOULD MERGE"} ${absorbedNames.join(", ")} into "${group.survivor.name}" (${group.survivor.id}); moves ${JSON.stringify(group.absorbedRows)}`,
+        );
+      } catch (error) {
+        summary.failed++;
+        log(`FAILED "${key}": ${(error as Error).message}`);
+      }
+    }
+
+    if (apply) {
+      summary.remainingDuplicateNames = (await findKeys(client, only)).length;
+    } else {
+      summary.remainingDuplicateNames = keys.length;
+    }
+    summary.success =
+      summary.failed === 0 &&
+      (!apply ||
+        summary.remainingDuplicateNames === summary.skippedOwnerConflicts);
+    if (!apply && keys.length > 0) {
+      log("Nothing was written. Re-run with --apply to merge.");
+    }
+    if (summary.droppedStorageKeys.length > 0) {
+      log(
+        `Photos dropped on a conflict (delete these from storage): ${summary.droppedStorageKeys.join(", ")}`,
+      );
+    }
+    return summary;
+  } finally {
+    client.release();
+  }
+}
+
+/** The `merge-duplicates` cron command. Dry run unless `--apply` is passed. */
+export async function runMergeDuplicates(
+  args = process.argv.slice(2),
+): Promise<JobResult> {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL is required");
+  const onlyFlag = args.find((arg) => arg.startsWith("--only="));
+  const only = onlyFlag
+    ?.slice("--only=".length)
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+
+  const pool = new PgPool({ connectionString, max: 2 });
+  try {
+    const { details, ...summary } = await mergeDuplicateCharacters({
+      pool,
+      apply: args.includes("--apply"),
+      only,
     });
+    return { ...summary, groupsDetail: details.length };
+  } finally {
+    await pool.end();
+  }
 }
