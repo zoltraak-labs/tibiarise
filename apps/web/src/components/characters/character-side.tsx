@@ -132,13 +132,14 @@ function NextGoal() {
   const days =
     average > 0 && remainingXp > 0 ? Math.ceil(remainingXp / average) : null;
   const eta = days === null ? null : addDays(new Date(), days);
-  const forecast = eta && hydrated
-    ? formatDate(eta, locale, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
+  const forecast =
+    eta && hydrated
+      ? formatDate(eta, locale, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "";
 
   return (
     <section aria-labelledby="goal-title" data-reveal="" className={cardClass}>

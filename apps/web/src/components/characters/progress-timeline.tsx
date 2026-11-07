@@ -1,8 +1,8 @@
 "use client";
 
 import { ActiveIndicator } from "@tibiarise/ui";
-import { motion, useInView, useReducedMotion } from "framer-motion";
 import { subDays } from "date-fns";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
