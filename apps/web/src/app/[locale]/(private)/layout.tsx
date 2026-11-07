@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { UnifiedShell } from "@/components/layout/unified-shell";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
+import { OMIT_FROM_PRIVATE, omitMessages } from "@/i18n/client-messages";
 import Providers from "@/components/utils/providers/providers";
 
 /**
@@ -31,7 +32,9 @@ export default async function PrivateLayout({
   const messages = await getMessages();
 
   return (
-    <NextIntlClientProvider messages={messages}>
+    <NextIntlClientProvider
+      messages={omitMessages(messages, OMIT_FROM_PRIVATE)}
+    >
       <Providers>
         <UnifiedShell>
           {children}
