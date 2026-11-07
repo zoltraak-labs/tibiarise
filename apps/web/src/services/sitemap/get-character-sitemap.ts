@@ -1,6 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import { indexableCutoffIso, MIN_INDEXABLE_SNAPSHOTS } from "@/lib/indexing";
+import {
+  indexableCutoffDateKey,
+  MIN_INDEXABLE_SNAPSHOTS,
+} from "@/lib/indexing";
 import { CHARACTER_SITEMAP_PAGE_SIZE } from "@/lib/sitemap";
 
 interface BoundaryRow {
@@ -28,18 +31,23 @@ function fixturesEnabled(): boolean {
  * then the id range [start, nextStart), served by the DailyExperience
  * (characterId, ...) index with no OFFSET. Eligibility is the shared
  * definition in lib/indexing.
+ *
+ * The recency window lives in WHERE, not HAVING: the table keeps a year of
+ * rows for every character, and aggregating all of it hourly would spill into
+ * big parallel hash aggregates (prod's 64MB /dev/shm fails on those). Filtering
+ * first lets the (dateKey, ...) index cut it to the last ~90 days.
  */
 async function queryPartitionStartIds(): Promise<string[]> {
-  const cutoff = indexableCutoffIso();
+  const cutoff = indexableCutoffDateKey();
   const rows = await prisma.$queryRaw<BoundaryRow[]>`
     SELECT id FROM (
       SELECT
         e."characterId" AS id,
         ROW_NUMBER() OVER (ORDER BY e."characterId") AS rn
       FROM "DailyExperience" AS e
+      WHERE e."dateKey" >= ${cutoff}::text
       GROUP BY e."characterId"
       HAVING COUNT(*) >= ${MIN_INDEXABLE_SNAPSHOTS}::int
-        AND MAX(e.date) >= ${cutoff}::text
     ) AS eligible
     WHERE (rn - 1) % ${CHARACTER_SITEMAP_PAGE_SIZE}::int = 0
     ORDER BY id
@@ -51,7 +59,7 @@ async function queryCharactersInRange(
   startId: string,
   endId: string | null,
 ): Promise<CharacterRow[]> {
-  const cutoff = indexableCutoffIso();
+  const cutoff = indexableCutoffDateKey();
   const rows = await prisma.$queryRaw<RawCharacterRow[]>`
     SELECT
       c.name,
@@ -63,9 +71,9 @@ async function queryCharactersInRange(
       FROM "DailyExperience" AS e
       WHERE e."characterId" >= ${startId}
         AND (${endId}::text IS NULL OR e."characterId" < ${endId})
+        AND e."dateKey" >= ${cutoff}::text
       GROUP BY e."characterId"
       HAVING COUNT(*) >= ${MIN_INDEXABLE_SNAPSHOTS}::int
-        AND MAX(e.date) >= ${cutoff}::text
     ) AS eligible
     INNER JOIN "Character" AS c ON c.id = eligible.id
     ORDER BY c.id
