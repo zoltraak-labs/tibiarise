@@ -20,6 +20,7 @@ function createHarness(
   return {
     jobs: {
       seed: ok,
+      rankings: ok,
       achievements: ok,
       "pet-feed": ok,
       cleanup: ok,
@@ -78,7 +79,7 @@ describe("cron runner job lock", () => {
     });
   });
 
-  it("does not chain achievements and pet-feed when seed is skipped", async () => {
+  it("does not chain rankings, achievements and pet-feed when seed is skipped", async () => {
     const ran: string[] = [];
     const track = (name: string) => async (): Promise<JobResult> => {
       ran.push(name);
@@ -86,6 +87,7 @@ describe("cron runner job lock", () => {
     };
     const harness = createHarness(async () => null, {
       seed: track("seed"),
+      rankings: track("rankings"),
       achievements: track("achievements"),
       "pet-feed": track("pet-feed"),
     });
@@ -94,8 +96,27 @@ describe("cron runner job lock", () => {
     assert.equal(harness.logs.length, 1);
     assert.deepEqual(harness.logs[0].details, {
       reason: "skipped: already running",
-      chainSkipped: ["achievements", "pet-feed"],
+      chainSkipped: ["rankings", "achievements", "pet-feed"],
     });
+  });
+
+  it("locks rankings on its own and still runs the rest when it is held", async () => {
+    const ran: string[] = [];
+    const track = (name: string) => async (): Promise<JobResult> => {
+      ran.push(name);
+      return { success: true };
+    };
+    const harness = createHarness(
+      async (job) => (job === "rankings" ? null : async () => {}),
+      {
+        seed: track("seed"),
+        rankings: track("rankings"),
+        achievements: track("achievements"),
+        "pet-feed": track("pet-feed"),
+      },
+    );
+    assert.equal(await executeCommand("seed", harness), 0);
+    assert.deepEqual(ran, ["seed", "achievements", "pet-feed"]);
   });
 
   it("releases the lock when the job throws", async () => {
