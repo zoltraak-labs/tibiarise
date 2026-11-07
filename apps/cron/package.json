@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "seed": "tsx src/index.ts seed",
     "cleanup": "tsx src/index.ts cleanup",
+    "rankings": "tsx src/index.ts rankings",
     "achievements": "tsx src/index.ts achievements",
     "pet-feed": "tsx src/index.ts pet-feed",
     "pet-calibrate": "tsx src/pet-calibrate.ts",
