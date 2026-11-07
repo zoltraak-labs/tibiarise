@@ -1,22 +1,39 @@
-import { ProfileFrame, VocationAvatar } from "@tibiarise/ui";
-import { getLocale, getTranslations } from "next-intl/server";
+"use client";
+
+import { ActiveIndicator, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import type { PvpTypeGainers, TopGainer } from "@/app/actions/home";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-interface Gainer {
-  id: string;
-  characterName: string;
-  value: number;
-  level: number;
-  vocation: string | null;
-  photoUrl?: string | null;
-}
+const ALL = "all";
+/** Grows a 34px pill to a 44px hit area without changing its look. */
+const HIT_44 =
+  "relative after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-['']";
 
-/** "Quem mais upou ontem": top XP gainers of the latest day, names link to the profile. */
-export async function TopGainersCard({ gainers }: { gainers: Gainer[] }) {
-  const t = await getTranslations("Homepage.Bento");
-  const locale = (await getLocale()) as AppLocale;
+/** "Open PvP" → "Open". The filter pills already say they are world types. */
+const shortPvpType = (pvpType: string) => pvpType.replace(/\s*PvP$/i, "");
+
+/**
+ * "Quem mais upou ontem": top XP gainers of the latest day, names link to the
+ * profile. A pill per PvP type narrows the list, since worlds where deaths can
+ * be bought (Hardcore) inflate the numbers. Every list ships with the page.
+ */
+export function TopGainersCard({
+  gainers,
+  byPvpType,
+}: {
+  gainers: TopGainer[];
+  byPvpType: PvpTypeGainers[];
+}) {
+  const t = useTranslations("Homepage.Bento");
+  const locale = useLocale() as AppLocale;
+  const [pvpType, setPvpType] = useState(ALL);
+
+  const selected = byPvpType.find((group) => group.pvpType === pvpType);
+  const rows = selected?.gainers ?? gainers;
 
   return (
     <section
@@ -34,7 +51,9 @@ export async function TopGainersCard({ gainers }: { gainers: Gainer[] }) {
             {t("risingStars.title")}
           </h2>
           <p className="mt-0.5 text-[13px] text-ink-2">
-            {t("risingStars.subtitle")}
+            {selected
+              ? t("risingStars.subtitlePvp", { type: selected.pvpType })
+              : t("risingStars.subtitle")}
           </p>
         </div>
         <Link
@@ -45,9 +64,38 @@ export async function TopGainersCard({ gainers }: { gainers: Gainer[] }) {
         </Link>
       </div>
 
-      {gainers.length > 0 ? (
+      {byPvpType.length > 1 && (
+        <div
+          role="group"
+          aria-label={t("risingStars.filterLabel")}
+          className="relative mt-4 flex flex-wrap gap-x-1.5 gap-y-2.5"
+        >
+          <ActiveIndicator className="bg-ink" />
+          {[ALL, ...byPvpType.map((group) => group.pvpType)].map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={pvpType === option}
+              onClick={() => setPvpType(option)}
+              className={cn(
+                "press h-[34px] rounded-full px-3.5 text-[13px]",
+                HIT_44,
+                pvpType === option
+                  ? "text-paper"
+                  : "bg-paper-3 text-ink hover:bg-border",
+              )}
+            >
+              {option === ALL
+                ? t("risingStars.filterAll")
+                : shortPvpType(option)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {rows.length > 0 ? (
         <ol className="mt-4 flex flex-col gap-1.5">
-          {gainers.map((gainer, index) => (
+          {rows.map((gainer, index) => (
             <li key={gainer.id}>
               <Link
                 href={`/character/${encodeURIComponent(gainer.characterName)}`}

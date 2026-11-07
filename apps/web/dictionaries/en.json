@@ -90,9 +90,12 @@
       "risingStars": {
         "title": "Top XP yesterday",
         "subtitle": "All worlds · between server saves",
+        "subtitlePvp": "{type} worlds · between server saves",
         "cta": "View rankings",
         "level": "Level {level}",
-        "empty": "No data yet."
+        "empty": "No data yet.",
+        "filterLabel": "World type",
+        "filterAll": "All"
       },
       "topLevel": {
         "title": "Top level",
