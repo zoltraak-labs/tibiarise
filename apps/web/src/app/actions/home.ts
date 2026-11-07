@@ -3,10 +3,7 @@
 import { closedSnapshotDateKey } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import {
-  CHARACTER_IMAGES_TAG,
-  characterImageUrl,
-} from "@/services/character-images/storage";
+import { characterImageUrl } from "@/services/character-images/storage";
 
 async function _getHomeStats() {
   try {
@@ -19,10 +16,11 @@ async function _getHomeStats() {
     `;
     const latestKey = latest?.key ?? null;
 
-    let topGainers: any[] = [];
-
-    if (latestKey) {
-      const result: any[] = await prisma.$queryRaw`
+    // The queries are independent: run them together instead of one by one.
+    // Exact numbers stay exact; the whole result is cached for 10 minutes.
+    const topGainersQuery = async (): Promise<any[]> => {
+      if (!latestKey) return [];
+      return prisma.$queryRaw`
             WITH top_candidates AS (
               SELECT
                   c.id,
@@ -60,46 +58,29 @@ async function _getHomeStats() {
             ORDER BY "value" DESC
             LIMIT 3;
         `;
-      topGainers = result;
-    }
+    };
 
-    // 2. Highest Level
-    const topLevelChar = await prisma.character.findFirst({
-      orderBy: { level: "desc" },
-    });
-
-    // 3. Total Community Characters
-    const totalCharacters = await prisma.character.count();
-
-    // 4. Recent Profit/Hunts
-    const recentHunts = await prisma.profitEntry.findMany({
-      take: 20,
-      orderBy: {
-        createdAt: "desc",
-      },
-      where: {
-        character: {
-          user: {
-            showProfitOnHome: true,
-          },
+    const [
+      topGainers,
+      // Served by the Character(level DESC) index.
+      topLevelChar,
+      totalCharacters,
+      recentHunts,
+      totalProfit,
+    ] = await Promise.all([
+      topGainersQuery(),
+      prisma.character.findFirst({ orderBy: { level: "desc" } }),
+      prisma.character.count(),
+      prisma.profitEntry.findMany({
+        take: 20,
+        orderBy: { createdAt: "desc" },
+        where: { character: { user: { showProfitOnHome: true } } },
+        include: {
+          character: { select: { name: true, vocation: true, level: true } },
         },
-      },
-      include: {
-        character: {
-          select: {
-            name: true,
-            vocation: true,
-            level: true,
-          },
-        },
-      },
-    });
-
-    const totalProfit = await prisma.profitEntry.aggregate({
-      _sum: {
-        netProfit: true,
-      },
-    });
+      }),
+      prisma.profitEntry.aggregate({ _sum: { netProfit: true } }),
+    ]);
 
     return {
       topGainers: topGainers.map((g) => ({
@@ -143,8 +124,9 @@ const getCachedHomeStats = unstable_cache(
   },
   ["home-stats-daily"],
   {
-    revalidate: 600, // Keep cached for 10 minutes
-    tags: [CHARACTER_IMAGES_TAG],
+    // Changes at most once per server save, so it expires on time and is
+    // not tied to photo uploads or verifications.
+    revalidate: 600,
   },
 );
 

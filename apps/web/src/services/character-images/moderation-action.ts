@@ -1,11 +1,10 @@
-import { revalidateTag } from "next/cache";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { prisma } from "@/lib/db";
+import { revalidateCharacters } from "@/services/character/character-cache";
 import {
   deleteCharacterImage,
   hideCharacterImage,
   restoreCharacterImage,
 } from "./moderation";
-import { CHARACTER_IMAGES_TAG } from "./storage";
 
 export const MODERATION_ACTIONS = ["hide", "restore", "delete"] as const;
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
@@ -22,6 +21,11 @@ export async function runModerationAction(
   action: string,
 ): Promise<ModerationActionResult> {
   let result: ModerationActionResult;
+  // Read first: a delete removes the row.
+  const owner = await prisma.characterImage.findUnique({
+    where: { id: imageId },
+    select: { characterId: true },
+  });
   if (action === "hide") {
     result = (await hideCharacterImage(imageId)) ? "ok" : "notFound";
   } else if (action === "restore") {
@@ -34,8 +38,7 @@ export async function runModerationAction(
   }
 
   if (result === "ok") {
-    revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-    revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+    if (owner) await revalidateCharacters([owner.characterId]);
   }
   return result;
 }

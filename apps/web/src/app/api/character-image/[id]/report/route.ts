@@ -1,16 +1,14 @@
-import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { getSessionUserId } from "@/lib/session-user";
-import { CHARACTER_PROFILE_TAG } from "@/services/character/get-character-profile";
+import { revalidateCharacters } from "@/services/character/character-cache";
 import {
   hideCharacterImage,
   pendingReporterCount,
   REPORT_HIDE_THRESHOLD,
   reporterHash,
 } from "@/services/character-images/moderation";
-import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
 
 function isUniqueConstraintViolation(error: unknown): boolean {
   return (
@@ -37,7 +35,7 @@ export async function POST(
 
   const image = await prisma.characterImage.findUnique({
     where: { id },
-    select: { id: true, status: true },
+    select: { id: true, status: true, characterId: true },
   });
   if (!image) {
     return NextResponse.json({ error: "notFound" }, { status: 404 });
@@ -68,8 +66,7 @@ export async function POST(
 
   if ((await pendingReporterCount(image.id)) >= REPORT_HIDE_THRESHOLD) {
     await hideCharacterImage(image.id);
-    revalidateTag(CHARACTER_PROFILE_TAG, { expire: 0 });
-    revalidateTag(CHARACTER_IMAGES_TAG, { expire: 0 });
+    await revalidateCharacters([image.characterId]);
   }
   return NextResponse.json({ ok: true });
 }

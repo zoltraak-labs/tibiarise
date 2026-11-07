@@ -10,7 +10,6 @@ import {
   AVATAR_PHOTO_SELECT,
   avatarPhotoUrl,
 } from "@/services/character-images/avatar-photo";
-import { CHARACTER_IMAGES_TAG } from "@/services/character-images/storage";
 
 /** How far back the public page aggregates hunts, bosses and loot split. */
 export const PUBLIC_PARTY_SESSION_LIMIT = 200;
@@ -283,5 +282,5 @@ async function fetchPublicParty(slug: string): Promise<PublicPartyData | null> {
 export const getPublicParty = unstable_cache(
   fetchPublicParty,
   ["public-party"],
-  { revalidate: 300, tags: ["public-party", CHARACTER_IMAGES_TAG] },
+  { revalidate: 300, tags: ["public-party"] },
 );
