@@ -25,7 +25,8 @@ export const STATIC_SITEMAP_PATHS = [
 
 export interface SitemapCharacter {
   name: string;
-  lastModified: Date;
+  /** Date, or an ISO string when it came back through `unstable_cache`. */
+  lastModified: Date | string;
 }
 
 export function characterPartitionCount(characterCount: number): number {
@@ -41,7 +42,13 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
-function localizedUrls(path: string, lastModified?: Date): string {
+function localizedUrls(
+  path: string,
+  lastModifiedInput?: Date | string,
+): string {
+  // unstable_cache JSON-serializes Dates, so a cache hit hands back a string.
+  const lastModified =
+    lastModifiedInput === undefined ? undefined : new Date(lastModifiedInput);
   const alternatives = routing.locales
     .map(
       (locale) =>
@@ -51,9 +58,10 @@ function localizedUrls(path: string, lastModified?: Date): string {
       `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${SITE_URL}/${routing.defaultLocale}${path}`)}"/>`,
     )
     .join("");
-  const lastmod = lastModified
-    ? `<lastmod>${lastModified.toISOString()}</lastmod>`
-    : "";
+  const lastmod =
+    lastModified && !Number.isNaN(lastModified.getTime())
+      ? `<lastmod>${lastModified.toISOString()}</lastmod>`
+      : "";
 
   return routing.locales
     .map(

@@ -1,11 +1,7 @@
 import { notFound } from "next/navigation";
+import { buildCharacterSitemapXml, sitemapResponse } from "@/lib/sitemap";
 import {
-  buildCharacterSitemapXml,
-  characterPartitionCount,
-  sitemapResponse,
-} from "@/lib/sitemap";
-import {
-  getEligibleCharacterCount,
+  getCharacterPartitionCount,
   getEligibleCharacters,
 } from "@/services/sitemap/get-character-sitemap";
 
@@ -17,11 +13,10 @@ export async function GET(
 ) {
   const { page: rawPage } = await params;
   const page = Number(rawPage);
-  const characterCount = await getEligibleCharacterCount();
   if (
     !Number.isSafeInteger(page) ||
     page < 0 ||
-    page >= characterPartitionCount(characterCount)
+    page >= (await getCharacterPartitionCount())
   ) {
     notFound();
   }
