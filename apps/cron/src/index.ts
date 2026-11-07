@@ -6,6 +6,7 @@ import { cleanup } from "./cleanup";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
 import { executeCommand, parseBerlinHours } from "./lib/runner";
+import { runMergeDuplicates } from "./merge-duplicate-characters";
 import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { runPetFeed } from "./pet-feed";
 import { seedPlayersExperience } from "./seed-experience";
@@ -20,6 +21,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       ownership: checkCharacterOwnership,
       renames: mergeRenamedCharacters,
       backfill: backfillSnapshots,
+      "merge-duplicates": runMergeDuplicates,
     },
     log,
     posthog,
