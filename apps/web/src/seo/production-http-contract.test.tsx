@@ -244,7 +244,7 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     assert.match(JSON.stringify(profile), /Tracked progression days/);
   });
 
-  it("keeps unverified and thin character profiles out of the index", async () => {
+  it("keeps thin-history character profiles out of the index", async () => {
     for (const name of [
       "SEO%20Contract%20Unverified",
       "SEO%20Contract%20Thin",
@@ -565,6 +565,8 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     const body = await response.text();
 
     assert.equal(response.status, 200);
+    assert.match(body, /Allow: \/api\/og\//);
+    assert.match(body, /Disallow: \/api/);
     assert.match(body, /Disallow: \/\*\/dashboard/);
     assert.match(body, /Disallow: \/\*\/observability-validation/);
     assert.match(body, /Disallow: \/\*\/tools\/boss-companion\/\*/);
