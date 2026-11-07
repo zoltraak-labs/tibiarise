@@ -69,9 +69,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       },
     });
 
-    if (hasConsent) {
-      // opt_out_capturing_by_default also applies to returning visitors who
-      // already accepted: opt in explicitly.
+    // opt_out_capturing_by_default also applies to returning visitors who
+    // already accepted. posthog-js remembers an opt-in itself, and every
+    // opt_in_capturing() call sends an $opt_in event, so only call it once.
+    if (hasConsent && !posthog.has_opted_in_capturing()) {
       posthog.opt_in_capturing();
     }
 
@@ -88,7 +89,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           capture_pageleave: true,
           capture_performance: true,
         });
-        posthog.opt_in_capturing();
+        if (!posthog.has_opted_in_capturing()) posthog.opt_in_capturing();
       } else {
         posthog.opt_out_capturing();
         posthog.set_config({ persistence: "memory" });
