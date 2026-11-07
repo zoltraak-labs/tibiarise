@@ -9,6 +9,13 @@ const nextConfig = {
   // the platform supports both features together.
   supportsImmutableAssets: false,
   experimental: {
+    // Barrel packages: keep only the icons and helpers a route imports.
+    optimizePackageImports: [
+      "@phosphor-icons/react",
+      "date-fns",
+      "recharts",
+      "framer-motion",
+    ],
     // Off until the Turbopack build cache stops mixing stale CSS: Vercel
     // restores .next/cache between deploys, and a cached chunk brought back
     // the old dark palette after the redesign shipped (Oct 2026).
