@@ -11,6 +11,7 @@ import { WebsiteJsonLd } from "@/components/seo/website-json-ld";
 import { ConditionalGoogleAnalytics } from "@/components/utils/cookie-consent/conditional-google-analytics";
 import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
 import Providers from "@/components/utils/providers/providers";
+import { OMIT_FROM_PUBLIC, omitMessages } from "@/i18n/client-messages";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -47,7 +48,9 @@ export default async function PublicLayout({
   const messages = await getMessages();
 
   return (
-    <NextIntlClientProvider messages={messages}>
+    <NextIntlClientProvider
+      messages={omitMessages(messages, OMIT_FROM_PUBLIC)}
+    >
       <WebsiteJsonLd />
       <Providers>
         <UnifiedShell>
