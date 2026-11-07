@@ -2,7 +2,7 @@
 
 import { ActiveIndicator } from "@tibiarise/ui";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import moment from "moment";
+import { subDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -25,7 +25,7 @@ const STAGGER_S = 0.012;
 const MAX_STAGGER_S = 0.4;
 
 /** Snapshots close the day before their stored date. */
-const dayOf = (date: string) => moment(date).subtract(1, "day").toDate();
+const dayOf = (date: string) => subDays(new Date(date), 1);
 
 /** Bars for the last N days with the average and the best day. */
 export function ProgressTimeline() {

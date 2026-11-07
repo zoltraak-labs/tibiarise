@@ -17,7 +17,7 @@ import {
   Input,
   Separator,
 } from "@tibiarise/ui";
-import moment from "moment";
+import { addDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -143,7 +143,7 @@ export const Goal = ({ experienceTable, trigger, onApply }: GoalProps) => {
 
               <span>
                 {t("goal.result.estimatedDate")}:{" "}
-                {formatDate(moment().add(days, "d").toDate(), locale, {
+                {formatDate(addDays(new Date(), days), locale, {
                   day: "2-digit",
                   month: "2-digit",
                   year: "numeric",
