@@ -328,7 +328,7 @@ function Hero() {
       />
       <div className="mx-auto flex max-w-[820px] flex-col items-center gap-6 text-center">
         <motion.span
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 1, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE }}
           className="inline-flex items-center gap-2 rounded-full bg-[#F3E8FF] px-3 py-[5px] text-[13px] text-[#7E2FA3] dark:bg-[#2A1A3A] dark:text-[#D2AEFF]"
@@ -338,7 +338,7 @@ function Hero() {
         </motion.span>
         <motion.h1
           id="streamers-hero"
-          initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+          initial={{ opacity: 1, y: 20, filter: "blur(8px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
           className="font-display text-[clamp(44px,6.4vw,84px)] font-semibold leading-[0.95] tracking-[-0.035em] text-ink"
@@ -348,7 +348,7 @@ function Hero() {
           <span className="text-brand-text">{t("titleAccent")}</span>
         </motion.h1>
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
           className="max-w-[600px] text-[18px] leading-relaxed text-ink-3"
@@ -356,7 +356,7 @@ function Hero() {
           {t("subtitle")}
         </motion.p>
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.42 }}
           className="flex flex-wrap items-center justify-center gap-3"
@@ -372,7 +372,7 @@ function Hero() {
         <p className="text-[13px] text-ink-3">{t("note")}</p>
       </div>
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
+        initial={{ opacity: 1, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: EASE, delay: 0.35 }}
       >

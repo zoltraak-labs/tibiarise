@@ -68,10 +68,12 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
           <ProgressTimeline />
-          <CharacterProfitSection />
           <ExperienceTable />
-          <CompanionTimeline />
           <PartnershipCard placement="character-progress" />
+          {/* Fetched after mount and hidden when empty: keep them last so
+              they never push down content that is already on screen. */}
+          <CharacterProfitSection />
+          <CompanionTimeline />
         </div>
         <CharacterSide />
       </div>

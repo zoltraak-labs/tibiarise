@@ -1,6 +1,6 @@
 "use client";
 
-import moment from "moment";
+import { addDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link } from "@/i18n/routing";
@@ -11,6 +11,7 @@ import {
   formatDate,
   formatNumber,
 } from "@/lib/format";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 import { levelExperience } from "@/utils/level-formulae";
 import { Goal } from "./goal";
@@ -113,6 +114,8 @@ function NextGoal() {
   const locale = useLocale() as AppLocale;
   const { data } = useGetCharacterData();
   const [custom, setCustom] = useState<number | null>(null);
+  // The forecast date depends on today and the viewer's zone: client only.
+  const hydrated = useHydrated();
   if (!data || data.experienceTable.length === 0) return null;
 
   const level = data.character.level;
@@ -128,14 +131,15 @@ function NextGoal() {
   const remainingXp = levelExperience(target) - latest.totalExperience;
   const days =
     average > 0 && remainingXp > 0 ? Math.ceil(remainingXp / average) : null;
-  const eta = days === null ? null : moment().add(days, "days").toDate();
-  const forecast = eta
-    ? formatDate(eta, locale, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
+  const eta = days === null ? null : addDays(new Date(), days);
+  const forecast =
+    eta && hydrated
+      ? formatDate(eta, locale, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "";
 
   return (
     <section aria-labelledby="goal-title" data-reveal="" className={cardClass}>
@@ -180,7 +184,7 @@ function NextGoal() {
         <span>{t("remaining", { n: target - level })}</span>
         <span>{formatNumber(target, locale)}</span>
       </div>
-      {days !== null && eta && (
+      {days !== null && (
         <div className="mt-[18px] flex gap-2.5">
           <div className="flex-1 rounded-2xl bg-paper-3 px-3.5 py-3">
             <div className="text-[12px] text-ink-3">{t("estimated")}</div>
@@ -188,14 +192,12 @@ function NextGoal() {
               {t("daysValue", { n: days })}
             </div>
           </div>
-          {forecast ? (
-            <div className="flex-1 rounded-2xl bg-paper-3 px-3.5 py-3">
-              <div className="text-[12px] text-ink-3">{t("forecast")}</div>
-              <div className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
-                {forecast}
-              </div>
+          <div className="flex-1 rounded-2xl bg-paper-3 px-3.5 py-3">
+            <div className="text-[12px] text-ink-3">{t("forecast")}</div>
+            <div className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+              {forecast || "—"}
             </div>
-          ) : null}
+          </div>
         </div>
       )}
     </section>

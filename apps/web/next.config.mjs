@@ -9,6 +9,13 @@ const nextConfig = {
   // the platform supports both features together.
   supportsImmutableAssets: false,
   experimental: {
+    // Barrel packages: keep only the icons and helpers a route imports.
+    optimizePackageImports: [
+      "@phosphor-icons/react",
+      "date-fns",
+      "recharts",
+      "framer-motion",
+    ],
     // Off until the Turbopack build cache stops mixing stale CSS: Vercel
     // restores .next/cache between deploys, and a cached chunk brought back
     // the old dark palette after the redesign shipped (Oct 2026).
@@ -50,6 +57,18 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        // The worker is generated after `next build`; never let a CDN or the
+        // browser keep an old copy, or clients cannot pick up updates.
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [
