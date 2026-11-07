@@ -44,3 +44,18 @@ test("sitemap index partitions characters below the protocol limit", () => {
   assert.match(xml, /sitemaps\/characters\/1/);
   assert.equal((xml.match(/<sitemap>/g) ?? []).length, 3);
 });
+
+test("character sitemap survives a JSON round trip of lastModified (unstable_cache)", () => {
+  const cached = JSON.parse(
+    JSON.stringify([
+      {
+        name: "Cached Knight",
+        lastModified: new Date("2026-02-03T04:05:06.000Z"),
+      },
+    ]),
+  );
+  const xml = buildCharacterSitemapXml(cached);
+
+  assert.match(xml, /<lastmod>2026-02-03T04:05:06\.000Z<\/lastmod>/);
+  assert.equal((xml.match(/<url>/g) ?? []).length, 3);
+});
