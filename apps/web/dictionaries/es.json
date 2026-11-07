@@ -90,9 +90,12 @@
       "risingStars": {
         "title": "Quién más subió ayer",
         "subtitle": "Todos los mundos · entre server saves",
+        "subtitlePvp": "Mundos {type} · entre server saves",
         "cta": "Ver rankings",
         "level": "Level {level}",
-        "empty": "Sin datos todavía."
+        "empty": "Sin datos todavía.",
+        "filterLabel": "Tipo de mundo",
+        "filterAll": "Todos"
       },
       "topLevel": {
         "title": "Top Level",

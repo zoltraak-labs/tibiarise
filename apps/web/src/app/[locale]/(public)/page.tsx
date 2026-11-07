@@ -114,7 +114,10 @@ export default async function Home({
       {riselings && <HomeEggs />}
 
       <div className="flex flex-wrap items-stretch gap-4">
-        <TopGainersCard gainers={stats.topGainers} />
+        <TopGainersCard
+          gainers={stats.topGainers}
+          byPvpType={stats.topGainersByPvpType}
+        />
         <MyCharactersCard />
       </div>
 
