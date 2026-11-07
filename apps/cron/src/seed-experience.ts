@@ -1,6 +1,7 @@
 import { prisma } from "@tibiarise/database";
 import "dotenv/config";
 import { streakFromHistory, tibiaDataEndpoint } from "@tibiarise/shared";
+import { loadByName } from "./lib/character-name-lookup";
 import {
   classifyWorldFetch,
   fetchPagesWithRetry,
@@ -299,6 +300,21 @@ type CharacterRecord = Awaited<
 >[number];
 
 /**
+ * Characters by name, ignoring case (`lower(name)`, backed by a unique index).
+ * Keyed by the name as given, so a stored "foo bar" answers to "Foo Bar".
+ */
+function charactersByName(
+  names: string[],
+): Promise<Map<string, CharacterRecord>> {
+  return loadByName(prisma, names, (ids) =>
+    prisma.character.findMany({
+      where: { id: { in: ids } },
+      select: CHARACTER_SELECT,
+    }),
+  );
+}
+
+/**
  * Maps each highscore name to its stored character. A name we don't know may
  * be a rename, so it is looked up on TibiaData and matched by former names.
  * The map is keyed by the CURRENT highscore name, so later steps never look a
@@ -312,11 +328,7 @@ async function resolveCharacters(
   unknown: HighscoreEntry[];
 }> {
   const names = entries.map((entry) => entry.name);
-  const existing = await prisma.character.findMany({
-    where: { name: { in: names } },
-    select: CHARACTER_SELECT,
-  });
-  const byName = new Map(existing.map((c) => [c.name, c]));
+  const byName = await charactersByName(names);
   const resolved = new Map<string, CharacterRecord>();
   const claimed = new Set<string>();
   const missing: HighscoreEntry[] = [];
@@ -355,14 +367,7 @@ async function resolveCharacters(
       ),
     ),
   ];
-  const formerMatches =
-    formerNames.length > 0
-      ? await prisma.character.findMany({
-          where: { name: { in: formerNames } },
-          select: CHARACTER_SELECT,
-        })
-      : [];
-  const byFormerName = new Map(formerMatches.map((c) => [c.name, c]));
+  const byFormerName = await charactersByName(formerNames);
 
   let deferred = 0;
   const unknown: HighscoreEntry[] = [];
@@ -578,12 +583,11 @@ async function processWorld(
       }
       stats.charactersCreated += unknown.length;
 
-      const created = await prisma.character.findMany({
-        where: { name: { in: unknown.map((entry) => entry.name) } },
-        select: CHARACTER_SELECT,
-      });
-      for (const character of created) {
-        resolved.set(character.name, character);
+      const created = await charactersByName(
+        unknown.map((entry) => entry.name),
+      );
+      for (const [name, character] of created) {
+        resolved.set(name, character);
       }
     }
 
