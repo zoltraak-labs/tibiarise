@@ -11,7 +11,7 @@ import {
 test("static sitemap contains localized public routes and excludes private surfaces", () => {
   const xml = buildStaticSitemapXml();
 
-  for (const locale of ["en", "pt", "es"]) {
+  for (const locale of ["en", "pt", "es", "pl"]) {
     assert.match(xml, new RegExp(`https://tibiarise.app/${locale}/tools`));
     assert.match(xml, new RegExp(`hreflang="${locale}"`));
   }
@@ -29,7 +29,7 @@ test("character sitemap normalizes canonical names and preserves real lastmod", 
 
   assert.match(xml, /character\/Sir%20Test%20%26%20Knight/);
   assert.match(xml, /2026-01-03T04:05:06\.000Z/);
-  assert.equal((xml.match(/<url>/g) ?? []).length, 3);
+  assert.equal((xml.match(/<url>/g) ?? []).length, 4);
   assert.doesNotMatch(xml, /2026-07-14/);
 });
 
@@ -57,5 +57,5 @@ test("character sitemap survives a JSON round trip of lastModified (unstable_cac
   const xml = buildCharacterSitemapXml(cached);
 
   assert.match(xml, /<lastmod>2026-02-03T04:05:06\.000Z<\/lastmod>/);
-  assert.equal((xml.match(/<url>/g) ?? []).length, 3);
+  assert.equal((xml.match(/<url>/g) ?? []).length, 4);
 });

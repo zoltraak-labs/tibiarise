@@ -1,15 +1,17 @@
-export type AppLocale = "en" | "pt" | "es";
+export type AppLocale = "en" | "pt" | "es" | "pl";
 
-const INTL_LOCALE: Record<AppLocale, string> = {
+export const INTL_LOCALE: Record<AppLocale, string> = {
   en: "en-US",
   pt: "pt-BR",
   es: "es-ES",
+  pl: "pl-PL",
 };
 
 const COMPACT_UNITS: Record<AppLocale, { mega: string; giga: string }> = {
   en: { mega: "M", giga: "B" },
   pt: { mega: "mi", giga: "bi" },
   es: { mega: "M", giga: "B" },
+  pl: { mega: "mln", giga: "mld" },
 };
 
 const toIntlLocale = (locale: AppLocale) => INTL_LOCALE[locale];

@@ -64,7 +64,7 @@ export const config = {
   // Match only internationalized pathnames explicitly
   matcher: [
     "/",
-    "/(pt|en|es)/:path*",
+    "/(pt|en|es|pl)/:path*",
     "/dashboard/:path*",
     "/tools/:path*",
     "/character/:path*",

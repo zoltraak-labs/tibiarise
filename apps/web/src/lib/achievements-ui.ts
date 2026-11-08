@@ -4,6 +4,7 @@ import {
   formatCompact,
   formatGoldKk,
   formatNumber,
+  INTL_LOCALE,
 } from "@/lib/format";
 import type { Badge } from "@/utils/calculate-badges";
 
@@ -52,11 +53,10 @@ export function limitText(
 export function formatPercent(share: number, locale: AppLocale): string {
   const pct = share * 100;
   if (pct > 0 && pct < 0.1)
-    return "<0,1%".replace(",", locale === "pt" || locale === "es" ? "," : ".");
-  return `${new Intl.NumberFormat(
-    locale === "pt" ? "pt-BR" : locale === "es" ? "es-ES" : "en-US",
-    { maximumFractionDigits: pct < 10 ? 1 : 0 },
-  ).format(pct)}%`;
+    return "<0,1%".replace(",", locale === "en" ? "." : ",");
+  return `${new Intl.NumberFormat(INTL_LOCALE[locale], {
+    maximumFractionDigits: pct < 10 ? 1 : 0,
+  }).format(pct)}%`;
 }
 
 export const TIER_KEYS: Exclude<BadgeTier, "none">[] = [
