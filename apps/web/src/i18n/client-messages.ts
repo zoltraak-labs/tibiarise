@@ -52,4 +52,5 @@ export const OMIT_FROM_PRIVATE = [
   "bosses",
   "SupportPage",
   "PublicParty",
+  "ToolRating",
 ] as const;

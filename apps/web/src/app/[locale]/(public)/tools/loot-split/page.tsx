@@ -1,7 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
+import { getRatingSummary } from "@/services/tool-rating/get-rating-summary";
 import LootSplitView from "@/views/tools/loot-split";
+
+// Re-render hourly so the rating summary follows new votes.
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -25,6 +29,7 @@ export default async function LootSplitPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const ratingSummary = await getRatingSummary("loot-split");
   const t = await getTranslations({ locale, namespace: "LootSplitPage" });
   const meta = await getTranslations({
     locale,
@@ -50,6 +55,7 @@ export default async function LootSplitPage({
           { name: general("tools"), url: `${SITE_URL}/${locale}/tools` },
           { name: t("title"), url: `${SITE_URL}/${locale}/tools/loot-split` },
         ]}
+        rating={{ tool: "loot-split", summary: ratingSummary }}
         exploreToolsLabel={general("exploreAllTools")}
       />
     </>
