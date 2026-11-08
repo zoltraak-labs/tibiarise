@@ -35,7 +35,25 @@ export default async function middleware(request: NextRequest) {
 
   const defaultLocale = request.headers.get("x-your-custom-locale") || "en";
   const handleI18nRouting = createMiddleware(routing);
-  const response = handleI18nRouting(request);
+  let response = handleI18nRouting(request);
+
+  // next-intl adds the missing locale prefix with a temporary 307, so Google
+  // keeps indexing the unprefixed URL (e.g. /tools/loot-split) next to the
+  // canonical /en/... one. Deep links get a permanent 308 so ranking signals
+  // consolidate; the bare "/" keeps the 307 because its target follows the
+  // visitor's language.
+  const location = response.headers.get("location");
+  if (response.status === 307 && location && request.nextUrl.pathname !== "/") {
+    const permanent = NextResponse.redirect(
+      new URL(location, request.url),
+      308,
+    );
+    response.headers.forEach((value, key) => {
+      if (key !== "location") permanent.headers.set(key, value);
+    });
+    response = permanent;
+  }
+
   response.headers.set("x-your-custom-locale", defaultLocale);
   response.headers.set("x-request-id", requestId);
 

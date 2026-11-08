@@ -9,13 +9,16 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "ToolsPage" });
+  const t = await getTranslations({
+    locale,
+    namespace: "CharmFinderPage.meta",
+  });
 
   return buildLocalizedMetadata({
     locale,
     path: "/tools/charm-finder",
-    title: `${t("charmFinder.title")} | TibiaRise`,
-    description: t("charmFinder.description"),
+    title: t("title"),
+    description: t("description"),
   });
 }
 
@@ -38,8 +41,8 @@ export default async function CharmFinderPage({
         faqTitle={t("seo.faqTitle")}
         faq={t.raw("seo.faq")}
         application={{
-          name: tools("charmFinder.title"),
-          description: tools("charmFinder.description"),
+          name: t("meta.title"),
+          description: t("meta.description"),
           url: `${SITE_URL}/${locale}/tools/charm-finder`,
         }}
         breadcrumb={[
