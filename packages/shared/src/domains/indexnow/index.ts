@@ -1,5 +1,5 @@
 const INDEXNOW_KEY_PATTERN = /^[A-Za-z0-9-]{8,128}$/;
-const SUPPORTED_LOCALES = ["en", "pt", "es"] as const;
+const SUPPORTED_LOCALES = ["en", "pt", "es", "pl"] as const;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 
 export interface IndexNowConfig {
@@ -188,7 +188,7 @@ function validCanonicalUrls(urls: string[], siteUrl: string): string[] {
         url.origin === origin &&
         url.search === "" &&
         url.hash === "" &&
-        /^\/(en|pt|es)\/character\/[^/]+$/.test(url.pathname)
+        /^\/(en|pt|es|pl)\/character\/[^/]+$/.test(url.pathname)
       );
     } catch {
       return false;

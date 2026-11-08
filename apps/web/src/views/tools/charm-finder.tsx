@@ -371,7 +371,7 @@ export default function CharmFinderView() {
     <div className={TOOL_PAGE_CLASS}>
       <ToolHeader
         backLabel={t("ToolsPage.heading")}
-        title={t("CharmFinderPage.title")}
+        title={t("CharmFinderPage.heading")}
         description={t("CharmFinderPage.subtitle")}
       />
 

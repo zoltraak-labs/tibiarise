@@ -8,6 +8,7 @@ import {
   GOLD,
   INK,
   MUTED,
+  INTL as SHARE_INTL,
   type ShareLocale,
   ShareLogo,
   Spark,
@@ -156,7 +157,44 @@ export const RISE_CARD_LABELS: Record<ShareLocale, Labels> = {
     activeDays: "Días de hunt",
     none: "ninguno",
   },
+  pl: {
+    tiers: {
+      none: "Początkujący",
+      novato: "Nowicjusz",
+      cacador: "Łowca",
+      veterano: "Weteran",
+      mestre: "Mistrz",
+      lendario: "Legenda",
+    },
+    record: "Rekord osobisty",
+    recordOn: (day) => `${day}`,
+    noRecord: "Jeszcze bez rekordu",
+    average: "Średnia z 30 dni",
+    averageNote: (a, o) => `Wzrost w ${a} z ${o} server save'ów`,
+    streak: "seria",
+    days: (n) => `${n} ${polishPlural(n, "dzień", "dni", "dni")}`,
+    nextLevel: "następny level",
+    yesterday: "wczoraj",
+    flavor: (n) => `${n} server save'ów z rzędu w TibiaRise`,
+    recapTitle: "Podsumowanie tygodnia",
+    levels: (n) => `${n} ${polishPlural(n, "level", "levele", "leveli")}`,
+    weekXp: (xp) => `${xp} XP w tym tygodniu`,
+    weekXpOnly: (level) => `XP w tym tygodniu · level ${level}`,
+    bestDay: "Najlepszy dzień",
+    losses: "Dni ze śmiercią",
+    activeDays: "Dni huntowania",
+    none: "brak",
+  },
 };
+
+/** Polish plural: 1 → one, 2–4 (not 12–14) → few, otherwise many. */
+function polishPlural(n: number, one: string, few: string, many: string) {
+  if (n === 1) return one;
+  const tens = n % 100;
+  const units = n % 10;
+  if (units >= 2 && units <= 4 && (tens < 12 || tens > 14)) return few;
+  return many;
+}
 
 /** Satori fetches images by absolute URL; legacy photos are site-relative. */
 export function absoluteImage(url: string | null, origin: string) {
@@ -789,10 +827,10 @@ export function RecapImage({
   const min = Math.min(0, ...recap.days.map((day) => day.xp));
   const chartHeight = 520;
   const zeroY = (max / (max - min)) * chartHeight;
-  const weekday = new Intl.DateTimeFormat(
-    locale === "pt" ? "pt-BR" : locale === "es" ? "es-ES" : "en-US",
-    { weekday: "short", timeZone: "UTC" },
-  );
+  const weekday = new Intl.DateTimeFormat(SHARE_INTL[locale], {
+    weekday: "short",
+    timeZone: "UTC",
+  });
   const range = `${shareDate(`${recap.from}T12:00:00Z`, locale, false)} – ${shareDate(`${recap.to}T12:00:00Z`, locale, false)}`;
   const highlights: Array<[string, string]> = [
     [

@@ -12,6 +12,7 @@ const INTL_LOCALE: Record<AppLocale, string> = {
   en: "en-US",
   pt: "pt-BR",
   es: "es-ES",
+  pl: "pl-PL",
 };
 
 /** XP in the locale's short form: "1,09 bi" (pt), "48.6 M" (en). */

@@ -7,13 +7,14 @@ import type { BadgeTier } from "@/utils/calculate-badges";
  * (Logo, ProfileFrame, VocationAvatar) with plain divs and SVG.
  */
 
-export type ShareLocale = "pt" | "en" | "es";
+export type ShareLocale = "pt" | "en" | "es" | "pl";
 
-const LOCALES: ShareLocale[] = ["pt", "en", "es"];
-const INTL: Record<ShareLocale, string> = {
+const LOCALES: ShareLocale[] = ["pt", "en", "es", "pl"];
+export const INTL: Record<ShareLocale, string> = {
   pt: "pt-BR",
   en: "en-US",
   es: "es-ES",
+  pl: "pl-PL",
 };
 
 export const SHARE_WIDTH = 1200;
@@ -54,7 +55,11 @@ export function shareLevel(value: number) {
 /** 88,5 mi (pt) or 88.5 M (en/es); values under a million stay in full. */
 export function shareCompact(value: number, locale: ShareLocale) {
   const units =
-    locale === "pt" ? { mega: "mi", giga: "bi" } : { mega: "M", giga: "B" };
+    locale === "pt"
+      ? { mega: "mi", giga: "bi" }
+      : locale === "pl"
+        ? { mega: "mln", giga: "mld" }
+        : { mega: "M", giga: "B" };
   const abs = Math.abs(value);
   const one = (n: number) =>
     new Intl.NumberFormat(INTL[locale], { maximumFractionDigits: 1 }).format(n);

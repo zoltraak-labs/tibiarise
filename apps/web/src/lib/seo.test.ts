@@ -17,6 +17,7 @@ test("builds an explicit localized page metadata contract", () => {
       en: "https://tibiarise.app/en/tools/loot-split",
       pt: "https://tibiarise.app/pt/tools/loot-split",
       es: "https://tibiarise.app/es/tools/loot-split",
+      pl: "https://tibiarise.app/pl/tools/loot-split",
       "x-default": "https://tibiarise.app/en/tools/loot-split",
     },
   });

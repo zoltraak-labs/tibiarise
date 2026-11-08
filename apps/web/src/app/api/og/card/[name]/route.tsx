@@ -20,7 +20,7 @@ export const maxDuration = 60;
 
 /**
  * The RiseCard as a 1080×1350 PNG (feed and chat size). Accepts the name
- * with or without ".png"; pass `?locale=pt|en|es`.
+ * with or without ".png"; pass `?locale=pt|en|es|pl`.
  */
 export async function GET(
   request: Request,

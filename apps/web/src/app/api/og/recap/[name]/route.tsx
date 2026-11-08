@@ -13,7 +13,11 @@ import {
   RecapImage,
   resolveRiseCardArt,
 } from "../../_lib/rise-card-images";
-import { loadShareFonts, resolveShareLocale } from "../../_lib/share-card";
+import {
+  loadShareFonts,
+  resolveShareLocale,
+  type ShareLocale,
+} from "../../_lib/share-card";
 
 /** The weekly recap as a 1080×1920 story. 404 until there is a week to show. */
 export async function GET(
@@ -60,7 +64,7 @@ export async function GET(
 async function petNarration(
   character: string,
   levels: number,
-  locale: "pt" | "en" | "es",
+  locale: ShareLocale,
   origin: string,
 ) {
   if (!isRiselingsEnabled()) return null;

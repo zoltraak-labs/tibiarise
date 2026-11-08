@@ -89,6 +89,23 @@ const LABELS: Record<
       lendario: "Legendario",
     },
   },
+  pl: {
+    levelUp: "Level up",
+    progress: "Postęp",
+    from: "z",
+    dayXp: "XP tego dnia",
+    average: "Średnia z 30 dni",
+    perDay: "/dzień",
+    goal: "W drodze na",
+    days: (n) => `~${n} dni`,
+    tiers: {
+      novato: "Nowicjusz",
+      cacador: "Łowca",
+      veterano: "Weteran",
+      mestre: "Mistrz",
+      lendario: "Legenda",
+    },
+  },
 };
 
 const BLOCK = {
@@ -104,7 +121,7 @@ const BLOCK = {
  * 1200×630 level-up card (spec §6, ShareCard artboard): logo, "Level up ·
  * date" chip, 220px frame, the level in Fraunces 156px with the level it
  * came from, and XP on the day, 30-day average and days to the next goal.
- * Pass `?locale=pt|en|es`; otherwise Accept-Language decides.
+ * Pass `?locale=pt|en|es|pl`; otherwise Accept-Language decides.
  */
 export async function GET(
   request: Request,

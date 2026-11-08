@@ -219,7 +219,7 @@ export default function LootSplitView() {
     <div className={TOOL_PAGE_CLASS}>
       <ToolHeader
         backLabel={tools("heading")}
-        title={t("title")}
+        title={t("heading")}
         description={t("tagline")}
       />
 

@@ -21,6 +21,12 @@ const COPY = {
     description: "Algo falló al cargar TibiaRise. Inténtalo de nuevo.",
     retry: "Intentar de nuevo",
   },
+  pl: {
+    title: "Coś poszło nie tak",
+    description:
+      "Coś się zepsuło podczas ładowania TibiaRise. Spróbuj ponownie.",
+    retry: "Spróbuj ponownie",
+  },
 } as const;
 
 type Locale = keyof typeof COPY;
@@ -40,8 +46,8 @@ export default function GlobalError({
 
   useEffect(() => {
     const segment = window.location.pathname.split("/")[1];
-    if (segment === "en" || segment === "es" || segment === "pt") {
-      setLocale(segment);
+    if (segment in COPY) {
+      setLocale(segment as Locale);
     }
   }, []);
 
