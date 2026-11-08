@@ -10,7 +10,7 @@ export const partnershipPlacements = [
 ] as const;
 
 export type PartnershipPlacement = (typeof partnershipPlacements)[number];
-export type PartnershipLocale = "en" | "pt" | "es";
+export type PartnershipLocale = "en" | "pt" | "es" | "pl";
 
 export interface PartnershipCopy {
   headline: string;

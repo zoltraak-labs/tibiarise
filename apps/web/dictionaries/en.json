@@ -868,8 +868,8 @@
     "visualGraphs": "Visual progress towards your level goal.",
     "xpTips": "Hunting areas and strategies to maximise your XP gains.",
     "meta": {
-      "title": "Tibia Experience & Level Calculator | TibiaRise",
-      "description": "Simulate how many hunting days you need to reach your target Tibia level based on your daily experience."
+      "title": "Tibia Exp Calculator: Days to Reach Any Level | TibiaRise",
+      "description": "Free Tibia exp and level calculator. Enter your level, target level and daily XP to see how much experience you still need and how many days it takes."
     },
     "seo": {
       "intro": "Use this Tibia experience calculator to simulate how many hunting days you need to reach a target level, based on your recent daily experience gains.",
@@ -906,6 +906,14 @@
           "answer": "Yes, if your character is tracked on TibiaRise its daily experience history is used to suggest a realistic average automatically."
         }
       ]
+    },
+    "heading": "Tibia Exp & Level Calculator",
+    "expTable": {
+      "title": "Tibia experience table",
+      "intro": "Total experience needed to reach each level and how much more it takes to reach the next one, using Tibia's official formula.",
+      "level": "Level",
+      "totalExperience": "Total experience",
+      "toNextLevel": "To next level"
     }
   },
   "LootSplitPage": {
@@ -1001,8 +1009,8 @@
       }
     },
     "meta": {
-      "title": "Tibia Loot Split Calculator — Split Party Loot Fairly | TibiaRise",
-      "description": "Free Tibia loot split calculator. Paste your party hunt session to instantly split loot, supplies and profit fairly between members."
+      "title": "Tibia Loot Split Calculator for Party Hunts | TibiaRise",
+      "description": "Free Tibia loot split calculator. Paste your Party Hunt Analyzer log and get each player's share plus the exact bank transfers to settle the party."
     },
     "seo": {
       "intro": "TibiaRise's loot split calculator makes it easy to divide loot fairly after a party hunt in Tibia. Paste the log from the in-game party hunt analyzer and instantly get a fair share per player plus the exact bank transfers needed to settle up — no manual math, no spreadsheets.",
@@ -1051,7 +1059,8 @@
           "answer": "Yes, it's completely free with no account required."
         }
       ]
-    }
+    },
+    "heading": "Tibia Loot Split Calculator"
   },
   "CharmFinderPage": {
     "elements": {
@@ -1240,6 +1249,11 @@
           "answer": "Free accounts get 2 active slots, Premium accounts get 6, and the Charm Expansion removes the limit. Set your budget in the tool to get placement suggestions that match your setup."
         }
       ]
+    },
+    "heading": "Tibia Charm Optimizer",
+    "meta": {
+      "title": "Tibia Charm Optimizer & Calculator | TibiaRise",
+      "description": "Free Tibia charm optimizer. Pick the creatures you hunt and get the best charms for them based on creature density and elemental weaknesses."
     }
   },
   "ToolsPage": {

@@ -61,6 +61,14 @@ const LABELS: Record<
     supplies: "Supplies",
     balance: "Balance",
   },
+  pl: {
+    chip: "Podział lootu",
+    each: "gp na osobę",
+    balanceOnly: "gp bilansu",
+    loot: "Loot",
+    supplies: "Supplies",
+    balance: "Bilans",
+  },
 };
 
 const MAX_MEMBERS = 4;

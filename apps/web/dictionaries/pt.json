@@ -868,8 +868,8 @@
     "visualGraphs": "Gráficos visuais e progressivos demonstrando sua curva de avanço até a meta final.",
     "xpTips": "Forneça sugestões de hunt-places ou eventos para maximizar seus ganhos de XP.",
     "meta": {
-      "title": "Calculadora de Experiência e Level do Tibia | TibiaRise",
-      "description": "Simule quantos dias de hunt você precisa para alcançar o level desejado no Tibia com base na sua experiência diária."
+      "title": "Calculadora de XP Tibia: Dias até o Level | TibiaRise",
+      "description": "Calculadora de experiência e level do Tibia. Informe seu level, o level desejado e sua XP diária para ver quanta exp falta e em quantos dias você chega."
     },
     "seo": {
       "intro": "Use esta calculadora de experiência do Tibia para simular quantos dias de hunt você precisa para alcançar um level alvo, com base no seu ganho diário recente de experiência.",
@@ -906,6 +906,14 @@
           "answer": "Sim, se o seu personagem for monitorado pelo TibiaRise, o histórico diário de experiência é usado automaticamente para sugerir uma média realista."
         }
       ]
+    },
+    "heading": "Calculadora de Exp e Level",
+    "expTable": {
+      "title": "Tabela de experiência do Tibia",
+      "intro": "Experiência total necessária para alcançar cada level e quanto falta para o próximo, pela fórmula oficial do Tibia.",
+      "level": "Level",
+      "totalExperience": "Experiência total",
+      "toNextLevel": "Para o próximo level"
     }
   },
   "LootSplitPage": {
@@ -1001,8 +1009,8 @@
       }
     },
     "meta": {
-      "title": "Calculadora de Divisão de Loot no Tibia | TibiaRise",
-      "description": "Calculadora gratuita para dividir loot no Tibia. Cole os dados da sua hunt em party e divida loot, supplies e lucro de forma justa."
+      "title": "Loot Split Tibia: Calculadora para Dividir Loot | TibiaRise",
+      "description": "Calculadora grátis de loot split no Tibia. Cole o log do Party Hunt Analyzer e veja a parte de cada jogador e as transferências para acertar a party."
     },
     "seo": {
       "intro": "A calculadora de divisão de loot do TibiaRise facilita repartir o loot de forma justa após uma hunt em party no Tibia. Cole o log do party hunt analyzer e receba instantaneamente a parte justa de cada jogador e as transferências exatas necessárias para acertar as contas — sem cálculo manual, sem planilha.",
@@ -1051,7 +1059,8 @@
           "answer": "Sim, é totalmente gratuita e não exige conta."
         }
       ]
-    }
+    },
+    "heading": "Calculadora de Loot Split"
   },
   "CharmFinderPage": {
     "elements": {
@@ -1240,6 +1249,11 @@
           "answer": "Contas free têm 2 slots ativos, Premium tem 6, e a Charm Expansion remove o limite. Defina seu orçamento na ferramenta para sugestões compatíveis com sua configuração."
         }
       ]
+    },
+    "heading": "Charm Optimizer",
+    "meta": {
+      "title": "Charm Optimizer Tibia: Calculadora de Charms | TibiaRise",
+      "description": "Otimizador de charms grátis para Tibia. Escolha as criaturas da sua hunt e veja os melhores charms pela densidade e pelas fraquezas elementais."
     }
   },
   "ToolsPage": {

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { ExperienceTable } from "@/components/seo/experience-table";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import ExperienceSimulatorView from "@/views/experience-simulator";
@@ -41,6 +42,16 @@ export default async function ExperienceSimulator({
   return (
     <>
       <ExperienceSimulatorView />
+      <ExperienceTable
+        locale={locale}
+        title={t("expTable.title")}
+        intro={t("expTable.intro")}
+        labels={{
+          level: t("expTable.level"),
+          totalExperience: t("expTable.totalExperience"),
+          toNextLevel: t("expTable.toNextLevel"),
+        }}
+      />
       <ToolSeoContent
         intro={t("seo.intro")}
         details={t.raw("seo.details")}
