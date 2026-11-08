@@ -64,6 +64,7 @@ export type AnalyticsEvents = {
 
   // Tools
   tool_used: { tool: ToolName };
+  tool_rated: { tool: string; rating: number };
   boss_room_created: { mechanics_count: number };
   boss_room_joined: { via: "code" | "invite_link" };
 
