@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ProfilePageJsonLd } from "@/components/seo/profile-page-json-ld";
+import {
+  characterMetaStats,
+  hasActivityForMeta,
+} from "@/domains/character-meta";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { getProfilePet } from "@/domains/pet/pet-state";
 import { prisma } from "@/lib/db";
+import { type AppLocale, formatCompact } from "@/lib/format";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import CharacterProfileView from "@/views/character-profile";
@@ -44,12 +49,32 @@ export async function generateMetadata({
     vocation: character.vocation ?? "",
     world: character.world,
   });
-  const description = t("description", {
+  // Lead the snippet with figures only TibiaRise has when there are any.
+  const stats = characterMetaStats(
+    profile.experienceTable,
+    profile.bestDayEver,
+  );
+  const facts = {
     name: character.name,
     level: character.level,
     vocation: character.vocation ?? "",
     world: character.world,
-  });
+  };
+  const compact = (value: number) => formatCompact(value, locale as AppLocale);
+  const description = hasActivityForMeta(stats)
+    ? stats.bestDayXp
+      ? t("descriptionActive", {
+          ...facts,
+          xp: compact(stats.recentXp),
+          days: stats.recentDays,
+          best: compact(stats.bestDayXp),
+        })
+      : t("descriptionActiveNoBest", {
+          ...facts,
+          xp: compact(stats.recentXp),
+          days: stats.recentDays,
+        })
+    : t("description", facts);
 
   return buildLocalizedMetadata({
     locale,

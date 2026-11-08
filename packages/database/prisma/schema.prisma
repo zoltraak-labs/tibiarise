@@ -624,3 +624,19 @@ model PetFeed {
 
     @@unique([petId, cycleDate])
 }
+
+/// One visitor's 1–5 star rating of a public tool. Feeds the tool's
+/// AggregateRating structured data, so it only ever holds real votes.
+model ToolRating {
+    id        String   @id @default(uuid())
+    /// Tool slug, e.g. "loot-split".
+    tool      String
+    /// sha256(secret, tool, client IP): one vote per visitor per tool, no IP stored.
+    voterHash String
+    rating    Int
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([tool, voterHash])
+    @@index([tool])
+}
