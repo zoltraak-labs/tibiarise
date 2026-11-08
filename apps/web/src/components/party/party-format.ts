@@ -4,6 +4,7 @@ const INTL_LOCALE: Record<AppLocale, string> = {
   en: "en-US",
   pt: "pt-BR",
   es: "es-ES",
+  pl: "pl-PL",
 };
 
 /** "11 set 2026": day, short month without the trailing dot, year. */

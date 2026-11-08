@@ -9,7 +9,7 @@ import {
   SelectTrigger,
 } from "@tibiarise/ui";
 import { setCookie } from "cookies-next/client";
-import { BR, ES, US } from "country-flag-icons/react/3x2";
+import { BR, ES, PL, US } from "country-flag-icons/react/3x2";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 
@@ -49,6 +49,12 @@ export const LanguageSelector = () => {
             <span lang="es" className="flex items-center gap-2">
               <ES aria-hidden="true" className="h-4" />
               Español
+            </span>
+          </SelectItem>
+          <SelectItem value="pl">
+            <span lang="pl" className="flex items-center gap-2">
+              <PL aria-hidden="true" className="h-4" />
+              Polski
             </span>
           </SelectItem>
         </SelectGroup>

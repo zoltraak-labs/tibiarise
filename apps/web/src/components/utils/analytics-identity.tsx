@@ -13,7 +13,7 @@ import {
   track,
 } from "@/lib/analytics";
 
-const LOCALES = ["en", "pt", "es"];
+const LOCALES = ["en", "pt", "es", "pl"];
 
 /**
  * Keeps PostHog's idea of the visitor in step with the site: who is signed in
