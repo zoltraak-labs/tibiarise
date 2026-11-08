@@ -23,6 +23,11 @@ import {
   parseSessionData,
   type SessionData,
 } from "@/services/loot-split/parse-players-data";
+import {
+  damageShare,
+  perHour,
+  sessionHours,
+} from "@/services/loot-split/session-stats";
 
 export default function LootSplitView() {
   const t = useTranslations("LootSplitPage");
@@ -76,6 +81,19 @@ export default function LootSplitView() {
     enabledPlayers.length > 0
       ? Math.round(splitBalance / enabledPlayers.length)
       : 0;
+
+  // Profit per hour and damage share, from the analyzer's duration and stats.
+  const hours = sessionHours(sessionData?.duration ?? "");
+  const profitPerHourEach = perHour(fairShare, hours);
+  const totalDamage = enabledPlayers.reduce(
+    (sum, player) => sum + player.damage,
+    0,
+  );
+  const formatShare = (value: number) =>
+    new Intl.NumberFormat(locale === "en" ? "en-US" : locale, {
+      style: "percent",
+      maximumFractionDigits: 0,
+    }).format(value);
 
   function copyTransfer(text: string, index: number) {
     navigator.clipboard.writeText(text).catch(() => {});
@@ -482,6 +500,11 @@ export default function LootSplitView() {
                     t("form.result.chips.supplies", {
                       v: fmt(sessionData.totalSupplies),
                     }),
+                    profitPerHourEach !== 0
+                      ? t("form.result.chips.perHour", {
+                          v: fmt(profitPerHourEach),
+                        })
+                      : null,
                     sessionData.duration
                       ? t("form.result.chips.duration", {
                           v: formatDuration(sessionData.duration),
@@ -610,6 +633,18 @@ export default function LootSplitView() {
                                   ),
                                 })}
                           </span>
+                          {!removed &&
+                            (player.damage > 0 || player.healing > 0) && (
+                              <span className="block text-[12px] tabular-nums text-ink-3">
+                                {t("form.result.combat", {
+                                  damage: fmt(player.damage),
+                                  share: formatShare(
+                                    damageShare(player.damage, totalDamage),
+                                  ),
+                                  healing: fmt(player.healing),
+                                })}
+                              </span>
+                            )}
                         </span>
                         {extraExpensesEnabled && !removed && (
                           <label className="flex items-center gap-1.5 text-[12px] text-ink-3">

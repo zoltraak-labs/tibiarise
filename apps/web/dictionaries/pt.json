@@ -349,11 +349,13 @@
     "last30Days": "Últimos 30 dias",
     "breadcrumb": "Buscar Personagem",
     "meta": {
-      "title": "{name} — Level {level} {vocation} @ {world} | TibiaRise",
+      "title": "{name}: Tibia Level {level} {vocation} em {world} | TibiaRise",
       "titleFallback": "{name} — Personagem de Tibia | TibiaRise",
       "description": "{name} é um {vocation} level {level} no mundo {world}. Acompanhe experiência diária, progresso de level e estatísticas de hunt no TibiaRise.",
       "descriptionFallback": "Consulte estatísticas, experiência diária e progresso de level de personagens de Tibia no TibiaRise.",
-      "notFoundTitle": "Personagem não encontrado | TibiaRise"
+      "notFoundTitle": "Personagem não encontrado | TibiaRise",
+      "descriptionActive": "{name}, {vocation} level {level} em {world}, ganhou {xp} de XP {days, plural, one {no último dia} other {nos últimos # dias}}. Melhor dia: {best} de XP. XP diária, streak e conquistas no TibiaRise.",
+      "descriptionActiveNoBest": "{name}, {vocation} level {level} em {world}, ganhou {xp} de XP {days, plural, one {no último dia} other {nos últimos # dias}}. XP diária, streak e conquistas no TibiaRise."
     },
     "header": {
       "verified": "Personagem verificado",
@@ -962,7 +964,8 @@
           "duration": "{v} de hunt",
           "supplies": "Supplies {v}",
           "loot": "Loot {v}",
-          "balance": "Saldo {v}"
+          "balance": "Saldo {v}",
+          "perHour": "{v} gp/h cada"
         },
         "eachGets": "Cada jogador fica com",
         "title": "Loot split analyzer",
@@ -1005,12 +1008,13 @@
           "empty": "Nenhum jogador nesta hunt.",
           "remove": "Tirar {name} da divisão",
           "restore": "Voltar {name} para a divisão"
-        }
+        },
+        "combat": "Dano {damage} ({share}) · Cura {healing}"
       }
     },
     "meta": {
       "title": "Loot Split Tibia: Calculadora para Dividir Loot | TibiaRise",
-      "description": "Calculadora grátis de loot split no Tibia. Cole o log do Party Hunt Analyzer e veja a parte de cada jogador e as transferências para acertar a party."
+      "description": "Calculadora grátis de loot split no Tibia. Cole o log do Party Hunt Analyzer e veja a parte de cada um, lucro por hora, dano, cura e as transferências."
     },
     "seo": {
       "intro": "A calculadora de divisão de loot do TibiaRise facilita repartir o loot de forma justa após uma hunt em party no Tibia. Cole o log do party hunt analyzer e receba instantaneamente a parte justa de cada jogador e as transferências exatas necessárias para acertar as contas — sem cálculo manual, sem planilha.",
@@ -3741,5 +3745,13 @@
       "napped": "{name} cochilou"
     },
     "analytics": {}
+  },
+  "ToolRating": {
+    "title": "Avalie esta ferramenta",
+    "prompt": "Foi útil? Sua nota ajuda outros jogadores a encontrá-la.",
+    "summary": "Nota {average} de 5, por {count, plural, one {# jogador} other {# jogadores}}.",
+    "thanks": "Valeu pela avaliação!",
+    "error": "Não deu para salvar sua nota. Tente de novo.",
+    "star": "{count, plural, one {# estrela} other {# estrelas}}"
   }
 }
