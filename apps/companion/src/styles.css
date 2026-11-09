@@ -764,3 +764,420 @@ input:focus-visible {
   align-items: center;
   gap: 10px;
 }
+
+/* --- mirrors ------------------------------------------------------------------ */
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.segmented button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.segmented button.on {
+  background: var(--brand);
+  color: #0d0e10;
+  font-weight: 500;
+}
+
+/* A mirror window. Windows draws Tibia over it; this is what stays behind. */
+.mirror {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 11px;
+  overflow: hidden;
+}
+
+.mirror-wait {
+  padding: 4px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* The area picker: transparent, so the live game shows through. */
+html:has(.picker),
+body:has(.picker) {
+  background: transparent;
+}
+
+.picker {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 10, 0.38);
+  cursor: crosshair;
+  user-select: none;
+}
+
+.picker-bar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--paper-4);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: default;
+}
+
+.picker-box {
+  position: absolute;
+  border: 2px solid var(--brand);
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: 0 0 0 9999px rgba(8, 9, 10, 0.3);
+}
+
+.picker-box span {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #0d0e10;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.picker-existing {
+  position: absolute;
+  border: 2px dashed var(--brand-text);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.picker-existing span {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand-text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.picker-form {
+  position: absolute;
+  width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--paper-4);
+  cursor: default;
+}
+
+/* --- party live overlay ------------------------------------------------------------ */
+
+.live {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.live-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.live-head strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.live-head .mono {
+  margin-left: auto;
+}
+
+.live-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.live-state {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+/* Offline is a square and a word, not only a colour. */
+.live-offline {
+  color: var(--danger);
+}
+
+.live-offline .live-dot {
+  border-radius: 2px;
+  background: var(--danger);
+}
+
+.live-offline .live-state {
+  color: var(--danger);
+}
+
+.live-noCompanion {
+  color: var(--ink-2);
+}
+
+.live-noCompanion .live-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ink-4);
+}
+
+.live-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+/* --- picker: existing areas can be moved and resized ----------------------------- */
+
+.picker-existing {
+  pointer-events: auto;
+  cursor: move;
+}
+
+.picker-existing.selected {
+  border-style: solid;
+  border-color: var(--brand);
+}
+
+.handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--brand);
+}
+
+.handle-nw {
+  left: -6px;
+  top: -6px;
+  cursor: nwse-resize;
+}
+
+.handle-ne {
+  right: -6px;
+  top: -6px;
+  cursor: nesw-resize;
+}
+
+.handle-sw {
+  left: -6px;
+  bottom: -6px;
+  cursor: nesw-resize;
+}
+
+.handle-se {
+  right: -6px;
+  bottom: -6px;
+  cursor: nwse-resize;
+}
+
+.picker-error {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--danger);
+  transform: translateX(-50%);
+}
+
+/* --- toast ------------------------------------------------------------------------ */
+
+html:has(.toast),
+body:has(.toast) {
+  overflow: hidden;
+}
+
+.toast {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  background: var(--paper-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.toast-mark {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.toast-error .toast-mark {
+  border-radius: 2px;
+  background: var(--danger);
+}
+
+/* --- snip ------------------------------------------------------------------------- */
+
+.snip {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #08090a;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.snip-empty {
+  color: var(--ink-2);
+}
+
+.snip img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.snip-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 9, 10, 0.35);
+  pointer-events: none;
+}
+
+.snip-box {
+  position: absolute;
+  border: 2px solid var(--brand);
+  border-radius: 2px;
+  box-shadow: 0 0 0 9999px rgba(8, 9, 10, 0.45);
+  pointer-events: none;
+}
+
+/* --- timers ------------------------------------------------------------------------ */
+
+.hotkey-input {
+  width: 96px;
+  padding: 5px 8px;
+  border: 1px solid var(--paper-4);
+  border-radius: 8px;
+  background: var(--paper-2);
+  user-select: text;
+}
+
+.timers-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.timers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timers-list li {
+  display: grid;
+  grid-template-columns: 92px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.timer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper-4);
+  overflow: hidden;
+}
+
+.timer-bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+
+.timer-left {
+  text-align: right;
+}
+
+.timer-done .timer-left {
+  color: var(--gold-text);
+}
+
+.timer-paused .timer-bar span {
+  background: var(--ink-2);
+}

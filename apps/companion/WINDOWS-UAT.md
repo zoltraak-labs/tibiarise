@@ -25,6 +25,53 @@ Mark each line with the date and the build (`0.1.0`, commit).
 - [ ] **Clipboard.** With "Save copied hunts" on, copying a party Party Hunt Analyser opens the popup. Copying anything else does nothing and leaves no trace in the log.
 - [ ] **Autostart.** On a release build the first run turns on start with Windows (*Task Manager › Startup apps*). After a reboot the app starts hidden in the tray when it is already paired, and visible when it isn't. The toggle in the window turns it off.
 
+## Mirrors, presets and Snap (0.3.0, never run on Windows yet)
+
+The mirror window code (`src-tauri/src/mirrors.rs`) and the DWM calls (`core/src/mirror/thumbnail.rs`) compile for Windows but nothing has drawn a thumbnail yet.
+
+- [ ] **Find Tibia.** With Tibia open on a character, the Mirrors card has no "Abra o Tibia" notice. With Tibia closed it shows the notice and **Nova área** is disabled.
+- [ ] **New area.** **Nova área** puts a dim layer exactly over the game's client area and the game stays visible and live below it. Drag a box over the amulet slot, name it, pick 2×, **Criar**: a small window shows the slot live, 2× bigger.
+- [ ] **Exact pixels.** The crop starts and ends on the pixels drawn (arrow keys move it 1 px). On a 125% / 150% display scale the crop is still the slot, not a shifted one.
+- [ ] **No focus theft.** Opening or moving a mirror does not take keyboard focus from Tibia.
+- [ ] **Click-safe.** Clicking a mirror does nothing in Tibia. While unlocked the mirror drags by its surface; after **Travar** it does not move.
+- [ ] **Persistence.** Restart the app: the mirrors come back at the positions they were left in.
+- [ ] **Tibia restarts.** Close Tibia: the mirrors show "Aguardando o Tibia". Open it again: they draw again within about a second, with no click.
+- [ ] **Window modes.** Windowed and borderless show the mirrors. In exclusive full screen they cannot; the note in the card says so.
+- [ ] **Minimised / behind other windows.** Note what DWM shows when Tibia is minimised or covered, and write it in the README.
+- [ ] **Presets.** Create "Boss", switch between presets in the segmented bar and with their hotkey: the old mirrors close, the new ones open where they were saved. Duplicate and delete work; a duplicate has no hotkey.
+- [ ] **FPS.** Ten mirrors open do not lower Tibia's frame rate (compare with Tibia's own FPS counter).
+- [ ] **Hide all / lock hotkeys.** The hide-all hotkey toggles every mirror. A hotkey another program already holds shows the "não liberou" message.
+- [ ] **Snap.** Take a screenshot in Tibia, press the Snap hotkey (or press it first, then take the screenshot within 3 s) and paste into Discord: it is that screenshot. With no new screenshot the card says so.
+- [ ] **Guardrails.** Process Monitor on the app while mirrors run: no handle to the Tibia process is opened, and no file is written by a mirror window.
+
+## Party Live (0.3.0, never run on Windows yet)
+
+Needs two paired players in the same party, each with the companion open. The migration `20261109120000_companion_presence` must be applied.
+
+- [ ] **Heartbeat.** With Tibia logged in as Eldra, the site marks Eldra online in the party list within about 2 s of logging in. On the Tibia login screen (title "Tibia") or with Tibia closed, Eldra shows as offline within about 2 s; a PC switched off or a network cut shows as offline after the 15 s grace.
+- [ ] **Connection lost.** Cut Tibia's connection (unplug the network) without closing the client: write down whether the window title changes. If it keeps saying "Tibia - Eldra", Party Live cannot see that kind of drop (the title is the only game signal it uses) and the spec must say so.
+- [ ] **Request rate.** In the network log the app sends one heartbeat on each login/logout and one every 5 s otherwise, and reads the party every 2 s.
+- [ ] **Minimised Tibia.** Minimising the client keeps the player online (the window title is still read).
+- [ ] **Overlay.** Choosing a party in the Party Live card opens a small always-on-top window with the members. It does not take focus from Tibia, drags when unlocked and stays put after **Travar overlay**, and reopens at the same place after a restart.
+- [ ] **Alert.** One player closes the Tibia client: after the tolerance (default 3 s) the other hears the drop sound once, and the member shows "caiu" with a square marker, not only a colour. Logging back in plays the return sound.
+- [ ] **No false alarm.** Opening the app while someone is already offline plays nothing. A blip shorter than the tolerance plays nothing. The player's own drop plays nothing.
+- [ ] **Sound with no click.** The alert plays even though nobody clicked the overlay (the web view's autoplay rule is lifted for this window); volume 0 is silent.
+- [ ] **Privacy switch.** With "Avisar que estou online" off, the others see this player as offline and the app sends no heartbeat (check the network log).
+- [ ] **No companion.** A member who never paired shows "sem companion" and never triggers an alert.
+- [ ] **Left the party.** Leaving the party on the site clears the overlay on the next tick instead of showing an error.
+- [ ] **Offline.** Turn the network off: the overlay keeps the last state with "Sem conexão".
+
+## Timers, Snap area, edit areas, toast and tray (0.3.0, never run on Windows yet)
+
+- [ ] **Timer.** Create "Utito Tempo", 10 s, hotkey `Ctrl+1`, with Tibia focused. The hotkey starts it (and does nothing else in Tibia), a second press pauses, a third resumes. At zero the sound plays once, with no click on the overlay, and the overlay closes about 3 s later.
+- [ ] **Timer never self-starts.** Nothing that appears in the game starts a timer. Restarting the app leaves every timer stopped.
+- [ ] **Timers overlay.** It shows only running, paused and finished timers, drags, and reopens at the same place after a restart.
+- [ ] **Snap area.** Take a screenshot in Tibia, press `Ctrl+Shift+D` (or press it first and take the screenshot within 3 s): the saved screenshot opens full screen. Drag an area, release: the crop (and only the crop) is on the clipboard. Esc cancels and copies nothing. Check it on a 150% display scale: the crop lines up with what was dragged.
+- [ ] **Edit areas.** In **Nova área**, drag an existing dashed area to move it and a corner handle to resize it; arrow keys nudge the selected one by 1 px (Shift 10). The mirror window follows at once and the change survives a restart.
+- [ ] **Toast.** A Snap result shows a small message near the bottom of the screen for about 2.5 s. It never takes focus and clicks go through it to the game.
+- [ ] **Tray.** "Esconder / mostrar mirrors" toggles every mirror. "Próximo preset" cycles the presets and does nothing with only one.
+- [ ] **Preset and timer hotkeys.** A hotkey typed as `Ctrl+Alt+1` switches the preset (the stored text and the pressed combination are compared as combinations, not as text).
+
 ## Events end to end
 
 - [ ] A level up, a skill up, a death and a treasure screenshot each reach the timeline within a few seconds. Deaths stay hidden on the public profile until enabled.

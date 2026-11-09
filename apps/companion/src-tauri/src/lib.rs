@@ -2,8 +2,14 @@
 //! captures in its auto screenshots to the player's TibiaRise profile.
 
 mod commands;
+mod hotkeys;
+mod live;
+mod mirrors;
 mod runtime;
+mod snip;
 mod state;
+mod timers;
+mod toast;
 mod updates;
 mod windows;
 
@@ -15,7 +21,10 @@ use tauri::{Manager, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_opener::OpenerExt as _;
 
+use live::LiveHost;
+use mirrors::MirrorHost;
 use runtime::Companion;
+use timers::TimersHost;
 
 const MINIMIZED_ARG: &str = "--minimized";
 
@@ -24,10 +33,22 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     let pause = MenuItem::with_id(app, "pause", "Pausar / retomar", true, None::<&str>)?;
     let profile = MenuItem::with_id(app, "profile", "Abrir meu perfil", true, None::<&str>)?;
     let folder = MenuItem::with_id(app, "folder", "Abrir pasta de screenshots", true, None::<&str>)?;
+    let mirrors = MenuItem::with_id(app, "mirrors", "Esconder / mostrar mirrors", true, None::<&str>)?;
+    let preset = MenuItem::with_id(app, "preset", "Próximo preset de mirrors", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
-        &[&open, &pause, &profile, &folder, &PredefinedMenuItem::separator(app)?, &quit],
+        &[
+            &open,
+            &pause,
+            &profile,
+            &folder,
+            &PredefinedMenuItem::separator(app)?,
+            &mirrors,
+            &preset,
+            &PredefinedMenuItem::separator(app)?,
+            &quit,
+        ],
     )?;
 
     let mut tray = TrayIconBuilder::with_id("main")
@@ -55,6 +76,16 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
                         let _ = app
                             .opener()
                             .open_path(folder.display().to_string(), None::<&str>);
+                    }
+                }
+                "mirrors" => {
+                    if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
+                        mirrors.toggle_hidden();
+                    }
+                }
+                "preset" => {
+                    if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
+                        mirrors.next_preset();
                     }
                 }
                 "quit" => app.exit(0),
@@ -95,6 +126,7 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec![MINIMIZED_ARG]),
         ))
+        .plugin(hotkeys::plugin())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -110,7 +142,14 @@ pub fn run() {
                 companion.save_settings();
             }
             let paired = companion.lock().token.is_some();
-            app.manage(companion);
+            app.manage(companion.clone());
+            app.manage(snip::Pending::default());
+            app.manage(LiveHost::start(app.handle().clone(), companion.clone()));
+            if let Ok(data_dir) = app.path().app_data_dir() {
+                app.manage(MirrorHost::start(app.handle().clone(), data_dir.clone()));
+                app.manage(TimersHost::start(app.handle().clone(), companion, data_dir));
+            }
+            hotkeys::refresh(app.handle());
             build_tray(app)?;
             // A dev run has no signed release to compare with.
             if !cfg!(debug_assertions) {
@@ -124,6 +163,21 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let WindowEvent::Moved(position) = event {
+                if let Some(mirrors) = window.try_state::<Arc<MirrorHost>>() {
+                    mirrors.moved(window.label(), position.x, position.y);
+                }
+                if window.label() == "timers" {
+                    if let Some(timers) = window.try_state::<Arc<TimersHost>>() {
+                        timers.moved(position.x, position.y);
+                    }
+                }
+                if window.label() == "live" {
+                    if let Some(live) = window.try_state::<Arc<LiveHost>>() {
+                        live.moved(position.x, position.y);
+                    }
+                }
+            }
             // Closing the main window keeps the app running in the tray.
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "main" {
@@ -147,6 +201,21 @@ pub fn run() {
             commands::open_site,
             commands::open_folder,
             commands::disconnect,
+            commands::set_hotkeys,
+            commands::mirror_edit_crop,
+            commands::timers_state,
+            commands::timers_act,
+            commands::snip_image,
+            commands::snip_crop,
+            commands::snip_cancel,
+            commands::live_state,
+            commands::live_set,
+            commands::mirror_state,
+            commands::mirror_act,
+            commands::mirror_open_picker,
+            commands::mirror_close_picker,
+            commands::mirror_picker_info,
+            commands::mirror_create_area,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TibiaRise Companion");

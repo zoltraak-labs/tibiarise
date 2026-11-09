@@ -14,7 +14,11 @@ import {
   useShowPet,
 } from "../lib/riselings";
 import { Backfill } from "./backfill";
+import { LiveCard } from "./live-card";
 import { Mark } from "./mark";
+import { Mirrors } from "./mirrors";
+import { Snap } from "./snap";
+import { TimersCard } from "./timers-card";
 
 type Props = { state: UiState; onState: (state: UiState) => void };
 
@@ -258,6 +262,14 @@ export function Status({ state, onState }: Props) {
           são enviados sem o nome do achievement ou da criatura.
         </div>
       )}
+
+      <LiveCard state={state} />
+
+      <Mirrors />
+
+      <Snap state={state} onState={onState} />
+
+      <TimersCard />
 
       <footer className="status-footer">
         <span>

@@ -204,7 +204,7 @@ impl Companion {
     }
 
     /// The device token stopped working: forget it and show a new code.
-    fn unpaired(self: &Arc<Self>) {
+    pub fn unpaired(self: &Arc<Self>) {
         self.credentials.clear();
         {
             let mut inner = self.lock();
