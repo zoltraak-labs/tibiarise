@@ -459,6 +459,10 @@ model CompanionDevice {
     tokenHash       String?               @unique
     appVersion      String?
     lastSeenAt      DateTime?
+    /// Party Live: the last heartbeat and the character the Tibia window was
+    /// logged in as then (null: Tibia closed or on the login screen).
+    presenceAt        DateTime?
+    presenceCharacter String?
     createdAt       DateTime              @default(now())
     revokedAt       DateTime?
     user            User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
