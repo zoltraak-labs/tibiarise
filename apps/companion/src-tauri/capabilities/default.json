@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "The companion windows listen to state changes and call the app's own commands.",
-  "windows": ["main", "hunt"],
+  "windows": ["main", "hunt", "picker", "mirror-*", "live", "timers", "toast", "snip"],
   "permissions": ["core:default"]
 }

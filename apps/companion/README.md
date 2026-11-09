@@ -5,8 +5,12 @@ A small Windows tray app that sends what happens in your game to your TibiaRise 
 - **Achievements, bestiary, bosses, level and skill ups, deaths and treasures.** It reads them from the screenshots the Tibia client saves on its own.
 - **Party hunts.** When you copy the Party Hunt Analyser, it asks if you want to save the session to one of your parties.
 - **Live alerts on your OBS overlay.** New events show up on stream within a few seconds.
+- **Mirrors.** Small floating windows that show a crop of the Tibia window, such as the amulet slot or a spell's cooldown icon. Save them as presets.
+- **Snap.** One hotkey copies the screenshot the client just saved to the clipboard, or only an area you drag.
+- **Party Live.** An overlay that shows who in your party is connected, with a sound when someone drops.
+- **Timers.** Countdowns you start by hand, with a sound and a global hotkey.
 
-It never opens, reads or changes the Tibia process. It only looks at the screenshots folder and at text you copy that starts with `Session data`.
+It never opens, reads or changes the Tibia process. It only looks at the screenshots folder, at text you copy that starts with `Session data`, and at the title and size of the Tibia window, as the taskbar does.
 
 ## Install
 
@@ -25,6 +29,34 @@ It never opens, reads or changes the Tibia process. It only looks at the screens
 The app only sees events the client saves as screenshots. In the client options, turn on **Auto Screenshots** and tick the events you want: level up, skill up, achievement, bestiary, boss defeated, death and treasure.
 
 The app looks for the client's default folder, `%LOCALAPPDATA%\Tibia\packages\Tibia\screenshots`. If yours is elsewhere, choose it in the app. If no screenshot arrives in 30 minutes, the app reminds you to check the setting.
+
+## Mirrors, Snap, Party Live and timers
+
+Click **Nova área** in the Mirrors card. A transparent layer covers the Tibia window and the game keeps running below it. Drag the exact area you want (an equipment slot is about 32 px), name it, pick 1×, 2× or 3×. You can move or resize an existing area on the same layer. A preset keeps a set of areas; switch presets in the card, with a hotkey, or from the tray.
+
+### Mirrors only show, never read
+
+Windows draws the crop inside the mirror's window for us (the DWM thumbnail API, the one behind Alt+Tab previews). The picture never reaches the app: there is no frame to read, analyse, save or send. The rules are fixed and tested:
+
+1. **No pixels in our code.** Nothing reads, filters, recognises or stores what a mirror shows. The mirror code cannot use OCR, images, the clipboard, the network or any call that copies pixels out of a window; a test fails the build if it tries (`core/src/mirror/mod.rs`).
+2. **No input.** The app never sends a key or a click to Tibia. Clicking a mirror does nothing in the game.
+3. **Nothing on the screen triggers anything.** No sound, alert, timer or request depends on what a mirror shows. A timer starts only when you press its button or hotkey.
+4. **No process access.** It never opens, hooks or injects into Tibia. It lists window titles and sizes only, to find the client and to read the character name for Party Live.
+5. **Pure copy.** No filters, highlights or contrast changes. 2× and 3× only enlarge the crop you chose.
+
+CipSoft's rules decide what is allowed in the end; read them before using any tool next to the client. Mirrors work with Tibia in windowed or borderless mode. In exclusive full screen Windows cannot draw them.
+
+### Snap
+
+Take the screenshot in Tibia as usual, then press the Snap hotkey (default `Ctrl+Shift+S`): the image the client saved goes to your clipboard. `Ctrl+Shift+D` opens that screenshot so you can drag only the part you want. The app keeps no copy and sends nothing.
+
+### Party Live
+
+Pick a party in the Party Live card. Each member's companion tells TibiaRise whether Tibia is logged in and as which character (read from the window title, `Tibia - Eldra`). A change is sent at once and a keepalive every 5 seconds; the party is read every 2 seconds. A drop plays a sound after the tolerance you set (3 s by default). "Avisar que estou online" turns your own heartbeat off. A drop that leaves the window title unchanged cannot be seen.
+
+### Timers
+
+Create a timer with a name, a duration (`90`, `1:30` or `1:00:00`), a sound and an optional hotkey. Pressing the hotkey or the button starts, pauses or resumes it.
 
 ## First run: your history
 

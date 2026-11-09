@@ -214,6 +214,32 @@ impl Api {
         Ok(Self::check(response)?.json()?)
     }
 
+    /// The Party Live heartbeat: the character the Tibia window is logged in
+    /// as, or None when Tibia is closed or on the login screen.
+    pub fn send_presence(&self, character: Option<&str>) -> Result<(), ApiError> {
+        let response = self
+            .authed(self.client.post(self.url("/api/companion/presence")))
+            .json(&json!({ "character": character }))
+            .send()?;
+        Self::check(response)?;
+        Ok(())
+    }
+
+    /// Who in a party is connected. A party the player is not in answers 404.
+    pub fn party_presence(&self, party_id: &str) -> Result<Vec<crate::live::Member>, ApiError> {
+        let response = self
+            .authed(
+                self.client
+                    .get(self.url(&format!("/api/companion/parties/{party_id}/presence"))),
+            )
+            .send()?;
+        #[derive(Deserialize)]
+        struct Body {
+            members: Vec<crate::live::Member>,
+        }
+        Ok(Self::check(response)?.json::<Body>()?.members)
+    }
+
     /// Saves a Party Hunt Analyser session to a party. `hunt_name` is left out
     /// of the request when there is none, so the site names it by its date.
     pub fn save_hunt(
