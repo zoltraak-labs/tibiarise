@@ -2,14 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "The companion windows listen to state changes and call the app's own commands.",
-  "windows": [
-    "main",
-    "hunt",
-    "picker",
-    "mirror-*",
-    "live",
-    "toast",
-    "snip"
-  ],
+  "windows": ["main", "hunt", "picker", "mirror-*", "live", "toast", "snip"],
   "permissions": ["core:default", "core:window:allow-start-dragging"]
 }
