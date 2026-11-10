@@ -15,5 +15,6 @@ pub mod pairing;
 pub mod queue;
 pub mod settings;
 pub mod snap;
+pub mod sound;
 pub mod timers;
 pub mod watcher;

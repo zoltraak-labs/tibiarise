@@ -199,6 +199,13 @@ impl Runner {
         self.runs.insert(id.to_string(), next);
     }
 
+    /// Starts the timer from its full duration, whatever it was doing. The
+    /// hotkey does this when the player prefers "press again to restart".
+    pub fn restart(&mut self, id: &str, seconds: u32, now: Instant) {
+        let ends_at = now + Duration::from_secs(u64::from(seconds));
+        self.runs.insert(id.to_string(), Run::Running { ends_at });
+    }
+
     pub fn reset(&mut self, id: &str) {
         self.runs.remove(id);
     }
@@ -243,6 +250,21 @@ impl Runner {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn restart_always_runs_from_the_full_duration() {
+        let mut runner = Runner::default();
+        let t0 = Instant::now();
+        runner.toggle("a", 60, t0);
+        runner.restart("a", 60, t0 + Duration::from_secs(20));
+        assert_eq!(
+            runner.remaining("a", t0 + Duration::from_secs(20)),
+            Some(Duration::from_secs(60))
+        );
+        runner.toggle("a", 60, t0 + Duration::from_secs(30));
+        runner.restart("a", 60, t0 + Duration::from_secs(40));
+        assert!(matches!(runner.get("a"), Some(Run::Running { .. })));
+    }
 
     const S: Duration = Duration::from_secs(1);
 

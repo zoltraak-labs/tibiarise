@@ -1,4 +1,5 @@
-//! Party Live: the heartbeat, the party status and the overlay window.
+//! Party Live: the heartbeat, the party status, the alert sound and the
+//! optional overlay window.
 //!
 //! The decisions (what a heartbeat carries, when a drop is announced) are in
 //! `core::live`. This file only runs the timer, calls the site, and opens the
@@ -12,13 +13,14 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tauri::{
-    AppHandle, Emitter, Manager, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
 };
 use tibiarise_companion_core::api::ApiError;
 use tibiarise_companion_core::live::{
     heartbeat_character, should_send, LastBeat, Member, Notice, Tracker,
 };
 use tibiarise_companion_core::mirror::thumbnail::tibia_titles;
+use tibiarise_companion_core::sound::{self, Cue};
 
 use crate::runtime::Companion;
 
@@ -44,6 +46,7 @@ pub struct LiveView {
     pub grace_secs: u32,
     pub opacity: u8,
     pub locked: bool,
+    pub overlay: bool,
 }
 
 #[derive(Deserialize)]
@@ -58,6 +61,7 @@ pub struct LivePatch {
     pub grace_secs: Option<u32>,
     pub opacity: Option<u8>,
     pub locked: Option<bool>,
+    pub overlay: Option<bool>,
 }
 
 fn double_option<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
@@ -140,6 +144,7 @@ impl LiveHost {
             grace_secs: settings.live_grace_secs,
             opacity: settings.live_opacity,
             locked: settings.live_locked,
+            overlay: settings.live_overlay,
         }
     }
 
@@ -176,6 +181,9 @@ impl LiveHost {
             }
             if let Some(locked) = patch.locked {
                 settings.live_locked = locked;
+            }
+            if let Some(overlay) = patch.overlay {
+                settings.live_overlay = overlay;
             }
         }
         self.companion.save_settings();
@@ -270,13 +278,20 @@ impl LiveHost {
             Err(_) => lock(&self.state).error = Some("offline"),
         }
 
-        self.show_overlay(&settings);
+        if settings.live_overlay {
+            self.show_overlay(&settings);
+        } else {
+            self.close_overlay();
+        }
         self.emit();
         for notice in notices {
-            let alert = match notice {
-                Notice::Dropped(name) => Alert { kind: "dropped", name },
-                Notice::Back(name) => Alert { kind: "back", name },
+            let (alert, cue) = match notice {
+                Notice::Dropped(name) => (Alert { kind: "dropped", name }, Cue::Dropped),
+                Notice::Back(name) => (Alert { kind: "back", name }, Cue::Back),
             };
+            if settings.live_alert {
+                sound::play(cue, settings.live_volume);
+            }
             let _ = self.handle.emit("live-alert", alert);
         }
     }
@@ -302,14 +317,13 @@ impl LiveHost {
                         .map_or(1920, |monitor| monitor.size().width as i32);
                     (right - OVERLAY_WIDTH as i32 - 24, 24)
                 });
-                let builder = WebviewWindowBuilder::new(
+                let built = WebviewWindowBuilder::new(
                     &self.handle,
                     OVERLAY,
                     WebviewUrl::App("index.html?view=live".into()),
                 )
                 .title("Party Live")
                 .inner_size(f64::from(OVERLAY_WIDTH), f64::from(height))
-                .position(f64::from(x), f64::from(y))
                 .decorations(false)
                 .resizable(false)
                 .maximizable(false)
@@ -318,15 +332,19 @@ impl LiveHost {
                 .skip_taskbar(true)
                 .shadow(false)
                 .focused(false)
-                .background_color(tauri::window::Color(22, 23, 26, 255));
-                // The alert sound plays in this page; without a click it
-                // would stay muted by the web view's autoplay rule.
-                #[cfg(windows)]
-                let builder = builder.additional_browser_args(
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
-                );
-                match builder.build() {
-                    Ok(window) => window,
+                .visible(false)
+                .background_color(tauri::window::Color(22, 23, 26, 255))
+                .build();
+                match built {
+                    Ok(window) => {
+                        // Positions are stored in physical pixels, as the
+                        // Moved event reports them.
+                        let _ = window.set_position(PhysicalPosition::new(x, y));
+                        if crate::overlays::visible(&self.handle) {
+                            let _ = window.show();
+                        }
+                        window
+                    }
                     Err(error) => {
                         log::error!("could not open the Party Live overlay: {error}");
                         return;
@@ -334,6 +352,7 @@ impl LiveHost {
                 }
             }
         };
+        let _ = window.set_ignore_cursor_events(settings.live_locked);
         let mut state = lock(&self.state);
         if state.overlay_height != height {
             state.overlay_height = height;
