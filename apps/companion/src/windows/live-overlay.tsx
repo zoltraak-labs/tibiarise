@@ -52,7 +52,7 @@ export function LiveOverlay() {
 
   return (
     <div
-      className="live"
+      className="live-overlay"
       style={{ opacity: view.opacity / 100 }}
       {...(view.locked ? {} : { "data-tauri-drag-region": true })}
     >

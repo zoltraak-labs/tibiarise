@@ -16,8 +16,10 @@
         "title": "TibiaRise Companion",
         "width": 440,
         "height": 660,
-        "resizable": false,
-        "maximizable": false,
+        "minWidth": 400,
+        "minHeight": 420,
+        "resizable": true,
+        "maximizable": true,
         "visible": false,
         "center": true,
         "backgroundColor": "#0D0E10"
