@@ -1,9 +1,10 @@
-//! Timers: the countdown clock, the overlay and the finish sound.
+//! Timers: the countdown clock and the finish sound.
 //!
 //! The rules (limits, what start/pause/reset do) are in `core::timers`. This
-//! file only ticks the clock, opens the overlay and emits events. A timer
-//! starts only from the player's action: a button or a global hotkey.
-//! Covered by manual UAT, like `runtime.rs` (`WINDOWS-UAT.md`).
+//! file only ticks the clock, plays the sound and emits events. Timers open
+//! no window: the countdown shows in the main window and the sound is played
+//! by Windows. A timer starts only from the player's action: a button or a
+//! global hotkey. Covered by manual UAT, like `runtime.rs` (`WINDOWS-UAT.md`).
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -11,18 +12,13 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::{
-    AppHandle, Emitter, Manager, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
-};
+use tauri::{AppHandle, Emitter};
+use tibiarise_companion_core::sound::{self, Cue};
 use tibiarise_companion_core::timers::{Run, Runner, Sound, Timer, TimerError, Timers};
 
 use crate::runtime::Companion;
 
 const TICK: Duration = Duration::from_millis(250);
-/// The overlay stays a moment after the last timer ends so its sound plays.
-const LINGER: Duration = Duration::from_secs(3);
-const OVERLAY: &str = "timers";
-const OVERLAY_WIDTH: u32 = 280;
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -35,8 +31,11 @@ pub struct TimerRow {
 }
 
 #[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TimersView {
     pub timers: Vec<TimerRow>,
+    pub volume: u8,
+    pub restart: bool,
 }
 
 #[derive(Deserialize)]
@@ -48,19 +47,15 @@ pub enum TimerAction {
     Remove { id: String },
     Toggle { id: String },
     Reset { id: String },
+    /// Plays a sound once so the player can pick one.
+    Preview { sound: Sound },
+    Settings { volume: Option<u8>, restart: Option<bool> },
 }
 
 #[derive(Clone, Serialize)]
 struct Finished {
     id: String,
     name: String,
-    sound: Sound,
-}
-
-struct Live {
-    runner: Runner,
-    overlay_until: Option<Instant>,
-    overlay_height: u32,
 }
 
 pub struct TimersHost {
@@ -68,7 +63,7 @@ pub struct TimersHost {
     companion: Arc<Companion>,
     path: PathBuf,
     timers: Mutex<Timers>,
-    live: Mutex<Live>,
+    runner: Mutex<Runner>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -83,11 +78,7 @@ impl TimersHost {
             companion,
             timers: Mutex::new(Timers::load(&path)),
             path,
-            live: Mutex::new(Live {
-                runner: Runner::default(),
-                overlay_until: None,
-                overlay_height: 0,
-            }),
+            runner: Mutex::new(Runner::default()),
         });
         let worker = host.clone();
         thread::spawn(move || loop {
@@ -99,18 +90,20 @@ impl TimersHost {
 
     pub fn view(&self) -> TimersView {
         let now = Instant::now();
+        let (volume, restart) = {
+            let inner = self.companion.lock();
+            (inner.settings.timers_volume, inner.settings.timers_restart)
+        };
         let timers = lock(&self.timers).timers.clone();
-        let live = lock(&self.live);
+        let runner = lock(&self.runner);
         TimersView {
             timers: timers
                 .into_iter()
                 .map(|timer| {
-                    let run = live.runner.get(&timer.id);
-                    let remaining_ms = live
-                        .runner
+                    let remaining_ms = runner
                         .remaining(&timer.id, now)
                         .map(|left| left.as_millis() as u64);
-                    let state = match run {
+                    let state = match runner.get(&timer.id) {
                         None => "stopped",
                         Some(Run::Running { .. }) => "running",
                         Some(Run::Paused { .. }) => "paused",
@@ -119,6 +112,8 @@ impl TimersHost {
                     TimerRow { timer, state, remaining_ms }
                 })
                 .collect(),
+            volume,
+            restart,
         }
     }
 
@@ -140,28 +135,28 @@ impl TimersHost {
             .collect()
     }
 
-    /// The player's hotkey press: starts, pauses or resumes that timer.
-    pub fn toggle_where(&self, matches: impl Fn(&str) -> bool) -> bool {
-        let id = lock(&self.timers)
+    /// The player's hotkey press. With "press again to restart" on, a
+    /// running timer starts over; otherwise it pauses or resumes.
+    pub fn press_where(&self, matches: impl Fn(&str) -> bool) -> bool {
+        let found = lock(&self.timers)
             .timers
             .iter()
             .find(|timer| timer.hotkey.as_deref().is_some_and(&matches))
-            .map(|timer| timer.id.clone());
-        match id {
-            Some(id) => {
-                self.toggle(&id);
-                true
-            }
-            None => false,
-        }
-    }
-
-    fn toggle(&self, id: &str) {
-        let Some(seconds) = lock(&self.timers).get(id).map(|timer| timer.seconds) else {
-            return;
+            .map(|timer| (timer.id.clone(), timer.seconds));
+        let Some((id, seconds)) = found else {
+            return false;
         };
-        lock(&self.live).runner.toggle(id, seconds, Instant::now());
-        self.tick();
+        let restart = self.companion.lock().settings.timers_restart;
+        {
+            let mut runner = lock(&self.runner);
+            if restart {
+                runner.restart(&id, seconds, Instant::now());
+            } else {
+                runner.toggle(&id, seconds, Instant::now());
+            }
+        }
+        self.emit();
+        true
     }
 
     pub fn act(&self, action: TimerAction) -> Result<TimersView, String> {
@@ -176,125 +171,71 @@ impl TimersHost {
                     let edited = timers.edit(&id, name.as_deref(), seconds, sound);
                     if edited.is_ok() && changed {
                         // A new duration starts from a clean clock.
-                        lock(&self.live).runner.reset(&id);
+                        lock(&self.runner).reset(&id);
                     }
                     edited
                 }
                 TimerAction::SetHotkey { id, hotkey } => timers.set_hotkey(&id, hotkey),
                 TimerAction::Remove { id } => timers.remove(&id).map(|()| {
-                    lock(&self.live).runner.forget(&id);
+                    lock(&self.runner).forget(&id);
                 }),
-                TimerAction::Toggle { id } => {
-                    let seconds = timers.get(&id).map(|timer| timer.seconds);
-                    drop(timers);
-                    return match seconds {
-                        Some(_) => {
-                            self.toggle(&id);
-                            Ok(self.view())
-                        }
-                        None => Err(TimerError::NotFound.to_string()),
-                    };
-                }
+                TimerAction::Toggle { id } => match timers.get(&id).map(|timer| timer.seconds) {
+                    Some(seconds) => {
+                        lock(&self.runner).toggle(&id, seconds, Instant::now());
+                        Ok(())
+                    }
+                    None => Err(TimerError::NotFound),
+                },
                 TimerAction::Reset { id } => {
-                    lock(&self.live).runner.reset(&id);
+                    lock(&self.runner).reset(&id);
+                    Ok(())
+                }
+                TimerAction::Preview { sound } => {
+                    let volume = self.companion.lock().settings.timers_volume;
+                    sound::play(Cue::Timer(sound), volume.max(30));
+                    Ok(())
+                }
+                TimerAction::Settings { volume, restart } => {
+                    {
+                        let mut inner = self.companion.lock();
+                        if let Some(volume) = volume {
+                            inner.settings.timers_volume = volume.min(100);
+                        }
+                        if let Some(restart) = restart {
+                            inner.settings.timers_restart = restart;
+                        }
+                    }
+                    self.companion.save_settings();
                     Ok(())
                 }
             }
         };
         result.map_err(|error| error.to_string())?;
         self.save();
-        self.tick();
+        self.emit();
         Ok(self.view())
     }
 
-    pub fn moved(&self, x: i32, y: i32) {
-        self.companion.lock().settings.timers_position = Some((x, y));
-        self.companion.save_settings();
-    }
-
-    /// Advances the clock, announces what reached zero and keeps the overlay
-    /// open while anything runs.
+    /// Advances the clock and plays the sound of each timer that reached
+    /// zero.
     fn tick(&self) {
-        let now = Instant::now();
-        let (finished, active, linger) = {
-            let mut live = lock(&self.live);
-            let finished = live.runner.tick(now);
-            let active = live.runner.active();
-            if !finished.is_empty() {
-                live.overlay_until = Some(now + LINGER);
-            }
-            if active {
-                live.overlay_until = None;
-            }
-            let linger = live.overlay_until.is_some_and(|until| until > now);
-            (finished, active, linger)
+        let (finished, active) = {
+            let mut runner = lock(&self.runner);
+            let finished = runner.tick(Instant::now());
+            (finished, runner.active())
         };
-        if active || linger || !finished.is_empty() {
-            self.show_overlay();
+        if active || !finished.is_empty() {
             self.emit();
-        } else {
-            self.close_overlay();
         }
+        let volume = self.companion.lock().settings.timers_volume;
         for id in finished {
             let timer = lock(&self.timers).get(&id).cloned();
             if let Some(timer) = timer {
-                let _ = self.handle.emit(
-                    "timer-finished",
-                    Finished { id: timer.id, name: timer.name, sound: timer.sound },
-                );
+                sound::play(Cue::Timer(timer.sound), volume);
+                let _ = self
+                    .handle
+                    .emit("timer-finished", Finished { id: timer.id, name: timer.name });
             }
-        }
-    }
-
-    fn close_overlay(&self) {
-        lock(&self.live).overlay_height = 0;
-        if let Some(window) = self.handle.get_webview_window(OVERLAY) {
-            let _ = window.close();
-        }
-    }
-
-    fn show_overlay(&self) {
-        let rows = lock(&self.timers).timers.len().clamp(1, 8) as u32;
-        let height = 48 + rows * 34;
-        let window = match self.handle.get_webview_window(OVERLAY) {
-            Some(window) => window,
-            None => {
-                let (x, y) = self.companion.lock().settings.timers_position.unwrap_or((24, 220));
-                let builder = WebviewWindowBuilder::new(
-                    &self.handle,
-                    OVERLAY,
-                    WebviewUrl::App("index.html?view=timers".into()),
-                )
-                .title("Timers")
-                .inner_size(f64::from(OVERLAY_WIDTH), f64::from(height))
-                .position(f64::from(x), f64::from(y))
-                .decorations(false)
-                .resizable(false)
-                .maximizable(false)
-                .minimizable(false)
-                .always_on_top(true)
-                .skip_taskbar(true)
-                .shadow(false)
-                .focused(false)
-                .background_color(tauri::window::Color(22, 23, 26, 255));
-                // The finish sound plays in this page without a click.
-                #[cfg(windows)]
-                let builder = builder.additional_browser_args(
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
-                );
-                match builder.build() {
-                    Ok(window) => window,
-                    Err(error) => {
-                        log::error!("could not open the timers overlay: {error}");
-                        return;
-                    }
-                }
-            }
-        };
-        let mut live = lock(&self.live);
-        if live.overlay_height != height {
-            live.overlay_height = height;
-            let _ = window.set_size(PhysicalSize::new(OVERLAY_WIDTH, height));
         }
     }
 }

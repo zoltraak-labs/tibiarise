@@ -34,7 +34,11 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri_plugin_global_shortcut::Builder::new()
         .with_handler(|app, shortcut, event| {
             if event.state() == ShortcutState::Pressed {
-                pressed(app, shortcut);
+                // The handler runs on the main thread, where opening a
+                // window (a mirror, the snip view) deadlocks on Windows.
+                let app = app.clone();
+                let shortcut = *shortcut;
+                thread::spawn(move || pressed(&app, &shortcut));
             }
         })
         .build()
@@ -71,27 +75,20 @@ fn pressed(app: &AppHandle, shortcut: &Shortcut) {
     let pressed_at = SystemTime::now();
 
     if is(&snap_key, shortcut) {
-        let app = app.clone();
-        // Waiting for the screenshot must not block the hotkey thread.
-        thread::spawn(move || {
-            let result = match snap::snap(folder.as_deref(), pressed_at, snap::DEFAULT_WAIT) {
-                Ok(_) => SnapResult { ok: true, message: "Screenshot copiado.".into() },
-                Err(error) => SnapResult { ok: false, message: error.to_string() },
-            };
-            report(&app, result);
-        });
+        let result = match snap::snap(folder.as_deref(), pressed_at, snap::DEFAULT_WAIT) {
+            Ok(_) => SnapResult { ok: true, message: "Screenshot copiado.".into() },
+            Err(error) => SnapResult { ok: false, message: error.to_string() },
+        };
+        report(app, result);
     } else if is(&region_key, shortcut) {
-        let app = app.clone();
-        thread::spawn(move || {
-            let found = match folder.as_deref() {
-                Some(folder) => snap::wait_for_screenshot(folder, pressed_at, snap::DEFAULT_WAIT),
-                None => Err(snap::SnapError::NoFolder),
-            };
-            match found {
-                Ok(path) => snip::open(&app, path),
-                Err(error) => report(&app, SnapResult { ok: false, message: error.to_string() }),
-            }
-        });
+        let found = match folder.as_deref() {
+            Some(folder) => snap::wait_for_screenshot(folder, pressed_at, snap::DEFAULT_WAIT),
+            None => Err(snap::SnapError::NoFolder),
+        };
+        match found {
+            Ok(path) => snip::open(app, path),
+            Err(error) => report(app, SnapResult { ok: false, message: error.to_string() }),
+        }
     } else if is(&mirrors_key, shortcut) {
         if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
             mirrors.toggle_hidden();
@@ -99,7 +96,7 @@ fn pressed(app: &AppHandle, shortcut: &Shortcut) {
     } else {
         let matches = |stored: &str| is(stored, shortcut);
         if let Some(timers) = app.try_state::<Arc<TimersHost>>() {
-            if timers.toggle_where(matches) {
+            if timers.press_where(matches) {
                 return;
             }
         }

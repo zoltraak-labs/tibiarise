@@ -48,7 +48,17 @@ pub struct Settings {
     /// The overlay ignores moves.
     pub live_locked: bool,
     pub live_position: Option<(i32, i32)>,
+    /// Show the party list in a small window over the game.
+    pub live_overlay: bool,
+    /// Kept so older settings files still load; timers have no window now.
     pub timers_position: Option<(i32, i32)>,
+    /// 0 to 100.
+    pub timers_volume: u8,
+    /// Pressing a running timer's hotkey starts it over instead of pausing.
+    pub timers_restart: bool,
+    /// Mirrors and the party overlay only show while Tibia (or the
+    /// companion) is the window in front.
+    pub overlays_follow_tibia: bool,
 }
 
 impl Default for Settings {
@@ -75,7 +85,11 @@ impl Default for Settings {
             live_opacity: 92,
             live_locked: false,
             live_position: None,
+            live_overlay: true,
             timers_position: None,
+            timers_volume: 80,
+            timers_restart: true,
+            overlays_follow_tibia: true,
         }
     }
 }

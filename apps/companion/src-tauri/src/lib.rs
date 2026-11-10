@@ -5,6 +5,7 @@ mod commands;
 mod hotkeys;
 mod live;
 mod mirrors;
+mod overlays;
 mod runtime;
 mod snip;
 mod state;
@@ -78,14 +79,18 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
                             .open_path(folder.display().to_string(), None::<&str>);
                     }
                 }
+                // Off the main thread: these may open windows, which
+                // deadlocks there on Windows.
                 "mirrors" => {
                     if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
-                        mirrors.toggle_hidden();
+                        let mirrors = mirrors.inner().clone();
+                        std::thread::spawn(move || mirrors.toggle_hidden());
                     }
                 }
                 "preset" => {
                     if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
-                        mirrors.next_preset();
+                        let mirrors = mirrors.inner().clone();
+                        std::thread::spawn(move || mirrors.next_preset());
                     }
                 }
                 "quit" => app.exit(0),
@@ -143,6 +148,7 @@ pub fn run() {
             }
             let paired = companion.lock().token.is_some();
             app.manage(companion.clone());
+            overlays::start(app.handle());
             app.manage(snip::Pending::default());
             app.manage(LiveHost::start(app.handle().clone(), companion.clone()));
             if let Ok(data_dir) = app.path().app_data_dir() {
@@ -166,11 +172,6 @@ pub fn run() {
             if let WindowEvent::Moved(position) = event {
                 if let Some(mirrors) = window.try_state::<Arc<MirrorHost>>() {
                     mirrors.moved(window.label(), position.x, position.y);
-                }
-                if window.label() == "timers" {
-                    if let Some(timers) = window.try_state::<Arc<TimersHost>>() {
-                        timers.moved(position.x, position.y);
-                    }
                 }
                 if window.label() == "live" {
                     if let Some(live) = window.try_state::<Arc<LiveHost>>() {
@@ -202,6 +203,7 @@ pub fn run() {
             commands::open_folder,
             commands::disconnect,
             commands::set_hotkeys,
+            commands::set_overlays_follow,
             commands::mirror_edit_crop,
             commands::timers_state,
             commands::timers_act,

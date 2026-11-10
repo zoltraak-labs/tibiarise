@@ -82,6 +82,7 @@ export type UiState = {
   snapHotkey: string;
   snapRegionHotkey: string;
   mirrorsHotkey: string;
+  overlaysFollowTibia: boolean;
 };
 
 export type HuntOffer = {
@@ -127,6 +128,8 @@ export const commands = {
   disconnect: () => invoke<UiState>("disconnect"),
   setHotkeys: (snap: string, snapRegion: string, mirrors: string) =>
     invoke<UiState>("set_hotkeys", { snap, snapRegion, mirrors }),
+  setOverlaysFollow: (follow: boolean) =>
+    invoke<UiState>("set_overlays_follow", { follow }),
 };
 
 /** The app state, re-read every time the Rust side says it changed. */
@@ -277,6 +280,8 @@ export type LiveView = {
   graceSecs: number;
   opacity: number;
   locked: boolean;
+  /** Show the party list in a small window over the game. */
+  overlay: boolean;
 };
 
 export type LivePatch = Partial<
@@ -319,9 +324,12 @@ export type TimerRow = {
   remainingMs: number | null;
 };
 
-export type TimersView = { timers: TimerRow[] };
-
-export type TimerFinished = { id: string; name: string; sound: TimerSound };
+export type TimersView = {
+  timers: TimerRow[];
+  volume: number;
+  /** Pressing a running timer's hotkey starts it over. */
+  restart: boolean;
+};
 
 export type TimerAction =
   | { kind: "add"; name: string; seconds: number; sound: TimerSound }
@@ -335,7 +343,9 @@ export type TimerAction =
   | { kind: "setHotkey"; id: string; hotkey: string | null }
   | { kind: "remove"; id: string }
   | { kind: "toggle"; id: string }
-  | { kind: "reset"; id: string };
+  | { kind: "reset"; id: string }
+  | { kind: "preview"; sound: TimerSound }
+  | { kind: "settings"; volume?: number; restart?: boolean };
 
 export const timerCommands = {
   state: () => invoke<TimersView>("timers_state"),

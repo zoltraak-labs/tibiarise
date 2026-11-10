@@ -15,7 +15,7 @@ export function MirrorWindow() {
 
   return (
     <div
-      className="mirror"
+      className={`mirror${unlocked ? " unlocked" : ""}`}
       {...(unlocked ? { "data-tauri-drag-region": true } : {})}
       title={area?.name}
     >

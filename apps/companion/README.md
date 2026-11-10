@@ -32,14 +32,20 @@ The app looks for the client's default folder, `%LOCALAPPDATA%\Tibia\packages\Ti
 
 ## Mirrors, Snap, Party Live and timers
 
-Click **Nova área** in the Mirrors card. A transparent layer covers the Tibia window and the game keeps running below it. Drag the exact area you want (an equipment slot is about 32 px), name it, pick 1×, 2× or 3×. You can move or resize an existing area on the same layer. A preset keeps a set of areas; switch presets in the card, with a hotkey, or from the tray.
+The main window has one page per feature in a sidebar: Início, Mirrors, Party Live, Timers, Snap and Configurações. It can be resized and maximised.
+
+On the Mirrors page, click **Nova área**. A transparent layer covers the Tibia window and the game keeps running below it. Drag the exact area you want (an equipment slot is about 32 px), name it, pick 1×, 2× or 3×. You can move or resize an existing area on the same layer. A preset keeps a set of areas; switch presets on the page, with a hotkey, or from the tray.
+
+Each mirror is a small window you place anywhere, for example the amulet slot next to your character. While unlocked it has a purple frame and drags by its surface. **Travar posição** fixes every mirror where it is; a locked mirror lets clicks through to whatever is below it, as if it were not there, so it never steals the keyboard from Tibia.
+
+Mirrors and the party list only show while Tibia (or the companion) is the window in front. Switch to the browser and they hide; come back to Tibia and they return. Turn this off in Configurações.
 
 ### Mirrors only show, never read
 
 Windows draws the crop inside the mirror's window for us (the DWM thumbnail API, the one behind Alt+Tab previews). The picture never reaches the app: there is no frame to read, analyse, save or send. The rules are fixed and tested:
 
 1. **No pixels in our code.** Nothing reads, filters, recognises or stores what a mirror shows. The mirror code cannot use OCR, images, the clipboard, the network or any call that copies pixels out of a window; a test fails the build if it tries (`core/src/mirror/mod.rs`).
-2. **No input.** The app never sends a key or a click to Tibia. Clicking a mirror does nothing in the game.
+2. **No input.** The app never sends a key or a click to Tibia. An unlocked mirror takes its own clicks (to be dragged); a locked one is ignored by the mouse, and Windows delivers the click to the window below. The app never passes input on.
 3. **Nothing on the screen triggers anything.** No sound, alert, timer or request depends on what a mirror shows. A timer starts only when you press its button or hotkey.
 4. **No process access.** It never opens, hooks or injects into Tibia. It lists window titles and sizes only, to find the client and to read the character name for Party Live.
 5. **Pure copy.** No filters, highlights or contrast changes. 2× and 3× only enlarge the crop you chose.
@@ -56,7 +62,9 @@ Pick a party in the Party Live card. Each member's companion tells TibiaRise whe
 
 ### Timers
 
-Create a timer with a name, a duration (`90`, `1:30` or `1:00:00`), a sound and an optional hotkey. Pressing the hotkey or the button starts, pauses or resumes it.
+Create a timer with a name, a duration (`90`, `1:30` or `1:00:00`), a sound and an optional hotkey. The button starts, pauses or resumes it; the hotkey restarts it (or pauses, if you choose so on the page). Timers open no window: the countdown shows on the Timers page and the sound is played by Windows, even with the app closed to the tray.
+
+Hotkeys are set by clicking the field and pressing the combination. Letters and digits need Ctrl or Alt so they never stop typing in the game; F keys can be used alone. A combination another feature uses is refused.
 
 ## First run: your history
 

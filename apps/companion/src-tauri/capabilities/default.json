@@ -8,9 +8,8 @@
     "picker",
     "mirror-*",
     "live",
-    "timers",
     "toast",
     "snip"
   ],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
 }

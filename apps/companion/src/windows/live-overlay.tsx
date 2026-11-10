@@ -1,6 +1,4 @@
-import { listen } from "@tauri-apps/api/event";
-import { useEffect, useRef } from "react";
-import { type LiveAlert, type LiveMember, useLive } from "../lib/companion";
+import { type LiveMember, useLive } from "../lib/companion";
 
 const LABEL: Record<LiveMember["status"], string> = {
   online: "online",
@@ -8,44 +6,12 @@ const LABEL: Record<LiveMember["status"], string> = {
   noCompanion: "sem companion",
 };
 
-/** Two short tones: down for a drop, up for a return. */
-function beep(context: AudioContext, kind: LiveAlert["kind"], volume: number) {
-  const tones = kind === "dropped" ? [660, 440] : [440, 660];
-  const gain = context.createGain();
-  gain.gain.value = Math.max(0, Math.min(1, volume / 100)) * 0.4;
-  gain.connect(context.destination);
-  tones.forEach((frequency, index) => {
-    const oscillator = context.createOscillator();
-    oscillator.frequency.value = frequency;
-    oscillator.connect(gain);
-    const start = context.currentTime + index * 0.22;
-    oscillator.start(start);
-    oscillator.stop(start + 0.18);
-  });
-}
-
 /**
- * The party status over the game. It shows what the site reports and plays
- * a sound when someone drops. It reads nothing from the screen.
+ * The party status over the game. It shows what the site reports; the drop
+ * sound is played by the app itself. It reads nothing from the screen.
  */
 export function LiveOverlay() {
   const [view] = useLive();
-  const settings = useRef(view);
-  settings.current = view;
-  const audio = useRef<AudioContext | null>(null);
-
-  useEffect(() => {
-    const unlisten = listen<LiveAlert>("live-alert", (event) => {
-      const current = settings.current;
-      if (!current?.alert) return;
-      audio.current ??= new AudioContext();
-      void audio.current.resume();
-      beep(audio.current, event.payload.kind, current.volume);
-    });
-    return () => {
-      unlisten.then((stop) => stop());
-    };
-  }, []);
 
   if (!view) return null;
   const online = view.members.filter((m) => m.status === "online").length;

@@ -94,11 +94,12 @@ impl MirrorHost {
             live: Mutex::new(Live::default()),
         });
         let worker = host.clone();
+        // Windows are only created from this thread or from async commands:
+        // creating one on the main thread deadlocks on Windows.
         thread::spawn(move || loop {
-            thread::sleep(TICK);
             worker.tick();
+            thread::sleep(TICK);
         });
-        host.sync();
         host
     }
 
@@ -149,11 +150,12 @@ impl MirrorHost {
     /// Makes the open windows match the active preset: one window per area,
     /// none when hidden, and a DWM thumbnail in each while Tibia is open.
     fn sync_with(&self, tibia: Option<TibiaWindow>) {
-        let (areas, hidden) = {
+        let (areas, hidden, locked) = {
             let state = lock(&self.state);
             (
                 state.active_preset().map(|preset| preset.areas.clone()).unwrap_or_default(),
                 state.hidden,
+                state.locked,
             )
         };
         let wanted: Vec<_> = if hidden { Vec::new() } else { areas };
@@ -190,7 +192,6 @@ impl MirrorHost {
                     let built = WebviewWindowBuilder::new(&self.handle, &name, WebviewUrl::App(url.into()))
                         .title(&area.name)
                         .inner_size(f64::from(w), f64::from(h))
-                        .position(f64::from(at.x), f64::from(at.y))
                         .decorations(false)
                         .resizable(false)
                         .maximizable(false)
@@ -199,10 +200,21 @@ impl MirrorHost {
                         .skip_taskbar(true)
                         .shadow(false)
                         .focused(false)
+                        .visible(false)
                         .background_color(tauri::window::Color(22, 23, 26, 255))
                         .build();
                     match built {
-                        Ok(window) => window,
+                        Ok(window) => {
+                            // Stored positions are physical pixels, as the
+                            // Moved event reports them; the builder would
+                            // read them as logical ones and drift with the
+                            // Windows display scale.
+                            let _ = window.set_position(PhysicalPosition::new(at.x, at.y));
+                            if crate::overlays::visible(&self.handle) {
+                                let _ = window.show();
+                            }
+                            window
+                        }
                         Err(error) => {
                             log::error!("could not open mirror {name}: {error}");
                             continue;
@@ -211,6 +223,10 @@ impl MirrorHost {
                 }
             };
             let _ = window.set_size(PhysicalSize::new(w, h));
+            // Locked: clicks go through the mirror to whatever is below,
+            // as if it were not there, and the keyboard stays in Tibia.
+            // Windows routes them; we never pass input on ourselves.
+            let _ = window.set_ignore_cursor_events(locked);
 
             let (Some(tibia), Some(ours)) = (tibia, hwnd_of(&window)) else {
                 lock(&self.live).thumbs.remove(&area.id);
@@ -229,7 +245,7 @@ impl MirrorHost {
                 }
             }
             if let Some(thumb) = live.thumbs.get(&area.id) {
-                if let Err(error) = thumb.show(area.crop, (w, h)) {
+                if let Err(error) = thumb.show(area.crop, (w, h), if locked { 0 } else { 3 }) {
                     log::warn!("mirror {name}: {error}");
                     live.thumbs.remove(&area.id);
                 }

@@ -39,7 +39,8 @@ mod imp {
     };
     use windows::Win32::Graphics::Gdi::ClientToScreen;
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetClientRect, GetWindowTextW, IsIconic, IsWindowVisible,
+        EnumWindows, GetClientRect, GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
+        IsIconic, IsWindowVisible,
     };
 
     use super::{Point, Rect, ThumbnailError, TibiaWindow};
@@ -115,6 +116,28 @@ mod imp {
         found
     }
 
+    /// Whether the window in front is the Tibia client or one of ours. The
+    /// overlays only show then, so they never sit over a browser or Discord.
+    /// Reads the title and the owning process id of that one window, as the
+    /// taskbar does; the process itself is never opened.
+    pub fn tibia_in_front() -> bool {
+        // SAFETY: plain reads of the foreground window's title and owner.
+        unsafe {
+            let hwnd = GetForegroundWindow();
+            if hwnd.0.is_null() {
+                return false;
+            }
+            let mut owner = 0u32;
+            GetWindowThreadProcessId(hwnd, Some(&mut owner));
+            if owner == std::process::id() {
+                return true;
+            }
+            let mut title = [0u16; 128];
+            let len = GetWindowTextW(hwnd, &mut title);
+            len > 0 && is_tibia_title(&String::from_utf16_lossy(&title[..len as usize]))
+        }
+    }
+
     /// One live crop drawn by DWM inside our window. Dropping it removes it.
     pub struct Thumbnail(isize);
 
@@ -129,15 +152,22 @@ mod imp {
         }
 
         /// Draws `crop` (client-area pixels of the Tibia window) filling
-        /// `size` pixels of our window.
-        pub fn show(&self, crop: Rect, size: (u32, u32)) -> Result<(), ThumbnailError> {
+        /// `size` pixels of our window, less `inset` pixels on every side
+        /// (the frame that shows an unlocked mirror can be dragged).
+        pub fn show(&self, crop: Rect, size: (u32, u32), inset: u32) -> Result<(), ThumbnailError> {
+            let inset = inset.min(size.0 / 4).min(size.1 / 4) as i32;
             let properties = DWM_THUMBNAIL_PROPERTIES {
                 dwFlags: DWM_TNP_RECTSOURCE
                     | DWM_TNP_RECTDESTINATION
                     | DWM_TNP_VISIBLE
                     | DWM_TNP_OPACITY
                     | DWM_TNP_SOURCECLIENTAREAONLY,
-                rcDestination: RECT { left: 0, top: 0, right: size.0 as i32, bottom: size.1 as i32 },
+                rcDestination: RECT {
+                    left: inset,
+                    top: inset,
+                    right: size.0 as i32 - inset,
+                    bottom: size.1 as i32 - inset,
+                },
                 rcSource: RECT {
                     left: crop.x,
                     top: crop.y,
@@ -183,6 +213,11 @@ mod imp {
         Vec::new()
     }
 
+    /// Off Windows there is no Tibia window to follow, so overlays stay up.
+    pub fn tibia_in_front() -> bool {
+        true
+    }
+
     pub struct Thumbnail;
 
     impl Thumbnail {
@@ -190,13 +225,13 @@ mod imp {
             Err(ThumbnailError::Unsupported)
         }
 
-        pub fn show(&self, _crop: Rect, _size: (u32, u32)) -> Result<(), ThumbnailError> {
+        pub fn show(&self, _crop: Rect, _size: (u32, u32), _inset: u32) -> Result<(), ThumbnailError> {
             Err(ThumbnailError::Unsupported)
         }
     }
 }
 
-pub use imp::{find_tibia, is_tibia_title, tibia_titles, Thumbnail};
+pub use imp::{find_tibia, is_tibia_title, tibia_in_front, tibia_titles, Thumbnail};
 
 #[cfg(test)]
 mod tests {

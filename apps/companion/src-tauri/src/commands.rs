@@ -21,6 +21,23 @@ use crate::state::UiState;
 
 type App<'a> = State<'a, Arc<Companion>>;
 
+/// Runs `work` on a worker thread. Commands that may open, close or move a
+/// window must not run on the main thread: on Windows, creating a web view
+/// window from there (a synchronous command, a hotkey or a tray click)
+/// deadlocks the app.
+async fn off_main<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+fn refused_message(refused: &[String]) -> String {
+    format!(
+        "O Windows não liberou: {}. Outro programa pode estar usando.",
+        refused.join(", ")
+    )
+}
+
 #[tauri::command]
 pub fn get_state(app: App) -> UiState {
     app.snapshot()
@@ -196,8 +213,8 @@ pub fn mirror_state(mirrors: Mirrors) -> MirrorsView {
 }
 
 #[tauri::command]
-pub fn mirror_act(
-    mirrors: Mirrors,
+pub async fn mirror_act(
+    mirrors: Mirrors<'_>,
     handle: AppHandle,
     action: Action,
 ) -> Result<MirrorsView, String> {
@@ -206,26 +223,29 @@ pub fn mirror_act(
             return Err("Atalho inválido. Exemplo: Ctrl+Alt+1.".into());
         }
     }
-    let view = mirrors.act(action)?;
-    let refused = crate::hotkeys::refresh(&handle);
-    if refused.is_empty() {
-        Ok(view)
-    } else {
-        Err(format!(
-            "O Windows não liberou: {}. Outro programa pode estar usando.",
-            refused.join(", ")
-        ))
-    }
+    let mirrors = mirrors.inner().clone();
+    off_main(move || {
+        let view = mirrors.act(action)?;
+        let refused = crate::hotkeys::refresh(&handle);
+        if refused.is_empty() {
+            Ok(view)
+        } else {
+            Err(refused_message(&refused))
+        }
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn mirror_open_picker(mirrors: Mirrors) -> Result<(), String> {
-    mirrors.open_picker()
+pub async fn mirror_open_picker(mirrors: Mirrors<'_>) -> Result<(), String> {
+    let mirrors = mirrors.inner().clone();
+    off_main(move || mirrors.open_picker()).await?
 }
 
 #[tauri::command]
-pub fn mirror_close_picker(mirrors: Mirrors) {
-    mirrors.close_picker();
+pub async fn mirror_close_picker(mirrors: Mirrors<'_>) -> Result<(), String> {
+    let mirrors = mirrors.inner().clone();
+    off_main(move || mirrors.close_picker()).await
 }
 
 #[tauri::command]
@@ -234,19 +254,20 @@ pub fn mirror_picker_info(mirrors: Mirrors) -> Option<PickerInfo> {
 }
 
 #[tauri::command]
-pub fn mirror_create_area(
-    mirrors: Mirrors,
+pub async fn mirror_create_area(
+    mirrors: Mirrors<'_>,
     name: String,
     rect: Rect,
     scale: u8,
 ) -> Result<MirrorsView, String> {
-    mirrors.create_area(&name, rect, scale)
+    let mirrors = mirrors.inner().clone();
+    off_main(move || mirrors.create_area(&name, rect, scale)).await?
 }
 
 /// Sets the Snap and hide-all hotkeys. An empty one turns that hotkey off.
 #[tauri::command]
-pub fn set_hotkeys(
-    app: App,
+pub async fn set_hotkeys(
+    app: App<'_>,
     handle: AppHandle,
     snap: String,
     snap_region: String,
@@ -257,23 +278,39 @@ pub fn set_hotkeys(
             return Err("Atalho inválido. Exemplo: Ctrl+Shift+S.".into());
         }
     }
-    {
-        let mut inner = app.lock();
-        inner.settings.snap_hotkey = snap.trim().to_string();
-        inner.settings.snap_region_hotkey = snap_region.trim().to_string();
-        inner.settings.mirrors_hotkey = mirrors.trim().to_string();
-    }
-    app.save_settings();
-    let refused = crate::hotkeys::refresh(&handle);
-    app.changed();
-    if refused.is_empty() {
-        Ok(app.snapshot())
-    } else {
-        Err(format!(
-            "O Windows não liberou: {}. Outro programa pode estar usando.",
-            refused.join(", ")
-        ))
-    }
+    let app = app.inner().clone();
+    off_main(move || {
+        {
+            let mut inner = app.lock();
+            inner.settings.snap_hotkey = snap.trim().to_string();
+            inner.settings.snap_region_hotkey = snap_region.trim().to_string();
+            inner.settings.mirrors_hotkey = mirrors.trim().to_string();
+        }
+        app.save_settings();
+        let refused = crate::hotkeys::refresh(&handle);
+        app.changed();
+        if refused.is_empty() {
+            Ok(app.snapshot())
+        } else {
+            Err(refused_message(&refused))
+        }
+    })
+    .await?
+}
+
+/// Turns "only while Tibia is in front" on or off for mirrors and the party
+/// overlay.
+#[tauri::command]
+pub async fn set_overlays_follow(app: App<'_>, handle: AppHandle, follow: bool) -> Result<UiState, String> {
+    let app = app.inner().clone();
+    off_main(move || {
+        app.lock().settings.overlays_follow_tibia = follow;
+        app.save_settings();
+        app.changed();
+        crate::overlays::apply(&handle);
+        app.snapshot()
+    })
+    .await
 }
 
 #[tauri::command]
@@ -282,17 +319,19 @@ pub fn live_state(live: State<'_, Arc<LiveHost>>) -> LiveView {
 }
 
 #[tauri::command]
-pub fn live_set(live: State<'_, Arc<LiveHost>>, patch: LivePatch) -> LiveView {
-    live.patch(patch)
+pub async fn live_set(live: State<'_, Arc<LiveHost>>, patch: LivePatch) -> Result<LiveView, String> {
+    let live = live.inner().clone();
+    off_main(move || live.patch(patch)).await
 }
 
 #[tauri::command]
-pub fn mirror_edit_crop(
-    mirrors: Mirrors,
+pub async fn mirror_edit_crop(
+    mirrors: Mirrors<'_>,
     area_id: String,
     rect: Rect,
 ) -> Result<PickerInfo, String> {
-    mirrors.edit_crop(&area_id, rect)
+    let mirrors = mirrors.inner().clone();
+    off_main(move || mirrors.edit_crop(&area_id, rect)).await?
 }
 
 #[tauri::command]
@@ -301,7 +340,7 @@ pub fn timers_state(timers: State<'_, Arc<TimersHost>>) -> TimersView {
 }
 
 #[tauri::command]
-pub fn timers_act(
+pub async fn timers_act(
     timers: State<'_, Arc<TimersHost>>,
     handle: AppHandle,
     action: TimerAction,
@@ -311,16 +350,17 @@ pub fn timers_act(
             return Err("Atalho inválido. Exemplo: Ctrl+1.".into());
         }
     }
-    let view = timers.act(action)?;
-    let refused = crate::hotkeys::refresh(&handle);
-    if refused.is_empty() {
-        Ok(view)
-    } else {
-        Err(format!(
-            "O Windows não liberou: {}. Outro programa pode estar usando.",
-            refused.join(", ")
-        ))
-    }
+    let timers = timers.inner().clone();
+    off_main(move || {
+        let view = timers.act(action)?;
+        let refused = crate::hotkeys::refresh(&handle);
+        if refused.is_empty() {
+            Ok(view)
+        } else {
+            Err(refused_message(&refused))
+        }
+    })
+    .await?
 }
 
 #[tauri::command]
@@ -329,11 +369,11 @@ pub fn snip_image(handle: AppHandle) -> Option<crate::snip::SnipImage> {
 }
 
 #[tauri::command]
-pub fn snip_crop(handle: AppHandle, region: Region) {
-    crate::snip::crop(&handle, region);
+pub async fn snip_crop(handle: AppHandle, region: Region) -> Result<(), String> {
+    off_main(move || crate::snip::crop(&handle, region)).await
 }
 
 #[tauri::command]
-pub fn snip_cancel(handle: AppHandle) {
-    crate::snip::close(&handle);
+pub async fn snip_cancel(handle: AppHandle) -> Result<(), String> {
+    off_main(move || crate::snip::close(&handle)).await
 }
