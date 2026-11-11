@@ -11,7 +11,9 @@ interface RiseCardPageProps {
   params: Promise<{ locale: string; name: string }>;
 }
 
-export const revalidate = 300;
+// Character data changes once a day at server save; an hour keeps crawler
+// passes from regenerating every page.
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
