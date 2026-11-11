@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   commands,
   type MirrorAction,
+  type MirrorArea,
   type MirrorsView,
   mirrorCommands,
   type UiState,
@@ -22,6 +23,11 @@ const SCALES = [
   { value: 2, label: "2×" },
   { value: 3, label: "3×" },
 ];
+
+/** The window size: the one dragged by hand, or the crop times the scale. */
+function mirrorSize(area: MirrorArea): [number, number] {
+  return area.size ?? [area.crop.w * area.scale, area.crop.h * area.scale];
+}
 
 export function MirrorsPage({ view, setView, state, onState, owners }: Props) {
   const [error, setError] = useState<string | null>(null);
@@ -242,7 +248,7 @@ export function MirrorsPage({ view, setView, state, onState, owners }: Props) {
             <p className="footnote">
               {view.locked
                 ? "Travados: os mirrors ficam fixos e o clique passa direto para o Tibia, como se eles não estivessem ali."
-                : "Destravados: arraste cada mirror para onde quiser (por exemplo, perto do personagem) e depois trave."}
+                : "Destravados: arraste cada mirror para onde quiser (por exemplo, perto do personagem), puxe as bordas para deixar do tamanho exato e depois trave."}
             </p>
           </div>
 
@@ -261,20 +267,23 @@ export function MirrorsPage({ view, setView, state, onState, owners }: Props) {
                   <div className="area-preview" aria-hidden="true">
                     <span
                       style={{
-                        width: Math.min(96, area.crop.w * area.scale),
-                        height: Math.min(96, area.crop.h * area.scale),
+                        width: Math.min(96, mirrorSize(area)[0]),
+                        height: Math.min(96, mirrorSize(area)[1]),
                       }}
                     />
                   </div>
                   <div className="area-head">
                     <strong>{area.name}</strong>
-                    <span className="mono muted">
-                      {area.crop.w}×{area.crop.h}
+                    <span
+                      className="mono muted"
+                      title={area.size ? "Tamanho ajustado à mão" : undefined}
+                    >
+                      {mirrorSize(area)[0]}×{mirrorSize(area)[1]}
                     </span>
                   </div>
                   <Segmented
                     label={`Tamanho de ${area.name}`}
-                    value={area.scale}
+                    value={area.size ? 0 : area.scale}
                     options={SCALES}
                     onChange={(scale) =>
                       act({

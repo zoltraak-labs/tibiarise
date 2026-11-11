@@ -40,6 +40,9 @@ export function LiveOverlay() {
       {view.error === "offline" && (
         <p className="live-note">Sem conexão. Mostrando o último estado.</p>
       )}
+      {view.error === "notInParty" && (
+        <p className="live-note">Você não está mais nesta party.</p>
+      )}
     </div>
   );
 }

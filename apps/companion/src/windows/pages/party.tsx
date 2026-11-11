@@ -150,6 +150,11 @@ export function PartyPage({ state, view, setView }: Props) {
             <p className="empty">
               Escolha uma party ao lado para ver quem está online.
             </p>
+          ) : view.error === "notInParty" ? (
+            <p className="empty">
+              O TibiaRise diz que você não está mais nesta party. Escolha outra
+              ao lado.
+            </p>
           ) : view.members.length === 0 ? (
             <p className="empty">Carregando a party…</p>
           ) : (

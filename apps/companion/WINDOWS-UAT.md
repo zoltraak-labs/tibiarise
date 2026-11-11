@@ -34,6 +34,8 @@ The mirror window code (`src-tauri/src/mirrors.rs`) and the DWM calls (`core/src
 - [ ] **Exact pixels.** The crop starts and ends on the pixels drawn (arrow keys move it 1 px). On a 125% / 150% display scale the crop is still the slot, not a shifted one.
 - [ ] **No focus theft.** Opening or moving a mirror does not take keyboard focus from Tibia.
 - [ ] **Drag, then lock.** Unlocked, a mirror has a purple frame and drags by its surface; drop the amulet mirror near the character. After **Travar posição** the frame goes, it does not move, and a click on it lands on Tibia below (the keyboard stays in Tibia). It reopens at the same place after a restart, also with Windows display scale at 125% or 150%.
+- [ ] **Free size.** Unlocked, drag any edge or corner of a mirror: it takes exactly that size and the crop stretches to fill it. Locked, the edges do nothing. The size survives a restart; picking 1×, 2× or 3× on the Mirrors page goes back to that scale.
+- [ ] **Hotkeys pass through.** Give a preset `Ctrl+M` and a Tibia action on `Ctrl+M`: pressing it switches the preset and the Tibia action runs too. Typing in Notepad is never blocked.
 - [ ] **Only over Tibia.** With Tibia in front the mirrors and the party list show. Switch to the browser: they hide within a moment. Back to Tibia: they show. With the option off in Configurações they stay up.
 - [ ] **Persistence.** Restart the app: the mirrors come back at the positions they were left in.
 - [ ] **Tibia restarts.** Close Tibia: the mirrors show "Aguardando o Tibia". Open it again: they draw again within about a second, with no click.
@@ -41,7 +43,7 @@ The mirror window code (`src-tauri/src/mirrors.rs`) and the DWM calls (`core/src
 - [ ] **Minimised / behind other windows.** Note what DWM shows when Tibia is minimised or covered, and write it in the README.
 - [ ] **Presets.** Create "Boss", switch between presets in the segmented bar and with their hotkey: the old mirrors close, the new ones open where they were saved. Duplicate and delete work; a duplicate has no hotkey.
 - [ ] **FPS.** Ten mirrors open do not lower Tibia's frame rate (compare with Tibia's own FPS counter).
-- [ ] **Hide all / lock hotkeys.** The hide-all hotkey toggles every mirror. A hotkey another program already holds shows the "não liberou" message.
+- [ ] **Hide all / lock hotkeys.** The hide-all hotkey toggles every mirror. A hotkey another program also uses works in both: the companion never swallows the key.
 - [ ] **Snap.** Take a screenshot in Tibia, press the Snap hotkey (or press it first, then take the screenshot within 3 s) and paste into Discord: it is that screenshot. With no new screenshot the card says so.
 - [ ] **Guardrails.** Process Monitor on the app while mirrors run: no handle to the Tibia process is opened, and no file is written by a mirror window.
 
@@ -53,6 +55,7 @@ Needs two paired players in the same party, each with the companion open. The mi
 - [ ] **Connection lost.** Cut Tibia's connection (unplug the network) without closing the client: write down whether the window title changes. If it keeps saying "Tibia - Eldra", Party Live cannot see that kind of drop (the title is the only game signal it uses) and the spec must say so.
 - [ ] **Request rate.** In the network log the app sends one heartbeat on each login/logout and one every 5 s otherwise, and reads the party every 2 s.
 - [ ] **Minimised Tibia.** Minimising the client keeps the player online (the window title is still read).
+- [ ] **Overlay stays.** Against a site without the presence route (production before this ships), the overlay stays open with "Sem conexão" and the chosen party is kept.
 - [ ] **Overlay.** Choosing a party in the Party Live card opens a small always-on-top window with the members. It does not take focus from Tibia, drags when unlocked and stays put after **Travar overlay**, and reopens at the same place after a restart.
 - [ ] **Alert.** One player closes the Tibia client: after the tolerance (default 3 s) the other hears the drop sound once, and the member shows "caiu" with a square marker, not only a colour. Logging back in plays the return sound.
 - [ ] **No false alarm.** Opening the app while someone is already offline plays nothing. A blip shorter than the tolerance plays nothing. The player's own drop plays nothing.
@@ -64,7 +67,7 @@ Needs two paired players in the same party, each with the companion open. The mi
 
 ## Timers, Snap area, edit areas, toast and tray (0.4.0, never run on Windows yet)
 
-- [ ] **Timer.** Create "Utito Tempo", 10 s; click the hotkey field and press `Ctrl+1`. With Tibia focused the hotkey starts it (and does nothing else in Tibia); a second press restarts it (or pauses, with "Pausa" chosen). At zero the sound plays once. No window opens at any point.
+- [ ] **Timer.** Create "Utito Tempo", 10 s; click the hotkey field and press `Ctrl+1`. With Tibia focused the hotkey starts it, and Tibia still gets the key: a Tibia hotkey on `Ctrl+1` runs too; a second press restarts it (or pauses, with "Pausa" chosen). At zero the sound plays once. No window opens at any point.
 - [ ] **Timer never self-starts.** Nothing that appears in the game starts a timer. Restarting the app leaves every timer stopped.
 - [ ] **No freezes.** Nova área, choosing a party, creating a timer, switching presets by hotkey and from the tray: none leaves a "Not Responding" window.
 - [ ] **Snap area.** Take a screenshot in Tibia, press `Ctrl+Shift+D` (or press it first and take the screenshot within 3 s): the saved screenshot opens full screen. Drag an area, release: the crop (and only the crop) is on the clipboard. Esc cancels and copies nothing. Check it on a 150% display scale: the crop lines up with what was dragged.

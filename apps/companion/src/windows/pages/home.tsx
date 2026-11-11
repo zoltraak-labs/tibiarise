@@ -71,6 +71,7 @@ export function HomePage({ state, onState, mirrors, live, timers, go }: Props) {
   const now = usePetNow();
   const pet = state.account?.pet ?? null;
   const today = state.recent.filter((event) => isToday(event.occurredAt));
+  const characters = state.account?.characters ?? [];
 
   const preset = mirrors?.presets.find((item) => item.id === mirrors.active);
   const party = state.account?.parties.find(
@@ -165,6 +166,46 @@ export function HomePage({ state, onState, mirrors, live, timers, go }: Props) {
           <span className="tile-detail">Screenshot para o clipboard</span>
         </button>
       </div>
+
+      <section className="characters" aria-label="Seus personagens">
+        <h2 className="card-title">Seus personagens</h2>
+        {characters.length === 0 ? (
+          <p className="empty">
+            Nenhum personagem verificado.{" "}
+            <button
+              type="button"
+              className="link"
+              onClick={() => commands.openSite("/dashboard/characters")}
+            >
+              Verificar no TibiaRise
+            </button>
+          </p>
+        ) : (
+          <div className="character-cards">
+            {characters.map((character) => (
+              <button
+                key={character.name}
+                type="button"
+                className="character-card"
+                title={`Abrir ${character.name} no TibiaRise`}
+                onClick={() =>
+                  commands.openSite(
+                    `/character/${encodeURIComponent(character.name)}`,
+                  )
+                }
+              >
+                <strong>{character.name}</strong>
+                <span className="tile-detail">
+                  Lv {character.level}
+                  {character.vocation ? ` · ${character.vocation}` : ""} ·{" "}
+                  {character.world}
+                </span>
+                <span className="character-open">Abrir no site ↗</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className="home-grid">
         <section className="card">

@@ -75,6 +75,10 @@ pub enum ApiError {
     Unauthorized,
     #[error("the server answered {0}")]
     Status(u16),
+    /// The site itself said the player is not in that party (or it closed),
+    /// not just any 404 such as a route the site does not have yet.
+    #[error("not a member of that party")]
+    NotInParty,
     #[error(transparent)]
     Network(#[from] reqwest::Error),
 }
@@ -236,6 +240,18 @@ impl Api {
         #[derive(Deserialize)]
         struct Body {
             members: Vec<crate::live::Member>,
+        }
+        #[derive(Deserialize)]
+        struct Refusal {
+            error: String,
+        }
+        if response.status() == StatusCode::NOT_FOUND {
+            // Only the route's own answer means "not in this party"; an HTML
+            // 404 page (an older site) is just an error to wait out.
+            return Err(match response.json::<Refusal>() {
+                Ok(refusal) if refusal.error == "notFound" => ApiError::NotInParty,
+                _ => ApiError::Status(404),
+            });
         }
         Ok(Self::check(response)?.json::<Body>()?.members)
     }
@@ -473,6 +489,19 @@ mod tests {
             ClaimResult::Token("device-token".into())
         );
         assert!(matches!(api(500, "{}").claim("d", "s"), Err(ApiError::Status(500))));
+    }
+
+    #[test]
+    fn only_the_routes_own_404_means_not_in_the_party() {
+        assert!(matches!(
+            api(404, r#"{"error":"notFound"}"#).party_presence("p1"),
+            Err(ApiError::NotInParty)
+        ));
+        // A site without the route answers its HTML 404 page.
+        assert!(matches!(
+            api(404, "<html>not found</html>").party_presence("p1"),
+            Err(ApiError::Status(404))
+        ));
     }
 
     #[test]

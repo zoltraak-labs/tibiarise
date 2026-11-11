@@ -13,7 +13,9 @@ export default defineConfig({
     strictPort: true,
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
-    watch: { ignored: ["**/src-tauri/**"] },
+    // The Cargo workspace builds into ./target; watching it crashes Vite on
+    // Windows (EBUSY) while the app's .exe is locked.
+    watch: { ignored: ["**/src-tauri/**", "**/target/**"] },
   },
   envPrefix: ["VITE_", "TAURI_ENV_*"],
   build: {

@@ -155,6 +155,7 @@ pub fn run() {
                 app.manage(MirrorHost::start(app.handle().clone(), data_dir.clone()));
                 app.manage(TimersHost::start(app.handle().clone(), companion, data_dir));
             }
+            hotkeys::start(app.handle());
             hotkeys::refresh(app.handle());
             build_tray(app)?;
             // A dev run has no signed release to compare with.
@@ -180,6 +181,11 @@ pub fn run() {
                 }
             }
             // Closing the main window keeps the app running in the tray.
+            if let WindowEvent::Resized(size) = event {
+                if let Some(mirrors) = window.try_state::<Arc<MirrorHost>>() {
+                    mirrors.resized(window.label(), size.width, size.height);
+                }
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "main" {
                     api.prevent_close();

@@ -34,7 +34,7 @@ The app looks for the client's default folder, `%LOCALAPPDATA%\Tibia\packages\Ti
 
 The main window has one page per feature in a sidebar: Início, Mirrors, Party Live, Timers, Snap and Configurações. It can be resized and maximised.
 
-On the Mirrors page, click **Nova área**. A transparent layer covers the Tibia window and the game keeps running below it. Drag the exact area you want (an equipment slot is about 32 px), name it, pick 1×, 2× or 3×. You can move or resize an existing area on the same layer. A preset keeps a set of areas; switch presets on the page, with a hotkey, or from the tray.
+On the Mirrors page, click **Nova área**. A transparent layer covers the Tibia window and the game keeps running below it. Drag the exact area you want (an equipment slot is about 32 px), name it, pick 1×, 2× or 3×. While unlocked, drag a mirror's edges to make it exactly the size you want; picking 1×, 2× or 3× again goes back to that scale. You can move or resize an existing area on the same layer. A preset keeps a set of areas; switch presets on the page, with a hotkey, or from the tray.
 
 Each mirror is a small window you place anywhere, for example the amulet slot next to your character. While unlocked it has a purple frame and drags by its surface. **Travar posição** fixes every mirror where it is; a locked mirror lets clicks through to whatever is below it, as if it were not there, so it never steals the keyboard from Tibia.
 
@@ -64,7 +64,7 @@ Pick a party in the Party Live card. Each member's companion tells TibiaRise whe
 
 Create a timer with a name, a duration (`90`, `1:30` or `1:00:00`), a sound and an optional hotkey. The button starts, pauses or resumes it; the hotkey restarts it (or pauses, if you choose so on the page). Timers open no window: the countdown shows on the Timers page and the sound is played by Windows, even with the app closed to the tray.
 
-Hotkeys are set by clicking the field and pressing the combination. Letters and digits need Ctrl or Alt so they never stop typing in the game; F keys can be used alone. A combination another feature uses is refused.
+Hotkeys are set by clicking the field and pressing the combination. The app only watches the keyboard and hands every key on, so a combination Tibia also uses does both things. Letters and digits need Ctrl or Alt so they never stop typing in the game; F keys can be used alone. A combination another feature uses is refused.
 
 ## First run: your history
 

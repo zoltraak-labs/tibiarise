@@ -56,6 +56,9 @@ pub enum Action {
 struct Live {
     tibia: Option<isize>,
     thumbs: HashMap<String, Thumbnail>,
+    /// The size each mirror window was last given or dragged to, so a sync
+    /// does not fight a resize the player is doing.
+    applied: HashMap<String, (u32, u32)>,
     dirty: bool,
 }
 
@@ -137,7 +140,7 @@ impl MirrorHost {
         if dirty {
             self.save();
         }
-        if changed {
+        if changed || dirty {
             self.emit();
         }
         self.sync_with(tibia);
@@ -166,7 +169,10 @@ impl MirrorHost {
                 .strip_prefix("mirror-")
                 .is_some_and(|id| wanted.iter().any(|area| area.id == id));
             if name.starts_with("mirror-") && !keep {
-                lock(&self.live).thumbs.remove(&name["mirror-".len()..]);
+                let mut live = lock(&self.live);
+                live.thumbs.remove(&name["mirror-".len()..]);
+                live.applied.remove(&name["mirror-".len()..]);
+                drop(live);
                 let _ = window.close();
             }
         }
@@ -193,7 +199,7 @@ impl MirrorHost {
                         .title(&area.name)
                         .inner_size(f64::from(w), f64::from(h))
                         .decorations(false)
-                        .resizable(false)
+                        .resizable(!locked)
                         .maximizable(false)
                         .minimizable(false)
                         .always_on_top(true)
@@ -222,7 +228,16 @@ impl MirrorHost {
                     }
                 }
             };
-            let _ = window.set_size(PhysicalSize::new(w, h));
+            // Only resize when the saved size changed (a scale was picked, a
+            // preset switched): resizing on every tick would undo the size
+            // the player is dragging the window to.
+            let resize = lock(&self.live).applied.get(&area.id) != Some(&(w, h));
+            if resize {
+                let _ = window.set_size(PhysicalSize::new(w, h));
+                lock(&self.live).applied.insert(area.id.clone(), (w, h));
+            }
+            // Unlocked, the edges resize the window to any size.
+            let _ = window.set_resizable(!locked);
             // Locked: clicks go through the mirror to whatever is below,
             // as if it were not there, and the keyboard stays in Tibia.
             // Windows routes them; we never pass input on ourselves.
@@ -264,6 +279,48 @@ impl MirrorHost {
         };
         if state.move_area(&preset_id, area_id, Point { x, y }).is_ok() {
             lock(&self.live).dirty = true;
+        }
+    }
+
+    /// A mirror window was resized by the player: keep that size and redraw
+    /// the crop to fill it. Sizes we set ourselves come back here too and
+    /// change nothing.
+    pub fn resized(&self, window_label: &str, w: u32, h: u32) {
+        let Some(area_id) = window_label.strip_prefix("mirror-") else {
+            return;
+        };
+        // A minimized or zero-sized report is not a size to keep.
+        if w == 0 || h == 0 {
+            return;
+        }
+        let (crop, locked, size) = {
+            let mut state = lock(&self.state);
+            let Some(preset_id) = state.active.clone() else {
+                return;
+            };
+            if state.locked {
+                return;
+            }
+            let current = state
+                .active_preset()
+                .and_then(|preset| preset.areas.iter().find(|area| area.id == area_id))
+                .map(|area| (area.crop, area.size()));
+            let Some((crop, current)) = current else {
+                return;
+            };
+            if current == (w, h) {
+                return;
+            }
+            let Ok(size) = state.resize_area(&preset_id, area_id, (w, h)) else {
+                return;
+            };
+            (crop, state.locked, size)
+        };
+        let mut live = lock(&self.live);
+        live.applied.insert(area_id.to_string(), size);
+        live.dirty = true;
+        if let Some(thumb) = live.thumbs.get(area_id) {
+            let _ = thumb.show(crop, size, if locked { 0 } else { 3 });
         }
     }
 

@@ -12,6 +12,8 @@ pub const MIN_SIDE: u32 = 8;
 pub const MAX_SIDE: u32 = 2000;
 pub const MAX_SCALE: u8 = 3;
 pub const MAX_NAME: usize = 40;
+/// Largest side of a mirror window the player resizes by hand.
+pub const MAX_WINDOW_SIDE: u32 = 4000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rect {
@@ -38,6 +40,10 @@ pub struct Area {
     pub crop: Rect,
     /// 1, 2 or 3 times the crop.
     pub scale: u8,
+    /// The window size the player dragged it to, in physical pixels. When
+    /// set it wins over `scale`; picking a scale clears it.
+    #[serde(default)]
+    pub size: Option<(u32, u32)>,
     /// Where the mirror window sits on the screen. None: the app places it.
     pub position: Option<Point>,
 }
@@ -45,6 +51,9 @@ pub struct Area {
 impl Area {
     /// The mirror window's size in pixels.
     pub fn size(&self) -> (u32, u32) {
+        if let Some(size) = self.size {
+            return size;
+        }
         let scale = u32::from(self.scale);
         (self.crop.w * scale, self.crop.h * scale)
     }
@@ -285,6 +294,7 @@ impl Mirrors {
             name,
             crop,
             scale,
+            size: None,
             position: None,
         });
         Ok(id)
@@ -320,8 +330,31 @@ impl Mirrors {
         }
         if let Some(scale) = scale {
             area.scale = scale;
+            area.size = None;
         }
         Ok(())
+    }
+
+    /// The player resized a mirror window by hand. Clamped to what a window
+    /// can be. Returns the size kept.
+    pub fn resize_area(
+        &mut self,
+        preset_id: &str,
+        area_id: &str,
+        size: (u32, u32),
+    ) -> Result<(u32, u32), MirrorError> {
+        let size = (
+            size.0.clamp(MIN_SIDE, MAX_WINDOW_SIDE),
+            size.1.clamp(MIN_SIDE, MAX_WINDOW_SIDE),
+        );
+        let area = self
+            .preset_mut(preset_id)?
+            .areas
+            .iter_mut()
+            .find(|area| area.id == area_id)
+            .ok_or(MirrorError::NoArea)?;
+        area.size = Some(size);
+        Ok(size)
     }
 
     pub fn move_area(
@@ -435,6 +468,29 @@ mod tests {
         let id = mirrors.add_area(&preset, "Colar", slot(), 2).unwrap();
         let area = &mirrors.active_preset().unwrap().areas[0];
         assert_eq!(area.id, id);
+        assert_eq!(area.size(), (72, 72));
+    }
+
+    #[test]
+    fn a_size_dragged_by_hand_wins_until_a_scale_is_picked() {
+        let (mut mirrors, preset) = with_preset();
+        let id = mirrors.add_area(&preset, "Colar", slot(), 2).unwrap();
+        assert_eq!(mirrors.resize_area(&preset, &id, (90, 41)), Ok((90, 41)));
+        assert_eq!(mirrors.active_preset().unwrap().areas[0].size(), (90, 41));
+        assert_eq!(
+            mirrors.resize_area(&preset, &id, (1, 9999)),
+            Ok((MIN_SIDE, MAX_WINDOW_SIDE))
+        );
+        mirrors.edit_area(&preset, &id, None, None, Some(3)).unwrap();
+        assert_eq!(mirrors.active_preset().unwrap().areas[0].size(), (108, 108));
+        assert_eq!(mirrors.resize_area(&preset, "nope", (50, 50)), Err(MirrorError::NoArea));
+    }
+
+    #[test]
+    fn areas_saved_before_free_sizes_still_load() {
+        let json = r#"{"id":"a1","name":"Colar","crop":{"x":0,"y":0,"w":36,"h":36},"scale":2,"position":null}"#;
+        let area: Area = serde_json::from_str(json).unwrap();
+        assert_eq!(area.size, None);
         assert_eq!(area.size(), (72, 72));
     }
 
