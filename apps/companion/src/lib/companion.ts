@@ -195,6 +195,8 @@ export type MirrorArea = {
   /** Pixels of the Tibia window's client area. */
   crop: Rect;
   scale: 1 | 2 | 3;
+  /** The window size dragged by hand (physical pixels); wins over scale. */
+  size?: [number, number] | null;
   position: { x: number; y: number } | null;
 };
 
@@ -273,7 +275,7 @@ export type LiveMember = { name: string; status: LiveStatus; self: boolean };
 export type LiveView = {
   partyId: string | null;
   members: LiveMember[];
-  error: "offline" | null;
+  error: "offline" | "notInParty" | null;
   share: boolean;
   alert: boolean;
   volume: number;

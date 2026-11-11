@@ -817,6 +817,66 @@ input:focus-visible {
   cursor: move;
 }
 
+/* Resize grips along the frame. DWM draws over them but does not take the
+   mouse, so they work even where the game shows. */
+.mirror-edge {
+  position: absolute;
+  z-index: 1;
+}
+.mirror-edge.n,
+.mirror-edge.s {
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+.mirror-edge.n {
+  top: 0;
+}
+.mirror-edge.s {
+  bottom: 0;
+}
+.mirror-edge.e,
+.mirror-edge.w {
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+.mirror-edge.e {
+  right: 0;
+}
+.mirror-edge.w {
+  left: 0;
+}
+.mirror-edge.ne,
+.mirror-edge.nw,
+.mirror-edge.se,
+.mirror-edge.sw {
+  width: 12px;
+  height: 12px;
+}
+.mirror-edge.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.mirror-edge.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.mirror-edge.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.mirror-edge.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
 .mirror-wait {
   padding: 4px;
   text-align: center;
@@ -1519,6 +1579,49 @@ body:has(.toast) {
 .tile-value.mono {
   font-size: 20px;
   font-weight: 500;
+}
+
+/* Home: one card per verified character, opening its page on the site. */
+.characters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.character-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.character-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.character-card:hover {
+  background: var(--paper-3);
+}
+
+.character-card strong {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.character-open {
+  color: var(--brand);
+  font-size: 12px;
 }
 
 .home-grid {

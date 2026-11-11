@@ -194,6 +194,7 @@ impl LiveHost {
             if self.companion.lock().settings.live_party_id != state.party {
                 state.tracker.reset();
                 state.members.clear();
+                state.error = None;
             }
         }
         self.refresh();
@@ -269,12 +270,16 @@ impl LiveHost {
                 self.companion.unpaired();
                 return;
             }
-            Err(ApiError::Status(404)) => {
-                // The player left the party or it was closed.
-                self.companion.lock().settings.live_party_id = None;
-                self.companion.save_settings();
-                lock(&self.state).members.clear();
+            Err(ApiError::NotInParty) => {
+                // The player left the party or it was closed. The choice is
+                // kept so a hiccup never turns Party Live off on its own;
+                // the page says why the list is empty.
+                let mut state = lock(&self.state);
+                state.members.clear();
+                state.error = Some("notInParty");
             }
+            // Anything else, a plain 404 included (a site without this
+            // route), is waited out with the last list on screen.
             Err(_) => lock(&self.state).error = Some("offline"),
         }
 

@@ -227,7 +227,10 @@ function mirrorAct({ action }: Args) {
     }
     case "editArea": {
       const area = preset(a.presetId)?.areas.find((x) => x.id === a.areaId);
-      if (area && a.scale) area.scale = a.scale as 1 | 2 | 3;
+      if (area && a.scale) {
+        area.scale = a.scale as 1 | 2 | 3;
+        area.size = null;
+      }
       break;
     }
     case "removeArea": {
