@@ -18,7 +18,9 @@ interface CharacterPageProps {
   params: Promise<{ locale: string; name: string }>;
 }
 
-export const revalidate = 300;
+// Character data changes once a day at server save; an hour keeps crawler
+// passes from regenerating every page.
+export const revalidate = 3600;
 
 function characterPath(name: string): string {
   return `/character/${encodeURIComponent(name)}`;
