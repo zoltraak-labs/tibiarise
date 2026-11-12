@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProfilePageJsonLd } from "@/components/seo/profile-page-json-ld";
 import {
   characterMetaStats,
@@ -21,6 +21,13 @@ interface CharacterPageProps {
 // Character data changes once a day at server save; an hour keeps crawler
 // passes from regenerating every page.
 export const revalidate = 3600;
+
+// No names are prebuilt, but exporting this makes the route ISR: each name
+// renders once, then the CDN serves it until revalidate. Without it Next
+// renders the page on every request and the revalidate above does nothing.
+export function generateStaticParams() {
+  return [];
+}
 
 function characterPath(name: string): string {
   return `/character/${encodeURIComponent(name)}`;
@@ -91,6 +98,7 @@ export async function generateMetadata({
 
 export default async function CharacterProfile({ params }: CharacterPageProps) {
   const { locale, name } = await params;
+  setRequestLocale(locale);
   const requestedName = decodeURIComponent(name);
   const profile = await getCharacterProfile(requestedName);
 
