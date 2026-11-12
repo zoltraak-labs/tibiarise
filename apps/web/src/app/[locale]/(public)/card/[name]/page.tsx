@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { nameFromRiseCardSlug, riseCardSlug } from "@/domains/rise-card";
 import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
@@ -14,6 +13,12 @@ interface RiseCardPageProps {
 // Character data changes once a day at server save; an hour keeps crawler
 // passes from regenerating every page.
 export const revalidate = 3600;
+
+// Makes the route ISR (see the character page): rendered once per name, then
+// served from the CDN until revalidate.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -36,19 +41,21 @@ export async function generateMetadata({
   });
 }
 
-/** Origin of this request, so copied URLs work on previews and locally too. */
-async function requestOrigin(): Promise<string> {
-  const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host");
-  if (!host) return SITE_URL;
-  const protocol =
-    list.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
-  return `${protocol}://${host}`;
+/**
+ * Origin for the copied share URLs. Fixed per deployment rather than read from
+ * request headers, which would make the page render on every request.
+ */
+function shareOrigin(): string {
+  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
+  return SITE_URL;
 }
 
 export default async function RiseCardPage({ params }: RiseCardPageProps) {
-  const { name } = await params;
+  const { locale, name } = await params;
+  setRequestLocale(locale);
   const bundle = await getRiseCard(nameFromRiseCardSlug(name));
   if (!bundle) notFound();
 
@@ -56,7 +63,7 @@ export default async function RiseCardPage({ params }: RiseCardPageProps) {
     <RiseCardView
       card={bundle.card}
       recap={bundle.recap}
-      origin={await requestOrigin()}
+      origin={shareOrigin()}
     />
   );
 }

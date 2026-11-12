@@ -127,7 +127,10 @@ export async function GET(
       height: SHARE_HEIGHT,
       fonts: fonts.length ? fonts : undefined,
       headers: {
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+        // s-maxage lets the Vercel CDN keep the image; max-age alone only reaches
+        // browsers, so every crawler fetch rendered the PNG again.
+        "Cache-Control":
+          "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400",
       },
     },
   );

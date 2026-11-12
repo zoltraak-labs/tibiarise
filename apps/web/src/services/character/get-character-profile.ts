@@ -221,7 +221,9 @@ async function fetchCharacterProfile(
       select: { xpGained: true, date: true, dateKey: true },
     }),
     fetch(tibiaDataEndpoint.character(character.name, TIBIA_DATA_API_URL), {
-      next: { revalidate: 300 },
+      // Matches the page's hourly revalidate: the shortest revalidate in a
+      // render sets the page's, so 300 here regenerated it every 5 minutes.
+      next: { revalidate: 3600 },
     }).catch(() => null),
     prisma.characterImage.findMany({
       where: { characterId: character.id, status: "visible" },
@@ -306,7 +308,7 @@ export function getCharacterProfile(
   page = 1,
 ): Promise<CharacterProfileData | null> {
   return unstable_cache(fetchCharacterProfile, ["character-profile"], {
-    revalidate: 300,
+    revalidate: 3600,
     tags: [characterTag(name)],
   })(name, page);
 }
