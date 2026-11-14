@@ -1,39 +1,11 @@
-import { Toaster } from "@tibiarise/ui";
-import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import {
-  getMessages,
-  getTranslations,
-  setRequestLocale,
-} from "next-intl/server";
-import { UnifiedShell } from "@/components/layout/unified-shell";
-import { WebsiteJsonLd } from "@/components/seo/website-json-ld";
-import { CookieConsent } from "@/components/utils/cookie-consent/cookie-consent";
-import Providers from "@/components/utils/providers/providers";
+  generatePublicMetadata,
+  PublicShell,
+} from "@/components/layout/public-shell";
 import { OMIT_FROM_PUBLIC, omitMessages } from "@/i18n/client-messages";
-import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: "Homepage" });
-  const title = `${t("title")} | TibiaRise`;
-  const description = t("description");
-
-  return {
-    metadataBase: new URL(SITE_URL),
-    ...buildLocalizedMetadata({ locale, path: "/", title, description }),
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-  };
-}
+export const generateMetadata = generatePublicMetadata;
 
 export default async function PublicLayout({
   children,
@@ -47,15 +19,8 @@ export default async function PublicLayout({
   const messages = await getMessages();
 
   return (
-    <NextIntlClientProvider messages={omitMessages(messages, OMIT_FROM_PUBLIC)}>
-      <WebsiteJsonLd />
-      <Providers>
-        <UnifiedShell>
-          {children}
-          <Toaster />
-          <CookieConsent />
-        </UnifiedShell>
-      </Providers>
-    </NextIntlClientProvider>
+    <PublicShell messages={omitMessages(messages, OMIT_FROM_PUBLIC)}>
+      {children}
+    </PublicShell>
   );
 }
