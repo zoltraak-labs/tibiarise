@@ -66,6 +66,34 @@ pub fn should_send(last: &LastBeat, current: &Option<String>, now: Instant) -> b
     }
 }
 
+/// Holds off a request that keeps failing. The heartbeat is checked every
+/// second and the party every two, so without it a site that is down, or one
+/// without the route, would get a request per tick from every open app.
+/// Waits double from 5 s up to 5 min, like the event queue.
+#[derive(Debug, Default)]
+pub struct Retry {
+    failures: u32,
+    until: Option<Instant>,
+}
+
+impl Retry {
+    /// Whether the request may go out now.
+    pub fn ready(&self, now: Instant) -> bool {
+        self.until.map_or(true, |until| now >= until)
+    }
+
+    /// The request failed: wait longer before the next one.
+    pub fn failed(&mut self, now: Instant) {
+        self.until = Some(now + crate::queue::backoff(self.failures));
+        self.failures = self.failures.saturating_add(1);
+    }
+
+    /// The request went through: back to the normal pace.
+    pub fn succeeded(&mut self) {
+        *self = Self::default();
+    }
+}
+
 struct Entry {
     status: Status,
     seen_online: bool,
@@ -180,6 +208,27 @@ mod tests {
         assert_eq!(heartbeat_character(&titles).as_deref(), Some("Olifans"));
         assert_eq!(heartbeat_character(&["Tibia".to_string()]), None);
         assert_eq!(heartbeat_character(&[]), None);
+    }
+
+    #[test]
+    fn a_failing_request_waits_longer_each_time_and_resets_on_success() {
+        let t0 = Instant::now();
+        let mut retry = Retry::default();
+        assert!(retry.ready(t0));
+        retry.failed(t0);
+        assert!(!retry.ready(t0 + Duration::from_secs(4)));
+        assert!(retry.ready(t0 + Duration::from_secs(5)));
+        let t1 = t0 + Duration::from_secs(5);
+        retry.failed(t1);
+        assert!(!retry.ready(t1 + Duration::from_secs(9)));
+        assert!(retry.ready(t1 + Duration::from_secs(10)));
+        for _ in 0..20 {
+            retry.failed(t1);
+        }
+        assert!(!retry.ready(t1 + Duration::from_secs(299)));
+        assert!(retry.ready(t1 + Duration::from_secs(300)));
+        retry.succeeded();
+        assert!(retry.ready(t1));
     }
 
     #[test]
