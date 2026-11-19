@@ -17,7 +17,7 @@ use tauri::{
 };
 use tibiarise_companion_core::api::ApiError;
 use tibiarise_companion_core::live::{
-    heartbeat_character, should_send, LastBeat, Member, Notice, Tracker,
+    heartbeat_character, should_send, LastBeat, Member, Notice, Retry, Tracker,
 };
 use tibiarise_companion_core::mirror::thumbnail::tibia_titles;
 use tibiarise_companion_core::sound::{self, Cue};
@@ -84,6 +84,8 @@ struct State {
     error: Option<&'static str>,
     party: Option<String>,
     last_beat: LastBeat,
+    beat_retry: Retry,
+    party_retry: Retry,
     overlay_height: u32,
 }
 
@@ -111,6 +113,8 @@ impl LiveHost {
                 error: None,
                 party: None,
                 last_beat: None,
+                beat_retry: Retry::default(),
+                party_retry: Retry::default(),
                 overlay_height: 0,
             }),
             wake: Mutex::new(wake),
@@ -220,13 +224,23 @@ impl LiveHost {
         }
         let character = heartbeat_character(&tibia_titles());
         let now = Instant::now();
-        if !should_send(&lock(&self.state).last_beat, &character, now) {
-            return;
+        {
+            let state = lock(&self.state);
+            if !state.beat_retry.ready(now) || !should_send(&state.last_beat, &character, now) {
+                return;
+            }
         }
         match self.companion.api().send_presence(character.as_deref()) {
-            Ok(()) => lock(&self.state).last_beat = Some((character, now)),
+            Ok(()) => {
+                let mut state = lock(&self.state);
+                state.last_beat = Some((character, now));
+                state.beat_retry.succeeded();
+            }
             Err(ApiError::Unauthorized) => self.companion.unpaired(),
-            Err(error) => log::debug!("heartbeat failed: {error}"),
+            Err(error) => {
+                log::debug!("heartbeat failed: {error}");
+                lock(&self.state).beat_retry.failed(now);
+            }
         }
     }
 
@@ -254,15 +268,20 @@ impl LiveHost {
             return;
         };
 
+        let now = Instant::now();
+        if !lock(&self.state).party_retry.ready(now) {
+            return;
+        }
         let mut notices = Vec::new();
         match api.party_presence(&party) {
             Ok(members) => {
                 let mut state = lock(&self.state);
+                state.party_retry.succeeded();
                 if state.party.as_deref() != Some(party.as_str()) {
                     state.tracker.reset();
                     state.party = Some(party.clone());
                 }
-                notices = state.tracker.update(&members, Instant::now());
+                notices = state.tracker.update(&members, now);
                 state.members = members;
                 state.error = None;
             }
@@ -275,12 +294,18 @@ impl LiveHost {
                 // kept so a hiccup never turns Party Live off on its own;
                 // the page says why the list is empty.
                 let mut state = lock(&self.state);
+                state.party_retry.succeeded();
                 state.members.clear();
                 state.error = Some("notInParty");
             }
             // Anything else, a plain 404 included (a site without this
-            // route), is waited out with the last list on screen.
-            Err(_) => lock(&self.state).error = Some("offline"),
+            // route), is waited out with the last list on screen, asking
+            // less and less often until the site answers again.
+            Err(_) => {
+                let mut state = lock(&self.state);
+                state.error = Some("offline");
+                state.party_retry.failed(now);
+            }
         }
 
         if settings.live_overlay {
