@@ -51,9 +51,9 @@ The mirror window code (`src-tauri/src/mirrors.rs`) and the DWM calls (`core/src
 
 Needs two paired players in the same party, each with the companion open. The migration `20261109120000_companion_presence` must be applied.
 
-- [ ] **Heartbeat.** With Tibia logged in as Eldra, the site marks Eldra online in the party list within about 2 s of logging in. On the Tibia login screen (title "Tibia") or with Tibia closed, Eldra shows as offline within about 2 s; a PC switched off or a network cut shows as offline after the 15 s grace.
+- [ ] **Heartbeat.** With Tibia logged in as Eldra, the site marks Eldra online in the party list within about 10 s of logging in. On the Tibia login screen (title "Tibia") or with Tibia closed, Eldra shows as offline within about 10 s; a PC switched off or a network cut shows as offline after the 75 s grace.
 - [ ] **Connection lost.** Cut Tibia's connection (unplug the network) without closing the client: write down whether the window title changes. If it keeps saying "Tibia - Eldra", Party Live cannot see that kind of drop (the title is the only game signal it uses) and the spec must say so.
-- [ ] **Request rate.** In the network log the app sends one heartbeat on each login/logout and one every 5 s otherwise, and reads the party every 2 s.
+- [ ] **Request rate.** In the network log the app sends one heartbeat on each login/logout and one every 30 s otherwise, and reads the party every 10 s. With the overlay and the alert off and the window closed, it does not read the party at all. With `COMPANION_LIVE_PAUSED=1` on the site, both stop for 10 minutes.
 - [ ] **Minimised Tibia.** Minimising the client keeps the player online (the window title is still read).
 - [ ] **Overlay stays.** Against a site without the presence route (production before this ships), the overlay stays open with "Sem conexão" and the chosen party is kept.
 - [ ] **Overlay.** Choosing a party in the Party Live card opens a small always-on-top window with the members. It does not take focus from Tibia, drags when unlocked and stays put after **Travar overlay**, and reopens at the same place after a restart.

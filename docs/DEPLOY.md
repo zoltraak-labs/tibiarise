@@ -250,6 +250,42 @@ docker run --rm \
 
 ---
 
+## 2b. Party Live Service (Coolify, opcional)
+
+`apps/live` atende só os heartbeats e a lista da party do Companion
+(`/api/companion/presence` e `/api/companion/parties/:id/presence`). Na Vercel
+cada uma dessas requisições é uma invocação cobrada; num processo sempre
+ligado custa quase nada. Enquanto ele não estiver no ar, o site atende essas
+rotas sozinho.
+
+### 2b.1 Criar o app no Coolify
+
+- **Build Pack**: Dockerfile, **Dockerfile Location**: `/apps/live/Dockerfile`, **Base Directory**: `/`
+- **Porta**: `3001`, health check em `/health`
+- **Domínio**: um subdomínio do site (ex.: `live.tibiarise.com`). O app só aceita hosts do próprio site, por HTTPS.
+- **Variáveis**: `DATABASE_URL` (a mesma do cron) e `AUTH_SECRET` (**a mesma da Vercel**, senão nenhum token confere).
+
+### 2b.2 Mandar os apps para lá
+
+Na Vercel, defina `COMPANION_LIVE_URL=https://live.tibiarise.com` e faça
+redeploy. A próxima resposta do site leva `liveUrl` e os apps passam a falar
+com o serviço. Para voltar, apague a variável: o serviço responde com
+`liveUrl: null` e os apps voltam ao site. Um app que falha 3 vezes seguidas no
+serviço também volta ao site sozinho.
+
+### 2b.3 Ritmo e freio de emergência
+
+Valem nos dois lados (Vercel e `apps/live`), sem lançar versão do app:
+
+| Variável | Padrão | Efeito |
+| --- | --- | --- |
+| `COMPANION_KEEPALIVE_MS` | `30000` | Heartbeat quando nada mudou (15 s–15 min) |
+| `COMPANION_PARTY_POLL_MS` | `10000` | Leitura da party com o Party Live aberto (5 s–15 min) |
+| `COMPANION_LIVE_PAUSED` | vazio | `1` responde 503 + `Retry-After: 600` antes de tocar no banco |
+| `COMPANION_LIVE_URL` | vazio | Host do Party Live (ver 2b.2) |
+
+---
+
 ## 3. Configuração do Banco de Dados
 
 ### 3.1 Migrations

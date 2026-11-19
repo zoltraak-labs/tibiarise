@@ -48,10 +48,55 @@ pub fn heartbeat_character(titles: &[String]) -> Option<String> {
     titles.iter().find_map(|title| character_from_title(title))
 }
 
-/// How often a heartbeat is sent when nothing changed. It only has to prove
-/// the app is still alive (PC off, network lost); a login or logout is sent
-/// at once, as soon as the window title changes.
-pub const KEEPALIVE: Duration = Duration::from_secs(5);
+/// How often a heartbeat is sent when nothing changed, until the site says
+/// otherwise. It only has to prove the app is still alive (PC off, network
+/// lost); a login or logout is sent at once, as soon as the window title
+/// changes.
+pub const DEFAULT_KEEPALIVE: Duration = Duration::from_secs(30);
+/// How often an open Party Live reads the party, until the site says
+/// otherwise. A drop is seen within this plus the player's tolerance.
+pub const DEFAULT_POLL: Duration = Duration::from_secs(10);
+
+const KEEPALIVE_BOUNDS: (Duration, Duration) = (Duration::from_secs(15), Duration::from_secs(900));
+const POLL_BOUNDS: (Duration, Duration) = (Duration::from_secs(5), Duration::from_secs(900));
+/// The longest a `Retry-After` is obeyed, so a bad header cannot park the app.
+const MAX_RETRY_AFTER: Duration = Duration::from_secs(3600);
+
+/// How often the app talks to the site for Party Live. The site sends it with
+/// every answer (`nextMs`), so it can slow every app down without a release;
+/// the bounds stop a typo from flooding the site or freezing the feature.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pace {
+    pub keepalive: Duration,
+    pub poll: Duration,
+}
+
+impl Default for Pace {
+    fn default() -> Self {
+        Self {
+            keepalive: DEFAULT_KEEPALIVE,
+            poll: DEFAULT_POLL,
+        }
+    }
+}
+
+fn clamp_ms(ms: u64, (min, max): (Duration, Duration)) -> Duration {
+    Duration::from_millis(ms).clamp(min, max)
+}
+
+impl Pace {
+    pub fn set_keepalive_ms(&mut self, ms: Option<u64>) {
+        if let Some(ms) = ms {
+            self.keepalive = clamp_ms(ms, KEEPALIVE_BOUNDS);
+        }
+    }
+
+    pub fn set_poll_ms(&mut self, ms: Option<u64>) {
+        if let Some(ms) = ms {
+            self.poll = clamp_ms(ms, POLL_BOUNDS);
+        }
+    }
+}
 
 /// What was last sent: the character and when.
 pub type LastBeat = Option<(Option<String>, Instant)>;
@@ -59,17 +104,44 @@ pub type LastBeat = Option<(Option<String>, Instant)>;
 /// Whether to send a heartbeat now: the character changed since the last one,
 /// or the keepalive is due. Checked every second against local window titles,
 /// so it costs no request.
-pub fn should_send(last: &LastBeat, current: &Option<String>, now: Instant) -> bool {
+pub fn should_send(
+    last: &LastBeat,
+    current: &Option<String>,
+    now: Instant,
+    keepalive: Duration,
+) -> bool {
     match last {
         None => true,
-        Some((sent, at)) => sent != current || now.duration_since(*at) >= KEEPALIVE,
+        Some((sent, at)) => sent != current || now.duration_since(*at) >= keepalive,
     }
 }
 
+/// Where Party Live requests may go, as the site names it (`liveUrl`): only
+/// the site itself or one of its subdomains, over HTTPS (plain HTTP only when
+/// the site itself is, as in development). The device token travels with the
+/// requests, so any other host is ignored. Returns the origin to use.
+pub fn accept_live_url(site: &str, candidate: &str) -> Option<String> {
+    let site = reqwest::Url::parse(site).ok()?;
+    let live = reqwest::Url::parse(candidate).ok()?;
+    let secure = live.scheme() == "https";
+    let local = live.scheme() == "http" && site.scheme() == "http";
+    if !secure && !local {
+        return None;
+    }
+    let site_host = site.host_str()?;
+    let live_host = live.host_str()?;
+    let root = site_host.strip_prefix("www.").unwrap_or(site_host);
+    let ours = live_host == site_host
+        || live_host == root
+        || live_host.ends_with(&format!(".{root}"));
+    ours.then(|| live.origin().ascii_serialization())
+}
+
 /// Holds off a request that keeps failing. The heartbeat is checked every
-/// second and the party every two, so without it a site that is down, or one
-/// without the route, would get a request per tick from every open app.
-/// Waits double from 5 s up to 5 min, like the event queue.
+/// second and the party every second too, so without it a site that is down,
+/// or one without the route, would get a request per tick from every open
+/// app. Waits double from 5 s up to 5 min, like the event queue, or as long
+/// as the site asked (`Retry-After`).
 #[derive(Debug, Default)]
 pub struct Retry {
     failures: u32,
@@ -84,8 +156,22 @@ impl Retry {
 
     /// The request failed: wait longer before the next one.
     pub fn failed(&mut self, now: Instant) {
-        self.until = Some(now + crate::queue::backoff(self.failures));
+        self.failed_with(now, None);
+    }
+
+    /// The request failed and the site said how long to wait.
+    pub fn failed_with(&mut self, now: Instant, retry_after: Option<Duration>) {
+        let wait = match retry_after {
+            Some(wait) => wait.min(MAX_RETRY_AFTER),
+            None => crate::queue::backoff(self.failures),
+        };
+        self.until = Some(now + wait);
         self.failures = self.failures.saturating_add(1);
+    }
+
+    /// How many requests failed in a row.
+    pub fn failures(&self) -> u32 {
+        self.failures
     }
 
     /// The request went through: back to the normal pace.
@@ -232,21 +318,73 @@ mod tests {
     }
 
     #[test]
+    fn the_site_sets_the_pace_within_bounds() {
+        let mut pace = Pace::default();
+        assert_eq!(pace.keepalive, Duration::from_secs(30));
+        assert_eq!(pace.poll, Duration::from_secs(10));
+        pace.set_keepalive_ms(Some(60_000));
+        pace.set_poll_ms(Some(1));
+        assert_eq!(pace.keepalive, Duration::from_secs(60));
+        assert_eq!(pace.poll, Duration::from_secs(5));
+        pace.set_keepalive_ms(Some(u64::MAX));
+        assert_eq!(pace.keepalive, Duration::from_secs(900));
+        // An answer without a pace keeps the current one.
+        pace.set_poll_ms(None);
+        assert_eq!(pace.poll, Duration::from_secs(5));
+    }
+
+    #[test]
+    fn the_site_can_ask_for_a_longer_wait_than_the_backoff() {
+        let t0 = Instant::now();
+        let mut retry = Retry::default();
+        retry.failed_with(t0, Some(Duration::from_secs(600)));
+        assert!(!retry.ready(t0 + Duration::from_secs(599)));
+        assert!(retry.ready(t0 + Duration::from_secs(600)));
+        assert_eq!(retry.failures(), 1);
+        retry.failed_with(t0, Some(Duration::from_secs(86_400)));
+        assert!(retry.ready(t0 + Duration::from_secs(3600)));
+    }
+
+    #[test]
+    fn party_live_only_moves_to_the_sites_own_hosts() {
+        let site = "https://www.tibiarise.com";
+        assert_eq!(
+            accept_live_url(site, "https://live.tibiarise.com/api").as_deref(),
+            Some("https://live.tibiarise.com")
+        );
+        assert_eq!(
+            accept_live_url(site, "https://tibiarise.com").as_deref(),
+            Some("https://tibiarise.com")
+        );
+        assert_eq!(accept_live_url(site, "http://live.tibiarise.com"), None);
+        assert_eq!(accept_live_url(site, "https://evil.com"), None);
+        assert_eq!(accept_live_url(site, "https://tibiarise.com.evil.com"), None);
+        assert_eq!(accept_live_url(site, "https://eviltibiarise.com"), None);
+        assert_eq!(accept_live_url(site, "not a url"), None);
+        // Development: a plain-HTTP site may point at a plain-HTTP live host.
+        assert_eq!(
+            accept_live_url("http://localhost:3000", "http://localhost:3001").as_deref(),
+            Some("http://localhost:3001")
+        );
+    }
+
+    #[test]
     fn a_change_of_character_is_sent_at_once_and_otherwise_only_the_keepalive() {
         let t0 = Instant::now();
         let eldra = Some("Eldra".to_string());
-        assert!(should_send(&None, &eldra, t0));
+        let k = DEFAULT_KEEPALIVE;
+        assert!(should_send(&None, &eldra, t0, k));
         let last = Some((eldra.clone(), t0));
         // Nothing changed one second later: no request.
-        assert!(!should_send(&last, &eldra, t0 + Duration::from_secs(1)));
-        assert!(!should_send(&last, &eldra, t0 + KEEPALIVE - Duration::from_millis(1)));
-        assert!(should_send(&last, &eldra, t0 + KEEPALIVE));
+        assert!(!should_send(&last, &eldra, t0 + Duration::from_secs(1), k));
+        assert!(!should_send(&last, &eldra, t0 + k - Duration::from_millis(1), k));
+        assert!(should_send(&last, &eldra, t0 + k, k));
         // Logging out or switching character is sent immediately.
-        assert!(should_send(&last, &None, t0 + Duration::from_secs(1)));
-        assert!(should_send(&last, &Some("Olifans".into()), t0 + Duration::from_secs(1)));
+        assert!(should_send(&last, &None, t0 + Duration::from_secs(1), k));
+        assert!(should_send(&last, &Some("Olifans".into()), t0 + Duration::from_secs(1), k));
         // And a logged-out client stays quiet between keepalives too.
         let out = Some((None, t0));
-        assert!(!should_send(&out, &None, t0 + Duration::from_secs(2)));
+        assert!(!should_send(&out, &None, t0 + Duration::from_secs(2), k));
     }
 
     #[test]

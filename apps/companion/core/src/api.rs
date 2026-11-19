@@ -79,6 +79,10 @@ pub enum ApiError {
     /// not just any 404 such as a route the site does not have yet.
     #[error("not a member of that party")]
     NotInParty,
+    /// The site is busy or paused Party Live and said how long to wait
+    /// (`Retry-After` on a 429 or 503).
+    #[error("the server asked to wait {0:?}")]
+    RetryAfter(Duration),
     #[error(transparent)]
     Network(#[from] reqwest::Error),
 }
@@ -127,9 +131,28 @@ pub enum HuntSaveResult {
     Duplicate,
 }
 
+/// What every Party Live answer says about the next request: the pace
+/// (`nextMs`) and where to send it (`liveUrl`, null for the site itself).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LiveHints {
+    #[serde(default)]
+    pub next_ms: Option<u64>,
+    #[serde(default)]
+    pub live_url: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PartyPresence {
+    pub members: Vec<crate::live::Member>,
+    pub hints: LiveHints,
+}
+
 #[derive(Clone)]
 pub struct Api {
     base: String,
+    /// Where Party Live requests go when the site moved them (`liveUrl`).
+    live: Option<String>,
     client: Client,
     token: Option<String>,
 }
@@ -148,6 +171,7 @@ impl Api {
             .expect("http client");
         Self {
             base: base_url.trim_end_matches('/').to_string(),
+            live: None,
             client,
             token: None,
         }
@@ -158,8 +182,39 @@ impl Api {
         self
     }
 
+    /// Sends Party Live requests to this origin instead of the site. Only
+    /// pass one `live::accept_live_url` returned.
+    pub fn with_live(mut self, live: Option<String>) -> Self {
+        self.live = live.map(|url| url.trim_end_matches('/').to_string());
+        self
+    }
+
+    pub fn site(&self) -> &str {
+        &self.base
+    }
+
     fn url(&self, path: &str) -> String {
         format!("{}{}", self.base, path)
+    }
+
+    fn live_url(&self, path: &str) -> String {
+        format!("{}{}", self.live.as_deref().unwrap_or(&self.base), path)
+    }
+
+    /// Like `check`, but a 429 or 503 with `Retry-After` says how long to wait.
+    fn live_check(response: Response) -> Result<Response, ApiError> {
+        let status = response.status();
+        if status == StatusCode::TOO_MANY_REQUESTS || status == StatusCode::SERVICE_UNAVAILABLE {
+            let wait = response
+                .headers()
+                .get(reqwest::header::RETRY_AFTER)
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.trim().parse::<u64>().ok());
+            if let Some(seconds) = wait {
+                return Err(ApiError::RetryAfter(Duration::from_secs(seconds)));
+            }
+        }
+        Self::check(response)
     }
 
     fn authed(
@@ -220,26 +275,28 @@ impl Api {
 
     /// The Party Live heartbeat: the character the Tibia window is logged in
     /// as, or None when Tibia is closed or on the login screen.
-    pub fn send_presence(&self, character: Option<&str>) -> Result<(), ApiError> {
+    pub fn send_presence(&self, character: Option<&str>) -> Result<LiveHints, ApiError> {
         let response = self
-            .authed(self.client.post(self.url("/api/companion/presence")))
+            .authed(self.client.post(self.live_url("/api/companion/presence")))
             .json(&json!({ "character": character }))
             .send()?;
-        Self::check(response)?;
-        Ok(())
+        // An answer without hints keeps the current pace and host.
+        Ok(Self::live_check(response)?.json().unwrap_or_default())
     }
 
     /// Who in a party is connected. A party the player is not in answers 404.
-    pub fn party_presence(&self, party_id: &str) -> Result<Vec<crate::live::Member>, ApiError> {
+    pub fn party_presence(&self, party_id: &str) -> Result<PartyPresence, ApiError> {
         let response = self
             .authed(
                 self.client
-                    .get(self.url(&format!("/api/companion/parties/{party_id}/presence"))),
+                    .get(self.live_url(&format!("/api/companion/parties/{party_id}/presence"))),
             )
             .send()?;
         #[derive(Deserialize)]
         struct Body {
             members: Vec<crate::live::Member>,
+            #[serde(flatten)]
+            hints: LiveHints,
         }
         #[derive(Deserialize)]
         struct Refusal {
@@ -253,7 +310,11 @@ impl Api {
                 _ => ApiError::Status(404),
             });
         }
-        Ok(Self::check(response)?.json::<Body>()?.members)
+        let body = Self::live_check(response)?.json::<Body>()?;
+        Ok(PartyPresence {
+            members: body.members,
+            hints: body.hints,
+        })
     }
 
     /// Saves a Party Hunt Analyser session to a party. `hunt_name` is left out
@@ -408,6 +469,15 @@ mod tests {
     /// would, and hands back the request it got, so tests can check what the
     /// app sends and not only how it reads the answer.
     fn capturing_server(status: u16, body: &'static str) -> (String, std::sync::mpsc::Receiver<String>) {
+        capturing_server_with(status, "", body)
+    }
+
+    /// `headers` are extra response header lines, each ending in `\r\n`.
+    fn capturing_server_with(
+        status: u16,
+        headers: &'static str,
+        body: &'static str,
+    ) -> (String, std::sync::mpsc::Receiver<String>) {
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
@@ -438,7 +508,7 @@ mod tests {
                 }
                 let _ = tx.send(String::from_utf8_lossy(&request).to_string());
                 let response = format!(
-                    "HTTP/1.1 {status} Test\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    "HTTP/1.1 {status} Test\r\ncontent-type: application/json\r\n{headers}content-length: {}\r\nconnection: close\r\n\r\n{body}",
                     body.len()
                 );
                 let _ = stream.write_all(response.as_bytes());
@@ -489,6 +559,58 @@ mod tests {
             ClaimResult::Token("device-token".into())
         );
         assert!(matches!(api(500, "{}").claim("d", "s"), Err(ApiError::Status(500))));
+    }
+
+    #[test]
+    fn party_live_answers_carry_the_pace_and_the_host() {
+        assert_eq!(
+            api(200, r#"{"ok":true,"nextMs":30000,"liveUrl":"https://live.tibiarise.com"}"#)
+                .send_presence(Some("Eldra"))
+                .unwrap(),
+            LiveHints {
+                next_ms: Some(30_000),
+                live_url: Some("https://live.tibiarise.com".into()),
+            }
+        );
+        // An older site answers without hints: keep the current pace.
+        assert_eq!(api(200, "{}").send_presence(None).unwrap(), LiveHints::default());
+        let party = api(200, r#"{"members":[],"nextMs":10000,"liveUrl":null}"#)
+            .party_presence("p1")
+            .unwrap();
+        assert_eq!(party.hints.next_ms, Some(10_000));
+        assert_eq!(party.hints.live_url, None);
+    }
+
+    #[test]
+    fn party_live_goes_to_the_live_host_and_everything_else_stays_on_the_site() {
+        let (live, rx) = capturing_server(200, "{}");
+        let api = Api::new("http://127.0.0.1:9", "0.1.0")
+            .with_token(Some("token".into()))
+            .with_live(Some(format!("{live}/")));
+        api.send_presence(Some("Eldra")).unwrap();
+        let (line, head, body) = sent(rx);
+        assert_eq!(line, "POST /api/companion/presence HTTP/1.1");
+        assert!(head.contains("authorization: bearer token"));
+        assert_eq!(body, serde_json::json!({ "character": "Eldra" }));
+        assert_eq!(api.site(), "http://127.0.0.1:9");
+    }
+
+    #[test]
+    fn a_busy_or_paused_site_says_how_long_to_wait() {
+        let paused = |status| {
+            let (base, _rx) = capturing_server_with(status, "retry-after: 600\r\n", r#"{"error":"paused"}"#);
+            Api::new(&base, "0.1.0").with_token(Some("token".into()))
+        };
+        assert!(matches!(
+            paused(503).send_presence(None),
+            Err(ApiError::RetryAfter(wait)) if wait == Duration::from_secs(600)
+        ));
+        assert!(matches!(
+            paused(429).party_presence("p1"),
+            Err(ApiError::RetryAfter(wait)) if wait == Duration::from_secs(600)
+        ));
+        // Without the header it is a plain error, backed off as usual.
+        assert!(matches!(api(503, "{}").send_presence(None), Err(ApiError::Status(503))));
     }
 
     #[test]

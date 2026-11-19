@@ -15,21 +15,26 @@ use serde::{Deserialize, Serialize};
 use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
 };
-use tibiarise_companion_core::api::ApiError;
+use tibiarise_companion_core::api::{Api, ApiError, LiveHints};
 use tibiarise_companion_core::live::{
-    heartbeat_character, should_send, LastBeat, Member, Notice, Retry, Tracker,
+    accept_live_url, heartbeat_character, should_send, LastBeat, Member, Notice, Pace, Retry,
+    Tracker,
 };
 use tibiarise_companion_core::mirror::thumbnail::tibia_titles;
 use tibiarise_companion_core::sound::{self, Cue};
 
 use crate::runtime::Companion;
 
-/// How often the party is read. A drop is seen within this plus the player's
-/// tolerance.
-const POLL: Duration = Duration::from_secs(2);
-/// How often the local window titles are checked. No request is made unless
-/// the character changed or the keepalive is due.
+/// How often both loops wake up. Waking costs nothing: a request only goes
+/// out when the character changed, the keepalive is due, or the party read
+/// the site asked for (`Pace`) is due.
 const WATCH: Duration = Duration::from_secs(1);
+/// After this many failures in a row on the live host, go back to the site,
+/// which names the live host again if it is still the right one.
+const LIVE_FAILURES_BEFORE_SITE: u32 = 3;
+/// A read asked for by hand (a setting changed) still waits this long after
+/// the last one, so dragging the volume slider is not a request per step.
+const FORCED_SPACING: Duration = Duration::from_secs(2);
 const OVERLAY: &str = "live";
 const OVERLAY_WIDTH: u32 = 260;
 
@@ -86,7 +91,36 @@ struct State {
     last_beat: LastBeat,
     beat_retry: Retry,
     party_retry: Retry,
+    /// When the party was last read, to keep to `pace.poll`.
+    last_poll: Option<Instant>,
+    /// The pace and host the site set in its last answer.
+    pace: Pace,
+    live_url: Option<String>,
     overlay_height: u32,
+}
+
+impl State {
+    /// Follows what the site said: the next pace and where to go next.
+    fn hints(&mut self, site: &str, hints: &LiveHints, keepalive: bool) {
+        if keepalive {
+            self.pace.set_keepalive_ms(hints.next_ms);
+        } else {
+            self.pace.set_poll_ms(hints.next_ms);
+        }
+        self.live_url = hints
+            .live_url
+            .as_deref()
+            .and_then(|url| accept_live_url(site, url));
+    }
+
+    /// A failed request on the live host: after a few, back to the site.
+    fn live_failed(&mut self) {
+        let failures = self.beat_retry.failures().max(self.party_retry.failures());
+        if self.live_url.is_some() && failures >= LIVE_FAILURES_BEFORE_SITE {
+            log::warn!("Party Live host keeps failing, back to the site");
+            self.live_url = None;
+        }
+    }
 }
 
 pub struct LiveHost {
@@ -115,6 +149,9 @@ impl LiveHost {
                 last_beat: None,
                 beat_retry: Retry::default(),
                 party_retry: Retry::default(),
+                last_poll: None,
+                pace: Pace::default(),
+                live_url: None,
                 overlay_height: 0,
             }),
             wake: Mutex::new(wake),
@@ -125,11 +162,15 @@ impl LiveHost {
             thread::sleep(WATCH);
         });
         let worker = host.clone();
-        thread::spawn(move || loop {
-            worker.tick();
-            match woken.recv_timeout(POLL) {
-                Ok(()) | Err(RecvTimeoutError::Timeout) => {}
-                Err(RecvTimeoutError::Disconnected) => return,
+        thread::spawn(move || {
+            let mut forced = true;
+            loop {
+                worker.tick(forced);
+                forced = match woken.recv_timeout(WATCH) {
+                    Ok(()) => true,
+                    Err(RecvTimeoutError::Timeout) => false,
+                    Err(RecvTimeoutError::Disconnected) => return,
+                };
             }
         });
         host
@@ -156,7 +197,7 @@ impl LiveHost {
         let _ = self.handle.emit("live-changed", self.view());
     }
 
-    /// Runs the loop now instead of waiting for the next tick.
+    /// Reads the party now instead of waiting for the pace.
     pub fn refresh(&self) {
         let _ = lock(&self.wake).send(());
     }
@@ -196,6 +237,8 @@ impl LiveHost {
             let mut state = lock(&self.state);
             state.tracker.set_grace(Duration::from_secs(u64::from(grace)));
             if self.companion.lock().settings.live_party_id != state.party {
+                // Another party is read at once, even mid-backoff.
+                state.party_retry.succeeded();
                 state.tracker.reset();
                 state.members.clear();
                 state.error = None;
@@ -224,28 +267,58 @@ impl LiveHost {
         }
         let character = heartbeat_character(&tibia_titles());
         let now = Instant::now();
-        {
+        let live_url = {
             let state = lock(&self.state);
-            if !state.beat_retry.ready(now) || !should_send(&state.last_beat, &character, now) {
+            let keepalive = state.pace.keepalive;
+            if !state.beat_retry.ready(now)
+                || !should_send(&state.last_beat, &character, now, keepalive)
+            {
                 return;
             }
-        }
-        match self.companion.api().send_presence(character.as_deref()) {
-            Ok(()) => {
+            state.live_url.clone()
+        };
+        let api = self.live_api(live_url);
+        match api.send_presence(character.as_deref()) {
+            Ok(hints) => {
                 let mut state = lock(&self.state);
                 state.last_beat = Some((character, now));
                 state.beat_retry.succeeded();
+                state.hints(api.site(), &hints, true);
             }
             Err(ApiError::Unauthorized) => self.companion.unpaired(),
+            Err(ApiError::RetryAfter(wait)) => {
+                log::info!("heartbeat paused by the site for {wait:?}");
+                lock(&self.state).beat_retry.failed_with(now, Some(wait));
+            }
             Err(error) => {
                 log::debug!("heartbeat failed: {error}");
-                lock(&self.state).beat_retry.failed(now);
+                let mut state = lock(&self.state);
+                state.beat_retry.failed(now);
+                state.live_failed();
             }
         }
     }
 
-    /// Every couple of seconds: reads the party and announces drops.
-    fn tick(&self) {
+    fn live_api(&self, live_url: Option<String>) -> Api {
+        self.companion.api().with_live(live_url)
+    }
+
+    /// Whether anyone uses the party list right now: the overlay is on, the
+    /// alert sound is on, or the app's window is open. Otherwise nothing is
+    /// read, and the list catches up as soon as one of them is.
+    fn watched(&self, settings: &tibiarise_companion_core::settings::Settings) -> bool {
+        settings.live_overlay
+            || settings.live_alert
+            || self
+                .handle
+                .get_webview_window("main")
+                .and_then(|window| window.is_visible().ok())
+                .unwrap_or(false)
+    }
+
+    /// Every second: reads the party when the pace says so (or at once when
+    /// `forced`) and announces drops.
+    fn tick(&self, forced: bool) {
         let (paired, settings) = {
             let inner = self.companion.lock();
             (inner.token.is_some(), inner.settings.clone())
@@ -268,15 +341,37 @@ impl LiveHost {
             return;
         };
 
+        // Local and cheap, so a toggled overlay follows within a second.
+        if settings.live_overlay {
+            self.show_overlay(&settings);
+        } else {
+            self.close_overlay();
+        }
+
         let now = Instant::now();
-        if !lock(&self.state).party_retry.ready(now) {
+        let live_url = {
+            let state = lock(&self.state);
+            let spacing = if forced { FORCED_SPACING } else { state.pace.poll };
+            let due = state
+                .last_poll
+                .map_or(true, |at| now.duration_since(at) >= spacing);
+            if !state.party_retry.ready(now) || !due {
+                return;
+            }
+            state.live_url.clone()
+        };
+        if !self.watched(&settings) {
             return;
         }
+        lock(&self.state).last_poll = Some(now);
+        let api = api.with_live(live_url);
         let mut notices = Vec::new();
         match api.party_presence(&party) {
-            Ok(members) => {
+            Ok(presence) => {
+                let members = presence.members;
                 let mut state = lock(&self.state);
                 state.party_retry.succeeded();
+                state.hints(api.site(), &presence.hints, false);
                 if state.party.as_deref() != Some(party.as_str()) {
                     state.tracker.reset();
                     state.party = Some(party.clone());
@@ -298,6 +393,11 @@ impl LiveHost {
                 state.members.clear();
                 state.error = Some("notInParty");
             }
+            Err(ApiError::RetryAfter(wait)) => {
+                let mut state = lock(&self.state);
+                state.error = Some("offline");
+                state.party_retry.failed_with(now, Some(wait));
+            }
             // Anything else, a plain 404 included (a site without this
             // route), is waited out with the last list on screen, asking
             // less and less often until the site answers again.
@@ -305,13 +405,13 @@ impl LiveHost {
                 let mut state = lock(&self.state);
                 state.error = Some("offline");
                 state.party_retry.failed(now);
+                state.live_failed();
             }
         }
 
         if settings.live_overlay {
+            // Resizes to the new member count.
             self.show_overlay(&settings);
-        } else {
-            self.close_overlay();
         }
         self.emit();
         for notice in notices {

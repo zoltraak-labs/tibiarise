@@ -6,12 +6,14 @@
  * character name comes from the Tibia window title, never from the screen.
  */
 
+import { DEFAULT_KEEPALIVE_MS, presenceGraceMs } from "./pace";
+
 /**
- * A heartbeat older than this counts as gone. The app sends one when the
- * character changes and a keepalive every 5 s, so three missed keepalives
- * mean the app or the network is gone.
+ * A heartbeat older than this counts as gone, at the default keepalive. The
+ * app sends one when the character changes and a keepalive on the pace the
+ * server sets, so two missed keepalives mean the app or the network is gone.
  */
-export const PRESENCE_GRACE_MS = 15_000;
+export const PRESENCE_GRACE_MS = presenceGraceMs(DEFAULT_KEEPALIVE_MS);
 
 export type DevicePresence = {
   userId: string;
@@ -41,13 +43,14 @@ export function memberStatus(
   member: PartyMemberRow,
   devices: DevicePresence[],
   now: number,
+  graceMs = PRESENCE_GRACE_MS,
 ): MemberStatus {
   const own = devices.filter((device) => device.userId === member.userId);
   if (!own.some((device) => device.presenceAt)) return "noCompanion";
   const online = own.some(
     (device) =>
       device.presenceAt !== null &&
-      now - device.presenceAt.getTime() <= PRESENCE_GRACE_MS &&
+      now - device.presenceAt.getTime() <= graceMs &&
       device.presenceCharacter !== null &&
       sameName(device.presenceCharacter, member.character.name),
   );
@@ -59,10 +62,11 @@ export function partyPresence(
   devices: DevicePresence[],
   readerUserId: string,
   now: number,
+  graceMs = PRESENCE_GRACE_MS,
 ): MemberPresence[] {
   return members.map((member) => ({
     name: member.character.name,
-    status: memberStatus(member, devices, now),
+    status: memberStatus(member, devices, now, graceMs),
     self: member.userId === readerUserId,
   }));
 }
