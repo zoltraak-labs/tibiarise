@@ -58,7 +58,7 @@ Take the screenshot in Tibia as usual, then press the Snap hotkey (default `Ctrl
 
 ### Party Live
 
-Pick a party in the Party Live card. Each member's companion tells TibiaRise whether Tibia is logged in and as which character (read from the window title, `Tibia - Eldra`). A change is sent at once and a keepalive every 5 seconds; the party is read every 2 seconds. A drop plays a sound after the tolerance you set (3 s by default). "Avisar que estou online" turns your own heartbeat off. A drop that leaves the window title unchanged cannot be seen.
+Pick a party in the Party Live card. Each member's companion tells TibiaRise whether Tibia is logged in and as which character (read from the window title, `Tibia - Eldra`). A change is sent at once and a keepalive every 30 seconds; the party is read every 10 seconds, and only while the overlay, the alert sound or the app window is on. The site sets both paces in its answers (`nextMs`), can pause Party Live for every app (`Retry-After`), and can move these requests to the Party Live service (`liveUrl`, see `apps/live`). A drop plays a sound after the tolerance you set (3 s by default). "Avisar que estou online" turns your own heartbeat off. A drop that leaves the window title unchanged cannot be seen.
 
 ### Timers
 

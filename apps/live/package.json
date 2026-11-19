@@ -1,0 +1,25 @@
+{
+  "name": "@tibiarise/live",
+  "version": "1.0.0",
+  "description": "Always-on Party Live service for the companion (heartbeats and party presence)",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "node ../../scripts/run-node-tests.js .test.ts"
+  },
+  "dependencies": {
+    "@tibiarise/database": "*",
+    "@tibiarise/shared": "*",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

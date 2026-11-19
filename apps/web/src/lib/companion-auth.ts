@@ -1,4 +1,5 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
+import { bearerToken, hashSecret } from "@tibiarise/shared/companion-live";
 import type { prisma } from "@/lib/db";
 
 /** Letters and digits that cannot be misread: no 0/O, 1/I/L. */
@@ -35,17 +36,11 @@ export function generateSecret(): string {
   return randomBytes(32).toString("base64url");
 }
 
-/** Only these hashes are stored; the raw code, secret and token never are. */
-export function hashSecret(value: string): string {
-  return createHash("sha256")
-    .update(`${process.env.AUTH_SECRET ?? ""}:companion:${value}`)
-    .digest("hex");
-}
+// Shared with the Party Live service, which must hash tokens the same way.
+export { hashSecret } from "@tibiarise/shared/companion-live";
 
 export function readBearerToken(request: Request): string | null {
-  const header = request.headers.get("authorization");
-  const match = header?.match(/^Bearer\s+(\S+)$/i);
-  return match?.[1] ?? null;
+  return bearerToken(request.headers.get("authorization"));
 }
 
 export type AuthenticatedDevice = { id: string; userId: string };
