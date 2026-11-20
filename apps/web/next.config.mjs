@@ -1,14 +1,28 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import createNextIntlPlugin from "next-intl/plugin";
+
+const repoRoot = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
 
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig = {
-  // output: "standalone",
+  // Self-hosted on Coolify: a standalone server.js plus traced node_modules.
+  // Trace from the repo root so the workspace packages are included.
+  output: "standalone",
+  outputFileTracingRoot: repoRoot,
   // Vercel Preview Comments patch the generated HTML during deployment.
   // Immutable static assets cannot be patched, so keep them disabled until
   // the platform supports both features together.
   supportsImmutableAssets: false,
+  // Self-hosted ISR stays in a bounded in-memory LRU. On disk it would grow
+  // with every character page crawled (~450K URLs) and fill the VPS.
+  cacheMaxMemorySize: 256 * 1024 * 1024,
   experimental: {
+    isrFlushToDisk: false,
     // Barrel packages: keep only the icons and helpers a route imports.
     optimizePackageImports: [
       "@phosphor-icons/react",

@@ -7,7 +7,8 @@ export function GET() {
     {
       status: "ok",
       service: "web",
-      release: process.env.VERCEL_GIT_COMMIT_SHA,
+      release:
+        process.env.SOURCE_COMMIT || process.env.VERCEL_GIT_COMMIT_SHA || null,
       timestamp: new Date().toISOString(),
     },
     { headers: { "Cache-Control": "no-store" } },

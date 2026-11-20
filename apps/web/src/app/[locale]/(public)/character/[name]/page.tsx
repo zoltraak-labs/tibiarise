@@ -18,9 +18,10 @@ interface CharacterPageProps {
   params: Promise<{ locale: string; name: string }>;
 }
 
-// Character data changes once a day at server save; an hour keeps crawler
-// passes from regenerating every page.
-export const revalidate = 3600;
+// A day: crawlers walk ~450K character URLs, and each regeneration is an ISR
+// write. The cron expires a profile as soon as the seed changes it (POST
+// /api/revalidate/characters), so the long window does not serve stale data.
+export const revalidate = 86400;
 
 // No names are prebuilt, but exporting this makes the route ISR: each name
 // renders once, then the CDN serves it until revalidate. Without it Next
