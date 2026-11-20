@@ -54,3 +54,64 @@ export const OMIT_FROM_PRIVATE = [
   "PublicParty",
   "ToolRating",
 ] as const;
+
+/**
+ * Keeps only the listed message paths ("Dashboard.Account" or a whole
+ * namespace). The opposite of omitMessages, for layouts whose client
+ * components read a small, known slice of the catalog.
+ */
+export function pickMessages(
+  messages: AbstractIntlMessages,
+  paths: readonly string[],
+): AbstractIntlMessages {
+  const result: AbstractIntlMessages = {};
+  for (const path of paths) {
+    const keys = path.split(".");
+    let source: unknown = messages;
+    for (const key of keys) {
+      source =
+        source && typeof source === "object"
+          ? (source as AbstractIntlMessages)[key]
+          : undefined;
+    }
+    if (source === undefined) continue;
+    let target = result;
+    for (const key of keys.slice(0, -1)) {
+      const next = target[key];
+      if (!next || typeof next !== "object") target[key] = {};
+      target = target[key] as AbstractIntlMessages;
+    }
+    target[keys[keys.length - 1]] = source as AbstractIntlMessages;
+  }
+  return result;
+}
+
+/**
+ * Client-side namespaces the (profile) layout sends: the site chrome (nav,
+ * dock, footer, cookie banner, error states) plus what the character pages'
+ * client components read. A component that reads a namespace missing here
+ * shows the raw key, so add its namespace when it lands on a character page.
+ */
+export const CHARACTER_CLIENT_MESSAGES = [
+  // Chrome
+  "TopNav",
+  "MobileNav",
+  "ToolsPage",
+  "Footer",
+  "CookieConsent",
+  "ErrorStates",
+  "General",
+  "Partnerships",
+  "LoginConsent",
+  "Dashboard.Account",
+  "TermsOfUse.title",
+  "PrivacyPolicy.title",
+  // Character pages
+  "CharacterPage",
+  "AchievementsPage",
+  "CompanionEvents",
+  "Dashboard.ProfitManagerPage",
+  "RiseCard",
+  "RiseCardPage",
+  "Riselings",
+] as const;
