@@ -165,7 +165,7 @@ export async function PUT(
     if (!response.ok) {
       logStep(`tibiadata ${response.status}`, tibiaDataStart, requestedName);
       const error = new Error(`TibiaData API returned ${response.status}`);
-      after(() => captureRouteError(error, request, ROUTE_PATH));
+      captureRouteError(error, request, ROUTE_PATH);
       return NextResponse.json(
         { error: "tibiaDataUnavailable" },
         { status: 502 },
@@ -348,7 +348,7 @@ export async function PUT(
       revalidateCharacterNames([canonicalName, ...formerNames]);
     } catch (error) {
       console.error("Error revalidating verified character:", error);
-      after(() => captureRouteError(error, request, ROUTE_PATH));
+      captureRouteError(error, request, ROUTE_PATH);
     }
 
     return NextResponse.json({
@@ -357,7 +357,7 @@ export async function PUT(
     });
   } catch (error) {
     console.error("Error validating verification:", error);
-    after(() => captureRouteError(error, request, ROUTE_PATH));
+    captureRouteError(error, request, ROUTE_PATH);
     return NextResponse.json(
       { error: "Failed to validate verification" },
       { status: 500 },

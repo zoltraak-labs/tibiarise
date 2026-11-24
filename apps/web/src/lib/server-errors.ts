@@ -1,4 +1,5 @@
 import { createOnRequestError } from "@posthog/next";
+import { after } from "next/server";
 import { hasAnalyticsConsentFromCookieHeader } from "@/lib/analytics-consent";
 
 type RequestHeaders =
@@ -39,13 +40,16 @@ export const onRequestError = createOnRequestError({
       : false,
 });
 
-/** Error tracking for an error that a route handler catches. */
+/**
+ * Error tracking for an error that a route handler catches. The capture runs
+ * after the response.
+ */
 export function captureRouteError(
   error: unknown,
   request: Request,
   routePath: string,
-): Promise<void> {
-  return Promise.resolve(
+): void {
+  after(() =>
     onRequestError(error, request, {
       routerKind: "App Router",
       routePath,
