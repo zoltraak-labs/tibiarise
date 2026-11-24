@@ -1620,7 +1620,9 @@
         "tooManyCodes": "You have too many open codes. Finish or wait for one to expire first.",
         "rateLimited": "Too many attempts. Wait a minute and try again.",
         "conflict": "Something changed while verifying. Try again.",
-        "tibiaDataTimeout": "TibiaData is taking too long to respond. Try again in a moment."
+        "tibiaDataTimeout": "TibiaData is taking too long to respond. Try again in a moment.",
+        "tibiaDataUnavailable": "TibiaData is not responding right now. Try again in a few minutes.",
+        "commentMissingCode": "The code is not in the character comment yet. Save it in the comment on tibia.com, wait a few minutes for the site to update, and try again."
       },
       "buttons": {
         "requestingCode": "Requesting code...",
