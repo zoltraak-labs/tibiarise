@@ -1620,7 +1620,9 @@
         "tooManyCodes": "Você tem códigos abertos demais. Conclua um ou espere ele expirar.",
         "rateLimited": "Muitas tentativas. Aguarde um minuto e tente de novo.",
         "conflict": "Algo mudou durante a verificação. Tente de novo.",
-        "tibiaDataTimeout": "O TibiaData está demorando para responder. Tente de novo em instantes."
+        "tibiaDataTimeout": "O TibiaData está demorando para responder. Tente de novo em instantes.",
+        "tibiaDataUnavailable": "O TibiaData não está respondendo agora. Tente de novo em alguns minutos.",
+        "commentMissingCode": "O código ainda não está no comentário do personagem. Salve o código no comentário no tibia.com, aguarde alguns minutos para o site atualizar e tente de novo."
       },
       "buttons": {
         "requestingCode": "Gerando código...",

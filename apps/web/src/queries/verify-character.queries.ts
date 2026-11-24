@@ -15,6 +15,8 @@ const KNOWN_ERRORS: Record<string, string> = {
   rateLimited: "rateLimited",
   conflict: "conflict",
   tibiaDataTimeout: "tibiaDataTimeout",
+  tibiaDataUnavailable: "tibiaDataUnavailable",
+  commentMissingCode: "commentMissingCode",
 };
 
 /** Dictionary key for a failed verification request, or the given fallback. */
