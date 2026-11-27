@@ -144,13 +144,28 @@ export async function PUT(
 
     // Fetch character data from TibiaData API
     const requestedName = verification.characterName.trim();
+    const tibiaDataUrl = tibiaDataEndpoint.character(
+      requestedName,
+      TIBIA_DATA_API_URL,
+    );
     const tibiaDataStart = Date.now();
     let response: Response;
     try {
-      response = await fetch(
-        tibiaDataEndpoint.character(requestedName, TIBIA_DATA_API_URL),
-        { signal: AbortSignal.timeout(5000) },
-      );
+      response = await fetch(tibiaDataUrl, {
+        signal: AbortSignal.timeout(5000),
+      });
+      // One retry covers a short gateway failure.
+      if (response.status >= 500) {
+        logStep(
+          `tibiadata ${response.status}, retrying`,
+          tibiaDataStart,
+          requestedName,
+        );
+        await response.body?.cancel();
+        response = await fetch(tibiaDataUrl, {
+          signal: AbortSignal.timeout(5000),
+        });
+      }
     } catch (error) {
       logStep("tibiadata failed", tibiaDataStart, requestedName);
       if (isAbortError(error)) {
@@ -162,9 +177,19 @@ export async function PUT(
       throw error;
     }
 
+    if (response.status === 404) {
+      return NextResponse.json(
+        { error: "Character not found on TibiaData" },
+        { status: 404 },
+      );
+    }
+
     if (!response.ok) {
       logStep(`tibiadata ${response.status}`, tibiaDataStart, requestedName);
-      const error = new Error(`TibiaData API returned ${response.status}`);
+      const body = await response.text().catch(() => "");
+      const error = new Error(
+        `TibiaData API returned ${response.status} for ${tibiaDataUrl}: ${body.slice(0, 200)}`,
+      );
       captureRouteError(error, request, ROUTE_PATH);
       return NextResponse.json(
         { error: "tibiaDataUnavailable" },
