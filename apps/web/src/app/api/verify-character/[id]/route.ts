@@ -12,7 +12,7 @@ import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-in
 import { levelExperience } from "@/utils/level-formulae";
 import { findCharacterForVerification } from "./find-character";
 
-// TibiaData is capped at 5s below; the rest covers the database work.
+// TibiaData gets two attempts of 5s below; the rest covers the database work.
 export const maxDuration = 30;
 
 const ROUTE_PATH = "/api/verify-character/[id]";
