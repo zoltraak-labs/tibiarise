@@ -30,10 +30,13 @@ export function RetrospectibiaImage({
   const width = story ? 1080 : 1200;
   const height = story ? 1920 : 630;
   const pad = story ? 80 : 56;
-  const tiles = stats.slice(0, story ? 8 : persona ? 4 : 6);
+  const tiles = stats.slice(0, story ? 6 : persona ? 4 : 6);
+  // A long name or three rows of tiles leave less height for the rest.
+  const words = title.split(" ").length;
+  const chart = tiles.length > 4 ? 130 : 190;
   const longest = Math.max(...title.split(" ").map((word) => word.length));
   const titleSize = Math.min(
-    story ? 150 : 92,
+    story ? (words > 2 ? 104 : 150) : words > 2 ? 68 : 92,
     ((width - pad * 2) * (story || !persona ? 1 : 0.55)) / (longest * 0.54),
     // A name on one line when it fits, two at most.
     ((width - pad * 2) * (story || !persona ? 2 : 1.1)) / (title.length * 0.56),
@@ -154,7 +157,7 @@ export function RetrospectibiaImage({
             style={{
               display: "flex",
               alignItems: "flex-end",
-              height: 190,
+              height: chart,
               gap: 14,
             }}
           >
@@ -167,7 +170,7 @@ export function RetrospectibiaImage({
                   height: Math.max(
                     8,
                     Math.round(
-                      (Math.max(0, xp ?? 0) / Math.max(1, months.xp)) * 190,
+                      (Math.max(0, xp ?? 0) / Math.max(1, months.xp)) * chart,
                     ),
                   ),
                   borderRadius: 12,
@@ -189,7 +192,11 @@ export function RetrospectibiaImage({
               flexDirection: "column",
               flexGrow: 1,
               width: story ? 440 : 200,
-              padding: story ? "28px 34px" : "18px 24px",
+              padding: story
+                ? tiles.length > 4
+                  ? "22px 34px"
+                  : "28px 34px"
+                : "18px 24px",
               borderRadius: story ? 34 : 24,
               background: PAPER,
             }}
