@@ -3766,18 +3766,18 @@
     "range": "1 stycznia 2026 – 15 grudnia 2026",
     "entry": {
       "kicker": "2026",
-      "subtitle": "Twój 2026 w Tibii: doświadczenie, poziomy, polowania i bossy.",
+      "subtitle": "Twój 2026 w Tibii w kartach: doświadczenie, poziomy, polowania i bossy.",
       "label": "Nazwa postaci",
       "placeholder": "Dokładna nazwa, jak w grze",
-      "submit": "Zobacz rok",
-      "submitting": "Szukam roku…",
+      "submit": "Zobacz mój rok",
+      "submitting": "Składam Twój rok…",
       "errorShort": "Wpisz co najmniej 2 znaki.",
-      "note": "Tylko to, co TibiaRise już zapisał dla tej postaci.",
-      "hint": "To pole składa rok. Szukanie u góry otwiera profil.",
+      "note": "Używamy tylko tego, co TibiaRise już zapisał dla tej postaci.",
+      "hint": "Tutaj składasz retrospektywę. Szukanie u góry otwiera profil.",
       "example": {
         "kicker": "Przykład",
         "figure": "842 mln",
-        "line": "Jedna karta, jedna liczba. Tak wygląda rok, który da się pokazać."
+        "line": "Każda karta ma jedną liczbę i jedno zdanie. Na końcu podsumowanie do wrzucenia na Discorda."
       }
     },
     "loading": "Składam rok…",
@@ -3803,106 +3803,115 @@
       "next": "Dalej",
       "close": "Zamknij",
       "hint": "Strzałki albo boki ekranu",
-      "startOver": "Inna postać",
-      "profile": "Otwórz profil"
+      "startOver": "Zobacz inną postać",
+      "profile": "Otwórz profil",
+      "method": "Jak liczymy"
     },
     "cards": {
       "intro": {
         "kicker": "Retrospectibia",
-        "line": "{vocation} na {world}",
-        "lineNoVocation": "{world}",
-        "level": "Poziom {level} teraz. To aktualny poziom, nie wynik roku."
+        "line": "{vocation} na {world}.",
+        "lineNoVocation": "{world}.",
+        "level": "Dziś poziom {level}."
       },
       "xp": {
         "kicker": "Doświadczenie",
-        "line": "Doświadczenie netto na {saves, plural, one {# server save} few {# server save'y} many {# server save'ów} other {# server save'a}}, których dzień polowania wpada w to okno.",
-        "gaps": "Część tego doświadczenia zamyka lukę brakujących dni, więc cała luka liczy się w dniu, w którym się zamknęła."
+        "line": "netto doświadczenia w 2026."
       },
       "bestDay": {
         "kicker": "Najlepszy dzień",
-        "line": "{day}. Jeden server save. Luka brakujących dni nie jest jednym dniem."
+        "line": "Najlepszy dzień: {day}."
       },
       "levels": {
         "kicker": "Poziomy",
         "figure": "+{gained}",
-        "before": "Z poziomu {from} na {to}. Początek to ostatni zapis sprzed 1 stycznia.",
-        "inside": "Z poziomu {from} na {to}. Początek to pierwszy zapis, który mamy w tym oknie."
+        "line": "Z poziomu {from} na {to}."
       },
       "activeDays": {
-        "kicker": "Obecność",
-        "line": "{count, plural, one {# zapisany zysk} few {# zapisane zyski} many {# zapisanych zysków} other {# zapisanego zysku}} w tym oknie.",
-        "gaps": "Zysk, który wypełnia brakujące dni, liczy się raz."
+        "kicker": "Dni w akcji",
+        "line": "{count, plural, one {dzień z zyskiem XP} few {dni z zyskiem XP} many {dni z zyskiem XP} other {dnia z zyskiem XP}}."
       },
       "streak": {
         "kicker": "Seria",
-        "line": "Najdłuższa seria zapisana na server save w tym oknie. Mogła zacząć się wcześniej."
+        "line": "dni z rzędu z zyskiem XP. Mogła zacząć się przed 2026."
       },
       "bosses": {
         "kicker": "Bossy",
-        "line": "{count, plural, one {# pokonany boss} few {# pokonane bossy} many {# pokonanych bossów} other {# pokonanego bossa}}, które odczytał companion.",
-        "top": "{name} pojawił się {count, plural, one {# raz} few {# razy} many {# razy} other {# raza}}."
+        "line": "{count, plural, one {pokonany boss} few {pokonane bossy} many {pokonanych bossów} other {pokonanego bossa}}.",
+        "top": "Najczęściej: {name}, {count, plural, one {# raz} few {# razy} many {# razy} other {# raza}}."
       },
       "achievements": {
-        "kicker": "Osiągnięcia",
-        "line": "{count, plural, one {# ekran osiągnięcia} few {# ekrany osiągnięć} many {# ekranów osiągnięć} other {# ekranu osiągnięcia}}, które odczytał companion.",
-        "names": "Wśród nich {names}."
+        "kicker": "Achievements",
+        "line": "{count, plural, one {odblokowany achievement} few {odblokowane achievements} many {odblokowanych achievements} other {odblokowanego achievementu}}.",
+        "names": "Wśród nich: {names}."
       },
       "bestiary": {
         "kicker": "Bestiariusz",
-        "both": "{completed, plural, one {# ukończone stworzenie} few {# ukończone stworzenia} many {# ukończonych stworzeń} other {# ukończonego stworzenia}} i {unlocked, plural, one {# odblokowane} few {# odblokowane} many {# odblokowanych} other {# odblokowanego}}.",
-        "completedOnly": "{completed, plural, one {# ukończone stworzenie} few {# ukończone stworzenia} many {# ukończonych stworzeń} other {# ukończonego stworzenia}}.",
-        "unlockedOnly": "{unlocked, plural, one {# odblokowane stworzenie} few {# odblokowane stworzenia} many {# odblokowanych stworzeń} other {# odblokowanego stworzenia}}."
+        "both": "W bestiariuszu: {completed} ukończonych i {unlocked} odblokowanych.",
+        "completedOnly": "W bestiariuszu: {total} ukończonych.",
+        "unlockedOnly": "W bestiariuszu: {total} odblokowanych."
       },
       "skills": {
         "kicker": "Skille",
-        "line": "{count, plural, one {# postęp skilla} few {# postępy skilli} many {# postępów skilli} other {# postępu skilla}}, które odczytał companion."
+        "line": "{count, plural, one {skill wzrósł} few {skille wzrosły} many {skilli wzrosło} other {skilla wzrosło}}."
       },
       "treasures": {
         "kicker": "Skarby",
-        "line": "{count, plural, one {# skarb} few {# skarby} many {# skarbów} other {# skarbu}}, które znalazł companion."
+        "line": "{count, plural, one {znaleziony skarb} few {znalezione skarby} many {znalezionych skarbów} other {znalezionego skarbu}}."
       },
       "levelUps": {
-        "kicker": "Ekrany poziomu",
-        "line": "{count, plural, one {# ekran poziomu} few {# ekrany poziomu} many {# ekranów poziomu} other {# ekranu poziomu}}, które złapał companion. Osobno od zapisu doświadczenia."
+        "kicker": "Level upy",
+        "line": "{count, plural, one {level up złapany} few {level upy złapane} many {level upów złapanych} other {level upu złapanego}} przez companion."
       },
       "deaths": {
         "kicker": "Śmierci",
-        "line": "{pve, plural, one {# od stworzenia} few {# od stworzeń} many {# od stworzeń} other {# od stworzenia}} i {pvp, plural, one {# od gracza} few {# od graczy} many {# od graczy} other {# od gracza}}. Widać je, bo zostały na publicznej osi czasu."
+        "line": "{pve} od potworów i {pvp} od graczy."
       },
       "hunts": {
         "kicker": "Polowania",
-        "line": "{count, plural, one {# zapisane polowanie} few {# zapisane polowania} many {# zapisanych polowań} other {# zapisanego polowania}}.",
-        "lineWithTime": "{count, plural, one {# zapisane polowanie} few {# zapisane polowania} many {# zapisanych polowań} other {# zapisanego polowania}}, {time} w analyserze.",
+        "line": "{count, plural, one {zapisane polowanie} few {zapisane polowania} many {zapisanych polowań} other {zapisanego polowania}}.",
+        "lineWithTime": "{count, plural, one {zapisane polowanie} few {zapisane polowania} many {zapisanych polowań} other {zapisanego polowania}}, {time} polowania.",
         "hours": "{value} h",
         "minutes": "{value} min",
-        "favorite": "Najczęściej w {name}.",
-        "private": "{count, plural, one {# z nich jest w prywatnej party} few {# z nich są w prywatnych party} many {# z nich jest w prywatnych party} other {# z nich jest w prywatnej party}}, widoczne, bo ta postać należy do ciebie."
+        "favorite": "Ulubiony spot: {name}.",
+        "private": "Prywatne party: {count}. Widzisz to tylko Ty."
       },
       "profit": {
         "kicker": "Profit",
-        "line": "Złoto netto z {hunts, plural, one {# polowania} few {# polowań} many {# polowań} other {# polowania}}, które możesz zobaczyć. Sprzedane dropy wchodzą do sumy.",
-        "best": "Największe polowanie: {name}, {net}.",
-        "xp": "Analyser zapisał też {xp} doświadczenia na tych polowaniach.",
-        "dropsOnly": "Złoto netto ze sprzedanych dropów, które możesz zobaczyć. Żadnego polowania w tym oknie."
+        "line": "netto golda z polowań: {hunts}.",
+        "best": "Najlepsze polowanie: {name}, {net}.",
+        "xp": "Analyser zapisał jeszcze {xp} XP z tych polowań.",
+        "dropsOnly": "netto golda ze sprzedanych dropów."
       },
       "badges": {
-        "kicker": "Oznaczenia",
-        "line": "{count, plural, one {# osiągnięcie} few {# osiągnięcia} many {# osiągnięć} other {# osiągnięcia}} odblokowane w tym oknie.",
+        "kicker": "Osiągnięcia",
+        "line": "{count, plural, one {odblokowane osiągnięcie} few {odblokowane osiągnięcia} many {odblokowanych osiągnięć} other {odblokowanego osiągnięcia}}.",
         "item": "{name}, {tier}",
-        "names": "{names}."
+        "names": "Wśród nich: {names}."
       },
       "summary": {
         "kicker": "Rok",
-        "title": "Tyle mamy",
-        "xp": "{total} doświadczenia",
-        "levels": "{gained, plural, one {+# poziom} few {+# poziomy} many {+# poziomów} other {+# poziomu}}",
-        "activeDays": "{count, plural, one {# zapisany zysk} few {# zapisane zyski} many {# zapisanych zysków} other {# zapisanego zysku}}",
-        "streak": "Seria {days}",
-        "bosses": "{count, plural, one {# boss} few {# bossy} many {# bossów} other {# bossa}}",
-        "hunts": "{count, plural, one {# polowanie} few {# polowania} many {# polowań} other {# polowania}}",
-        "profit": "{net} netto",
-        "badges": "{count, plural, one {# odblokowane oznaczenie} few {# odblokowane oznaczenia} many {# odblokowanych oznaczeń} other {# odblokowanego oznaczenia}}"
+        "title": "2026 w liczbach",
+        "labels": {
+          "xp": "XP",
+          "levels": "Poziomy",
+          "activeDays": "Dni w akcji",
+          "streak": "Najlepsza seria",
+          "bosses": "Bossy",
+          "hunts": "Polowania",
+          "profit": "Profit",
+          "badges": "Osiągnięcia"
+        }
       }
+    },
+    "method": {
+      "items": [
+        "Doświadczenie: liczymy po dniu polowania, czyli dniu przed server save, który zapisał zysk.",
+        "Dni bez zapisu: gdy brakuje dni, cały zysk trafia na dzień, w którym zapis się zamknął. Taki dzień nigdy nie jest najlepszym dniem.",
+        "Poziomy: liczone od ostatniego zapisu przed 1 stycznia. Bez wcześniejszego zapisu od pierwszego z 2026.",
+        "Bossy, achievements, skille i skarby: odczytane przez companion z ekranów gry.",
+        "Polowania: liczą się tylko party, do których postać należy dziś. Polowania, profit i śmierci zależą od prywatności postaci."
+      ]
     }
   }
 }
