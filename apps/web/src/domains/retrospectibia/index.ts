@@ -17,6 +17,11 @@ export {
   type TimelineEventInput,
 } from "./aggregate";
 export {
+  consolidateSnapshots,
+  type LineageRow,
+  pickCanonicalId,
+} from "./lineage";
+export {
   inRetrospective,
   instantDay,
   RETROSPECTIBIA_FROM,

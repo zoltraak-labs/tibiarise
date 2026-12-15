@@ -3766,18 +3766,18 @@
     "range": "1 de enero de 2026 – 15 de diciembre de 2026",
     "entry": {
       "kicker": "2026",
-      "subtitle": "Tu 2026 en Tibia: experiencia, nivel, hunts y bosses.",
+      "subtitle": "Tu 2026 en Tibia, en cartas: experiencia, niveles, hunts y bosses.",
       "label": "Nombre del personaje",
       "placeholder": "Nombre exacto, como en el juego",
-      "submit": "Ver el año",
-      "submitting": "Buscando el año…",
+      "submit": "Ver mi año",
+      "submitting": "Armando tu año…",
       "errorShort": "Escribe al menos 2 caracteres.",
-      "note": "Solo lo que TibiaRise ya registró de ese personaje.",
-      "hint": "Este campo arma el año. La búsqueda de arriba abre el perfil.",
+      "note": "Solo usamos lo que TibiaRise ya registró de ese personaje.",
+      "hint": "Aquí armas la retrospectiva. La búsqueda de arriba abre el perfil.",
       "example": {
         "kicker": "Ejemplo",
         "figure": "842 M",
-        "line": "Una tarjeta, un número. Así se ve el año que se puede compartir."
+        "line": "Cada carta trae un número y una frase. Al final, un resumen para compartir en Discord."
       }
     },
     "loading": "Armando el año…",
@@ -3803,106 +3803,115 @@
       "next": "Siguiente",
       "close": "Cerrar",
       "hint": "Flechas del teclado, o los lados de la pantalla",
-      "startOver": "Otro personaje",
-      "profile": "Abrir perfil"
+      "startOver": "Ver otro personaje",
+      "profile": "Abrir perfil",
+      "method": "Cómo contamos"
     },
     "cards": {
       "intro": {
         "kicker": "Retrospectibia",
-        "line": "{vocation} en {world}",
-        "lineNoVocation": "{world}",
-        "level": "Nivel {level} ahora. Es el nivel actual, no la cuenta del año."
+        "line": "{vocation} en {world}.",
+        "lineNoVocation": "{world}.",
+        "level": "Hoy en el nivel {level}."
       },
       "xp": {
         "kicker": "Experiencia",
-        "line": "Experiencia neta en {saves, plural, one {# server save} other {# server saves}} cuyo día de caza cae en este periodo.",
-        "gaps": "Parte de esa experiencia cierra un hueco de días sin registro, así que el hueco entero cuenta el día en que se cerró."
+        "line": "de experiencia neta en 2026."
       },
       "bestDay": {
         "kicker": "Mejor día",
-        "line": "{day}. Un server save. Un hueco de días faltantes no cuenta como un solo día."
+        "line": "El mejor día fue {day}."
       },
       "levels": {
         "kicker": "Niveles",
         "figure": "+{gained}",
-        "before": "Del nivel {from} al nivel {to}. El inicio es el último registro antes del 1 de enero.",
-        "inside": "Del nivel {from} al nivel {to}. El inicio es el primer registro que tenemos dentro de este periodo."
+        "line": "Del nivel {from} al {to}."
       },
       "activeDays": {
-        "kicker": "Presencia",
-        "line": "{count, plural, one {# ganancia registrada} other {# ganancias registradas}} en este periodo.",
-        "gaps": "Una ganancia que rellena días faltantes cuenta una vez."
+        "kicker": "Días en acción",
+        "line": "{count, plural, one {día ganando XP} other {días ganando XP}}."
       },
       "streak": {
         "kicker": "Racha",
-        "line": "Racha más larga guardada en un server save dentro de este periodo. Puede haber empezado antes."
+        "line": "días seguidos ganando XP. Puede haber empezado antes de 2026."
       },
       "bosses": {
         "kicker": "Bosses",
-        "line": "{count, plural, one {# boss derrotado} other {# bosses derrotados}} que leyó el companion.",
-        "top": "{name} apareció {count, plural, one {# vez} other {# veces}}."
+        "line": "{count, plural, one {boss derrotado} other {bosses derrotados}}.",
+        "top": "El más frecuente: {name}, {count, plural, one {# vez} other {# veces}}."
       },
       "achievements": {
-        "kicker": "Logros",
-        "line": "{count, plural, one {# pantalla de logro} other {# pantallas de logro}} que leyó el companion.",
-        "names": "Entre ellos, {names}."
+        "kicker": "Achievements",
+        "line": "{count, plural, one {achievement desbloqueado} other {achievements desbloqueados}}.",
+        "names": "Entre ellos: {names}."
       },
       "bestiary": {
         "kicker": "Bestiario",
-        "both": "{completed, plural, one {# criatura completada} other {# criaturas completadas}} y {unlocked, plural, one {# desbloqueada} other {# desbloqueadas}}.",
-        "completedOnly": "{completed, plural, one {# criatura completada} other {# criaturas completadas}}.",
-        "unlockedOnly": "{unlocked, plural, one {# criatura desbloqueada} other {# criaturas desbloqueadas}}."
+        "both": "{total, plural, one {criatura} other {criaturas}} en el bestiario: {completed} completas y {unlocked} desbloqueadas.",
+        "completedOnly": "{total, plural, one {criatura completa} other {criaturas completas}} en el bestiario.",
+        "unlockedOnly": "{total, plural, one {criatura desbloqueada} other {criaturas desbloqueadas}} en el bestiario."
       },
       "skills": {
         "kicker": "Skills",
-        "line": "{count, plural, one {# avance de skill} other {# avances de skill}} que leyó el companion."
+        "line": "{count, plural, one {skill que subió} other {skills que subieron}}."
       },
       "treasures": {
         "kicker": "Tesoros",
-        "line": "{count, plural, one {# tesoro} other {# tesoros}} que encontró el companion."
+        "line": "{count, plural, one {tesoro encontrado} other {tesoros encontrados}}."
       },
       "levelUps": {
-        "kicker": "Pantallas de nivel",
-        "line": "{count, plural, one {# pantalla de nivel} other {# pantallas de nivel}} que capturó el companion. Aparte del registro de experiencia."
+        "kicker": "Level ups",
+        "line": "{count, plural, one {level up capturado} other {level ups capturados}} por el companion."
       },
       "deaths": {
         "kicker": "Muertes",
-        "line": "{pve, plural, one {# por una criatura} other {# por criaturas}} y {pvp, plural, one {# por un jugador} other {# por jugadores}}. Se muestran porque quedaron en la línea de tiempo pública."
+        "line": "{pve} por criaturas y {pvp} por jugadores."
       },
       "hunts": {
-        "kicker": "Cacerías",
-        "line": "{count, plural, one {# cacería registrada} other {# cacerías registradas}}.",
-        "lineWithTime": "{count, plural, one {# cacería registrada} other {# cacerías registradas}}, {time} en el analyser.",
+        "kicker": "Hunts",
+        "line": "{count, plural, one {hunt registrada} other {hunts registradas}}.",
+        "lineWithTime": "{count, plural, one {hunt registrada} other {hunts registradas}}, {time} de hunt.",
         "hours": "{value} h",
         "minutes": "{value} min",
-        "favorite": "El lugar más frecuente fue {name}.",
-        "private": "{count, plural, one {# de ellas es de una party privada} other {# de ellas son de parties privadas}}, visibles porque este personaje es tuyo."
+        "favorite": "Spot favorito: {name}.",
+        "private": "{count, plural, one {# en una party privada} other {# en parties privadas}}. Solo tú lo ves."
       },
       "profit": {
         "kicker": "Profit",
-        "line": "Oro neto en {hunts, plural, one {# cacería} other {# cacerías}} que puedes ver. Los drops vendidos entran en la cuenta.",
-        "best": "Mayor cacería: {name}, {net}.",
-        "xp": "El analyser también registró {xp} de experiencia en estas cacerías.",
-        "dropsOnly": "Oro neto de drops vendidos que puedes ver. Ninguna cacería en este periodo."
+        "line": "de gold neto en {hunts, plural, one {# hunt} other {# hunts}}.",
+        "best": "Mejor hunt: {name}, {net}.",
+        "xp": "El analyser anotó otros {xp} de XP en esas hunts.",
+        "dropsOnly": "de gold neto en drops vendidos."
       },
       "badges": {
-        "kicker": "Marcas",
-        "line": "{count, plural, one {# logro} other {# logros}} desbloqueados en este periodo.",
+        "kicker": "Logros",
+        "line": "{count, plural, one {logro desbloqueado} other {logros desbloqueados}}.",
         "item": "{name}, {tier}",
-        "names": "{names}."
+        "names": "Entre ellos: {names}."
       },
       "summary": {
         "kicker": "El año",
-        "title": "Esto es lo que hay",
-        "xp": "{total} de experiencia",
-        "levels": "{gained, plural, one {+# nivel} other {+# niveles}}",
-        "activeDays": "{count, plural, one {# ganancia registrada} other {# ganancias registradas}}",
-        "streak": "Racha de {days}",
-        "bosses": "{count, plural, one {# boss} other {# bosses}}",
-        "hunts": "{count, plural, one {# cacería} other {# cacerías}}",
-        "profit": "{net} neto",
-        "badges": "{count, plural, one {# marca desbloqueada} other {# marcas desbloqueadas}}"
+        "title": "2026 en números",
+        "labels": {
+          "xp": "XP",
+          "levels": "Niveles",
+          "activeDays": "Días en acción",
+          "streak": "Mejor racha",
+          "bosses": "Bosses",
+          "hunts": "Hunts",
+          "profit": "Profit",
+          "badges": "Logros"
+        }
       }
+    },
+    "method": {
+      "items": [
+        "Experiencia: la contamos por el día de hunt, que es el día anterior al server save que registró la ganancia.",
+        "Días sin registro: cuando faltan días, toda la ganancia cae en el día en que cerró el registro. Ese día nunca es el mejor día.",
+        "Niveles: contados desde el último registro antes del 1 de enero. Sin registro anterior, desde el primero de 2026.",
+        "Bosses, achievements, skills y tesoros: leídos por el companion en las pantallas del juego.",
+        "Hunts: solo cuentan las parties en las que el personaje está hoy. Hunts, profit y muertes siguen la privacidad del personaje."
+      ]
     }
   }
 }
