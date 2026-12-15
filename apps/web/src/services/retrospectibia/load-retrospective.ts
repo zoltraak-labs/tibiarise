@@ -1,6 +1,7 @@
 import type { CharacterEventType } from "@prisma/client";
 import {
   type BadgeTier,
+  isProvisionalSnapshot,
   playedDay,
   snapshotKeyOf,
   tierRank,
@@ -540,7 +541,8 @@ export async function loadRetrospective(
 
   const yearXp = snapshots.reduce(
     (sum, row) =>
-      inRetrospective(playedDay(snapshotKeyOf(row)))
+      inRetrospective(playedDay(snapshotKeyOf(row))) &&
+      !isProvisionalSnapshot(snapshotKeyOf(row), options.now)
         ? sum + Number(row.xpGained)
         : sum,
     0,

@@ -396,9 +396,10 @@ test("a former name is found whatever its casing", async () => {
   if (result.status === "empty") assert.equal(result.character.name, "Gui");
 });
 
-test("the rank leaves out the character's own rows", () => {
+test("the rank adds up the character's own rows and leaves them out of the others", () => {
   const rows = [
-    { id: "old", vocation: "Knight", gained: 900 },
+    { id: "old", vocation: "Knight", gained: 700 },
+    { id: "c1", vocation: "Knight", gained: 50 },
     { id: "a", vocation: "Elite Knight", gained: 800 },
     { id: "b", vocation: "Elder Druid", gained: 700 },
     { id: "c", vocation: "Knight", gained: 10 },
@@ -407,7 +408,8 @@ test("the rank leaves out the character's own rows", () => {
     rankInWorld(rows, {
       ids: ["c1", "old"],
       vocation: "Elite Knight",
-      gained: 750,
+      // A total measured another way must not move the place.
+      gained: 9_999,
     }),
     {
       world: { place: 2, total: 4 },
