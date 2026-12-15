@@ -1,3 +1,5 @@
+import { planHistoryFixes } from "@tibiarise/shared";
+
 /**
  * A rename can leave two Character rows for one person: the old name keeps the
  * history, the new one keeps getting snapshots (the cron merge fixes that, but
@@ -38,10 +40,34 @@ export function pickCanonicalId(rows: LineageRow[], searchedId: string) {
   return best;
 }
 
+/**
+ * Adds the names tibia.com links to the character to the row that holds the
+ * current one, so it is the row presented even when no row recorded the rename.
+ */
+export function withKnownNames(
+  rows: LineageRow[],
+  known: { name: string; formerNames: string[] } | null,
+): LineageRow[] {
+  if (!known) return rows;
+  return rows.map((row) =>
+    lower(row.name) === lower(known.name)
+      ? {
+          ...row,
+          formerNames: [...new Set([...row.formerNames, ...known.formerNames])],
+        }
+      : row,
+  );
+}
+
 interface SnapshotLike {
   characterId: string;
   dateKey: string | null;
   date: string;
+  /** Total experience, to measure the gain between two rows. */
+  value: bigint;
+  xpGained: bigint | number;
+  spanDays: number;
+  streak: number | null;
 }
 
 const snapshotKey = (snapshot: SnapshotLike) =>
@@ -55,6 +81,7 @@ const snapshotKey = (snapshot: SnapshotLike) =>
 export function consolidateSnapshots<T extends SnapshotLike>(
   canonicalId: string,
   snapshots: T[],
+  now: Date = new Date(),
 ): { keptIds: string[]; snapshots: T[] } {
   const byRow = new Map<string, T[]>();
   for (const snapshot of snapshots) {
@@ -85,5 +112,42 @@ export function consolidateSnapshots<T extends SnapshotLike>(
     }
   }
   merged.sort((a, b) => a.date.localeCompare(b.date));
-  return { keptIds: [...keptIds], snapshots: merged };
+  return {
+    keptIds: [...keptIds],
+    snapshots: keptIds.size > 1 ? rejoined(merged, now) : merged,
+  };
+}
+
+/**
+ * Each row counted from its own first snapshot, so the gain of the day of the
+ * rename is missing and the streak restarts. Counts the joined series again
+ * with the rules the cron uses.
+ */
+function rejoined<T extends SnapshotLike>(snapshots: T[], now: Date): T[] {
+  const { fixes } = planHistoryFixes(
+    snapshots.map((snapshot, i) => ({
+      id: String(i),
+      characterId: "joined",
+      dateKey: snapshotKey(snapshot),
+      value: snapshot.value,
+      xpGained: BigInt(snapshot.xpGained),
+      spanDays: snapshot.spanDays,
+      streak: snapshot.streak,
+    })),
+    now,
+    // The oldest row may follow history that was already deleted.
+    { truncated: true },
+  );
+  const byIndex = new Map(fixes.map((fix) => [Number(fix.id), fix]));
+  return snapshots.map((snapshot, i) => {
+    const fix = byIndex.get(i);
+    return fix
+      ? {
+          ...snapshot,
+          xpGained: fix.xpGained,
+          spanDays: fix.spanDays,
+          streak: fix.streak,
+        }
+      : snapshot;
+  });
 }

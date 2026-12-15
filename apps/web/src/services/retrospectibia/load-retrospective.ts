@@ -17,9 +17,11 @@ import {
   type RetrospectiveCharacter,
   retrospectiveAccess,
   type StoryCard,
+  withKnownNames,
 } from "@/domains/retrospectibia";
 import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
+import type { KnownNames } from "./known-names";
 import { rankInWorld, type WorldYearRow } from "./world-year";
 
 const WINDOW = {
@@ -118,7 +120,9 @@ export interface RetrospectiveDb {
       where: { characterId: { in: string[] } };
       select: Record<string, boolean>;
       orderBy: { date: "asc" };
-    }): Promise<Array<ExperienceSnapshotInput & { characterId: string }>>;
+    }): Promise<
+      Array<ExperienceSnapshotInput & { characterId: string; value: bigint }>
+    >;
   };
   characterEvent: {
     findMany(args: {
@@ -215,20 +219,27 @@ interface RelativeRow extends LineageRow {
 
 /**
  * Other rows of the same person: the name is one of this character's former
- * names, or this name is one of theirs. Same world only, since a rename keeps
- * the world.
+ * names, or this name is one of theirs. `known` adds the names tibia.com links
+ * to it, for renames our rows have not been told about. Only worlds the
+ * character has lived on, since a freed name can be taken by someone else.
  */
 async function findRelatives(
   db: RetrospectiveDb,
   character: CharacterRow,
+  known: KnownNames | null,
 ): Promise<RelativeRow[]> {
-  const former = character.formerNames.map((name) => name.trim().toLowerCase());
+  const lower = (value: string) => value.trim().toLowerCase();
+  const former = [
+    ...character.formerNames,
+    ...(known ? [known.name, ...known.formerNames] : []),
+  ].map(lower);
+  const worlds = [character.world, ...(known?.worlds ?? [])].map(lower);
   const rows = await db.$queryRaw<RelativeRow[]>`
     SELECT c."id", c."name", c."userId", c."formerNames",
       c."timelineHiddenTypes"::text[] AS "timelineHiddenTypes"
     FROM "Character" c
     WHERE c."id" <> ${character.id}
-      AND lower(c."world") = lower(${character.world})
+      AND lower(c."world") = ANY(${worlds}::text[])
       AND (
         lower(c."name") = ANY(${former}::text[])
         OR EXISTS (
@@ -240,6 +251,11 @@ async function findRelatives(
     ? rows.filter((row) => row.id && row.id !== character.id)
     : [];
 }
+
+const sameWorld = (known: KnownNames | null, world: string) =>
+  Boolean(
+    known?.worlds.some((other) => other.toLowerCase() === world.toLowerCase()),
+  );
 
 /** Members of the group count as the one character the story is about. */
 function asLineageMembers(
@@ -286,16 +302,25 @@ export async function loadRetrospective(
     db?: RetrospectiveDb;
     /** XP of the year for everyone in a world. Without it there is no rank. */
     worldYear?: (world: string) => Promise<WorldYearRow[]>;
+    /** Names tibia.com links to the character. Without it only our rows count. */
+    knownNames?: (name: string) => Promise<KnownNames | null>;
   },
 ): Promise<RetrospectiveResult> {
   const db = options.db ?? (prisma as unknown as RetrospectiveDb);
-  const searched = await findCharacter(db, name.trim());
+  const known = (await options.knownNames?.(name.trim())) ?? null;
+  let searched = await findCharacter(db, name.trim());
+  // We may know the character only under a name they no longer use.
+  for (const other of known ? [known.name, ...known.formerNames] : []) {
+    if (searched) break;
+    const found = await findCharacter(db, other);
+    if (found && sameWorld(known, found.world)) searched = found;
+  }
   if (!searched) return { status: "not_found" };
 
   // A rename can leave the old name as a row of its own. Join them and show
   // the newest name.
-  const relatives = await findRelatives(db, searched);
-  const group: LineageRow[] = [searched, ...relatives];
+  const relatives = await findRelatives(db, searched, known);
+  const group: LineageRow[] = withKnownNames([searched, ...relatives], known);
   const canonicalId = pickCanonicalId(group, searched.id);
   const character =
     canonicalId === searched.id
@@ -311,6 +336,7 @@ export async function loadRetrospective(
       characterId: true,
       dateKey: true,
       date: true,
+      value: true,
       xpGained: true,
       spanDays: true,
       level: true,
@@ -318,10 +344,10 @@ export async function loadRetrospective(
     },
     orderBy: { date: "asc" },
   });
-  const lineage = consolidateSnapshots(character.id, snapshotRows);
+  const lineage = consolidateSnapshots(character.id, snapshotRows, options.now);
   const keptIds = lineage.keptIds;
   const snapshots: ExperienceSnapshotInput[] = lineage.snapshots.map(
-    ({ characterId: _characterId, ...snapshot }) => snapshot,
+    ({ characterId: _characterId, value: _value, ...snapshot }) => snapshot,
   );
   const kept = group.filter((row) => keptIds.includes(row.id));
   // Private series follow the owner: a row of someone else stays public-only.

@@ -23,6 +23,7 @@ export {
   consolidateSnapshots,
   type LineageRow,
   pickCanonicalId,
+  withKnownNames,
 } from "./lineage";
 export { type Persona, type PersonaType, pickPersona } from "./persona";
 export {
