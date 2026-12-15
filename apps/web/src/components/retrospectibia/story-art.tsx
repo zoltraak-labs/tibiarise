@@ -38,7 +38,10 @@ export function stageFor(id: StoryCard["id"]): Stage {
   return STAGES[id];
 }
 
-/** Two corner motifs, ink on the stage colour. Decorative only. */
+/**
+ * Two corner motifs, ink on the stage colour. Decorative only. They ease in
+ * when the card changes, then rings turn slowly and the rest drift.
+ */
 export function StoryArt({
   art,
   className = "",
@@ -46,19 +49,18 @@ export function StoryArt({
   art: Art;
   className?: string;
 }) {
+  const idle = art === "rings" ? "story-spin" : "story-drift";
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      <Motif
-        art={art}
-        className="absolute -right-[10%] -top-[14%] aspect-square w-[min(42%,340px)]"
-      />
-      <Motif
-        art={art}
-        className="absolute -bottom-[16%] -left-[10%] aspect-square w-[min(38%,300px)] rotate-180"
-      />
+      <div className="story-art-in absolute -right-[10%] -top-[14%] aspect-square w-[min(42%,340px)]">
+        <Motif art={art} className={`size-full ${idle}`} />
+      </div>
+      <div className="story-art-in absolute -bottom-[16%] -left-[10%] aspect-square w-[min(38%,300px)] rotate-180">
+        <Motif art={art} className={`size-full ${idle}`} />
+      </div>
     </div>
   );
 }
