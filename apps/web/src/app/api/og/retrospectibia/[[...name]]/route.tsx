@@ -1,7 +1,11 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { retrospectibiaNameSchema } from "@/app/schemas/retrospectibia";
-import { renderCard } from "@/components/retrospectibia/story-copy";
+import {
+  BADGE_NAMES,
+  renderCard,
+  TIER_NAMES,
+} from "@/components/retrospectibia/story-copy";
 import { nameFromRiseCardSlug } from "@/domains/rise-card";
 import { loadRetrospective } from "@/services/retrospectibia/load-retrospective";
 import { loadWorldYear } from "@/services/retrospectibia/world-year";
@@ -36,9 +40,9 @@ export async function GET(
     getTranslations({ locale, namespace: "Retrospectibia" }),
     getTranslations({
       locale,
-      namespace: "CharacterPage.achievements.badges",
+      namespace: BADGE_NAMES,
     }),
-    getTranslations({ locale, namespace: "CharacterPage.achievements.tiers" }),
+    getTranslations({ locale, namespace: TIER_NAMES }),
     loadShareFonts(),
     parsed.success
       ? loadRetrospective(parsed.data.name, {
