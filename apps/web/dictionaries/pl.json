@@ -3766,12 +3766,19 @@
     "range": "1 stycznia 2026 – 15 grudnia 2026",
     "entry": {
       "kicker": "2026",
-      "subtitle": "Wpisz nazwę postaci. Opowieść używa tylko tego, co TibiaRise zapisał w tym oknie.",
+      "subtitle": "Twój 2026 w Tibii: doświadczenie, poziomy, polowania i bossy.",
       "label": "Nazwa postaci",
-      "placeholder": "Nazwa postaci",
+      "placeholder": "Dokładna nazwa, jak w grze",
       "submit": "Zobacz rok",
       "submitting": "Szukam roku…",
-      "errorShort": "Wpisz co najmniej 2 znaki."
+      "errorShort": "Wpisz co najmniej 2 znaki.",
+      "note": "Tylko to, co TibiaRise już zapisał dla tej postaci.",
+      "hint": "To pole składa rok. Szukanie u góry otwiera profil.",
+      "example": {
+        "kicker": "Przykład",
+        "figure": "842 mln",
+        "line": "Jedna karta, jedna liczba. Tak wygląda rok, który da się pokazać."
+      }
     },
     "loading": "Składam rok…",
     "error": {
@@ -3786,9 +3793,9 @@
     },
     "empty": {
       "title": "Nic z 2026 dla {name}",
-      "description": "{name} jest w TibiaRise, a żaden z zapisów, które trzymamy, nie wpada między 1 stycznia a 15 grudnia 2026.",
+      "description": "Nie mamy jeszcze danych {name} z 2026. Otwórz postać, żeby zacząć zapisywać.",
       "action": "Inna nazwa",
-      "profile": "Otwórz profil"
+      "profile": "Sprawdź postać"
     },
     "story": {
       "progress": "Karta {current} z {total}",
