@@ -15,6 +15,10 @@ type Translate = (
   values?: Record<string, string | number>,
 ) => string;
 
+/** Where the profile keeps badge and tier names. The story reads the same ones. */
+export const BADGE_NAMES = "CharacterPage.header.badges";
+export const TIER_NAMES = "CharacterPage.header.tiers";
+
 export interface CardCopy {
   kicker: string;
   /** Sets the scene before the figure. */

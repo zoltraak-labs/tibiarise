@@ -3933,7 +3933,7 @@
       "badges": {
         "kicker": "Osiągnięcia",
         "line": "{count, plural, one {odblokowane osiągnięcie} few {odblokowane osiągnięcia} many {odblokowanych osiągnięć} other {odblokowanego osiągnięcia}}.",
-        "item": "{name}, {tier}",
+        "item": "{name} ({tier})",
         "names": "Wśród nich: {names}.",
         "lead": "W TibiaRise rok przyniósł też"
       },
