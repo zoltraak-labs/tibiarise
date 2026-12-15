@@ -3933,7 +3933,7 @@
       "badges": {
         "kicker": "Conquistas",
         "line": "{count, plural, one {conquista desbloqueada} other {conquistas desbloqueadas}}.",
-        "item": "{name}, {tier}",
+        "item": "{name} ({tier})",
         "names": "Entre elas: {names}.",
         "lead": "No TibiaRise, o ano também rendeu"
       },
