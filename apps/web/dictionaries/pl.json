@@ -214,6 +214,12 @@
       "title": "TibiaRise Companion",
       "description": "Twoja Tibia, policzona za Ciebie: level upy, bossy i hunty na Twoim profilu i w Twoim streamie.",
       "cta": "Dowiedz się więcej"
+    },
+    "retrospectibia": {
+      "eyebrow": "Retrospectibia 2026",
+      "title": "Twój rok w Tibii jako historia",
+      "description": "XP, najlepszy dzień, ranking świata i Twój profil roku, w kartach do udostępnienia.",
+      "cta": "Zobacz mój rok"
     }
   },
   "CharacterPage": {
@@ -3761,9 +3767,11 @@
   "Retrospectibia": {
     "meta": {
       "title": "Retrospectibia",
-      "description": "Podsumowanie postaci z Tibii od 1 stycznia 2026 do 15 grudnia 2026, złożone tylko z zapisów, które TibiaRise już trzyma."
+      "description": "Rok 2026 postaci z Tibii opowiedziany w kartach: doświadczenie, poziomy, ranking, polowania i profil roku. Od 1 stycznia do 31 grudnia.",
+      "nameTitle": "2026 w Tibii: {name}",
+      "nameDescription": "Doświadczenie, poziomy, ranking i profil roku postaci {name}. Zobacz historię i złóż własną."
     },
-    "range": "1 stycznia 2026 – 15 grudnia 2026",
+    "range": "1 stycznia 2026 – 31 grudnia 2026",
     "entry": {
       "kicker": "2026",
       "subtitle": "Twój 2026 w Tibii w kartach: doświadczenie, poziomy, polowania i bossy.",
@@ -3777,7 +3785,7 @@
       "example": {
         "kicker": "Przykład",
         "figure": "842 mln",
-        "line": "Każda karta ma jedną liczbę i jedno zdanie. Na końcu podsumowanie do wrzucenia na Discorda."
+        "line": "Każda karta opowiada kawałek roku. Na końcu obrazek gotowy do udostępnienia."
       }
     },
     "loading": "Składam rok…",
@@ -3802,70 +3810,105 @@
       "back": "Wstecz",
       "next": "Dalej",
       "close": "Zamknij",
-      "hint": "Strzałki albo boki ekranu",
+      "hint": "Strzałki zmieniają kartę, przytrzymaj, by wstrzymać",
       "startOver": "Zobacz inną postać",
       "profile": "Otwórz profil",
-      "method": "Jak liczymy"
+      "method": "Jak liczymy",
+      "label": "2026: {name}",
+      "pause": "Wstrzymaj",
+      "play": "Wznów"
     },
     "cards": {
       "intro": {
-        "kicker": "Retrospectibia",
-        "line": "{vocation} na {world}.",
-        "lineNoVocation": "{world}.",
-        "level": "Dziś poziom {level}."
+        "kicker": "Retrospectibia 2026",
+        "lead": "Oto historia postaci",
+        "line": "{vocation} na {world}, dziś poziom {level}.",
+        "lineNoVocation": "{world}, dziś poziom {level}."
+      },
+      "tracking": {
+        "kicker": "Początek",
+        "lead": "Każda historia gdzieś się zaczyna. Ta zaczyna się",
+        "line": "Wtedy TibiaRise zaczął śledzić postać {name}. Liczby są od tego dnia."
       },
       "xp": {
         "kicker": "Doświadczenie",
-        "line": "netto doświadczenia w 2026."
+        "lead": "Potwór po potworze rok dał",
+        "leadLoss": "To był trudny rok. Bilans wyniósł",
+        "line": "doświadczenia netto.",
+        "equivalent": "Wystarczy, by nowa postać weszła od zera na poziom {level}."
+      },
+      "months": {
+        "kicker": "Miesiąc po miesiącu",
+        "lead": "Były miesiące spokojne i szalone. Szczyt to",
+        "line": "{xp} XP w jeden miesiąc."
       },
       "bestDay": {
         "kicker": "Najlepszy dzień",
-        "line": "Najlepszy dzień: {day}."
+        "lead": "I wtedy nadszedł ten dzień.",
+        "line": "XP, {day}.",
+        "times": "Wart tyle, co zwykłe dni razy {times}.",
+        "average": "Zwykły dzień",
+        "best": "Najlepszy dzień"
       },
       "levels": {
         "kicker": "Poziomy",
         "figure": "+{gained}",
-        "line": "Z poziomu {from} na {to}."
+        "line": "Z poziomu {from} na {to}.",
+        "lead": "Całe to XP zamieniło się w poziomy."
+      },
+      "rank": {
+        "kicker": "Ranking",
+        "lead": "Nikt nie leveluje sam. W XP zdobytym w tym roku {name} ma miejsce",
+        "figure": "#{place}",
+        "figureTop": "Top {percent}%",
+        "line": "Tyle postaci śledzi TibiaRise na {world}: {total}.",
+        "vocation": "{family, select, knight {Knighci} paladin {Paladini} sorcerer {Sorcererzy} druid {Druidzi} other {Monkowie}}: #{place} z {total}."
       },
       "activeDays": {
         "kicker": "Dni w akcji",
-        "line": "{count, plural, one {dzień z zyskiem XP} few {dni z zyskiem XP} many {dni z zyskiem XP} other {dnia z zyskiem XP}}."
+        "line": "{count, plural, one {dzień z zyskiem XP} few {dni z zyskiem XP} many {dni z zyskiem XP} other {dnia z zyskiem XP}}.",
+        "lead": "Nic nie przyszło za darmo. Było to",
+        "weekday": "Ulubiony dzień: {weekday}.",
+        "less": "Mniej XP",
+        "more": "Więcej XP"
       },
       "streak": {
         "kicker": "Seria",
-        "line": "dni z rzędu z zyskiem XP. Mogła zacząć się przed 2026."
+        "lead": "Był czas bez hamulców.",
+        "line": "dni z rzędu z zyskiem XP, do {day}.",
+        "ongoing": "dni z rzędu z zyskiem XP. I trwa dalej.",
+        "before": "Zaczęła się przed 2026."
       },
       "bosses": {
         "kicker": "Bossy",
         "line": "{count, plural, one {pokonany boss} few {pokonane bossy} many {pokonanych bossów} other {pokonanego bossa}}.",
-        "top": "Najczęściej: {name}, {count, plural, one {# raz} few {# razy} many {# razy} other {# raza}}."
+        "top": "Najczęściej: {name}, {count, plural, one {# raz} few {# razy} many {# razy} other {# raza}}.",
+        "lead": "Niektórzy wrogowie mieli własne imiona."
       },
       "achievements": {
         "kicker": "Achievements",
         "line": "{count, plural, one {odblokowany achievement} few {odblokowane achievements} many {odblokowanych achievements} other {odblokowanego achievementu}}.",
-        "names": "Wśród nich: {names}."
+        "names": "Wśród nich: {names}.",
+        "lead": "Znalazł się też czas na kolekcję."
       },
-      "bestiary": {
-        "kicker": "Bestiariusz",
-        "both": "W bestiariuszu: {completed} ukończonych i {unlocked} odblokowanych.",
-        "completedOnly": "W bestiariuszu: {total} ukończonych.",
-        "unlockedOnly": "W bestiariuszu: {total} odblokowanych."
-      },
-      "skills": {
-        "kicker": "Skille",
-        "line": "{count, plural, one {skill wzrósł} few {skille wzrosły} many {skilli wzrosło} other {skilla wzrosło}}."
-      },
-      "treasures": {
-        "kicker": "Skarby",
-        "line": "{count, plural, one {znaleziony skarb} few {znalezione skarby} many {znalezionych skarbów} other {znalezionego skarbu}}."
+      "finds": {
+        "kicker": "Po drodze",
+        "lead": "A po drodze trafiło się jeszcze więcej.",
+        "figure": "Znaleziska",
+        "bestiaryCompleted": "Bestiariusz: ukończone",
+        "bestiaryUnlocked": "Bestiariusz: odblokowane",
+        "skills": "Wzrosty skilli",
+        "treasures": "Skarby"
       },
       "levelUps": {
         "kicker": "Level upy",
-        "line": "{count, plural, one {level up złapany} few {level upy złapane} many {level upów złapanych} other {level upu złapanego}} przez companion."
+        "line": "{count, plural, one {level up złapany} few {level upy złapane} many {level upów złapanych} other {level upu złapanego}} przez companion.",
+        "lead": "Każdy z własną fanfarą."
       },
       "deaths": {
         "kicker": "Śmierci",
-        "line": "{pve} od potworów i {pvp} od graczy."
+        "line": "{pve} od potworów i {pvp} od graczy.",
+        "lead": "Nie wszystko było zwycięstwem."
       },
       "hunts": {
         "kicker": "Polowania",
@@ -3874,24 +3917,50 @@
         "hours": "{value} h",
         "minutes": "{value} min",
         "favorite": "Ulubiony spot: {name}.",
-        "private": "Prywatne party: {count}. Widzisz to tylko Ty."
+        "private": "Prywatne party: {count}. Widzisz to tylko Ty.",
+        "lead": "Między jednym server save a drugim było",
+        "solo": "Solo: {count}."
       },
       "profit": {
         "kicker": "Profit",
         "line": "netto golda z polowań: {hunts}.",
         "best": "Najlepsze polowanie: {name}, {net}.",
         "xp": "Analyser zapisał jeszcze {xp} XP z tych polowań.",
-        "dropsOnly": "netto golda ze sprzedanych dropów."
+        "dropsOnly": "netto golda ze sprzedanych dropów.",
+        "lead": "Bank to zauważył.",
+        "leadLoss": "Nie każde polowanie się zwraca."
       },
       "badges": {
         "kicker": "Osiągnięcia",
         "line": "{count, plural, one {odblokowane osiągnięcie} few {odblokowane osiągnięcia} many {odblokowanych osiągnięć} other {odblokowanego osiągnięcia}}.",
         "item": "{name}, {tier}",
-        "names": "Wśród nich: {names}."
+        "names": "Wśród nich: {names}.",
+        "lead": "W TibiaRise rok przyniósł też"
+      },
+      "persona": {
+        "kicker": "Profil roku",
+        "lead": "Podsumowując, {name} w 2026 to",
+        "names": {
+          "boss_hunter": "Łowca bossów",
+          "party_player": "Dusza party",
+          "relentless": "Nie do zdarcia",
+          "explosive": "Czysta eksplozja",
+          "weekend": "Legenda weekendu",
+          "climber": "Rakieta",
+          "steady": "Własne tempo"
+        },
+        "reasons": {
+          "boss_hunter": "Pokonane bossy: {value}. Kto ma imię, ten jest na liście.",
+          "party_player": "Polowania w party: {value}. Solo tylko do depo.",
+          "relentless": "XP w {value}% dni. Odpoczynek to miejska legenda.",
+          "explosive": "Najlepszy dzień był wart tyle, co zwykły razy {value}. Wszystko albo nic.",
+          "weekend": "{value}% XP przyszło w weekendy. Tydzień to tylko rozgrzewka.",
+          "climber": "Poziomy w tym roku: {value}. Niebo to kolejny respawn.",
+          "steady": "Dni z zyskiem XP: {value}. Bez pośpiechu i bez przerwy."
+        }
       },
       "summary": {
-        "kicker": "Rok",
-        "title": "2026 w liczbach",
+        "kicker": "2026 w liczbach",
         "labels": {
           "xp": "XP",
           "levels": "Poziomy",
@@ -3901,7 +3970,8 @@
           "hunts": "Polowania",
           "profit": "Profit",
           "badges": "Osiągnięcia"
-        }
+        },
+        "rank": "Miejsce na {world}"
       }
     },
     "method": {
@@ -3909,9 +3979,22 @@
         "Doświadczenie: liczymy po dniu polowania, czyli dniu przed server save, który zapisał zysk.",
         "Dni bez zapisu: gdy brakuje dni, cały zysk trafia na dzień, w którym zapis się zamknął. Taki dzień nigdy nie jest najlepszym dniem.",
         "Poziomy: liczone od ostatniego zapisu przed 1 stycznia. Bez wcześniejszego zapisu od pierwszego z 2026.",
+        "Ranking: porównuje XP z roku wśród postaci śledzonych przez TibiaRise na tym samym świecie. Odświeża się co 6 godzin.",
+        "Profil roku: wynika ze stałych reguł opartych na liczbach z kart.",
         "Bossy, achievements, skille i skarby: odczytane przez companion z ekranów gry.",
-        "Polowania: liczą się tylko party, do których postać należy dziś. Polowania, profit i śmierci zależą od prywatności postaci."
+        "Polowania: tylko z party, do których postać należy dziś. Jeśli zapisano analyser, postać musi być na jego liście. Polowania, profit i śmierci zależą od prywatności postaci."
       ]
+    },
+    "share": {
+      "share": "Udostępnij",
+      "download": "Pobierz obrazek",
+      "copyLink": "Kopiuj link",
+      "preparing": "Przygotowuję…",
+      "copied": "Link skopiowany.",
+      "failed": "Nie udało się udostępnić. Spróbuj pobrać obrazek.",
+      "note": "Obrazek pokazuje tylko publiczne dane.",
+      "title": "2026 w Tibii: {name}",
+      "callout": "Złóż swój na"
     }
   }
 }

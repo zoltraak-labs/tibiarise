@@ -9,7 +9,10 @@ export {
   buildRetrospective,
   type ExperienceSnapshotInput,
   type HuntInput,
+  levelForExperience,
   type ProfitInput,
+  type RankInput,
+  type RankPlace,
   type RetrospectiveCharacter,
   type RetrospectiveInput,
   type StoryCard,
@@ -21,6 +24,7 @@ export {
   type LineageRow,
   pickCanonicalId,
 } from "./lineage";
+export { type Persona, type PersonaType, pickPersona } from "./persona";
 export {
   inRetrospective,
   instantDay,

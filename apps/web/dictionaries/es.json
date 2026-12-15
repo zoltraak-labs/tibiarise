@@ -214,6 +214,12 @@
       "title": "TibiaRise Companion",
       "description": "Tu Tibia, contado solo: level ups, bosses y hunts en tu perfil y en tu stream.",
       "cta": "Conocer"
+    },
+    "retrospectibia": {
+      "eyebrow": "Retrospectibia 2026",
+      "title": "Tu año en Tibia, hecho historia",
+      "description": "XP, mejor día, ranking del mundo y tu perfil del año, en tarjetas para compartir.",
+      "cta": "Ver mi año"
     }
   },
   "CharacterPage": {
@@ -3761,12 +3767,14 @@
   "Retrospectibia": {
     "meta": {
       "title": "Retrospectibia",
-      "description": "Una retrospectiva de un personaje de Tibia, del 1 de enero de 2026 al 15 de diciembre de 2026, hecha solo con los registros que TibiaRise ya guarda."
+      "description": "El 2026 de un personaje de Tibia contado en tarjetas: experiencia, niveles, ranking, hunts y el perfil del año. Del 1 de enero al 31 de diciembre.",
+      "nameTitle": "El 2026 de {name} en Tibia",
+      "nameDescription": "Experiencia, niveles, ranking y el perfil del año de {name}. Mira la historia y arma la tuya."
     },
-    "range": "1 de enero de 2026 – 15 de diciembre de 2026",
+    "range": "1 de enero de 2026 – 31 de diciembre de 2026",
     "entry": {
       "kicker": "2026",
-      "subtitle": "Tu 2026 en Tibia, en cartas: experiencia, niveles, hunts y bosses.",
+      "subtitle": "Tu 2026 en Tibia, en tarjetas: experiencia, niveles, hunts y bosses.",
       "label": "Nombre del personaje",
       "placeholder": "Nombre exacto, como en el juego",
       "submit": "Ver mi año",
@@ -3777,7 +3785,7 @@
       "example": {
         "kicker": "Ejemplo",
         "figure": "842 M",
-        "line": "Cada carta trae un número y una frase. Al final, un resumen para compartir en Discord."
+        "line": "Cada tarjeta cuenta una parte del año. Al final, una imagen lista para compartir."
       }
     },
     "loading": "Armando el año…",
@@ -3802,70 +3810,105 @@
       "back": "Anterior",
       "next": "Siguiente",
       "close": "Cerrar",
-      "hint": "Flechas del teclado, o los lados de la pantalla",
+      "hint": "Flechas para navegar, mantén pulsado para pausar",
       "startOver": "Ver otro personaje",
       "profile": "Abrir perfil",
-      "method": "Cómo contamos"
+      "method": "Cómo contamos",
+      "label": "El 2026 de {name}",
+      "pause": "Pausar",
+      "play": "Continuar"
     },
     "cards": {
       "intro": {
-        "kicker": "Retrospectibia",
-        "line": "{vocation} en {world}.",
-        "lineNoVocation": "{world}.",
-        "level": "Hoy en el nivel {level}."
+        "kicker": "Retrospectibia 2026",
+        "lead": "Esta es la historia de",
+        "line": "{vocation} en {world}, hoy en el nivel {level}.",
+        "lineNoVocation": "{world}, hoy en el nivel {level}."
+      },
+      "tracking": {
+        "kicker": "El comienzo",
+        "lead": "Toda historia empieza en algún lugar. Esta empieza el",
+        "line": "Ese día TibiaRise empezó a seguir a {name}. Los números cuentan desde entonces."
       },
       "xp": {
         "kicker": "Experiencia",
-        "line": "de experiencia neta en 2026."
+        "lead": "Monstruo a monstruo, el año sumó",
+        "leadLoss": "Fue un año duro. El saldo quedó en",
+        "line": "de experiencia neta.",
+        "equivalent": "Alcanza para llevar un personaje de cero al nivel {level}."
+      },
+      "months": {
+        "kicker": "Mes a mes",
+        "lead": "Hubo meses tranquilos y meses de locura. El mejor fue",
+        "line": "{xp} de XP en un solo mes."
       },
       "bestDay": {
         "kicker": "Mejor día",
-        "line": "El mejor día fue {day}."
+        "lead": "Y entonces llegó ese día.",
+        "line": "de XP el {day}.",
+        "times": "Valió por {times} días normales.",
+        "average": "Día normal",
+        "best": "Mejor día"
       },
       "levels": {
         "kicker": "Niveles",
         "figure": "+{gained}",
-        "line": "Del nivel {from} al {to}."
+        "line": "Del nivel {from} al {to}.",
+        "lead": "Toda esa XP se convirtió en niveles."
+      },
+      "rank": {
+        "kicker": "Ranking",
+        "lead": "Nadie sube solo. Por XP ganada en el año, {name} quedó en",
+        "figure": "#{place}",
+        "figureTop": "Top {percent}%",
+        "line": "entre {total} personajes de {world} que TibiaRise sigue.",
+        "vocation": "Solo entre los {family, select, knight {knights} paladin {paladins} sorcerer {sorcerers} druid {druids} other {monks}}: #{place} de {total}."
       },
       "activeDays": {
         "kicker": "Días en acción",
-        "line": "{count, plural, one {día ganando XP} other {días ganando XP}}."
+        "line": "{count, plural, one {día ganando XP} other {días ganando XP}}.",
+        "lead": "Nada de esto salió gratis. Fueron",
+        "weekday": "Día favorito: {weekday}.",
+        "less": "Menos XP",
+        "more": "Más XP"
       },
       "streak": {
         "kicker": "Racha",
-        "line": "días seguidos ganando XP. Puede haber empezado antes de 2026."
+        "lead": "Hubo una etapa sin frenos.",
+        "line": "días seguidos ganando XP, hasta el {day}.",
+        "ongoing": "días seguidos ganando XP. Y sigue.",
+        "before": "Empezó antes de 2026."
       },
       "bosses": {
         "kicker": "Bosses",
         "line": "{count, plural, one {boss derrotado} other {bosses derrotados}}.",
-        "top": "El más frecuente: {name}, {count, plural, one {# vez} other {# veces}}."
+        "top": "El más frecuente: {name}, {count, plural, one {# vez} other {# veces}}.",
+        "lead": "Algunos enemigos tenían nombre propio."
       },
       "achievements": {
         "kicker": "Achievements",
         "line": "{count, plural, one {achievement desbloqueado} other {achievements desbloqueados}}.",
-        "names": "Entre ellos: {names}."
+        "names": "Entre ellos: {names}.",
+        "lead": "También hubo tiempo para coleccionar."
       },
-      "bestiary": {
-        "kicker": "Bestiario",
-        "both": "{total, plural, one {criatura} other {criaturas}} en el bestiario: {completed} completas y {unlocked} desbloqueadas.",
-        "completedOnly": "{total, plural, one {criatura completa} other {criaturas completas}} en el bestiario.",
-        "unlockedOnly": "{total, plural, one {criatura desbloqueada} other {criaturas desbloqueadas}} en el bestiario."
-      },
-      "skills": {
-        "kicker": "Skills",
-        "line": "{count, plural, one {skill que subió} other {skills que subieron}}."
-      },
-      "treasures": {
-        "kicker": "Tesoros",
-        "line": "{count, plural, one {tesoro encontrado} other {tesoros encontrados}}."
+      "finds": {
+        "kicker": "Por el camino",
+        "lead": "Y apareció mucho más por el camino.",
+        "figure": "Hallazgos",
+        "bestiaryCompleted": "Bestiario completo",
+        "bestiaryUnlocked": "Bestiario abierto",
+        "skills": "Skills que subieron",
+        "treasures": "Tesoros"
       },
       "levelUps": {
         "kicker": "Level ups",
-        "line": "{count, plural, one {level up capturado} other {level ups capturados}} por el companion."
+        "line": "{count, plural, one {level up capturado} other {level ups capturados}} por el companion.",
+        "lead": "Cada uno con su fanfarria."
       },
       "deaths": {
         "kicker": "Muertes",
-        "line": "{pve} por criaturas y {pvp} por jugadores."
+        "line": "{pve} por criaturas y {pvp} por jugadores.",
+        "lead": "No todo fue victoria."
       },
       "hunts": {
         "kicker": "Hunts",
@@ -3874,24 +3917,50 @@
         "hours": "{value} h",
         "minutes": "{value} min",
         "favorite": "Spot favorito: {name}.",
-        "private": "{count, plural, one {# en una party privada} other {# en parties privadas}}. Solo tú lo ves."
+        "private": "{count, plural, one {# en una party privada} other {# en parties privadas}}. Solo tú lo ves.",
+        "lead": "Entre un server save y otro, hubo",
+        "solo": "{count, plural, one {# fue solo} other {# fueron solo}}."
       },
       "profit": {
         "kicker": "Profit",
         "line": "de gold neto en {hunts, plural, one {# hunt} other {# hunts}}.",
         "best": "Mejor hunt: {name}, {net}.",
         "xp": "El analyser anotó otros {xp} de XP en esas hunts.",
-        "dropsOnly": "de gold neto en drops vendidos."
+        "dropsOnly": "de gold neto en drops vendidos.",
+        "lead": "Y el banco lo notó.",
+        "leadLoss": "No toda hunt se paga sola."
       },
       "badges": {
         "kicker": "Logros",
         "line": "{count, plural, one {logro desbloqueado} other {logros desbloqueados}}.",
         "item": "{name}, {tier}",
-        "names": "Entre ellos: {names}."
+        "names": "Entre ellos: {names}.",
+        "lead": "En TibiaRise, el año también dejó"
+      },
+      "persona": {
+        "kicker": "Perfil del año",
+        "lead": "Sumándolo todo, {name} en 2026 fue",
+        "names": {
+          "boss_hunter": "Cazabosses",
+          "party_player": "Alma de la party",
+          "relentless": "Imparable",
+          "explosive": "Pura explosión",
+          "weekend": "Leyenda del sábado",
+          "climber": "Cohete",
+          "steady": "A su ritmo"
+        },
+        "reasons": {
+          "boss_hunter": "{value} bosses derrotados. Si tiene nombre propio, está en la lista.",
+          "party_player": "{value} hunts en party. Solo, únicamente hasta el depot.",
+          "relentless": "XP en el {value}% de los días. El descanso es una leyenda urbana.",
+          "explosive": "El mejor día valió por {value} días normales. Todo o nada.",
+          "weekend": "El {value}% de la XP llegó en fin de semana. La semana es puro calentamiento.",
+          "climber": "{value} niveles en el año. El cielo es otro respawn más.",
+          "steady": "{value} días ganando XP. Sin prisa, sin parar."
+        }
       },
       "summary": {
-        "kicker": "El año",
-        "title": "2026 en números",
+        "kicker": "2026 en números",
         "labels": {
           "xp": "XP",
           "levels": "Niveles",
@@ -3901,7 +3970,8 @@
           "hunts": "Hunts",
           "profit": "Profit",
           "badges": "Logros"
-        }
+        },
+        "rank": "Rank en {world}"
       }
     },
     "method": {
@@ -3909,9 +3979,22 @@
         "Experiencia: la contamos por el día de hunt, que es el día anterior al server save que registró la ganancia.",
         "Días sin registro: cuando faltan días, toda la ganancia cae en el día en que cerró el registro. Ese día nunca es el mejor día.",
         "Niveles: contados desde el último registro antes del 1 de enero. Sin registro anterior, desde el primero de 2026.",
+        "Ranking: compara la XP del año entre los personajes que TibiaRise sigue en el mismo mundo. Se actualiza cada 6 horas.",
+        "Perfil del año: sale de reglas fijas sobre los números de las tarjetas.",
         "Bosses, achievements, skills y tesoros: leídos por el companion en las pantallas del juego.",
-        "Hunts: solo cuentan las parties en las que el personaje está hoy. Hunts, profit y muertes siguen la privacidad del personaje."
+        "Hunts: solo de parties en las que el personaje está hoy. Si se guardó el analyser, tiene que aparecer en su lista. Hunts, profit y muertes siguen la privacidad del personaje."
       ]
+    },
+    "share": {
+      "share": "Compartir",
+      "download": "Descargar imagen",
+      "copyLink": "Copiar enlace",
+      "preparing": "Preparando…",
+      "copied": "Enlace copiado.",
+      "failed": "No se pudo compartir. Prueba a descargar la imagen.",
+      "note": "La imagen muestra solo datos públicos.",
+      "title": "El 2026 de {name} en Tibia",
+      "callout": "Arma el tuyo en"
     }
   }
 }

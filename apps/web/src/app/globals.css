@@ -535,6 +535,86 @@
   }
 }
 
+@keyframes story-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes story-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes story-stand-out {
+  0% {
+    opacity: 0;
+    transform: translateY(-160px) scale(2.4);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.5);
+  }
+  78% {
+    transform: translateY(-10px) scale(1.7);
+  }
+  100% {
+    transform: translateY(0) scale(1.6);
+  }
+}
+
+@keyframes story-flicker {
+  from {
+    transform: scale(0.94) rotate(-3deg);
+  }
+  to {
+    transform: scale(1.06) rotate(3deg);
+  }
+}
+
+@keyframes story-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(24px, -105vh, 0) rotate(160deg);
+  }
+}
+
+@keyframes story-fall {
+  to {
+    transform: translate3d(-12px, 115vh, 0) rotateY(1080deg);
+  }
+}
+
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes story-sheen {
+  from {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(340%) skewX(-18deg);
+  }
+}
+
 .story-art-in {
   animation: story-art-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -549,4 +629,45 @@
 
 .story-confetti {
   animation: story-confetti 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.story-grow-y {
+  animation: story-grow-y 700ms var(--ease-out) backwards;
+}
+
+.story-grow-x {
+  animation: story-grow-x 900ms var(--ease-out) backwards;
+}
+
+.story-pop {
+  animation: story-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.story-stand-out {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.6);
+  animation: story-stand-out 800ms var(--ease-out) backwards;
+}
+
+.story-flicker {
+  transform-origin: 50% 90%;
+  animation: story-flicker 620ms ease-in-out infinite alternate;
+}
+
+.story-rise {
+  animation: story-rise 7s linear infinite backwards;
+}
+
+.story-fall {
+  animation: story-fall 6s linear infinite;
+}
+
+/* Runs the current segment; its end moves the story to the next card. */
+.story-progress {
+  animation: story-progress linear both;
+}
+
+.story-sheen {
+  animation: story-sheen 1100ms 1900ms ease-in-out backwards;
 }
