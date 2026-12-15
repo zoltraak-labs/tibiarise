@@ -333,6 +333,18 @@ test("a renamed character joins the series of the old name and shows the new one
         timelineHiddenTypes: [],
       },
     ],
+    badges: [
+      {
+        badgeId: "presenca",
+        tier: "veterano",
+        unlockedAt: new Date("2026-08-01T00:00:00.000Z"),
+      },
+      {
+        badgeId: "presenca",
+        tier: "novato",
+        unlockedAt: new Date("2026-10-01T00:00:00.000Z"),
+      },
+    ],
     snapshots: [
       {
         characterId: "old",
@@ -364,6 +376,12 @@ test("a renamed character joins the series of the old name and shows the new one
   assert.equal(result.status, "ready");
   if (result.status !== "ready") return;
   assert.equal(result.character.name, "Ol iv er");
+  const badges = result.cards.find((card) => card.id === "badges");
+  assert.deepEqual(badges, {
+    id: "badges",
+    count: 1,
+    items: [{ badgeId: "presenca", tier: "veterano" }],
+  });
   const xp = result.cards.find((card) => card.id === "xp");
   assert.equal(xp && "total" in xp ? xp.total : null, 150);
 });
