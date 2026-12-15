@@ -8,6 +8,7 @@ interface Recorded {
   hunts?: { where: Record<string, unknown> };
   profit?: true;
   parties?: { where: Record<string, unknown> };
+  snapshotIds?: string[];
 }
 
 const character = {
@@ -32,18 +33,34 @@ function fakeDb(
     profit?: Array<Record<string, unknown>>;
     parties?: Array<Record<string, unknown>>;
     badges?: Array<Record<string, unknown>>;
+    relatives?: Array<Record<string, unknown>>;
+    canonical?: typeof character;
   } = {},
 ) {
   const recorded: Recorded = {};
+  let queries = 0;
   const known = options.character === undefined ? character : options.character;
   const db = {
-    $queryRaw: async () => (known ? [{ id: known.id }] : []),
+    $queryRaw: async () => {
+      queries += 1;
+      if (queries === 1) return known ? [{ id: known.id }] : [];
+      return options.relatives ?? [];
+    },
     character: {
-      findUnique: async () => known,
+      findUnique: async (args: { where: { id: string } }) =>
+        options.canonical && args.where.id === options.canonical.id
+          ? options.canonical
+          : known,
       findFirst: async () => options.byFormerName ?? null,
     },
     dailyExperience: {
-      findMany: async () => options.snapshots ?? [],
+      findMany: async (args: { where: { characterId: { in: string[] } } }) => {
+        recorded.snapshotIds = args.where.characterId.in;
+        return (options.snapshots ?? []).map((row) => ({
+          characterId: "c1",
+          ...row,
+        }));
+      },
     },
     characterEvent: {
       findMany: async (args: { where: { type?: { notIn: string[] } } }) => {
@@ -162,7 +179,7 @@ test("a stranger does not receive profit or private hunts", async () => {
     party: {
       isPublic: true,
       isActive: true,
-      members: { some: { characterId: "c1" } },
+      members: { some: { characterId: { in: ["c1"] } } },
     },
   });
   assert.equal(result.status, "ready");
@@ -216,7 +233,7 @@ test("public profit is included for a stranger and private parties are not", asy
   assert.deepEqual(recorded.parties?.where, {
     isPublic: true,
     isActive: true,
-    members: { some: { characterId: "c1" } },
+    members: { some: { characterId: { in: ["c1"] } } },
   });
   assert.equal(result.status, "ready");
   if (result.status !== "ready") return;
@@ -262,7 +279,7 @@ test("the verified owner sees solo profit and a private party hunt", async () =>
     now: new Date("2027-01-01T00:00:00.000Z"),
   });
   assert.deepEqual(recorded.parties?.where, {
-    members: { some: { characterId: "c1" } },
+    members: { some: { characterId: { in: ["c1"] } } },
   });
   assert.equal(result.status, "ready");
   if (result.status !== "ready") return;
@@ -270,4 +287,51 @@ test("the verified owner sees solo profit and a private party hunt", async () =>
   const profit = result.cards.find((card) => card.id === "profit");
   assert.equal(hunts && hunts.id === "hunts" ? hunts.privateCount : null, 1);
   assert.equal(profit && profit.id === "profit" ? profit.net : null, 3_000_000);
+});
+
+test("a renamed character joins the series of the old name and shows the new one", async () => {
+  const renamed = { ...character, id: "new", name: "Ol iv er" };
+  const { db, recorded } = fakeDb({
+    character: { ...character, id: "old", name: "Olifans", formerNames: [] },
+    canonical: { ...renamed, formerNames: ["Olifans"] },
+    relatives: [
+      {
+        id: "new",
+        name: "Ol iv er",
+        userId: "owner",
+        formerNames: ["Olifans"],
+        timelineHiddenTypes: [],
+      },
+    ],
+    snapshots: [
+      {
+        characterId: "old",
+        dateKey: "2026-02-02",
+        date: "2026-02-02T09:00:00.000Z",
+        xpGained: 100,
+        spanDays: 1,
+        level: 20,
+        streak: 1,
+      },
+      {
+        characterId: "new",
+        dateKey: "2026-02-03",
+        date: "2026-02-03T09:00:00.000Z",
+        xpGained: 50,
+        spanDays: 1,
+        level: 21,
+        streak: 2,
+      },
+    ],
+  });
+  const result = await loadRetrospective("Olifans", {
+    viewerUserId: null,
+    db,
+  });
+  assert.deepEqual(recorded.snapshotIds?.sort(), ["new", "old"]);
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  assert.equal(result.character.name, "Ol iv er");
+  const xp = result.cards.find((card) => card.id === "xp");
+  assert.equal(xp && "total" in xp ? xp.total : null, 150);
 });
