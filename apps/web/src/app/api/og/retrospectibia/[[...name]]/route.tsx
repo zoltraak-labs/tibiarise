@@ -7,6 +7,7 @@ import {
   TIER_NAMES,
 } from "@/components/retrospectibia/story-copy";
 import { nameFromRiseCardSlug } from "@/domains/rise-card";
+import { loadKnownNames } from "@/services/retrospectibia/known-names";
 import { loadRetrospective } from "@/services/retrospectibia/load-retrospective";
 import { loadWorldYear } from "@/services/retrospectibia/world-year";
 import { RetrospectibiaImage } from "../../_lib/retrospectibia-image";
@@ -48,6 +49,7 @@ export async function GET(
       ? loadRetrospective(parsed.data.name, {
           viewerUserId: null,
           worldYear: loadWorldYear,
+          knownNames: loadKnownNames,
         })
       : null,
   ]);

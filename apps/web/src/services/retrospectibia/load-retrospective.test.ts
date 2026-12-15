@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseKnownNames } from "./known-names";
 import type { RetrospectiveDb } from "./load-retrospective";
 import { loadRetrospective } from "./load-retrospective";
 import { rankInWorld } from "./world-year";
@@ -59,6 +60,7 @@ function fakeDb(
         recorded.snapshotIds = args.where.characterId.in;
         return (options.snapshots ?? []).map((row) => ({
           characterId: "c1",
+          value: BigInt(0),
           ...row,
         }));
       },
@@ -336,6 +338,7 @@ test("a renamed character joins the series of the old name and shows the new one
         characterId: "old",
         dateKey: "2026-02-02",
         date: "2026-02-02T09:00:00.000Z",
+        value: BigInt(1_100),
         xpGained: 100,
         spanDays: 1,
         level: 20,
@@ -345,7 +348,8 @@ test("a renamed character joins the series of the old name and shows the new one
         characterId: "new",
         dateKey: "2026-02-03",
         date: "2026-02-03T09:00:00.000Z",
-        xpGained: 50,
+        value: BigInt(1_150),
+        xpGained: 0,
         spanDays: 1,
         level: 21,
         streak: 2,
@@ -392,4 +396,53 @@ test("the rank leaves out the character's own rows", () => {
       vocation: { family: "knight", place: 2, total: 3 },
     },
   );
+});
+
+test("a rename only tibia.com knows still finds the character and its world", async () => {
+  const asked: string[] = [];
+  const known = {
+    name: "New Gui",
+    formerNames: ["Gui"],
+    worlds: ["Antica"],
+  };
+  const load = (worlds: string[]) => {
+    const { db } = fakeDb({ character: null, byFormerName: character });
+    return loadRetrospective("Unknown Gui", {
+      viewerUserId: null,
+      // Our rows answer only to the former name.
+      db: {
+        ...db,
+        character: {
+          ...db.character,
+          findFirst: async (args) => {
+            asked.push(args.where.formerNames.has);
+            return args.where.formerNames.has === "Gui" ? character : null;
+          },
+        },
+      } as RetrospectiveDb,
+      knownNames: async () => ({ ...known, worlds }),
+    });
+  };
+  assert.equal((await load(["Antica"])).status, "empty");
+  assert.deepEqual(asked.slice(0, 3), ["Unknown Gui", "New Gui", "Gui"]);
+  // Same name on a world the character never lived on: someone else.
+  assert.equal((await load(["Secura"])).status, "not_found");
+});
+
+test("parseKnownNames reads TibiaData and survives junk", () => {
+  assert.deepEqual(
+    parseKnownNames({
+      character: {
+        character: {
+          name: "New Gui",
+          world: "Antica",
+          former_names: ["Gui"],
+          former_worlds: ["Secura"],
+        },
+      },
+    }),
+    { name: "New Gui", formerNames: ["Gui"], worlds: ["Antica", "Secura"] },
+  );
+  assert.equal(parseKnownNames({}), null);
+  assert.equal(parseKnownNames(null), null);
 });
