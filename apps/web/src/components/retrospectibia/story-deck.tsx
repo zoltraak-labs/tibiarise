@@ -433,7 +433,7 @@ export function StoryDeck({
                     }}
                     className="mt-5 flex w-full max-w-[40rem] cursor-auto flex-col items-center gap-3"
                   >
-                    <StoryShare name={characterName} />
+                    <StoryShare name={characterName} cards={cards} />
                     <Link
                       href={`/character/${encodeURIComponent(characterName)}`}
                       className="text-[15px] font-medium underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0d0e10]"
@@ -527,7 +527,7 @@ function figureSize(text: string, crowded: boolean): string {
   const words = text.split(" ");
   const longest = Math.max(...words.map((word) => word.length), 4);
   const byWidth = Math.min(17, 150 / longest);
-  const byHeight = (crowded ? 16 : 26) / Math.min(2, words.length);
+  const byHeight = (crowded ? 16 : 26) / words.length;
   return `clamp(2rem, min(${byWidth.toFixed(1)}vw, ${byHeight + 3}vh, ${Math.round(1500 / longest)}px), 10.5rem)`;
 }
 

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { retrospectibiaNameSchema } from "@/app/schemas/retrospectibia";
 import { RetrospectibiaSkeleton } from "@/components/retrospectibia/skeleton";
-import { retrospectibiaUrls } from "@/lib/retrospectibia-urls";
+import { previewVersion, retrospectibiaUrls } from "@/lib/retrospectibia-urls";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import RetrospectibiaView from "@/views/retrospectibia";
 
@@ -33,7 +33,7 @@ export async function generateMetadata({
       title: t("nameTitle", { name }),
       description: t("nameDescription", { name }),
       index: false,
-      image: retrospectibiaUrls(name, locale).wide,
+      image: retrospectibiaUrls(name, locale, previewVersion()).wide,
     });
   }
 

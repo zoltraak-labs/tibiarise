@@ -1,5 +1,10 @@
 import type { CharacterEventType } from "@prisma/client";
-import { playedDay, snapshotKeyOf } from "@tibiarise/shared";
+import {
+  type BadgeTier,
+  playedDay,
+  snapshotKeyOf,
+  tierRank,
+} from "@tibiarise/shared";
 import { extractCharacterPartyShare } from "@/domains/profit/unified-profit";
 import {
   buildRetrospective,
@@ -270,20 +275,24 @@ function asLineageMembers(
   );
 }
 
-/** Both rows can hold the same badge; keep it once, at its earliest date. */
+/** Both rows can hold the same badge, at different tiers. Keep the best one. */
 function dedupeBadges<
   T extends { badgeId: string; tier: string; unlockedAt: Date | null },
 >(rows: T[]): T[] {
   const byKey = new Map<string, T>();
   for (const row of rows) {
-    const key = `${row.badgeId}:${row.tier}`;
-    const current = byKey.get(key);
+    const current = byKey.get(row.badgeId);
+    const gain = current
+      ? tierRank(row.tier as BadgeTier) - tierRank(current.tier as BadgeTier)
+      : 1;
     if (
       !current ||
-      (row.unlockedAt &&
+      gain > 0 ||
+      (gain === 0 &&
+        row.unlockedAt &&
         (!current.unlockedAt || row.unlockedAt < current.unlockedAt))
     ) {
-      byKey.set(key, row);
+      byKey.set(row.badgeId, row);
     }
   }
   return [...byKey.values()];
