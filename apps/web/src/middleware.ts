@@ -76,5 +76,6 @@ export const config = {
     "/privacy",
     "/terms",
     "/support",
+    "/retrospectibia",
   ],
 };
