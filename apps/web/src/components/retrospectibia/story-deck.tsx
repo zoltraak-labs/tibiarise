@@ -23,7 +23,13 @@ import type { StoryCard } from "@/domains/retrospectibia";
 import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { STAGE_INK, StoryArt, stageFor } from "./story-art";
-import { asLocale, type CardCopy, renderCard } from "./story-copy";
+import {
+  asLocale,
+  BADGE_NAMES,
+  type CardCopy,
+  renderCard,
+  TIER_NAMES,
+} from "./story-copy";
 import { StoryShare } from "./story-share";
 import { hasVisual, StoryParticles, StoryVisual } from "./story-visuals";
 
@@ -52,8 +58,8 @@ export function StoryDeck({
   onClose: () => void;
 }) {
   const t = useTranslations("Retrospectibia");
-  const badges = useTranslations("CharacterPage.achievements.badges");
-  const tiers = useTranslations("CharacterPage.achievements.tiers");
+  const badges = useTranslations(BADGE_NAMES);
+  const tiers = useTranslations(TIER_NAMES);
   const locale = asLocale(useLocale());
   const reduce = useReducedMotion() ?? false;
   const [nav, setNav] = useState({ index: 0, dir: 1 });

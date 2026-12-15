@@ -3933,7 +3933,7 @@
       "badges": {
         "kicker": "Badges",
         "line": "{count, plural, one {badge unlocked} other {badges unlocked}}.",
-        "item": "{name}, {tier}",
+        "item": "{name} ({tier})",
         "names": "Among them: {names}.",
         "lead": "On TibiaRise, the year also earned"
       },
