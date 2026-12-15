@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { addDays } from "@tibiarise/shared";
 import { retrospectiveAccess } from "./access";
-import { buildRetrospective, type RetrospectiveInput } from "./aggregate";
+import {
+  buildRetrospective,
+  levelForExperience,
+  type RetrospectiveInput,
+  type StoryCard,
+} from "./aggregate";
 
-const NOW = new Date("2027-01-01T12:00:00.000Z");
+const NOW = new Date("2027-01-03T12:00:00.000Z");
 
 function input(
   overrides: Partial<RetrospectiveInput> = {},
@@ -105,7 +111,7 @@ test("nothing in the window produces no cards", () => {
         {
           type: "BOSS_DEFEATED",
           name: "Ghazbaran",
-          occurredAt: "2026-12-16T00:00:00.000Z",
+          occurredAt: "2027-01-01T00:00:00.000Z",
         },
       ],
     }),
@@ -152,17 +158,17 @@ test("experience uses the hunting day and keeps the signed total", () => {
           streak: null,
         },
         {
-          dateKey: "2026-12-16",
-          date: "2026-12-16T09:00:00.000Z",
+          dateKey: "2027-01-01",
+          date: "2027-01-01T09:00:00.000Z",
           xpGained: 800,
           spanDays: 1,
           level: 140,
           streak: 4,
         },
         {
-          // Hunting day 16 Dec 2026. Outside the window.
-          dateKey: "2026-12-17",
-          date: "2026-12-17T09:00:00.000Z",
+          // Hunting day 1 Jan 2027. Outside the window.
+          dateKey: "2027-01-02",
+          date: "2027-01-02T09:00:00.000Z",
           xpGained: 50_000,
           spanDays: 1,
           level: 200,
@@ -174,7 +180,16 @@ test("experience uses the hunting day and keeps the signed total", () => {
 
   assert.deepEqual(
     built.cards.map((card) => card.id),
-    ["intro", "xp", "best-day", "levels", "active-days", "streak", "summary"],
+    [
+      "intro",
+      "xp",
+      "months",
+      "best-day",
+      "levels",
+      "active-days",
+      "streak",
+      "summary",
+    ],
   );
   const xp = built.cards.find((card) => card.id === "xp");
   const best = built.cards.find((card) => card.id === "best-day");
@@ -184,10 +199,16 @@ test("experience uses the hunting day and keeps the signed total", () => {
   assert.deepEqual(xp, {
     id: "xp",
     total: 1_000 - 40 + 5_000 + 800,
+    equivalentLevel: 9,
     saves: 4,
     includesGaps: true,
   });
-  assert.deepEqual(best, { id: "best-day", xp: 1_000, day: "2026-01-01" });
+  assert.deepEqual(best, {
+    id: "best-day",
+    xp: 1_000,
+    day: "2026-01-01",
+    times: null,
+  });
   assert.deepEqual(levels, {
     id: "levels",
     gained: 40,
@@ -195,8 +216,22 @@ test("experience uses the hunting day and keeps the signed total", () => {
     to: 140,
     anchoredBefore: true,
   });
-  assert.deepEqual(active, { id: "active-days", count: 3, gapped: true });
-  assert.deepEqual(streak, { id: "streak", days: 4 });
+  assert.ok(active?.id === "active-days");
+  assert.equal(active.count, 3);
+  assert.equal(active.gapped, true);
+  assert.equal(active.weekday, null);
+  assert.equal(active.heat.length, 365);
+  assert.equal(active.heat[0], "2");
+  assert.equal(active.heat[1], ".");
+  assert.equal(active.heat[151], "0");
+  assert.equal(active.heat[364], "1");
+  assert.deepEqual(streak, {
+    id: "streak",
+    days: 4,
+    end: "2026-12-31",
+    ongoing: false,
+    startedBefore: false,
+  });
 });
 
 test("a single snapshot cannot invent a level gain, and a one-day streak is not a card", () => {
@@ -213,7 +248,7 @@ test("a single snapshot cannot invent a level gain, and a one-day streak is not 
         },
       ],
     }),
-    ["intro", "xp", "best-day", "active-days", "summary"],
+    ["intro", "tracking", "xp", "best-day", "active-days", "summary"],
   );
 });
 
@@ -263,8 +298,8 @@ test("an open server-save cycle is left out", () => {
           streak: 2,
         },
         {
-          dateKey: "2026-12-16",
-          date: "2026-12-16T09:00:00.000Z",
+          dateKey: "2027-01-01",
+          date: "2027-01-01T09:00:00.000Z",
           xpGained: 9_000,
           spanDays: 1,
           level: 80,
@@ -353,8 +388,14 @@ test("timeline cards count only events inside the window", () => {
     { id: "achievement-events", count: 1, names: ["Highscore"] },
   );
   assert.deepEqual(
-    built.cards.find((card) => card.id === "bestiary"),
-    { id: "bestiary", unlocked: 1, completed: 1 },
+    built.cards.find((card) => card.id === "finds"),
+    {
+      id: "finds",
+      bestiaryCompleted: 1,
+      bestiaryUnlocked: 1,
+      skills: 1,
+      treasures: 1,
+    },
   );
   assert.ok(built.cards.some((card) => card.id === "deaths"));
 });
@@ -434,28 +475,28 @@ test("hunts outside the window and blank names do not become the favorite", () =
           huntName: "Roshamuul",
           huntDate: "2026-06-01T12:00:00.000Z",
           durationMinutes: 60,
-          partyName: "Night",
+          source: "party" as const,
           isPublic: true,
         },
         {
           huntName: "roshamuul",
           huntDate: "2026-06-02T12:00:00.000Z",
           durationMinutes: 30,
-          partyName: "Night",
+          source: "party" as const,
           isPublic: true,
         },
         {
           huntName: "",
           huntDate: "2026-06-03T12:00:00.000Z",
           durationMinutes: null,
-          partyName: "Night",
+          source: "party" as const,
           isPublic: false,
         },
         {
           huntName: "Secret",
-          huntDate: "2026-12-20T12:00:00.000Z",
+          huntDate: "2027-01-20T12:00:00.000Z",
           durationMinutes: 999,
-          partyName: "Night",
+          source: "party" as const,
           isPublic: false,
         },
       ],
@@ -469,6 +510,7 @@ test("hunts outside the window and blank names do not become the favorite", () =
     favoriteCount: 2,
     publicCount: 2,
     privateCount: 1,
+    soloCount: 0,
   });
 });
 
@@ -502,5 +544,141 @@ test("the summary repeats the headline cards and nothing else", () => {
       { id: "streak", days: 3 },
       { id: "bosses", count: 1 },
     ],
+    persona: null,
   });
+});
+
+/** One snapshot per hunting day from `first`, all inside the window. */
+function season(first: string, gains: number[]) {
+  return gains.map((xpGained, i) => {
+    const dateKey = addDays(first, i + 1);
+    return {
+      dateKey,
+      date: `${dateKey}T09:00:00.000Z`,
+      xpGained,
+      spanDays: 1,
+      level: 100 + i,
+      streak: i + 1,
+    };
+  });
+}
+
+const cardOf = <Id extends StoryCard["id"]>(
+  overrides: Partial<RetrospectiveInput>,
+  id: Id,
+) =>
+  buildRetrospective(input(overrides)).cards.find(
+    (card): card is Extract<StoryCard, { id: Id }> => card.id === id,
+  );
+
+test("the tracking card shows only when the records start after 1 January", () => {
+  assert.deepEqual(
+    cardOf({ snapshots: season("2026-08-29", [0, 5, 5]) }, "tracking"),
+    { id: "tracking", since: "2026-08-29" },
+  );
+  assert.equal(
+    cardOf({ snapshots: season("2026-01-01", [5, 5]) }, "tracking"),
+    undefined,
+  );
+});
+
+test("months leave the untracked part of the year null and pick the best", () => {
+  const months = cardOf(
+    { snapshots: season("2026-03-30", [10, 10, 50]) },
+    "months",
+  );
+  assert.equal(months?.best, 3);
+  assert.equal(months?.xp, 50);
+  assert.deepEqual(months?.months.slice(0, 5), [null, null, 20, 50, null]);
+});
+
+test("the best day is measured in average days", () => {
+  const best = cardOf(
+    { snapshots: season("2026-03-01", [10, 10, 10, 10, 10, 10, 60]) },
+    "best-day",
+  );
+  assert.equal(best?.times?.toFixed(1), "3.5");
+});
+
+test("a streak that reaches the last closed day is still going", () => {
+  const snapshots = season("2026-03-01", [1, 1, 1]);
+  assert.equal(
+    cardOf({ snapshots, now: new Date("2026-03-04T12:00:00.000Z") }, "streak")
+      ?.ongoing,
+    true,
+  );
+  assert.equal(cardOf({ snapshots }, "streak")?.ongoing, false);
+});
+
+test("a rank far from the top has no card, and none without XP", () => {
+  const snapshots = season("2026-03-01", [5, 5]);
+  const rank = (place: number, total: number) => ({
+    world: { place, total },
+    vocation: null,
+  });
+  assert.ok(cardOf({ snapshots, rank: rank(80, 120) }, "rank"));
+  assert.ok(cardOf({ snapshots, rank: rank(400, 1000) }, "rank"));
+  assert.equal(cardOf({ snapshots, rank: rank(700, 1000) }, "rank"), undefined);
+  assert.equal(cardOf({ snapshots, rank: rank(1, 3) }, "rank"), undefined);
+  assert.equal(
+    cardOf(
+      { snapshots: season("2026-03-01", [-5]), rank: rank(1, 50) },
+      "rank",
+    ),
+    undefined,
+  );
+});
+
+test("the badges named are the highest tiers", () => {
+  const unlockedAt = "2026-05-01T00:00:00.000Z";
+  const badges = cardOf(
+    {
+      badges: [
+        { badgeId: "presenca", tier: "novato", unlockedAt },
+        { badgeId: "ascensao", tier: "cacador", unlockedAt },
+        { badgeId: "elite", tier: "novato", unlockedAt },
+        { badgeId: "a_grande_conta", tier: "lendario", unlockedAt },
+      ],
+    },
+    "badges",
+  );
+  assert.deepEqual(badges?.items.map((item) => item.badgeId).slice(0, 2), [
+    "a_grande_conta",
+    "ascensao",
+  ]);
+});
+
+test("captured level ups stand in only when the snapshots tell no levels", () => {
+  const events = [
+    { type: "LEVEL_UP", name: null, occurredAt: "2026-05-03T00:00:00.000Z" },
+  ];
+  assert.ok(cardOf({ events }, "level-ups"));
+  assert.equal(
+    cardOf({ events, snapshots: season("2026-03-01", [5, 5]) }, "level-ups"),
+    undefined,
+  );
+});
+
+test("private and solo hunts never change the persona", () => {
+  const hunts = Array.from({ length: 30 }, (_, i) => ({
+    huntName: "Roshamuul",
+    huntDate: "2026-06-01T12:00:00.000Z",
+    durationMinutes: 60,
+    source: i % 2 ? ("solo" as const) : ("party" as const),
+    isPublic: false,
+  }));
+  assert.equal(cardOf({ hunts }, "persona"), undefined);
+  assert.equal(
+    cardOf(
+      { hunts: hunts.map((h) => ({ ...h, source: "party", isPublic: true })) },
+      "persona",
+    )?.type,
+    "party_player",
+  );
+});
+
+test("levelForExperience inverts the experience table", () => {
+  assert.equal(levelForExperience(0), 1);
+  assert.equal(levelForExperience(4_199), 7);
+  assert.equal(levelForExperience(4_200), 8);
 });

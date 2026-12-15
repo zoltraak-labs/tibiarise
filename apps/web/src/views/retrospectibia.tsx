@@ -8,6 +8,7 @@ import { retrospectibiaNameSchema } from "@/app/schemas/retrospectibia";
 import { StoryArt, stageFor } from "@/components/retrospectibia/story-art";
 import { StoryDeck } from "@/components/retrospectibia/story-deck";
 import { Link, useRouter } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 
 import { useRetrospective } from "@/queries/retrospectibia.queries";
 
@@ -39,10 +40,19 @@ export default function RetrospectibiaView() {
   const close = () => {
     setDraft("");
     setLocalError(null);
-    router.push("/retrospectibia");
+    // Replace, so Back leaves the story for good and does not reopen it.
+    router.replace("/retrospectibia");
   };
 
   const result = query.data;
+  const status = result?.status;
+  const cardCount = result?.status === "ready" ? result.cards.length : 0;
+  useEffect(() => {
+    if (status === "ready" || status === "empty" || status === "not_found") {
+      track("retrospectibia_requested", { status, cards: cardCount });
+    }
+  }, [status, cardCount]);
+
   const showStory = result?.status === "ready";
   const lookingUp = query.isFetching;
 
@@ -202,7 +212,7 @@ function ExampleCard() {
       className="relative overflow-hidden rounded-[28px] p-6 text-[#0d0e10] shadow-[var(--shadow)] sm:p-8"
       style={{ backgroundColor: stageFor("xp").background }}
     >
-      <StoryArt art="stripes" className="opacity-20" />
+      <StoryArt art="stripes" />
       <div className="relative">
         <figcaption className="inline-block rounded-full bg-[#0d0e10] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f2f2ef]">
           {t("entry.example.kicker")}

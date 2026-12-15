@@ -1,5 +1,5 @@
 /**
- * Retrospectibia covers the calendar window 1 Jan 2026 through 15 Dec 2026,
+ * Retrospectibia covers the calendar window 1 Jan 2026 through 31 Dec 2026,
  * inclusive. Experience uses the hunting day of a server-save snapshot
  * (`playedDay`): the row whose snapshot key is 2026-01-02 is 1 January.
  * Hunts, profit, events and badges use the UTC calendar day of the stored
@@ -7,10 +7,10 @@
  */
 
 export const RETROSPECTIBIA_FROM = "2026-01-01";
-export const RETROSPECTIBIA_TO = "2026-12-15";
+export const RETROSPECTIBIA_TO = "2026-12-31";
 
 export const RETROSPECTIBIA_FROM_INSTANT = new Date("2026-01-01T00:00:00.000Z");
-export const RETROSPECTIBIA_TO_INSTANT = new Date("2026-12-15T23:59:59.999Z");
+export const RETROSPECTIBIA_TO_INSTANT = new Date("2026-12-31T23:59:59.999Z");
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

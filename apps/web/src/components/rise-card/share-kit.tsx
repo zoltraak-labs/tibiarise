@@ -41,11 +41,47 @@ const BUTTON =
 export const PRIMARY_BUTTON = `${BUTTON} bg-brand font-semibold text-[#0d0e10] hover:opacity-90`;
 export const SECONDARY_BUTTON = `${BUTTON} bg-paper-3 text-ink hover:bg-paper-4`;
 
+export type ShareOutcome = "shared" | "copied" | "cancelled" | "failed";
+
 /**
- * Download, share and copy for one image. Share sends the PNG itself where
- * the browser can (phones), so it lands in WhatsApp or Instagram as a
- * picture instead of a link.
+ * Sends the PNG itself where the browser can (phones), so it lands in
+ * WhatsApp or Instagram as a picture; otherwise the link, or the clipboard.
  */
+export async function shareImage({
+  image,
+  pageUrl,
+  fileName,
+  title,
+}: {
+  image: string | Blob;
+  pageUrl: string;
+  fileName: string;
+  title: string;
+}): Promise<ShareOutcome> {
+  try {
+    const url = absolute(pageUrl);
+    const blob =
+      typeof image === "string"
+        ? await fetch(image).then((response) => response.blob())
+        : image;
+    const file = new File([blob], fileName, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title, url });
+      return "shared";
+    }
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return "shared";
+    }
+    await navigator.clipboard.writeText(url);
+    return "copied";
+  } catch (error) {
+    // Closing the share sheet is not a failure.
+    return (error as Error)?.name === "AbortError" ? "cancelled" : "failed";
+  }
+}
+
+/** Download, share and copy for one image. */
 export function ImageActions({
   imageUrl,
   pageUrl,
@@ -65,25 +101,15 @@ export function ImageActions({
   const share = async () => {
     track("share_action", { surface, action: "share" });
     setSharing(true);
-    try {
-      const url = absolute(pageUrl);
-      const blob = await fetch(imageUrl).then((response) => response.blob());
-      const file = new File([blob], fileName, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title, url });
-      } else if (navigator.share) {
-        await navigator.share({ title, url });
-      } else {
-        await copy(url, t("linkCopied"), t("copyFailed"));
-      }
-    } catch (error) {
-      // Closing the share sheet is not an error worth a toast.
-      if ((error as Error)?.name !== "AbortError") {
-        toast.error(t("shareFailed"));
-      }
-    } finally {
-      setSharing(false);
-    }
+    const outcome = await shareImage({
+      image: imageUrl,
+      pageUrl,
+      fileName,
+      title,
+    });
+    setSharing(false);
+    if (outcome === "copied") toast.success(t("linkCopied"));
+    if (outcome === "failed") toast.error(t("shareFailed"));
   };
 
   return (
