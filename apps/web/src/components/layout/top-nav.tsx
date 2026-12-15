@@ -121,6 +121,9 @@ export function TopNav() {
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const shortcut = useShortcutLabel();
+  // This page has its own name field. The wide header search looks like the
+  // same control and sends the name to a profile instead of the year.
+  const quietSearch = pathname.startsWith("/retrospectibia");
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -181,7 +184,10 @@ export function TopNav() {
             onClick={() => setPaletteOpen(true)}
             aria-label={t("searchPlaceholder")}
             aria-keyshortcuts="Meta+K Control+K"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-paper-2 text-ink shadow-[var(--shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
+            className={cn(
+              "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-paper-2 text-ink shadow-[var(--shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+              quietSearch ? "flex" : "lg:hidden",
+            )}
           >
             <MagnifyingGlass size={16} aria-hidden="true" />
           </button>
@@ -191,7 +197,10 @@ export function TopNav() {
             type="button"
             onClick={() => setPaletteOpen(true)}
             aria-keyshortcuts="Meta+K Control+K"
-            className="hidden h-11 min-w-0 flex-[0_1_320px] items-center gap-2.5 rounded-full bg-paper-2 pl-4 pr-2 text-sm text-ink-2 shadow-[var(--shadow)] transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:flex"
+            className={cn(
+              "hidden h-11 min-w-0 flex-[0_1_320px] items-center gap-2.5 rounded-full bg-paper-2 pl-4 pr-2 text-sm text-ink-2 shadow-[var(--shadow)] transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:flex",
+              quietSearch && "lg:hidden",
+            )}
           >
             <MagnifyingGlass
               size={16}

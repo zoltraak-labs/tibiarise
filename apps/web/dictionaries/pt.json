@@ -5,7 +5,8 @@
       "rankings": "Rankings",
       "arsenal": "Arsenal",
       "account": "Minha conta",
-      "streamers": "Streamers"
+      "streamers": "Streamers",
+      "retrospectibia": "Retrospectibia"
     },
     "searchPlaceholder": "Buscar personagem",
     "login": "Entrar",
@@ -2423,6 +2424,7 @@
       "streamers": "Streamers",
       "companion": "Companion",
       "partners": "Parceiros",
+      "retrospectibia": "Retrospectibia",
       "arsenal": "Todas as ferramentas",
       "charmFinder": "Charm finder",
       "lootSplit": "Divisor de loot",
@@ -3755,5 +3757,152 @@
     "thanks": "Valeu pela avaliação!",
     "error": "Não deu para salvar sua nota. Tente de novo.",
     "star": "{count, plural, one {# estrela} other {# estrelas}}"
+  },
+  "Retrospectibia": {
+    "meta": {
+      "title": "Retrospectibia",
+      "description": "Uma retrospectiva de um personagem de Tibia, de 1 de janeiro de 2026 a 15 de dezembro de 2026, feita só com os registros que o TibiaRise já guarda."
+    },
+    "range": "1 de janeiro de 2026 – 15 de dezembro de 2026",
+    "entry": {
+      "kicker": "2026",
+      "subtitle": "Seu 2026 em Tibia: experiência, level, hunts e bosses.",
+      "label": "Nome do personagem",
+      "placeholder": "Nome exato, como no jogo",
+      "submit": "Ver o ano",
+      "submitting": "Buscando o ano…",
+      "errorShort": "Digite pelo menos 2 caracteres.",
+      "note": "Só o que o TibiaRise já registrou desse personagem.",
+      "hint": "Este campo monta o ano. A busca do topo abre o perfil.",
+      "example": {
+        "kicker": "Exemplo",
+        "figure": "842 mi",
+        "line": "Um cartão, um número. É este o formato do ano que dá para compartilhar."
+      }
+    },
+    "loading": "Montando o ano…",
+    "error": {
+      "title": "O ano não carregou",
+      "description": "Algo deu errado ao ler este personagem. Nada aqui foi alterado.",
+      "retry": "Tentar de novo"
+    },
+    "notFound": {
+      "title": "Nenhum personagem chamado {name}",
+      "description": "O TibiaRise não tem registro desse nome. Confira a grafia e tente de novo.",
+      "action": "Tentar outro nome"
+    },
+    "empty": {
+      "title": "Nada em 2026 para {name}",
+      "description": "Ainda não temos dados de {name} em 2026. Abra o personagem para começar a registrar.",
+      "action": "Tentar outro nome",
+      "profile": "Ver o personagem"
+    },
+    "story": {
+      "progress": "Cartão {current} de {total}",
+      "back": "Anterior",
+      "next": "Próximo",
+      "close": "Fechar",
+      "hint": "Setas do teclado, ou as laterais da tela",
+      "startOver": "Outro personagem",
+      "profile": "Abrir perfil"
+    },
+    "cards": {
+      "intro": {
+        "kicker": "Retrospectibia",
+        "line": "{vocation} em {world}",
+        "lineNoVocation": "{world}",
+        "level": "Level {level} agora. É o level atual, não a conta do ano."
+      },
+      "xp": {
+        "kicker": "Experiência",
+        "line": "Experiência líquida em {saves, plural, one {# server save} other {# server saves}} cujo dia de caça cai neste período.",
+        "gaps": "Parte dessa experiência fecha um buraco de dias sem registro, então o buraco inteiro entra no dia em que ele fechou."
+      },
+      "bestDay": {
+        "kicker": "Melhor dia",
+        "line": "{day}. Um server save. Um buraco de dias faltando não conta como um único dia."
+      },
+      "levels": {
+        "kicker": "Levels",
+        "figure": "+{gained}",
+        "before": "Do level {from} ao level {to}. O início é o último registro antes de 1 de janeiro.",
+        "inside": "Do level {from} ao level {to}. O início é o primeiro registro que temos dentro deste período."
+      },
+      "activeDays": {
+        "kicker": "Presença",
+        "line": "{count, plural, one {# ganho registrado} other {# ganhos registrados}} neste período.",
+        "gaps": "Um ganho que preenche dias faltando conta uma vez."
+      },
+      "streak": {
+        "kicker": "Sequência",
+        "line": "Maior sequência guardada num server save dentro deste período. Ela pode ter começado antes."
+      },
+      "bosses": {
+        "kicker": "Bosses",
+        "line": "{count, plural, one {# boss derrotado} other {# bosses derrotados}} que o companion leu.",
+        "top": "{name} apareceu {count, plural, one {# vez} other {# vezes}}."
+      },
+      "achievements": {
+        "kicker": "Achievements",
+        "line": "{count, plural, one {# tela de achievement} other {# telas de achievement}} que o companion leu.",
+        "names": "Entre eles, {names}."
+      },
+      "bestiary": {
+        "kicker": "Bestiário",
+        "both": "{completed, plural, one {# criatura completada} other {# criaturas completadas}} e {unlocked, plural, one {# desbloqueada} other {# desbloqueadas}}.",
+        "completedOnly": "{completed, plural, one {# criatura completada} other {# criaturas completadas}}.",
+        "unlockedOnly": "{unlocked, plural, one {# criatura desbloqueada} other {# criaturas desbloqueadas}}."
+      },
+      "skills": {
+        "kicker": "Skills",
+        "line": "{count, plural, one {# avanço de skill} other {# avanços de skill}} que o companion leu."
+      },
+      "treasures": {
+        "kicker": "Tesouros",
+        "line": "{count, plural, one {# tesouro} other {# tesouros}} que o companion encontrou."
+      },
+      "levelUps": {
+        "kicker": "Telas de level",
+        "line": "{count, plural, one {# tela de level} other {# telas de level}} que o companion capturou. Separado do registro de experiência."
+      },
+      "deaths": {
+        "kicker": "Mortes",
+        "line": "{pve, plural, one {# por uma criatura} other {# por criaturas}} e {pvp, plural, one {# por um jogador} other {# por jogadores}}. Aparecem porque ficaram na timeline pública."
+      },
+      "hunts": {
+        "kicker": "Hunts",
+        "line": "{count, plural, one {# hunt registrada} other {# hunts registradas}}.",
+        "lineWithTime": "{count, plural, one {# hunt registrada} other {# hunts registradas}}, {time} no analyser.",
+        "hours": "{value} h",
+        "minutes": "{value} min",
+        "favorite": "O lugar mais frequente foi {name}.",
+        "private": "{count, plural, one {# delas é de uma party privada} other {# delas são de parties privadas}}, visíveis porque este personagem é seu."
+      },
+      "profit": {
+        "kicker": "Profit",
+        "line": "Gold líquido em {hunts, plural, one {# hunt} other {# hunts}} que você pode ver. Drops vendidos entram na conta.",
+        "best": "Maior hunt: {name}, {net}.",
+        "xp": "O analyser também registrou {xp} de experiência nessas hunts.",
+        "dropsOnly": "Gold líquido de drops vendidos que você pode ver. Nenhuma hunt neste período."
+      },
+      "badges": {
+        "kicker": "Marcas",
+        "line": "{count, plural, one {# conquista} other {# conquistas}} desbloqueadas neste período.",
+        "item": "{name}, {tier}",
+        "names": "{names}."
+      },
+      "summary": {
+        "kicker": "O ano",
+        "title": "É o que temos",
+        "xp": "{total} de experiência",
+        "levels": "{gained, plural, one {+# level} other {+# levels}}",
+        "activeDays": "{count, plural, one {# ganho registrado} other {# ganhos registrados}}",
+        "streak": "Sequência de {days}",
+        "bosses": "{count, plural, one {# boss} other {# bosses}}",
+        "hunts": "{count, plural, one {# hunt} other {# hunts}}",
+        "profit": "{net} líquido",
+        "badges": "{count, plural, one {# marca desbloqueada} other {# marcas desbloqueadas}}"
+      }
+    }
   }
 }

@@ -5,7 +5,8 @@
       "rankings": "Rankings",
       "arsenal": "Arsenal",
       "account": "My account",
-      "streamers": "Streamers"
+      "streamers": "Streamers",
+      "retrospectibia": "Retrospectibia"
     },
     "searchPlaceholder": "Search character",
     "login": "Log in",
@@ -2423,6 +2424,7 @@
       "streamers": "Streamers",
       "companion": "Companion",
       "partners": "Partners",
+      "retrospectibia": "Retrospectibia",
       "arsenal": "All tools",
       "charmFinder": "Charm finder",
       "lootSplit": "Loot splitter",
@@ -3755,5 +3757,152 @@
     "thanks": "Thanks for rating!",
     "error": "Couldn't save your rating. Try again.",
     "star": "{count, plural, one {# star} other {# stars}}"
+  },
+  "Retrospectibia": {
+    "meta": {
+      "title": "Retrospectibia",
+      "description": "A retrospective of a Tibia character from 1 January 2026 through 15 December 2026, built only from records TibiaRise already keeps."
+    },
+    "range": "1 January 2026 – 15 December 2026",
+    "entry": {
+      "kicker": "2026",
+      "subtitle": "Your 2026 in Tibia: experience, levels, hunts and bosses.",
+      "label": "Character name",
+      "placeholder": "Exact name, as in the game",
+      "submit": "See the year",
+      "submitting": "Looking up the year…",
+      "errorShort": "Enter at least 2 characters.",
+      "note": "Only what TibiaRise already recorded for that character.",
+      "hint": "This field builds the year. The search in the header opens a profile.",
+      "example": {
+        "kicker": "Example",
+        "figure": "842 M",
+        "line": "One card, one number. This is the shape of the year you can share."
+      }
+    },
+    "loading": "Building the year…",
+    "error": {
+      "title": "The year did not load",
+      "description": "Something went wrong while reading this character. Nothing here was changed.",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "No character named {name}",
+      "description": "TibiaRise has no record of that name. Check the spelling and try again.",
+      "action": "Try another name"
+    },
+    "empty": {
+      "title": "Nothing in 2026 for {name}",
+      "description": "We don't have 2026 data for {name} yet. Open the character to start recording.",
+      "action": "Try another name",
+      "profile": "Check the character"
+    },
+    "story": {
+      "progress": "Card {current} of {total}",
+      "back": "Previous",
+      "next": "Next",
+      "close": "Close",
+      "hint": "Arrow keys, or the sides of the screen",
+      "startOver": "Another character",
+      "profile": "Open profile"
+    },
+    "cards": {
+      "intro": {
+        "kicker": "Retrospectibia",
+        "line": "{vocation} on {world}",
+        "lineNoVocation": "{world}",
+        "level": "Level {level} now. This is the current level, not a count for the year."
+      },
+      "xp": {
+        "kicker": "Experience",
+        "line": "Net experience on {saves, plural, one {# server save} other {# server saves}} whose hunting day falls in this window.",
+        "gaps": "Some of that experience closes a gap of missing days, so the whole gap is counted on the day it closed."
+      },
+      "bestDay": {
+        "kicker": "Best day",
+        "line": "{day}. One server save. Gaps of missing days are not treated as a single day."
+      },
+      "levels": {
+        "kicker": "Levels",
+        "figure": "+{gained}",
+        "before": "From level {from} to level {to}. The start is the last snapshot before 1 January.",
+        "inside": "From level {from} to level {to}. The start is the first snapshot we have inside this window."
+      },
+      "activeDays": {
+        "kicker": "Showing up",
+        "line": "{count, plural, one {# recorded gain} other {# recorded gains}} in this window.",
+        "gaps": "A gain that fills missing days counts once."
+      },
+      "streak": {
+        "kicker": "Streak",
+        "line": "Longest streak stored on a server save inside this window. It may have started earlier."
+      },
+      "bosses": {
+        "kicker": "Bosses",
+        "line": "{count, plural, one {# boss defeat} other {# boss defeats}} the companion read.",
+        "top": "{name} came up {count, plural, one {# time} other {# times}}."
+      },
+      "achievements": {
+        "kicker": "Achievements",
+        "line": "{count, plural, one {# achievement screen} other {# achievement screens}} the companion read.",
+        "names": "Including {names}."
+      },
+      "bestiary": {
+        "kicker": "Bestiary",
+        "both": "{completed, plural, one {# creature completed} other {# creatures completed}} and {unlocked, plural, one {# unlocked} other {# unlocked}}.",
+        "completedOnly": "{completed, plural, one {# creature completed} other {# creatures completed}}.",
+        "unlockedOnly": "{unlocked, plural, one {# creature unlocked} other {# creatures unlocked}}."
+      },
+      "skills": {
+        "kicker": "Skills",
+        "line": "{count, plural, one {# skill advance} other {# skill advances}} the companion read."
+      },
+      "treasures": {
+        "kicker": "Treasures",
+        "line": "{count, plural, one {# treasure} other {# treasures}} the companion found."
+      },
+      "levelUps": {
+        "kicker": "Level-up screens",
+        "line": "{count, plural, one {# level-up screen} other {# level-up screens}} the companion caught. Separate from the experience log."
+      },
+      "deaths": {
+        "kicker": "Deaths",
+        "line": "{pve, plural, one {# by a creature} other {# by creatures}} and {pvp, plural, one {# by a player} other {# by players}}. Shown because they are left on the public timeline."
+      },
+      "hunts": {
+        "kicker": "Hunts",
+        "line": "{count, plural, one {# logged hunt} other {# logged hunts}}.",
+        "lineWithTime": "{count, plural, one {# logged hunt} other {# logged hunts}}, {time} in the analyser.",
+        "hours": "{value} h",
+        "minutes": "{value} min",
+        "favorite": "Most often at {name}.",
+        "private": "{count, plural, one {# of them is in a private party} other {# of them are in private parties}}, visible because you own this character."
+      },
+      "profit": {
+        "kicker": "Profit",
+        "line": "Net gold across {hunts, plural, one {# hunt} other {# hunts}} you are allowed to see. Sold drops are included.",
+        "best": "Largest hunt: {name}, {net}.",
+        "xp": "The analyser also logged {xp} experience on these hunts.",
+        "dropsOnly": "Net gold from sold drops you are allowed to see. No hunt session in this window."
+      },
+      "badges": {
+        "kicker": "Marks",
+        "line": "{count, plural, one {# achievement} other {# achievements}} unlocked in this window.",
+        "item": "{name}, {tier}",
+        "names": "{names}."
+      },
+      "summary": {
+        "kicker": "The year",
+        "title": "That's what we have",
+        "xp": "{total} experience",
+        "levels": "{gained, plural, one {+# level} other {+# levels}}",
+        "activeDays": "{count, plural, one {# recorded gain} other {# recorded gains}}",
+        "streak": "Streak of {days}",
+        "bosses": "{count, plural, one {# boss} other {# bosses}}",
+        "hunts": "{count, plural, one {# hunt} other {# hunts}}",
+        "profit": "{net} net",
+        "badges": "{count, plural, one {# mark unlocked} other {# marks unlocked}}"
+      }
+    }
   }
 }
