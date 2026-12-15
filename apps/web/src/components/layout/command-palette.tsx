@@ -34,6 +34,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     { href: "/", label: t("nav.explore") },
     { href: "/world", label: t("nav.rankings") },
     { href: "/tools", label: t("nav.arsenal") },
+    { href: "/retrospectibia", label: t("nav.retrospectibia") },
     { href: "/dashboard", label: t("nav.account") },
   ].filter((item) => item.label.toLowerCase().includes(trimmed.toLowerCase()));
 
