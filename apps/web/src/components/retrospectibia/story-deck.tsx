@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 import type { StoryCard } from "@/domains/retrospectibia";
@@ -14,6 +13,7 @@ import {
   formatNumber,
   INTL_LOCALE,
 } from "@/lib/format";
+import { STAGE_INK, StoryArt, stageFor } from "./story-art";
 
 function asLocale(locale: string): AppLocale {
   if (locale === "pt" || locale === "es" || locale === "pl") return locale;
@@ -116,58 +116,87 @@ export function StoryDeck({
     tierName: (tier) => (tiers.has(tier) ? tiers(tier) : tier),
   });
 
+  const stage = stageFor(card.id);
+  const isSummary = card.id === "summary";
+  const pill =
+    "inline-flex h-11 min-w-24 items-center justify-center rounded-full px-6 text-sm font-medium transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-40";
+
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[80] m-0 h-dvh max-h-none w-full max-w-none border-0 bg-paper p-0 text-ink open:flex open:flex-col backdrop:bg-paper"
+      style={{ backgroundColor: stage.background, color: STAGE_INK }}
+      className="fixed inset-0 z-[80] m-0 h-dvh max-h-none w-full max-w-none border-0 p-0 transition-colors duration-300 open:flex open:flex-col backdrop:bg-black motion-reduce:transition-none"
     >
-      <div className="flex items-center justify-between gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
-        <p className="font-mono text-[12px] text-ink-2">
+      <StoryArt art={stage.art} />
+
+      <div className="relative flex gap-1.5 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
+        {cards.map((item, segment) => (
+          <span
+            key={item.id}
+            aria-hidden="true"
+            className="h-1 flex-1 rounded-full"
+            style={{
+              backgroundColor: STAGE_INK,
+              opacity: segment <= index ? 1 : 0.2,
+            }}
+          />
+        ))}
+      </div>
+      <div className="relative flex items-center justify-between gap-4 px-4 pt-3 sm:px-8">
+        <p className="font-mono text-[12px] font-medium">
           {t("story.progress", { current: index + 1, total: cards.length })}
         </p>
-        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+        <button
+          type="button"
+          onClick={onClose}
+          className={`${pill} min-w-0 border-2 px-5`}
+          style={{ borderColor: STAGE_INK }}
+        >
           {t("story.close")}
-        </Button>
-      </div>
-      <div
-        className="mx-4 mt-4 h-1 overflow-hidden rounded-full bg-paper-4 sm:mx-8"
-        aria-hidden="true"
-      >
-        <div
-          className="h-full bg-brand motion-reduce:transition-none"
-          style={{ width: `${((index + 1) / cards.length) * 100}%` }}
-        />
+        </button>
       </div>
 
       <div
-        className="flex min-h-0 flex-1 cursor-pointer flex-col justify-center px-4 py-10 sm:px-8"
+        className="relative flex min-h-0 flex-1 cursor-pointer flex-col justify-center px-6 py-8 sm:px-8"
         onClick={onSurfaceClick}
       >
         <div
+          key={card.id}
           aria-live="polite"
           aria-atomic="true"
-          className="mx-auto w-full max-w-[860px]"
+          className="story-rise mx-auto flex w-full max-w-[860px] flex-col items-center text-center"
         >
-          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-brand-text">
+          <p className="inline-block rounded-full bg-[#0d0e10] px-4 py-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#f2f2ef]">
             {body.kicker}
           </p>
           <h2
             id={titleId}
-            className={`mt-4 max-w-[16ch] font-display text-[clamp(48px,9vw,104px)] font-semibold leading-[0.95] tracking-[-0.035em] break-words ${body.tone}`}
+            className="mt-6 font-display text-[clamp(64px,16vw,168px)] font-semibold leading-[0.9] tracking-[-0.04em] break-words"
           >
             {body.figure}
           </h2>
-          <div className="mt-6 flex max-w-[38rem] flex-col gap-3 text-lg leading-snug text-ink-2 sm:text-xl">
+          <div
+            className={
+              isSummary
+                ? "mt-8 flex w-full max-w-[34rem] flex-col divide-y-2 divide-[#0d0e10]/15 rounded-[24px] bg-[#f2f2ef] px-6 py-2 text-left text-lg font-medium leading-snug sm:text-xl"
+                : "mt-8 flex max-w-[34rem] flex-col gap-3 text-xl font-medium leading-snug sm:text-2xl"
+            }
+          >
             {body.lines.map((line, lineIndex) => (
-              <p key={`${card.id}-${lineIndex}`}>{line}</p>
+              <p
+                key={`${card.id}-${lineIndex}`}
+                className={isSummary ? "py-3" : undefined}
+              >
+                {line}
+              </p>
             ))}
           </div>
-          {card.id === "summary" ? (
+          {isSummary ? (
             <p className="mt-8">
               <Link
                 href={`/character/${encodeURIComponent(characterName)}`}
-                className="text-sm font-medium text-brand-text underline decoration-brand/40 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="text-base font-medium underline decoration-2 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d0e10]"
               >
                 {t("story.profile")}
               </Link>
@@ -176,27 +205,27 @@ export function StoryDeck({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
-        <Button
+      <div className="relative flex items-center justify-between gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+        <button
           type="button"
-          variant="outline"
           onClick={() => go(index - 1)}
           disabled={index === 0}
+          className={`${pill} border-2`}
+          style={{ borderColor: STAGE_INK }}
         >
           {t("story.back")}
-        </Button>
-        <p className="hidden text-center font-mono text-[11px] text-ink-2 sm:block">
+        </button>
+        <p className="hidden text-center font-mono text-[11px] font-medium sm:block">
           {t("story.hint")}
         </p>
-        {index === cards.length - 1 ? (
-          <Button type="button" onClick={onClose}>
-            {t("story.startOver")}
-          </Button>
-        ) : (
-          <Button type="button" onClick={() => go(index + 1)}>
-            {t("story.next")}
-          </Button>
-        )}
+        <button
+          type="button"
+          onClick={() => (isSummary ? onClose() : go(index + 1))}
+          className={pill}
+          style={{ backgroundColor: STAGE_INK, color: "#f2f2ef" }}
+        >
+          {isSummary ? t("story.startOver") : t("story.next")}
+        </button>
       </div>
     </dialog>
   );
@@ -206,7 +235,6 @@ interface CardCopy {
   kicker: string;
   figure: string;
   lines: string[];
-  tone: string;
 }
 
 function renderCard(
@@ -220,12 +248,10 @@ function renderCard(
   },
 ): CardCopy {
   const { t, locale, day, badgeName, tierName } = ctx;
-  const base = { tone: "text-ink" };
 
   switch (card.id) {
     case "intro":
       return {
-        ...base,
         kicker: t("cards.intro.kicker"),
         figure: card.name,
         lines: [
@@ -240,7 +266,6 @@ function renderCard(
       };
     case "xp":
       return {
-        ...base,
         kicker: t("cards.xp.kicker"),
         figure: formatCompact(card.total, locale),
         lines: [
@@ -250,15 +275,12 @@ function renderCard(
       };
     case "best-day":
       return {
-        ...base,
         kicker: t("cards.bestDay.kicker"),
         figure: formatCompact(card.xp, locale),
-        tone: "text-gold-text",
         lines: [t("cards.bestDay.line", { day: day(card.day) })],
       };
     case "levels":
       return {
-        ...base,
         kicker: t("cards.levels.kicker"),
         figure: t("cards.levels.figure", {
           gained: formatNumber(card.gained, locale),
@@ -275,7 +297,6 @@ function renderCard(
       };
     case "active-days":
       return {
-        ...base,
         kicker: t("cards.activeDays.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [
@@ -285,14 +306,12 @@ function renderCard(
       };
     case "streak":
       return {
-        ...base,
         kicker: t("cards.streak.kicker"),
         figure: formatNumber(card.days, locale),
         lines: [t("cards.streak.line")],
       };
     case "bosses":
       return {
-        ...base,
         kicker: t("cards.bosses.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [
@@ -309,7 +328,6 @@ function renderCard(
       };
     case "achievement-events":
       return {
-        ...base,
         kicker: t("cards.achievements.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [
@@ -334,7 +352,6 @@ function renderCard(
         line = t("cards.bestiary.completedOnly", { completed: card.completed });
       }
       return {
-        ...base,
         kicker: t("cards.bestiary.kicker"),
         figure: formatNumber(card.unlocked + card.completed, locale),
         lines: [line],
@@ -342,31 +359,26 @@ function renderCard(
     }
     case "skills":
       return {
-        ...base,
         kicker: t("cards.skills.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [t("cards.skills.line", { count: card.count })],
       };
     case "treasures":
       return {
-        ...base,
         kicker: t("cards.treasures.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [t("cards.treasures.line", { count: card.count })],
       };
     case "level-ups":
       return {
-        ...base,
         kicker: t("cards.levelUps.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [t("cards.levelUps.line", { count: card.count })],
       };
     case "deaths":
       return {
-        ...base,
         kicker: t("cards.deaths.kicker"),
         figure: formatNumber(card.pve + card.pvp, locale),
-        tone: "text-danger",
         lines: [t("cards.deaths.line", { pve: card.pve, pvp: card.pvp })],
       };
     case "hunts": {
@@ -385,7 +397,6 @@ function renderCard(
           ? t("cards.hunts.lineWithTime", { count: card.count, time })
           : t("cards.hunts.line", { count: card.count });
       return {
-        ...base,
         kicker: t("cards.hunts.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [
@@ -401,10 +412,8 @@ function renderCard(
     }
     case "profit":
       return {
-        ...base,
         kicker: t("cards.profit.kicker"),
         figure: formatGoldKk(card.net, locale),
-        tone: "text-gold-text",
         lines: [
           card.hunts > 0
             ? t("cards.profit.line", { hunts: card.hunts })
@@ -432,7 +441,6 @@ function renderCard(
         )
         .filter(Boolean);
       return {
-        ...base,
         kicker: t("cards.badges.kicker"),
         figure: formatNumber(card.count, locale),
         lines: [
@@ -445,7 +453,6 @@ function renderCard(
     }
     case "summary":
       return {
-        ...base,
         kicker: t("cards.summary.kicker"),
         figure: t("cards.summary.title"),
         lines: card.highlights.map((highlight) => {
