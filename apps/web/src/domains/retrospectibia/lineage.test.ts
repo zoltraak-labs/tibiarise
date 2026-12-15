@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consolidateSnapshots, pickCanonicalId } from "./lineage";
+import {
+  consolidateSnapshots,
+  pickCanonicalId,
+  withKnownNames,
+} from "./lineage";
 
-const snap = (characterId: string, key: string) => ({
+const snap = (characterId: string, key: string, value = 100, xpGained = 0) => ({
   characterId,
   dateKey: key,
   date: `${key}T09:00:00.000Z`,
+  value: BigInt(value),
+  xpGained,
+  spanDays: 1,
+  streak: 1,
 });
 
 test("the row that lists the other as a former name is the one shown", () => {
@@ -59,4 +67,38 @@ test("a row that overlaps for many days is someone else and is dropped", () => {
   ]);
   assert.deepEqual(result.keptIds, ["new"]);
   assert.equal(result.snapshots.length, 4);
+});
+
+test("the day of the rename gets its gain back and the streak goes on", () => {
+  const result = consolidateSnapshots(
+    "new",
+    [
+      snap("old", "2026-09-20", 100, 40),
+      snap("old", "2026-09-21", 150, 50),
+      // The new row starts from zero: nothing to compare with.
+      snap("new", "2026-09-22", 180, 0),
+      snap("new", "2026-09-23", 200, 20),
+    ],
+    new Date("2026-12-01T00:00:00.000Z"),
+  );
+  assert.deepEqual(
+    result.snapshots.map((row) => [Number(row.xpGained), row.streak]),
+    [
+      [40, 1],
+      [50, 2],
+      [30, 3],
+      [20, 4],
+    ],
+  );
+});
+
+test("names from tibia.com point at the row with the current one", () => {
+  const rows = [
+    { id: "old", name: "Se warence", userId: null, formerNames: [] },
+    { id: "new", name: "Sewarence", userId: null, formerNames: [] },
+  ];
+  assert.equal(pickCanonicalId(rows, "old"), "old");
+  const known = { name: "Sewarence", formerNames: ["Se Warence"] };
+  assert.equal(pickCanonicalId(withKnownNames(rows, known), "old"), "new");
+  assert.deepEqual(withKnownNames(rows, null), rows);
 });
