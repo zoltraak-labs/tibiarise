@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 import { retrospectibiaNameSchema } from "@/app/schemas/retrospectibia";
+import { StoryArt, stageFor } from "@/components/retrospectibia/story-art";
 import { StoryDeck } from "@/components/retrospectibia/story-deck";
 import { Link, useRouter } from "@/i18n/routing";
 
@@ -80,7 +81,7 @@ export default function RetrospectibiaView() {
                   autoCapitalize="words"
                   spellCheck={false}
                   error={localError ?? undefined}
-                  className="placeholder:text-ink-3 placeholder:opacity-100"
+                  className="bg-paper-2 shadow-[var(--shadow)] placeholder:text-ink-3 placeholder:opacity-100 hover:bg-paper-2 focus-visible:bg-paper-2"
                   onChange={(event) => {
                     setDraft(event.target.value);
                     if (localError) setLocalError(null);
@@ -197,19 +198,25 @@ function ExampleCard() {
   const t = useTranslations("Retrospectibia");
 
   return (
-    <figure className="rounded-[24px] bg-paper-2 p-6 shadow-[var(--shadow)] sm:p-8">
-      <figcaption className="font-mono text-[12px] uppercase tracking-[0.16em] text-brand-text">
-        {t("entry.example.kicker")}
-      </figcaption>
-      <p className="mt-8 font-mono text-[12px] uppercase tracking-[0.16em] text-brand-text">
-        {t("cards.xp.kicker")}
-      </p>
-      <p className="mt-3 font-display text-[clamp(56px,7vw,88px)] font-semibold leading-[0.95] tracking-[-0.035em] text-ink">
-        {t("entry.example.figure")}
-      </p>
-      <p className="mt-4 max-w-[28rem] text-lg leading-snug text-ink-3">
-        {t("entry.example.line")}
-      </p>
+    <figure
+      className="relative overflow-hidden rounded-[28px] p-6 text-[#0d0e10] shadow-[var(--shadow)] sm:p-8"
+      style={{ backgroundColor: stageFor("xp").background }}
+    >
+      <StoryArt art="stripes" className="opacity-20" />
+      <div className="relative">
+        <figcaption className="inline-block rounded-full bg-[#0d0e10] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#f2f2ef]">
+          {t("entry.example.kicker")}
+        </figcaption>
+        <p className="mt-10 font-mono text-[12px] font-medium uppercase tracking-[0.16em]">
+          {t("cards.xp.kicker")}
+        </p>
+        <p className="mt-2 font-display text-[clamp(72px,9vw,120px)] font-semibold leading-[0.9] tracking-[-0.04em]">
+          {t("entry.example.figure")}
+        </p>
+        <p className="mt-4 max-w-[26rem] text-lg font-medium leading-snug">
+          {t("entry.example.line")}
+        </p>
+      </div>
     </figure>
   );
 }
