@@ -3,8 +3,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { shareImage } from "@/components/rise-card/share-kit";
+import type { StoryCard } from "@/domains/retrospectibia";
 import { track } from "@/lib/analytics";
-import { retrospectibiaUrls } from "@/lib/retrospectibia-urls";
+import { retrospectibiaUrls, storyVersion } from "@/lib/retrospectibia-urls";
 
 const BUTTON =
   "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[15px] font-semibold transition-transform active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d0e10]";
@@ -13,10 +14,16 @@ const BUTTON =
  * Share row of the summary. The messages are inline because toasts render
  * under the story's modal dialog.
  */
-export function StoryShare({ name }: { name: string }) {
+export function StoryShare({
+  name,
+  cards,
+}: {
+  name: string;
+  cards: StoryCard[];
+}) {
   const t = useTranslations("Retrospectibia.share");
   const locale = useLocale();
-  const urls = retrospectibiaUrls(name, locale);
+  const urls = retrospectibiaUrls(name, locale, storyVersion(cards));
   const fileName = `retrospectibia-2026-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
   const image = useRef<Blob | null>(null);
   const [busy, setBusy] = useState(false);
