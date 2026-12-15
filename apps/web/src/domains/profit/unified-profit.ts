@@ -175,6 +175,51 @@ export function soloEntryToUnified(entry: {
   };
 }
 
+/**
+ * Parsed analyser of every session, by session id. Each party is prepared as
+ * a whole so a player mapped in one hunt is recognised in its other hunts.
+ */
+function preparePartySessions(
+  sessions: Array<{
+    id: string;
+    rawSessionData?: string | null;
+    playerMappings?: StoredPlayerMappings | unknown;
+    party: {
+      id: string;
+      members: Array<{
+        characterId: string;
+        character?: { name: string; formerNames?: string[] | null };
+      }>;
+    };
+  }>,
+) {
+  const byParty = new Map<string, typeof sessions>();
+  for (const session of sessions) {
+    const list = byParty.get(session.party.id) ?? [];
+    list.push(session);
+    byParty.set(session.party.id, list);
+  }
+
+  return new Map(
+    [...byParty.values()].flatMap((partySessions) => {
+      const roster = partySessions[0].party.members.map((member) => ({
+        characterId: member.characterId,
+        name: member.character?.name ?? "",
+        formerNames: member.character?.formerNames ?? [],
+      }));
+      return prepareMappedHuntSessions(
+        partySessions.map((session) => ({
+          id: session.id,
+          rawSessionData: session.rawSessionData ?? null,
+          playerMappings:
+            (session.playerMappings as StoredPlayerMappings) ?? null,
+        })),
+        roster,
+      ).sessions.map((session) => [session.id, session] as const);
+    }),
+  );
+}
+
 export function extractCharacterPartyShare({
   characterId,
   characterName,
@@ -232,6 +277,8 @@ export function extractCharacterPartyShare({
     ...formerNames.map(normalizeName),
   ]);
 
+  const preparedSessions = preparePartySessions(sessions);
+
   for (const session of sessions) {
     const dateStr =
       typeof session.huntDate === "string"
@@ -242,25 +289,8 @@ export function extractCharacterPartyShare({
     const totalBalance = Number(session.balance ?? 0);
 
     if (session.rawSessionData) {
-      const rosterInput = session.party.members.map((m) => ({
-        characterId: m.characterId,
-        name: m.character?.name ?? "",
-        formerNames: m.character?.formerNames ?? [],
-      }));
-
-      const prepared = prepareMappedHuntSessions(
-        [
-          {
-            rawSessionData: session.rawSessionData,
-            playerMappings:
-              (session.playerMappings as StoredPlayerMappings) ?? null,
-          },
-        ],
-        rosterInput,
-      );
-
-      const parsedSession = prepared.sessions[0];
-      if (parsedSession) {
+      const parsedSession = preparedSessions.get(session.id);
+      if (parsedSession && parsedSession.players.length > 0) {
         // Find if this character participated
         const participatedPlayer = parsedSession.players.find(
           (p) =>
@@ -292,8 +322,9 @@ export function extractCharacterPartyShare({
               isFairShare: true,
             },
           });
-          continue;
         }
+        // The analyser lists who hunted. Not on the list: not their hunt.
+        continue;
       }
     }
 

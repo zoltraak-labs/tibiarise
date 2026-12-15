@@ -7,6 +7,7 @@ import { CompanionBanner } from "@/components/home/companion-banner";
 import { HomeEggs } from "@/components/home/home-eggs";
 import { HomeSearch } from "@/components/home/home-search";
 import { MyCharactersCard } from "@/components/home/my-characters-card";
+import { RetrospectibiaBanner } from "@/components/home/retrospectibia-banner";
 import { TodayKpis } from "@/components/home/today-kpis";
 import { TopGainersCard } from "@/components/home/top-gainers-card";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
@@ -86,6 +87,8 @@ export default async function Home({
           </Suspense>
         </div>
       </section>
+
+      <RetrospectibiaBanner />
 
       <h2 className="sr-only">{t("today.title")}</h2>
       <TodayKpis

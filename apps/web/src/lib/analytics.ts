@@ -72,6 +72,15 @@ export type AnalyticsEvents = {
   companion_download_clicked: { location: "hero" | "final" };
   companion_paired: Record<string, never>;
 
+  // Retrospectibia
+  retrospectibia_cta_clicked: { location: "home" };
+  retrospectibia_requested: {
+    status: "ready" | "empty" | "not_found";
+    cards: number;
+  };
+  retrospectibia_completed: { cards: number; persona: string };
+  retrospectibia_closed: { card: string; position: number; cards: number };
+
   // Sharing
   share_action: {
     surface: ShareSurface;
@@ -94,7 +103,8 @@ export type ShareSurface =
   | "rise_card"
   | "og_card"
   | "character_profile"
-  | "recap";
+  | "recap"
+  | "retrospectibia";
 
 export type LoginMethod = "google" | "discord" | "email";
 

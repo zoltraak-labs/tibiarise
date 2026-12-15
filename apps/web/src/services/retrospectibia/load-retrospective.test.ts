@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { RetrospectiveDb } from "./load-retrospective";
 import { loadRetrospective } from "./load-retrospective";
+import { rankInWorld } from "./world-year";
 
 interface Recorded {
   events?: { where: { type?: { notIn: string[] } } };
-  hunts?: { where: Record<string, unknown> };
   profit?: true;
   parties?: { where: Record<string, unknown> };
   snapshotIds?: string[];
@@ -29,12 +29,12 @@ function fakeDb(
     character?: typeof character | null;
     byFormerName?: typeof character | null;
     snapshots?: Array<Record<string, unknown>>;
-    sessions?: Array<Record<string, unknown>>;
     profit?: Array<Record<string, unknown>>;
     parties?: Array<Record<string, unknown>>;
     badges?: Array<Record<string, unknown>>;
     relatives?: Array<Record<string, unknown>>;
     canonical?: typeof character;
+    looseFormerName?: boolean;
   } = {},
 ) {
   const recorded: Recorded = {};
@@ -44,13 +44,14 @@ function fakeDb(
     $queryRaw: async () => {
       queries += 1;
       if (queries === 1) return known ? [{ id: known.id }] : [];
+      if (options.looseFormerName) return [{ id: "c1" }];
       return options.relatives ?? [];
     },
     character: {
       findUnique: async (args: { where: { id: string } }) =>
         options.canonical && args.where.id === options.canonical.id
           ? options.canonical
-          : known,
+          : (known ?? (options.looseFormerName ? character : null)),
       findFirst: async () => options.byFormerName ?? null,
     },
     dailyExperience: {
@@ -66,12 +67,6 @@ function fakeDb(
       findMany: async (args: { where: { type?: { notIn: string[] } } }) => {
         recorded.events = args;
         return [];
-      },
-    },
-    huntSession: {
-      findMany: async (args: { where: Record<string, unknown> }) => {
-        recorded.hunts = args;
-        return options.sessions ?? [];
       },
     },
     profitEntry: {
@@ -93,6 +88,48 @@ function fakeDb(
   return { db: db as unknown as RetrospectiveDb, recorded };
 }
 
+/** A public party whose sessions carry a Party Hunt analyser. */
+function partyWith(hunts: { huntName: string; players: string[] }[]) {
+  return {
+    id: "p1",
+    name: "Public Party",
+    slug: null,
+    isPublic: true,
+    members: [
+      { characterId: "c1", character: { name: "Gui", formerNames: [] } },
+      { characterId: "c2", character: { name: "Ally", formerNames: [] } },
+    ],
+    huntSessions: hunts.map((hunt, i) => ({
+      id: `s${i}`,
+      partyId: "p1",
+      huntName: hunt.huntName,
+      huntDate: new Date("2026-06-01T12:00:00.000Z"),
+      duration: 60,
+      loot: BigInt(0),
+      supplies: BigInt(0),
+      balance: BigInt(0),
+      rawSessionData: [
+        "Session data: From 2026-06-01, 12:00:00 to 2026-06-01, 13:00:00",
+        "Session: 01:00h",
+        "Loot Type: Leader",
+        "Loot: 1,000",
+        "Supplies: 100",
+        "Balance: 900",
+        ...hunt.players.flatMap((name) => [
+          name,
+          "\tLoot: 1,000",
+          "\tSupplies: 100",
+          "\tBalance: 900",
+          "\tDamage: 10",
+          "\tHealing: 10",
+        ]),
+      ].join("\n"),
+      playerMappings: null,
+    })),
+    drops: [],
+  };
+}
+
 test("an unknown name loads no private tables", async () => {
   const { db, recorded } = fakeDb({ character: null });
   assert.deepEqual(
@@ -101,7 +138,6 @@ test("an unknown name loads no private tables", async () => {
   );
   assert.equal(recorded.profit, undefined);
   assert.equal(recorded.parties, undefined);
-  assert.equal(recorded.hunts, undefined);
 });
 
 test("a former name resolves to the current character and stays empty without rows", async () => {
@@ -129,13 +165,12 @@ test("a stranger does not receive profit or private hunts", async () => {
         streak: 2,
       },
     ],
-    sessions: [
-      {
-        huntName: "Library",
-        huntDate: new Date("2026-06-01T12:00:00.000Z"),
-        duration: 60,
-        party: { name: "Public Party" },
-      },
+    parties: [
+      partyWith([
+        { huntName: "Library", players: ["Gui", "Ally"] },
+        // Gui is in the party but not in this analyser.
+        { huntName: "Prison", players: ["Ally"] },
+      ]),
     ],
     profit: [
       {
@@ -167,20 +202,13 @@ test("a stranger does not receive profit or private hunts", async () => {
   });
 
   assert.equal(recorded.profit, undefined);
-  assert.equal(recorded.parties, undefined);
   assert.deepEqual(recorded.events?.where.type, {
     notIn: ["DEATH_PVE", "DEATH_PVP"],
   });
-  assert.deepEqual(recorded.hunts?.where, {
-    huntDate: {
-      gte: new Date("2026-01-01T00:00:00.000Z"),
-      lte: new Date("2026-12-15T23:59:59.999Z"),
-    },
-    party: {
-      isPublic: true,
-      isActive: true,
-      members: { some: { characterId: { in: ["c1"] } } },
-    },
+  assert.deepEqual(recorded.parties?.where, {
+    isPublic: true,
+    isActive: true,
+    members: { some: { characterId: { in: ["c1"] } } },
   });
   assert.equal(result.status, "ready");
   if (result.status !== "ready") return;
@@ -203,6 +231,7 @@ test("a stranger does not receive profit or private hunts", async () => {
       favoriteCount: 1,
       publicCount: 1,
       privateCount: 0,
+      soloCount: 0,
     },
   );
 });
@@ -228,7 +257,6 @@ test("public profit is included for a stranger and private parties are not", asy
     db,
     now: new Date("2027-01-01T00:00:00.000Z"),
   });
-  assert.equal(recorded.hunts, undefined);
   assert.equal(recorded.profit, true);
   assert.deepEqual(recorded.parties?.where, {
     isPublic: true,
@@ -334,4 +362,34 @@ test("a renamed character joins the series of the old name and shows the new one
   assert.equal(result.character.name, "Ol iv er");
   const xp = result.cards.find((card) => card.id === "xp");
   assert.equal(xp && "total" in xp ? xp.total : null, 150);
+});
+
+test("a former name is found whatever its casing", async () => {
+  const { db } = fakeDb({ character: null, looseFormerName: true });
+  const result = await loadRetrospective("old gui", {
+    viewerUserId: null,
+    db,
+  });
+  assert.equal(result.status, "empty");
+  if (result.status === "empty") assert.equal(result.character.name, "Gui");
+});
+
+test("the rank leaves out the character's own rows", () => {
+  const rows = [
+    { id: "old", vocation: "Knight", gained: 900 },
+    { id: "a", vocation: "Elite Knight", gained: 800 },
+    { id: "b", vocation: "Elder Druid", gained: 700 },
+    { id: "c", vocation: "Knight", gained: 10 },
+  ];
+  assert.deepEqual(
+    rankInWorld(rows, {
+      ids: ["c1", "old"],
+      vocation: "Elite Knight",
+      gained: 750,
+    }),
+    {
+      world: { place: 2, total: 4 },
+      vocation: { family: "knight", place: 2, total: 3 },
+    },
+  );
 });

@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { retrospectibiaNameSchema } from "@/app/schemas/retrospectibia";
 import { getSessionUserId } from "@/lib/session-user";
 import { loadRetrospective } from "@/services/retrospectibia/load-retrospective";
+import { loadWorldYear } from "@/services/retrospectibia/world-year";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const viewerUserId = await getSessionUserId();
-    const result = await loadRetrospective(parsed.data.name, { viewerUserId });
+    const result = await loadRetrospective(parsed.data.name, {
+      viewerUserId,
+      worldYear: loadWorldYear,
+    });
     return NextResponse.json(result, {
       status: result.status === "not_found" ? 404 : 200,
       headers: PRIVATE,
