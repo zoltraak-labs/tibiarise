@@ -1,10 +1,12 @@
 import type { CharacterEventType } from "@prisma/client";
+import { playedDay, snapshotKeyOf } from "@tibiarise/shared";
 import { extractCharacterPartyShare } from "@/domains/profit/unified-profit";
 import {
   buildRetrospective,
   consolidateSnapshots,
   type ExperienceSnapshotInput,
   type HuntInput,
+  inRetrospective,
   type LineageRow,
   type ProfitInput,
   pickCanonicalId,
@@ -18,6 +20,7 @@ import {
 } from "@/domains/retrospectibia";
 import { findCharacterIdByName } from "@/lib/character-name";
 import { prisma } from "@/lib/db";
+import { rankInWorld, type WorldYearRow } from "./world-year";
 
 const WINDOW = {
   gte: RETROSPECTIBIA_FROM_INSTANT,
@@ -127,19 +130,6 @@ export interface RetrospectiveDb {
       select: Record<string, boolean>;
     }): Promise<Array<{ type: string; name: string | null; occurredAt: Date }>>;
   };
-  huntSession: {
-    findMany(args: {
-      where: Record<string, unknown>;
-      select: Record<string, unknown>;
-    }): Promise<
-      Array<{
-        huntName: string;
-        huntDate: Date;
-        duration: number | null;
-        party: { name: string };
-      }>
-    >;
-  };
   profitEntry: {
     findMany(args: {
       where: {
@@ -197,11 +187,26 @@ async function findCharacter(
       select: CHARACTER_SELECT,
     });
   }
-  return db.character.findFirst({
+  // The exact spelling has an index; any other casing needs the scan.
+  const exact = await db.character.findFirst({
     where: { formerNames: { has: name } },
     orderBy: { updatedAt: "desc" },
     select: CHARACTER_SELECT,
   });
+  if (exact) return exact;
+  const [row] = await db.$queryRaw<{ id: string }[]>`
+    SELECT c."id" FROM "Character" c
+    WHERE EXISTS (
+      SELECT 1 FROM unnest(c."formerNames") f WHERE lower(f) = lower(${name})
+    )
+    ORDER BY c."updatedAt" DESC
+    LIMIT 1`;
+  return row
+    ? db.character.findUnique({
+        where: { id: row.id },
+        select: CHARACTER_SELECT,
+      })
+    : null;
 }
 
 interface RelativeRow extends LineageRow {
@@ -268,24 +273,6 @@ function dedupeBadges<
   return [...byKey.values()];
 }
 
-function huntFromSession(
-  session: {
-    huntName: string;
-    huntDate: Date;
-    duration: number | null;
-  },
-  partyName: string,
-  isPublic: boolean,
-): HuntInput {
-  return {
-    huntName: session.huntName,
-    huntDate: session.huntDate.toISOString(),
-    durationMinutes: session.duration,
-    partyName,
-    isPublic,
-  };
-}
-
 /**
  * Reads one character's 2026 records and keeps every private series off the
  * result unless this viewer is allowed to see it. Hidden timeline types are
@@ -293,7 +280,13 @@ function huntFromSession(
  */
 export async function loadRetrospective(
   name: string,
-  options: { viewerUserId: string | null; now?: Date; db?: RetrospectiveDb },
+  options: {
+    viewerUserId: string | null;
+    now?: Date;
+    db?: RetrospectiveDb;
+    /** XP of the year for everyone in a world. Without it there is no rank. */
+    worldYear?: (world: string) => Promise<WorldYearRow[]>;
+  },
 ): Promise<RetrospectiveResult> {
   const db = options.db ?? (prisma as unknown as RetrospectiveDb);
   const searched = await findCharacter(db, name.trim());
@@ -359,168 +352,172 @@ export async function loadRetrospective(
     showProfitOnHome: character.user?.showProfitOnHome ?? false,
   });
 
-  const [events, publicHunts, soloProfit, parties, badgeRows] =
-    await Promise.all([
-      db.characterEvent.findMany({
-        where: {
-          characterId: { in: keptIds },
-          occurredAt: WINDOW,
-          ...(hidden.length > 0 ? { type: { notIn: hidden } } : {}),
+  const [events, soloProfit, parties, badgeRows] = await Promise.all([
+    db.characterEvent.findMany({
+      where: {
+        characterId: { in: keptIds },
+        occurredAt: WINDOW,
+        ...(hidden.length > 0 ? { type: { notIn: hidden } } : {}),
+      },
+      select: { type: true, name: true, occurredAt: true },
+    }),
+    access.includeProfit
+      ? db.profitEntry.findMany({
+          where: { characterId: { in: ownerIds }, huntDate: WINDOW },
+          select: {
+            huntName: true,
+            huntDate: true,
+            netProfit: true,
+            huntDuration: true,
+            xpGained: true,
+          },
+        })
+      : Promise.resolve([]),
+    db.party.findMany({
+      where: access.includePrivateHunts
+        ? { members: { some: { characterId: { in: ownerIds } } } }
+        : {
+            isPublic: true,
+            isActive: true,
+            members: { some: { characterId: { in: keptIds } } },
+          },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        isPublic: true,
+        members: {
+          select: {
+            characterId: true,
+            character: { select: { name: true, formerNames: true } },
+          },
         },
-        select: { type: true, name: true, occurredAt: true },
-      }),
-      access.includeProfit
-        ? Promise.resolve([])
-        : db.huntSession.findMany({
-            where: {
-              huntDate: WINDOW,
-              party: {
-                isPublic: true,
-                isActive: true,
-                members: { some: { characterId: { in: keptIds } } },
-              },
-            },
-            select: {
-              huntName: true,
-              huntDate: true,
-              duration: true,
-              party: { select: { name: true } },
-            },
-          }),
-      access.includeProfit
-        ? db.profitEntry.findMany({
-            where: { characterId: { in: ownerIds }, huntDate: WINDOW },
-            select: {
-              huntName: true,
-              huntDate: true,
-              netProfit: true,
-              huntDuration: true,
-              xpGained: true,
-            },
-          })
-        : Promise.resolve([]),
-      access.includeProfit
-        ? db.party.findMany({
-            where: access.includePrivateHunts
-              ? { members: { some: { characterId: { in: ownerIds } } } }
-              : {
-                  isPublic: true,
-                  isActive: true,
-                  members: { some: { characterId: { in: keptIds } } },
-                },
-            select: {
-              id: true,
-              name: true,
-              slug: true,
-              isPublic: true,
-              members: {
-                select: {
-                  characterId: true,
-                  character: { select: { name: true, formerNames: true } },
-                },
-              },
-              huntSessions: {
-                where: { huntDate: WINDOW },
-                select: {
-                  id: true,
-                  partyId: true,
-                  huntName: true,
-                  huntDate: true,
-                  duration: true,
-                  loot: true,
-                  supplies: true,
-                  balance: true,
-                  rawSessionData: true,
-                  playerMappings: true,
-                },
-              },
-              drops: {
-                where: {
-                  sold: true,
-                  currency: "GOLD",
-                  droppedAt: WINDOW,
-                },
-                select: {
-                  id: true,
-                  partyId: true,
-                  itemName: true,
-                  itemId: true,
-                  quantity: true,
-                  value: true,
-                  source: true,
-                  sold: true,
-                  droppedAt: true,
-                  currency: true,
-                  characterName: true,
-                },
-              },
-            },
-          })
-        : Promise.resolve([]),
-      db.characterAchievement.findMany({
-        where: { characterId: { in: keptIds } },
-        select: { badgeId: true, tier: true, unlockedAt: true },
-      }),
-    ]);
+        huntSessions: {
+          where: { huntDate: WINDOW },
+          select: {
+            id: true,
+            partyId: true,
+            huntName: true,
+            huntDate: true,
+            duration: true,
+            loot: true,
+            supplies: true,
+            balance: true,
+            rawSessionData: true,
+            playerMappings: true,
+          },
+        },
+        drops: {
+          where: {
+            sold: true,
+            currency: "GOLD",
+            droppedAt: WINDOW,
+          },
+          select: {
+            id: true,
+            partyId: true,
+            itemName: true,
+            itemId: true,
+            quantity: true,
+            value: true,
+            source: true,
+            sold: true,
+            droppedAt: true,
+            currency: true,
+            characterName: true,
+          },
+        },
+      },
+    }),
+    db.characterAchievement.findMany({
+      where: { characterId: { in: keptIds } },
+      select: { badgeId: true, tier: true, unlockedAt: true },
+    }),
+  ]);
 
-  const hunts: HuntInput[] = access.includeProfit
-    ? parties.flatMap((party) =>
-        party.huntSessions.map((session) =>
-          huntFromSession(session, party.name, party.isPublic),
-        ),
-      )
-    : publicHunts.map((session) =>
-        huntFromSession(session, session.party.name, true),
-      );
+  // Shares exist only for hunts the character took part in, so they decide the
+  // hunts too. Their gold leaves this function only when profit is visible.
+  const memberIds = access.includeProfit ? ownerIds : keptIds;
+  const withParty = <T>(party: PartyRow, row: T) => ({
+    ...row,
+    party: {
+      id: party.id,
+      name: party.name,
+      slug: party.slug,
+      members: asLineageMembers(party.members, memberIds, character.id),
+    },
+  });
+  const shares = extractCharacterPartyShare({
+    characterId: character.id,
+    characterName: character.name,
+    formerNames: lineageNames,
+    sessions: parties.flatMap((party) =>
+      party.huntSessions.map((session) => withParty(party, session)),
+    ),
+    drops: parties.flatMap((party) =>
+      party.drops.map((drop) => withParty(party, drop)),
+    ),
+  });
+  const publicParties = new Set(
+    parties.filter((party) => party.isPublic).map((party) => party.id),
+  );
 
-  const shares = access.includeProfit
-    ? extractCharacterPartyShare({
-        characterId: character.id,
-        characterName: character.name,
-        formerNames: lineageNames,
-        sessions: parties.flatMap((party) =>
-          party.huntSessions.map((session) => ({
-            ...session,
-            party: {
-              id: party.id,
-              name: party.name,
-              slug: party.slug,
-              members: asLineageMembers(party.members, ownerIds, character.id),
-            },
-          })),
-        ),
-        drops: parties.flatMap((party) =>
-          party.drops.map((drop) => ({
-            ...drop,
-            party: {
-              id: party.id,
-              name: party.name,
-              slug: party.slug,
-              members: asLineageMembers(party.members, ownerIds, character.id),
-            },
-          })),
-        ),
-      })
-    : [];
-
-  const profit: ProfitInput[] = [
+  const hunts: HuntInput[] = [
+    ...shares
+      .filter((entry) => entry.type === "party")
+      .map((entry) => ({
+        huntName: entry.huntName,
+        huntDate: entry.huntDate,
+        durationMinutes: entry.huntDuration,
+        source: "party" as const,
+        isPublic: publicParties.has(entry.meta.partyId ?? ""),
+      })),
     ...soloProfit.map((entry) => ({
       huntName: entry.huntName,
       huntDate: entry.huntDate.toISOString(),
-      netProfit: Number(entry.netProfit),
-      durationMinutes: entry.huntDuration ?? 0,
-      source: "solo" as const,
-      xpGained: entry.xpGained === null ? null : Number(entry.xpGained),
-    })),
-    ...shares.map((entry) => ({
-      huntName: entry.huntName,
-      huntDate: entry.huntDate,
-      netProfit: entry.netProfit,
       durationMinutes: entry.huntDuration,
-      source: entry.type === "drop" ? ("drop" as const) : ("party" as const),
-      xpGained: entry.xpGained,
+      source: "solo" as const,
+      isPublic: false,
     })),
   ];
+
+  const profit: ProfitInput[] = access.includeProfit
+    ? [
+        ...soloProfit.map((entry) => ({
+          huntName: entry.huntName,
+          huntDate: entry.huntDate.toISOString(),
+          netProfit: Number(entry.netProfit),
+          durationMinutes: entry.huntDuration ?? 0,
+          source: "solo" as const,
+          xpGained: entry.xpGained === null ? null : Number(entry.xpGained),
+        })),
+        ...shares.map((entry) => ({
+          huntName: entry.huntName,
+          huntDate: entry.huntDate,
+          netProfit: entry.netProfit,
+          durationMinutes: entry.huntDuration,
+          source:
+            entry.type === "drop" ? ("drop" as const) : ("party" as const),
+          xpGained: entry.xpGained,
+        })),
+      ]
+    : [];
+
+  const yearXp = snapshots.reduce(
+    (sum, row) =>
+      inRetrospective(playedDay(snapshotKeyOf(row)))
+        ? sum + Number(row.xpGained)
+        : sum,
+    0,
+  );
+  const rank =
+    options.worldYear && yearXp > 0
+      ? rankInWorld(await options.worldYear(character.world), {
+          ids: keptIds,
+          vocation: character.vocation,
+          gained: yearXp,
+        })
+      : null;
 
   const badges = dedupeBadges(badgeRows);
 
@@ -540,6 +537,7 @@ export async function loadRetrospective(
       tier: badge.tier,
       unlockedAt: badge.unlockedAt?.toISOString() ?? null,
     })),
+    rank,
     now: options.now,
   });
 

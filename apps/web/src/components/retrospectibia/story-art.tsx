@@ -16,21 +16,23 @@ interface Stage {
 
 const STAGES: Record<StoryCard["id"], Stage> = {
   intro: { background: "#8c8dff", art: "rings" },
+  tracking: { background: "#7fa7d9", art: "rings" },
   xp: { background: "#f6d365", art: "stripes" },
+  months: { background: "#7fe3ac", art: "blocks" },
   "best-day": { background: "#ffa676", art: "blocks" },
-  levels: { background: "#7fe3ac", art: "rings" },
-  "active-days": { background: "#d2aeff", art: "dots" },
+  levels: { background: "#d2aeff", art: "rings" },
+  rank: { background: "#8c8dff", art: "stripes" },
+  "active-days": { background: "#7fe3ac", art: "dots" },
   streak: { background: "#ffa676", art: "stripes" },
-  bosses: { background: "#8c8dff", art: "blocks" },
+  bosses: { background: "#d2aeff", art: "blocks" },
   "achievement-events": { background: "#f6d365", art: "dots" },
-  bestiary: { background: "#7fe3ac", art: "stripes" },
-  skills: { background: "#7fa7d9", art: "blocks" },
-  treasures: { background: "#f6d365", art: "rings" },
+  finds: { background: "#7fe3ac", art: "dots" },
   "level-ups": { background: "#d2aeff", art: "stripes" },
   deaths: { background: "#ff8a80", art: "rings" },
   hunts: { background: "#7fa7d9", art: "dots" },
   profit: { background: "#f6d365", art: "blocks" },
   badges: { background: "#d2aeff", art: "rings" },
+  persona: { background: "#f6d365", art: "rings" },
   summary: { background: "#8c8dff", art: "stripes" },
 };
 
@@ -39,26 +41,21 @@ export function stageFor(id: StoryCard["id"]): Stage {
 }
 
 /**
- * Two corner motifs, ink on the stage colour. Decorative only. They ease in
+ * Two large corner motifs, tone on tone: the ink is faint so the progress
+ * bar and the buttons that sit over them stay easy to read. They ease in
  * when the card changes, then rings turn slowly and the rest drift.
  */
-export function StoryArt({
-  art,
-  className = "",
-}: {
-  art: Art;
-  className?: string;
-}) {
+export function StoryArt({ art }: { art: Art }) {
   const idle = art === "rings" ? "story-spin" : "story-drift";
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.13]"
     >
-      <div className="story-art-in absolute -right-[10%] -top-[14%] aspect-square w-[min(42%,340px)]">
+      <div className="story-art-in absolute -right-[18%] -top-[22%] aspect-square w-[min(78%,620px)]">
         <Motif art={art} className={`size-full ${idle}`} />
       </div>
-      <div className="story-art-in absolute -bottom-[16%] -left-[10%] aspect-square w-[min(38%,300px)] rotate-180">
+      <div className="story-art-in absolute -bottom-[24%] -left-[18%] aspect-square w-[min(70%,540px)] rotate-180">
         <Motif art={art} className={`size-full ${idle}`} />
       </div>
     </div>
@@ -86,7 +83,12 @@ function Motif({ art, className }: { art: Art; className: string }) {
       );
     case "stripes":
       return (
-        <svg viewBox="0 0 200 200" className={className} fill={stroke}>
+        <svg
+          viewBox="0 0 200 200"
+          className={className}
+          fill={stroke}
+          style={{ clipPath: "circle(50%)" }}
+        >
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (
             <path
               key={i}
