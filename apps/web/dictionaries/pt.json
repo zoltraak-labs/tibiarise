@@ -3766,12 +3766,19 @@
     "range": "1 de janeiro de 2026 – 15 de dezembro de 2026",
     "entry": {
       "kicker": "2026",
-      "subtitle": "Digite o nome de um personagem. A história usa só o que o TibiaRise registrou nesse período.",
+      "subtitle": "Seu 2026 em Tibia: experiência, level, hunts e bosses.",
       "label": "Nome do personagem",
-      "placeholder": "Nome do personagem",
+      "placeholder": "Nome exato, como no jogo",
       "submit": "Ver o ano",
       "submitting": "Buscando o ano…",
-      "errorShort": "Digite pelo menos 2 caracteres."
+      "errorShort": "Digite pelo menos 2 caracteres.",
+      "note": "Só o que o TibiaRise já registrou desse personagem.",
+      "hint": "Este campo monta o ano. A busca do topo abre o perfil.",
+      "example": {
+        "kicker": "Exemplo",
+        "figure": "842 mi",
+        "line": "Um cartão, um número. É este o formato do ano que dá para compartilhar."
+      }
     },
     "loading": "Montando o ano…",
     "error": {
@@ -3786,9 +3793,9 @@
     },
     "empty": {
       "title": "Nada em 2026 para {name}",
-      "description": "{name} está no TibiaRise, e nenhum dos registros que guardamos cai entre 1 de janeiro e 15 de dezembro de 2026.",
+      "description": "Ainda não temos dados de {name} em 2026. Abra o personagem para começar a registrar.",
       "action": "Tentar outro nome",
-      "profile": "Abrir perfil"
+      "profile": "Ver o personagem"
     },
     "story": {
       "progress": "Cartão {current} de {total}",
