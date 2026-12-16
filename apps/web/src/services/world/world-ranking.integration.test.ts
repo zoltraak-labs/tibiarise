@@ -16,7 +16,7 @@ test("world ranking reads the stored table and falls back to the live query", {
   process.env.DATABASE_URL = testUrl;
   const { prisma, replaceWorldRanking } = await import("@tibiarise/database");
   const { loadWorldRanking } = await import("./load-world-ranking");
-  const { closedSnapshotDateKey, serverSaveAt } = await import(
+  const { addDays, closedSnapshotDateKey, serverSaveAt } = await import(
     "@tibiarise/shared"
   );
 
@@ -32,12 +32,25 @@ test("world ranking reads the stored table and falls back to the live query", {
     },
   });
   try {
+    // The day before the closed cycle is the baseline of the daily gain.
+    await prisma.dailyExperience.create({
+      data: {
+        characterId: character.id,
+        dateKey: addDays(toKey, -1),
+        date: serverSaveAt(addDays(toKey, -1)).toISOString(),
+        value: BigInt(8766),
+        level: 150,
+        xpGained: BigInt(0),
+        spanDays: 1,
+        world,
+      },
+    });
     await prisma.dailyExperience.create({
       data: {
         characterId: character.id,
         dateKey: toKey,
         date: serverSaveAt(toKey).toISOString(),
-        value: BigInt(5),
+        value: BigInt(10000),
         level: 150,
         xpGained: BigInt(1234),
         spanDays: 1,
