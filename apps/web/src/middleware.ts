@@ -48,7 +48,7 @@ export default async function middleware(request: NextRequest) {
       new URL(location, request.url),
       308,
     );
-    response.headers.forEach((value, key) => {
+    response.headers.forEach((value: string, key: string) => {
       if (key !== "location") permanent.headers.set(key, value);
     });
     response = permanent;
