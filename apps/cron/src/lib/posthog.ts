@@ -12,6 +12,12 @@ export const posthog: CronPostHog | undefined = apiKey
         disableGeoip: true,
       });
 
+      // posthog-node 6 resolves flush() even when delivery fails. Those
+      // failures arrive on "error" as a CaptureError.
+      client.on("error", (error) => {
+        console.error("PostHog capture failed", error);
+      });
+
       return {
         capture: (event, properties) =>
           client.capture({
@@ -20,7 +26,10 @@ export const posthog: CronPostHog | undefined = apiKey
             properties,
           }),
         captureException: (error, properties) =>
-          client.captureException(error, "tibiarise-cron", properties),
+          client.captureException(error, {
+            distinctId: "tibiarise-cron",
+            properties,
+          }),
         flush: () => client.flush(),
       };
     })()
