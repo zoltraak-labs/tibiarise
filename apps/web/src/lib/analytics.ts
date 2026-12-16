@@ -17,6 +17,8 @@ export type AnalyticsEvents = {
   character_searched: { source: "home" | "palette" | "not_found" };
   character_not_found: Record<string, never>;
   login_completed: { method: LoginMethod };
+  /** Only on the sign-in that created the account; login_completed still fires too. */
+  signup_completed: { method: LoginMethod; locale: string };
   /** `had_egg` splits the login → verification funnel by whether the account picked a pet first. */
   character_verified: { had_egg: boolean };
   profit_entry_added: {
