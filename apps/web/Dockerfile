@@ -6,6 +6,13 @@
 #                        and migrations run before the build, as on Vercel.
 #   NEXT_PUBLIC_*        inlined into the client bundle at build time.
 #   SKIP_DB_MIGRATE=1    optional, builds without running migrations.
+#
+# Runtime env (besides the app secrets):
+#   AUTH_URL=https://tibiarise.app   the public origin. The standalone server
+#                        sees itself as 0.0.0.0:3000, and Auth.js builds OAuth
+#                        callback URLs from it. The auth route also falls back
+#                        to the proxy headers (src/lib/auth-origin.ts).
+#   AUTH_TRUST_HOST=true off Vercel, Auth.js only trusts the host when told.
 
 FROM node:24-alpine AS base
 ENV NEXT_TELEMETRY_DISABLED=1
