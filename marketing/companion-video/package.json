@@ -21,5 +21,18 @@
   "devDependencies": {
     "@types/react": "19.1.8",
     "typescript": "5.8.3"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "ws": "8.23.3",
+    "zod": "4.6.7",
+    "terser": "5.51.4",
+    "semver": "7.8.6",
+    "@babel/core": {
+      "semver": "6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "6.3.2"
+    }
   }
 }
