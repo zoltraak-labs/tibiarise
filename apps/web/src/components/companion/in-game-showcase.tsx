@@ -72,42 +72,42 @@ const SLOTS: Slot[] = [
     Icon: Fire,
     tile: "from-[#ff9a3d] to-[#a3280c]",
     every: 4,
-    at: { x: -112, y: 62 },
+    at: { x: -112, y: 44 },
   },
   {
     id: "ice",
     Icon: Snowflake,
     tile: "from-[#8fe2ff] to-[#1c5c94]",
     every: 6,
-    at: { x: 0, y: 106 },
+    at: { x: 0, y: 72 },
   },
   {
     id: "storm",
     Icon: Lightning,
     tile: "from-[#d9a8ff] to-[#5b2a9c]",
     every: 8,
-    at: { x: 112, y: 62 },
+    at: { x: 112, y: 44 },
   },
   {
     id: "heal",
     Icon: Heart,
     tile: "from-[#8df2ac] to-[#1a7041]",
     every: 2,
-    at: { x: 112, y: -62 },
+    at: { x: 112, y: -56 },
   },
   {
     id: "rage",
     Icon: Sword,
     tile: "from-[#ff8a80] to-[#8c1d2b]",
     every: 10,
-    at: { x: -112, y: -62 },
+    at: { x: -112, y: -56 },
   },
   {
     id: "ring",
     Icon: Diamond,
     tile: "from-[#ffe28a] to-[#96650d]",
     every: 60,
-    at: { x: 0, y: -112 },
+    at: { x: 0, y: -104 },
   },
 ];
 
@@ -310,57 +310,33 @@ function MirrorStage() {
     >
       <div
         ref={stage}
-        className="relative h-[440px] overflow-hidden bg-[#34322f] sm:h-[480px]"
+        className="relative h-[420px] overflow-hidden bg-[radial-gradient(60%_80%_at_50%_30%,#1b1c30_0%,#101114_72%)] sm:h-[460px]"
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[conic-gradient(#3b3936_25%,#312f2c_0_50%,#3b3936_0_75%,#312f2c_0)] bg-[length:96px_96px] bg-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(70%_70%_at_50%_46%,transparent_30%,rgba(13,14,16,0.82)_100%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[60%]"
         >
-          <span className="absolute -top-4 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full bg-black/60 p-px">
+          <span className="absolute left-1/2 top-full mt-1 h-2 w-14 -translate-x-1/2 rounded-full bg-black/50 blur-[3px]" />
+          <span className="absolute -top-4 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/10 p-px">
             <span className="block h-full w-4/5 rounded-full bg-[#7FE3AC]" />
           </span>
           <Sprite name="hero" size={48} />
         </div>
-        {[
-          "left-[12%] top-[24%]",
-          "right-[12%] top-[34%] max-sm:hidden",
-          "left-[18%] top-[62%] max-sm:hidden",
-        ].map((where, index) => (
-          <motion.div
-            key={where}
-            aria-hidden="true"
-            animate={reduce ? undefined : { x: [0, 10, 0], y: [0, -6, 0] }}
-            transition={{
-              duration: 4 + index,
-              repeat: Number.POSITIVE_INFINITY,
-              ease: "easeInOut",
-            }}
-            className={cn("absolute opacity-70", where)}
-          >
-            <Sprite name="foe" size={44} />
-          </motion.div>
-        ))}
 
-        <ol className="absolute left-4 top-4 z-10 flex flex-wrap gap-2 sm:left-6 sm:top-6">
+        <ol className="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 gap-1 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10 sm:top-6">
           {[t("step1"), t("step2")].map((label, index) => (
             <li
               key={label}
               className={cn(
-                "flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300",
+                "flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-300",
                 step === index + 1
-                  ? "bg-[#8C8DFF] text-[#0D0E10]"
-                  : "bg-[#0D0E10]/80 text-[#C9CBD1]",
+                  ? "bg-white text-[#0D0E10]"
+                  : "text-[#9A9DA5]",
               )}
             >
-              <span className="font-mono text-[12px]">{index + 1}</span>
+              <span className="font-mono text-[12px] opacity-60">
+                {index + 1}
+              </span>
               {label}
             </li>
           ))}
@@ -432,7 +408,7 @@ function MirrorStage() {
           </button>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-1.5 bg-[#0D0E10]/90 px-3 py-3 sm:gap-2">
+        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-[18px] bg-white/[0.06] p-2 ring-1 ring-white/10 backdrop-blur sm:bottom-6 sm:gap-2">
           {SLOTS.map((slot) => {
             const on = placed.includes(slot.id);
             return (
@@ -447,7 +423,7 @@ function MirrorStage() {
                 aria-label={t(`slots.${slot.id}`)}
                 onClick={() => toggle(slot.id)}
                 className={cn(
-                  "press size-11 overflow-hidden rounded-[6px] ring-1 ring-white/20 transition-shadow hover:ring-2 hover:ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:size-12",
+                  "press size-11 overflow-hidden rounded-[10px] ring-1 ring-white/15 transition-shadow hover:ring-2 hover:ring-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:size-12",
                   on && "ring-2 ring-[#8C8DFF]",
                 )}
               >
