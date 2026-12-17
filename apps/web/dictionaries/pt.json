@@ -3113,16 +3113,16 @@
   "CompanionLanding": {
     "meta": {
       "title": "TibiaRise Companion: seu Tibia contado sozinho",
-      "description": "App grátis para Windows que transforma os screenshots automáticos do Tibia em linha do tempo no perfil, alertas na live e hunts salvas. Nunca toca no cliente."
+      "description": "App grátis para Windows com Mirrors, Timers e Snap por cima do Tibia, linha do tempo no perfil, alertas na live e hunts salvas. Nunca manda teclas para o jogo."
     },
     "hero": {
-      "eyebrow": "Novo · para Windows",
+      "eyebrow": "Novo na 0.4: Mirrors, Timers e Snap",
       "title": "Você joga.",
       "titleAccent": "O TibiaRise conta.",
-      "subtitle": "Um app pequeno que fica na bandeja do Windows. Ele lê os screenshots que o Tibia já salva e transforma cada level, boss e achievement em linha do tempo no seu perfil e alerta na sua live.",
+      "subtitle": "Coloque seus cooldowns ao lado do personagem, conte buffs na tela e copie screenshots com um atalho. Enquanto isso, cada level, boss e achievement vira linha do tempo no seu perfil e alerta na sua live.",
       "download": "Baixar para Windows",
       "watch": "Ver em 29 segundos",
-      "note": "Grátis · Windows 10 e 11 · nunca toca no cliente do Tibia",
+      "note": "Grátis · Windows 10 e 11 · nunca manda teclas para o Tibia",
       "live": "Ao vivo na sua live",
       "now": "agora"
     },
@@ -3132,6 +3132,57 @@
       "boss": "Boss derrotado",
       "bestiary": "Bestiary completo",
       "skill": "Subiu de skill"
+    },
+    "inGame": {
+      "eyebrow": "Na tela do jogo",
+      "title": "O que importa, perto do personagem.",
+      "subtitle": "Mirrors, Timers e Snap ficam por cima do Tibia. Você para de procurar o cooldown no canto da tela.",
+      "mirrors": {
+        "title": "Mirrors: dois cliques e o cooldown está ao seu lado",
+        "text": "Clique num ícone do Tibia e clique onde quer ver. A cópia fica ao vivo, do tamanho que você escolher. Serve para magia, colar, anel, battle list ou qualquer parte da tela.",
+        "try": "Teste aqui: clique num ícone da barra.",
+        "step1": "Clique no ícone",
+        "step2": "Clique no lugar",
+        "replay": "Ver a demonstração de novo",
+        "slots": {
+          "ring": "Espelhar o anel",
+          "fire": "Espelhar a magia de fogo",
+          "ice": "Espelhar a magia de gelo",
+          "storm": "Espelhar a magia de energia",
+          "heal": "Espelhar a cura",
+          "rage": "Espelhar o buff de ataque"
+        }
+      },
+      "timers": {
+        "title": "Timers na mesma tecla da magia",
+        "text": "Escreva “Utito Tempo 10s” e escolha a tecla. Ela lança a magia no Tibia e começa a contagem na tela, com aviso antes de acabar e voz, se você quiser.",
+        "done": "acabou"
+      },
+      "snap": {
+        "title": "Snap: do jogo para o Discord",
+        "text": "Tirou o screenshot no Tibia? Um atalho copia a imagem, inteira ou só o pedaço que você recortar. Aí é só colar.",
+        "chat": "Conversar em #hunts",
+        "copied": "Screenshot copiado",
+        "pasted": "Colado. Enter para enviar"
+      },
+      "facts": [
+        {
+          "title": "O clique atravessa",
+          "text": "Depois de prontos, os mirrors não atrapalham: o clique vai direto para o Tibia."
+        },
+        {
+          "title": "Um preset por situação",
+          "text": "Um para hunt, outro para boss. Troque com um atalho."
+        },
+        {
+          "title": "Some quando você sai",
+          "text": "Foi para o navegador? Mirrors e timers somem e voltam junto com o Tibia."
+        },
+        {
+          "title": "Só imagem",
+          "text": "O Windows desenha a cópia. O app não lê, não salva e não envia o que aparece nela."
+        }
+      ]
     },
     "video": {
       "eyebrow": "Em 29 segundos",
@@ -3214,7 +3265,7 @@
       "items": [
         {
           "title": "Nunca toca no Tibia",
-          "text": "Não lê memória, não captura a tela e não manda teclas. Só lê arquivos que o cliente já salva."
+          "text": "Não lê memória, não injeta código e não manda teclas nem cliques. Os mirrors são uma cópia que o próprio Windows desenha: a imagem nunca passa pelo app."
         },
         {
           "title": "Só seus personagens verificados",
@@ -3232,15 +3283,19 @@
       "safety": [
         {
           "q": "É seguro usar o Companion junto com o Tibia?",
-          "a": "Ele foi feito para ficar longe do jogo. Não abre o processo do Tibia, não lê a memória, não injeta código, não captura a tela e não manda teclas ou cliques. Só lê duas coisas: os arquivos de imagem que o próprio cliente grava na pasta de screenshots e o texto que você copia do Hunt Analyser."
+          "a": "Ele foi feito para não mexer no jogo. Não abre o processo do Tibia, não lê a memória, não injeta código e não manda teclas ou cliques. Ele lê os screenshots que o próprio cliente grava, o texto que você copia do Hunt Analyser, e o título e o tamanho da janela do Tibia. Para os atalhos, reconhece só as teclas que você configurou: nada do que você digita é guardado ou enviado."
+        },
+        {
+          "q": "Os mirrors leem a tela do jogo?",
+          "a": "Não. O Windows desenha a cópia dentro da janela do mirror, e a imagem nunca chega ao app. Por isso ele não reconhece nada, não salva nada e não dispara nada por causa do que aparece ali."
         },
         {
           "q": "Isso vai contra as regras do Tibia?",
-          "a": "As regras do Tibia proíbem usar programas não oficiais para jogar ou manipular o cliente. O Companion não joga, não automatiza nada e não mexe no cliente. Auto Screenshots e copiar o Hunt Analyser são recursos do próprio jogo, e o app só lê o resultado deles, como um visualizador de imagens faria. O TibiaRise não é afiliado à CipSoft e não fala em nome dela: na dúvida, as regras oficiais valem sempre."
+          "a": "As regras do Tibia proíbem usar programas não oficiais para jogar ou manipular o cliente. O Companion não joga, não automatiza nada e não mexe no cliente: os mirrors só mostram o que já está na sua tela, e os timers só começam quando você aperta a tecla. O TibiaRise não é afiliado à CipSoft e não fala em nome dela: na dúvida, as regras oficiais valem sempre."
         },
         {
           "q": "Posso tomar ban por usar?",
-          "a": "Não temos como garantir nada em nome da CipSoft ou do BattlEye. O que garantimos é o que o app faz: ele não faz nada do que ferramentas anti-cheat procuram, como ler memória, injetar código ou controlar o personagem. Para o jogo, é como abrir a pasta de screenshots no Explorador de Arquivos."
+          "a": "Não temos como garantir nada em nome da CipSoft ou do BattlEye. O que garantimos é o que o app faz: ele não lê memória, não injeta código e não controla o personagem. Os mirrors usam um recurso do próprio Windows, o mesmo das prévias do Alt+Tab."
         },
         {
           "q": "O app vê minha senha, minha conta ou meu chat?",
@@ -3256,6 +3311,14 @@
         {
           "q": "Funciona no Mac ou no Linux?",
           "a": "Por enquanto, só no Windows 10 e 11. Mac e Linux estão nos planos."
+        },
+        {
+          "q": "Mirrors e timers funcionam em tela cheia?",
+          "a": "Sim, com DirectX 11 ou 12 escolhido nas opções do Tibia. Em janela também funcionam. Só não aparecem na tela cheia do OpenGL."
+        },
+        {
+          "q": "O timer sabe se a magia falhou?",
+          "a": "Não. Ele começa quando você aperta a tecla, mesmo que a magia não saia, e não sabe do Momentum. Para ver o cooldown real, use um mirror do ícone da magia."
         },
         {
           "q": "Preciso deixar o app aberto?",
