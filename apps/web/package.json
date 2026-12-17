@@ -56,6 +56,7 @@
     "next-intl": "^4.13.7",
     "next-themes": "^0.4.4",
     "posthog-js": "^1.464.0",
+    "posthog-node": "^5.74.0",
     "react": "19.0.0",
     "react-day-picker": "^9.8.1",
     "react-dom": "19.0.0",

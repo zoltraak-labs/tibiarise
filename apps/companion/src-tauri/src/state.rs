@@ -112,6 +112,11 @@ impl Inner {
             hint,
             version: version.to_string(),
             server_url: server_url.to_string(),
+            snap_hotkey: self.settings.snap_hotkey.clone(),
+            snap_region_hotkey: self.settings.snap_region_hotkey.clone(),
+            mirrors_hotkey: self.settings.mirrors_hotkey.clone(),
+            editor_hotkey: self.settings.editor_hotkey.clone(),
+            overlays_follow_tibia: self.settings.overlays_follow_tibia,
         }
     }
 }
@@ -158,6 +163,11 @@ pub struct UiState {
     pub hint: Option<&'static str>,
     pub version: String,
     pub server_url: String,
+    pub snap_hotkey: String,
+    pub snap_region_hotkey: String,
+    pub mirrors_hotkey: String,
+    pub editor_hotkey: String,
+    pub overlays_follow_tibia: bool,
 }
 
 #[cfg(test)]

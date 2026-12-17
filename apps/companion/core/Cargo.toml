@@ -8,7 +8,7 @@ license.workspace = true
 
 [dependencies]
 anyhow = "1"
-arboard = { version = "3.7", default-features = false }
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde", "std"] }
 clipboard-master = "4.1"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
@@ -29,6 +29,13 @@ windows = { version = "0.62.2", features = [
   "Foundation",
   "Foundation_Collections",
   "Globalization",
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Media_Audio",
+  "Win32_Media_Speech",
+  "Win32_System_Com",
+  "Win32_UI_WindowsAndMessaging",
   "Graphics_Imaging",
   "Media_Ocr",
   "Storage",

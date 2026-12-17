@@ -27,6 +27,43 @@ pub struct Settings {
     pub preferred_solo_hunt_name: Option<String>,
     /// Only changed for development against a local server.
     pub server_url: Option<String>,
+    /// Global hotkey for Snap. Empty turns it off.
+    pub snap_hotkey: String,
+    /// Global hotkey that hides or shows every mirror. Empty turns it off.
+    pub mirrors_hotkey: String,
+    /// Global hotkey that opens and closes the mirror editor. Empty turns it
+    /// off.
+    pub editor_hotkey: String,
+    /// Global hotkey for Snap with a drawn area. Empty turns it off.
+    pub snap_region_hotkey: String,
+    /// Party Live: tell the party this player is connected.
+    pub live_share: bool,
+    /// The party whose members the overlay shows. None: no overlay.
+    pub live_party_id: Option<String>,
+    /// Play a sound when someone drops.
+    pub live_alert: bool,
+    /// 0 to 100.
+    pub live_volume: u8,
+    /// Seconds a member stays offline before the alert.
+    pub live_grace_secs: u32,
+    /// Overlay opacity, 30 to 100.
+    pub live_opacity: u8,
+    /// The overlay ignores moves.
+    pub live_locked: bool,
+    pub live_position: Option<(i32, i32)>,
+    /// Show the party list in a small window over the game.
+    pub live_overlay: bool,
+    /// Where the list of running timers sits over the game.
+    pub timers_position: Option<(i32, i32)>,
+    /// The list shows only the name and the time, with no bar.
+    pub timers_numbers_only: bool,
+    /// 0 to 100.
+    pub timers_volume: u8,
+    /// Pressing a running timer's hotkey starts it over instead of pausing.
+    pub timers_restart: bool,
+    /// Mirrors and the party overlay only show while Tibia (or the
+    /// companion) is the window in front.
+    pub overlays_follow_tibia: bool,
 }
 
 impl Default for Settings {
@@ -42,6 +79,24 @@ impl Default for Settings {
             preferred_party_hunt_name: None,
             preferred_solo_hunt_name: None,
             server_url: None,
+            snap_hotkey: "Ctrl+Shift+S".into(),
+            mirrors_hotkey: "Ctrl+Shift+H".into(),
+            editor_hotkey: "Ctrl+Shift+E".into(),
+            snap_region_hotkey: "Ctrl+Shift+D".into(),
+            live_share: true,
+            live_party_id: None,
+            live_alert: true,
+            live_volume: 70,
+            live_grace_secs: 3,
+            live_opacity: 92,
+            live_locked: false,
+            live_position: None,
+            live_overlay: true,
+            timers_position: None,
+            timers_numbers_only: false,
+            timers_volume: 80,
+            timers_restart: true,
+            overlays_follow_tibia: true,
         }
     }
 }

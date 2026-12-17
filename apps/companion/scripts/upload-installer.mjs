@@ -1,5 +1,6 @@
-// Uploads the Windows installer built by `tauri build` to Vercel Blob, so the
-// site can link to it while the GitHub repository stays private.
+// Publishes the Windows installer built by `tauri build` on
+// downloads.tibiarise.app (a Cloudflare R2 bucket), so the site can link to
+// it while the GitHub repository stays private.
 //
 // Three files:
 // - companion/TibiaRise-Companion-x64-setup.exe: the stable link the site's
@@ -12,27 +13,36 @@
 //   The signature comes from the .sig that `tauri build` writes next to the
 //   installer when TAURI_SIGNING_PRIVATE_KEY is set.
 //
-// Needs BLOB_READ_WRITE_TOKEN (the site's Blob store). Optional
-// RELEASE_NOTES goes into the manifest. Run from the repo root after the
-// build: node apps/companion/scripts/upload-installer.mjs
+// Apps up to 0.2.1 only know the old manifest on Vercel Blob. While
+// BLOB_READ_WRITE_TOKEN is set, the same manifest goes there too, pointing at
+// the installer on R2. Remove the secret once nobody runs those versions.
+//
+// Needs the R2_* settings named in r2-upload.mjs. Optional RELEASE_NOTES goes
+// into the manifest. Run from the repo root after the build:
+// node apps/companion/scripts/upload-installer.mjs
 
 import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { put } from "@vercel/blob";
+import { createR2Upload, readR2Config } from "./r2-upload.mjs";
 import { buildManifest } from "./update-manifest.mjs";
 
+const PUBLIC_URL = "https://downloads.tibiarise.app";
 const STABLE_PATH = "companion/TibiaRise-Companion-x64-setup.exe";
 const STABLE_CACHE_SECONDS = 5 * 60;
+// A re-run of the same version replaces its file, so not forever.
+const VERSIONED_CACHE_SECONDS = 60 * 60;
 const MANIFEST_PATH = "companion/latest.json";
 const MANIFEST_CACHE_SECONDS = 60;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-if (!process.env.BLOB_READ_WRITE_TOKEN) {
-  console.error(
-    "BLOB_READ_WRITE_TOKEN is not set. Add the site's Blob store token as a repository secret.",
-  );
+let upload;
+try {
+  upload = createR2Upload(readR2Config(process.env));
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
 
@@ -67,41 +77,51 @@ try {
   process.exit(1);
 }
 
-const upload = (pathname, cacheControlMaxAge) =>
-  put(pathname, installer, {
-    access: "public",
-    addRandomSuffix: false,
-    // A re-run of the same version replaces its files.
-    allowOverwrite: true,
+const versionedPath = `companion/v${version}/TibiaRise-Companion-${version}-x64-setup.exe`;
+const uploadInstaller = (path, seconds) =>
+  upload(path, installer, {
     contentType: "application/vnd.microsoft.portable-executable",
-    multipart: true,
-    ...(cacheControlMaxAge ? { cacheControlMaxAge } : {}),
+    cacheControl: `public, max-age=${seconds}`,
   });
 
-const versioned = await upload(
-  `companion/v${version}/TibiaRise-Companion-${version}-x64-setup.exe`,
-);
-const stable = await upload(STABLE_PATH, STABLE_CACHE_SECONDS);
+await uploadInstaller(versionedPath, VERSIONED_CACHE_SECONDS);
+await uploadInstaller(STABLE_PATH, STABLE_CACHE_SECONDS);
 
 const manifest = buildManifest({
   version,
   notes: process.env.RELEASE_NOTES,
   publishedAt: new Date(),
   signature,
-  url: versioned.url,
+  url: `${PUBLIC_URL}/${versionedPath}`,
 });
-const latest = await put(MANIFEST_PATH, JSON.stringify(manifest, null, 2), {
-  access: "public",
-  addRandomSuffix: false,
-  allowOverwrite: true,
+const manifestText = JSON.stringify(manifest, null, 2);
+await upload(MANIFEST_PATH, manifestText, {
   contentType: "application/json",
-  cacheControlMaxAge: MANIFEST_CACHE_SECONDS,
+  cacheControl: `public, max-age=${MANIFEST_CACHE_SECONDS}`,
 });
 
+const links = [
+  ["Stable download", `${PUBLIC_URL}/${STABLE_PATH}`],
+  ["This version", `${PUBLIC_URL}/${versionedPath}`],
+  ["Updater manifest", `${PUBLIC_URL}/${MANIFEST_PATH}`],
+];
+if (process.env.BLOB_READ_WRITE_TOKEN) {
+  const old = await put(MANIFEST_PATH, manifestText, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    cacheControlMaxAge: MANIFEST_CACHE_SECONDS,
+  });
+  links.push(["Manifest for apps up to 0.2.1", old.url]);
+} else {
+  console.warn(
+    "BLOB_READ_WRITE_TOKEN is not set: apps up to 0.2.1 will not see this version.",
+  );
+}
+
 console.log(`Uploaded ${installers[0]} (${installer.length} bytes)`);
-console.log(`Stable:    ${stable.url}`);
-console.log(`Versioned: ${versioned.url}`);
-console.log(`Manifest:  ${latest.url}`);
+for (const [label, url] of links) console.log(`${label}: ${url}`);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(
@@ -109,9 +129,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     [
       `### TibiaRise Companion v${version}`,
       "",
-      `- Stable download (set NEXT_PUBLIC_COMPANION_DOWNLOAD_URL to this): ${stable.url}`,
-      `- This version: ${versioned.url}`,
-      `- Updater manifest (the app reads this): ${latest.url}`,
+      ...links.map(([label, url]) => `- ${label}: ${url}`),
       "",
     ].join("\n"),
   );
