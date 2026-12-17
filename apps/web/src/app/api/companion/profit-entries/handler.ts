@@ -2,6 +2,7 @@ import { extractSessionData } from "@tibiarise/shared";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { soloSessionKey } from "@/domains/companion/solo-session-key";
+import { trackServer } from "@/lib/analytics-server";
 import { findCharacterIdByName } from "@/lib/character-name";
 import {
   type AuthenticatedDevice,
@@ -29,6 +30,8 @@ type ProfitEntriesDependencies = {
   db: Pick<typeof prisma, "character" | "profitEntry" | "$queryRaw">;
   authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
   tibiaCoinPrice: (world: string) => Promise<bigint | null>;
+  /** Product analytics: a new entry was saved for this account. */
+  onSaved?: (userId: string) => void;
 };
 
 /**
@@ -40,6 +43,7 @@ export function createProfitEntriesPost({
   db,
   authenticate,
   tibiaCoinPrice,
+  onSaved,
 }: ProfitEntriesDependencies) {
   return async function POST(request: Request) {
     const device = await authenticate(request);
@@ -110,6 +114,7 @@ export function createProfitEntriesPost({
         },
         select: { id: true },
       });
+      onSaved?.(device.userId);
       return NextResponse.json(
         { status: "accepted", id: entry.id },
         { status: 201 },
@@ -127,4 +132,10 @@ export const POST = createProfitEntriesPost({
   db: prisma,
   authenticate: (request) => authenticateDevice(request, prisma),
   tibiaCoinPrice: getTibiaCoinPrice,
+  onSaved: (userId) =>
+    trackServer(userId, "hunt_logged", {
+      surface: "companion",
+      source: "companion",
+      context: "solo",
+    }),
 });

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { trackServer } from "@/lib/analytics-server";
 import { prisma } from "@/lib/db";
 import {
   createProfitSchema,
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     const character = await prisma.character.findUnique({
       where: { id: characterId },
-      select: { world: true, user: { select: { email: true } } },
+      select: { world: true, user: { select: { id: true, email: true } } },
     });
 
     if (!character || character.user?.email !== session.user.email) {
@@ -79,6 +80,11 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    trackServer(character.user.id, "hunt_logged", {
+      surface: "dashboard",
+      source: "site",
+      context: "solo",
+    });
     return NextResponse.json(serializeProfitEntry(profitEntry), {
       status: 201,
     });

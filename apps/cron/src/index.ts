@@ -10,6 +10,7 @@ import { executeCommand, parseBerlinHours } from "./lib/runner";
 import { runMergeDuplicates } from "./merge-duplicate-characters";
 import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { runPetFeed } from "./pet-feed";
+import { runProductSnapshot } from "./product-snapshot";
 import { seedPlayersExperience } from "./seed-experience";
 import { computeWorldRankings } from "./world-rankings";
 
@@ -25,6 +26,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       renames: mergeRenamedCharacters,
       backfill: backfillSnapshots,
       "merge-duplicates": runMergeDuplicates,
+      snapshot: () => runProductSnapshot(posthog),
     },
     log,
     posthog,

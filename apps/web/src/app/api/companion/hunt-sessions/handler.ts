@@ -5,6 +5,7 @@ import {
   persistHuntSession,
 } from "@/domains/party-tracking/persist-hunt-session";
 import { huntSessionKey } from "@/domains/party-tracking/session-key";
+import { trackServer } from "@/lib/analytics-server";
 import {
   type AuthenticatedDevice,
   authenticateDevice,
@@ -20,6 +21,8 @@ const bodySchema = z.object({
 type HuntSessionsDependencies = {
   db: Pick<typeof prisma, "partyMember" | "huntSession">;
   authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
+  /** Product analytics: a new session was saved for this account. */
+  onSaved?: (userId: string) => void;
 };
 
 /**
@@ -30,6 +33,7 @@ type HuntSessionsDependencies = {
 export function createHuntSessionsPost({
   db,
   authenticate,
+  onSaved,
 }: HuntSessionsDependencies) {
   return async function POST(request: Request) {
     const device = await authenticate(request);
@@ -76,6 +80,7 @@ export function createHuntSessionsPost({
         { huntName, rawSessionData },
         { sessionKey },
       )) as { id: string };
+      onSaved?.(device.userId);
       return NextResponse.json(
         { status: "accepted", id: session.id },
         { status: 201 },
@@ -95,4 +100,10 @@ export function createHuntSessionsPost({
 export const POST = createHuntSessionsPost({
   db: prisma,
   authenticate: (request) => authenticateDevice(request, prisma),
+  onSaved: (userId) =>
+    trackServer(userId, "hunt_logged", {
+      surface: "companion",
+      source: "companion",
+      context: "party",
+    }),
 });
