@@ -1,14 +1,14 @@
 /**
- * The Windows installer lives in the site's Vercel Blob store. The release
+ * The Windows installer lives on downloads.tibiarise.app (R2). The release
  * workflow overwrites this same path on every version (5-minute cache), so
  * the link never changes. NEXT_PUBLIC_COMPANION_DOWNLOAD_URL can point
  * elsewhere, e.g. for a test build.
  */
 export const COMPANION_DOWNLOAD_URL =
   process.env.NEXT_PUBLIC_COMPANION_DOWNLOAD_URL ||
-  "https://ayfukl2ruksosunb.public.blob.vercel-storage.com/companion/TibiaRise-Companion-x64-setup.exe";
+  "https://downloads.tibiarise.app/companion/TibiaRise-Companion-x64-setup.exe";
 
-/** Fallbacks when the release can't be read (the Blob store is unreachable). */
+/** Fallbacks when the release can't be read (the download host is unreachable). */
 export const COMPANION_VERSION = "0.2.0";
 export const COMPANION_SIZE = "16 MB";
 

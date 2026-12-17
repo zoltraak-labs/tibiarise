@@ -108,12 +108,13 @@ TIBIARISE_SERVER_URL=http://localhost:3000 npm run tauri dev --workspace=@tibiar
 - `core/` holds the logic and its tests: `cd apps/companion && cargo test --workspace`. The OCR test runs on real models when `OCRS_MODELS_DIR` points to an absolute path to `src-tauri/resources/models`.
 - `src-tauri/` is the desktop shell, and `src/` holds the React windows.
 - `npm run dev --workspace=@tibiarise/companion` runs the windows in a plain browser, on any system, with a drawn stand-in for Tibia (`src/dev`). `?view=editor` is the mirror editor and `?partyLive` turns that flag on.
-- Releases are built by `.github/workflows/companion-release.yml` on `windows-latest`. Run it by hand or push a `companion-v*` tag. It creates a draft GitHub release and uploads the installer to the site's Vercel Blob store (`scripts/upload-installer.mjs`), which needs the `BLOB_READ_WRITE_TOKEN` repository secret.
-- The site's download button reads `NEXT_PUBLIC_COMPANION_DOWNLOAD_URL`. Point it at the stable Blob link the workflow prints (`…/companion/TibiaRise-Companion-x64-setup.exe`). It is overwritten on every release and cached for 5 minutes.
+- Releases are built by `.github/workflows/companion-release.yml` on `windows-latest`. Run it by hand or push a `companion-v*` tag. It creates a draft GitHub release and publishes the installer on `downloads.tibiarise.app`, a Cloudflare R2 bucket (`scripts/upload-installer.mjs`). It needs the repository variables `R2_ACCOUNT_ID` and `R2_DOWNLOADS_BUCKET` and the secrets `R2_DOWNLOADS_ACCESS_KEY_ID` and `R2_DOWNLOADS_SECRET_ACCESS_KEY`, from a token limited to that bucket.
+- The site's download button points at `https://downloads.tibiarise.app/companion/TibiaRise-Companion-x64-setup.exe`, overwritten on every release and cached for 5 minutes. `NEXT_PUBLIC_COMPANION_DOWNLOAD_URL` points it elsewhere, for example at a test build.
+- Apps up to 0.2.1 look for updates on the old Vercel Blob store. While the secret `BLOB_READ_WRITE_TOKEN` exists, each release updates that manifest too. Keep the store until nobody runs those versions.
 
 ### Updates
 
-The installed app checks `companion/latest.json` in the site's Blob store a minute after it starts and every 6 hours, verifies the update with the public key in `tauri.conf.json`, and installs it (a small progress window, then the app restarts). It waits while the hunt popup is open. Debug builds don't check.
+The installed app checks `https://downloads.tibiarise.app/companion/latest.json` a minute after it starts and every 6 hours, verifies the update with the public key in `tauri.conf.json`, and installs it (a small progress window, then the app restarts). It waits while the hunt popup is open. Debug builds don't check.
 
 - The release workflow signs the installer with `TAURI_SIGNING_PRIVATE_KEY` (a repository secret, plus `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` if the key has a password) and `scripts/upload-installer.mjs` uploads the manifest last. The build fails without the key.
 - Losing that key means installed apps can never update again. Generate a new pair with `npm exec --workspace=@tibiarise/companion tauri signer generate`, put the public key in `tauri.conf.json`, and ask everyone to reinstall.
