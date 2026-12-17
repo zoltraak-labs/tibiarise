@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { reportCompanionActivity } from "@/domains/analytics/activity";
 import {
   type AcceptEventsContext,
   acceptEventBatch,
   type EventResult,
   MAX_EVENTS_PER_BATCH,
 } from "@/domains/companion";
+import { trackServer } from "@/lib/analytics-server";
 import {
   type AuthenticatedDevice,
   authenticateDevice,
@@ -32,6 +34,13 @@ type EventsRouteDependencies = {
   limit: (key: string) => Promise<RateLimitResult>;
   /** One structured line per batch, so support can see what a device sent. */
   log?: (line: Record<string, unknown>) => void;
+  /** Product analytics: told about the real (non-import) events of a batch. */
+  report?: (input: {
+    userId: string;
+    deviceId: string;
+    appVersion: string | null;
+    eventTypes: string[];
+  }) => Promise<void>;
 };
 
 function batchSummary(deviceId: string, results: EventResult[]) {
@@ -53,6 +62,7 @@ export function createEventsPost({
   authenticate,
   limit,
   log = (line) => console.info(JSON.stringify(line)),
+  report,
 }: EventsRouteDependencies) {
   return async function POST(request: Request) {
     const device = await authenticate(request);
@@ -89,13 +99,28 @@ export function createEventsPost({
     });
     log(batchSummary(device.id, results));
 
+    const appVersion =
+      request.headers.get("x-companion-version")?.slice(0, 32) ?? null;
     await db.companionDevice.update({
       where: { id: device.id },
       data: {
         lastSeenAt: new Date(now()),
-        appVersion: request.headers.get("x-companion-version")?.slice(0, 32),
+        appVersion: appVersion ?? undefined,
       },
     });
+
+    // Analytics never decides the answer: a failure here is only logged.
+    const eventTypes = parsed.data.events.flatMap((event, index) =>
+      results[index]?.status === "accepted" && !event.backfill
+        ? [event.type]
+        : [],
+    );
+    await report?.({
+      userId: device.userId,
+      deviceId: device.id,
+      appVersion,
+      eventTypes,
+    }).catch((error) => console.error("Companion activity failed", error));
 
     return NextResponse.json({ results }, { status: 200 });
   };
@@ -106,4 +131,6 @@ export const POST = createEventsPost({
   now: Date.now,
   authenticate: (request) => authenticateDevice(request, prisma),
   limit: (key) => rateLimit(key, 60, 60_000),
+  report: (input) =>
+    reportCompanionActivity({ db: prisma, track: trackServer }, input),
 });

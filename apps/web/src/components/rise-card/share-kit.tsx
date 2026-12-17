@@ -99,7 +99,6 @@ export function ImageActions({
   const [sharing, setSharing] = useState(false);
 
   const share = async () => {
-    track("share_action", { surface, action: "share" });
     setSharing(true);
     const outcome = await shareImage({
       image: imageUrl,
@@ -108,6 +107,9 @@ export function ImageActions({
       title,
     });
     setSharing(false);
+    if (outcome !== "cancelled") {
+      track("share_action", { surface, action: "share", outcome });
+    }
     if (outcome === "copied") toast.success(t("linkCopied"));
     if (outcome === "failed") toast.error(t("shareFailed"));
   };

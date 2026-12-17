@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { CountUp } from "@/components/shared/count-up";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
-import { track } from "@/lib/analytics";
+import { trackToolUsedOnce } from "@/lib/analytics";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -114,7 +114,7 @@ export default function LootSplitView() {
       return;
     }
     setSessionData(parsed);
-    track("tool_used", { tool: "loot_split" });
+    trackToolUsedOnce("loot_split");
     setExpenses({});
     setRemovedPlayerNames([]);
     setPlayerMappings({});
@@ -146,7 +146,7 @@ export default function LootSplitView() {
       return;
     }
     setSessionData(parsed);
-    track("tool_used", { tool: "loot_split" });
+    trackToolUsedOnce("loot_split");
     setExpenses({});
     setRemovedPlayerNames([]);
     setPlayerMappings({});

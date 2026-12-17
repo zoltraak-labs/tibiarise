@@ -179,9 +179,9 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
       }
     };
 
-  const closeGuide = () => {
+  const closeGuide = (how: "completed" | "skipped") => {
     focusNext.current = "reopen";
-    onboarding.dismiss();
+    onboarding.dismiss(how);
   };
 
   return (
@@ -225,7 +225,7 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
             current={pet ? { species: pet.species, name: pet.name } : null}
             open={onboarding.view.showWelcome}
             onStart={onboarding.start}
-            onSkip={onboarding.dismiss}
+            onSkip={() => onboarding.dismiss("skipped")}
             onClosed={() =>
               document
                 .getElementById(
@@ -242,7 +242,7 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
           <OnboardingWelcome
             open={onboarding.view.showWelcome}
             onStart={onboarding.start}
-            onSkip={onboarding.dismiss}
+            onSkip={() => onboarding.dismiss("skipped")}
             onClosed={() =>
               document
                 .getElementById(
@@ -286,8 +286,8 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
               <OnboardingChecklist
                 key="onboarding"
                 view={onboarding.view}
-                onSkip={closeGuide}
-                onFinish={closeGuide}
+                onSkip={() => closeGuide("skipped")}
+                onFinish={() => closeGuide("completed")}
                 headingRef={focusOnMount("heading")}
                 petName={
                   riselings && pet

@@ -43,7 +43,6 @@ export function StoryShare({
   }, [urls.story]);
 
   const share = async () => {
-    track("share_action", { surface: "retrospectibia", action: "share" });
     setBusy(true);
     setMessage("");
     const outcome = await shareImage({
@@ -53,6 +52,13 @@ export function StoryShare({
       title: t("title", { name }),
     });
     setBusy(false);
+    if (outcome !== "cancelled") {
+      track("share_action", {
+        surface: "retrospectibia",
+        action: "share",
+        outcome,
+      });
+    }
     if (outcome === "copied") setMessage(t("copied"));
     if (outcome === "failed") setMessage(t("failed"));
   };

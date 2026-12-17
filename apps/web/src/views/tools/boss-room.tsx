@@ -27,6 +27,7 @@ import {
   PARTICIPANT_HEARTBEAT_MS,
 } from "@/domains/boss-room";
 import { track } from "@/lib/analytics";
+import { ROOM_JOIN_VIA_KEY } from "@/lib/room-join-via";
 import { useGetUserCharacters } from "@/queries/user-data.query";
 
 const MECHANIC_COLORS = ["#FF8FC4", "#8C8DFF", "#F6D365"] as const;
@@ -299,7 +300,20 @@ export default function BossRoomView({ initialRoom }: BossRoomViewProps) {
         .then((next) => {
           if (!cancelled && next) {
             setSeat(next);
-            track("boss_room_joined", { via: "invite_link" });
+            // The host's own seat is not a join, and the room page opened by
+            // typing a code remembers that in the session.
+            if (!localStorage.getItem(`rise-host-${inviteCode}`)) {
+              let via: "code" | "invite_link" = "invite_link";
+              try {
+                if (sessionStorage.getItem(ROOM_JOIN_VIA_KEY) === "code") {
+                  via = "code";
+                }
+                sessionStorage.removeItem(ROOM_JOIN_VIA_KEY);
+              } catch {
+                // Storage blocked: counted as an invite link.
+              }
+              track("boss_room_joined", { via });
+            }
           }
         })
         .catch(() => {});

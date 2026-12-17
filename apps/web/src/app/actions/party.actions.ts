@@ -28,6 +28,7 @@ import {
   persistHuntSession,
 } from "@/domains/party-tracking/persist-hunt-session";
 import { allocatePublicPartySlug } from "@/domains/party-tracking/public-party-slug";
+import { trackServer } from "@/lib/analytics-server";
 import { prisma } from "@/lib/db";
 import { signInviteToken } from "@/lib/jwt";
 import { serializeBigInt } from "@/lib/serialize";
@@ -279,12 +280,20 @@ export async function acceptInvite(
           isLeader: false,
         },
       });
-      return { id: current.id, name: current.name };
+      return {
+        id: current.id,
+        name: current.name,
+        memberCount: current.members.length + 1,
+      };
     });
     if (!party) return failure("NOT_FOUND");
 
+    trackServer(access.userId, "party_joined", {
+      surface: "dashboard",
+      member_count: party.memberCount,
+    });
     revalidatePath("/dashboard/party");
-    return succeed(party);
+    return succeed({ id: party.id, name: party.name });
   } catch (error) {
     // The unique indexes on PartyMember back the check above.
     if (
@@ -391,6 +400,11 @@ export async function addHuntSession(
       });
     }
 
+    trackServer(access.userId, "hunt_logged", {
+      surface: "dashboard",
+      source: "site",
+      context: "party",
+    });
     revalidatePath(`/dashboard/party/${partyId}`);
     return succeed(serializeBigInt(session));
   } catch (error) {
@@ -447,6 +461,10 @@ export async function addDrop(
     data: dropCreateData(partyId, parsed.data),
   });
 
+  trackServer(access.userId, "party_drop_added", {
+    surface: "dashboard",
+    currency: drop.currency,
+  });
   revalidatePath(`/dashboard/party/${partyId}`);
   return succeed(serializeBigInt(drop));
 }

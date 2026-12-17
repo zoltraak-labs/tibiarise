@@ -12,6 +12,7 @@ import {
 } from "@/domains/boss-room";
 import { useRouter } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
+import { ROOM_JOIN_VIA_KEY } from "@/lib/room-join-via";
 
 interface DraftMechanic {
   name: string;
@@ -132,7 +133,12 @@ export default function BossCompanionView() {
       toast.error(tl("joinError"));
       return;
     }
-    track("boss_room_joined", { via: "code" });
+    // The room page sends boss_room_joined once the seat is confirmed.
+    try {
+      sessionStorage.setItem(ROOM_JOIN_VIA_KEY, "code");
+    } catch {
+      // Storage blocked: the join is then counted as an invite link.
+    }
     router.push(`/tools/boss-companion/${ROOM_CODE_PREFIX}${suffix}`);
   };
 

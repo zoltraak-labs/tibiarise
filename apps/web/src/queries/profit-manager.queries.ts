@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { track } from "@/lib/analytics";
 import type { UnifiedProfitResult } from "@/services/profit/get-unified-profit";
 
 export interface ProfitEntry {
@@ -158,14 +157,6 @@ export const useAddProfitEntry = () => {
     mutationFn: (profitEntry: AddProfitEntryParams) =>
       addNewProfitEntry(profitEntry),
     retry: false,
-    onSuccess: (_data, entry) =>
-      track("profit_entry_added", {
-        source: "site",
-        has_xp: Boolean(entry.xpGained),
-        has_duration: entry.huntDuration > 0,
-        with_prey_or_boost:
-          Number(entry.preyCardsUsed) > 0 || Number(entry.boostsValue) > 0,
-      }),
     onError: (error) => {
       toast.error(
         error instanceof ProfitEntryError &&

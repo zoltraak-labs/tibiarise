@@ -25,6 +25,7 @@ function createHarness(
       renames: async () => ({ success: true }),
       backfill: async () => ({ success: true }),
       "merge-duplicates": async () => ({ success: true }),
+      snapshot: async () => ({ success: true }),
       ...jobs,
     },
     log: (record) => logs.push(record),
