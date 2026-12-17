@@ -55,4 +55,38 @@ const emailCodeProvider = Credentials({
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   providers: [...authConfig.providers, emailCodeProvider, ...devLoginProviders],
+  callbacks: {
+    ...authConfig.callbacks,
+    // Runs once per sign-in, on the server, before any page can upsert the
+    // User row, so "no row yet" reliably means the account is being created.
+    // Only the boolean reaches the client (signup_completed analytics).
+    async jwt({ token, trigger, user }) {
+      if (trigger === "signIn" && user?.email) {
+        const { prisma } = await import("@/lib/db");
+        const existing = await prisma.user.findUnique({
+          where: { email: user.email },
+          select: { id: true },
+        });
+        token.newAccount = !existing;
+      }
+      return token;
+    },
+    session({ session, token }) {
+      session.newAccount = token.newAccount === true;
+      return session;
+    },
+  },
 });
+
+declare module "next-auth" {
+  interface Session {
+    /** True for the whole session that created the account. */
+    newAccount?: boolean;
+  }
+}
+
+declare module "@auth/core/jwt" {
+  interface JWT {
+    newAccount?: boolean;
+  }
+}

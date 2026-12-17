@@ -40,6 +40,7 @@ export async function GET() {
   return NextResponse.json(
     {
       id: await analyticsId(email, secret),
+      newAccount: session?.newAccount === true,
       traits: user
         ? buildAnalyticsTraits({
             verifiedCharacters: user.characters,

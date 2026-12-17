@@ -20,6 +20,7 @@ const SITEMAP: { key: string; links: FooterLink[] }[] = [
       { key: "streamers", href: "/streamers" },
       { key: "companion", href: "/companion" },
       { key: "partners", href: "/partners" },
+      { key: "retrospectibia", href: "/retrospectibia" },
     ],
   },
   {

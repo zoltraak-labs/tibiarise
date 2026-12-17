@@ -5,14 +5,17 @@ import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { hatchPetOnVerification } from "@/domains/pet/hatch";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
+import { captureRouteError } from "@/lib/server-errors";
 import type { TibiaDataCharacter } from "@/models/tibia-data.model";
 import { revalidateCharacterNames } from "@/services/character/character-cache";
 import { notifyCharacterIndexing } from "@/services/indexnow/notify-character-indexing";
 import { levelExperience } from "@/utils/level-formulae";
 import { findCharacterForVerification } from "./find-character";
 
-// TibiaData is capped at 5s below; the rest covers the database work.
+// TibiaData gets two attempts of 5s below; the rest covers the database work.
 export const maxDuration = 30;
+
+const ROUTE_PATH = "/api/verify-character/[id]";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -97,7 +100,7 @@ export async function GET(
 
 // PUT - Validate verification code (check character comment)
 export async function PUT(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -141,13 +144,28 @@ export async function PUT(
 
     // Fetch character data from TibiaData API
     const requestedName = verification.characterName.trim();
+    const tibiaDataUrl = tibiaDataEndpoint.character(
+      requestedName,
+      TIBIA_DATA_API_URL,
+    );
     const tibiaDataStart = Date.now();
     let response: Response;
     try {
-      response = await fetch(
-        tibiaDataEndpoint.character(requestedName, TIBIA_DATA_API_URL),
-        { signal: AbortSignal.timeout(5000) },
-      );
+      response = await fetch(tibiaDataUrl, {
+        signal: AbortSignal.timeout(5000),
+      });
+      // One retry covers a short gateway failure.
+      if (response.status >= 500) {
+        logStep(
+          `tibiadata ${response.status}, retrying`,
+          tibiaDataStart,
+          requestedName,
+        );
+        await response.body?.cancel();
+        response = await fetch(tibiaDataUrl, {
+          signal: AbortSignal.timeout(5000),
+        });
+      }
     } catch (error) {
       logStep("tibiadata failed", tibiaDataStart, requestedName);
       if (isAbortError(error)) {
@@ -159,8 +177,24 @@ export async function PUT(
       throw error;
     }
 
+    if (response.status === 404) {
+      return NextResponse.json(
+        { error: "Character not found on TibiaData" },
+        { status: 404 },
+      );
+    }
+
     if (!response.ok) {
-      throw new Error(`TibiaData API returned ${response.status}`);
+      logStep(`tibiadata ${response.status}`, tibiaDataStart, requestedName);
+      const body = await response.text().catch(() => "");
+      const error = new Error(
+        `TibiaData API returned ${response.status} for ${tibiaDataUrl}: ${body.slice(0, 200)}`,
+      );
+      captureRouteError(error, request, ROUTE_PATH);
+      return NextResponse.json(
+        { error: "tibiaDataUnavailable" },
+        { status: 502 },
+      );
     }
 
     let data: TibiaDataCharacterResponse;
@@ -196,7 +230,7 @@ export async function PUT(
         - Verification code: ${code}
       `);
       return NextResponse.json(
-        { error: "Comment does not contain verification code" },
+        { error: "commentMissingCode" },
         { status: 401 },
       );
     }
@@ -333,7 +367,14 @@ export async function PUT(
       throw error;
     }
 
-    revalidateCharacterNames([canonicalName, ...formerNames]);
+    // The verification is committed. A stale profile page must not turn it
+    // into a failure for the user.
+    try {
+      revalidateCharacterNames([canonicalName, ...formerNames]);
+    } catch (error) {
+      console.error("Error revalidating verified character:", error);
+      captureRouteError(error, request, ROUTE_PATH);
+    }
 
     return NextResponse.json({
       message: "Verification code accepted. Character verified.",
@@ -341,6 +382,7 @@ export async function PUT(
     });
   } catch (error) {
     console.error("Error validating verification:", error);
+    captureRouteError(error, request, ROUTE_PATH);
     return NextResponse.json(
       { error: "Failed to validate verification" },
       { status: 500 },
