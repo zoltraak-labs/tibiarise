@@ -3113,16 +3113,16 @@
   "CompanionLanding": {
     "meta": {
       "title": "TibiaRise Companion: your Tibia, tracked for you",
-      "description": "A free Windows app that turns Tibia's auto screenshots into a profile timeline, live stream alerts and saved hunts. It never touches the client."
+      "description": "A free Windows app with Mirrors, Timers and Snap on top of Tibia, a profile timeline, stream alerts and saved hunts. It never sends keys to the game."
     },
     "hero": {
-      "eyebrow": "New · for Windows",
+      "eyebrow": "New in 0.4: Mirrors, Timers and Snap",
       "title": "You play.",
       "titleAccent": "TibiaRise keeps score.",
-      "subtitle": "A small app that sits in the Windows tray. It reads the screenshots Tibia already saves and turns every level, boss and achievement into a timeline on your profile and an alert on your stream.",
+      "subtitle": "Put your cooldowns next to your character, count buffs on screen and copy screenshots with a hotkey. Meanwhile, every level, boss and achievement becomes a timeline on your profile and an alert on your stream.",
       "download": "Download for Windows",
       "watch": "Watch in 29 seconds",
-      "note": "Free · Windows 10 and 11 · never touches the Tibia client",
+      "note": "Free · Windows 10 and 11 · never sends keys to Tibia",
       "live": "Live on your stream",
       "now": "now"
     },
@@ -3132,6 +3132,57 @@
       "boss": "Boss defeated",
       "bestiary": "Bestiary completed",
       "skill": "Skill up"
+    },
+    "inGame": {
+      "eyebrow": "On the game screen",
+      "title": "What matters, next to your character.",
+      "subtitle": "Mirrors, Timers and Snap sit on top of Tibia. No more hunting for a cooldown in the corner of the screen.",
+      "mirrors": {
+        "title": "Mirrors: two clicks and the cooldown is beside you",
+        "text": "Click an icon in Tibia, then click where you want to see it. The copy stays live, at the size you choose. It works for spells, amulet, ring, battle list or any part of the screen.",
+        "try": "Try it here: click an icon on the bar.",
+        "step1": "Click the icon",
+        "step2": "Click the spot",
+        "replay": "Watch the demo again",
+        "slots": {
+          "ring": "Mirror the ring",
+          "fire": "Mirror the fire spell",
+          "ice": "Mirror the ice spell",
+          "storm": "Mirror the energy spell",
+          "heal": "Mirror the healing spell",
+          "rage": "Mirror the attack buff"
+        }
+      },
+      "timers": {
+        "title": "Timers on the same key as the spell",
+        "text": "Type “Utito Tempo 10s” and pick the key. It casts the spell in Tibia and starts the countdown on screen, with a warning before it ends and a voice if you want one.",
+        "done": "done"
+      },
+      "snap": {
+        "title": "Snap: from the game to Discord",
+        "text": "Took a screenshot in Tibia? One hotkey copies the image, whole or just the part you crop. Then paste it.",
+        "chat": "Message #hunts",
+        "copied": "Screenshot copied",
+        "pasted": "Pasted. Enter to send"
+      },
+      "facts": [
+        {
+          "title": "Clicks pass through",
+          "text": "Once they're set, mirrors stay out of the way: your click goes straight to Tibia."
+        },
+        {
+          "title": "A preset for each situation",
+          "text": "One for hunting, another for bosses. Switch with a hotkey."
+        },
+        {
+          "title": "Gone when you leave",
+          "text": "Switched to the browser? Mirrors and timers hide, and come back with Tibia."
+        },
+        {
+          "title": "Picture only",
+          "text": "Windows draws the copy. The app doesn't read, save or send what it shows."
+        }
+      ]
     },
     "video": {
       "eyebrow": "In 29 seconds",
@@ -3214,7 +3265,7 @@
       "items": [
         {
           "title": "Never touches Tibia",
-          "text": "No memory reading, no screen capture, no keystrokes. It only reads files the client already saves."
+          "text": "It doesn't read memory, inject code or send keys or clicks. Mirrors are a copy that Windows itself draws: the picture never goes through the app."
         },
         {
           "title": "Only your verified characters",
@@ -3232,15 +3283,19 @@
       "safety": [
         {
           "q": "Is it safe to use the Companion alongside Tibia?",
-          "a": "It's built to stay away from the game. It doesn't open the Tibia process, read its memory, inject code, capture the screen or send keystrokes or clicks. It reads only two things: the image files the client itself writes to the screenshots folder, and the text you copy from the Hunt Analyser."
+          "a": "It's built to leave the game alone. It doesn't open the Tibia process, read its memory, inject code or send keystrokes or clicks. It reads the screenshots the client itself saves, the text you copy from the Hunt Analyser, and the title and size of the Tibia window. For hotkeys, it only recognises the keys you set: nothing you type is stored or sent."
+        },
+        {
+          "q": "Do mirrors read the game screen?",
+          "a": "No. Windows draws the copy inside the mirror's window, and the picture never reaches the app. So it recognises nothing, saves nothing and triggers nothing because of what appears there."
         },
         {
           "q": "Is it against Tibia's rules?",
-          "a": "Tibia's rules forbid using unofficial software to play or to manipulate the client. The Companion doesn't play, automate anything or touch the client. Auto Screenshots and copying the Hunt Analyser are features of the game itself, and the app only reads what they produce, like an image viewer would. TibiaRise isn't affiliated with CipSoft and doesn't speak for it: when in doubt, the official rules always come first."
+          "a": "Tibia's rules forbid using unofficial software to play or to manipulate the client. The Companion doesn't play, automate anything or touch the client: mirrors only show what is already on your screen, and timers only start when you press the key. TibiaRise isn't affiliated with CipSoft and doesn't speak for it: when in doubt, the official rules always come first."
         },
         {
           "q": "Can I get banned for using it?",
-          "a": "We can't promise anything on behalf of CipSoft or BattlEye. What we can promise is what the app does: none of the things anti-cheat tools look for, such as reading memory, injecting code or controlling your character. To the game, it's like opening the screenshots folder in File Explorer."
+          "a": "We can't promise anything on behalf of CipSoft or BattlEye. What we can promise is what the app does: it doesn't read memory, inject code or control your character. Mirrors use a feature of Windows itself, the one behind the Alt+Tab previews."
         },
         {
           "q": "Can the app see my password, account or chat?",
@@ -3256,6 +3311,14 @@
         {
           "q": "Does it work on Mac or Linux?",
           "a": "For now, only on Windows 10 and 11. Mac and Linux are planned."
+        },
+        {
+          "q": "Do mirrors and timers work in full screen?",
+          "a": "Yes, with DirectX 11 or 12 selected in Tibia's options. Windowed mode works too. They only fail to show in OpenGL full screen."
+        },
+        {
+          "q": "Does a timer know if the spell failed?",
+          "a": "No. It starts when you press the key, even if the spell isn't cast, and it doesn't know about Momentum. To see the real cooldown, mirror the spell's icon."
         },
         {
           "q": "Does the app need to stay open?",
