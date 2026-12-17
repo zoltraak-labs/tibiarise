@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri",
     "models": "sh scripts/download-models.sh",
-    "test": "node --test scripts/update-manifest.test.mjs",
+    "test": "node --test scripts/update-manifest.test.mjs src/lib/*.test.ts",
     "test:rust": "cargo test --workspace"
   },
   "dependencies": {

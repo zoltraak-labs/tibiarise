@@ -19,6 +19,7 @@ export function useHotkeyOwners(
     add(state?.snapHotkey, "Snap");
     add(state?.snapRegionHotkey, "Snap com recorte");
     add(state?.mirrorsHotkey, "Esconder mirrors");
+    add(state?.editorHotkey, "Ajustar mirrors");
     for (const preset of mirrors?.presets ?? [])
       add(preset.hotkey, `Preset ${preset.name}`);
     for (const timer of timers?.timers ?? [])

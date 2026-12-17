@@ -883,88 +883,6 @@ input:focus-visible {
   pointer-events: none;
 }
 
-/* The area picker: transparent, so the live game shows through. */
-html:has(.picker),
-body:has(.picker) {
-  background: transparent;
-}
-
-.picker {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 9, 10, 0.38);
-  cursor: crosshair;
-  user-select: none;
-}
-
-.picker-bar {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 8px 8px 18px;
-  border-radius: 999px;
-  background: var(--paper-2);
-  box-shadow: 0 0 0 1px var(--paper-4);
-  white-space: nowrap;
-  transform: translateX(-50%);
-  cursor: default;
-}
-
-.picker-box {
-  position: absolute;
-  border: 2px solid var(--brand);
-  border-radius: 4px;
-  background: transparent;
-  box-shadow: 0 0 0 9999px rgba(8, 9, 10, 0.3);
-}
-
-.picker-box span {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--brand);
-  color: #0d0e10;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.picker-existing {
-  position: absolute;
-  border: 2px dashed var(--brand-text);
-  border-radius: 4px;
-  pointer-events: none;
-}
-
-.picker-existing span {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  left: 0;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--brand-tint);
-  color: var(--brand-text);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.picker-form {
-  position: absolute;
-  width: 232px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--paper-2);
-  box-shadow: 0 0 0 1px var(--paper-4);
-  cursor: default;
-}
-
 /* --- party live overlay ------------------------------------------------------------ */
 
 .live-overlay {
@@ -1055,62 +973,6 @@ body:has(.picker) {
   font-size: 11px;
 }
 
-/* --- picker: existing areas can be moved and resized ----------------------------- */
-
-.picker-existing {
-  pointer-events: auto;
-  cursor: move;
-}
-
-.picker-existing.selected {
-  border-style: solid;
-  border-color: var(--brand);
-}
-
-.handle {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--brand);
-}
-
-.handle-nw {
-  left: -6px;
-  top: -6px;
-  cursor: nwse-resize;
-}
-
-.handle-ne {
-  right: -6px;
-  top: -6px;
-  cursor: nesw-resize;
-}
-
-.handle-sw {
-  left: -6px;
-  bottom: -6px;
-  cursor: nesw-resize;
-}
-
-.handle-se {
-  right: -6px;
-  bottom: -6px;
-  cursor: nwse-resize;
-}
-
-.picker-error {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  margin: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--paper-2);
-  color: var(--danger);
-  transform: translateX(-50%);
-}
-
 /* --- toast ------------------------------------------------------------------------ */
 
 html:has(.toast),
@@ -1182,17 +1044,6 @@ body:has(.toast) {
   pointer-events: none;
 }
 
-/* --- timers ------------------------------------------------------------------------ */
-
-.hotkey-input {
-  width: 96px;
-  padding: 5px 8px;
-  border: 1px solid var(--paper-4);
-  border-radius: 8px;
-  background: var(--paper-2);
-  user-select: text;
-}
-
 /* --- app shell (main window) --------------------------------------------- */
 
 .app {
@@ -1248,7 +1099,10 @@ body:has(.toast) {
 .nav-item:focus-visible,
 .icon-button:focus-visible,
 .tile:focus-visible,
-.preset:focus-visible,
+.preset-tab:focus-visible,
+.chip:focus-visible,
+.swatch:focus-visible,
+.timer-go:focus-visible,
 .choice:focus-visible,
 .hotkey-field:focus-visible,
 .segmented button:focus-visible,
@@ -1733,125 +1587,6 @@ body:has(.toast) {
   color: var(--gold-text);
 }
 
-/* Mirrors */
-
-.presets .preset-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.preset {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--ink-2);
-  text-align: left;
-  cursor: pointer;
-}
-
-.preset:hover {
-  background: var(--paper-3);
-}
-
-.preset.on {
-  background: var(--brand-tint);
-  box-shadow: inset 0 0 0 1px var(--brand);
-  color: var(--brand-text);
-}
-
-.preset-name {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.preset-detail {
-  font-size: 12px;
-}
-
-.preset-tools {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #0f1012;
-}
-
-.preset-tools .row-actions {
-  flex-wrap: wrap;
-}
-
-.field-label {
-  color: var(--ink-2);
-  font-size: 12px;
-}
-
-.inline-form {
-  display: flex;
-  gap: 6px;
-}
-
-.inline-form input,
-.app .new-timer input,
-.app select {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--paper-3);
-  color: var(--ink);
-  user-select: text;
-}
-
-.area-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 12px;
-}
-
-.app .card.area {
-  gap: 12px;
-  padding: 14px;
-}
-
-.area-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 112px;
-  border-radius: 12px;
-  background: var(--paper-3);
-}
-
-.area-preview span {
-  border-radius: 6px;
-  background: var(--paper-4);
-  box-shadow: inset 0 0 0 1px var(--ink-4);
-}
-
-.area-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.area .row-actions {
-  align-items: center;
-}
-
-.empty-card {
-  align-items: flex-start;
-}
-
 /* Party */
 
 .choice-list {
@@ -1990,111 +1725,6 @@ body:has(.toast) {
   color: var(--ink-2);
 }
 
-/* Timers */
-
-.app .new-timer input {
-  border: 0;
-  border-radius: 999px;
-}
-
-.app .card.new-timer {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 14px;
-}
-
-.new-timer .row-actions {
-  grid-column: 1 / -1;
-}
-
-.table-card {
-  overflow-x: auto;
-}
-
-table.timers {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-table.timers th {
-  padding: 0 10px 10px;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-2);
-  font-size: 12px;
-  font-weight: 400;
-  text-align: left;
-  white-space: nowrap;
-}
-
-table.timers td {
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
-}
-
-table.timers tr:last-child td {
-  border-bottom: 0;
-}
-
-table.timers strong {
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-table.timers .hotkey-field {
-  min-width: 112px;
-}
-
-table.timers td {
-  white-space: nowrap;
-}
-
-.sound-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sound-cell select {
-  width: 92px;
-  flex: none;
-}
-
-.timer-now {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 120px;
-}
-
-.timer-now .mono {
-  color: var(--brand-text);
-  font-size: 13px;
-}
-
-.timer-now.paused .mono {
-  color: var(--ink-2);
-}
-
-.timer-bar {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--paper-4);
-  overflow: hidden;
-}
-
-.timer-bar span {
-  display: block;
-  height: 100%;
-  background: var(--brand);
-}
-
-.timer-now.paused .timer-bar span {
-  background: var(--ink-2);
-}
-
 /* Settings */
 
 .tabs {
@@ -2130,4 +1760,669 @@ table.timers td {
   padding-left: 18px;
   color: var(--ink-2);
   font-size: 13px;
+}
+
+/* --- fields, chips and option lists --------------------------------------- */
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+}
+
+.inline-form.naming {
+  max-width: 460px;
+}
+
+.inline-form input,
+.quick input,
+.editor-panel input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper-3);
+  color: var(--ink);
+  user-select: text;
+}
+
+.quick input::placeholder,
+.editor-panel input::placeholder {
+  color: var(--ink-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--paper-4);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chip .mono {
+  color: var(--ink-2);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0;
+}
+
+.options dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.options dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.options input[type="range"] {
+  width: 180px;
+  accent-color: var(--brand);
+}
+
+/* --- mirrors page ----------------------------------------------------------- */
+
+.preset-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.preset-tab:hover {
+  background: var(--paper-2);
+}
+
+.preset-tab.on {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.preset-tab .mono {
+  color: var(--brand-text);
+}
+
+.app .card.starter {
+  gap: 16px;
+  padding: 28px;
+}
+
+.starter h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.mirror-list,
+.timer-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.mirror-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.mirror-crop {
+  width: 72px;
+  height: 52px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--paper-2);
+}
+
+.mirror-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.mirror-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mirror-list li.off .mirror-text {
+  opacity: 0.55;
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- timers page ------------------------------------------------------------ */
+
+.quick-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.quick-line input {
+  flex: 1 1 220px;
+}
+
+.quick-line .hotkey-field {
+  height: 40px;
+}
+
+.timer-list > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.timer-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timer-line .hotkey-field {
+  min-width: 118px;
+}
+
+.timer-go {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-3);
+  cursor: pointer;
+}
+
+.timer-go:hover {
+  background: var(--brand);
+  color: #0d0e10;
+}
+
+.timer-left {
+  color: var(--ink-2);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.running .timer-left {
+  color: var(--ink);
+}
+
+.ending .timer-left {
+  color: var(--gold-text);
+}
+
+.done .timer-left {
+  color: var(--success);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.timer-track {
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.timer-track i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+
+.ending .timer-track i {
+  background: var(--gold-text);
+}
+
+.done .timer-track i {
+  background: var(--success);
+}
+
+.timer-list .options {
+  padding: 16px 0 6px 50px;
+}
+
+/* --- over the game: the timers list and the strip under a mirror -------------- */
+
+html:has(.timers-overlay),
+body:has(.timers-overlay),
+html:has(.editor),
+body:has(.editor) {
+  background: transparent;
+  overflow: hidden;
+}
+
+.timer-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timer-rows li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(13, 14, 16, 0.85);
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+}
+
+.timer-rows i,
+.mirror-strip i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #5556b8;
+}
+
+.timer-rows .ending i,
+.mirror-strip.ending i {
+  background: #a87405;
+}
+
+.timer-rows .paused i,
+.mirror-strip.paused i {
+  background: var(--ink-4);
+}
+
+.timer-rows .done i,
+.mirror-strip.done i {
+  background: #1f7a4c;
+}
+
+.timer-rows span {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-rows .mono {
+  flex: none;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-rows.numbers li {
+  justify-content: flex-start;
+  padding: 0 2px;
+  background: transparent;
+  font-size: 19px;
+  text-shadow:
+    0 0 4px #000,
+    0 1px 3px #000,
+    0 0 2px #000;
+}
+
+.timer-rows.numbers .mono {
+  order: -1;
+  font-size: 19px;
+}
+
+.timer-rows.numbers i {
+  display: none;
+}
+
+.timer-rows.numbers .ending {
+  color: var(--gold-text);
+}
+
+.timer-rows.numbers .done {
+  color: var(--success);
+}
+
+/* 22 px: `STRIP` in src-tauri/src/mirrors.rs. */
+.mirror-strip {
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.mirror-strip span {
+  position: relative;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- editor --------------------------------------------------------------------- */
+
+.editor {
+  position: fixed;
+  inset: 0;
+  /* Not fully transparent, so the layer always gets the mouse. */
+  background: rgba(8, 9, 11, 0.01);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.editor.aiming {
+  cursor: crosshair;
+}
+
+.editor.carrying {
+  cursor: grabbing;
+}
+
+.editor-aim {
+  position: absolute;
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 9999px rgba(8, 9, 11, 0.5);
+  pointer-events: none;
+}
+
+.editor-aim.drawing {
+  outline-color: var(--brand);
+}
+
+.editor-loupe {
+  position: absolute;
+  background: var(--paper);
+  outline: 3px solid var(--paper-4);
+  pointer-events: none;
+}
+
+.editor-loupe span {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+.editor-mirror {
+  position: absolute;
+  outline: 2px dashed rgba(255, 255, 255, 0.75);
+  outline-offset: 1px;
+  background: var(--paper-2);
+  cursor: grab;
+}
+
+.editor-mirror.selected {
+  outline: 2px solid var(--brand);
+}
+
+.editor-mirror.off {
+  opacity: 0.6;
+}
+
+.editor-mirror.carried {
+  outline-style: solid;
+  pointer-events: none;
+}
+
+.editor-name {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: none;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.editor-mirror:hover .editor-name,
+.editor-mirror.selected .editor-name {
+  display: block;
+}
+
+/* Outside the crop: Windows draws over everything inside it. */
+.editor-grip {
+  position: absolute;
+  right: -17px;
+  bottom: -17px;
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--brand);
+  cursor: nwse-resize;
+}
+
+.editor-mirror:hover .editor-grip,
+.editor-mirror.selected .editor-grip {
+  display: block;
+}
+
+.editor-timers {
+  position: absolute;
+  outline: 2px dashed rgba(255, 255, 255, 0.75);
+  outline-offset: 4px;
+  cursor: grab;
+}
+
+.editor-guide {
+  position: absolute;
+  background: var(--brand-text);
+  pointer-events: none;
+}
+
+.editor-guide.v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.editor-guide.h {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.editor-bar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 10px 10px 20px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--paper-4);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: default;
+}
+
+.editor-bar strong,
+.editor-bar small {
+  display: block;
+}
+
+.editor-bar strong {
+  font-weight: 500;
+}
+
+.editor-bar small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.editor-bar small.negative {
+  color: var(--danger);
+}
+
+.editor .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.editor-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 280px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--paper-4);
+  cursor: default;
+}
+
+.editor-panel hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.panel-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-zoom {
+  width: 48px;
+  text-align: center;
+}
+
+.panel-line .hotkey-field {
+  min-width: 108px;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--paper-2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--paper-4);
+  cursor: pointer;
+}
+
+.swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.swatch.none {
+  background: linear-gradient(
+    135deg,
+    transparent 46%,
+    var(--danger) 46% 54%,
+    transparent 54%
+  );
+}
+
+@media (max-width: 860px) {
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timer-line {
+    flex-wrap: wrap;
+  }
+  .timer-list .options {
+    padding-left: 0;
+  }
+}
+
+.mirror-strip.below {
+  inset: 100% 0 auto;
+}
+
+.snip-bar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--paper-4);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: default;
 }

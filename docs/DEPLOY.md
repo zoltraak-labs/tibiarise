@@ -252,6 +252,10 @@ docker run --rm \
 
 ## 2b. Party Live Service (Coolify, opcional)
 
+> O Party Live está desligado por padrão. Ele só aparece no companion para quem
+> a flag `companion-party-live` do PostHog cobrir. Sem a flag, este serviço não
+> recebe tráfego e não precisa existir.
+
 `apps/live` atende só os heartbeats e a lista da party do Companion
 (`/api/companion/presence` e `/api/companion/parties/:id/presence`). Na Vercel
 cada uma dessas requisições é uma invocação cobrada; num processo sempre

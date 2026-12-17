@@ -7,12 +7,17 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import type {
+  AreaChange,
+  Drawing,
   LiveView,
   MirrorsView,
+  Rect,
+  TimerChange,
   TimerRow,
   TimersView,
   UiState,
 } from "../lib/companion";
+import { CLIENT, draw, showBehind } from "./fake-tibia";
 
 const minutesAgo = (n: number) =>
   new Date(Date.now() - n * 60_000).toISOString();
@@ -30,6 +35,10 @@ const state: UiState = {
       { id: "p2", name: "Roshamuul de terça", memberCount: 5 },
     ],
     pet: null,
+    // Off as on the site; add ?partyLive to see it.
+    features: {
+      partyLive: new URLSearchParams(location.search).has("partyLive"),
+    },
   },
   folder: "C:\\Users\\gui\\AppData\\Local\\Tibia\\packages\\Tibia\\screenshots",
   folderExists: true,
@@ -74,10 +83,20 @@ const state: UiState = {
   snapHotkey: "Ctrl+Shift+S",
   snapRegionHotkey: "Ctrl+Shift+D",
   mirrorsHotkey: "Ctrl+Shift+H",
+  editorHotkey: "Ctrl+Shift+E",
   overlaysFollowTibia: true,
 };
 
-const mirrors: MirrorsView = {
+/** Kept for the tab, so the editor and the main window share it. */
+const STORE = "mock-companion";
+const kept = JSON.parse(sessionStorage.getItem(STORE) ?? "null");
+const keep = () =>
+  sessionStorage.setItem(
+    STORE,
+    JSON.stringify({ mirrors, timerList, timerSettings, nextId }),
+  );
+
+const mirrors: MirrorsView = kept?.mirrors ?? {
   presets: [
     { id: "a", name: "Padrão", hotkey: null, areas: [] },
     {
@@ -88,32 +107,29 @@ const mirrors: MirrorsView = {
         {
           id: "x1",
           name: "Colar",
-          crop: { x: 1180, y: 210, w: 36, h: 36 },
-          scale: 2,
-          position: null,
+          crop: { x: 1057, y: 17, w: 36, h: 36 },
+          scale: 1,
+          size: [72, 72],
+          position: { x: 420, y: 260 },
         },
         {
           id: "x2",
-          name: "Anel",
-          crop: { x: 1180, y: 300, w: 36, h: 36 },
-          scale: 2,
-          position: null,
-        },
-        {
-          id: "x3",
-          name: "Utito Tempo",
-          crop: { x: 120, y: 650, w: 32, h: 32 },
-          scale: 3,
-          position: null,
+          name: "Barra de magias",
+          crop: { x: 39, y: 605, w: 226, h: 36 },
+          scale: 1,
+          size: [339, 54],
+          position: { x: 400, y: 500 },
         },
       ],
     },
   ],
   active: "b",
-  locked: false,
+  locked: true,
   hidden: false,
   tibiaFound: true,
 };
+
+const history: string[] = [];
 
 const live: LiveView = {
   partyId: null,
@@ -137,17 +153,35 @@ const MEMBERS: LiveView["members"] = [
 
 type Run = { endsAt: number } | { left: number } | "done";
 const runs = new Map<string, Run>();
-const timerList: Omit<TimerRow, "state" | "remainingMs">[] = [
-  {
-    id: "t1",
-    name: "Prey bônus",
-    seconds: 3600,
-    sound: "bell",
-    hotkey: "Ctrl+Shift+1",
-  },
-  { id: "t2", name: "Utito Tempo", seconds: 10, sound: "double", hotkey: "F9" },
-];
-const timerSettings = { volume: 80, restart: true };
+const timerList: Omit<TimerRow, "state" | "remainingMs">[] =
+  kept?.timerList ?? [
+    {
+      id: "t1",
+      name: "Prey bônus",
+      seconds: 3600,
+      sound: "bell",
+      hotkey: "Ctrl+Shift+1",
+      warn: 3,
+      repeat: false,
+      area: null,
+    },
+    {
+      id: "t2",
+      name: "Utito Tempo",
+      seconds: 10,
+      sound: "double",
+      hotkey: "5",
+      warn: 3,
+      repeat: false,
+      area: null,
+    },
+  ];
+const timerSettings = kept?.timerSettings ?? {
+  volume: 80,
+  restart: true,
+  numbersOnly: false,
+  position: { x: 460, y: 600 },
+};
 runs.set("t1", { endsAt: Date.now() + 2_530_000 });
 
 function timers(): TimersView {
@@ -178,18 +212,22 @@ setInterval(() => {
 }, 500);
 
 type Args = Record<string, unknown>;
-let nextId = 10;
+let nextId: number = kept?.nextId ?? 10;
 
 function mirrorAct({ action }: Args) {
   const a = action as { kind: string } & Record<string, never>;
   const preset = (id: string) => mirrors.presets.find((p) => p.id === id);
+  if (["changeArea", "removeArea", "deletePreset"].includes(a.kind))
+    history.push(JSON.stringify(mirrors.presets));
   switch (a.kind) {
     case "activate":
       mirrors.active = a.id;
       break;
-    case "setLocked":
-      mirrors.locked = a.locked;
+    case "undo": {
+      const before = history.pop();
+      if (before) mirrors.presets = JSON.parse(before);
       break;
+    }
     case "setHidden":
       mirrors.hidden = a.hidden;
       break;
@@ -225,12 +263,13 @@ function mirrorAct({ action }: Args) {
       if (p) p.hotkey = a.hotkey;
       break;
     }
-    case "editArea": {
+    case "changeArea": {
       const area = preset(a.presetId)?.areas.find((x) => x.id === a.areaId);
-      if (area && a.scale) {
-        area.scale = a.scale as 1 | 2 | 3;
-        area.size = null;
-      }
+      const change = a.change as AreaChange;
+      if (area)
+        Object.assign(area, change, {
+          color: change.color === undefined ? area.color : change.color || null,
+        });
       break;
     }
     case "removeArea": {
@@ -239,7 +278,54 @@ function mirrorAct({ action }: Args) {
       break;
     }
   }
+  return changed();
+}
+
+function changed() {
+  keep();
+  void emit("mirrors-changed", structuredClone(mirrors));
   return structuredClone(mirrors);
+}
+
+function activeAreas() {
+  return mirrors.presets.find((p) => p.id === mirrors.active)?.areas ?? [];
+}
+
+function placeArea({ name, captured, size, at }: Args) {
+  const rect = captured as Rect;
+  history.push(JSON.stringify(mirrors.presets));
+  const id = `m${nextId++}`;
+  activeAreas().push({
+    id,
+    name: name as string,
+    crop: { ...rect, x: rect.x - CLIENT.x, y: rect.y - CLIENT.y },
+    scale: 1,
+    size: size as [number, number],
+    position: at as { x: number; y: number },
+  });
+  changed();
+  return id;
+}
+
+function recapture({ areaId, captured, size }: Args) {
+  const rect = captured as Rect;
+  const area = activeAreas().find((x) => x.id === areaId);
+  history.push(JSON.stringify(mirrors.presets));
+  if (area)
+    Object.assign(area, {
+      crop: { ...rect, x: rect.x - CLIENT.x, y: rect.y - CLIENT.y },
+      size,
+    });
+  changed();
+  return null;
+}
+
+function openEditor({ guide, area }: Args) {
+  const query = new URLSearchParams({ view: "editor" });
+  if (guide) query.set("guide", String(guide));
+  if (area) query.set("area", String(area));
+  location.search = query.toString();
+  return null;
 }
 
 function timerAct({ action }: Args) {
@@ -252,7 +338,10 @@ function timerAct({ action }: Args) {
         name: a.name,
         seconds: a.seconds,
         sound: a.sound,
-        hotkey: null,
+        hotkey: a.hotkey ?? null,
+        warn: a.seconds > 5 ? 3 : 0,
+        repeat: false,
+        area: a.area ?? null,
       });
       break;
     case "toggle": {
@@ -278,13 +367,21 @@ function timerAct({ action }: Args) {
       if (timer) timer.hotkey = a.hotkey;
       break;
     case "edit":
-      if (timer && a.sound) timer.sound = a.sound;
+      if (timer) {
+        const change = a.change as TimerChange;
+        if (change.area)
+          for (const other of timerList)
+            if (other.area === change.area) other.area = null;
+        Object.assign(timer, change);
+        timer.area = timer.area || null;
+      }
       break;
     case "settings":
-      if (a.volume !== undefined) timerSettings.volume = a.volume;
-      if (a.restart !== undefined) timerSettings.restart = a.restart;
+      for (const key of ["volume", "restart", "numbersOnly", "position"])
+        if (a[key] !== undefined) timerSettings[key] = a[key];
       break;
   }
+  keep();
   return timers();
 }
 
@@ -300,11 +397,12 @@ const handlers: Record<string, (args: Args) => unknown> = {
   set_overlays_follow: ({ follow }) =>
     Object.assign(state, { overlaysFollowTibia: follow }) &&
     structuredClone(state),
-  set_hotkeys: ({ snap, snapRegion, mirrors: m }) =>
+  set_hotkeys: ({ snap, snapRegion, mirrors: m, editor }) =>
     Object.assign(state, {
       snapHotkey: snap,
       snapRegionHotkey: snapRegion,
       mirrorsHotkey: m,
+      editorHotkey: editor,
     }) && structuredClone(state),
   choose_folder: () => structuredClone(state),
   open_site: () => null,
@@ -312,8 +410,27 @@ const handlers: Record<string, (args: Args) => unknown> = {
   disconnect: () => structuredClone(state),
   mirror_state: () => structuredClone(mirrors),
   mirror_act: mirrorAct,
-  mirror_open_picker: () => {
-    console.info("[mock] the area picker would open over Tibia");
+  mirror_open_editor: openEditor,
+  mirror_close_editor: () => {
+    location.search = "";
+    return null;
+  },
+  mirror_editor_info: () => ({
+    screen: {
+      origin: { x: 0, y: 0 },
+      size: [
+        innerWidth * (devicePixelRatio || 1),
+        innerHeight * (devicePixelRatio || 1),
+      ],
+    },
+    tibia: CLIENT,
+    presetId: mirrors.active,
+    areas: structuredClone(activeAreas()),
+  }),
+  mirror_place_area: placeArea,
+  mirror_recapture: recapture,
+  mirror_draw: ({ drawings }) => {
+    draw(drawings as Drawing[]);
     return null;
   },
   live_state: () => structuredClone(live),
@@ -337,3 +454,5 @@ mockIPC(
   },
   { shouldMockEvents: true },
 );
+
+if (new URLSearchParams(location.search).get("view") === "editor") showBehind();

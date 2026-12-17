@@ -29,17 +29,12 @@ Mark each line with the date and the build (`0.1.0`, commit).
 
 The mirror window code (`src-tauri/src/mirrors.rs`) and the DWM calls (`core/src/mirror/thumbnail.rs`) compile for Windows but nothing has drawn a thumbnail yet.
 
-- [ ] **Find Tibia.** With Tibia open on a character, the Mirrors card has no "Abra o Tibia" notice. With Tibia closed it shows the notice and **Nova área** is disabled.
-- [ ] **New area.** **Nova área** puts a dim layer exactly over the game's client area and the game stays visible and live below it. Drag a box over the amulet slot, name it, pick 2×, **Criar**: a small window shows the slot live, 2× bigger.
-- [ ] **Exact pixels.** The crop starts and ends on the pixels drawn (arrow keys move it 1 px). On a 125% / 150% display scale the crop is still the slot, not a shifted one.
+- [ ] **Find Tibia.** With Tibia open on a character, the Mirrors card has no "Abra o Tibia" notice. With Tibia closed it shows the notice and **Novo mirror** is disabled.
 - [ ] **No focus theft.** Opening or moving a mirror does not take keyboard focus from Tibia.
-- [ ] **Drag, then lock.** Unlocked, a mirror has a purple frame and drags by its surface; drop the amulet mirror near the character. After **Travar posição** the frame goes, it does not move, and a click on it lands on Tibia below (the keyboard stays in Tibia). It reopens at the same place after a restart, also with Windows display scale at 125% or 150%.
-- [ ] **Free size.** Unlocked, drag any edge or corner of a mirror: it takes exactly that size and the crop stretches to fill it. Locked, the edges do nothing. The size survives a restart; picking 1×, 2× or 3× on the Mirrors page goes back to that scale.
 - [ ] **Hotkeys pass through.** Give a preset `Ctrl+M` and a Tibia action on `Ctrl+M`: pressing it switches the preset and the Tibia action runs too. Typing in Notepad is never blocked.
-- [ ] **Only over Tibia.** With Tibia in front the mirrors and the party list show. Switch to the browser: they hide within a moment. Back to Tibia: they show. With the option off in Configurações they stay up.
+- [ ] **Only over Tibia.** With Tibia in front the mirrors and the running timers show. Switch to the browser: they hide within a moment. Back to Tibia: they show. With the option off in Configurações they stay up.
 - [ ] **Persistence.** Restart the app: the mirrors come back at the positions they were left in.
 - [ ] **Tibia restarts.** Close Tibia: the mirrors show "Aguardando o Tibia". Open it again: they draw again within about a second, with no click.
-- [ ] **Window modes.** Windowed and borderless show the mirrors. In exclusive full screen they cannot; the note in the card says so.
 - [ ] **Minimised / behind other windows.** Note what DWM shows when Tibia is minimised or covered, and write it in the README.
 - [ ] **Presets.** Create "Boss", switch between presets in the segmented bar and with their hotkey: the old mirrors close, the new ones open where they were saved. Duplicate and delete work; a duplicate has no hotkey.
 - [ ] **FPS.** Ten mirrors open do not lower Tibia's frame rate (compare with Tibia's own FPS counter).
@@ -48,6 +43,10 @@ The mirror window code (`src-tauri/src/mirrors.rs`) and the DWM calls (`core/src
 - [ ] **Guardrails.** Process Monitor on the app while mirrors run: no handle to the Tibia process is opened, and no file is written by a mirror window.
 
 ## Party Live (0.3.0, never run on Windows yet)
+
+- [ ] **Flag off.** With `companion-party-live` off (or missing) in PostHog, there is no Party Live page or tile, no overlay, and the network log shows no presence request. Turn the flag on for this account: within 10 minutes (or after a restart) the page appears. Turn it off again: the overlay closes.
+
+The rest needs the flag on.
 
 Needs two paired players in the same party, each with the companion open. The migration `20261109120000_companion_presence` must be applied.
 
@@ -65,13 +64,34 @@ Needs two paired players in the same party, each with the companion open. The mi
 - [ ] **Left the party.** Leaving the party on the site clears the overlay on the next tick instead of showing an error.
 - [ ] **Offline.** Turn the network off: the overlay keeps the last state with "Sem conexão".
 
-## Timers, Snap area, edit areas, toast and tray (0.4.0, never run on Windows yet)
+## Mirror editor (0.4.0, never run on Windows yet)
 
-- [ ] **Timer.** Create "Utito Tempo", 10 s; click the hotkey field and press `Ctrl+1`. With Tibia focused the hotkey starts it, and Tibia still gets the key: a Tibia hotkey on `Ctrl+1` runs too; a second press restarts it (or pauses, with "Pausa" chosen). At zero the sound plays once. No window opens at any point.
-- [ ] **Timer never self-starts.** Nothing that appears in the game starts a timer. Restarting the app leaves every timer stopped.
-- [ ] **No freezes.** Nova área, choosing a party, creating a timer, switching presets by hotkey and from the tray: none leaves a "Not Responding" window.
+This is the part most likely to surprise on real hardware: Windows draws several crops inside one transparent window.
+
+- [ ] **Opens over the game.** **Novo mirror** (and `Ctrl+Shift+E` in the game) covers the screen Tibia is on. The game stays visible and moving. The companion window steps aside.
+- [ ] **Crops draw on the layer.** Existing mirrors show their live picture inside their dashed outline, at the exact place their windows had. The magnifier by the mouse shows the live crop. Note if any of them stays blank.
+- [ ] **Two clicks.** Click the amulet slot: the live crop sticks to the mouse. Click next to the character: it stays. Drag over the spell bar instead of clicking: the same with that area. The wheel changes the square, then the size being carried.
+- [ ] **Exact pixels.** The crop is the slot, not a shifted one, also at 125% and 150% display scale, and with Tibia in a window.
+- [ ] **Panel.** The panel opens beside the mirror and no crop is drawn over it. Rename, size, border, capture again, delete and `Ctrl+Z` work.
+- [ ] **Pronto.** The layer closes, the mirrors are where they were on the layer, a message says everything is locked, and a click on a mirror lands on Tibia. Esc and Alt+F4 end the same way.
+- [ ] **Smooth.** Carrying a mirror follows the mouse without visible lag, and Tibia's FPS does not drop while the layer is open.
+- [ ] **Two monitors.** With a mirror on the second monitor, open the layer: that mirror keeps its window with a purple frame and can be dragged and resized there. After **Pronto** it is locked. Repeat with the monitors at different display scales.
+- [ ] **Tibia closes.** Close Tibia with the layer open: the layer closes by itself.
+- [ ] **Window modes.** Windowed, borderless, and full screen with DirectX 11 or 12 show the mirrors and the layer. With OpenGL full screen they cannot.
+- [ ] **Row pictures.** The Mirrors page shows each mirror live in its row. Scroll the page with many mirrors: a row half out of view shows no picture, and none is left floating.
+
+## Timers, Snap area, toast and tray (0.4.0, never run on Windows yet)
+
+- [ ] **Same key as the spell.** Create "Utito Tempo 10s" with the key of that spell. In the game the key casts the spell and starts the timer. In Discord or Notepad, writing that character starts nothing.
+- [ ] **List over the game.** The running timer shows in the list with no window frame and no background around it, in the place chosen on the layer. Clicks go through it. It turns gold for the last seconds, says "acabou" and leaves after about 4 s.
+- [ ] **Under a mirror.** Join a timer to a mirror and start it: the countdown appears right below the picture, the picture does not move or shrink, and the strip leaves at the end. Hide that mirror: the timer shows in the list instead.
+- [ ] **Sounds.** The warning beep comes before the end, then each sound. "Voz" says the timer's name; note which language the voice uses. Volume 0 is silent.
+- [ ] **Repeat.** A repeating timer starts over at zero until it is paused or reset.
+- [ ] **Survives a restart.** Start a 20 min timer, quit from the tray and open the app a minute later: it is still running with a minute less. A timer that ended meanwhile is stopped, with no sound.
+- [ ] **Timer never self-starts.** Nothing that appears in the game starts a timer.
+
+- [ ] **No freezes.** Novo mirror, Pronto, creating a timer, switching presets by hotkey and from the tray: none leaves a "Not Responding" window.
 - [ ] **Snap area.** Take a screenshot in Tibia, press `Ctrl+Shift+D` (or press it first and take the screenshot within 3 s): the saved screenshot opens full screen. Drag an area, release: the crop (and only the crop) is on the clipboard. Esc cancels and copies nothing. Check it on a 150% display scale: the crop lines up with what was dragged.
-- [ ] **Edit areas.** In **Nova área**, drag an existing dashed area to move it and a corner handle to resize it; arrow keys nudge the selected one by 1 px (Shift 10). The mirror window follows at once and the change survives a restart.
 - [ ] **Toast.** A Snap result shows a small message near the bottom of the screen for about 2.5 s. It never takes focus and clicks go through it to the game.
 - [ ] **Tray.** "Esconder / mostrar mirrors" toggles every mirror. "Próximo preset" cycles the presets and does nothing with only one.
 - [ ] **Preset and timer hotkeys.** A hotkey recorded as `Ctrl+Alt+1` switches the preset. Pressing a combination another feature uses shows "Em uso" and saves nothing.

@@ -1,12 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import { Editor } from "./windows/editor";
 import { HuntPopup } from "./windows/hunt-popup";
 import { LiveOverlay } from "./windows/live-overlay";
 import { MainWindow } from "./windows/main";
 import { MirrorWindow } from "./windows/mirror";
-import { Picker } from "./windows/picker";
 import { Snip } from "./windows/snip";
+import { TimersOverlay } from "./windows/timers-overlay";
 import { Toast } from "./windows/toast";
 
 const view = new URLSearchParams(window.location.search).get("view");
@@ -18,8 +19,10 @@ function render() {
         <HuntPopup />
       ) : view === "mirror" ? (
         <MirrorWindow />
-      ) : view === "picker" ? (
-        <Picker />
+      ) : view === "editor" ? (
+        <Editor />
+      ) : view === "timers" ? (
+        <TimersOverlay />
       ) : view === "live" ? (
         <LiveOverlay />
       ) : view === "snip" ? (

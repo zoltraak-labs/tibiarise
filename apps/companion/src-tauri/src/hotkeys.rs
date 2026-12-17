@@ -1,5 +1,9 @@
-//! Global hotkeys: Snap, Snap with an area, hide/show every mirror, one per
-//! preset and one per timer.
+//! Global hotkeys: Snap, Snap with an area, hide/show every mirror, the mirror
+//! editor, one per preset and one per timer.
+//!
+//! A hotkey with no Ctrl or Alt ("5", "F9") only counts while Tibia is the
+//! window in front, so a timer can share the key of its spell and writing in
+//! another program starts nothing.
 //!
 //! On Windows they are watched with a low-level keyboard listener
 //! (`WH_KEYBOARD_LL`) that only looks at key presses and always hands every
@@ -17,7 +21,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 #[cfg(not(windows))]
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
-use tauri_plugin_global_shortcut::{Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{Modifiers, Shortcut, ShortcutState};
+use tibiarise_companion_core::mirror::thumbnail::tibia_focused;
 use tibiarise_companion_core::snap;
 
 use crate::mirrors::MirrorHost;
@@ -59,21 +64,32 @@ fn is(stored: &str, shortcut: &Shortcut) -> bool {
     parse(stored).as_ref() == Some(shortcut)
 }
 
+/// A key on its own, or with Shift: one the player also types with.
+fn is_plain(shortcut: &Shortcut) -> bool {
+    !shortcut
+        .mods
+        .intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SUPER)
+}
+
 fn report(app: &AppHandle, result: SnapResult) {
     toast::show(app, result.ok, &result.message);
     let _ = app.emit("snap-result", result);
 }
 
 fn pressed(app: &AppHandle, shortcut: &Shortcut) {
+    if is_plain(shortcut) && !tibia_focused() {
+        return;
+    }
     let Some(companion) = app.try_state::<Arc<Companion>>() else {
         return;
     };
-    let (snap_key, region_key, mirrors_key, folder) = {
+    let (snap_key, region_key, mirrors_key, editor_key, folder) = {
         let inner = companion.lock();
         (
             inner.settings.snap_hotkey.clone(),
             inner.settings.snap_region_hotkey.clone(),
             inner.settings.mirrors_hotkey.clone(),
+            inner.settings.editor_hotkey.clone(),
             inner.folder.clone(),
         )
     };
@@ -98,6 +114,12 @@ fn pressed(app: &AppHandle, shortcut: &Shortcut) {
         if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
             mirrors.toggle_hidden();
         }
+    } else if is(&editor_key, shortcut) {
+        if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
+            if let Err(message) = mirrors.toggle_editor() {
+                toast::show(app, false, &message);
+            }
+        }
     } else {
         let matches = |stored: &str| is(stored, shortcut);
         if let Some(timers) = app.try_state::<Arc<TimersHost>>() {
@@ -119,6 +141,7 @@ fn all_keys(app: &AppHandle) -> Vec<String> {
         keys.push(inner.settings.snap_hotkey.clone());
         keys.push(inner.settings.snap_region_hotkey.clone());
         keys.push(inner.settings.mirrors_hotkey.clone());
+        keys.push(inner.settings.editor_hotkey.clone());
     }
     if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
         keys.extend(mirrors.hotkeys());
@@ -175,6 +198,9 @@ pub fn refresh(app: &AppHandle) -> Vec<String> {
     let mut failed = Vec::new();
     for key in keys.into_iter().filter(|key| !key.trim().is_empty()) {
         match parse(&key) {
+            // Here the system would take the key from every program. Only
+            // the Windows listener lets it through.
+            Some(shortcut) if is_plain(&shortcut) => {}
             Some(shortcut) => {
                 // Two features on one combination: the second one is refused.
                 if let Err(error) = shortcuts.register(shortcut) {

@@ -46,6 +46,25 @@ pub struct Area {
     pub size: Option<(u32, u32)>,
     /// Where the mirror window sits on the screen. None: the app places it.
     pub position: Option<Point>,
+    /// The border the player picked, "#rrggbb". None: no border.
+    #[serde(default)]
+    pub color: Option<String>,
+    /// Kept in the preset but not shown.
+    #[serde(default)]
+    pub hidden: bool,
+}
+
+/// What to change in an area; `None` keeps what it has.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AreaChange {
+    pub name: Option<String>,
+    pub crop: Option<Rect>,
+    pub size: Option<(u32, u32)>,
+    pub position: Option<Point>,
+    /// An empty text removes the border.
+    pub color: Option<String>,
+    pub hidden: Option<bool>,
 }
 
 impl Area {
@@ -109,6 +128,8 @@ pub enum MirrorError {
     NoPreset,
     #[error("Essa área não existe mais.")]
     NoArea,
+    #[error("Essa cor não existe.")]
+    BadColor,
     #[error("Já existe um preset com esse nome.")]
     DuplicateName,
 }
@@ -128,6 +149,26 @@ fn check_crop(crop: Rect) -> Result<(), MirrorError> {
     } else {
         Err(MirrorError::BadCrop)
     }
+}
+
+/// "#rrggbb", or None for an empty text.
+fn clean_color(color: &str) -> Result<Option<String>, MirrorError> {
+    if color.is_empty() {
+        return Ok(None);
+    }
+    let hex = color.strip_prefix('#').ok_or(MirrorError::BadColor)?;
+    if hex.len() == 6 && hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        Ok(Some(color.to_ascii_lowercase()))
+    } else {
+        Err(MirrorError::BadColor)
+    }
+}
+
+fn clamp_size(size: (u32, u32)) -> (u32, u32) {
+    (
+        size.0.clamp(MIN_SIDE, MAX_WINDOW_SIDE),
+        size.1.clamp(MIN_SIDE, MAX_WINDOW_SIDE),
+    )
 }
 
 fn check_scale(scale: u8) -> Result<(), MirrorError> {
@@ -296,26 +337,41 @@ impl Mirrors {
             scale,
             size: None,
             position: None,
+            color: None,
+            hidden: false,
         });
         Ok(id)
     }
 
-    /// Changes an area's crop, scale or name; `None` keeps what it has.
-    pub fn edit_area(
+    /// Adds the area the player captured and placed in the editor: a crop,
+    /// the window size and where it goes on the screen.
+    pub fn place_area(
+        &mut self,
+        preset_id: &str,
+        name: &str,
+        crop: Rect,
+        size: (u32, u32),
+        position: Point,
+    ) -> Result<String, MirrorError> {
+        let id = self.add_area(preset_id, name, crop, 1)?;
+        self.resize_area(preset_id, &id, size)?;
+        self.move_area(preset_id, &id, position)?;
+        Ok(id)
+    }
+
+    /// Changes what is given in `change` and keeps the rest. Nothing changes
+    /// when any part of it is refused.
+    pub fn change_area(
         &mut self,
         preset_id: &str,
         area_id: &str,
-        name: Option<&str>,
-        crop: Option<Rect>,
-        scale: Option<u8>,
+        change: AreaChange,
     ) -> Result<(), MirrorError> {
-        let name = name.map(clean_name).transpose()?;
-        if let Some(crop) = crop {
+        let name = change.name.as_deref().map(clean_name).transpose()?;
+        if let Some(crop) = change.crop {
             check_crop(crop)?;
         }
-        if let Some(scale) = scale {
-            check_scale(scale)?;
-        }
+        let color = change.color.map(|color| clean_color(&color)).transpose()?;
         let area = self
             .preset_mut(preset_id)?
             .areas
@@ -325,12 +381,20 @@ impl Mirrors {
         if let Some(name) = name {
             area.name = name;
         }
-        if let Some(crop) = crop {
+        if let Some(crop) = change.crop {
             area.crop = crop;
         }
-        if let Some(scale) = scale {
-            area.scale = scale;
-            area.size = None;
+        if let Some(size) = change.size {
+            area.size = Some(clamp_size(size));
+        }
+        if let Some(position) = change.position {
+            area.position = Some(position);
+        }
+        if let Some(color) = color {
+            area.color = color;
+        }
+        if let Some(hidden) = change.hidden {
+            area.hidden = hidden;
         }
         Ok(())
     }
@@ -343,10 +407,7 @@ impl Mirrors {
         area_id: &str,
         size: (u32, u32),
     ) -> Result<(u32, u32), MirrorError> {
-        let size = (
-            size.0.clamp(MIN_SIDE, MAX_WINDOW_SIDE),
-            size.1.clamp(MIN_SIDE, MAX_WINDOW_SIDE),
-        );
+        let size = clamp_size(size);
         let area = self
             .preset_mut(preset_id)?
             .areas
@@ -383,6 +444,41 @@ impl Mirrors {
     }
 }
 
+/// The steps the player can undo, newest last.
+#[derive(Default)]
+pub struct History(Vec<Vec<Preset>>);
+
+impl History {
+    const MAX: usize = 40;
+
+    /// Remembers how the presets are before a change.
+    pub fn remember(&mut self, mirrors: &Mirrors) {
+        if self.0.last() == Some(&mirrors.presets) {
+            return;
+        }
+        if self.0.len() == Self::MAX {
+            self.0.remove(0);
+        }
+        self.0.push(mirrors.presets.clone());
+    }
+
+    /// Puts the presets back as they were before the last change. Returns
+    /// whether there was one. Ids keep counting, so a new area never takes
+    /// the id of one that comes back.
+    pub fn undo(&mut self, mirrors: &mut Mirrors) -> bool {
+        while let Some(presets) = self.0.pop() {
+            if presets != mirrors.presets {
+                mirrors.presets = presets;
+                if mirrors.active_preset().is_none() {
+                    mirrors.active = mirrors.presets.first().map(|preset| preset.id.clone());
+                }
+                return true;
+            }
+        }
+        false
+    }
+}
+
 /// A rectangle drawn on the screen, as the crop of the Tibia window's client
 /// area at `client_origin`. Clamped to the client size; None when nothing
 /// usable is left (drawn outside the window, or smaller than a slot).
@@ -405,6 +501,23 @@ pub fn crop_from_screen(
         h: (bottom - top) as u32,
     };
     check_crop(crop).ok().map(|()| crop)
+}
+
+/// The screen the editor covers, in physical pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Screen {
+    pub origin: Point,
+    pub size: (u32, u32),
+}
+
+impl Screen {
+    /// Whether the middle of a rectangle is on this screen. Mirrors that are
+    /// not stay as windows of their own while the editor is open.
+    pub fn holds(&self, at: Point, size: (u32, u32)) -> bool {
+        let x = i64::from(at.x) + i64::from(size.0 / 2) - i64::from(self.origin.x);
+        let y = i64::from(at.y) + i64::from(size.1 / 2) - i64::from(self.origin.y);
+        (0..i64::from(self.size.0)).contains(&x) && (0..i64::from(self.size.1)).contains(&y)
+    }
 }
 
 /// Where a mirror window opens when it has no saved position: a row along the
@@ -472,7 +585,7 @@ mod tests {
     }
 
     #[test]
-    fn a_size_dragged_by_hand_wins_until_a_scale_is_picked() {
+    fn a_size_dragged_by_hand_wins_over_the_scale() {
         let (mut mirrors, preset) = with_preset();
         let id = mirrors.add_area(&preset, "Colar", slot(), 2).unwrap();
         assert_eq!(mirrors.resize_area(&preset, &id, (90, 41)), Ok((90, 41)));
@@ -481,8 +594,6 @@ mod tests {
             mirrors.resize_area(&preset, &id, (1, 9999)),
             Ok((MIN_SIDE, MAX_WINDOW_SIDE))
         );
-        mirrors.edit_area(&preset, &id, None, None, Some(3)).unwrap();
-        assert_eq!(mirrors.active_preset().unwrap().areas[0].size(), (108, 108));
         assert_eq!(mirrors.resize_area(&preset, "nope", (50, 50)), Err(MirrorError::NoArea));
     }
 
@@ -565,21 +676,77 @@ mod tests {
     fn editing_and_moving_an_area_changes_only_what_was_given() {
         let (mut mirrors, preset) = with_preset();
         let area = mirrors.add_area(&preset, "Colar", slot(), 1).unwrap();
-        mirrors.edit_area(&preset, &area, Some("Amuleto"), None, Some(3)).unwrap();
+        let change = AreaChange {
+            name: Some("Amuleto".into()),
+            size: Some((90, 90)),
+            color: Some("#8C8DFF".into()),
+            ..Default::default()
+        };
+        mirrors.change_area(&preset, &area, change).unwrap();
         mirrors.move_area(&preset, &area, Point { x: 40, y: 50 }).unwrap();
         let area = mirrors.active_preset().unwrap().areas[0].clone();
-        assert_eq!((area.name.as_str(), area.scale, area.crop), ("Amuleto", 3, slot()));
+        assert_eq!((area.name.as_str(), area.size(), area.crop), ("Amuleto", (90, 90), slot()));
+        assert_eq!(area.color.as_deref(), Some("#8c8dff"));
+        assert!(!area.hidden);
         assert_eq!(area.position, Some(Point { x: 40, y: 50 }));
         assert_eq!(
-            mirrors.edit_area(&preset, "nope", None, None, None),
+            mirrors.change_area(&preset, "nope", AreaChange::default()),
             Err(MirrorError::NoArea)
         );
-        assert_eq!(
-            mirrors.edit_area(&preset, &area.id, None, Some(Rect { w: 1, ..slot() }), None),
-            Err(MirrorError::BadCrop)
-        );
+        // A refused part leaves the whole area as it was.
+        let refused = AreaChange {
+            name: Some("Outro".into()),
+            crop: Some(Rect { w: 1, ..slot() }),
+            ..Default::default()
+        };
+        assert_eq!(mirrors.change_area(&preset, &area.id, refused), Err(MirrorError::BadCrop));
+        let bad_color = AreaChange { color: Some("red;".into()), ..Default::default() };
+        assert_eq!(mirrors.change_area(&preset, &area.id, bad_color), Err(MirrorError::BadColor));
+        assert_eq!(mirrors.active_preset().unwrap().areas[0], area);
+        let clear = AreaChange { color: Some(String::new()), hidden: Some(true), ..Default::default() };
+        mirrors.change_area(&preset, &area.id, clear).unwrap();
+        let changed = mirrors.active_preset().unwrap().areas[0].clone();
+        assert_eq!((changed.color, changed.hidden), (None, true));
         mirrors.remove_area(&preset, &area.id).unwrap();
         assert!(mirrors.active_preset().unwrap().areas.is_empty());
+    }
+
+    #[test]
+    fn a_placed_area_keeps_the_size_and_place_the_player_gave_it() {
+        let (mut mirrors, preset) = with_preset();
+        let at = Point { x: -300, y: 12 };
+        mirrors.place_area(&preset, "Colar", slot(), (108, 108), at).unwrap();
+        let area = &mirrors.active_preset().unwrap().areas[0];
+        assert_eq!((area.size(), area.position), ((108, 108), Some(at)));
+    }
+
+    #[test]
+    fn undo_brings_back_a_removed_area_and_skips_steps_that_changed_nothing() {
+        let (mut mirrors, preset) = with_preset();
+        let mut history = History::default();
+        assert!(!history.undo(&mut mirrors));
+        let colar = mirrors.add_area(&preset, "Colar", slot(), 2).unwrap();
+        history.remember(&mirrors);
+        mirrors.remove_area(&preset, &colar).unwrap();
+        // Remembered, then nothing changed: undo goes straight to the removal.
+        history.remember(&mirrors);
+        assert!(history.undo(&mut mirrors));
+        assert_eq!(mirrors.active_preset().unwrap().areas[0].id, colar);
+        // A new area never reuses an id that came back.
+        let anel = mirrors.add_area(&preset, "Anel", slot(), 2).unwrap();
+        assert_ne!(anel, colar);
+        assert!(!history.undo(&mut mirrors));
+    }
+
+    #[test]
+    fn undoing_a_deleted_preset_keeps_one_active() {
+        let (mut mirrors, hunt) = with_preset();
+        let mut history = History::default();
+        history.remember(&mirrors);
+        let boss = mirrors.create_preset("Boss").unwrap();
+        mirrors.set_active(&boss).unwrap();
+        assert!(history.undo(&mut mirrors));
+        assert_eq!(mirrors.active.as_deref(), Some(hunt.as_str()));
     }
 
     #[test]
@@ -629,6 +796,17 @@ mod tests {
         // What is left is smaller than a slot.
         let sliver = Rect { x: 95, y: 200, w: 10, h: 40 };
         assert_eq!(crop_from_screen(sliver, origin, (1400, 800)), None);
+    }
+
+    #[test]
+    fn a_mirror_belongs_to_the_screen_its_middle_is_on() {
+        let left = Screen { origin: Point { x: -1920, y: 0 }, size: (1920, 1080) };
+        let main = Screen { origin: Point { x: 0, y: 0 }, size: (2560, 1440) };
+        let straddling = Point { x: -20, y: 100 };
+        assert!(main.holds(straddling, (72, 72)));
+        assert!(!left.holds(straddling, (72, 72)));
+        assert!(left.holds(Point { x: -1920, y: 0 }, (72, 72)));
+        assert!(!main.holds(Point { x: 100, y: 1430 }, (72, 72)));
     }
 
     #[test]

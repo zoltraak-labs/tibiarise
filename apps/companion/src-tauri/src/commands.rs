@@ -4,18 +4,20 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_dialog::DialogExt as _;
 use tauri_plugin_opener::OpenerExt as _;
 use tibiarise_companion_core::api::{Party, ProfitInput};
 use tibiarise_companion_core::clipboard::SessionKind;
-use tibiarise_companion_core::mirror::model::Rect;
+use tibiarise_companion_core::mirror::model::{Point, Rect};
 use tibiarise_companion_core::snap::Region;
 
 use crate::live::{LiveHost, LivePatch, LiveView};
 use crate::timers::{TimerAction, TimersHost, TimersView};
-use crate::mirrors::{Action, MirrorHost, MirrorsView, PickerInfo};
+use crate::mirrors::{
+    Action, Drawing, EditorInfo, MirrorHost, MirrorsView, Opening, EDITOR,
+};
 use crate::runtime::Companion;
 use crate::state::UiState;
 
@@ -236,35 +238,61 @@ pub async fn mirror_act(
     .await?
 }
 
+/// Opens the editor over Tibia. `guide` names what to capture first and
+/// `area` selects a mirror that exists.
 #[tauri::command]
-pub async fn mirror_open_picker(mirrors: Mirrors<'_>) -> Result<(), String> {
+pub async fn mirror_open_editor(
+    mirrors: Mirrors<'_>,
+    guide: Option<String>,
+    area: Option<String>,
+) -> Result<(), String> {
     let mirrors = mirrors.inner().clone();
-    off_main(move || mirrors.open_picker()).await?
+    off_main(move || mirrors.open_editor(Opening { guide, area })).await?
 }
 
 #[tauri::command]
-pub async fn mirror_close_picker(mirrors: Mirrors<'_>) -> Result<(), String> {
+pub async fn mirror_close_editor(mirrors: Mirrors<'_>) -> Result<(), String> {
     let mirrors = mirrors.inner().clone();
-    off_main(move || mirrors.close_picker()).await
+    off_main(move || mirrors.close_editor()).await
 }
 
 #[tauri::command]
-pub fn mirror_picker_info(mirrors: Mirrors) -> Option<PickerInfo> {
-    mirrors.picker_info()
+pub fn mirror_editor_info(mirrors: Mirrors) -> Option<EditorInfo> {
+    mirrors.editor_info()
 }
 
 #[tauri::command]
-pub async fn mirror_create_area(
+pub async fn mirror_place_area(
     mirrors: Mirrors<'_>,
     name: String,
-    rect: Rect,
-    scale: u8,
-) -> Result<MirrorsView, String> {
+    captured: Rect,
+    size: (u32, u32),
+    at: Point,
+) -> Result<String, String> {
     let mirrors = mirrors.inner().clone();
-    off_main(move || mirrors.create_area(&name, rect, scale)).await?
+    off_main(move || mirrors.place_area(&name, captured, size, at)).await?
 }
 
-/// Sets the Snap and hide-all hotkeys. An empty one turns that hotkey off.
+#[tauri::command]
+pub async fn mirror_recapture(
+    mirrors: Mirrors<'_>,
+    area_id: String,
+    captured: Rect,
+    size: (u32, u32),
+) -> Result<(), String> {
+    let mirrors = mirrors.inner().clone();
+    off_main(move || mirrors.recapture(&area_id, captured, size)).await?
+}
+
+/// Shows live crops inside the window that asks.
+#[tauri::command]
+pub fn mirror_draw(mirrors: Mirrors, window: WebviewWindow, drawings: Vec<Drawing>) {
+    if matches!(window.label(), "main" | EDITOR) {
+        mirrors.draw(&window, drawings);
+    }
+}
+
+/// Sets the Snap, hide-all and editor hotkeys. An empty one turns that hotkey off.
 #[tauri::command]
 pub async fn set_hotkeys(
     app: App<'_>,
@@ -272,8 +300,9 @@ pub async fn set_hotkeys(
     snap: String,
     snap_region: String,
     mirrors: String,
+    editor: String,
 ) -> Result<UiState, String> {
-    for key in [&snap, &snap_region, &mirrors] {
+    for key in [&snap, &snap_region, &mirrors, &editor] {
         if !key.trim().is_empty() && !crate::hotkeys::is_valid(key) {
             return Err("Atalho inválido. Exemplo: Ctrl+Shift+S.".into());
         }
@@ -285,6 +314,7 @@ pub async fn set_hotkeys(
             inner.settings.snap_hotkey = snap.trim().to_string();
             inner.settings.snap_region_hotkey = snap_region.trim().to_string();
             inner.settings.mirrors_hotkey = mirrors.trim().to_string();
+            inner.settings.editor_hotkey = editor.trim().to_string();
         }
         app.save_settings();
         let refused = crate::hotkeys::refresh(&handle);
@@ -325,16 +355,6 @@ pub async fn live_set(live: State<'_, Arc<LiveHost>>, patch: LivePatch) -> Resul
 }
 
 #[tauri::command]
-pub async fn mirror_edit_crop(
-    mirrors: Mirrors<'_>,
-    area_id: String,
-    rect: Rect,
-) -> Result<PickerInfo, String> {
-    let mirrors = mirrors.inner().clone();
-    off_main(move || mirrors.edit_crop(&area_id, rect)).await?
-}
-
-#[tauri::command]
 pub fn timers_state(timers: State<'_, Arc<TimersHost>>) -> TimersView {
     timers.view()
 }
@@ -345,7 +365,9 @@ pub async fn timers_act(
     handle: AppHandle,
     action: TimerAction,
 ) -> Result<TimersView, String> {
-    if let TimerAction::SetHotkey { hotkey: Some(key), .. } = &action {
+    if let TimerAction::SetHotkey { hotkey: Some(key), .. }
+    | TimerAction::Add { hotkey: Some(key), .. } = &action
+    {
         if !key.trim().is_empty() && !crate::hotkeys::is_valid(key) {
             return Err("Atalho inválido. Exemplo: Ctrl+1.".into());
         }

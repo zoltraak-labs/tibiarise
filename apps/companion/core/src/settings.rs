@@ -31,6 +31,9 @@ pub struct Settings {
     pub snap_hotkey: String,
     /// Global hotkey that hides or shows every mirror. Empty turns it off.
     pub mirrors_hotkey: String,
+    /// Global hotkey that opens and closes the mirror editor. Empty turns it
+    /// off.
+    pub editor_hotkey: String,
     /// Global hotkey for Snap with a drawn area. Empty turns it off.
     pub snap_region_hotkey: String,
     /// Party Live: tell the party this player is connected.
@@ -50,8 +53,10 @@ pub struct Settings {
     pub live_position: Option<(i32, i32)>,
     /// Show the party list in a small window over the game.
     pub live_overlay: bool,
-    /// Kept so older settings files still load; timers have no window now.
+    /// Where the list of running timers sits over the game.
     pub timers_position: Option<(i32, i32)>,
+    /// The list shows only the name and the time, with no bar.
+    pub timers_numbers_only: bool,
     /// 0 to 100.
     pub timers_volume: u8,
     /// Pressing a running timer's hotkey starts it over instead of pausing.
@@ -76,6 +81,7 @@ impl Default for Settings {
             server_url: None,
             snap_hotkey: "Ctrl+Shift+S".into(),
             mirrors_hotkey: "Ctrl+Shift+H".into(),
+            editor_hotkey: "Ctrl+Shift+E".into(),
             snap_region_hotkey: "Ctrl+Shift+D".into(),
             live_share: true,
             live_party_id: None,
@@ -87,6 +93,7 @@ impl Default for Settings {
             live_position: None,
             live_overlay: true,
             timers_position: None,
+            timers_numbers_only: false,
             timers_volume: 80,
             timers_restart: true,
             overlays_follow_tibia: true,

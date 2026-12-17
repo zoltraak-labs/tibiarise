@@ -1,13 +1,16 @@
 import { useState } from "react";
 import {
   formatClock,
-  parseDuration,
+  type MirrorsView,
+  mirrorCommands,
   type TimerAction,
   type TimerRow,
   type TimerSound,
   type TimersView,
   timerCommands,
+  timerLook,
 } from "../../lib/companion";
+import { countdownText, durationText, parseTimer } from "../../lib/timer-text";
 import { HotkeyInput } from "../hotkey-input";
 import { Icon, PageHeader, Segmented } from "../ui";
 
@@ -15,38 +18,35 @@ const SOUNDS: { value: TimerSound; label: string }[] = [
   { value: "bell", label: "Sino" },
   { value: "double", label: "Duplo" },
   { value: "low", label: "Grave" },
+  { value: "voice", label: "Voz" },
+];
+
+/** Durations from TibiaWiki, 2026-12. */
+const READY: [string, number][] = [
+  ["Utito Tempo", 10],
+  ["Utani Gran Hur", 21],
+  ["Utamo Vita", 180],
+  ["Ring of Healing", 450],
+  ["Stealth Ring", 600],
+  ["Life Ring", 1200],
+  ["Boss", 72_000],
 ];
 
 type Props = {
   view: TimersView | null;
   setView: (view: TimersView) => void;
+  mirrors: MirrorsView | null;
   owners: Map<string, string>;
 };
 
-function Progress({ timer }: { timer: TimerRow }) {
-  if (timer.state === "stopped") return <span className="muted">parado</span>;
-  if (timer.state === "done") return <span className="gold">terminou</span>;
-  const left = timer.remainingMs ?? 0;
-  const share = Math.max(0, Math.min(1, left / (timer.seconds * 1000)));
-  return (
-    <span className={`timer-now ${timer.state}`}>
-      <span className="timer-bar">
-        <span style={{ width: `${share * 100}%` }} />
-      </span>
-      <span className="mono">{formatClock(left)}</span>
-    </span>
-  );
-}
-
-export function TimersPage({ view, setView, owners }: Props) {
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState("");
-  const [duration, setDuration] = useState("10");
-  const [sound, setSound] = useState<TimerSound>("bell");
+export function TimersPage({ view, setView, mirrors, owners }: Props) {
+  const [text, setText] = useState("");
+  const [hotkey, setHotkey] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!view) return null;
-  const seconds = parseDuration(duration);
+  const parsed = parseTimer(text);
 
   async function act(action: TimerAction) {
     setError(null);
@@ -58,234 +58,318 @@ export function TimersPage({ view, setView, owners }: Props) {
     }
   }
 
+  const ready = READY.filter(
+    ([name]) => !view.timers.some((timer) => timer.name === name),
+  );
+
   return (
     <>
-      <PageHeader
-        title="Timers"
-        lead="Você dispara pelo atalho ou pelo botão. No zero, toca o som. Nenhuma janela abre por cima do jogo."
-      >
+      <PageHeader title="Timers">
         <button
           type="button"
-          className="button primary"
-          onClick={() => setAdding(true)}
+          className="button ghost"
+          disabled={!mirrors?.tibiaFound}
+          title={mirrors?.tibiaFound ? undefined : "Abra o Tibia primeiro"}
+          onClick={() =>
+            mirrorCommands
+              .openEditor()
+              .catch((reason) => setError(String(reason)))
+          }
         >
-          <Icon name="plus" size={16} />
-          Novo timer
+          Mover na tela
         </button>
       </PageHeader>
       {error && <p className="notice warn">{error}</p>}
 
-      {adding && (
-        <form
-          className="card new-timer"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (seconds === null || !name.trim()) return;
-            void act({ kind: "add", name, seconds, sound }).then(() => {
-              setName("");
-              setAdding(false);
-            });
-          }}
-        >
-          <label className="field">
-            Nome
-            <input
-              // biome-ignore lint/a11y/noAutofocus: the form opens on request
-              autoFocus
-              value={name}
-              placeholder="Utito Tempo"
-              maxLength={40}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <label className="field">
-            Duração
-            <input
-              value={duration}
-              aria-invalid={seconds === null}
-              placeholder="10, 1:30 ou 1:00:00"
-              onChange={(event) => setDuration(event.target.value)}
-            />
-          </label>
-          <div className="field">
-            Som
-            <Segmented
-              label="Som do novo timer"
-              value={sound}
-              options={SOUNDS}
-              onChange={(next) => {
-                setSound(next);
-                void act({ kind: "preview", sound: next });
-              }}
-            />
+      <form
+        className="card quick"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!parsed) return;
+          void act({
+            kind: "add",
+            name: parsed.name || `Timer ${view.timers.length + 1}`,
+            seconds: parsed.seconds,
+            sound: "bell",
+            hotkey,
+          }).then(() => {
+            setText("");
+            setHotkey(null);
+          });
+        }}
+      >
+        <div className="quick-line">
+          <input
+            aria-label="Nome e tempo do novo timer"
+            placeholder="Nome e tempo: Utito Tempo 10s"
+            autoComplete="off"
+            maxLength={60}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <HotkeyInput
+            label="Tecla do novo timer"
+            value={hotkey}
+            taken={owners}
+            onChange={setHotkey}
+          />
+          <button type="submit" className="button primary" disabled={!parsed}>
+            Criar
+          </button>
+        </div>
+        <p className="muted">
+          {parsed
+            ? `${parsed.name || "Timer"}, ${durationText(parsed.seconds)}. `
+            : text.trim()
+              ? "Falta o tempo no final: 10s, 1:30, 20min, 2h. "
+              : ""}
+          {(parsed || !text.trim()) &&
+            !hotkey &&
+            "A tecla pode ser a mesma da magia: o Tibia também recebe."}
+        </p>
+        {ready.length > 0 && (
+          <div className="chips">
+            {ready.map(([name, seconds]) => (
+              <button
+                key={name}
+                type="button"
+                className="chip"
+                onClick={() => setText(`${name} ${durationText(seconds)}`)}
+              >
+                {name}
+                <span className="mono">{durationText(seconds)}</span>
+              </button>
+            ))}
           </div>
-          <div className="row-actions end">
-            <button
-              type="button"
-              className="button ghost"
-              onClick={() => setAdding(false)}
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="button primary"
-              disabled={!name.trim() || seconds === null}
-            >
-              Criar timer
-            </button>
-          </div>
-        </form>
+        )}
+      </form>
+
+      {view.timers.length === 0 ? (
+        <p className="empty">
+          Nenhum timer ainda. Escreva um acima ou escolha um pronto.
+        </p>
+      ) : (
+        <ul className="timer-list">
+          {view.timers.map((timer) => (
+            <Timer
+              key={timer.id}
+              timer={timer}
+              mirrors={mirrors}
+              owners={owners}
+              act={act}
+              open={open === timer.id}
+              onOpen={() => setOpen(open === timer.id ? null : timer.id)}
+            />
+          ))}
+        </ul>
       )}
 
-      <section className="card table-card" aria-label="Timers">
-        {view.timers.length === 0 ? (
-          <p className="empty">
-            Nenhum timer ainda. Crie um para um cooldown, o prey ou o que quiser
-            acompanhar.
-          </p>
-        ) : (
-          <table className="timers">
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Duração</th>
-                <th>Som</th>
-                <th>Atalho</th>
-                <th>Agora</th>
-                <th>
-                  <span className="sr-only">Ações</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.timers.map((timer) => (
-                <tr key={timer.id}>
-                  <td>
-                    <strong>{timer.name}</strong>
-                  </td>
-                  <td className="mono">{formatClock(timer.seconds * 1000)}</td>
-                  <td>
-                    <span className="sound-cell">
-                      <select
-                        aria-label={`Som de ${timer.name}`}
-                        value={timer.sound}
-                        onChange={(event) =>
-                          act({
-                            kind: "edit",
-                            id: timer.id,
-                            sound: event.target.value as TimerSound,
-                          })
-                        }
-                      >
-                        {SOUNDS.map((item) => (
-                          <option key={item.value} value={item.value}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        aria-label={`Ouvir o som de ${timer.name}`}
-                        onClick={() =>
-                          act({ kind: "preview", sound: timer.sound })
-                        }
-                      >
-                        <Icon name="volume" size={14} />
-                      </button>
-                    </span>
-                  </td>
-                  <td>
-                    <HotkeyInput
-                      label={`Atalho de ${timer.name}`}
-                      value={timer.hotkey}
-                      taken={owners}
-                      onChange={(hotkey) =>
-                        act({ kind: "setHotkey", id: timer.id, hotkey })
-                      }
-                    />
-                  </td>
-                  <td>
-                    <Progress timer={timer} />
-                  </td>
-                  <td>
-                    <span className="row-actions end">
-                      <button
-                        type="button"
-                        className={`icon-button${timer.state === "running" ? " primary" : ""}`}
-                        aria-label={`${timer.state === "running" ? "Pausar" : "Iniciar"} ${timer.name}`}
-                        onClick={() => act({ kind: "toggle", id: timer.id })}
-                      >
-                        <Icon
-                          name={timer.state === "running" ? "pause" : "play"}
-                          size={14}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        aria-label={`Zerar ${timer.name}`}
-                        onClick={() => act({ kind: "reset", id: timer.id })}
-                      >
-                        <Icon name="reset" size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        aria-label={`Remover ${timer.name}`}
-                        onClick={() => act({ kind: "remove", id: timer.id })}
-                      >
-                        <Icon name="trash" size={14} />
-                      </button>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-
-      <div className="two-up">
-        <section className="card">
-          <label className="field">
-            Volume dos timers
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={view.volume}
-              onChange={(event) =>
-                act({ kind: "settings", volume: Number(event.target.value) })
-              }
-            />
-          </label>
-          <p className="footnote">
-            O som toca mesmo com o companion fechado na bandeja.
-          </p>
-        </section>
-        <section className="card">
-          <div className="field">
-            Apertar o atalho de um timer que está rodando
-            <Segmented
-              label="Atalho de um timer rodando"
-              value={view.restart ? "restart" : "pause"}
-              options={[
-                { value: "restart", label: "Reinicia" },
-                { value: "pause", label: "Pausa" },
-              ]}
-              onChange={(choice) =>
-                act({ kind: "settings", restart: choice === "restart" })
-              }
-            />
-          </div>
-          <p className="footnote">
-            O atalho é registrado no Windows. Ele não lê nem repete teclas no
-            Tibia, e o timer nunca começa sozinho.
-          </p>
-        </section>
-      </div>
+      <dl className="options">
+        <dt>Na tela do jogo</dt>
+        <dd>
+          <Segmented
+            label="Como os timers aparecem na tela"
+            value={view.numbersOnly ? "numbers" : "bars"}
+            options={[
+              { value: "bars", label: "Barras" },
+              { value: "numbers", label: "Só números" },
+            ]}
+            onChange={(choice) =>
+              act({ kind: "settings", numbersOnly: choice === "numbers" })
+            }
+          />
+        </dd>
+        <dt>Tecla de um timer rodando</dt>
+        <dd>
+          <Segmented
+            label="Tecla de um timer rodando"
+            value={view.restart ? "restart" : "pause"}
+            options={[
+              { value: "restart", label: "Reinicia" },
+              { value: "pause", label: "Pausa" },
+            ]}
+            onChange={(choice) =>
+              act({ kind: "settings", restart: choice === "restart" })
+            }
+          />
+        </dd>
+        <dt>Volume</dt>
+        <dd>
+          <input
+            type="range"
+            aria-label="Volume dos timers"
+            min={0}
+            max={100}
+            value={view.volume}
+            onChange={(event) =>
+              act({ kind: "settings", volume: Number(event.target.value) })
+            }
+          />
+        </dd>
+      </dl>
+      <p className="footnote">
+        Teclas sem Ctrl ou Alt só valem com o Tibia na frente. O timer começa
+        pela tecla, mesmo que a magia falhe: o companion não lê o jogo.
+      </p>
     </>
+  );
+}
+
+function Timer({
+  timer,
+  mirrors,
+  owners,
+  act,
+  open,
+  onOpen,
+}: {
+  timer: TimerRow;
+  mirrors: MirrorsView | null;
+  owners: Map<string, string>;
+  act: (action: TimerAction) => Promise<void>;
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const look = timerLook(timer);
+  const running = timer.state === "running";
+  const every = mirrors?.presets.flatMap((preset) => preset.areas) ?? [];
+  const joined = every.find((area) => area.id === timer.area);
+  const current =
+    mirrors?.presets.find((preset) => preset.id === mirrors.active)?.areas ??
+    [];
+  const places = [
+    { value: "", label: "Na lista" },
+    ...[
+      ...current,
+      ...(joined && !current.includes(joined) ? [joined] : []),
+    ].map((area) => ({ value: area.id, label: `Em ${area.name}` })),
+  ];
+  const detail = [
+    durationText(timer.seconds),
+    joined && `no mirror ${joined.name}`,
+    timer.repeat && "repete",
+  ].filter(Boolean);
+  const edit = (change: Extract<TimerAction, { kind: "edit" }>["change"]) =>
+    act({ kind: "edit", id: timer.id, change });
+
+  return (
+    <li className={look.tone}>
+      <div className="timer-line">
+        <button
+          type="button"
+          className="timer-go"
+          aria-label={`${running ? "Pausar" : "Iniciar"} ${timer.name}`}
+          onClick={() => act({ kind: "toggle", id: timer.id })}
+        >
+          <Icon name={running ? "pause" : "play"} size={16} />
+        </button>
+        <span className="mirror-text">
+          <strong>{timer.name}</strong>
+          <span className="muted">{detail.join(", ")}</span>
+        </span>
+        <span className="timer-left mono">
+          {look.tone === "done"
+            ? "acabou"
+            : timer.state === "stopped"
+              ? formatClock(timer.seconds * 1000)
+              : countdownText(look.left)}
+        </span>
+        <HotkeyInput
+          label={`Tecla de ${timer.name}`}
+          value={timer.hotkey}
+          taken={owners}
+          onChange={(hotkey) =>
+            act({ kind: "setHotkey", id: timer.id, hotkey })
+          }
+        />
+        <button
+          type="button"
+          className="icon-button"
+          aria-expanded={open}
+          aria-label={`Opções de ${timer.name}`}
+          onClick={onOpen}
+        >
+          <Icon name="more" size={16} />
+        </button>
+      </div>
+      <div className="timer-track">
+        <i
+          style={{
+            width: timer.state === "stopped" ? 0 : `${look.share * 100}%`,
+          }}
+        />
+      </div>
+      {open && (
+        <dl className="options">
+          <dt>Som no fim</dt>
+          <dd>
+            <Segmented
+              label={`Som de ${timer.name}`}
+              value={timer.sound}
+              options={SOUNDS}
+              onChange={(sound) =>
+                edit({ sound }).then(() => act({ kind: "preview", sound }))
+              }
+            />
+          </dd>
+          <dt>Avisar antes</dt>
+          <dd>
+            <Segmented
+              label={`Aviso de ${timer.name}`}
+              value={timer.warn}
+              options={[
+                { value: 0, label: "Não" },
+                { value: 3, label: "3s" },
+                { value: 5, label: "5s" },
+                { value: 10, label: "10s" },
+              ]}
+              onChange={(warn) => edit({ warn })}
+            />
+          </dd>
+          <dt>Repetir sozinho</dt>
+          <dd>
+            <Segmented
+              label={`Repetição de ${timer.name}`}
+              value={timer.repeat ? "yes" : "no"}
+              options={[
+                { value: "no", label: "Não" },
+                { value: "yes", label: "Sim" },
+              ]}
+              onChange={(choice) => edit({ repeat: choice === "yes" })}
+            />
+          </dd>
+          {places.length > 1 && (
+            <>
+              <dt>Mostrar</dt>
+              <dd>
+                <Segmented
+                  label={`Onde ${timer.name} aparece`}
+                  value={joined ? joined.id : ""}
+                  options={places}
+                  onChange={(area) => edit({ area })}
+                />
+              </dd>
+            </>
+          )}
+          <dt className="sr-only">Ações</dt>
+          <dd>
+            <button
+              type="button"
+              className="button ghost small"
+              onClick={() => act({ kind: "reset", id: timer.id })}
+            >
+              Zerar
+            </button>
+            <button
+              type="button"
+              className="button ghost small danger"
+              onClick={() => act({ kind: "remove", id: timer.id })}
+            >
+              Excluir timer
+            </button>
+          </dd>
+        </dl>
+      )}
+    </li>
   );
 }

@@ -1,5 +1,5 @@
-//! Keeps the windows that sit over the game (mirrors and the Party Live
-//! list) out of the way when the player is not in Tibia.
+//! Keeps the windows that sit over the game (mirrors, the running timers and
+//! the Party Live list) out of the way when the player is not in Tibia.
 //!
 //! Four times a second it asks Windows which window is in front. When that
 //! is neither the Tibia client nor one of ours, the overlays hide; when the
@@ -14,6 +14,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager};
 use tibiarise_companion_core::mirror::thumbnail::tibia_in_front;
 
+use crate::mirrors::MirrorHost;
 use crate::runtime::Companion;
 
 const WATCH: Duration = Duration::from_millis(250);
@@ -22,7 +23,7 @@ const WATCH: Duration = Duration::from_millis(250);
 pub struct Front(AtomicBool);
 
 pub fn is_overlay(label: &str) -> bool {
-    label.starts_with("mirror-") || label == "live"
+    label.starts_with("mirror-") || label == "live" || label == crate::timers::OVERLAY
 }
 
 pub fn visible(app: &AppHandle) -> bool {
@@ -40,8 +41,13 @@ fn wanted(app: &AppHandle) -> bool {
 /// Shows or hides every overlay window to match `visible`.
 pub fn apply(app: &AppHandle) {
     let show = visible(app);
+    // The editor shows its own copy of the timers list, to drag it.
+    let editing = app
+        .try_state::<Arc<MirrorHost>>()
+        .is_some_and(|mirrors| mirrors.editing());
     for (label, window) in app.webview_windows() {
         if is_overlay(&label) {
+            let show = show && !(editing && label == crate::timers::OVERLAY);
             let _ = if show { window.show() } else { window.hide() };
         }
     }

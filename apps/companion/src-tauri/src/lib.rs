@@ -35,6 +35,7 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     let profile = MenuItem::with_id(app, "profile", "Abrir meu perfil", true, None::<&str>)?;
     let folder = MenuItem::with_id(app, "folder", "Abrir pasta de screenshots", true, None::<&str>)?;
     let mirrors = MenuItem::with_id(app, "mirrors", "Esconder / mostrar mirrors", true, None::<&str>)?;
+    let editor = MenuItem::with_id(app, "editor", "Ajustar mirrors", true, None::<&str>)?;
     let preset = MenuItem::with_id(app, "preset", "Próximo preset de mirrors", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
     let menu = Menu::with_items(
@@ -45,6 +46,7 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
             &profile,
             &folder,
             &PredefinedMenuItem::separator(app)?,
+            &editor,
             &mirrors,
             &preset,
             &PredefinedMenuItem::separator(app)?,
@@ -85,6 +87,16 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
                     if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
                         let mirrors = mirrors.inner().clone();
                         std::thread::spawn(move || mirrors.toggle_hidden());
+                    }
+                }
+                "editor" => {
+                    if let Some(mirrors) = app.try_state::<Arc<MirrorHost>>() {
+                        let (app, mirrors) = (app.clone(), mirrors.inner().clone());
+                        std::thread::spawn(move || {
+                            if let Err(message) = mirrors.toggle_editor() {
+                                toast::show(&app, false, &message);
+                            }
+                        });
                     }
                 }
                 "preset" => {
@@ -186,6 +198,13 @@ pub fn run() {
                     mirrors.resized(window.label(), size.width, size.height);
                 }
             }
+            // Closed some other way (Alt+F4): lock the mirrors all the same.
+            if matches!(event, WindowEvent::Destroyed) && window.label() == mirrors::EDITOR {
+                if let Some(mirrors) = window.try_state::<Arc<MirrorHost>>() {
+                    let mirrors = mirrors.inner().clone();
+                    std::thread::spawn(move || mirrors.close_editor());
+                }
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "main" {
                     api.prevent_close();
@@ -210,7 +229,6 @@ pub fn run() {
             commands::disconnect,
             commands::set_hotkeys,
             commands::set_overlays_follow,
-            commands::mirror_edit_crop,
             commands::timers_state,
             commands::timers_act,
             commands::snip_image,
@@ -220,10 +238,12 @@ pub fn run() {
             commands::live_set,
             commands::mirror_state,
             commands::mirror_act,
-            commands::mirror_open_picker,
-            commands::mirror_close_picker,
-            commands::mirror_picker_info,
-            commands::mirror_create_area,
+            commands::mirror_open_editor,
+            commands::mirror_close_editor,
+            commands::mirror_editor_info,
+            commands::mirror_place_area,
+            commands::mirror_recapture,
+            commands::mirror_draw,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TibiaRise Companion");
