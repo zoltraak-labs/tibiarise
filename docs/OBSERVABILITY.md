@@ -53,6 +53,7 @@ Configure Coolify Scheduled Tasks with the following canonical jobs:
 | Housekeeping | `node dist/index.js cleanup --berlin-hours=4` | `30 * * * *` |
 | Ownership check | `node dist/index.js ownership --berlin-hours=2` | `30 * * * *` |
 | Rename merge | `node dist/index.js renames --berlin-hours=3` | `15 * * * *` |
+| Product snapshot | `node dist/index.js snapshot` | `0 12 * * *` |
 
 Coolify fires schedules in the server's time zone and has no per-task time
 zone. Server save follows Berlin's daylight saving, so no fixed schedule in
