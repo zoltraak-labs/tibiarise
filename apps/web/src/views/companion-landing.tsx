@@ -31,6 +31,7 @@ import {
 } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { InGameShowcase } from "@/components/companion/in-game-showcase";
 import { CountUp } from "@/components/shared/count-up";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -342,6 +343,27 @@ function Hero({ downloadUrl }: { downloadUrl: string }) {
       >
         <LiveStack />
       </motion.div>
+    </section>
+  );
+}
+
+// --- over the game ---------------------------------------------------------
+
+function InGame() {
+  const t = useTranslations("CompanionLanding.inGame");
+  return (
+    <section
+      id="mirrors"
+      aria-labelledby="companion-in-game"
+      className="flex scroll-mt-24 flex-col gap-10 py-16"
+    >
+      <SectionHeading
+        id="companion-in-game"
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        subtitle={t("subtitle")}
+      />
+      <InGameShowcase />
     </section>
   );
 }
@@ -1045,6 +1067,7 @@ export default function CompanionLandingView({
     <MotionConfig reducedMotion="user">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col px-4 pb-16 sm:px-8">
         <Hero downloadUrl={downloadUrl} />
+        <InGame />
         <VideoSection video={video} />
         <Compare />
         <Steps />

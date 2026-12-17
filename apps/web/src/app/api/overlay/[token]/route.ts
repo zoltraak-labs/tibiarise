@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { reportOverlayActivity } from "@/domains/analytics/activity";
 import { parseColor, parseLook } from "@/domains/overlay";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { loadPublicPets } from "@/domains/pet/pet-state";
 import { buildRiseCard } from "@/domains/rise-card";
+import { trackServer } from "@/lib/analytics-server";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
@@ -20,6 +22,7 @@ export async function GET(
     select: {
       id: true,
       userId: true,
+      alertsEnabled: true,
       characterId: true,
       style: true,
       color: true,
@@ -34,7 +37,7 @@ export async function GET(
   // Marks the overlay as on air. The condition keeps it to one write per
   // ten minutes however often OBS polls.
   const seenBefore = new Date(Date.now() - SEEN_EVERY_MS);
-  await prisma.overlayConfig
+  const seen = await prisma.overlayConfig
     .updateMany({
       where: {
         id: config.id,
@@ -43,6 +46,13 @@ export async function GET(
       data: { lastSeenAt: new Date() },
     })
     .catch(() => undefined);
+  // The same gate keeps the daily usage note to one cheap check per ten minutes.
+  if (seen && seen.count > 0) {
+    await reportOverlayActivity(
+      { db: prisma, track: trackServer },
+      { userId: config.userId, alertsEnabled: config.alertsEnabled },
+    ).catch((error) => console.error("Overlay activity failed", error));
+  }
 
   // The link only works while the config's owner still owns the character:
   // a sold or unlinked character stops publishing to the old owner's OBS.

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { trackServer } from "@/lib/analytics-server";
 import { prisma } from "@/lib/db";
 import { type RateLimitResult, rateLimit } from "@/lib/rate-limit";
 
@@ -19,6 +20,8 @@ type VerifyRouteDependencies = {
   now: () => number;
   getSession: () => Promise<{ user?: { email?: string | null } } | null>;
   limit: (key: string) => Promise<RateLimitResult>;
+  /** Product analytics: a new verification code was issued to this email. */
+  onStarted?: (email: string) => void;
 };
 
 export function createVerifyCharacterPost({
@@ -27,6 +30,7 @@ export function createVerifyCharacterPost({
   now,
   getSession,
   limit,
+  onStarted,
 }: VerifyRouteDependencies) {
   return async function POST(request: NextRequest) {
     try {
@@ -76,6 +80,7 @@ export function createVerifyCharacterPost({
         },
       });
 
+      onStarted?.(email);
       return NextResponse.json(
         { code: verification.verificationCode },
         { status: 201 },
@@ -102,6 +107,8 @@ export const POST = createVerifyCharacterPost({
   now: Date.now,
   getSession: auth,
   limit: (key) => rateLimit(key, 5, 60_000),
+  onStarted: (email) =>
+    trackServer({ email }, "verification_started", { surface: "dashboard" }),
 });
 
 /** Open (unexpired) verifications of the signed-in user, newest first. */

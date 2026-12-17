@@ -28,6 +28,7 @@ function createHarness(
       renames: ok,
       backfill: ok,
       "merge-duplicates": ok,
+      snapshot: ok,
       ...jobs,
     },
     acquireLock,
