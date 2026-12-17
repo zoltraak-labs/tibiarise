@@ -164,6 +164,28 @@ model User {
     overlayConfigs   OverlayConfig[]
     companionDevices CompanionDevice[]
     pet              Pet?
+    /// When the account was created. Null on accounts that existed before this
+    /// column: their date is unknown and is never guessed.
+    createdAt        DateTime?     @default(now())
+    /// The person's analytics-cookie choice, copied from the browser so usage
+    /// seen by the server (Companion, overlay, hunts) is sent to PostHog only
+    /// with consent. Null until the browser reports it.
+    analyticsConsent Boolean?
+    activeDays       ProductActiveDay[]
+}
+
+/// One row per account, surface and UTC day on which the surface was used:
+/// the Companion sent a real event, or the OBS overlay loaded. Written at most
+/// once a day, so it answers "who keeps using this" without logging every call.
+model ProductActiveDay {
+    userId  String
+    /// "companion" or "overlay".
+    surface String
+    day     DateTime @db.Date
+    user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@id([userId, surface, day])
+    @@index([surface, day])
 }
 
 model ProfitEntry {

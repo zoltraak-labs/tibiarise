@@ -1,5 +1,6 @@
 "use client";
 
+import { getCookie } from "cookies-next/client";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
@@ -12,6 +13,11 @@ import {
   takeLoginMethod,
   track,
 } from "@/lib/analytics";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  readConsentDecision,
+} from "@/lib/analytics-consent";
+import { surfaceOf } from "@/lib/analytics-surface";
 import { knownLocale, loginEvents } from "@/lib/login-events";
 
 /**
@@ -46,12 +52,13 @@ export function AnalyticsIdentity() {
           ? {}
           : { logged_in: status === "authenticated" }),
         locale: knownLocale(locale),
+        surface: surfaceOf(pathname),
         theme: resolvedTheme ?? "unknown",
         is_pwa: window.matchMedia("(display-mode: standalone)").matches,
       });
     }, 0);
     return () => clearTimeout(timer);
-  }, [status, locale, resolvedTheme, consentVersion]);
+  }, [status, locale, pathname, resolvedTheme, consentVersion]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: locale is only a property of the signup event; a locale switch must not cancel the in-flight identify.
   useEffect(() => {
@@ -93,6 +100,26 @@ export function AnalyticsIdentity() {
     return () => {
       cancelled = true;
     };
+  }, [status, email, consentVersion]);
+
+  // Tell the account what the browser chose, once per choice, so server-side
+  // usage events follow the same yes or no. Undecided sends nothing.
+  const reportedConsent = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: consentVersion re-reads the cookie after the visitor chooses.
+  useEffect(() => {
+    if (status !== "authenticated" || !email) return;
+    const decision = readConsentDecision(getCookie(ANALYTICS_CONSENT_COOKIE));
+    if (decision === null) return;
+    const key = `${email}:${decision}`;
+    if (reportedConsent.current === key) return;
+    reportedConsent.current = key;
+    fetch("/api/user/analytics", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ consent: decision }),
+    }).catch(() => {
+      reportedConsent.current = null;
+    });
   }, [status, email, consentVersion]);
 
   return null;

@@ -3,6 +3,7 @@ import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { hatchPetOnVerification } from "@/domains/pet/hatch";
+import { trackServer } from "@/lib/analytics-server";
 import { prisma } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { captureRouteError } from "@/lib/server-errors";
@@ -99,7 +100,7 @@ export async function GET(
 }
 
 // PUT - Validate verification code (check character comment)
-export async function PUT(
+async function verifyCharacterPut(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -432,4 +433,41 @@ export async function DELETE(
       { status: 500 },
     );
   }
+}
+
+/** Failure reasons sent to analytics: a fixed list, never free text. */
+const FAILURE_REASONS: Record<string, string> = {
+  "Verification not found": "code_not_found",
+  Forbidden: "not_owner",
+  expired: "code_expired",
+  "Character not found on TibiaData": "character_not_found",
+  commentMissingCode: "comment_missing_code",
+  tibiaDataTimeout: "tibiadata_timeout",
+  tibiaDataUnavailable: "tibiadata_unavailable",
+  rateLimited: "rate_limited",
+};
+
+/** Confirms the code and, when it fails, tells analytics why. */
+export async function PUT(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const response = await verifyCharacterPut(request, context);
+  if (response.status >= 400 && response.status !== 401) {
+    try {
+      const body = (await response.clone().json()) as { error?: unknown };
+      const reason =
+        typeof body.error === "string" ? FAILURE_REASONS[body.error] : null;
+      const email = (await auth())?.user?.email;
+      if (email) {
+        trackServer({ email }, "verification_failed", {
+          surface: "dashboard",
+          reason: reason ?? "other",
+        });
+      }
+    } catch {
+      // Analytics only: the answer to the person is already decided.
+    }
+  }
+  return response;
 }

@@ -2,7 +2,9 @@ import { prisma } from "@tibiarise/database";
 import "dotenv/config";
 
 // Configuration
-const DAYS_TO_KEEP = 365; // Keep 1 year of data
+// A year plus a margin: Retrospectibia reads the whole calendar year, and
+// a 365-day window would start cutting January in the first days of January.
+const DAYS_TO_KEEP = 400;
 const BATCH_SIZE = 5000; // Delete in batches so a backlog does not hold a long lock
 
 export async function deleteOldExperience(): Promise<{

@@ -139,3 +139,62 @@ test("each batch logs what was accepted and rejected for the device", async () =
     },
   ]);
 });
+
+test("analytics hears about real events only, never about a history import", async () => {
+  const reports: unknown[] = [];
+  const post = createEventsPost({
+    db: {
+      character: { findMany: async () => [{ id: "char-gui", name: "Gui" }] },
+      characterEvent: { create: async () => ({ id: "e1" }) },
+      companionDevice: { update: async () => ({}) },
+    } as never,
+    now: () => NOW,
+    authenticate: async () => device,
+    limit: allow,
+    log: () => undefined,
+    report: async (input) => {
+      reports.push(input);
+    },
+  });
+  const response = await post(
+    request({
+      events: [
+        levelUp,
+        {
+          ...levelUp,
+          type: "ACHIEVEMENT",
+          occurredAt: "2026-10-28T21:50:00.000Z",
+          backfill: true,
+        },
+      ],
+    }),
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(reports, [
+    {
+      userId: "user-1",
+      deviceId: "device-1",
+      appVersion: "0.1.0",
+      eventTypes: ["LEVEL_UP"],
+    },
+  ]);
+});
+
+test("a failing analytics report never changes the answer", async () => {
+  const post = createEventsPost({
+    db: {
+      character: { findMany: async () => [{ id: "char-gui", name: "Gui" }] },
+      characterEvent: { create: async () => ({ id: "e1" }) },
+      companionDevice: { update: async () => ({}) },
+    } as never,
+    now: () => NOW,
+    authenticate: async () => device,
+    limit: allow,
+    log: () => undefined,
+    report: async () => {
+      throw new Error("PostHog is down");
+    },
+  });
+  const response = await post(request({ events: [levelUp] }));
+  assert.equal(response.status, 200);
+});
