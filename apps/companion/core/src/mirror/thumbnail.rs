@@ -138,6 +138,22 @@ mod imp {
         }
     }
 
+    /// Whether the Tibia client itself is the window in front, not one of
+    /// ours. Hotkeys that are a plain key only count then, so writing in
+    /// Discord never starts a timer.
+    pub fn tibia_focused() -> bool {
+        // SAFETY: plain read of the foreground window's title.
+        unsafe {
+            let hwnd = GetForegroundWindow();
+            if hwnd.0.is_null() {
+                return false;
+            }
+            let mut title = [0u16; 128];
+            let len = GetWindowTextW(hwnd, &mut title);
+            len > 0 && is_tibia_title(&String::from_utf16_lossy(&title[..len as usize]))
+        }
+    }
+
     /// One live crop drawn by DWM inside our window. Dropping it removes it.
     pub struct Thumbnail(isize);
 
@@ -155,7 +171,19 @@ mod imp {
         /// `size` pixels of our window, less `inset` pixels on every side
         /// (the frame that shows an unlocked mirror can be dragged).
         pub fn show(&self, crop: Rect, size: (u32, u32), inset: u32) -> Result<(), ThumbnailError> {
-            let inset = inset.min(size.0 / 4).min(size.1 / 4) as i32;
+            let inset = inset.min(size.0 / 4).min(size.1 / 4);
+            let dest = Rect {
+                x: inset as i32,
+                y: inset as i32,
+                w: size.0 - 2 * inset,
+                h: size.1 - 2 * inset,
+            };
+            self.show_at(crop, dest)
+        }
+
+        /// Draws `crop` at `dest`, in pixels of our window. The editor and
+        /// the list in the main window place several crops in one window.
+        pub fn show_at(&self, crop: Rect, dest: Rect) -> Result<(), ThumbnailError> {
             let properties = DWM_THUMBNAIL_PROPERTIES {
                 dwFlags: DWM_TNP_RECTSOURCE
                     | DWM_TNP_RECTDESTINATION
@@ -163,10 +191,10 @@ mod imp {
                     | DWM_TNP_OPACITY
                     | DWM_TNP_SOURCECLIENTAREAONLY,
                 rcDestination: RECT {
-                    left: inset,
-                    top: inset,
-                    right: size.0 as i32 - inset,
-                    bottom: size.1 as i32 - inset,
+                    left: dest.x,
+                    top: dest.y,
+                    right: dest.x + dest.w as i32,
+                    bottom: dest.y + dest.h as i32,
                 },
                 rcSource: RECT {
                     left: crop.x,
@@ -218,6 +246,10 @@ mod imp {
         true
     }
 
+    pub fn tibia_focused() -> bool {
+        false
+    }
+
     pub struct Thumbnail;
 
     impl Thumbnail {
@@ -228,10 +260,16 @@ mod imp {
         pub fn show(&self, _crop: Rect, _size: (u32, u32), _inset: u32) -> Result<(), ThumbnailError> {
             Err(ThumbnailError::Unsupported)
         }
+
+        pub fn show_at(&self, _crop: Rect, _dest: Rect) -> Result<(), ThumbnailError> {
+            Err(ThumbnailError::Unsupported)
+        }
     }
 }
 
-pub use imp::{find_tibia, is_tibia_title, tibia_in_front, tibia_titles, Thumbnail};
+pub use imp::{
+    find_tibia, is_tibia_title, tibia_focused, tibia_in_front, tibia_titles, Thumbnail,
+};
 
 #[cfg(test)]
 mod tests {

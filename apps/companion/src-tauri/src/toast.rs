@@ -13,7 +13,7 @@ const HEIGHT: f64 = 52.0;
 const SHOWN_FOR: Duration = Duration::from_millis(2600);
 
 /// Percent-encodes a message for a URL query.
-fn encode(text: &str) -> String {
+pub(crate) fn encode(text: &str) -> String {
     let mut out = String::new();
     for byte in text.bytes() {
         match byte {

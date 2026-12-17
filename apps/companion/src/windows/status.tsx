@@ -27,6 +27,7 @@ export type PageId =
 const PAGES: { id: PageId; label: string; icon: IconName }[] = [
   { id: "home", label: "Início", icon: "home" },
   { id: "mirrors", label: "Mirrors", icon: "mirrors" },
+  // Only with `features.partyLive` (a PostHog flag on the site).
   { id: "party", label: "Party Live", icon: "party" },
   { id: "timers", label: "Timers", icon: "timers" },
   { id: "snap", label: "Snap", icon: "snap" },
@@ -49,7 +50,9 @@ type Props = { state: UiState; onState: (state: UiState) => void };
 
 /** The main window: a sidebar with one page per feature. */
 export function Status({ state, onState }: Props) {
-  const [page, setPageState] = useState<PageId>(savedPage);
+  const [saved, setPageState] = useState<PageId>(savedPage);
+  const partyLive = state.account?.features.partyLive ?? false;
+  const page = saved === "party" && !partyLive ? "home" : saved;
   const [mirrors, setMirrors] = useMirrors();
   const [live, setLive] = useLive();
   const [timers, setTimers] = useTimers();
@@ -87,7 +90,7 @@ export function Status({ state, onState }: Props) {
         state={state}
         onState={onState}
         mirrors={mirrors}
-        live={live}
+        live={partyLive ? live : null}
         timers={timers}
         go={setPage}
       />
@@ -96,13 +99,21 @@ export function Status({ state, onState }: Props) {
       <MirrorsPage
         view={mirrors}
         setView={setMirrors}
+        timers={timers}
         state={state}
         onState={onState}
         owners={owners}
       />
     ),
     party: <PartyPage state={state} view={live} setView={setLive} />,
-    timers: <TimersPage view={timers} setView={setTimers} owners={owners} />,
+    timers: (
+      <TimersPage
+        view={timers}
+        setView={setTimers}
+        mirrors={mirrors}
+        owners={owners}
+      />
+    ),
     snap: <SnapPage state={state} onState={onState} owners={owners} />,
     settings: <SettingsPage state={state} onState={onState} owners={owners} />,
   } satisfies Record<PageId, unknown>;
@@ -116,27 +127,29 @@ export function Status({ state, onState }: Props) {
           <Mark />
           <span>TibiaRise</span>
         </div>
-        {PAGES.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`nav-item${page === item.id ? " on" : ""}`}
-            aria-current={page === item.id ? "page" : undefined}
-            aria-label={item.label}
-            title={item.label}
-            onClick={() => setPage(item.id)}
-          >
-            <Icon name={item.icon} />
-            <span>{item.label}</span>
-            {badge[item.id] && (
-              <span
-                className={`nav-badge mono${item.id === "timers" ? " brand" : ""}`}
-              >
-                {badge[item.id]}
-              </span>
-            )}
-          </button>
-        ))}
+        {PAGES.filter((item) => item.id !== "party" || partyLive).map(
+          (item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-item${page === item.id ? " on" : ""}`}
+              aria-current={page === item.id ? "page" : undefined}
+              aria-label={item.label}
+              title={item.label}
+              onClick={() => setPage(item.id)}
+            >
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+              {badge[item.id] && (
+                <span
+                  className={`nav-badge mono${item.id === "timers" ? " brand" : ""}`}
+                >
+                  {badge[item.id]}
+                </span>
+              )}
+            </button>
+          ),
+        )}
         <div className="nav-divider" />
         <button
           type="button"

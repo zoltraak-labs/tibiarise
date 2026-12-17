@@ -14,10 +14,13 @@ export function keyName(code: string): string | null {
   return code;
 }
 
-/** Keys that are safe alone: pressing them never types into the game. */
-function standsAlone(key: string) {
-  return /^F([1-9]|1[0-9]|2[0-4])$/.test(key);
-}
+/**
+ * Keys that need Ctrl or Alt: walking, writing and sending. Every other key
+ * works alone, so a timer can share the key of its spell. The app only acts
+ * on a key alone while Tibia is the window in front.
+ */
+const NEVER_ALONE =
+  /^(Enter|NumpadEnter|Backspace|Delete|Tab|Space|CapsLock|Arrow(Up|Down|Left|Right))$/;
 
 export type Pressed = {
   /** The finished combination, or null while only modifiers are down. */
@@ -42,12 +45,11 @@ export function fromKeys(
   if (!key) return { value: null, parts: modifiers, problem: null };
   const parts = [...modifiers, key];
   const onlyShift = modifiers.length === 1 && modifiers[0] === "Shift";
-  if ((modifiers.length === 0 || onlyShift) && !standsAlone(key)) {
+  if ((modifiers.length === 0 || onlyShift) && NEVER_ALONE.test(key)) {
     return {
       value: null,
       parts,
-      problem:
-        "Use Ctrl ou Alt junto, ou uma tecla F. Senão ela para de digitar no jogo.",
+      problem: "Essa tecla precisa de Ctrl ou Alt junto.",
     };
   }
   return { value: parts.join("+"), parts, problem: null };

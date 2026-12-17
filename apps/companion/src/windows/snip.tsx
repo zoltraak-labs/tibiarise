@@ -74,7 +74,7 @@ export function Snip() {
       />
       <div className="snip-dim" />
       {box && <div className="snip-box" style={box} />}
-      <div className="picker-bar">
+      <div className="snip-bar">
         <strong>Recortar screenshot</strong>
         <span>Arraste a área. Soltar copia.</span>
         <span className="mono">Esc cancela</span>

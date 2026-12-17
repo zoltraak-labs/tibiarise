@@ -193,6 +193,17 @@ impl LiveHost {
         }
     }
 
+    /// Party Live is behind a flag the site answers with the account
+    /// (`features.partyLive`). Off, or not known yet, nothing is sent or read
+    /// and no window opens; the player's settings are kept.
+    fn enabled(&self) -> bool {
+        self.companion
+            .lock()
+            .account
+            .as_ref()
+            .is_some_and(|account| account.features.party_live)
+    }
+
     fn emit(&self) {
         let _ = self.handle.emit("live-changed", self.view());
     }
@@ -261,7 +272,7 @@ impl LiveHost {
             let inner = self.companion.lock();
             (inner.token.is_some(), inner.settings.live_share)
         };
-        if !paired || !share {
+        if !paired || !share || !self.enabled() {
             lock(&self.state).last_beat = None;
             return;
         }
@@ -323,7 +334,7 @@ impl LiveHost {
             let inner = self.companion.lock();
             (inner.token.is_some(), inner.settings.clone())
         };
-        if !paired {
+        if !paired || !self.enabled() {
             self.close_overlay();
             return;
         }

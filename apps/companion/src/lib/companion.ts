@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 // Mirrors `UiState` in src-tauri/src/state.rs.
 
@@ -63,6 +63,8 @@ export type UiState = {
     characters: Character[];
     parties: Party[];
     pet?: Pet | null;
+    /** What the site turned on for this player. */
+    features: { partyLive: boolean };
   } | null;
   folder: string | null;
   folderExists: boolean;
@@ -82,6 +84,7 @@ export type UiState = {
   snapHotkey: string;
   snapRegionHotkey: string;
   mirrorsHotkey: string;
+  editorHotkey: string;
   overlaysFollowTibia: boolean;
 };
 
@@ -126,8 +129,12 @@ export const commands = {
   openSite: (path: string) => invoke<void>("open_site", { path }),
   openFolder: () => invoke<void>("open_folder"),
   disconnect: () => invoke<UiState>("disconnect"),
-  setHotkeys: (snap: string, snapRegion: string, mirrors: string) =>
-    invoke<UiState>("set_hotkeys", { snap, snapRegion, mirrors }),
+  setHotkeys: (keys: {
+    snap: string;
+    snapRegion: string;
+    mirrors: string;
+    editor: string;
+  }) => invoke<UiState>("set_hotkeys", keys),
   setOverlaysFollow: (follow: boolean) =>
     invoke<UiState>("set_overlays_follow", { follow }),
 };
@@ -198,6 +205,20 @@ export type MirrorArea = {
   /** The window size dragged by hand (physical pixels); wins over scale. */
   size?: [number, number] | null;
   position: { x: number; y: number } | null;
+  /** The border, "#rrggbb". */
+  color?: string | null;
+  /** Kept in the preset but not shown. */
+  hidden?: boolean;
+};
+
+/** What to change in an area; what is left out stays as it is. */
+export type AreaChange = {
+  name?: string;
+  size?: [number, number];
+  position?: { x: number; y: number };
+  /** An empty text removes the border. */
+  color?: string;
+  hidden?: boolean;
 };
 
 export type MirrorPreset = {
@@ -223,31 +244,59 @@ export type MirrorAction =
   | { kind: "activate"; id: string }
   | { kind: "setHotkey"; id: string; hotkey: string | null }
   | {
-      kind: "editArea";
+      kind: "changeArea";
       presetId: string;
       areaId: string;
-      name?: string;
-      scale?: number;
+      change: AreaChange;
     }
   | { kind: "removeArea"; presetId: string; areaId: string }
-  | { kind: "setLocked"; locked: boolean }
+  | { kind: "undo" }
   | { kind: "setHidden"; hidden: boolean };
 
-export type PickerInfo = {
-  clientSize: [number, number];
+export type EditorInfo = {
+  /** The screen the editor covers, in physical pixels. */
+  screen: { origin: { x: number; y: number }; size: [number, number] };
+  /** The Tibia client area, on the same plane. */
+  tibia: Rect;
+  presetId: string;
   areas: MirrorArea[];
 };
+
+/** A live crop of Tibia to show inside this window. */
+export type Drawing = {
+  key: string;
+  /** Pixels of the Tibia client area. */
+  crop: Rect;
+  /** Physical pixels of this window. */
+  dest: Rect;
+};
+
+/** The mirror's size: the one set by hand, or the crop times the scale. */
+export function areaSize(area: MirrorArea): [number, number] {
+  return area.size ?? [area.crop.w * area.scale, area.crop.h * area.scale];
+}
 
 export const mirrorCommands = {
   state: () => invoke<MirrorsView>("mirror_state"),
   act: (action: MirrorAction) => invoke<MirrorsView>("mirror_act", { action }),
-  openPicker: () => invoke<void>("mirror_open_picker"),
-  closePicker: () => invoke<void>("mirror_close_picker"),
-  pickerInfo: () => invoke<PickerInfo | null>("mirror_picker_info"),
-  editCrop: (areaId: string, rect: Rect) =>
-    invoke<PickerInfo>("mirror_edit_crop", { areaId, rect }),
-  createArea: (name: string, rect: Rect, scale: number) =>
-    invoke<MirrorsView>("mirror_create_area", { name, rect, scale }),
+  openEditor: (opening: { guide?: string; area?: string } = {}) =>
+    invoke<void>("mirror_open_editor", opening),
+  closeEditor: () => invoke<void>("mirror_close_editor"),
+  editorInfo: () => invoke<EditorInfo | null>("mirror_editor_info"),
+  /** `captured` and `at` are on the screen. Returns the new area's id. */
+  placeArea: (
+    name: string,
+    captured: Rect,
+    size: [number, number],
+    at: { x: number; y: number },
+  ) => invoke<string>("mirror_place_area", { name, captured, size, at }),
+  recapture: (areaId: string, captured: Rect, size: [number, number]) =>
+    invoke<void>("mirror_recapture", { areaId, captured, size }),
+  /**
+   * Shows these crops and removes the ones left out. Windows draws them over
+   * this page: no image of the game ever comes here.
+   */
+  draw: (drawings: Drawing[]) => invoke<void>("mirror_draw", { drawings }),
 };
 
 /** The mirrors, re-read whenever the Rust side says they changed. */
@@ -314,7 +363,7 @@ export function useLive() {
 
 // Timers. Mirror `TimersView` in src-tauri/src/timers.rs.
 
-export type TimerSound = "bell" | "double" | "low";
+export type TimerSound = "bell" | "double" | "low" | "voice";
 
 export type TimerRow = {
   id: string;
@@ -322,6 +371,11 @@ export type TimerRow = {
   seconds: number;
   sound: TimerSound;
   hotkey: string | null;
+  /** Seconds before the end to warn; 0 for none. */
+  warn: number;
+  repeat: boolean;
+  /** The mirror it counts under. */
+  area: string | null;
   state: "stopped" | "running" | "paused" | "done";
   remainingMs: number | null;
 };
@@ -331,42 +385,115 @@ export type TimersView = {
   volume: number;
   /** Pressing a running timer's hotkey starts it over. */
   restart: boolean;
+  /** The list over the game shows no bars. */
+  numbersOnly: boolean;
+  /** Where that list sits, in physical pixels of the screen. */
+  position: { x: number; y: number };
+};
+
+export type TimerChange = {
+  name?: string;
+  seconds?: number;
+  sound?: TimerSound;
+  warn?: number;
+  repeat?: boolean;
+  /** An empty text takes the timer off its mirror. */
+  area?: string;
 };
 
 export type TimerAction =
-  | { kind: "add"; name: string; seconds: number; sound: TimerSound }
   | {
-      kind: "edit";
-      id: string;
-      name?: string;
-      seconds?: number;
-      sound?: TimerSound;
+      kind: "add";
+      name: string;
+      seconds: number;
+      sound: TimerSound;
+      hotkey?: string | null;
+      area?: string;
     }
+  | { kind: "edit"; id: string; change: TimerChange }
   | { kind: "setHotkey"; id: string; hotkey: string | null }
   | { kind: "remove"; id: string }
   | { kind: "toggle"; id: string }
   | { kind: "reset"; id: string }
   | { kind: "preview"; sound: TimerSound }
-  | { kind: "settings"; volume?: number; restart?: boolean };
+  | {
+      kind: "settings";
+      volume?: number;
+      restart?: boolean;
+      numbersOnly?: boolean;
+      position?: { x: number; y: number };
+    };
 
 export const timerCommands = {
   state: () => invoke<TimersView>("timers_state"),
   act: (action: TimerAction) => invoke<TimersView>("timers_act", { action }),
 };
 
-/** The timers, re-read on every tick the Rust side sends. */
+/**
+ * The timers. The app sends them a couple of times a second while one runs;
+ * in between, the time left is counted here so the numbers move smoothly.
+ */
 export function useTimers() {
   const [view, setView] = useState<TimersView | null>(null);
+  const [received, setReceived] = useState(0);
+  const [now, setNow] = useState(0);
+
+  const receive = useCallback((next: TimersView) => {
+    const at = performance.now();
+    setView(next);
+    setReceived(at);
+    setNow(at);
+  }, []);
+
   useEffect(() => {
-    timerCommands.state().then(setView);
+    timerCommands.state().then(receive);
     const unlisten = listen<TimersView>("timers-changed", (event) =>
-      setView(event.payload),
+      receive(event.payload),
     );
     return () => {
       unlisten.then((stop) => stop());
     };
-  }, []);
-  return [view, setView] as const;
+  }, [receive]);
+
+  const running = view?.timers.some((timer) => timer.state === "running");
+  useEffect(() => {
+    if (!running) return;
+    const clock = setInterval(() => setNow(performance.now()), 100);
+    return () => clearInterval(clock);
+  }, [running]);
+
+  const counted = useMemo(() => {
+    if (!view) return null;
+    const passed = Math.max(0, now - received);
+    return {
+      ...view,
+      timers: view.timers.map((timer) =>
+        timer.state === "running"
+          ? {
+              ...timer,
+              remainingMs: Math.max(0, (timer.remainingMs ?? 0) - passed),
+            }
+          : timer,
+      ),
+    };
+  }, [view, received, now]);
+
+  return [counted, receive] as const;
+}
+
+/** How a timer looks now: what its row, its strip and the list share. */
+export function timerLook(timer: TimerRow) {
+  const left = timer.remainingMs ?? 0;
+  const ending =
+    timer.state === "running" && timer.warn > 0 && left <= timer.warn * 1000;
+  return {
+    left,
+    share:
+      timer.state === "done"
+        ? 1
+        : Math.max(0, Math.min(1, left / (timer.seconds * 1000))),
+    tone: ending ? "ending" : timer.state,
+  };
 }
 
 /** "1:05", "34:10" or "2:00:00". */
@@ -379,16 +506,6 @@ export function formatClock(totalMs: number) {
   return hours > 0
     ? `${hours}:${pad(minutes)}:${pad(seconds)}`
     : `${minutes}:${pad(seconds)}`;
-}
-
-/** "10", "90", "1:30" or "1:00:00" typed by the player, in seconds. */
-export function parseDuration(text: string): number | null {
-  const parts = text.trim().split(":");
-  if (parts.length > 3 || parts.some((part) => !/^\d+$/.test(part)))
-    return null;
-  const numbers = parts.map(Number);
-  const seconds = numbers.reduce((total, n) => total * 60 + n, 0);
-  return seconds > 0 ? seconds : null;
 }
 
 // Snap with a drawn area.

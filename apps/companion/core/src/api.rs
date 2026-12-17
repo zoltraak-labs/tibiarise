@@ -67,6 +67,16 @@ pub struct Account {
     pub parties: Vec<Party>,
     #[serde(default)]
     pub pet: Option<Pet>,
+    #[serde(default)]
+    pub features: Features,
+}
+
+/// Parts of the app the site turns on. One it does not name is off, so an
+/// older site and a failed check both leave it out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Features {
+    pub party_live: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -446,6 +456,17 @@ mod tests {
         let body = r#"{"characters":[],"parties":[]}"#;
         let account: Account = serde_json::from_str(body).unwrap();
         assert_eq!(account.pet, None);
+        assert!(!account.features.party_live);
+    }
+
+    #[test]
+    fn party_live_is_on_only_when_the_site_says_so() {
+        let on = r#"{"characters":[],"parties":[],"features":{"partyLive":true,"later":true}}"#;
+        let account: Account = serde_json::from_str(on).unwrap();
+        assert!(account.features.party_live);
+        let silent = r#"{"characters":[],"parties":[],"features":{}}"#;
+        let account: Account = serde_json::from_str(silent).unwrap();
+        assert!(!account.features.party_live);
     }
 
     #[test]

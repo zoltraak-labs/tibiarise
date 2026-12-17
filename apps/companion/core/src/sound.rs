@@ -15,6 +15,8 @@ const GAP_MS: u32 = 60;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cue {
     Timer(Sound),
+    /// A timer is about to end.
+    Warning,
     Dropped,
     Back,
 }
@@ -22,9 +24,11 @@ pub enum Cue {
 /// The tones of each cue, in hertz, played one after another.
 pub fn tones(cue: Cue) -> &'static [u32] {
     match cue {
-        Cue::Timer(Sound::Bell) => &[880],
+        // The voice is `say`; this is its stand-in when Windows has none.
+        Cue::Timer(Sound::Bell | Sound::Voice) => &[880],
         Cue::Timer(Sound::Double) => &[880, 660],
         Cue::Timer(Sound::Low) => &[330, 262],
+        Cue::Warning => &[660],
         Cue::Dropped => &[660, 440],
         Cue::Back => &[440, 660],
     }
@@ -78,10 +82,45 @@ pub fn play(cue: Cue, volume: u8) {
     thread::spawn(move || imp::play(&bytes));
 }
 
+/// Says a short text with the voice Windows is set to, without blocking.
+/// Plays the bell when there is no voice.
+pub fn say(text: String, volume: u8) {
+    if volume == 0 {
+        return;
+    }
+    thread::spawn(move || {
+        if let Err(error) = imp::say(&text, volume.min(100)) {
+            log::warn!("could not speak: {error}");
+            imp::play(&wav(tones(Cue::Timer(Sound::Voice)), volume));
+        }
+    });
+}
+
 #[cfg(windows)]
 mod imp {
-    use windows::core::PCWSTR;
+    use windows::core::{HSTRING, PCWSTR};
     use windows::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT, SND_SYNC};
+    use windows::Win32::Media::Speech::{ISpVoice, SpVoice, SPF_IS_NOT_XML};
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED,
+    };
+
+    pub fn say(text: &str, volume: u8) -> windows::core::Result<()> {
+        // SAFETY: COM is opened and closed on this thread, which belongs to
+        // this call alone, and the voice is dropped before COM closes.
+        unsafe {
+            CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
+            let spoken = speak(text, volume);
+            CoUninitialize();
+            spoken
+        }
+    }
+
+    unsafe fn speak(text: &str, volume: u8) -> windows::core::Result<()> {
+        let voice: ISpVoice = CoCreateInstance(&SpVoice, None, CLSCTX_ALL)?;
+        voice.SetVolume(u16::from(volume))?;
+        voice.Speak(&HSTRING::from(text), SPF_IS_NOT_XML.0 as u32, None)
+    }
 
     pub fn play(bytes: &[u8]) {
         // SAFETY: with SND_MEMORY the pointer is the WAV bytes, which live
@@ -99,6 +138,10 @@ mod imp {
 #[cfg(not(windows))]
 mod imp {
     pub fn play(_bytes: &[u8]) {}
+
+    pub fn say(_text: &str, _volume: u8) -> Result<(), std::convert::Infallible> {
+        Ok(())
+    }
 }
 
 #[cfg(test)]

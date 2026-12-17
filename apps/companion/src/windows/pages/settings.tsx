@@ -10,9 +10,14 @@ type Props = {
   owners: Map<string, string>;
 };
 
-type Keys = { snap: string; snapRegion: string; mirrors: string };
+type Keys = {
+  snap: string;
+  snapRegion: string;
+  mirrors: string;
+  editor: string;
+};
 
-/** Saves one of the app-wide hotkeys, keeping the other two. */
+/** Saves one of the app-wide hotkeys, keeping the others. */
 export function useSaveHotkeys(
   state: UiState,
   onState: (state: UiState) => void,
@@ -23,11 +28,10 @@ export function useSaveHotkeys(
         snap: state.snapHotkey,
         snapRegion: state.snapRegionHotkey,
         mirrors: state.mirrorsHotkey,
+        editor: state.editorHotkey,
         ...change,
       };
-      onState(
-        await commands.setHotkeys(next.snap, next.snapRegion, next.mirrors),
-      );
+      onState(await commands.setHotkeys(next));
     },
     [state, onState],
   );
@@ -112,7 +116,7 @@ export function SettingsPage({ state, onState, owners }: Props) {
             onChange={(enabled) => commands.setClipboard(enabled).then(onState)}
           />
           <Toggle
-            label="Mirrors e party só com o Tibia em primeiro plano"
+            label="Mirrors e timers só com o Tibia em primeiro plano"
             detail="Somem quando você troca de janela e voltam quando volta para o Tibia."
             checked={state.overlaysFollowTibia}
             onChange={(follow) =>
@@ -181,6 +185,18 @@ export function SettingsPage({ state, onState, owners }: Props) {
                 onChange={(value) => save({ mirrors: value ?? "" })}
               />
             </div>
+            <div className="row">
+              <span>
+                <span className="row-label">Ajustar mirrors</span>
+                <span className="row-detail">Abre e fecha a edição</span>
+              </span>
+              <HotkeyInput
+                label="Atalho da edição de mirrors"
+                value={state.editorHotkey || null}
+                taken={owners}
+                onChange={(value) => save({ editor: value ?? "" })}
+              />
+            </div>
             <p className="footnote">
               Os atalhos de cada preset e de cada timer ficam nas telas de
               Mirrors e Timers.
@@ -197,8 +213,8 @@ export function SettingsPage({ state, onState, owners }: Props) {
               <li>Se outro recurso já usa a combinação, o campo avisa.</li>
             </ol>
             <p className="footnote">
-              O Windows registra o atalho para o companion. Ele não lê o que
-              você digita no Tibia e nunca manda teclas para o jogo.
+              Teclas sem Ctrl ou Alt só valem com o Tibia na frente, e o jogo
+              também recebe a tecla. O companion nunca manda teclas para o jogo.
             </p>
           </aside>
         </div>

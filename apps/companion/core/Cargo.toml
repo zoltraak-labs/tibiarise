@@ -33,6 +33,8 @@ windows = { version = "0.62.2", features = [
   "Win32_Graphics_Dwm",
   "Win32_Graphics_Gdi",
   "Win32_Media_Audio",
+  "Win32_Media_Speech",
+  "Win32_System_Com",
   "Win32_UI_WindowsAndMessaging",
   "Graphics_Imaging",
   "Media_Ocr",

@@ -61,6 +61,7 @@ type Props = {
   state: UiState;
   onState: (state: UiState) => void;
   mirrors: MirrorsView | null;
+  /** Null while Party Live is off for this player. */
   live: LiveView | null;
   timers: TimersView | null;
   go: (page: PageId) => void;
@@ -119,24 +120,28 @@ export function HomePage({ state, onState, mirrors, live, timers, go }: Props) {
           <span className="tile-detail">
             {mirrors?.hidden
               ? "Escondidos"
-              : `${preset?.areas.length ?? 0} áreas${mirrors?.locked ? " · travados" : ""}`}
+              : `${preset?.areas.length ?? 0} ${preset?.areas.length === 1 ? "mirror" : "mirrors"}`}
           </span>
         </button>
-        <button type="button" className="tile" onClick={() => go("party")}>
-          <span className="tile-label">Party Live</span>
-          <strong className="tile-value">
-            {party
-              ? `${online.length} de ${live?.members.length ?? 0} online`
-              : "Desligado"}
-          </strong>
-          <span className={`tile-detail${dropped.length ? " warn-text" : ""}`}>
-            {party
-              ? dropped.length
-                ? `${dropped.map((m) => m.name).join(", ")} caiu`
-                : party.name
-              : "Escolha uma party"}
-          </span>
-        </button>
+        {live && (
+          <button type="button" className="tile" onClick={() => go("party")}>
+            <span className="tile-label">Party Live</span>
+            <strong className="tile-value">
+              {party
+                ? `${online.length} de ${live?.members.length ?? 0} online`
+                : "Desligado"}
+            </strong>
+            <span
+              className={`tile-detail${dropped.length ? " warn-text" : ""}`}
+            >
+              {party
+                ? dropped.length
+                  ? `${dropped.map((m) => m.name).join(", ")} caiu`
+                  : party.name
+                : "Escolha uma party"}
+            </span>
+          </button>
+        )}
         <button type="button" className="tile" onClick={() => go("timers")}>
           <span className="tile-label">Timers</span>
           <strong className="tile-value mono">
