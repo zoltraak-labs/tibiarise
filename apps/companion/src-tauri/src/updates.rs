@@ -1,5 +1,5 @@
 //! Keeps the app current. It reads the manifest the release workflow puts in
-//! the site's Blob store (`companion/latest.json`), checks the update's
+//! downloads.tibiarise.app (`companion/latest.json`), checks the update's
 //! signature against the public key in `tauri.conf.json`, and installs it.
 
 use std::sync::Arc;

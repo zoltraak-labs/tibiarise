@@ -33,6 +33,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQwODI5QTM0MEZDQzAyRUYKUldUdkFzd1BOSnFDUU1UOXdIMit4OS9sU2Q1WkkveW1kRmtXbGJUWDlIU2FpaFJxcDFnUEM0Wk8K",
       "endpoints": [
+        "https://downloads.tibiarise.app/companion/latest.json",
         "https://ayfukl2ruksosunb.public.blob.vercel-storage.com/companion/latest.json"
       ],
       "windows": { "installMode": "passive" }

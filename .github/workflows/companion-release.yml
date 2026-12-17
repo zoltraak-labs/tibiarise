@@ -2,14 +2,19 @@ name: Companion release
 
 # Builds the Windows installer for apps/companion and attaches it to a
 # GitHub release. Run it by hand or push a tag like companion-v0.1.0.
-# It is also uploaded to the site's Vercel Blob store, which serves the
-# public download link and the updater manifest (the repository is private).
+# It is also uploaded to the Cloudflare R2 bucket behind
+# downloads.tibiarise.app, which serves the public download link and the
+# updater manifest (the repository is private).
 #
 # Secrets:
-# - BLOB_READ_WRITE_TOKEN: the site's Blob store.
+# - R2_DOWNLOADS_ACCESS_KEY_ID, R2_DOWNLOADS_SECRET_ACCESS_KEY: an R2 token
+#   that can only write to the downloads bucket.
+# - BLOB_READ_WRITE_TOKEN: the old Blob store, where apps up to 0.2.1 look for
+#   updates. Optional; remove it once nobody runs them.
 # - TAURI_SIGNING_PRIVATE_KEY (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD if it
 #   has one): signs the update the installed apps download. Required. The
 #   matching public key is in tauri.conf.json.
+# Variables: R2_ACCOUNT_ID, R2_DOWNLOADS_BUCKET.
 # Code signing (removes the SmartScreen warning) is optional. It turns on when
 # all of these exist, and the build is unsigned until then:
 # - secrets AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, AZURE_TENANT_ID
@@ -125,7 +130,11 @@ jobs:
           releaseDraft: true
           prerelease: false
 
-      - name: Upload the installer to Vercel Blob
+      - name: Publish the installer on downloads.tibiarise.app
         env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_DOWNLOADS_BUCKET: ${{ vars.R2_DOWNLOADS_BUCKET }}
+          R2_DOWNLOADS_ACCESS_KEY_ID: ${{ secrets.R2_DOWNLOADS_ACCESS_KEY_ID }}
+          R2_DOWNLOADS_SECRET_ACCESS_KEY: ${{ secrets.R2_DOWNLOADS_SECRET_ACCESS_KEY }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
         run: node apps/companion/scripts/upload-installer.mjs

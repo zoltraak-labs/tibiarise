@@ -112,7 +112,8 @@ Needs two releases, so do it when the second one exists. Until then, the updater
 - [ ] Install release N. Publish release N+1 with the release workflow. Within 6 hours (or after restarting the app, plus a minute) the installer's small progress window appears, the app restarts on N+1 and stays paired.
 - [ ] While the hunt popup is open, the update waits and installs after the popup is answered or dismissed.
 - [ ] With the network off the app keeps running and logs `update check failed`.
-- [ ] A manifest with a wrong signature is refused (edit `latest.json` in a test Blob store, never the production one).
+- [ ] A manifest with a wrong signature is refused (serve an edited `latest.json` from a test host, never the production one).
+- [ ] **From 0.2.1.** With 0.2.1 installed, publish 0.4.0: the app finds it through the old Blob manifest, downloads it from `downloads.tibiarise.app` and restarts on 0.4.0.
 
 ## Uninstall
 
