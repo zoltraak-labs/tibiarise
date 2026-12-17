@@ -14,6 +14,7 @@ npm run db:generate
 # Development
 npm run dev:web        # web app only (Next.js with Turbopack)
 npm run dev:cron       # cron service only
+npm run dev:live       # Party Live service only (apps/live, port 3001)
 npm run dev            # all apps
 
 # Build
@@ -57,6 +58,7 @@ apps/
   web/          # Next.js 15 frontend (deployed to Vercel)
   cron/         # Cron job service (deployed to Coolify/VPS)
   companion/    # Windows tray app (Tauri v2: Rust core + React UI), released by GitHub Actions
+  live/         # Always-on Party Live service (companion heartbeats, party presence) for Coolify
 packages/
   database/     # Shared Prisma client (PostgreSQL)
   shared/       # Shared TypeScript models and utility functions
@@ -112,3 +114,4 @@ A Tauri v2 tray app. It reads the Tibia client's auto screenshots and copied Par
 - **Styling**: Tailwind CSS v4 with `cn()` from `@/lib/utils`. Components from `@tibiarise/ui` preferred over inline shadcn.
 - **External data**: Tibia game data is fetched from the TibiaData API (external). Internal data goes through Prisma/PostgreSQL.
 - **Feature specs**: Active feature planning lives in `.specs/features/`. Project decisions are logged in `.specs/STATE.md`.
+- **Request budget**: anything that calls the server on its own (polling, heartbeats, retries, crons, ISR, sitemaps, SSE, the companion) states its requests per user per hour and the total at 50 users × 4 h/day in the PR (see `.github/pull_request_template.md`). On Vercel every request is a billed invocation and most hit the shared Postgres on the VPS. Clients poll only while someone looks, back off on errors, obey `Retry-After`, and take their interval from the server. A desktop release cannot be hotfixed, so its pace must be changeable from the server (see `@tibiarise/shared/companion-live`).

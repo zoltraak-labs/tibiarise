@@ -1,286 +1,180 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  commands,
-  eventLabels,
-  formatTime,
-  isToday,
+  formatClock,
   type UiState,
+  useLive,
+  useMirrors,
+  useTimers,
 } from "../lib/companion";
-import {
-  petReaction,
-  petStrip,
-  Sprite,
-  usePetNow,
-  useShowPet,
-} from "../lib/riselings";
-import { Backfill } from "./backfill";
+import { useHotkeyOwners } from "../lib/hotkey-owners";
 import { Mark } from "./mark";
+import { HomePage } from "./pages/home";
+import { MirrorsPage } from "./pages/mirrors";
+import { PartyPage } from "./pages/party";
+import { SettingsPage } from "./pages/settings";
+import { SnapPage } from "./pages/snap";
+import { TimersPage } from "./pages/timers";
+import { Icon, type IconName } from "./ui";
+
+export type PageId =
+  | "home"
+  | "mirrors"
+  | "party"
+  | "timers"
+  | "snap"
+  | "settings";
+
+const PAGES: { id: PageId; label: string; icon: IconName }[] = [
+  { id: "home", label: "Início", icon: "home" },
+  { id: "mirrors", label: "Mirrors", icon: "mirrors" },
+  // Only with `features.partyLive` (a PostHog flag on the site).
+  { id: "party", label: "Party Live", icon: "party" },
+  { id: "timers", label: "Timers", icon: "timers" },
+  { id: "snap", label: "Snap", icon: "snap" },
+];
+
+const STORAGE_KEY = "companion.page";
+
+function savedPage(): PageId {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && [...PAGES.map((page) => page.id), "settings"].includes(saved))
+      return saved as PageId;
+  } catch {
+    // Storage can be unavailable; start on the home page.
+  }
+  return "home";
+}
 
 type Props = { state: UiState; onState: (state: UiState) => void };
 
-function StatusPill({ state }: { state: UiState }) {
-  if (state.paused) return <span className="pill">Pausado</span>;
-  if (state.hint === "offline")
-    return <span className="pill warn">Offline</span>;
-  if (!state.watching) return <span className="pill warn">Sem pasta</span>;
-  return (
-    <span className="pill live">
-      <span className="dot" aria-hidden="true" />
-      Observando
-    </span>
-  );
-}
-
-function Hint({ state }: { state: UiState }) {
-  if (state.hint === "noFolder") {
-    return (
-      <div className="notice warn">
-        <strong>Pasta de screenshots não encontrada.</strong> Escolha a pasta{" "}
-        <code>screenshots</code> do Tibia abaixo. Ela só existe depois que o
-        cliente salva o primeiro screenshot.
-      </div>
-    );
-  }
-  if (state.hint === "noScreenshots") {
-    return (
-      <div className="notice">
-        <strong>Nenhum screenshot nos últimos 30 minutos.</strong> Nas opções do
-        cliente, ative <em>Auto Screenshots</em> e marque level up, achievement,
-        boss, bestiary e morte.
-      </div>
-    );
-  }
-  if (state.hint === "offline") {
-    return (
-      <div className="notice warn">
-        Sem conexão com o TibiaRise. Os eventos ficam na fila e são enviados
-        quando a conexão voltar.
-      </div>
-    );
-  }
-  return null;
-}
-
-function Toggle({
-  label,
-  detail,
-  checked,
-  onChange,
-}: {
-  label: string;
-  detail: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="row toggle-row">
-      <span>
-        <span className="row-label">{label}</span>
-        <span className="row-detail">{detail}</span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        aria-checked={checked}
-        className="switch"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-    </label>
-  );
-}
-
-const statusText = {
-  queued: "na fila",
-  sent: "enviado",
-  rejected: "recusado",
-};
-
+/** The main window: a sidebar with one page per feature. */
 export function Status({ state, onState }: Props) {
-  const [autostart, setAutostart] = useState(false);
-  useEffect(() => {
-    commands.getAutostart().then(setAutostart);
-  }, []);
+  const [saved, setPageState] = useState<PageId>(savedPage);
+  const partyLive = state.account?.features.partyLive ?? false;
+  const page = saved === "party" && !partyLive ? "home" : saved;
+  const [mirrors, setMirrors] = useMirrors();
+  const [live, setLive] = useLive();
+  const [timers, setTimers] = useTimers();
+  const owners = useHotkeyOwners(state, mirrors, timers);
 
-  const [showPet, setShowPet] = useShowPet();
-  const now = usePetNow();
-  const pet = state.account?.pet ?? null;
-  const today = state.recent.filter((event) => isToday(event.occurredAt));
+  const setPage = (next: PageId) => {
+    setPageState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Not remembered; nothing else changes.
+    }
+  };
+
+  const activePreset = mirrors?.presets.find(
+    (preset) => preset.id === mirrors.active,
+  );
+  const online = live?.members.filter((m) => m.status === "online").length ?? 0;
+  const running = timers?.timers
+    .filter((timer) => timer.state === "running")
+    .sort((a, b) => (a.remainingMs ?? 0) - (b.remainingMs ?? 0))[0];
+
+  const badge: Partial<Record<PageId, string>> = {
+    mirrors: activePreset ? String(activePreset.areas.length) : undefined,
+    party:
+      live?.partyId && live.members.length > 0
+        ? `${online}/${live.members.length}`
+        : undefined,
+    timers: running ? formatClock(running.remainingMs ?? 0) : undefined,
+  };
+
+  const pages = {
+    home: (
+      <HomePage
+        state={state}
+        onState={onState}
+        mirrors={mirrors}
+        live={partyLive ? live : null}
+        timers={timers}
+        go={setPage}
+      />
+    ),
+    mirrors: (
+      <MirrorsPage
+        view={mirrors}
+        setView={setMirrors}
+        timers={timers}
+        state={state}
+        onState={onState}
+        owners={owners}
+      />
+    ),
+    party: <PartyPage state={state} view={live} setView={setLive} />,
+    timers: (
+      <TimersPage
+        view={timers}
+        setView={setTimers}
+        mirrors={mirrors}
+        owners={owners}
+      />
+    ),
+    snap: <SnapPage state={state} onState={onState} owners={owners} />,
+    settings: <SettingsPage state={state} onState={onState} owners={owners} />,
+  } satisfies Record<PageId, unknown>;
+
   const characters = state.account?.characters ?? [];
 
   return (
-    <main className="status">
-      <header className="brand">
-        <Mark />
-        <span>TibiaRise Companion</span>
-        <StatusPill state={state} />
-      </header>
-
-      {pet && showPet && (
-        <section className="pet-card" aria-label="Seu pet">
-          <Sprite
-            strip={petStrip(
-              pet,
-              petReaction(
-                pet,
-                state.recent,
-                state.hint === "noScreenshots",
-                now,
-              ),
-            )}
-            size={64}
-            label={pet.name ?? pet.species}
-          />
-          <div>
-            <strong>{pet.name ?? pet.species}</strong>
-            <small>
-              Pet Lv {pet.level}
-              {state.hint === "noScreenshots" ? " · cochilando" : ""}
-            </small>
-          </div>
-        </section>
-      )}
-
-      <Hint state={state} />
-
-      {state.unverified.map((name) => (
-        <div className="notice warn" key={name}>
-          <strong>{name}</strong> não é um personagem verificado na sua conta,
-          então os eventos dele não aparecem no perfil.{" "}
-          <button
-            className="link"
-            onClick={() => commands.openSite("/dashboard/characters")}
-          >
-            Verificar personagem
-          </button>
+    <div className="app">
+      <nav className="sidebar" aria-label="Seções">
+        <div className="sidebar-brand">
+          <Mark />
+          <span>TibiaRise</span>
         </div>
-      ))}
-
-      <Backfill state={state} onState={onState} />
-
-      <section className="card">
-        <h2 className="card-title">
-          Hoje
-          {state.queueLen > 0 && (
-            <span className="count">{state.queueLen} na fila</span>
-          )}
-        </h2>
-        {today.length === 0 ? (
-          <p className="empty">
-            Nenhum evento ainda. Quando o Tibia salvar um screenshot de level
-            up, achievement ou boss, ele aparece aqui.
-          </p>
-        ) : (
-          <ul className="events">
-            {today.map((event) => (
-              <li
-                key={`${event.character}-${event.type}-${event.occurredAt}`}
-                className={`event ${event.status}`}
-              >
-                <time className="mono">{formatTime(event.occurredAt)}</time>
-                <span className="event-main">
-                  <span className="event-title">
-                    {eventLabels[event.type]}
-                    {event.name && (
-                      <span className="muted"> · {event.name}</span>
-                    )}
-                  </span>
-                  <span className="event-character">{event.character}</span>
-                </span>
-                <span
-                  className="event-status"
-                  title={event.reason ?? undefined}
-                >
-                  {statusText[event.status]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">Configurações</h2>
-        <div className="row">
-          <span>
-            <span className="row-label">Pasta de screenshots</span>
-            <span className="row-detail mono path" title={state.folder ?? ""}>
-              {state.folder ?? "Nenhuma pasta escolhida"}
-            </span>
-          </span>
-          <span className="row-actions">
-            {state.folderExists && (
-              <button className="button ghost" onClick={commands.openFolder}>
-                Abrir
-              </button>
-            )}
+        {PAGES.filter((item) => item.id !== "party" || partyLive).map(
+          (item) => (
             <button
-              className="button ghost"
-              onClick={() => commands.chooseFolder().then(onState)}
+              key={item.id}
+              type="button"
+              className={`nav-item${page === item.id ? " on" : ""}`}
+              aria-current={page === item.id ? "page" : undefined}
+              aria-label={item.label}
+              title={item.label}
+              onClick={() => setPage(item.id)}
             >
-              Trocar
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+              {badge[item.id] && (
+                <span
+                  className={`nav-badge mono${item.id === "timers" ? " brand" : ""}`}
+                >
+                  {badge[item.id]}
+                </span>
+              )}
             </button>
+          ),
+        )}
+        <div className="nav-divider" />
+        <button
+          type="button"
+          className={`nav-item${page === "settings" ? " on" : ""}`}
+          aria-current={page === "settings" ? "page" : undefined}
+          aria-label="Configurações"
+          title="Configurações"
+          onClick={() => setPage("settings")}
+        >
+          <Icon name="settings" />
+          <span>Configurações</span>
+        </button>
+        <div className="sidebar-foot">
+          <span className={`sidebar-status${mirrors?.tibiaFound ? " on" : ""}`}>
+            <span className="dot" aria-hidden="true" />
+            {mirrors?.tibiaFound ? "Tibia aberto" : "Tibia fechado"}
+          </span>
+          <span className="faint-text">
+            {characters.length > 0
+              ? characters.map((character) => character.name).join(", ")
+              : "Nenhum personagem verificado"}
           </span>
         </div>
-        <Toggle
-          label="Salvar hunts copiadas"
-          detail="Ao copiar o Party Hunt Analyser, pergunta se quer salvar a sessão."
-          checked={state.clipboardEnabled}
-          onChange={(enabled) => commands.setClipboard(enabled).then(onState)}
-        />
-        {pet && (
-          <Toggle
-            label="Mostrar o pet"
-            detail="Nesta janela. Desligado, aparece só a marca do R."
-            checked={showPet}
-            onChange={setShowPet}
-          />
-        )}
-        <Toggle
-          label="Abrir com o computador"
-          detail="Começa minimizado na bandeja."
-          checked={autostart}
-          onChange={(enabled) =>
-            commands.setAutostart(enabled).then(setAutostart)
-          }
-        />
-        <Toggle
-          label="Pausar envio"
-          detail="Novos screenshots são ignorados enquanto estiver pausado."
-          checked={state.paused}
-          onChange={(paused) => commands.setPaused(paused).then(onState)}
-        />
-      </section>
-
-      {state.ocrEngines.length === 0 && (
-        <div className="notice">
-          A leitura de nomes não está disponível neste computador. Os eventos
-          são enviados sem o nome do achievement ou da criatura.
-        </div>
-      )}
-
-      <footer className="status-footer">
-        <span>
-          {characters.length > 0
-            ? characters.map((character) => character.name).join(", ")
-            : "Nenhum personagem verificado"}
-        </span>
-        <span className="footer-actions">
-          <button
-            className="link"
-            onClick={() => commands.openSite("/dashboard/companion")}
-          >
-            Abrir no site
-          </button>
-          <button
-            className="link danger"
-            onClick={() => commands.disconnect().then(onState)}
-          >
-            Desconectar
-          </button>
-        </span>
-        <span className="mono faint">v{state.version}</span>
-      </footer>
-    </main>
+      </nav>
+      <main className="page">{pages[page]}</main>
+    </div>
   );
 }

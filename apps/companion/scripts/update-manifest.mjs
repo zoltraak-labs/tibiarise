@@ -1,4 +1,4 @@
-// The file the app's updater reads (`companion/latest.json` in Blob). The
+// The file the app's updater reads (`companion/latest.json` on downloads.tibiarise.app). The
 // shape is Tauri's static updater manifest: it validates the whole file
 // before it compares versions, so every platform listed must be complete.
 

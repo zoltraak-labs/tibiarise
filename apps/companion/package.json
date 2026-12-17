@@ -1,6 +1,6 @@
 {
   "name": "@tibiarise/companion",
-  "version": "0.2.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri",
     "models": "sh scripts/download-models.sh",
-    "test": "node --test scripts/update-manifest.test.mjs",
+    "test": "node --test scripts/*.test.mjs src/lib/*.test.ts",
     "test:rust": "cargo test --workspace"
   },
   "dependencies": {
@@ -22,6 +22,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vercel/blob": "^2.8.2",
+    "aws4fetch": "^1.0.20",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^5",
     "vite": "^6.4.6"
