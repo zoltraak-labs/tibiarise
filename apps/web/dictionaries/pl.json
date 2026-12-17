@@ -2593,7 +2593,7 @@
       },
       "analytics": {
         "title": "Cookies analityczne i śledzące",
-        "description": "Używamy PostHog i Google Analytics, aby zrozumieć, jak użytkownicy korzystają z naszej strony, co pomaga nam wskazywać usprawnienia wydajności i użyteczności."
+        "description": "Używamy PostHog, aby zrozumieć, jak użytkownicy korzystają z naszej strony, co pomaga nam wskazywać usprawnienia wydajności i użyteczności."
       },
       "save": "Zapisz preferencje",
       "acceptAll": "Akceptuj wszystkie"
@@ -2610,7 +2610,7 @@
       },
       {
         "title": "2. Jak wykorzystujemy twoje dane",
-        "content": "Używamy twoich danych, aby: (a) Uwierzytelniać cię i zabezpieczać twoją sesję; (b) Powiązać historyczne XP twoich postaci z twoim profilem użytkownika; (c) Obliczać wspólne statystyki finansowe z huntów; (d) Analizować korzystanie ze strony w formie zbiorczej za pomocą dobrowolnie zaakceptowanych narzędzi śledzących (PostHog i Google Analytics) w celu optymalizacji wydajności."
+        "content": "Używamy twoich danych, aby: (a) Uwierzytelniać cię i zabezpieczać twoją sesję; (b) Powiązać historyczne XP twoich postaci z twoim profilem użytkownika; (c) Obliczać wspólne statystyki finansowe z huntów; (d) Analizować korzystanie ze strony w formie zbiorczej za pomocą dobrowolnie zaakceptowanych narzędzi śledzących (PostHog) w celu optymalizacji wydajności."
       },
       {
         "title": "3. Przechowywanie i udostępnianie danych",

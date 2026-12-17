@@ -2593,7 +2593,7 @@
       },
       "analytics": {
         "title": "Analytical & Tracking Cookies",
-        "description": "We use PostHog and Google Analytics to understand how users interact with our site, helping us identify performance and usability improvements."
+        "description": "We use PostHog to understand how users interact with our site, helping us identify performance and usability improvements."
       },
       "save": "Save Preferences",
       "acceptAll": "Accept All"
@@ -2610,7 +2610,7 @@
       },
       {
         "title": "2. How We Use Your Data",
-        "content": "We use your data to: (a) Authenticate and keep your session secure; (b) Link your historical XP characters to your user profile; (c) Compute collaborative hunting financial statistics; (d) Analyze site usage in aggregate through voluntary consent tracking tools (PostHog and Google Analytics) for performance optimization."
+        "content": "We use your data to: (a) Authenticate and keep your session secure; (b) Link your historical XP characters to your user profile; (c) Compute collaborative hunting financial statistics; (d) Analyze site usage in aggregate through voluntary consent tracking tools (PostHog) for performance optimization."
       },
       {
         "title": "3. Data Retention and Sharing",
