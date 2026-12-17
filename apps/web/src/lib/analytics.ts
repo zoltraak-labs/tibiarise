@@ -21,14 +21,11 @@ export type AnalyticsEvents = {
   signup_completed: { method: LoginMethod; locale: string };
   /** `had_egg` splits the login → verification funnel by whether the account picked a pet first. */
   character_verified: { had_egg: boolean };
-  profit_entry_added: {
-    source: "site";
-    has_xp: boolean;
-    has_duration: boolean;
-    with_prey_or_boost: boolean;
-  };
   party_created: Record<string, never>;
-  onboarding_dismissed: Record<string, never>;
+  /** The guide was finished: a character is verified and the person closed it. */
+  onboarding_completed: Record<string, never>;
+  /** The guide was closed before a character was verified. */
+  onboarding_skipped: Record<string, never>;
 
   // Riselings
   pet_egg_chosen: {
@@ -65,6 +62,10 @@ export type AnalyticsEvents = {
   stream_kit_asset_used: { asset: string; action: "copy" | "download" };
 
   // Tools
+  /**
+   * Once per page load, when the tool produced something: a parsed hunt log,
+   * a finished analysis, a submitted comparison or a changed simulator input.
+   */
   tool_used: { tool: ToolName };
   tool_rated: { tool: string; rating: number };
   boss_room_created: { mechanics_count: number };
@@ -87,6 +88,8 @@ export type AnalyticsEvents = {
   share_action: {
     surface: ShareSurface;
     action: "download" | "share" | "copy_link" | "copy_embed";
+    /** Only for `share`, sent once the share sheet closes: a cancel is not a share. */
+    outcome?: "shared" | "copied" | "failed";
   };
 
   // Support and partners

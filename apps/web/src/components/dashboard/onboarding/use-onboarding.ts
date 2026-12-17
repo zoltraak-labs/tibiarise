@@ -38,8 +38,10 @@ export function useOnboarding(initial: OnboardingState) {
   return {
     view: getOnboardingView({ ...flags, progress: initial.progress }),
     start: () => save({ ...flags, started: true }, startOnboardingAction),
-    dismiss: () => {
-      track("onboarding_dismissed");
+    dismiss: (how: "completed" | "skipped") => {
+      track(
+        how === "completed" ? "onboarding_completed" : "onboarding_skipped",
+      );
       return save({ ...flags, dismissed: true }, dismissOnboardingAction);
     },
     reopen: () =>

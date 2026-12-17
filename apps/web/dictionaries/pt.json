@@ -2593,7 +2593,7 @@
       },
       "analytics": {
         "title": "Cookies analíticos & rastreamento",
-        "description": "Utilizamos o PostHog e o Google Analytics para entender como os usuários interagem com nosso site, ajudando-nos a identificar melhorias de desempenho e usabilidade."
+        "description": "Utilizamos o PostHog para entender como os usuários interagem com nosso site, ajudando-nos a identificar melhorias de desempenho e usabilidade."
       },
       "save": "Salvar preferências",
       "acceptAll": "Aceitar todos"
@@ -2610,7 +2610,7 @@
       },
       {
         "title": "2. Como utilizamos seus dados",
-        "content": "Utilizamos seus dados para: (a) Autenticar e manter sua sessão segura; (b) Vincular seus personagens históricos de XP ao seu perfil de usuário; (c) Computar estatísticas financeiras de hunting de forma colaborativa; (d) Analisar o uso do site de forma agregada através de ferramentas de rastreamento de consentimento voluntário (PostHog e Google Analytics) para otimização de desempenho."
+        "content": "Utilizamos seus dados para: (a) Autenticar e manter sua sessão segura; (b) Vincular seus personagens históricos de XP ao seu perfil de usuário; (c) Computar estatísticas financeiras de hunting de forma colaborativa; (d) Analisar o uso do site de forma agregada através de ferramentas de rastreamento de consentimento voluntário (PostHog) para otimização de desempenho."
       },
       {
         "title": "3. Retenção e compartilhamento de dados",
