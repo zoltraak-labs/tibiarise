@@ -17,6 +17,8 @@ export type AnalyticsEvents = {
   character_searched: { source: "home" | "palette" | "not_found" };
   character_not_found: Record<string, never>;
   login_completed: { method: LoginMethod };
+  /** Only on the sign-in that created the account; login_completed still fires too. */
+  signup_completed: { method: LoginMethod; locale: string };
   /** `had_egg` splits the login → verification funnel by whether the account picked a pet first. */
   character_verified: { had_egg: boolean };
   profit_entry_added: {
@@ -72,6 +74,15 @@ export type AnalyticsEvents = {
   companion_download_clicked: { location: "hero" | "final" };
   companion_paired: Record<string, never>;
 
+  // Retrospectibia
+  retrospectibia_cta_clicked: { location: "home" };
+  retrospectibia_requested: {
+    status: "ready" | "empty" | "not_found";
+    cards: number;
+  };
+  retrospectibia_completed: { cards: number; persona: string };
+  retrospectibia_closed: { card: string; position: number; cards: number };
+
   // Sharing
   share_action: {
     surface: ShareSurface;
@@ -94,7 +105,8 @@ export type ShareSurface =
   | "rise_card"
   | "og_card"
   | "character_profile"
-  | "recap";
+  | "recap"
+  | "retrospectibia";
 
 export type LoginMethod = "google" | "discord" | "email";
 

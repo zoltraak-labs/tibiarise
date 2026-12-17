@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProfilePageJsonLd } from "@/components/seo/profile-page-json-ld";
 import {
   characterMetaStats,
@@ -18,7 +18,17 @@ interface CharacterPageProps {
   params: Promise<{ locale: string; name: string }>;
 }
 
-export const revalidate = 300;
+// A day: crawlers walk ~450K character URLs, and each regeneration is an ISR
+// write. The cron expires a profile as soon as the seed changes it (POST
+// /api/revalidate/characters), so the long window does not serve stale data.
+export const revalidate = 86400;
+
+// No names are prebuilt, but exporting this makes the route ISR: each name
+// renders once, then the CDN serves it until revalidate. Without it Next
+// renders the page on every request and the revalidate above does nothing.
+export function generateStaticParams() {
+  return [];
+}
 
 function characterPath(name: string): string {
   return `/character/${encodeURIComponent(name)}`;
@@ -89,6 +99,7 @@ export async function generateMetadata({
 
 export default async function CharacterProfile({ params }: CharacterPageProps) {
   const { locale, name } = await params;
+  setRequestLocale(locale);
   const requestedName = decodeURIComponent(name);
   const profile = await getCharacterProfile(requestedName);
 

@@ -21,6 +21,7 @@ import {
   retryDelayMilliseconds,
 } from "./lib/request-policy";
 import { clearBrokenStreaks } from "./lib/streaks";
+import { revalidateWebCharacters } from "./lib/web-revalidate";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
@@ -635,6 +636,7 @@ async function processWorld(
     }[] = [];
     const previousEligibleNames: string[] = [];
     const changedCharacterIds: string[] = [];
+    const changedCharacterNames: string[] = [];
 
     for (const { entry, character, observation } of observations) {
       const plan = planSnapshot({
@@ -656,6 +658,8 @@ async function processWorld(
         {};
       if (plan.kind !== "skip") {
         changedCharacterIds.push(character.id);
+        // Both names: a rename leaves a cached page under the old one too.
+        changedCharacterNames.push(character.name, entry.name);
         if (plan.characterStreak !== character.streak) {
           updatesForCharacter.streak = plan.characterStreak;
         }
@@ -788,6 +792,9 @@ async function processWorld(
         stats.charactersUpdated += succeeded;
       }
     }
+
+    // The web caches profiles for a day; expire the ones this run changed.
+    await revalidateWebCharacters(changedCharacterNames);
 
     if (changedCharacterIds.length > 0 || previousEligibleNames.length > 0) {
       const eligibleCharacters = await prisma.character.findMany({

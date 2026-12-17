@@ -236,3 +236,67 @@ test("filterUnifiedEntries correctly filters by modality and month", () => {
   const octOnly = filterUnifiedEntries(entries, { month: "2026-10" });
   assert.equal(octOnly.length, 2);
 });
+
+/** A Party Hunt analyser with these players, each with the same numbers. */
+const analyser = (players: string[]) =>
+  [
+    "Session data: From 2026-06-01, 12:00:00 to 2026-06-01, 13:00:00",
+    "Session: 01:00h",
+    "Loot Type: Leader",
+    "Loot: 2,000",
+    "Supplies: 200",
+    "Balance: 1,800",
+    ...players.flatMap((name) => [
+      name,
+      "\tLoot: 1,000",
+      "\tSupplies: 100",
+      "\tBalance: 900",
+      "\tDamage: 10",
+      "\tHealing: 10",
+    ]),
+  ].join("\n");
+
+test("a party hunt counts only for the characters in its analyser", () => {
+  const party = {
+    id: "p1",
+    name: "Os Brabo",
+    members: [
+      { characterId: "c1", character: { name: "Gui" } },
+      { characterId: "c2", character: { name: "Ally" } },
+    ],
+  };
+  const session = (
+    id: string,
+    players: string[],
+    playerMappings: Record<string, string> | null = null,
+  ) => ({
+    id,
+    partyId: "p1",
+    huntName: id,
+    huntDate: "2026-06-01T12:00:00Z",
+    duration: 60,
+    balance: 1800,
+    rawSessionData: analyser(players),
+    playerMappings,
+    party,
+  });
+  const results = extractCharacterPartyShare({
+    characterId: "c1",
+    characterName: "Gui",
+    sessions: [
+      session("present", ["Gui", "Ally"]),
+      session("absent", ["Ally", "Guest"]),
+      session("mapped", ["Gui Alt", "Ally"], { "Gui Alt": "Gui" }),
+      // The mapping saved on the hunt above also names the player here.
+      session("mapped-elsewhere", ["Gui Alt", "Ally"]),
+    ],
+  });
+  assert.deepEqual(
+    results.map((entry) => [entry.id, entry.netProfit]),
+    [
+      ["present", 900],
+      ["mapped", 900],
+      ["mapped-elsewhere", 900],
+    ],
+  );
+});

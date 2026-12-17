@@ -36,8 +36,24 @@
     "turbo": "^2.9.16"
   },
   "overrides": {
-    "brace-expansion": "5.0.9",
-    "fast-uri": "3.1.5"
+    "brace-expansion": "5.1.5",
+    "fast-uri": "3.1.5",
+    "vite": "6.4.6",
+    "cross-spawn": "7.1.2",
+    "dompurify": "3.5.1",
+    "effect": "3.22.6",
+    "ws": "8.23.3",
+    "glob": "14.0.9",
+    "minimatch": "11.0.13",
+    "@babel/core": {
+      "semver": "6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "6.3.2"
+    },
+    "@serwist/next": {
+      "semver": "7.8.6"
+    }
   },
   "engines": {
     "node": "24.x"

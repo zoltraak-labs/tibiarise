@@ -12,8 +12,7 @@ import {
   takeLoginMethod,
   track,
 } from "@/lib/analytics";
-
-const LOCALES = ["en", "pt", "es", "pl"];
+import { knownLocale, loginEvents } from "@/lib/login-events";
 
 /**
  * Keeps PostHog's idea of the visitor in step with the site: who is signed in
@@ -46,7 +45,7 @@ export function AnalyticsIdentity() {
         ...(status === "loading"
           ? {}
           : { logged_in: status === "authenticated" }),
-        locale: LOCALES.includes(locale ?? "") ? locale : "en",
+        locale: knownLocale(locale),
         theme: resolvedTheme ?? "unknown",
         is_pwa: window.matchMedia("(display-mode: standalone)").matches,
       });
@@ -54,6 +53,7 @@ export function AnalyticsIdentity() {
     return () => clearTimeout(timer);
   }, [status, locale, resolvedTheme, consentVersion]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: locale is only a property of the signup event; a locale switch must not cancel the in-flight identify.
   useEffect(() => {
     if (status === "loading") return;
     if (status === "unauthenticated") {
@@ -71,12 +71,22 @@ export function AnalyticsIdentity() {
       .then((response) => (response.ok ? response.json() : null))
       .then(
         (
-          body: { id: string; traits: Record<string, unknown> | null } | null,
+          body: {
+            id: string;
+            traits: Record<string, unknown> | null;
+            newAccount?: boolean;
+          } | null,
         ) => {
           if (cancelled || !body) return;
           identify(body.id, body.traits);
           const method = takeLoginMethod();
-          if (method) track("login_completed", { method });
+          for (const event of loginEvents({
+            method,
+            newAccount: body.newAccount === true,
+            locale: knownLocale(locale),
+          })) {
+            track(event.name, event.properties);
+          }
         },
       )
       .catch(() => undefined);
