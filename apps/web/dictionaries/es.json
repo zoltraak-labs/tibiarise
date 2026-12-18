@@ -3119,19 +3119,10 @@
       "eyebrow": "Nuevo en la 0.4: Mirrors, Timers y Snap",
       "title": "Tú juegas.",
       "titleAccent": "TibiaRise lo cuenta.",
-      "subtitle": "Pon tus cooldowns al lado del personaje, cuenta los buffs en pantalla y copia capturas con un atajo. Mientras tanto, cada level, boss y achievement se vuelve una línea de tiempo en tu perfil y una alerta en tu stream.",
+      "subtitle": "Cooldowns al lado del personaje, timers en la misma tecla del hechizo y capturas con un atajo. Cada level, boss y achievement, TibiaRise lo cuenta solo.",
       "download": "Descargar para Windows",
       "watch": "Ver en 29 segundos",
-      "note": "Gratis · Windows 10 y 11 · nunca envía teclas a Tibia",
-      "live": "En vivo en tu stream",
-      "now": "ahora"
-    },
-    "events": {
-      "levelUp": "Subiste de level",
-      "achievement": "Achievement",
-      "boss": "Boss derrotado",
-      "bestiary": "Bestiary completo",
-      "skill": "Subiste de skill"
+      "note": "Gratis · Windows 10 y 11 · nunca envía teclas a Tibia"
     },
     "inGame": {
       "eyebrow": "En la pantalla del juego",
@@ -3140,30 +3131,16 @@
       "mirrors": {
         "title": "Mirrors: dos clics y el cooldown está a tu lado",
         "text": "Haz clic en un icono de Tibia y luego donde quieras verlo. La copia sigue en vivo, del tamaño que elijas. Sirve para hechizos, amuleto, anillo, battle list o cualquier parte de la pantalla.",
-        "try": "Pruébalo aquí: haz clic en un icono de la barra.",
         "step1": "Clic en el icono",
-        "step2": "Clic en el lugar",
-        "replay": "Ver la demostración otra vez",
-        "slots": {
-          "ring": "Reflejar el anillo",
-          "fire": "Reflejar el hechizo de fuego",
-          "ice": "Reflejar el hechizo de hielo",
-          "storm": "Reflejar el hechizo de energía",
-          "heal": "Reflejar la curación",
-          "rage": "Reflejar el buff de ataque"
-        }
+        "step2": "Clic en el lugar"
       },
       "timers": {
         "title": "Timers en la misma tecla del hechizo",
-        "text": "Escribe “Utito Tempo 10s” y elige la tecla. Lanza el hechizo en Tibia y empieza la cuenta en pantalla, con aviso antes de terminar y voz, si quieres.",
-        "done": "terminó"
+        "text": "Escribe “Utito Tempo 10s” y elige la tecla. Lanza el hechizo en Tibia y empieza la cuenta en pantalla, con aviso antes de terminar y voz, si quieres."
       },
       "snap": {
         "title": "Snap: del juego a Discord",
-        "text": "¿Sacaste una captura en Tibia? Un atajo copia la imagen, entera o solo la parte que recortes. Después, solo pégala.",
-        "chat": "Mensaje en #hunts",
-        "copied": "Captura copiada",
-        "pasted": "Pegada. Enter para enviar"
+        "text": "¿Sacaste una captura en Tibia? Un atajo copia la imagen, entera o solo la parte que recortes. Después, solo pégala."
       },
       "facts": [
         {
@@ -3185,29 +3162,8 @@
       ]
     },
     "video": {
-      "eyebrow": "En 29 segundos",
-      "title": "Mira el Companion en acción",
-      "subtitle": "De la captura al stream, sin sacar las manos del juego.",
       "play": "Ver el video",
       "unavailable": "El video no cargó. Inténtalo de nuevo en un momento."
-    },
-    "compare": {
-      "title": "Menos anotar, más hunt.",
-      "without": "Sin el Companion",
-      "withoutItems": [
-        "Copiar el log de la hunt y pegarlo en el sitio",
-        "Anotar cada achievement y boss",
-        "Avisar el level up en el chat del stream"
-      ],
-      "withoutFooter": "Cada hunt, otra vez.",
-      "with": "Con el Companion",
-      "stat": "0",
-      "statLabel": "clics después de instalarlo",
-      "withItems": [
-        "Los eventos llegan solos a tu perfil",
-        "Las alertas aparecen en el stream en segundos",
-        "Las hunts copiadas se vuelven sesiones de party o profit"
-      ]
     },
     "steps": {
       "eyebrow": "Cómo funciona",
@@ -3236,23 +3192,19 @@
       },
       "overlay": {
         "title": "Alertas en vivo en OBS",
-        "text": "El overlay muestra el level up o el boss en segundos. Las importaciones antiguas nunca son alertas.",
-        "banner": "¡Subiste de level!"
+        "text": "El overlay muestra el level up o el boss en segundos. Las importaciones antiguas nunca son alertas."
       },
       "party": {
         "title": "El Party Hunt Analyser se vuelve sesión",
-        "text": "¿Copiaste el analyser? Elige la party y la sesión se guarda, sin duplicados.",
-        "saved": "Guardado en la party"
+        "text": "¿Copiaste el analyser? Elige la party y la sesión se guarda, sin duplicados."
       },
       "profit": {
         "title": "El Hunt Analyser se vuelve profit",
-        "text": "¿Copiaste una hunt solo? Entra en el profit del personaje, con wildcards y boosts.",
-        "balance": "Balance"
+        "text": "¿Copiaste una hunt solo? Entra en el profit del personaje, con wildcards y boosts."
       },
       "history": {
         "title": "Tu historial, una vez",
-        "text": "La primera vez, encuentra tus capturas antiguas y pregunta si quieres importarlas.",
-        "found": "capturas encontradas"
+        "text": "La primera vez, encuentra tus capturas antiguas y pregunta si quieres importarlas."
       },
       "ocr": {
         "title": "Nombres leídos en tu PC",
@@ -3262,19 +3214,19 @@
     "trust": {
       "eyebrow": "Seguridad",
       "title": "Hecho para no arriesgar tu cuenta.",
-      "items": [
-        {
-          "title": "Nunca toca Tibia",
-          "text": "No lee la memoria, no inyecta código ni envía teclas o clics. Los mirrors son una copia que dibuja el propio Windows: la imagen nunca pasa por la app."
-        },
-        {
-          "title": "Solo tus personajes verificados",
-          "text": "Los eventos solo cuentan para personajes verificados en tu cuenta."
-        },
-        {
-          "title": "Tú tienes el control",
-          "text": "Pausa, cambia la carpeta o desconecta el dispositivo desde el sitio cuando quieras."
-        }
+      "readsTitle": "Lo que lee",
+      "reads": [
+        "Las capturas que el propio cliente de Tibia guarda",
+        "El texto del Hunt Analyser, solo si activas la opción del portapapeles",
+        "El título y el tamaño de la ventana de Tibia",
+        "Solo las teclas de los atajos que configuraste"
+      ],
+      "neverTitle": "Lo que nunca hace",
+      "never": [
+        "Abrir el proceso de Tibia ni leer su memoria",
+        "Inyectar código ni mandar teclas y clics al juego",
+        "Pedir tu contraseña de Tibia ni enviar lo que sale en el chat",
+        "Sacar imágenes de tu PC: solo salen el tipo de evento, la hora y el nombre"
       ]
     },
     "faq": {

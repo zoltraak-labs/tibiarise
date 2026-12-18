@@ -3119,19 +3119,10 @@
       "eyebrow": "New in 0.4: Mirrors, Timers and Snap",
       "title": "You play.",
       "titleAccent": "TibiaRise keeps score.",
-      "subtitle": "Put your cooldowns next to your character, count buffs on screen and copy screenshots with a hotkey. Meanwhile, every level, boss and achievement becomes a timeline on your profile and an alert on your stream.",
+      "subtitle": "Cooldowns next to your character, timers on the same key as the spell, and screenshots with a hotkey. Every level, boss and achievement, TibiaRise counts on its own.",
       "download": "Download for Windows",
       "watch": "Watch in 29 seconds",
-      "note": "Free · Windows 10 and 11 · never sends keys to Tibia",
-      "live": "Live on your stream",
-      "now": "now"
-    },
-    "events": {
-      "levelUp": "Level up",
-      "achievement": "Achievement",
-      "boss": "Boss defeated",
-      "bestiary": "Bestiary completed",
-      "skill": "Skill up"
+      "note": "Free · Windows 10 and 11 · never sends keys to Tibia"
     },
     "inGame": {
       "eyebrow": "On the game screen",
@@ -3140,30 +3131,16 @@
       "mirrors": {
         "title": "Mirrors: two clicks and the cooldown is beside you",
         "text": "Click an icon in Tibia, then click where you want to see it. The copy stays live, at the size you choose. It works for spells, amulet, ring, battle list or any part of the screen.",
-        "try": "Try it here: click an icon on the bar.",
         "step1": "Click the icon",
-        "step2": "Click the spot",
-        "replay": "Watch the demo again",
-        "slots": {
-          "ring": "Mirror the ring",
-          "fire": "Mirror the fire spell",
-          "ice": "Mirror the ice spell",
-          "storm": "Mirror the energy spell",
-          "heal": "Mirror the healing spell",
-          "rage": "Mirror the attack buff"
-        }
+        "step2": "Click the spot"
       },
       "timers": {
         "title": "Timers on the same key as the spell",
-        "text": "Type “Utito Tempo 10s” and pick the key. It casts the spell in Tibia and starts the countdown on screen, with a warning before it ends and a voice if you want one.",
-        "done": "done"
+        "text": "Type “Utito Tempo 10s” and pick the key. It casts the spell in Tibia and starts the countdown on screen, with a warning before it ends and a voice if you want one."
       },
       "snap": {
         "title": "Snap: from the game to Discord",
-        "text": "Took a screenshot in Tibia? One hotkey copies the image, whole or just the part you crop. Then paste it.",
-        "chat": "Message #hunts",
-        "copied": "Screenshot copied",
-        "pasted": "Pasted. Enter to send"
+        "text": "Took a screenshot in Tibia? One hotkey copies the image, whole or just the part you crop. Then paste it."
       },
       "facts": [
         {
@@ -3185,29 +3162,8 @@
       ]
     },
     "video": {
-      "eyebrow": "In 29 seconds",
-      "title": "See the Companion at work",
-      "subtitle": "From screenshot to stream, without taking your hands off the game.",
       "play": "Play the video",
       "unavailable": "The video didn't load. Try again in a moment."
-    },
-    "compare": {
-      "title": "Less note-taking, more hunting.",
-      "without": "Without the Companion",
-      "withoutItems": [
-        "Copy the hunt log and paste it on the site",
-        "Write down every achievement and boss",
-        "Announce the level up in your stream chat"
-      ],
-      "withoutFooter": "Every hunt, again.",
-      "with": "With the Companion",
-      "stat": "0",
-      "statLabel": "clicks after you install it",
-      "withItems": [
-        "Events land on your profile on their own",
-        "Alerts show up on stream within seconds",
-        "Copied hunts become party sessions or profit"
-      ]
     },
     "steps": {
       "eyebrow": "How it works",
@@ -3236,23 +3192,19 @@
       },
       "overlay": {
         "title": "Live alerts in OBS",
-        "text": "The overlay shows the level up or the boss within seconds. Old imports never become alerts.",
-        "banner": "Level up!"
+        "text": "The overlay shows the level up or the boss within seconds. Old imports never become alerts."
       },
       "party": {
         "title": "Party Hunt Analyser becomes a session",
-        "text": "Copied the analyser? Pick the party and the session is saved, with no duplicates.",
-        "saved": "Saved to party"
+        "text": "Copied the analyser? Pick the party and the session is saved, with no duplicates."
       },
       "profit": {
         "title": "Hunt Analyser becomes profit",
-        "text": "Copied a solo hunt? It goes to your character's profit, with wildcards and boosts.",
-        "balance": "Balance"
+        "text": "Copied a solo hunt? It goes to your character's profit, with wildcards and boosts."
       },
       "history": {
         "title": "Your history, once",
-        "text": "The first time, it finds your old screenshots and asks whether to import them.",
-        "found": "screenshots found"
+        "text": "The first time, it finds your old screenshots and asks whether to import them."
       },
       "ocr": {
         "title": "Names read on your PC",
@@ -3262,19 +3214,19 @@
     "trust": {
       "eyebrow": "Safety",
       "title": "Built not to put your account at risk.",
-      "items": [
-        {
-          "title": "Never touches Tibia",
-          "text": "It doesn't read memory, inject code or send keys or clicks. Mirrors are a copy that Windows itself draws: the picture never goes through the app."
-        },
-        {
-          "title": "Only your verified characters",
-          "text": "Events only count for characters verified on your account."
-        },
-        {
-          "title": "You're in control",
-          "text": "Pause it, change the folder or disconnect the device from the site whenever you want."
-        }
+      "readsTitle": "What it reads",
+      "reads": [
+        "The screenshots the Tibia client itself saves",
+        "Hunt Analyser text, only if you turn the clipboard option on",
+        "The title and size of the Tibia window",
+        "Only the hotkeys you set up"
+      ],
+      "neverTitle": "What it never does",
+      "never": [
+        "Open the Tibia process or read its memory",
+        "Inject code or send keys and clicks to the game",
+        "Ask for your Tibia password or send what shows up in chat",
+        "Send images off your PC: only the event type, the time and the name go out"
       ]
     },
     "faq": {

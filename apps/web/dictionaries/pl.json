@@ -3119,19 +3119,10 @@
       "eyebrow": "Nowość w 0.4: Mirrors, Timers i Snap",
       "title": "Ty grasz.",
       "titleAccent": "TibiaRise liczy punkty.",
-      "subtitle": "Umieść cooldowny obok postaci, odliczaj buffy na ekranie i kopiuj screenshoty jednym skrótem. W tym czasie każdy level, boss i achievement trafia na oś czasu twojego profilu i jako alert na stream.",
+      "subtitle": "Cooldowny obok postaci, timery na tym samym klawiszu co czar i screenshoty jednym skrótem. Każdy level, boss i achievement TibiaRise liczy samo.",
       "download": "Pobierz na Windows",
       "watch": "Zobacz w 29 sekund",
-      "note": "Za darmo · Windows 10 i 11 · nigdy nie wysyła klawiszy do Tibii",
-      "live": "Na żywo na twoim streamie",
-      "now": "teraz"
-    },
-    "events": {
-      "levelUp": "Level up",
-      "achievement": "Achievement",
-      "boss": "Boss pokonany",
-      "bestiary": "Bestiary ukończone",
-      "skill": "Skill up"
+      "note": "Za darmo · Windows 10 i 11 · nigdy nie wysyła klawiszy do Tibii"
     },
     "inGame": {
       "eyebrow": "Na ekranie gry",
@@ -3140,30 +3131,16 @@
       "mirrors": {
         "title": "Mirrors: dwa kliknięcia i cooldown masz obok siebie",
         "text": "Kliknij ikonę w Tibii, a potem miejsce, w którym chcesz ją widzieć. Kopia działa na żywo, w wybranym rozmiarze. Sprawdzi się dla czarów, amuletu, pierścienia, battle listy i każdej części ekranu.",
-        "try": "Wypróbuj tutaj: kliknij ikonę na pasku.",
         "step1": "Kliknij ikonę",
-        "step2": "Kliknij miejsce",
-        "replay": "Zobacz pokaz jeszcze raz",
-        "slots": {
-          "ring": "Skopiuj pierścień",
-          "fire": "Skopiuj czar ognia",
-          "ice": "Skopiuj czar lodu",
-          "storm": "Skopiuj czar energii",
-          "heal": "Skopiuj leczenie",
-          "rage": "Skopiuj buff ataku"
-        }
+        "step2": "Kliknij miejsce"
       },
       "timers": {
         "title": "Timery na tym samym klawiszu co czar",
-        "text": "Wpisz „Utito Tempo 10s” i wybierz klawisz. Rzuca czar w Tibii i zaczyna odliczanie na ekranie, z ostrzeżeniem przed końcem i głosem, jeśli chcesz.",
-        "done": "koniec"
+        "text": "Wpisz „Utito Tempo 10s” i wybierz klawisz. Rzuca czar w Tibii i zaczyna odliczanie na ekranie, z ostrzeżeniem przed końcem i głosem, jeśli chcesz."
       },
       "snap": {
         "title": "Snap: z gry na Discorda",
-        "text": "Zrobiłeś screenshot w Tibii? Jeden skrót kopiuje obraz, cały albo tylko wycięty fragment. Potem wystarczy wkleić.",
-        "chat": "Wiadomość na #hunts",
-        "copied": "Screenshot skopiowany",
-        "pasted": "Wklejono. Enter, aby wysłać"
+        "text": "Zrobiłeś screenshot w Tibii? Jeden skrót kopiuje obraz, cały albo tylko wycięty fragment. Potem wystarczy wkleić."
       },
       "facts": [
         {
@@ -3185,29 +3162,8 @@
       ]
     },
     "video": {
-      "eyebrow": "W 29 sekund",
-      "title": "Zobacz Companion w akcji",
-      "subtitle": "Od screenshota do streama, bez odrywania rąk od gry.",
       "play": "Odtwórz wideo",
       "unavailable": "Wideo się nie załadowało. Spróbuj ponownie za chwilę."
-    },
-    "compare": {
-      "title": "Mniej notowania, więcej huntowania.",
-      "without": "Bez Companion",
-      "withoutItems": [
-        "Kopiujesz log huntu i wklejasz go na stronę",
-        "Zapisujesz każdy achievement i bossa",
-        "Ogłaszasz level up na czacie streama"
-      ],
-      "withoutFooter": "Każdy hunt od nowa.",
-      "with": "Z Companion",
-      "stat": "0",
-      "statLabel": "kliknięć po instalacji",
-      "withItems": [
-        "Eventy same trafiają na twój profil",
-        "Alerty pojawiają się na streamie w kilka sekund",
-        "Skopiowane hunty stają się sesjami party lub profitem"
-      ]
     },
     "steps": {
       "eyebrow": "Jak to działa",
@@ -3236,23 +3192,19 @@
       },
       "overlay": {
         "title": "Alerty na żywo w OBS",
-        "text": "Overlay pokazuje level up albo bossa w kilka sekund. Stare importy nigdy nie stają się alertami.",
-        "banner": "Level up!"
+        "text": "Overlay pokazuje level up albo bossa w kilka sekund. Stare importy nigdy nie stają się alertami."
       },
       "party": {
         "title": "Party Hunt Analyzer staje się sesją",
-        "text": "Skopiowałeś analyzer? Wybierz party i sesja zostanie zapisana, bez duplikatów.",
-        "saved": "Zapisano w party"
+        "text": "Skopiowałeś analyzer? Wybierz party i sesja zostanie zapisana, bez duplikatów."
       },
       "profit": {
         "title": "Hunt Analyzer staje się profitem",
-        "text": "Skopiowałeś solo hunt? Trafia do profitu twojej postaci, z wildcardami i boostami.",
-        "balance": "Bilans"
+        "text": "Skopiowałeś solo hunt? Trafia do profitu twojej postaci, z wildcardami i boostami."
       },
       "history": {
         "title": "Twoja historia, raz",
-        "text": "Za pierwszym razem znajduje twoje stare screenshoty i pyta, czy je zaimportować.",
-        "found": "znalezionych screenshotów"
+        "text": "Za pierwszym razem znajduje twoje stare screenshoty i pyta, czy je zaimportować."
       },
       "ocr": {
         "title": "Nazwy czytane na twoim PC",
@@ -3262,19 +3214,19 @@
     "trust": {
       "eyebrow": "Bezpieczeństwo",
       "title": "Zbudowana tak, by nie narażać twojego konta.",
-      "items": [
-        {
-          "title": "Nigdy nie dotyka Tibii",
-          "text": "Nie czyta pamięci, nie wstrzykuje kodu i nie wysyła klawiszy ani kliknięć. Mirrory to kopia, którą rysuje sam Windows: obraz nigdy nie przechodzi przez aplikację."
-        },
-        {
-          "title": "Tylko twoje zweryfikowane postacie",
-          "text": "Eventy liczą się tylko dla postaci zweryfikowanych na twoim koncie."
-        },
-        {
-          "title": "Ty masz kontrolę",
-          "text": "Wstrzymaj ją, zmień folder albo odłącz urządzenie od strony, kiedy chcesz."
-        }
+      "readsTitle": "Co czyta",
+      "reads": [
+        "Screenshoty, które zapisuje sam klient Tibii",
+        "Tekst z Hunt Analyser, tylko gdy włączysz opcję schowka",
+        "Tytuł i rozmiar okna Tibii",
+        "Tylko klawisze skrótów, które ustawisz"
+      ],
+      "neverTitle": "Czego nigdy nie robi",
+      "never": [
+        "Nie otwiera procesu Tibii ani nie czyta jej pamięci",
+        "Nie wstrzykuje kodu ani nie wysyła klawiszy i kliknięć do gry",
+        "Nie pyta o hasło do Tibii ani nie wysyła tego, co widać na czacie",
+        "Nie wysyła obrazów z twojego PC: wychodzi tylko typ zdarzenia, godzina i nazwa"
       ]
     },
     "faq": {
