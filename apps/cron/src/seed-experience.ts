@@ -7,6 +7,7 @@ import {
   fetchPagesWithRetry,
   type HighscoreObservation,
   observedAtFrom,
+  type PageFetchFailure,
   planSnapshot,
   priorNeedingStreak,
   type SnapshotFields,
@@ -15,11 +16,16 @@ import {
 } from "./lib/experience-ingest";
 import { notifyCanonicalCharacters } from "./lib/indexnow";
 import {
+  classifyRequestError,
+  type RequestFailure,
+} from "./lib/request-failure";
+import {
   HttpResponseError,
   isRetryableRequestError,
   RequestScheduler,
   retryDelayMilliseconds,
 } from "./lib/request-policy";
+import { resolveSeedWorlds } from "./lib/seed-worlds";
 import { clearBrokenStreaks } from "./lib/streaks";
 import { revalidateWebCharacters } from "./lib/web-revalidate";
 
@@ -116,6 +122,15 @@ interface TibiaDataCharacterResponse {
   };
 }
 
+const PAGE_FAILURE_REPORT_LIMIT = 40;
+
+export type SeedPageFailure = {
+  world: string;
+  page: number;
+  kind: RequestFailure["kind"];
+  status?: number;
+};
+
 interface ProcessingStats {
   worldsProcessed: number;
   worldsPartial: number;
@@ -130,7 +145,22 @@ interface ProcessingStats {
   legacyStreaksRecovered: number;
   brokenStreaksCleared: number;
   errors: Array<{ world: string; error: string }>;
+  partialWorlds: string[];
+  failedWorlds: string[];
+  pageFailures: SeedPageFailure[];
+  pageFailuresTruncated: boolean;
   startTime: number;
+}
+
+function recordPageFailure(
+  stats: ProcessingStats,
+  failure: SeedPageFailure,
+): void {
+  if (stats.pageFailures.length >= PAGE_FAILURE_REPORT_LIMIT) {
+    stats.pageFailuresTruncated = true;
+    return;
+  }
+  stats.pageFailures.push(failure);
 }
 
 function chunk<T>(array: T[], size: number): T[][] {
@@ -150,7 +180,7 @@ async function fetchWithRetry<T>(
     maxDelay?: number;
     context?: string;
   } = {},
-): Promise<T | null> {
+): Promise<{ value: T } | { error: unknown }> {
   const {
     maxRetries = API_MAX_RETRIES,
     initialDelay = API_RETRY_BASE_DELAY_MS,
@@ -160,14 +190,14 @@ async function fetchWithRetry<T>(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      return await fn();
+      return { value: await fn() };
     } catch (error) {
       if (attempt === maxRetries || !isRetryableRequestError(error)) {
         console.error(
           `${context} failed after ${attempt + 1} attempt(s):`,
           error instanceof Error ? error.message : error,
         );
-        return null;
+        return { error };
       }
 
       const delay = retryDelayMilliseconds({
@@ -184,7 +214,7 @@ async function fetchWithRetry<T>(
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
-  return null;
+  return { error: new Error("Request failed") };
 }
 
 const apiScheduler = new RequestScheduler(
@@ -195,7 +225,7 @@ const apiScheduler = new RequestScheduler(
 async function fetchHighscorePage(
   page: number,
   world: string,
-): Promise<HighscoreEntry[] | null> {
+): Promise<HighscoreEntry[] | PageFetchFailure> {
   const result = await fetchWithRetry(
     async () => {
       const response = await apiScheduler.run(() =>
@@ -226,13 +256,14 @@ async function fetchHighscorePage(
     { context: `Fetch highscore page ${page} for ${world}` },
   );
 
-  return result;
+  if ("value" in result) return result.value;
+  return { failed: true, failure: classifyRequestError(result.error) };
 }
 
 async function fetchCharacterDetails(
   name: string,
 ): Promise<TibiaDataCharacterResponse | null> {
-  return fetchWithRetry(
+  const result = await fetchWithRetry(
     async () => {
       const response = await apiScheduler.run(() =>
         fetch(tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL), {
@@ -252,9 +283,14 @@ async function fetchCharacterDetails(
     },
     { context: `Fetch details for ${name}` },
   );
+
+  return "value" in result ? result.value : null;
 }
 
-async function getAllWorlds(): Promise<string[]> {
+async function getAllWorlds(): Promise<{
+  worlds: string[];
+  error?: RequestFailure;
+}> {
   const result = await fetchWithRetry(
     async () => {
       const response = await apiScheduler.run(() =>
@@ -277,7 +313,16 @@ async function getAllWorlds(): Promise<string[]> {
     { context: "Fetch worlds list" },
   );
 
-  return result || [];
+  if ("value" in result) return { worlds: result.value };
+  return { worlds: [], error: classifyRequestError(result.error) };
+}
+
+async function loadWorldsFromDatabase(): Promise<string[]> {
+  const rows = await prisma.world.findMany({
+    select: { name: true },
+    orderBy: { name: "asc" },
+  });
+  return rows.map((row) => row.name);
 }
 
 const CHARACTER_SELECT = {
@@ -522,9 +567,17 @@ async function processWorld(
 
     pageOutcomes.forEach((outcome, index) => {
       if (!outcome.ok) {
+        const failure = outcome.failure ?? { kind: "network" as const };
         console.warn(
           `[${world}] Failed to fetch page ${index + 1} after retries`,
+          failure,
         );
+        recordPageFailure(stats, {
+          world,
+          page: index + 1,
+          kind: failure.kind,
+          ...(failure.status === undefined ? {} : { status: failure.status }),
+        });
       }
     });
 
@@ -534,6 +587,7 @@ async function processWorld(
     if (classification.status === "failed") {
       console.warn(`[${world}] All highscore pages failed to fetch`);
       stats.worldsFailed++;
+      stats.failedWorlds.push(world);
       stats.errors.push({
         world,
         error: "All highscore pages failed to fetch",
@@ -542,6 +596,7 @@ async function processWorld(
     }
 
     if (classification.status === "partial") {
+      stats.partialWorlds.push(world);
       console.warn(
         `[${world}] Partial highscores data fetched (${classification.failedPages}/${classification.totalPages} failed)`,
       );
@@ -830,6 +885,7 @@ async function processWorld(
   } catch (error) {
     console.error(`[${world}] ✗ Failed:`, error);
     stats.worldsFailed++;
+    stats.failedWorlds.push(world);
     stats.errors.push({
       world,
       error: error instanceof Error ? error.message : String(error),
@@ -842,6 +898,13 @@ export async function seedPlayersExperience(): Promise<{
   message: string;
   executionTime: number;
   stats: ProcessingStats;
+  worldsFallback: boolean;
+  worldsSource: "env" | "tibiadata" | "database" | "none";
+  worldsApiError?: RequestFailure;
+  partialWorlds: string[];
+  failedWorlds: string[];
+  pageFailures: SeedPageFailure[];
+  pageFailuresTruncated: boolean;
 }> {
   console.log("Starting seedPlayersExperience job");
   const startTime = Date.now();
@@ -860,6 +923,10 @@ export async function seedPlayersExperience(): Promise<{
     legacyStreaksRecovered: 0,
     brokenStreaksCleared: 0,
     errors: [],
+    partialWorlds: [],
+    failedWorlds: [],
+    pageFailures: [],
+    pageFailuresTruncated: false,
     startTime,
   };
 
@@ -869,7 +936,36 @@ export async function seedPlayersExperience(): Promise<{
     .split(",")
     .map((world) => world.trim())
     .filter(Boolean);
-  const worlds = onlyWorlds.length > 0 ? onlyWorlds : await getAllWorlds();
+  const resolvedWorlds = await resolveSeedWorlds({
+    onlyWorlds,
+    fetchWorldsFromApi: getAllWorlds,
+    loadWorldsFromDatabase,
+  });
+  const worlds = resolvedWorlds.worlds;
+
+  if (resolvedWorlds.fallbackUsed) {
+    console.warn(
+      `TibiaData /worlds failed, using ${worlds.length} worlds stored in the database`,
+      resolvedWorlds.apiError ?? {},
+    );
+  } else if (resolvedWorlds.source === "none") {
+    console.error(
+      "Failed to fetch worlds from TibiaData and the database has none",
+      resolvedWorlds.apiError ?? {},
+    );
+  }
+
+  const seedMeta = {
+    worldsFallback: resolvedWorlds.fallbackUsed,
+    worldsSource: resolvedWorlds.source,
+    ...(resolvedWorlds.apiError
+      ? { worldsApiError: resolvedWorlds.apiError }
+      : {}),
+    partialWorlds: stats.partialWorlds,
+    failedWorlds: stats.failedWorlds,
+    pageFailures: stats.pageFailures,
+    pageFailuresTruncated: stats.pageFailuresTruncated,
+  };
 
   if (worlds.length === 0) {
     return {
@@ -877,6 +973,7 @@ export async function seedPlayersExperience(): Promise<{
       message: "Failed to fetch worlds",
       executionTime: (Date.now() - startTime) / 1000,
       stats,
+      ...seedMeta,
     };
   }
 
@@ -910,6 +1007,11 @@ export async function seedPlayersExperience(): Promise<{
     message: summary,
     executionTime,
     stats,
+    ...seedMeta,
+    partialWorlds: stats.partialWorlds,
+    failedWorlds: stats.failedWorlds,
+    pageFailures: stats.pageFailures,
+    pageFailuresTruncated: stats.pageFailuresTruncated,
   };
 }
 

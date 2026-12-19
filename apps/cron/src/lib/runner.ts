@@ -5,6 +5,8 @@ import {
   type JobRun,
   type LogRecord,
 } from "./observability";
+import { isSmallPartialSeedFailure } from "./seed-partial";
+import { clearActiveJob, setActiveJob } from "./shutdown";
 
 /**
  * `backfill` and `merge-duplicates` are manual: never part of `all`, not
@@ -32,7 +34,21 @@ export type JobResult = {
     worldsFailed?: number;
     failedPagesCount?: number;
   };
+  partialWorlds?: unknown;
+  failedWorlds?: unknown;
+  pageFailures?: unknown;
+  pageFailuresTruncated?: unknown;
+  worldsFallback?: unknown;
+  worldsSource?: unknown;
+  worldsApiError?: unknown;
   [key: string]: unknown;
+};
+
+type ConcreteJobOutcome = {
+  exitCode: number;
+  skipped: boolean;
+  result?: CronResult;
+  details?: JobResult;
 };
 
 export type CronPostHog = {
@@ -119,14 +135,43 @@ function classifyResult(result: JobResult): CronResult {
   return result.success ? "success" : "returned_failure";
 }
 
+function seedDiagnosticProperties(
+  job: ConcreteJob,
+  details: JobResult,
+): Record<string, unknown> {
+  if (job !== "seed") return {};
+  const properties: Record<string, unknown> = {};
+  if (Array.isArray(details.partialWorlds)) {
+    properties.partialWorlds = details.partialWorlds;
+  }
+  if (Array.isArray(details.failedWorlds)) {
+    properties.failedWorlds = details.failedWorlds;
+  }
+  if (Array.isArray(details.pageFailures)) {
+    properties.pageFailures = details.pageFailures;
+  }
+  if (details.pageFailuresTruncated === true) {
+    properties.pageFailuresTruncated = true;
+  }
+  if (details.worldsFallback === true) {
+    properties.worldsFallback = true;
+  }
+  if (typeof details.worldsSource === "string") {
+    properties.worldsSource = details.worldsSource;
+  }
+  if (details.worldsApiError && typeof details.worldsApiError === "object") {
+    properties.worldsApiError = details.worldsApiError;
+  }
+  return properties;
+}
+
 async function runConcreteJob(
   job: ConcreteJob,
   dependencies: RunnerDependencies,
   // `chain` lists the jobs that would follow this one. When the lock is held
-  // they are not run, and `outcome.skipped` tells the caller.
+  // they are not run, and `skipped` tells the caller.
   chain: ConcreteJob[] = [],
-  outcome: { skipped: boolean } = { skipped: false },
-): Promise<number> {
+): Promise<ConcreteJobOutcome> {
   const now = dependencies.now ?? Date.now;
   const run = createJobRun(job, now, dependencies.createId);
 
@@ -149,7 +194,7 @@ async function runConcreteJob(
         result: "exception",
         ...scheduleProperties(dependencies),
       });
-      return 1;
+      return { exitCode: 1, skipped: false };
     }
     if (!release) {
       dependencies.log({
@@ -162,8 +207,7 @@ async function runConcreteJob(
           ...(chain.length > 0 ? { chainSkipped: chain } : {}),
         },
       });
-      outcome.skipped = true;
-      return 0;
+      return { exitCode: 0, skipped: true };
     }
   }
 
@@ -182,7 +226,7 @@ async function executeLockedJob(
   job: ConcreteJob,
   run: JobRun,
   dependencies: RunnerDependencies,
-): Promise<number> {
+): Promise<ConcreteJobOutcome> {
   const now = dependencies.now ?? Date.now;
 
   dependencies.log({
@@ -196,6 +240,11 @@ async function executeLockedJob(
     jobRunId: run.jobRunId,
     ...scheduleProperties(dependencies),
   });
+  setActiveJob({
+    job,
+    jobRunId: run.jobRunId,
+    startedAt: run.startedAt,
+  });
 
   try {
     const details = await dependencies.jobs[job]();
@@ -203,6 +252,30 @@ async function executeLockedJob(
     const succeeded = result === "success";
     const durationMs = Math.max(0, now() - run.startedAt);
     const stats = details.stats ?? {};
+    const diagnostics = seedDiagnosticProperties(job, details);
+
+    if (job === "seed" && details.worldsFallback === true) {
+      dependencies.log({
+        ...run,
+        level: "warn",
+        event: "cron.seed.worlds_fallback",
+        result,
+        durationMs,
+        details: {
+          worldsSource: details.worldsSource,
+          worldsApiError: details.worldsApiError,
+        },
+      });
+      dependencies.posthog?.capture("cron_seed_worlds_fallback", {
+        job,
+        jobRunId: run.jobRunId,
+        worldsSource: details.worldsSource ?? "database",
+        ...(details.worldsApiError
+          ? { worldsApiError: details.worldsApiError }
+          : {}),
+        ...scheduleProperties(dependencies),
+      });
+    }
 
     dependencies.log({
       ...run,
@@ -222,11 +295,17 @@ async function executeLockedJob(
         worldsPartial: stats.worldsPartial ?? 0,
         worldsFailed: stats.worldsFailed ?? 0,
         failedPagesCount: stats.failedPagesCount ?? 0,
+        ...diagnostics,
         ...scheduleProperties(dependencies),
       },
     );
 
-    return succeeded ? 0 : 1;
+    return {
+      exitCode: succeeded ? 0 : 1,
+      skipped: false,
+      result,
+      details,
+    };
   } catch (error) {
     const durationMs = Math.max(0, now() - run.startedAt);
     dependencies.log({
@@ -244,7 +323,9 @@ async function executeLockedJob(
       durationMs,
       ...scheduleProperties(dependencies),
     });
-    return 1;
+    return { exitCode: 1, skipped: false, result: "exception" };
+  } finally {
+    clearActiveJob(run.jobRunId);
   }
 }
 
@@ -313,30 +394,42 @@ export async function executeCommand(
       await runConcreteJob("pet-feed", dependencies),
       await runConcreteJob("cleanup", dependencies),
     ];
-    exitCode = results.some((result) => result !== 0) ? 1 : 0;
+    exitCode = results.some((result) => result.exitCode !== 0) ? 1 : 0;
   } else if (command === "seed") {
     // The server save is the trigger: count it right after it is ingested.
     // A seed skipped because another run holds its lock is still being
     // written by that run, whose own chain counts it once it finishes.
-    const seedOutcome = { skipped: false };
-    exitCode = await runConcreteJob(
-      "seed",
-      dependencies,
-      ["rankings", "achievements", "pet-feed"],
-      seedOutcome,
-    );
-    if (!seedOutcome.skipped && exitCode === 0) {
+    // A small partial failure still rebuilds rankings: every world returned
+    // some pages, and only a handful of pages were missing.
+    const seedOutcome = await runConcreteJob("seed", dependencies, [
+      "rankings",
+      "achievements",
+      "pet-feed",
+    ]);
+    exitCode = seedOutcome.exitCode;
+    const continueChain =
+      !seedOutcome.skipped &&
+      (seedOutcome.exitCode === 0 ||
+        (seedOutcome.result === "partial_failure" &&
+          isSmallPartialSeedFailure(seedOutcome.details?.stats)));
+    if (continueChain) {
       // A failed ranking rebuild keeps the previous rankings: it must not
       // hold back the achievements and the pet feed, but it fails the command.
       const rankingsExit = await runConcreteJob("rankings", dependencies);
-      exitCode = await runConcreteJob("achievements", dependencies);
-      if (exitCode === 0) {
-        exitCode = await runConcreteJob("pet-feed", dependencies);
+      const achievementsExit = await runConcreteJob(
+        "achievements",
+        dependencies,
+      );
+      let chainExit = achievementsExit.exitCode;
+      if (chainExit === 0) {
+        chainExit = (await runConcreteJob("pet-feed", dependencies)).exitCode;
       }
-      if (rankingsExit !== 0) exitCode = rankingsExit;
+      if (rankingsExit.exitCode !== 0) chainExit = rankingsExit.exitCode;
+      if (exitCode === 0) exitCode = chainExit;
+      else if (chainExit !== 0) exitCode = chainExit;
     }
   } else {
-    exitCode = await runConcreteJob(command, dependencies);
+    exitCode = (await runConcreteJob(command, dependencies)).exitCode;
   }
 
   try {

@@ -7,8 +7,30 @@ import {
   xpGain,
 } from "@tibiarise/shared";
 
+export type RequestFailure = {
+  kind: "http" | "timeout" | "network";
+  status?: number;
+};
+
 export interface PageOutcome {
   ok: boolean;
+  failure?: RequestFailure;
+}
+
+export type PageFetchFailure = {
+  failed: true;
+  failure?: RequestFailure;
+};
+
+export type FetchedPage<T> = T[] | null | PageFetchFailure;
+
+export function isPageFetchFailure(value: unknown): value is PageFetchFailure {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "failed" in value &&
+    (value as PageFetchFailure).failed === true
+  );
 }
 
 export interface WorldFetchClassification {
@@ -44,7 +66,7 @@ export interface PagedFetchInput<T> {
   pageCount: number;
   pagesPerBatch: number;
   failedPageRetries: number;
-  fetchPage: (page: number) => Promise<T[] | null>;
+  fetchPage: (page: number) => Promise<FetchedPage<T>>;
 }
 
 export interface PagedFetchResult<T> {
@@ -55,8 +77,9 @@ export interface PagedFetchResult<T> {
 async function fetchPageBatches<T>(
   pages: number[],
   pagesPerBatch: number,
-  fetchPage: (page: number) => Promise<T[] | null>,
+  fetchPage: (page: number) => Promise<FetchedPage<T>>,
   succeeded: Map<number, T[]>,
+  failures: Map<number, RequestFailure | undefined>,
 ): Promise<number[]> {
   const stillFailed: number[] = [];
 
@@ -68,10 +91,16 @@ async function fetchPageBatches<T>(
 
     results.forEach((result, index) => {
       const page = batch[index];
-      if (result.status === "fulfilled" && result.value !== null) {
+      if (result.status === "fulfilled" && Array.isArray(result.value)) {
         succeeded.set(page, result.value);
+        failures.delete(page);
       } else {
         stillFailed.push(page);
+        if (result.status === "fulfilled" && isPageFetchFailure(result.value)) {
+          failures.set(page, result.value.failure);
+        } else if (result.status === "rejected") {
+          failures.set(page, { kind: "network" });
+        }
       }
     });
   }
@@ -89,6 +118,7 @@ export async function fetchPagesWithRetry<T>(
 ): Promise<PagedFetchResult<T>> {
   const { pageCount, pagesPerBatch, failedPageRetries, fetchPage } = input;
   const succeeded = new Map<number, T[]>();
+  const failures = new Map<number, RequestFailure | undefined>();
   const allPages = Array.from({ length: pageCount }, (_, index) => index + 1);
 
   let failedPages = await fetchPageBatches(
@@ -96,6 +126,7 @@ export async function fetchPagesWithRetry<T>(
     pagesPerBatch,
     fetchPage,
     succeeded,
+    failures,
   );
 
   for (
@@ -108,6 +139,7 @@ export async function fetchPagesWithRetry<T>(
       pagesPerBatch,
       fetchPage,
       succeeded,
+      failures,
     );
   }
 
@@ -119,7 +151,8 @@ export async function fetchPagesWithRetry<T>(
       items.push(...value);
       pageOutcomes.push({ ok: true });
     } else {
-      pageOutcomes.push({ ok: false });
+      const failure = failures.get(page);
+      pageOutcomes.push(failure ? { ok: false, failure } : { ok: false });
     }
   }
 

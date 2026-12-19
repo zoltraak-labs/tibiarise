@@ -101,7 +101,12 @@ describe("cron runner", () => {
     assert.equal(await executeCommand("seed", returnedFailure), 1);
     assert.equal(returnedFailure.logs.at(-1)?.result, "returned_failure");
     assert.equal(await executeCommand("seed", partialFailure), 1);
-    assert.equal(partialFailure.logs.at(-1)?.result, "partial_failure");
+    assert.equal(
+      partialFailure.logs.find(
+        ({ job, result }) => job === "seed" && result === "partial_failure",
+      )?.result,
+      "partial_failure",
+    );
   });
 
   it("enriches the failure event with world stats and the schedule label", async () => {
@@ -217,6 +222,130 @@ describe("cron runner", () => {
 
     assert.equal(await executeCommand("seed", harness), 1);
     assert.ok(harness.logs.every(({ job }) => job === "seed"));
+  });
+
+  it("rebuilds rankings after a small partial seed failure", async () => {
+    const harness = createHarness({
+      seed: async () => ({
+        success: true,
+        stats: { worldsPartial: 6, worldsFailed: 0, failedPagesCount: 9 },
+      }),
+    });
+
+    assert.equal(await executeCommand("seed", harness), 1);
+    assert.deepEqual(
+      harness.logs
+        .filter(({ event }) => event === "cron.job.completed")
+        .map(({ job }) => job),
+      ["rankings", "achievements", "pet-feed"],
+    );
+    assert.equal(
+      harness.logs.find(({ job }) => job === "seed")?.event,
+      "cron.job.started",
+    );
+    assert.ok(
+      harness.logs.some(
+        ({ job, result }) => job === "seed" && result === "partial_failure",
+      ),
+    );
+  });
+
+  it("still skips the chain when the partial seed failure is just over the limit", async () => {
+    const tooManyWorlds = createHarness({
+      seed: async () => ({
+        success: true,
+        stats: { worldsPartial: 7, worldsFailed: 0, failedPagesCount: 9 },
+      }),
+    });
+    const tooManyPages = createHarness({
+      seed: async () => ({
+        success: true,
+        stats: { worldsPartial: 6, worldsFailed: 0, failedPagesCount: 10 },
+      }),
+    });
+    const wholeWorldFailed = createHarness({
+      seed: async () => ({
+        success: false,
+        stats: { worldsPartial: 1, worldsFailed: 1, failedPagesCount: 21 },
+      }),
+    });
+
+    assert.equal(await executeCommand("seed", tooManyWorlds), 1);
+    assert.ok(tooManyWorlds.logs.every(({ job }) => job === "seed"));
+    assert.equal(await executeCommand("seed", tooManyPages), 1);
+    assert.ok(tooManyPages.logs.every(({ job }) => job === "seed"));
+    assert.equal(await executeCommand("seed", wholeWorldFailed), 1);
+    assert.ok(wholeWorldFailed.logs.every(({ job }) => job === "seed"));
+  });
+
+  it("records partial worlds and HTTP failures on the seed failure event", async () => {
+    const captures: Array<{
+      event: string;
+      properties: Record<string, unknown>;
+    }> = [];
+    const harness = {
+      ...createHarness({
+        seed: async () => ({
+          success: true,
+          stats: { worldsPartial: 2, worldsFailed: 0, failedPagesCount: 3 },
+          partialWorlds: ["Antica", "Secura"],
+          failedWorlds: [],
+          pageFailures: [
+            { world: "Antica", page: 4, kind: "http", status: 502 },
+            { world: "Secura", page: 1, kind: "timeout" },
+          ],
+        }),
+      }),
+      posthog: {
+        capture: (event: string, properties: Record<string, unknown>) =>
+          captures.push({ event, properties }),
+        captureException: () => {},
+        flush: async () => {},
+      },
+    };
+
+    assert.equal(await executeCommand("seed", harness), 1);
+    const failure = captures.find((c) => c.event === "cron_job_failed");
+    assert.ok(failure);
+    assert.deepEqual(failure.properties.partialWorlds, ["Antica", "Secura"]);
+    assert.deepEqual(failure.properties.pageFailures, [
+      { world: "Antica", page: 4, kind: "http", status: 502 },
+      { world: "Secura", page: 1, kind: "timeout" },
+    ]);
+  });
+
+  it("records when the seed used worlds stored in the database", async () => {
+    const captures: Array<{
+      event: string;
+      properties: Record<string, unknown>;
+    }> = [];
+    const harness = {
+      ...createHarness({
+        seed: async () => ({
+          success: true,
+          worldsFallback: true,
+          worldsSource: "database",
+          worldsApiError: { kind: "timeout" },
+        }),
+      }),
+      posthog: {
+        capture: (event: string, properties: Record<string, unknown>) =>
+          captures.push({ event, properties }),
+        captureException: () => {},
+        flush: async () => {},
+      },
+    };
+
+    assert.equal(await executeCommand("seed", harness), 0);
+    const fallback = captures.find(
+      (c) => c.event === "cron_seed_worlds_fallback",
+    );
+    assert.ok(fallback);
+    assert.equal(fallback.properties.worldsSource, "database");
+    assert.deepEqual(fallback.properties.worldsApiError, { kind: "timeout" });
+    assert.ok(
+      harness.logs.some(({ event }) => event === "cron.seed.worlds_fallback"),
+    );
   });
 
   it("runs all concrete jobs without a synthetic job", async () => {

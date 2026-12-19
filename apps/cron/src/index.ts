@@ -7,6 +7,7 @@ import { createAdvisoryJobLock } from "./lib/job-lock";
 import { log } from "./lib/observability";
 import { posthog } from "./lib/posthog";
 import { executeCommand, parseBerlinHours } from "./lib/runner";
+import { installShutdownHandlers } from "./lib/shutdown";
 import { runMergeDuplicates } from "./merge-duplicate-characters";
 import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { runPetFeed } from "./pet-feed";
@@ -14,6 +15,8 @@ import { runProductSnapshot } from "./product-snapshot";
 import { seedPlayersExperience } from "./seed-experience";
 import { runWeeklyRecap } from "./weekly-recap";
 import { computeWorldRankings } from "./world-rankings";
+
+installShutdownHandlers({ log, posthog });
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
   return executeCommand(args[0] ?? "seed", {
