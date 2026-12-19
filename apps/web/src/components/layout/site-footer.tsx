@@ -47,6 +47,7 @@ const SITEMAP: { key: string; links: FooterLink[] }[] = [
     links: [
       { key: "privacy", href: "/privacy" },
       { key: "terms", href: "/terms" },
+      { key: "codeSigning", href: "/code-signing" },
       { key: "cookies", action: "cookies" },
     ],
   },

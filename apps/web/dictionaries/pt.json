@@ -2506,6 +2506,7 @@
       "contact": "Contato",
       "privacy": "Privacidade",
       "terms": "Termos",
+      "codeSigning": "Code signing policy",
       "cookies": "Cookies"
     }
   },
@@ -2720,6 +2721,29 @@
         "content": "Reservamo-nos o direito de atualizar estes termos de uso periodicamente. Mudanças significativas serão anunciadas através do site ou por meio de atualização no rodapé. O uso contínuo da plataforma após as alterações constitui aceitação dos novos termos."
       }
     ]
+  },
+  "CodeSigningPolicy": {
+    "title": "Code signing policy",
+    "updatedAt": "Última atualização: 19 de dezembro de 2026",
+    "introduction": "Esta página é a política de assinatura de código do TibiaRise. Ela cobre o instalador Windows do TibiaRise Companion, gerado a partir do repositório-fonte deste projeto.",
+    "provider": {
+      "title": "Fornecedor da assinatura",
+      "content": "Free code signing provided by <signpathIo>SignPath.io</signpathIo>, certificate by <signpathFoundation>SignPath Foundation</signpathFoundation>."
+    },
+    "signed": {
+      "title": "O que é assinado",
+      "content": "O TibiaRise está se candidatando à SignPath Foundation para que os instaladores do Companion gerados automaticamente a partir deste repositório possam ser assinados. Cada pedido de assinatura é aprovado por um aprovador listado abaixo. Só binários gerados a partir do código-fonte deste projeto são enviados para assinatura. Os instaladores publicados ainda podem estar sem assinatura até esse processo existir."
+    },
+    "roles": {
+      "title": "Papéis do time",
+      "authors": "Autores e committers: Guilherme Vieira (<github>gitlherme</github>)",
+      "reviewers": "Revisores: Guilherme Vieira (<github>gitlherme</github>)",
+      "approvers": "Aprovadores: Guilherme Vieira (<github>gitlherme</github>)"
+    },
+    "privacy": {
+      "title": "Política de privacidade",
+      "content": "A política de privacidade do TibiaRise está em <privacy>https://tibiarise.app/pt/privacy</privacy>."
+    }
   },
   "Charms": {
     "carnage": "Matando uma criatura tem chance de causar Physical Dano em área.",
@@ -3197,6 +3221,7 @@
       "watch": "Ver em 29 segundos",
       "note": "Grátis · Windows 10 e 11 · nunca manda teclas para o Tibia"
     },
+    "signing": "O TibiaRise vai usar a SignPath Foundation para assinatura de código. Os instaladores atuais do Companion não estão assinados. <policy>Code signing policy</policy>",
     "inGame": {
       "eyebrow": "Na tela do jogo",
       "title": "O que importa, perto do personagem.",
@@ -3244,7 +3269,7 @@
       "items": [
         {
           "title": "Baixe e instale",
-          "text": "Instala só para o seu usuário, sem pedir administrador. Se o Windows avisar “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo: o instalador ainda não tem assinatura de código."
+          "text": "Instala só para o seu usuário, sem pedir administrador. Se o Windows avisar “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo: o instalador ainda não tem assinatura de código. O TibiaRise vai usar a SignPath Foundation para assinatura de código."
         },
         {
           "title": "Digite o código",
@@ -3331,7 +3356,7 @@
       "general": [
         {
           "q": "Por que o Windows mostra um aviso ao instalar?",
-          "a": "O instalador ainda não tem assinatura de código, então o SmartScreen mostra “O Windows protegeu o computador”. Clique em Mais informações e depois em Executar assim mesmo."
+          "a": "O instalador ainda não tem assinatura de código, então o SmartScreen mostra “O Windows protegeu o computador”. Clique em Mais informações e depois em Executar assim mesmo. O TibiaRise vai usar a SignPath Foundation para assinatura de código; veja a Code signing policy."
         },
         {
           "q": "Funciona no Mac ou no Linux?",

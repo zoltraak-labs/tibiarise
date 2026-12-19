@@ -320,6 +320,13 @@ export function MobileBottomDock() {
                 >
                   {tRoot("PrivacyPolicy.title")}
                 </Link>
+                <Link
+                  href="/code-signing"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex min-h-11 items-center hover:text-ink"
+                >
+                  {tRoot("CodeSigningPolicy.title")}
+                </Link>
               </nav>
 
               {session && (

@@ -2506,6 +2506,7 @@
       "contact": "Contact",
       "privacy": "Privacy",
       "terms": "Terms",
+      "codeSigning": "Code signing policy",
       "cookies": "Cookies"
     }
   },
@@ -2720,6 +2721,29 @@
         "content": "We reserve the right to update these terms of use periodically. Significant changes will be announced through the site or via an update in the footer. Continuous use of the platform after changes constitutes acceptance of the new terms."
       }
     ]
+  },
+  "CodeSigningPolicy": {
+    "title": "Code signing policy",
+    "updatedAt": "Last updated: December 19, 2026",
+    "introduction": "This page is the TibiaRise code signing policy. It covers the Windows installer of the TibiaRise Companion, which is built from this project's source repository.",
+    "provider": {
+      "title": "Signing provider",
+      "content": "Free code signing provided by <signpathIo>SignPath.io</signpathIo>, certificate by <signpathFoundation>SignPath Foundation</signpathFoundation>."
+    },
+    "signed": {
+      "title": "What is signed",
+      "content": "TibiaRise is applying to SignPath Foundation so that Companion installers built automatically from this repository can be signed. Each signing request is approved by an approver listed below. Only binaries built from this project's own source are submitted for signing. Published installers may still be unsigned until that process is in place."
+    },
+    "roles": {
+      "title": "Team roles",
+      "authors": "Authors and committers: Guilherme Vieira (<github>gitlherme</github>)",
+      "reviewers": "Reviewers: Guilherme Vieira (<github>gitlherme</github>)",
+      "approvers": "Approvers: Guilherme Vieira (<github>gitlherme</github>)"
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "content": "The TibiaRise privacy policy is published at <privacy>https://tibiarise.app/en/privacy</privacy>."
+    }
   },
   "Charms": {
     "carnage": "Killing a creature has a chance to deal area Physical Damage.",
@@ -3197,6 +3221,7 @@
       "watch": "Watch in 29 seconds",
       "note": "Free · Windows 10 and 11 · never sends keys to Tibia"
     },
+    "signing": "TibiaRise will use SignPath Foundation for code signing. Current Companion installers are not signed. <policy>Code signing policy</policy>",
     "inGame": {
       "eyebrow": "On the game screen",
       "title": "What matters, next to your character.",
@@ -3244,7 +3269,7 @@
       "items": [
         {
           "title": "Download and install",
-          "text": "It installs for your Windows user only, without admin rights. If Windows says “Windows protected your PC”, click More info, then Run anyway: the installer isn't code-signed yet."
+          "text": "It installs for your Windows user only, without admin rights. If Windows says “Windows protected your PC”, click More info, then Run anyway: the installer isn't code-signed yet. TibiaRise will use SignPath Foundation for code signing."
         },
         {
           "title": "Type the code",
@@ -3331,7 +3356,7 @@
       "general": [
         {
           "q": "Why does Windows show a warning when I install it?",
-          "a": "The installer isn't code-signed yet, so SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway."
+          "a": "The installer isn't code-signed yet, so SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway. TibiaRise will use SignPath Foundation for code signing; see the Code signing policy."
         },
         {
           "q": "Does it work on Mac or Linux?",

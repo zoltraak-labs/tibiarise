@@ -73,6 +73,7 @@ export const config = {
     "/companion",
     "/streamers",
     "/streamers/:path*",
+    "/code-signing",
     "/privacy",
     "/terms",
     "/support",

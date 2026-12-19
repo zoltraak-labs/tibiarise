@@ -12,6 +12,7 @@ import { LogoIcon } from "@tibiarise/ui";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
+import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,27 @@ function Reveal({
     >
       {children}
     </motion.div>
+  );
+}
+
+function SigningNote({
+  className,
+  linkClassName = "underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+}: {
+  className?: string;
+  linkClassName?: string;
+}) {
+  const t = useTranslations("CompanionLanding");
+  return (
+    <p className={className}>
+      {t.rich("signing", {
+        policy: (chunks) => (
+          <Link href="/code-signing" className={linkClassName}>
+            {chunks}
+          </Link>
+        ),
+      })}
+    </p>
   );
 }
 
@@ -215,6 +237,7 @@ function Hero({ downloadUrl, video }: Pick<Props, "downloadUrl" | "video">) {
           </a>
         </div>
         <p className="text-[13px] text-ink-3">{t("note")}</p>
+        <SigningNote className="max-w-[560px] text-[13px] leading-relaxed text-ink-3" />
       </div>
       <VideoFrame video={video} />
     </section>
@@ -576,6 +599,10 @@ function FinalCta({ downloadUrl, version, size }: Omit<Props, "video">) {
         <p className="text-[13px] text-[#9A9DA5]">
           {t("cta.note", { version, size })}
         </p>
+        <SigningNote
+          className="max-w-[560px] text-[13px] leading-relaxed text-[#9A9DA5]"
+          linkClassName="underline underline-offset-2 hover:text-[#F2F2EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        />
       </Reveal>
     </section>
   );

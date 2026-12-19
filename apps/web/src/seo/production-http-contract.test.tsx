@@ -325,6 +325,7 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     const paths = [
       "",
       "/partners",
+      "/code-signing",
       "/privacy",
       "/support",
       "/terms",
