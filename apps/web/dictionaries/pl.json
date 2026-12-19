@@ -3061,6 +3061,7 @@
       "worldsHardcore": "ze światów Hardcore",
       "worldsRegular": "ze światów innych niż Hardcore",
       "families": {
+        "any": "Wszystkie profesje",
         "knight": "Knights i Elite Knights",
         "paladin": "Paladins i Royal Paladins",
         "sorcerer": "Sorcerers i Master Sorcerers",
