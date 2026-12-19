@@ -60,7 +60,7 @@ const creditClass =
 
 /**
  * Site footer: brand blurb, a four-column sitemap, the trademark and data
- * credits, and an oversized wordmark that bleeds off the bottom edge.
+ * credits, and an oversized lockup that bleeds off the bottom edge.
  */
 export function SiteFooter() {
   const t = useTranslations("Footer");
@@ -81,7 +81,7 @@ export function SiteFooter() {
               aria-label={t("homeLabel")}
               className="inline-flex rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             >
-              <Logo size={32} />
+              <Logo size={28} />
             </Link>
             <p className="mt-5 text-[15px] leading-relaxed text-ink-2">
               {t("tagline")}
@@ -142,12 +142,12 @@ export function SiteFooter() {
           <p className="shrink-0">
             © {new Date().getFullYear()} TibiaRise · {t("madeWith")}{" "}
             <a
-              href="https://github.com/gitlherme"
+              href="https://github.com/zoltraak-labs"
               target="_blank"
               rel="noreferrer"
               className={creditClass}
             >
-              gitlherme
+              Zoltraak Labs
             </a>
           </p>
           <div className="flex max-w-[640px] flex-col gap-1.5 lg:text-right">
@@ -168,13 +168,16 @@ export function SiteFooter() {
         </div>
       </div>
 
-      {/* Decorative wordmark, cut by the bottom edge. */}
+      {/* Decorative lockup, cut by the bottom edge. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none mx-auto mt-8 h-[0.7em] max-w-[1200px] select-none overflow-hidden px-4 text-center font-display text-[clamp(4.5rem,21vw,16rem)] font-semibold leading-none tracking-[-0.045em] text-[color-mix(in_srgb,var(--ink)_8%,transparent)] sm:px-8"
-        style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
+        className="pointer-events-none mx-auto mt-10 max-w-[1200px] select-none overflow-hidden px-4 sm:px-8"
       >
-        TibiaRise
+        <Logo
+          variant="mono"
+          size={200}
+          className="h-auto w-full -mb-[8%] text-[color-mix(in_srgb,var(--ink)_7%,transparent)]"
+        />
       </div>
     </footer>
   );

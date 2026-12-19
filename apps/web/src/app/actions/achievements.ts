@@ -1,6 +1,11 @@
 "use server";
 
-import { BADGE_ORDER, type BadgeId } from "@tibiarise/shared";
+import {
+  BADGE_ORDER,
+  BADGE_TIER_ORDER,
+  type BadgeId,
+  type BadgeTier,
+} from "@tibiarise/shared";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { FEATURED_MAX } from "@/lib/achievements-ui";
@@ -63,4 +68,45 @@ export async function setFeaturedAchievements(
   revalidateCharacterNames([character.name]);
   revalidatePath(`/character/${character.name}`);
   return { ok: true, featured: unique as BadgeId[] };
+}
+
+export type FrameChoiceResult =
+  | { ok: true; chosen: BadgeTier | null }
+  | { ok: false; error: "unauthorized" | "invalid" };
+
+/**
+ * Picks the frame the profiles of the user's characters show. Any tier up to
+ * the highest one earned by one of their characters is allowed; each profile
+ * still caps it at what that character earned. Choosing the highest tier
+ * clears the choice, so the frame keeps following new tiers.
+ */
+export async function setProfileFrame(
+  tier: string,
+): Promise<FrameChoiceResult> {
+  const session = await auth();
+  if (!session?.user?.email) return { ok: false, error: "unauthorized" };
+  const order = BADGE_TIER_ORDER as readonly string[];
+  if (!order.includes(tier)) return { ok: false, error: "invalid" };
+
+  const user = await prisma.user.findUnique({
+    where: { email: session.user.email },
+    select: {
+      id: true,
+      characters: { select: { name: true, frameTier: true } },
+    },
+  });
+  if (!user) return { ok: false, error: "unauthorized" };
+  const best = Math.max(
+    0,
+    ...user.characters.map((c) => order.indexOf(c.frameTier ?? "none")),
+  );
+  if (order.indexOf(tier) > best) return { ok: false, error: "invalid" };
+
+  const chosen = order.indexOf(tier) === best ? null : (tier as BadgeTier);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { profileFrame: chosen },
+  });
+  revalidateCharacterNames(user.characters.map((c) => c.name));
+  return { ok: true, chosen };
 }

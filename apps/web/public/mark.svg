@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
-  <rect width="36" height="36" rx="11" fill="#8C8DFF"/>
-  <g transform="translate(7 7) scale(0.9167)">
-    <path d="M6.5 20.5V4.5h5.8a4 4 0 0 1 0 8H6.5 M11.8 12.5l4.4 8" fill="none" stroke="#0D0E10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M19.5 1.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#0D0E10"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="1 1 14 14">
+  <style>
+    .base { fill: #15161A; }
+    .step { fill: #4B4CD6; }
+    @media (prefers-color-scheme: dark) {
+      .base { fill: #F2F2EF; }
+      .step { fill: #8C8DFF; }
+    }
+  </style>
+  <rect class="base" x="1" y="9" width="6" height="6"/>
+  <rect class="base" x="9" y="9" width="6" height="6"/>
+  <rect class="step" x="9" y="1" width="6" height="6"/>
 </svg>

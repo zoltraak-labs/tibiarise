@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "allo-font";
 import "./styles.css";
 import { Editor } from "./windows/editor";
 import { HuntPopup } from "./windows/hunt-popup";

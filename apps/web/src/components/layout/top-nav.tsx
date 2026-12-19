@@ -154,7 +154,7 @@ export function TopNav() {
           aria-label={t("homeLabel")}
           className="shrink-0 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
         >
-          <Logo />
+          <Logo size={24} />
         </Link>
 
         <nav

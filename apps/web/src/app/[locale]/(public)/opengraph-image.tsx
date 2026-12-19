@@ -1,198 +1,84 @@
+import { WORDMARK_PATHS } from "@tibiarise/ui/logo-paths";
 import { ImageResponse } from "next/og";
+import { loadAlloFonts } from "@/app/api/og/_lib/fonts";
 
-export const runtime = "edge";
+// Node runtime on purpose: the four Allo cuts are ~680KB, over the edge limit.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default async function OgImage() {
-  const dmSansLight = await fetch(
-    "https://fonts.gstatic.com/s/dmsans/v15/rP2Hp2ywxg089UriCZa4ET-DNl0.woff2",
-  ).then((r) => r.arrayBuffer());
+const INK = "#15161A";
+const PAPER = "#F2F2EF";
+const INDIGO = "#8C8DFF";
 
-  const dmSansMedium = await fetch(
-    "https://fonts.gstatic.com/s/dmsans/v15/rP2Hp2ywxg089UriCZOIET-DNl0.woff2",
-  ).then((r) => r.arrayBuffer());
+export default async function OgImage() {
+  const fonts = await loadAlloFonts();
 
   return new ImageResponse(
     <div
       style={{
         width: 1200,
         height: 630,
-        background: "#F6F4F0",
+        background: INK,
         position: "relative",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: "'DM Sans', system-ui, sans-serif",
+        fontFamily: "Allo",
         overflow: "hidden",
       }}
     >
-      {/* Decorative mark — bottom-right */}
+      {/* Large faded symbol, bottom right: the step stays indigo. */}
       <svg
-        width="540"
-        height="540"
-        viewBox="0 0 52 52"
-        style={{
-          position: "absolute",
-          right: -120,
-          bottom: -120,
-          opacity: 0.045,
-        }}
-        fill="none"
+        width="460"
+        height="460"
+        viewBox="1 1 14 14"
+        style={{ position: "absolute", right: 56, bottom: 56 }}
       >
-        <path
-          d="M26 40 L26 12"
-          stroke="#16120E"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M17 20 L26 12 L35 20"
-          stroke="#4A6741"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M20 34 L26 40 L32 34"
-          stroke="#16120E"
-          strokeWidth="1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.22"
-        />
+        <rect x="1" y="9" width="6" height="6" fill="#26272E" />
+        <rect x="9" y="9" width="6" height="6" fill="#26272E" />
+        <rect x="9" y="1" width="6" height="6" fill={INDIGO} />
       </svg>
 
-      {/* Decorative mark — top-left */}
-      <svg
-        width="220"
-        height="220"
-        viewBox="0 0 52 52"
-        style={{ position: "absolute", left: -40, top: -40, opacity: 0.025 }}
-        fill="none"
-      >
-        <path
-          d="M26 40 L26 12"
-          stroke="#16120E"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M17 20 L26 12 L35 20"
-          stroke="#4A6741"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M20 34 L26 40 L32 34"
-          stroke="#16120E"
-          strokeWidth="1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.22"
-        />
-      </svg>
-
-      {/* Center content */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          position: "relative",
+          position: "absolute",
+          left: 72,
+          top: 72,
+          bottom: 72,
+          justifyContent: "space-between",
         }}
       >
-        {/* Mark */}
-        <svg width="68" height="68" viewBox="0 0 52 52" fill="none">
-          <path
-            d="M26 40 L26 12"
-            stroke="#16120E"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M17 20 L26 12 L35 20"
-            stroke="#4A6741"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M20 34 L26 40 L32 34"
-            stroke="#16120E"
-            strokeWidth="1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.22"
-          />
+        <svg width={(56 * 71.42) / 16} height={56} viewBox="0 0 71.42 16">
+          <rect x="1" y="9" width="6" height="6" fill={PAPER} />
+          <rect x="9" y="9" width="6" height="6" fill={PAPER} />
+          <rect x="9" y="1" width="6" height="6" fill={INDIGO} />
+          {WORDMARK_PATHS.map((d) => (
+            <path key={d} d={d} fill={PAPER} />
+          ))}
         </svg>
 
-        {/* Wordmark */}
-        <div
-          style={{
-            marginTop: 30,
-            fontSize: 100,
-            letterSpacing: -3,
-            color: "#16120E",
-            lineHeight: 1,
-            whiteSpace: "nowrap",
-            display: "flex",
-          }}
-        >
-          <span style={{ fontWeight: 300 }}>tibia</span>
-          <span style={{ fontWeight: 500, color: "#4A6741" }}>rise</span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div
+            style={{
+              fontFamily: "Allo Display",
+              fontWeight: 600,
+              fontSize: 72,
+              lineHeight: 1,
+              letterSpacing: -3,
+              color: PAPER,
+              maxWidth: 700,
+            }}
+          >
+            Discover a new level of immersion in Tibia.
+          </div>
+          <div style={{ fontSize: 26, color: "#9A9DA5", display: "flex" }}>
+            tibiarise.app
+          </div>
         </div>
-
-        {/* Divider */}
-        <div
-          style={{
-            marginTop: 18,
-            width: 56,
-            height: 1.5,
-            background: "#4A6741",
-            opacity: 0.4,
-            borderRadius: 2,
-          }}
-        />
-
-        {/* Tagline */}
-        <div
-          style={{
-            marginTop: 22,
-            fontSize: 24,
-            fontWeight: 300,
-            color: "#48443E",
-            letterSpacing: -0.2,
-            textAlign: "center",
-            lineHeight: 1.55,
-            maxWidth: 580,
-          }}
-        >
-          Discover a new level of immersion in Tibia.
-        </div>
-      </div>
-
-      {/* URL — bottom right */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 52,
-          right: 68,
-          fontSize: 15,
-          color: "#8C887F",
-          letterSpacing: "0.06em",
-        }}
-      >
-        tibiarise.app
       </div>
     </div>,
-    {
-      ...size,
-      fonts: [
-        { name: "DM Sans", data: dmSansLight, style: "normal", weight: 300 },
-        { name: "DM Sans", data: dmSansMedium, style: "normal", weight: 500 },
-      ],
-    },
+    { ...size, fonts },
   );
 }

@@ -20,20 +20,25 @@ import {
 } from "@tibiarise/ui";
 import { signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { setProfileFrame } from "@/app/actions/achievements";
 import {
   deleteUserAccountAction,
   exportUserDataAction,
 } from "@/app/actions/user";
 import { PetSettings } from "@/components/pet/pet-settings";
+import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 export interface FrameCharacter {
   name: string;
   vocation: string | null;
   avatarUrl: string | null;
+  /** Highest tier the character earned. */
   tier: FrameTier;
+  /** Frame the owner picked, below the earned one; null follows the earned tier. */
+  chosen?: FrameTier | null;
 }
 
 interface SettingsViewProps {
@@ -57,13 +62,30 @@ const FRAME_TIERS: FrameTier[] = [
 ];
 
 /**
- * Frames by tier. The frame follows the highest tier earned, so this shows
- * which frames are unlocked and which one is in use; the backend has no
- * stored frame choice yet.
+ * Frames by tier. The owner can use any frame already earned; the choice is
+ * saved on the account and each profile caps it at what that character
+ * earned. Picking the highest earned frame goes back to following new tiers.
  */
 function FrameSection({ frame }: { frame: FrameCharacter }) {
   const t = useTranslations("Dashboard.SettingsPage.frame");
   const earned = FRAME_TIERS.indexOf(frame.tier);
+  const [chosen, setChosen] = useState<FrameTier | null>(frame.chosen ?? null);
+  const [pending, startTransition] = useTransition();
+  const inUse =
+    chosen && FRAME_TIERS.indexOf(chosen) < earned ? chosen : frame.tier;
+
+  const pick = (tier: FrameTier) => {
+    if (pending || tier === inUse) return;
+    const previous = chosen;
+    setChosen(FRAME_TIERS.indexOf(tier) === earned ? null : tier);
+    startTransition(async () => {
+      const result = await setProfileFrame(tier);
+      if (!result.ok) {
+        setChosen(previous);
+        toast.error(t("error"));
+      }
+    });
+  };
 
   return (
     <section
@@ -80,31 +102,35 @@ function FrameSection({ frame }: { frame: FrameCharacter }) {
       <ul className="flex flex-wrap items-end gap-[18px]">
         {FRAME_TIERS.map((tier, index) => {
           const owned = index <= earned;
-          const current = tier === frame.tier;
+          const current = tier === inUse;
           return (
-            <li
-              key={tier}
-              aria-current={current ? "true" : undefined}
-              className={cn(
-                "flex flex-col items-center gap-2 rounded-[24px] border-2 bg-paper-3 px-3.5 pt-3.5 pb-2.5",
-                current ? "border-brand" : "border-transparent",
-                !owned && "opacity-45",
-              )}
-            >
-              <ProfileFrame tier={tier} size={72}>
-                <VocationAvatar
-                  vocation={frame.vocation}
-                  name={frame.name}
-                  photoUrl={frame.avatarUrl}
-                  size="fill"
-                />
-              </ProfileFrame>
-              <span className="text-[12px] text-ink">
-                {owned
-                  ? t(`tiers.${tier}`)
-                  : t("locked", { name: t(`tiers.${tier}`) })}
-              </span>
-              {current && <span className="sr-only">{t("inUse")}</span>}
+            <li key={tier}>
+              <button
+                type="button"
+                disabled={!owned || pending}
+                aria-pressed={current}
+                onClick={() => pick(tier)}
+                className={cn(
+                  "flex cursor-pointer flex-col items-center gap-2 rounded-[24px] border-2 bg-paper-3 px-3.5 pt-3.5 pb-2.5 disabled:cursor-default",
+                  current ? "border-brand" : "border-transparent",
+                  !owned && "opacity-45",
+                )}
+              >
+                <ProfileFrame tier={tier} size={72}>
+                  <VocationAvatar
+                    vocation={frame.vocation}
+                    name={frame.name}
+                    photoUrl={frame.avatarUrl}
+                    size="fill"
+                  />
+                </ProfileFrame>
+                <span className="text-[12px] text-ink">
+                  {owned
+                    ? t(`tiers.${tier}`)
+                    : t("locked", { name: t(`tiers.${tier}`) })}
+                </span>
+                {current && <span className="sr-only">{t("inUse")}</span>}
+              </button>
             </li>
           );
         })}
@@ -244,6 +270,24 @@ export function SettingsView({
       </div>
 
       {frame && <FrameSection frame={frame} />}
+
+      <Link
+        href="/dashboard/settings/social"
+        data-reveal=""
+        className="flex items-center justify-between gap-4 rounded-[28px] bg-paper-2 px-6 py-5 shadow-[var(--shadow)] transition-colors hover:bg-paper-3"
+      >
+        <span>
+          <span className="block font-medium text-ink">
+            {t("social.title")}
+          </span>
+          <span className="block text-[13px] text-ink-3">
+            {t("social.description")}
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-ink-3">
+          →
+        </span>
+      </Link>
 
       {petSettings && <PetSettings pet={petSettings.pet} />}
 

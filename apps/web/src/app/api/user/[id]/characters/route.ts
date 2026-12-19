@@ -6,9 +6,10 @@ import {
   AVATAR_PHOTO_SELECT,
   withAvatarPhoto,
 } from "@/services/character-images/avatar-photo";
+import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -34,10 +35,16 @@ export async function GET(
 
     // Other users' ids stay on the server: the owner only needs to know
     // whether an earlier owner's data is still there to clear.
+    // `?tiers=1` adds each character's frame tier (it loads their profiles,
+    // so only callers that draw the frame ask for it).
+    const tiers = request.nextUrl.searchParams.has("tiers")
+      ? await getMemberFrameTiers(characters.map(({ name }) => name))
+      : null;
     const payload = characters.map(
       ({ previousOwnerId, lapsedOwnerId: _lapsed, ...character }) => ({
         ...withAvatarPhoto(character),
         hasPreviousOwnerData: previousOwnerId !== null,
+        ...(tiers && { frameTier: tiers.get(character.name) ?? "none" }),
       }),
     );
     return NextResponse.json(serializeBigInt(payload));

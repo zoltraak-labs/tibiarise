@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::filename::EventType;
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -64,6 +66,11 @@ pub struct Settings {
     /// Mirrors and the party overlay only show while Tibia (or the
     /// companion) is the window in front.
     pub overlays_follow_tibia: bool,
+    /// "Mostrar o pet": the tray icon is the pet and it gets notifications.
+    /// Off, the tray shows the brand mark and nothing pops up.
+    pub show_pet: bool,
+    /// Screenshot events the app skips: never read, queued or sent.
+    pub ignored_events: Vec<EventType>,
 }
 
 impl Default for Settings {
@@ -97,6 +104,8 @@ impl Default for Settings {
             timers_volume: 80,
             timers_restart: true,
             overlays_follow_tibia: true,
+            show_pet: true,
+            ignored_events: Vec::new(),
         }
     }
 }
@@ -182,6 +191,17 @@ mod tests {
         let partial = Settings::load(&path);
         assert!(partial.paused);
         assert!(partial.clipboard_enabled);
+    }
+
+    #[test]
+    fn the_pet_shows_and_every_event_is_read_by_default() {
+        let settings = Settings::default();
+        assert!(settings.show_pet);
+        assert!(settings.ignored_events.is_empty());
+        let old: Settings = serde_json::from_str(r#"{"paused":true}"#).unwrap();
+        assert!(old.show_pet);
+        let some: Settings = serde_json::from_str(r#"{"ignoredEvents":["SKILL_UP"]}"#).unwrap();
+        assert_eq!(some.ignored_events, vec![EventType::SkillUp]);
     }
 
     #[test]

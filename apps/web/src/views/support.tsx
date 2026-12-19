@@ -1,16 +1,25 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { track } from "@/lib/analytics";
 
 const KOFI_URL = "https://ko-fi.com/gitlherme";
 const DISCORD_URL = "https://discord.gg/BAZDE29Eyf";
+
+/**
+ * The character that receives in-game letters. TODO(owner): confirm the real
+ * name; "Gui" is the character the redesign board shows.
+ */
+const LETTER_RECIPIENT = "Gui";
 
 const HEART =
   "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
 
 export default function SupportView() {
   const t = useTranslations("SupportPage.page");
+  const [showRecipient, setShowRecipient] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const ways = [
     {
@@ -26,7 +35,7 @@ export default function SupportView() {
       key: "letter",
       name: t("letterName"),
       desc: t("letterDesc"),
-      cta: null,
+      cta: t("letterCta"),
       href: null,
       icon: "M4 6h16v12H4z M4 7l8 6 8-6",
       tone: "bg-gold-tint text-gold-text",
@@ -103,10 +112,46 @@ export default function SupportView() {
                 {w.name}
               </span>
               <span className="text-[14px] text-ink-3">{w.desc}</span>
-              {w.cta && (
-                <span className="mt-auto inline-flex h-11 items-center self-start rounded-full bg-paper-3 px-4 text-[14px]">
-                  {w.cta} →
-                </span>
+              {w.key === "letter" ? (
+                <div className="mt-auto flex flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    aria-expanded={showRecipient}
+                    onClick={() => {
+                      setShowRecipient(true);
+                      track("support_link_clicked", { target: "letter" });
+                    }}
+                    className="inline-flex h-11 cursor-pointer items-center rounded-full bg-paper-3 px-4 text-[14px]"
+                  >
+                    {w.cta} →
+                  </button>
+                  {showRecipient && (
+                    <p className="flex flex-wrap items-center gap-2 text-[14px] text-ink">
+                      <span>
+                        {t("letterTo")}{" "}
+                        <strong className="font-semibold">
+                          {LETTER_RECIPIENT}
+                        </strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(LETTER_RECIPIENT);
+                          setCopied(true);
+                        }}
+                        className="cursor-pointer text-[13px] text-brand-text underline-offset-2 hover:underline"
+                      >
+                        {copied ? t("letterCopied") : t("letterCopy")}
+                      </button>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                w.cta && (
+                  <span className="mt-auto inline-flex h-11 items-center self-start rounded-full bg-paper-3 px-4 text-[14px]">
+                    {w.cta} →
+                  </span>
+                )
               )}
             </>
           );

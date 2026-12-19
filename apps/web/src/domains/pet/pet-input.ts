@@ -1,4 +1,5 @@
 import {
+  asRecapLocale,
   isPetSpecies,
   MAX_VISIBLE_ACCESSORIES,
   type PetSpecies,
@@ -51,6 +52,8 @@ export interface PetPreferencesInput {
   showOnOverlay?: boolean;
   showInParty?: boolean;
   showDeathMood?: boolean;
+  weeklyRecap?: boolean;
+  weeklyRecapLocale?: string;
   motion?: (typeof PET_MOTIONS)[number];
   accessories?: string[];
 }
@@ -67,8 +70,12 @@ export function parsePreferences(raw: unknown): PetPreferencesInput {
     "showOnOverlay",
     "showInParty",
     "showDeathMood",
+    "weeklyRecap",
   ] as const) {
     if (typeof input[key] === "boolean") out[key] = input[key];
+  }
+  if (typeof input.weeklyRecapLocale === "string") {
+    out.weeklyRecapLocale = asRecapLocale(input.weeklyRecapLocale);
   }
   if ("name" in input) out.name = normalizePetName(input.name) ?? null;
   if (

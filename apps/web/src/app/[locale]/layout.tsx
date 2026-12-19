@@ -1,5 +1,5 @@
+import "allo-font";
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { PwaGate } from "@/components/layout/pwa-gate";
@@ -8,21 +8,6 @@ import { ThemeProvider } from "@/components/utils/providers/theme-provider";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-});
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-});
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["SOFT", "opsz"],
-  variable: "--font-fraunces",
-});
 
 export const viewport: Viewport = {
   themeColor: [
@@ -92,9 +77,7 @@ export default async function LocaleLayout({
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body
-        className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} font-sans antialiased text-foreground bg-background`}
-      >
+      <body className="font-sans antialiased text-foreground bg-background">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

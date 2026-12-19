@@ -29,9 +29,14 @@ import { CHARACTER_EVENT_TYPES } from "@/domains/companion/accept-events";
 import {
   BAR_VARIANTS,
   BLOCK_SIZES,
+  blockPosition,
+  CHAT_BOTS,
+  CHAT_COMMANDS,
+  type ChatBot,
   COLOR_PRESETS,
   CORNERS,
   type Corner,
+  chatSnippet,
   DEFAULT_LAYOUT,
   DEFAULT_OPACITY,
   isOverlayColor,
@@ -63,6 +68,8 @@ type Overlay = {
   blocks: OverlayLayout;
   alertsEnabled: boolean;
   alertTypes: EventType[];
+  /** The chat-command link (!level, !meta, !recorde) answers while on. */
+  chatCommands: boolean;
   /** Last time OBS loaded this overlay, ISO. */
   lastSeenAt: string | null;
 };
@@ -108,6 +115,7 @@ function newDraft(characterId: string): Draft {
     blocks: DEFAULT_LAYOUT,
     alertsEnabled: true,
     alertTypes: DEFAULT_ALERTS,
+    chatCommands: false,
   };
 }
 
@@ -142,7 +150,7 @@ function ScaledScene({
   children,
 }: {
   game: boolean;
-  children: React.ReactNode;
+  children: (scale: number) => React.ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
@@ -172,7 +180,7 @@ function ScaledScene({
           transform: `scale(${scale})`,
         }}
       >
-        {children}
+        {children(scale)}
       </div>
     </div>
   );
@@ -229,7 +237,8 @@ function CornerPicker({
   text,
 }: {
   label: string;
-  value: Corner;
+  /** Null while the block was dragged to a free position. */
+  value: Corner | null;
   onChange: (corner: Corner) => void;
   text: (corner: Corner) => string;
 }) {
@@ -290,6 +299,7 @@ export function StreamersStudioView({
   const [testType, setTestType] = useState<EventType>("LEVEL_UP");
   const [testAlert, setTestAlert] = useState<LiveAlert | null>(null);
   const [hexInput, setHexInput] = useState("");
+  const [bot, setBot] = useState<ChatBot>("nightbot");
 
   useEffect(() => {
     fetch("/api/overlay")
@@ -661,17 +671,37 @@ export function StreamersStudioView({
                     />
                   </div>
                   <div>
-                    <div className="mb-1 text-[12px] text-ink-3">
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[12px] text-ink-3">
                       {t("corner")}
                     </div>
                     <CornerPicker
                       label={t("cornerOf", {
                         block: t(`blockLabels.${block}`),
                       })}
-                      value={value.corner}
-                      onChange={(corner) => updateBlock(block, { corner })}
+                      value={blockPosition(value) ? null : value.corner}
+                      onChange={(corner) =>
+                        updateBlock(block, {
+                          corner,
+                          x: undefined,
+                          y: undefined,
+                        })
+                      }
                       text={(corner) => t(`corners.${corner}`)}
                     />
+                    {blockPosition(value) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBlock(block, {
+                            x: undefined,
+                            y: undefined,
+                          })
+                        }
+                        className="mt-1 cursor-pointer text-[12px] text-brand hover:underline"
+                      >
+                        {t("backToCorner")}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -679,6 +709,21 @@ export function StreamersStudioView({
           );
         })}
       </div>
+
+      <label
+        htmlFor="overlay-chat-commands"
+        className="flex cursor-pointer items-center justify-between gap-3"
+      >
+        <span>
+          <span className="block font-medium text-ink">{t("chat.label")}</span>
+          <span className="block text-[12px] text-ink-3">{t("chat.desc")}</span>
+        </span>
+        <Switch
+          id="overlay-chat-commands"
+          checked={draft.chatCommands}
+          onCheckedChange={(chatCommands) => update({ chatCommands })}
+        />
+      </label>
 
       <div>
         <div className={LABEL}>{t("surfaceLabel")}</div>
@@ -899,6 +944,9 @@ export function StreamersStudioView({
         <h2 id="overlay-preview" className="text-[15px] font-semibold text-ink">
           {t("previewTitle")}
         </h2>
+        {tab === "overlay" && (
+          <span className="text-[12px] text-ink-3">{t("dragHint")}</span>
+        )}
         <div className="w-[180px]">
           <Segmented
             size="sm"
@@ -912,20 +960,42 @@ export function StreamersStudioView({
       </div>
       <div role="img" aria-label={t("previewAria")}>
         <ScaledScene game={scene === "game"}>
-          {!sceneData && (
-            <span
-              className="absolute inset-0 flex items-center justify-center text-center text-white"
-              style={{
-                fontSize: 40,
-                padding: "0 240px",
-                textShadow: "0 2px 12px #000",
-              }}
-            >
-              {tOverlay("previewEmpty")}
-            </span>
+          {(scale) => (
+            <>
+              {!sceneData && (
+                <span
+                  className="absolute inset-0 flex items-center justify-center text-center text-white"
+                  style={{
+                    fontSize: 40,
+                    padding: "0 240px",
+                    textShadow: "0 2px 12px #000",
+                  }}
+                >
+                  {tOverlay("previewEmpty")}
+                </span>
+              )}
+              {sceneData && (
+                <OverlayScene
+                  data={sceneData}
+                  preview
+                  editor={
+                    tab === "overlay"
+                      ? {
+                          scale,
+                          label: (block) =>
+                            t("dragBlock", {
+                              block: t(`blockLabels.${block}`),
+                            }),
+                          onMove: (block, { x, y }) =>
+                            updateBlock(block, { x, y }),
+                        }
+                      : undefined
+                  }
+                />
+              )}
+              {testAlert && <AlertCard alert={testAlert} />}
+            </>
           )}
-          {sceneData && <OverlayScene data={sceneData} preview />}
-          {testAlert && <AlertCard alert={testAlert} />}
         </ScaledScene>
       </div>
     </section>
@@ -996,6 +1066,66 @@ export function StreamersStudioView({
           </li>
         ))}
       </ol>
+      {draft.chatCommands && (
+        <div className="rounded-[20px] bg-paper-3 p-4">
+          <div className="text-[14px] font-medium text-ink">
+            {t("chat.title")}
+          </div>
+          <p className="mt-0.5 text-[12px] text-ink-3">{t("chat.intro")}</p>
+          {selected?.chatCommands && selected.token ? (
+            <>
+              <div className="mt-3 w-[260px] max-w-full">
+                <Segmented
+                  size="sm"
+                  label={t("chat.botLabel")}
+                  values={CHAT_BOTS}
+                  value={bot}
+                  onChange={setBot}
+                  text={(value) => t(`chat.bots.${value}`)}
+                />
+              </div>
+              <ul className="mt-3 flex flex-col gap-2">
+                {CHAT_COMMANDS.map((command) => {
+                  const snippet = chatSnippet(
+                    bot,
+                    `${origin}/api/overlay/${selected.token}/chat?cmd=${command}&lang=${locale}`,
+                  );
+                  return (
+                    <li
+                      key={command}
+                      className="flex items-center gap-2 rounded-full bg-paper-2 py-1 pl-4 pr-1"
+                    >
+                      <span className="shrink-0 text-[13px] font-semibold text-ink">
+                        !{command}
+                      </span>
+                      <code className="min-w-0 flex-1 truncate text-[12px] text-ink-3">
+                        {snippet}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(snippet);
+                          toast.success(t("copied"));
+                          track("overlay_chat_snippet_copied", {
+                            bot,
+                            command,
+                          });
+                        }}
+                        className="h-9 cursor-pointer rounded-full bg-brand px-3 text-[12px] font-semibold text-[#0D0E10]"
+                      >
+                        {t("chat.copy")}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-[12px] text-ink-3">{t("chat.note")}</p>
+            </>
+          ) : (
+            <p className="mt-2 text-[13px] text-ink-3">{t("chat.saveFirst")}</p>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12px] text-ink-3">{t("warning")}</p>
         {selected && (

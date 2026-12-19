@@ -79,6 +79,7 @@ export interface PetState {
     showOnOverlay: boolean;
     showInParty: boolean;
     showDeathMood: boolean;
+    weeklyRecap: boolean;
     motion: "system" | "always" | "static";
   };
 }
@@ -252,6 +253,7 @@ export async function getPetState(
       showOnOverlay: pet.showOnOverlay,
       showInParty: pet.showInParty,
       showDeathMood: pet.showDeathMood,
+      weeklyRecap: pet.weeklyRecap,
       motion: pet.motion,
     },
   };

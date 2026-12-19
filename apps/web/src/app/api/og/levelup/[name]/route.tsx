@@ -119,7 +119,7 @@ const BLOCK = {
 
 /**
  * 1200×630 level-up card (spec §6, ShareCard artboard): logo, "Level up ·
- * date" chip, 220px frame, the level in Fraunces 156px with the level it
+ * date" chip, 220px frame, the level in Allo Display 156px with the level it
  * came from, and XP on the day, 30-day average and days to the next goal.
  * Pass `?locale=pt|en|es|pl`; otherwise Accept-Language decides.
  */

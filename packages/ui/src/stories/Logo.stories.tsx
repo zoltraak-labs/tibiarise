@@ -8,10 +8,10 @@ const meta: Meta<typeof Logo> = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["light", "dark", "icon"],
+      options: ["light", "dark", "ink", "mono", "white", "icon", "editorial"],
     },
     size: {
-      control: { type: "number", min: 16, max: 120 },
+      control: { type: "number", min: 12, max: 120 },
     },
   },
 };
@@ -22,14 +22,14 @@ type Story = StoryObj<typeof Logo>;
 export const Light: Story = {
   args: {
     variant: "light",
-    size: 52,
+    size: 40,
   },
 };
 
 export const Dark: Story = {
   args: {
     variant: "dark",
-    size: 52,
+    size: 40,
   },
   parameters: {
     backgrounds: { default: "ink" },
@@ -39,6 +39,23 @@ export const Dark: Story = {
 export const IconOnly: Story = {
   args: {
     variant: "icon",
-    size: 52,
+    size: 40,
+  },
+};
+
+export const Editorial: Story = {
+  args: {
+    variant: "editorial",
+    size: 40,
+  },
+};
+
+export const White: Story = {
+  args: {
+    variant: "white",
+    size: 40,
+  },
+  parameters: {
+    backgrounds: { default: "ink" },
   },
 };
