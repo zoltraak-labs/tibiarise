@@ -4123,7 +4123,7 @@
     "events": {
       "level": "Subió al nivel {level}",
       "record": "Récord personal: {xp} de XP en un server save",
-      "achievement": "Consiguió {badge} · {tier}"
+      "achievement": "Consiguió {badge}, nivel {tier}"
     },
     "list": {
       "breadcrumb": "Ruta de navegación",
