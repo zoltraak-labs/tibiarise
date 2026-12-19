@@ -12,10 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ verify?: string }>;
+  searchParams: Promise<{ verify?: string; name?: string }>;
 }) {
   // The onboarding guide links here with ?verify=1 to open the dialog.
-  const { verify } = await searchParams;
+  // The not-found screen links with ?name= so the existing name field is filled.
+  const { verify, name } = await searchParams;
+  const initialName = name?.trim().slice(0, 40) || undefined;
   // The unhatched egg sits beside the verification steps and hatches on success.
   const email = isRiselingsEnabled() ? (await auth())?.user?.email : null;
   const pet = email
@@ -24,5 +26,11 @@ export default async function Page({
         select: { species: true, name: true },
       })
     : null;
-  return <CharactersView openVerify={verify === "1"} egg={pet} />;
+  return (
+    <CharactersView
+      openVerify={verify === "1" || Boolean(initialName)}
+      initialName={initialName}
+      egg={pet}
+    />
+  );
 }

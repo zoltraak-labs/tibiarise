@@ -66,15 +66,17 @@ interface CharacterVerificationState {
 
 export const CharactersView: React.FC<{
   openVerify?: boolean;
+  /** Prefills the existing verification name field. */
+  initialName?: string;
   /** The account's unhatched egg, when Riselings are on. */
   egg?: { species: PetSpecies; name: string | null } | null;
-}> = ({ openVerify = false, egg = null }) => {
+}> = ({ openVerify = false, initialName = "", egg = null }) => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");
   const locale = useLocale() as AppLocale;
   const session = useSession();
   const [verificationState, setVerificationState] =
     useState<CharacterVerificationState>({
-      characterName: "",
+      characterName: initialName,
       verificationCode: "",
       receivedCode: null,
       isVerifying: false,
@@ -90,8 +92,8 @@ export const CharactersView: React.FC<{
   const [hatch, setHatch] = useState<{ character: string } | null>(null);
   const router = useRouter();
 
-  // Drop ?verify=1 once the dialog is open, so going back to this page
-  // doesn't open it again.
+  // Drop ?verify=1 and ?name= once the dialog is open, so going back to this
+  // page doesn't open it again.
   useEffect(() => {
     if (openVerify) {
       window.history.replaceState(null, "", window.location.pathname);

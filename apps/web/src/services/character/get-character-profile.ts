@@ -10,7 +10,10 @@ import {
   prepareMappedHuntSessions,
   type StoredPlayerMappings,
 } from "@/domains/party-tracking/player-mapping";
-import { findCharacterIdByName } from "@/lib/character-name";
+import {
+  findCharacterIdByFormerName,
+  findCharacterIdByName,
+} from "@/lib/character-name";
 import { prisma } from "@/lib/db";
 import { isCharacterIndexable } from "@/lib/indexing";
 import { getSeoContractCharacterProfile } from "@/lib/seo-contract-fixtures";
@@ -198,10 +201,12 @@ async function fetchCharacterProfile(
   }
   if (!character) {
     // An old name: the page redirects to the current one.
-    character = await prisma.character.findFirst({
-      where: { formerNames: { has: name } },
-      orderBy: { updatedAt: "desc" },
-    });
+    const formerId = await findCharacterIdByFormerName(prisma, name);
+    if (formerId) {
+      character = await prisma.character.findUnique({
+        where: { id: formerId },
+      });
+    }
   }
   if (!character) return null;
 

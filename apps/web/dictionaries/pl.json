@@ -455,6 +455,8 @@
     "notFoundState": {
       "title": "Nie znaleźliśmy tej postaci",
       "description": "Nazwa może być zapisana inaczej, postać mogła zmienić nazwę albo nie ma jej jeszcze w naszym śledzeniu.",
+      "descriptionUntracked": "{name} istnieje w Tibii (level {level} na {world}), ale nie ma jej jeszcze w naszym śledzeniu.",
+      "descriptionMissing": "Ta postać nie istnieje w Tibii. Sprawdź pisownię albo wyszukaj inną nazwę.",
       "searchLabel": "Szukaj postaci",
       "searchPlaceholder": "Nazwa postaci",
       "search": "Szukaj",
@@ -1165,6 +1167,8 @@
       "option": "Opcja #{n}",
       "alternativeDescription": "Ten zestaw daje łączny wynik {score}, czyli około {pct}% mniej niż optymalna konfiguracja powyżej.",
       "analyzing": "Analizuję hunt...",
+      "analyzingProgress": "Wczytuję stwory {loaded} z {total}",
+      "sameStrategies": "Te kryteria dały ten sam przydział charmów.",
       "creatures": "Stwory",
       "slotsUsed": "Użyte sloty",
       "clear": "Wyczyść",
