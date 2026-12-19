@@ -8,10 +8,10 @@ const KOFI_URL = "https://ko-fi.com/gitlherme";
 const DISCORD_URL = "https://discord.gg/BAZDE29Eyf";
 
 /**
- * The character that receives in-game letters. TODO(owner): confirm the real
- * name; "Gui" is the character the redesign board shows.
+ * The character that receives in-game letters, set per environment. While it
+ * is empty the card shows no "see recipient" button, so nothing is guessed.
  */
-const LETTER_RECIPIENT = "Gui";
+const LETTER_RECIPIENT = process.env.NEXT_PUBLIC_SUPPORT_LETTER_RECIPIENT ?? "";
 
 const HEART =
   "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z";
@@ -112,7 +112,8 @@ export default function SupportView() {
                 {w.name}
               </span>
               <span className="text-[14px] text-ink-3">{w.desc}</span>
-              {w.key === "letter" ? (
+              {w.key === "letter" && !LETTER_RECIPIENT ? null : w.key ===
+                "letter" ? (
                 <div className="mt-auto flex flex-col items-start gap-2">
                   <button
                     type="button"
