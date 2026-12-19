@@ -7,6 +7,7 @@ export type CronResult =
   | "returned_failure"
   | "partial_failure"
   | "exception"
+  | "interrupted"
   | "invalid_command"
   | "skipped";
 

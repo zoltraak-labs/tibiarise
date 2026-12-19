@@ -110,7 +110,7 @@ test("fetchPagesWithRetry marks a page failed when every retry is exhausted", as
   assert.deepStrictEqual(items, [1, 3]);
   assert.deepStrictEqual(pageOutcomes, [
     { ok: true },
-    { ok: false },
+    { ok: false, failure: { kind: "network" } },
     { ok: true },
   ]);
   // Initial pass plus two retry rounds.
@@ -131,6 +131,25 @@ test("fetchPagesWithRetry does not retry when failedPageRetries is zero", async 
 
   assert.deepStrictEqual(pageOutcomes, [{ ok: false }]);
   assert.strictEqual(page1Attempts, 1);
+});
+
+test("fetchPagesWithRetry keeps the HTTP status or timeout of a failed page", async () => {
+  const { pageOutcomes } = await fetchPagesWithRetry<number>({
+    pageCount: 2,
+    pagesPerBatch: 5,
+    failedPageRetries: 0,
+    fetchPage: async (page) => {
+      if (page === 1) {
+        return { failed: true, failure: { kind: "http", status: 503 } };
+      }
+      return { failed: true, failure: { kind: "timeout" } };
+    },
+  });
+
+  assert.deepStrictEqual(pageOutcomes, [
+    { ok: false, failure: { kind: "http", status: 503 } },
+    { ok: false, failure: { kind: "timeout" } },
+  ]);
 });
 
 // ─── observedAtFrom ─────────────────────────────────────────────────────────

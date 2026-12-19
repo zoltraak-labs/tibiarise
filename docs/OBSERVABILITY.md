@@ -86,6 +86,16 @@ is manual: run it once after deploying the snapshot-cycle migration
 `SEED_WORLDS=Antica,Secura` limits a seed run to some worlds, for re-running
 a failed world by hand.
 
+If TibiaData `/worlds` fails after retries, the seed uses the names stored in
+the `World` table and emits `cron_seed_worlds_fallback`. If that table is
+empty, the seed still fails. A partial seed continues to `rankings`,
+`achievements` and `pet-feed` only when `worldsFailed` is 0, at most 6 worlds
+are partial and at most 9 highscore pages failed; the command still exits 1
+and `cron_job_failed` still fires, now with `partialWorlds` and `pageFailures`
+(HTTP status or timeout). A deploy that kills the container sends SIGTERM:
+the in-flight job is recorded as `cron_job_interrupted` and PostHog is flushed
+before the process exits.
+
 Do not schedule `all`; it is for controlled manual execution. JSON logs carry
 `timestamp`, `level`, `service`, `environment`, `release`, `event`, `job`,
 `jobRunId`, and `result`; completion records also carry `durationMs`. Use
@@ -104,7 +114,7 @@ channel plus the service-owner destination:
 | Liveness | Failing from 2 or more regions for 2 consecutive checks |
 | Readiness | 2 consecutive HTTP 503 responses during deployment or diagnosis |
 | Cron missing log or missed schedule | Investigate immediately after its expected window |
-| Cron failed/partial run | Any `error`, `returned_failure`, `partial_failure`, or non-zero exit |
+| Cron failed/partial run | Any `error`, `returned_failure`, `partial_failure`, `interrupted`, or non-zero exit |
 
 Record the final destination names and perform a test delivery before declaring
 the alert setup complete. Threshold changes require a runbook update so Coolify
