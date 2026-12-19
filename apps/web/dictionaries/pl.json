@@ -1844,18 +1844,18 @@
         "description": "Zarządzaj swoimi danymi osobowymi, eksportuj historię lub trwale usuń konto zgodnie z LGPD i RODO.",
         "export": {
           "label": "Eksportuj moje dane",
-          "description": "Pobierz wszystkie swoje dane osobowe i historię zapisane na platformie w formacie JSON.",
+          "description": "Pobierz JSON z kontem, powiązanymi postaciami, profitem, XP, partiami które utworzyłeś i próbami weryfikacji.",
           "button": "Eksportuj do JSON",
           "loading": "Przetwarzam...",
           "success": "Dane zostały wyeksportowane."
         },
         "delete": {
           "label": "Usuń moje konto",
-          "description": "Trwale usuń swoje konto i wszystkie powiązane dane. Ta operacja jest nieodwracalna.",
+          "description": "Usuń konto, hunty, partie które utworzyłeś, zdjęcia i Companion. Publiczna historia XP postaci zostaje. Tej operacji nie można cofnąć.",
           "button": "Usuń konto",
           "dialog": {
             "title": "Potwierdzenie usunięcia konta",
-            "description": "Uwaga: ta operacja jest całkowicie nieodwracalna. Wszystkie Twoje dane osobowe, powiązane postacie, historie zysków i grupy party zostaną trwale usunięte z naszej bazy danych. Czy chcesz kontynuować?",
+            "description": "Tej operacji nie można cofnąć. Usuwamy e-mail, partie które utworzyłeś, hunty i profit, zdjęcia, urządzenia Companion, overlay i zwierzaka. Postacie zostają na stronie jako publiczne zapisy z Tibii, bez twojego konta, w tym historia XP i zdarzenia już opublikowane w profilu.",
             "confirm": "Usuń trwale",
             "cancel": "Anuluj"
           },
@@ -1867,10 +1867,10 @@
         "privacyTitle": "Prywatność i powiadomienia",
         "dataTitle": "Twoje dane",
         "exportTitle": "Eksportuj moje dane",
-        "exportDesc": "Wszystko, co o Tobie przechowujemy, jako JSON.",
+        "exportDesc": "Konto, powiązane postacie, profit, XP, partie i weryfikacje, jako JSON.",
         "exportButton": "Eksportuj",
         "deleteTitle": "Usuń konto",
-        "deleteDesc": "Usuwa konto i wszystkie powiązane dane. Tej operacji nie można cofnąć.",
+        "deleteDesc": "Usuwa konto, hunty, partie które utworzyłeś, zdjęcia i Companion. Publiczna historia XP postaci zostaje na stronie.",
         "deleteButton": "Usuń konto",
         "exportError": "Nie udało się wyeksportować danych. Spróbuj ponownie.",
         "deleteError": "Nie udało się usunąć konta. Spróbuj ponownie."
@@ -2654,7 +2654,7 @@
       "description": "Dostosuj poniżej ustawienia cookies. Cookies ściśle niezbędnych nie można wyłączyć, ponieważ są konieczne do podstawowego działania platformy.",
       "essential": {
         "title": "Cookies niezbędne",
-        "description": "Te pliki cookie są ściśle niezbędne do bezpiecznego uwierzytelniania (Next-Auth), zapamiętania języka i podstawowych funkcji. Nie przechowują danych umożliwiających identyfikację osoby."
+        "description": "Te pliki cookie są potrzebne do bezpiecznego logowania (Next-Auth), języka i podstawowego działania strony. Nie da się ich wyłączyć."
       },
       "analytics": {
         "title": "Cookies analityczne i śledzące",
@@ -2666,43 +2666,55 @@
   },
   "PrivacyPolicy": {
     "title": "Polityka prywatności",
-    "updatedAt": "Ostatnia aktualizacja: 29 maja 2026",
-    "introduction": "Twoja prywatność jest dla nas w TibiaRise niezwykle ważna. Niniejsza Polityka prywatności wyjaśnia, jakie dane osobowe zbieramy od ciebie podczas naszych interakcji i jak je wykorzystujemy, w pełnej zgodności z LGPD (brazylijska ustawa o ochronie danych osobowych) oraz RODO (Ogólne rozporządzenie o ochronie danych) w Unii Europejskiej.",
+    "updatedAt": "Ostatnia aktualizacja: 19 grudnia 2026",
+    "introduction": "Twoja prywatność ma znaczenie w TibiaRise. Niniejsza polityka wyjaśnia, jakie dane osobowe zbieramy i jak je wykorzystujemy, zgodnie z brazylijską LGPD (ustawą o ochronie danych osobowych) oraz unijnym RODO (ogólnym rozporządzeniem o ochronie danych).",
     "sections": [
       {
         "title": "1. Jakie informacje zbieramy",
-        "content": "Na potrzeby działania fansite'u zbieramy wyłącznie dane niezbędne do logowania i działania narzędzi: (a) Twój adres e-mail przekazany przez Google OAuth podczas uwierzytelniania; (b) Nazwy postaci z Tibii, które wybierzesz do powiązania i weryfikacji w swoim profilu; (c) Zapisy finansowe i dropy z huntów, które aktywnie rejestrujesz w menedżerze profitów party."
+        "content": "Zbieramy to, czego potrzeba do działania TibiaRise: (a) Twój adres e-mail, z logowania przez Google, logowania przez Discord (tylko zweryfikowany e-mail) albo z kodu logowania, który wysyłamy na podany przez ciebie adres — nie przechowujemy hasła; (b) Nazwy postaci z Tibii, które powiążesz i zweryfikujesz, oraz publiczne dane tych postaci pobierane z TibiaData (świat, vocation, poziom, doświadczenie); (c) Hunty, dropy i sesje party, które zapisujesz na stronie albo które aplikacja Companion wysyła, gdy skopiujesz Party Hunt Analyser; (d) Zdarzenia z gry, które Companion odczytuje na twoim komputerze z automatycznych zrzutów klienta Tibii: typ zdarzenia, czas, postać oraz nazwę osiągnięcia lub stworzenia z OCR na urządzeniu — obrazy zostają na twoim PC; (e) Zdjęcie i baner profilu, które przesyłasz; (f) Ustawienia overlayu streamu, zwierzak Riseling jeśli go wyklujesz, nazwy w mediach społecznościowych, które dodasz, oraz kogo śledzą twoje postacie; (g) Identyfikatory urządzenia Companion (tylko hashe kodu parowania i tokenu), wersja aplikacji i ostatnie połączenie; jeśli Party Live jest włączone, nazwa postaci odczytana z tytułu okna Tibii; (h) Adres IP, krótko przechowywany, aby ograniczać nadużycia (na przykład zgłoszenia zdjęć i oceny narzędzi)."
       },
       {
         "title": "2. Jak wykorzystujemy twoje dane",
-        "content": "Używamy twoich danych, aby: (a) Uwierzytelniać cię i zabezpieczać twoją sesję; (b) Powiązać historyczne XP twoich postaci z twoim profilem użytkownika; (c) Obliczać wspólne statystyki finansowe z huntów; (d) Analizować korzystanie ze strony w formie zbiorczej za pomocą dobrowolnie zaakceptowanych narzędzi śledzących (PostHog) w celu optymalizacji wydajności."
+        "content": "Używamy twoich danych, aby: (a) Uwierzytelniać konto i utrzymywać sesję; (b) Powiązać postacie z twoim profilem i pokazywać XP, hunty i zdarzenia; (c) Obsługiwać partie, overlaye i Companion; (d) Wysyłać e-mail z kodem logowania oraz — jeśli to włączysz — cotygodniowe podsumowanie od zwierzaka, oba przez Resend; (e) Za zgodą na cookies analityczne rozumieć korzystanie ze strony przez PostHog (odsłony, mapy cieplne, wydajność i błędy), przy identyfikatorze wyprowadzonym z e-maila, z którego nie da się odczytać adresu; twój wybór jest też zapisany na koncie, żeby zdarzenia po stronie serwera stosowały tę samą zgodę; (f) Oceniać flagi funkcji Companion na serwerze (PostHog) tym samym identyfikatorem, bez wysyłania zdarzeń analitycznych."
       },
       {
-        "title": "3. Przechowywanie i udostępnianie danych",
-        "content": "Nie udostępniamy twoich danych osobowych osobom trzecim w celach marketingowych. Twój adres e-mail pozostaje poufny. Zagregowane dane o proficie mogą być wyświetlane w feedzie na stronie głównej tylko wtedy, gdy wyraźnie włączysz tę opcję w ustawieniach prywatności w swoim panelu."
+        "title": "3. Cookies i analityka",
+        "content": "Niezbędne pliki cookie obejmują logowanie (Next-Auth), język i podstawowe działanie strony; nie da się ich wyłączyć. Analityczne cookies (PostHog) ładują się w przeglądarce dopiero po akceptacji. Możesz to zmienić w Cookies w stopce. Do czasu akceptacji strona w przeglądarce nie kontaktuje się z PostHog."
       },
       {
-        "title": "4. Twoje prawa (dostęp, przenoszenie i usunięcie)",
-        "content": "Zgodnie z LGPD i RODO masz pełne prawa do swoich danych osobowych: (a) Prawo dostępu i przenoszenia: w każdej chwili możesz wyeksportować wszystkie swoje dane osobowe przechowywane na naszej platformie w ustrukturyzowanym formacie JSON w panelu Ustawień; (b) Prawo do bycia zapomnianym: możesz trwale usunąć swoje konto bezpośrednio i natychmiast. Spowoduje to usunięcie wszystkich twoich danych z naszej bazy w ramach bezpiecznej transakcji."
+        "title": "4. Podmioty trzecie",
+        "content": "Nie sprzedajemy twoich danych osobowych ani nie udostępniamy ich osobom trzecim do ich marketingu. Do działania serwisu używamy: Google i Discord (logowanie); Resend (e-maile); PostHog (analityka za zgodą oraz flagi Companion); TibiaData (publiczne dane Tibii); Vercel (hosting strony); PostgreSQL na naszym VPS (przechowywanie, cron i powiązane usługi); Cloudflare R2 (zdjęcia profilu i pobieranie Companion). Opcjonalne darowizny idą przez Ko-fi; TibiaRise nie przetwarza kart ani nie przechowuje danych płatniczych. E-mail konta nie jest publikowany na stronie."
       },
       {
-        "title": "5. Kontakt i inspektor ochrony danych",
-        "content": "Jeśli masz pytania dotyczące tej polityki lub chcesz złożyć wnioski dotyczące swoich danych, skontaktuj się z nami bezpośrednio pod adresem: contact@tibiarise.app."
+        "title": "5. Co jest publiczne",
+        "content": "Profile śledzonych postaci są publiczne (nazwa, świat, vocation, poziom, historia XP oraz, jeśli są, zdarzenia Companion na osi czasu). Śmierci pozostają ukryte w profilu, dopóki nie zdecydujesz ich pokazać. Profit z huntów pojawia się w feedzie na stronie głównej i w publicznym profilu tylko jeśli włączysz to w Ustawieniach. Party jest publiczne tylko gdy właściciel je opublikuje. Linki overlayu są tajne: kto ma link, widzi dane tej transmisji."
+      },
+      {
+        "title": "6. Przechowywanie i usuwanie",
+        "content": "Dane konta trzymamy, dopóki konto istnieje. Dzienne migawki XP starsze niż około 400 dni są usuwane. Kody logowania wygasają po 10 minutach. Wygasłe kody weryfikacji postaci i bezczynne pokoje bossów są czyszczone (pokoje bez aktywności przez 24 godziny). W Ustawieniach możesz od razu usunąć konto: usuwamy e-mail, partie które utworzyłeś, powiązane hunty i profit, zdjęcia, urządzenia Companion, overlay, zwierzaka i kody weryfikacji. Publiczne zapisy postaci z Tibii (nazwa i historia XP z TibiaData) zostają na stronie bez właściciela. Zdarzenia Companion już opublikowane na tym profilu też zostają."
+      },
+      {
+        "title": "7. Twoje prawa",
+        "content": "Możesz: (a) Wyeksportować w Ustawieniach plik JSON z kontem, powiązanymi postaciami, historią profitu i XP tych postaci, partiami które utworzyłeś i próbami weryfikacji — ten eksport obejmuje te elementy, niekoniecznie każdą tabelę systemu; (b) Usunąć konto w Ustawieniach, jak opisano powyżej; (c) Wnosić o dostęp, sprostowanie lub inne żądania na e-mail poniżej. Preferencje cookies są w stopce."
+      },
+      {
+        "title": "8. Kontakt",
+        "content": "TibiaRise tworzy Zoltraak Labs. Pytania o tę politykę lub o twoje dane: contact@tibiarise.app."
       }
     ]
   },
   "TermsOfUse": {
     "title": "Regulamin",
-    "updatedAt": "Ostatnia aktualizacja: 27 października 2026",
-    "introduction": "Witamy w TibiaRise. Korzystając z naszej platformy, zgadzasz się przestrzegać poniższego Regulaminu i być nim związany. Przeczytaj go uważnie przed skorzystaniem z naszych narzędzi.",
+    "updatedAt": "Ostatnia aktualizacja: 19 grudnia 2026",
+    "introduction": "Witamy w TibiaRise. Korzystając z platformy, akceptujesz niniejszy Regulamin. Przeczytaj go uważnie przed użyciem narzędzi.",
     "sections": [
       {
         "title": "1. Akceptacja warunków",
-        "content": "Rejestrując się w TibiaRise przez logowanie społecznościowe Google lub korzystając z dowolnego z naszych narzędzi (takich jak symulator XP, kalkulator lootu i menedżer profitów), w pełni akceptujesz niniejszy regulamin i zobowiązujesz się przestrzegać obowiązujących brazylijskich przepisów lokalnych (LGPD) oraz europejskich przepisów o prywatności."
+        "content": "Tworząc konto w TibiaRise — przez Google, Discord albo kod wysłany e-mailem — albo korzystając z dowolnego narzędzia (w tym symulatora XP, podziału lootu, menedżera profitów, party i aplikacji Companion), akceptujesz ten regulamin i Politykę prywatności."
       },
       {
         "title": "2. Kwalifikowalność i zachowanie",
-        "content": "Zobowiązujesz się korzystać ze strony wyłącznie w celach zgodnych z prawem i rekreacyjnych. Surowo zabrania się prób obejścia zewnętrznych systemów weryfikacji postaci, wprowadzania fałszywych danych finansowych w celu zanieczyszczania publicznego feedu oraz wykorzystywania luk w zabezpieczeniach monorepo. Naruszenia skutkują natychmiastowym zawieszeniem konta."
+        "content": "Zobowiązujesz się korzystać ze strony wyłącznie w celach zgodnych z prawem i rekreacyjnych. Zabrania się obchodzenia weryfikacji postaci, przypisywania sobie postaci, których nie kontrolujesz, wprowadzania fałszywych danych z huntów w celu zanieczyszczania publicznych feedów oraz wykorzystywania luk w zabezpieczeniach platformy. Możemy zawiesić lub zamknąć konto, które łamie te zasady."
       },
       {
         "title": "3. Własność intelektualna Tibii",
@@ -2710,15 +2722,19 @@
       },
       {
         "title": "4. Ograniczenie odpowiedzialności",
-        "content": "Narzędzia i symulatory TibiaRise są udostępniane w stanie „takim, jakim są”, bez wyraźnych ani dorozumianych gwarancji ciągłej dokładności. Nie ponosimy odpowiedzialności za utratę postaci, rozbieżności finansowe w podziałach płatności ustalonych między graczami ani za jakiekolwiek problemy wynikające z błędów obliczeń w symulatorze."
+        "content": "Narzędzia, strona i Companion TibiaRise są udostępniane w stanie „takim, jakim są”, bez wyraźnych ani dorozumianych gwarancji ciągłej dokładności. Nie ponosimy odpowiedzialności za straty w grze, rozbieżności w podziałach lootu ustalonych między graczami, decyzje CipSoft ani problemy wynikające z błędów obliczeń w narzędziach."
       },
       {
         "title": "5. Zdjęcia profilowe i banery",
         "content": "Właściciele zweryfikowanych postaci mogą przesłać zdjęcie i baner. Przesyłaj tylko obrazy, do których masz prawo, bez treści obraźliwych, seksualnych lub przemocowych i bez zdjęć innych osób bez ich zgody. Każdy odwiedzający może zgłosić obraz. Zgłoszenia trafiają do przeglądu, a my możemy w dowolnej chwili usunąć obraz, co przywraca profilowi domyślny wygląd."
       },
       {
-        "title": "6. Zmiany w regulaminie",
-        "content": "Zastrzegamy sobie prawo do okresowej aktualizacji niniejszego regulaminu. Istotne zmiany będą ogłaszane na stronie lub przez aktualizację w stopce. Dalsze korzystanie z platformy po zmianach oznacza akceptację nowego regulaminu."
+        "title": "6. Aplikacja Companion",
+        "content": "TibiaRise Companion to nieoficjalna aplikacja na Windows. Nie otwiera, nie czyta ani nie zmienia procesu Tibii. Patrzy na folder automatycznych zrzutów klienta, na skopiowany tekst Party Hunt Analyser oraz — gdy Party Live jest włączone — na tytuł okna Tibii, tak jak pasek zadań. Obrazy zrzutów zostają na twoim PC; wysyłane są tylko fakty zdarzenia opisane w Polityce prywatności. Korzystanie z aplikacji obok klienta Tibii nadal podlega zasadom CipSoft."
+      },
+      {
+        "title": "7. Zmiany w regulaminie",
+        "content": "Możemy okresowo aktualizować ten regulamin. Istotne zmiany będą ogłaszane na stronie lub przez aktualizację w stopce. Dalsze korzystanie z platformy po zmianach oznacza akceptację nowego regulaminu."
       }
     ]
   },
