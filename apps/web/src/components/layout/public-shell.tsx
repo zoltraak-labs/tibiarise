@@ -17,7 +17,7 @@ export async function generatePublicMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Homepage" });
-  const title = `${t("title")} | TibiaRise`;
+  const title = `${t("title")} | tibiarise`;
   const description = t("description");
 
   return {

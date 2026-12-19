@@ -34,7 +34,7 @@ export function PwaIosModal() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-paper-3">
             <Image
               src="/icons/icon-192x192.png"
-              alt="TibiaRise icon"
+              alt="tibiarise icon"
               width={36}
               height={36}
               className="rounded-md"
@@ -91,7 +91,7 @@ export function PwaIosModal() {
             <div>
               <span className="font-semibold text-white">3. Confirmar</span>
               <p className="text-ink-2">
-                Toque em "Adicionar" no canto superior direito. O TibiaRise
+                Toque em "Adicionar" no canto superior direito. O tibiarise
                 funcionará como um app nativo!
               </p>
             </div>

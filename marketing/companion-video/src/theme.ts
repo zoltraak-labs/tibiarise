@@ -1,6 +1,6 @@
 import { continueRender, delayRender, staticFile } from "remotion";
 
-// TibiaRise dark tokens. Allo is loaded from the static cuts already in the repo.
+// tibiarise dark tokens. Allo is loaded from the static cuts already in the repo.
 export const C = {
   bg: "#0D0E10",
   surface: "#16171A",

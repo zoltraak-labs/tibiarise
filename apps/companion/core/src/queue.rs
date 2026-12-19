@@ -1,4 +1,4 @@
-//! Events waiting to reach TibiaRise. Kept on disk so nothing is lost while
+//! Events waiting to reach tibiarise. Kept on disk so nothing is lost while
 //! the PC is offline or the app restarts.
 
 use std::fs;

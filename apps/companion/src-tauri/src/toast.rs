@@ -36,7 +36,7 @@ pub fn show(app: &AppHandle, ok: bool, message: &str) {
         encode(message)
     );
     let built = WebviewWindowBuilder::new(app, "toast", WebviewUrl::App(url.into()))
-        .title("TibiaRise Companion")
+        .title("tibiarise Companion")
         .inner_size(WIDTH, HEIGHT)
         .decorations(false)
         .resizable(false)

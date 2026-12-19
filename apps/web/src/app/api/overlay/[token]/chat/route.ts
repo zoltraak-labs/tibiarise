@@ -25,7 +25,7 @@ const text = (body: string, status = 200, cache = "no-store") =>
  * A chat command's answer as plain text, for Nightbot, StreamElements or
  * Streamlabs Cloudbot to post in the stream chat:
  * `GET /api/overlay/<token>/chat?cmd=level|meta|recorde&lang=pt|en|es|pl`.
- * There is no TibiaRise chat bot: the streamer's own bot calls this link.
+ * There is no tibiarise chat bot: the streamer's own bot calls this link.
  * It answers only while the overlay's "chat commands" switch is on.
  */
 export async function GET(

@@ -177,7 +177,7 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     assert.equal(response.status, 200);
     assert.equal(
       title(html),
-      "Tibia Loot Split Calculator — Split Party Loot Fairly | TibiaRise",
+      "Tibia Loot Split Calculator — Split Party Loot Fairly | tibiarise",
     );
     assert.equal(
       metaContent(html, "name", "description"),
@@ -203,7 +203,7 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     );
     assert.match(
       html,
-      /TibiaRise(?:'|&#x27;)s loot split calculator makes it easy to divide loot fairly/,
+      /tibiarise(?:'|&#x27;)s loot split calculator makes it easy to divide loot fairly/,
     );
   });
 

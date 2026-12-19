@@ -14,7 +14,7 @@ export async function generateMetadata({
   return buildLocalizedMetadata({
     locale,
     path: "/terms",
-    title: `${t("title")} | TibiaRise`,
+    title: `${t("title")} | tibiarise`,
     description: t("introduction"),
   });
 }

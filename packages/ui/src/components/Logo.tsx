@@ -93,7 +93,7 @@ const Squares: React.FC<{ fills: Fills }> = ({ fills }) => (
 );
 
 /**
- * The TibiaRise symbol alone (spec: three squares, 6 units with a gap of 2),
+ * The tibiarise symbol alone (spec: three squares, 6 units with a gap of 2),
  * no background square. `tile` puts it on the ink rounded square used for
  * app icons and avatars (symbol at 56% of the tile).
  */

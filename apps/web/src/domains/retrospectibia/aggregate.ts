@@ -57,7 +57,7 @@ export interface HuntInput {
   isPublic: boolean;
 }
 
-/** Place by XP gained in the year among the characters TibiaRise tracks. */
+/** Place by XP gained in the year among the characters tibiarise tracks. */
 export interface RankPlace {
   place: number;
   total: number;

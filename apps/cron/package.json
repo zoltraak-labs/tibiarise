@@ -1,7 +1,7 @@
 {
   "name": "@tibiarise/cron",
   "version": "1.0.0",
-  "description": "Standalone cron service for TibiaRise data management",
+  "description": "Standalone cron service for tibiarise data management",
   "private": true,
   "scripts": {
     "dev": "tsx src/index.ts",

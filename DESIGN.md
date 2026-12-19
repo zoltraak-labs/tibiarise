@@ -1,4 +1,4 @@
-# TibiaRise Design System
+# tibiarise Design System
 
 ## Visual Identity
 

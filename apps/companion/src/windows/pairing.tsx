@@ -24,7 +24,7 @@ export function Pairing({ state }: { state: UiState }) {
     <main className="pairing">
       <header className="brand">
         <Mark />
-        <span>TibiaRise Companion</span>
+        <span>tibiarise Companion</span>
       </header>
 
       <section className="pairing-body">
@@ -60,7 +60,7 @@ export function Pairing({ state }: { state: UiState }) {
 
       {state.hint === "offline" && (
         <p className="notice warn">
-          Sem conexão com o TibiaRise. Tentando de novo…
+          Sem conexão com o tibiarise. Tentando de novo…
         </p>
       )}
 

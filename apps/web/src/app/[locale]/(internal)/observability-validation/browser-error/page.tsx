@@ -20,7 +20,7 @@ export async function generateMetadata({
   return buildLocalizedMetadata({
     locale,
     path: "/observability-validation/browser-error",
-    title: "Observability validation | TibiaRise",
+    title: "Observability validation | tibiarise",
     description: "Internal observability validation route.",
     index: false,
     follow: false,

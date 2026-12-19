@@ -18,7 +18,7 @@
       "pages": "Pages"
     },
     "navLabel": "Main",
-    "homeLabel": "TibiaRise, home page",
+    "homeLabel": "tibiarise, home page",
     "skipToContent": "Skip to content",
     "language": "Language",
     "theme": {
@@ -34,7 +34,7 @@
     "loading": "Fetching your data...",
     "error": "Something went wrong. Please try again.",
     "noData": "No data found for this character.",
-    "exploreAllTools": "Explore all TibiaRise tools →",
+    "exploreAllTools": "Explore all tibiarise tools →",
     "breadcrumbLabel": "Breadcrumb"
   },
   "ErrorStates": {
@@ -211,7 +211,7 @@
     },
     "companion": {
       "eyebrow": "New · for Windows",
-      "title": "TibiaRise Companion",
+      "title": "tibiarise Companion",
       "description": "Your Tibia, counted for you: level ups, bosses and hunts on your profile and on your stream.",
       "cta": "Learn more"
     },
@@ -229,14 +229,14 @@
       "avgDay": "avg / day",
       "bestDay": "best day"
     },
-    "notFound": "Character not found. TibiaRise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later.",
+    "notFound": "Character not found. tibiarise only tracks players in the top 1000 of their world's highscores. If you are below this rank, keep levelling and check back later.",
     "notTracked": "This character doesn't have any experience records yet. We are tracking your daily progress — come back tomorrow to check.",
     "untracked": {
       "description": "This character is not being tracked yet.",
       "trackButton": "Track this character"
     },
     "description": "{vocation} from {world}",
-    "verifiedAt": "Verified at {date} by a TibiaRise user.",
+    "verifiedAt": "Verified at {date} by a tibiarise user.",
     "vocationRankLabel": "Top {rank} {vocation} on {world}",
     "shareInfo": "This character can share XP with players between levels <lower>{min}</lower> and <upper>{max}</upper>.",
     "searchAnother": {
@@ -356,13 +356,13 @@
     "last30Days": "Last 30 days",
     "breadcrumb": "Search Character",
     "meta": {
-      "title": "{name}: Tibia Level {level} {vocation} on {world} | TibiaRise",
-      "titleFallback": "{name} — Tibia Character | TibiaRise",
-      "description": "{name} is a level {level} {vocation} on {world}. Track daily experience, level progress and hunting stats on TibiaRise.",
-      "descriptionFallback": "Look up Tibia character stats, daily experience and level progress on TibiaRise.",
-      "notFoundTitle": "Character not found | TibiaRise",
-      "descriptionActive": "{name}, level {level} {vocation} on {world}, gained {xp} XP in the last {days, plural, one {# day} other {# days}}. Best day: {best} XP. Daily XP, streak and achievements on TibiaRise.",
-      "descriptionActiveNoBest": "{name}, level {level} {vocation} on {world}, gained {xp} XP in the last {days, plural, one {# day} other {# days}}. Daily XP, streak and achievements on TibiaRise."
+      "title": "{name}: Tibia Level {level} {vocation} on {world} | tibiarise",
+      "titleFallback": "{name} — Tibia Character | tibiarise",
+      "description": "{name} is a level {level} {vocation} on {world}. Track daily experience, level progress and hunting stats on tibiarise.",
+      "descriptionFallback": "Look up Tibia character stats, daily experience and level progress on tibiarise.",
+      "notFoundTitle": "Character not found | tibiarise",
+      "descriptionActive": "{name}, level {level} {vocation} on {world}, gained {xp} XP in the last {days, plural, one {# day} other {# days}}. Best day: {best} XP. Daily XP, streak and achievements on tibiarise.",
+      "descriptionActiveNoBest": "{name}, level {level} {vocation} on {world}, gained {xp} XP in the last {days, plural, one {# day} other {# days}}. Daily XP, streak and achievements on tibiarise."
     },
     "header": {
       "verified": "Verified character",
@@ -545,7 +545,7 @@
       },
       "emptyFilter": "Nothing of this kind yet.",
       "noName": "Name not read from the screenshot",
-      "source": "Sent by the TibiaRise Companion",
+      "source": "Sent by the tibiarise Companion",
       "more": "See more"
     }
   },
@@ -560,14 +560,14 @@
     "answerTitle": "What does this ranking show?",
     "answer": "{name} leads {world} for {period} with {xp} positive XP gained in tracked snapshots.",
     "methodologyTitle": "Methodology",
-    "methodology": "TibiaRise sums positive daily XP changes between stored character snapshots and ranks up to 100 characters from highest to lowest gain.",
+    "methodology": "tibiarise sums positive daily XP changes between stored character snapshots and ranks up to 100 characters from highest to lowest gain.",
     "cutoffTitle": "Period and cutoff",
     "cutoff": "This ranking covers {start} through {end}. Windows close at the Tibia server-save boundary, 08:00 UTC.",
     "freshnessTitle": "Data update",
     "freshness": "Latest included snapshot updated {date}.",
     "freshnessUnknown": "No included snapshot has an update timestamp.",
     "limitationsTitle": "Limitations",
-    "limitations": "Only characters and positive gains captured by TibiaRise are included. Death losses, missing snapshots and newly tracked characters can affect comparisons.",
+    "limitations": "Only characters and positive gains captured by tibiarise are included. Death losses, missing snapshots and newly tracked characters can affect comparisons.",
     "invalidState": "Choose a valid world and daily, weekly or monthly period to view a ranking.",
     "form": {
       "world": {
@@ -628,9 +628,9 @@
       "xpAverage": "Compare world XP averages against global statistics."
     },
     "meta": {
-      "title": "Tibia Experience Rankings by World | TibiaRise",
+      "title": "Tibia Experience Rankings by World | tibiarise",
       "description": "Daily experience rankings and top XP gainers for every Tibia world.",
-      "rankingTitle": "{world} XP Ranking — {period} | TibiaRise",
+      "rankingTitle": "{world} XP Ranking — {period} | tibiarise",
       "rankingDescription": "See the {world} Tibia XP ranking for {period}, including top gainers, methodology, cutoff and data freshness."
     },
     "methodologyButton": "How we calculate",
@@ -654,8 +654,8 @@
     "loading": "Loading ranking"
   },
   "SupportPage": {
-    "title": "Support <brand>TibiaRise</brand>",
-    "message1": "TibiaRise is a free tool, built and maintained by a single developer. Consider making a donation on <kofi>Ko-fi</kofi> to help keep it running.",
+    "title": "Support <brand>tibiarise</brand>",
+    "message1": "tibiarise is a free tool, built and maintained by a single developer. Consider making a donation on <kofi>Ko-fi</kofi> to help keep it running.",
     "message2": "In-game letters are always welcome — your feedback shapes what gets built next.",
     "kofiCardTitle": "Support on Ko-fi",
     "kofiCardDescription": "Make a donation and help keep the project alive.",
@@ -663,14 +663,14 @@
     "discordCardDescription": "Share ideas, report bugs, or follow development.",
     "message3": "Join our <discord>Discord</discord> server to share ideas, report bugs, or connect with the community.",
     "recognition": "Contributors and supporter badges coming soon.",
-    "successStories": "Player stories and milestones tracked with TibiaRise.",
+    "successStories": "Player stories and milestones tracked with tibiarise.",
     "meta": {
-      "title": "Support TibiaRise",
-      "description": "Support TibiaRise's development and join the community on Discord."
+      "title": "Support tibiarise",
+      "description": "Support tibiarise's development and join the community on Discord."
     },
     "page": {
-      "heading": "Support TibiaRise",
-      "intro": "TibiaRise is free and maintained by a single developer. Every bit of support keeps the servers and the daily tracking running.",
+      "heading": "Support tibiarise",
+      "intro": "tibiarise is free and maintained by a single developer. Every bit of support keeps the servers and the daily tracking running.",
       "kofiName": "Ko-fi",
       "kofiDesc": "A one-time or monthly donation.",
       "kofiCta": "Support on Ko-fi",
@@ -735,7 +735,7 @@
     "achievementHistory": "Best moments for each character, such as largest XP gains.",
     "characterSuggestions": "Characters with similar vocation or level for comparison.",
     "meta": {
-      "title": "Compare Tibia Characters — Side-by-Side Stats | TibiaRise",
+      "title": "Compare Tibia Characters — Side-by-Side Stats | tibiarise",
       "description": "Compare two Tibia characters side by side: level, vocation, experience and more."
     },
     "seo": {
@@ -743,7 +743,7 @@
       "details": [
         {
           "title": "Method and inputs",
-          "description": "Enter two character names. TibiaRise retrieves each tracked character's level, vocation, world and daily experience snapshots, then compares the same fields side by side."
+          "description": "Enter two character names. tibiarise retrieves each tracked character's level, vocation, world and daily experience snapshots, then compares the same fields side by side."
         },
         {
           "title": "Output",
@@ -755,18 +755,18 @@
         },
         {
           "title": "Limitations",
-          "description": "Historical comparisons only cover snapshots already stored by TibiaRise. A newly tracked or renamed character may have little or no history."
+          "description": "Historical comparisons only cover snapshots already stored by tibiarise. A newly tracked or renamed character may have little or no history."
         },
         {
           "title": "Source and review",
-          "description": "Current character facts come from TibiaData; historical snapshots come from TibiaRise tracking. Method last reviewed in July 2026."
+          "description": "Current character facts come from TibiaData; historical snapshots come from tibiarise tracking. Method last reviewed in July 2026."
         }
       ],
       "faqTitle": "Frequently asked questions",
       "faq": [
         {
           "question": "How can I compare two Tibia characters?",
-          "answer": "Type both character names above and TibiaRise pulls their current stats and recent experience history to show a side-by-side comparison."
+          "answer": "Type both character names above and tibiarise pulls their current stats and recent experience history to show a side-by-side comparison."
         },
         {
           "question": "What stats does the character comparison show?",
@@ -884,7 +884,7 @@
     "visualGraphs": "Visual progress towards your level goal.",
     "xpTips": "Hunting areas and strategies to maximise your XP gains.",
     "meta": {
-      "title": "Tibia Exp Calculator: Days to Reach Any Level | TibiaRise",
+      "title": "Tibia Exp Calculator: Days to Reach Any Level | tibiarise",
       "description": "Free Tibia exp and level calculator. Enter your level, target level and daily XP to see how much experience you still need and how many days it takes."
     },
     "seo": {
@@ -919,7 +919,7 @@
         },
         {
           "question": "Can this Tibia calculator use my character's real experience history?",
-          "answer": "Yes, if your character is tracked on TibiaRise its daily experience history is used to suggest a realistic average automatically."
+          "answer": "Yes, if your character is tracked on tibiarise its daily experience history is used to suggest a realistic average automatically."
         }
       ]
     },
@@ -1027,15 +1027,15 @@
       }
     },
     "meta": {
-      "title": "Tibia Loot Split Calculator for Party Hunts | TibiaRise",
+      "title": "Tibia Loot Split Calculator for Party Hunts | tibiarise",
       "description": "Free Tibia loot split calculator. Paste your Party Hunt Analyzer log to get each player's share, profit per hour, damage, healing and the exact transfers."
     },
     "seo": {
-      "intro": "TibiaRise's loot split calculator makes it easy to divide loot fairly after a party hunt in Tibia. Paste the log from the in-game party hunt analyzer and instantly get a fair share per player plus the exact bank transfers needed to settle up — no manual math, no spreadsheets.",
+      "intro": "tibiarise's loot split calculator makes it easy to divide loot fairly after a party hunt in Tibia. Paste the log from the in-game party hunt analyzer and instantly get a fair share per player plus the exact bank transfers needed to settle up — no manual math, no spreadsheets.",
       "details": [
         {
           "title": "Method and inputs",
-          "description": "Paste the complete Party Hunt Analyzer log. TibiaRise reads each member's loot, supplies and balance, then includes selected extra expenses and divides the combined result equally among included players."
+          "description": "Paste the complete Party Hunt Analyzer log. tibiarise reads each member's loot, supplies and balance, then includes selected extra expenses and divides the combined result equally among included players."
         },
         {
           "title": "Output",
@@ -1058,11 +1058,11 @@
       "faq": [
         {
           "question": "How do I split loot in Tibia?",
-          "answer": "Open your party hunt analyzer session, copy the full session log, and paste it into the box above. TibiaRise parses loot, supplies and balances automatically and calculates each player's fair share."
+          "answer": "Open your party hunt analyzer session, copy the full session log, and paste it into the box above. tibiarise parses loot, supplies and balances automatically and calculates each player's fair share."
         },
         {
           "question": "How does party loot sharing work?",
-          "answer": "In a shared-loot party, all loot and supply costs are pooled and divided equally among active members. TibiaRise computes each player's balance against the fair share and tells you exactly who needs to pay whom to settle the difference."
+          "answer": "In a shared-loot party, all loot and supply costs are pooled and divided equally among active members. tibiarise computes each player's balance against the fair share and tells you exactly who needs to pay whom to settle the difference."
         },
         {
           "question": "Can I exclude a player from the loot split?",
@@ -1231,7 +1231,7 @@
       "levelRequired": "Character level is required to apply the damage cap."
     },
     "seo": {
-      "intro": "The TibiaRise charm optimizer calculates the best charm placement for your hunt based on your character's level, active slot budget, and the creatures you're fighting — so every charm slot deals the most damage possible.",
+      "intro": "The tibiarise charm optimizer calculates the best charm placement for your hunt based on your character's level, active slot budget, and the creatures you're fighting — so every charm slot deals the most damage possible.",
       "details": [
         {
           "title": "Method and inputs",
@@ -1258,7 +1258,7 @@
       "faq": [
         {
           "question": "What is the best charm optimizer for Tibia?",
-          "answer": "TibiaRise's charm finder ranks elemental charms per creature using the post-2024 Winter Update damage formula, so the suggested placement reflects current game mechanics rather than outdated math."
+          "answer": "tibiarise's charm finder ranks elemental charms per creature using the post-2024 Winter Update damage formula, so the suggested placement reflects current game mechanics rather than outdated math."
         },
         {
           "question": "How does the charm calculator choose which charm to assign?",
@@ -1272,7 +1272,7 @@
     },
     "heading": "Tibia Charm Optimizer",
     "meta": {
-      "title": "Tibia Charm Optimizer & Calculator | TibiaRise",
+      "title": "Tibia Charm Optimizer & Calculator | tibiarise",
       "description": "Free Tibia charm optimizer. Pick the creatures you hunt and get the best charms for them based on creature density and elemental weaknesses."
     }
   },
@@ -1310,14 +1310,14 @@
       "description": "Find the best charms for your hunt based on creature density and weaknesses."
     },
     "meta": {
-      "title": "Free Tibia Tools — Loot Split, Charm Finder & More | TibiaRise",
+      "title": "Free Tibia Tools — Loot Split, Charm Finder & More | tibiarise",
       "description": "Free Tibia tools: loot split calculator, charm finder, character comparison and experience simulator."
     }
   },
   "BossCompanionPage": {
     "title": "Boss Companion",
     "subtitle": "Real-time rooms with voice alerts to coordinate boss mechanics with your team.",
-    "metaTitle": "Tibia Boss Companion with Voice Alerts | TibiaRise",
+    "metaTitle": "Tibia Boss Companion with Voice Alerts | tibiarise",
     "metaDescription": "Create synchronized Tibia boss mechanic timers and browser voice alerts for your team in a temporary room.",
     "answerTitle": "What is Boss Companion?",
     "answer": "Boss Companion synchronizes configurable boss-mechanic timers for a team and announces upcoming mechanics with browser voice alerts.",
@@ -1385,7 +1385,7 @@
       "invalidMechanics": "Check the mechanics: each needs a name and a warning (up to 100 characters), a whole-second interval from 1 to {max}, and a warning time shorter than the interval."
     },
     "roomMeta": {
-      "title": "Temporary Boss Companion Room | TibiaRise",
+      "title": "Temporary Boss Companion Room | tibiarise",
       "description": "A private-by-link temporary Boss Companion collaboration room with synchronized mechanic alerts."
     }
   },
@@ -1398,7 +1398,7 @@
       "partyTracker": "Party tracker",
       "settings": "Settings"
     },
-    "publicSectionTitle": "TibiaRise",
+    "publicSectionTitle": "tibiarise",
     "loginPrompt": "Connect your account to track your sessions and characters.",
     "loginButton": "Log in"
   },
@@ -1408,7 +1408,7 @@
     "tools": "Tools",
     "menu": "Menu",
     "toolsDrawer": {
-      "title": "TibiaRise tools",
+      "title": "tibiarise tools",
       "close": "Close"
     },
     "toolCards": {
@@ -1424,7 +1424,7 @@
     "contribute": "Contribute / Support",
     "contributeDesc": "Keep the project running",
     "drawer": {
-      "welcomeTitle": "TibiaRise",
+      "welcomeTitle": "tibiarise",
       "welcomeDescription": "Sign in to customize settings and manage your private dashboard hunts.",
       "signIn": "Sign in with Google",
       "preferences": "Preferences",
@@ -1486,7 +1486,7 @@
         "add": "Add character",
         "previousOwner": {
           "title": "Previous owner's data",
-          "body": "This character had another owner on TibiaRise. Their photos, parties, profit records and XP history are still here.",
+          "body": "This character had another owner on tibiarise. Their photos, parties, profit records and XP history are still here.",
           "button": "Delete previous owner's data",
           "confirmTitle": "Delete the previous owner's data?",
           "confirmBody": "This removes the photos, party memberships, overlay and profit records from before your verification. Anything you added since stays. This can't be undone.",
@@ -1510,7 +1510,7 @@
     },
     "Onboarding": {
       "welcome": {
-        "eyebrow": "Welcome to TibiaRise",
+        "eyebrow": "Welcome to tibiarise",
         "title": "Start by verifying a character",
         "body": "Verifying proves the character is yours. It takes a few minutes: you put a code in the character's comment on tibia.com, then confirm here.",
         "whyTitle": "What it unlocks",
@@ -2211,7 +2211,7 @@
         "label": "Chat commands",
         "desc": "!level, !meta and !recorde answer on their own",
         "title": "Chat commands",
-        "intro": "TibiaRise does not join your chat: your own bot (Nightbot, StreamElements or Streamlabs Cloudbot) calls each command's link and posts the reply. Create a command in your bot with the text below.",
+        "intro": "tibiarise does not join your chat: your own bot (Nightbot, StreamElements or Streamlabs Cloudbot) calls each command's link and posts the reply. Create a command in your bot with the text below.",
         "botLabel": "Chat bot",
         "bots": {
           "nightbot": "Nightbot",
@@ -2238,7 +2238,7 @@
       },
       "colors": {
         "vocation": "Vocation colour",
-        "brand": "TibiaRise indigo",
+        "brand": "tibiarise indigo",
         "gold": "Gold",
         "green": "Green"
       },
@@ -2390,7 +2390,7 @@
     },
     "Companion": {
       "badge": "New · for Windows",
-      "title": "TibiaRise Companion",
+      "title": "tibiarise Companion",
       "intro": "Runs next to Tibia and brings your achievements, bestiary, bosses and level-ups to your profile and your stream, without typing anything. It only reads the screenshots the client already saves.",
       "download": "Download for Windows",
       "downloadSoon": "Download coming soon",
@@ -2432,7 +2432,7 @@
     },
     "presenca": {
       "name": "Presence",
-      "description": "Server saves in which the character gained a level, counted since TibiaRise started tracking.",
+      "description": "Server saves in which the character gained a level, counted since tibiarise started tracking.",
       "locked": "Gain a level in more server saves to unlock Novice ({current}/{threshold} server saves)"
     },
     "ascensao": {
@@ -2479,7 +2479,7 @@
     "madeWith": "Made by",
     "tibia": "<tibia>Tibia</tibia> is a registered trademark of <cip>CipSoft GmbH</cip>. Tibia and all related content are copyrighted.",
     "thanks": "Special thanks to <data>TibiaData</data>, <wiki>TibiaWiki</wiki>, and <trade>TibiaTrade</trade> for their invaluable data and tools.",
-    "homeLabel": "TibiaRise, home page",
+    "homeLabel": "tibiarise, home page",
     "tagline": "Track your Tibia progress hunt after hunt: experience, profit, parties and the tools to plan the next level.",
     "sitemapLabel": "Sitemap",
     "groups": {
@@ -2528,7 +2528,7 @@
   },
   "PublicParty": {
     "meta": {
-      "title": "{name} — Public Tibia Party | TibiaRise"
+      "title": "{name} — Public Tibia Party | tibiarise"
     },
     "notFound": {
       "title": "Party Not Found",
@@ -2545,7 +2545,7 @@
       "sessions": "{count, plural, one {# session in 30 days} other {# sessions in 30 days}}",
       "drops": "{count, plural, one {# Drop recorded} other {# Drops recorded}}",
       "createdOn": "created {date}",
-      "verified": "TibiaRise verified"
+      "verified": "tibiarise verified"
     },
     "timeline": {
       "dropped": "Dropped <highlight>{item}</highlight>",
@@ -2555,7 +2555,7 @@
       "title": "Rare drops",
       "noDrops": "No drops recorded yet.",
       "aboutTitle": "About this party",
-      "aboutDescription": "This party is tracking their progress with TibiaRise. All data is verified and updated automatically.",
+      "aboutDescription": "This party is tracking their progress with tibiarise. All data is verified and updated automatically.",
       "tooltip": {
         "date": "Date:",
         "lootedFrom": "Dropped from:"
@@ -2572,7 +2572,7 @@
     },
     "about": {
       "xpDescription": "Each member's experience is read from the official source once a day. Sessions and xp/h come from the party hunt analyser imported by the group.",
-      "bossDescription": "Kills, drops and balance are logged by TibiaRise on every session. No value is edited manually.",
+      "bossDescription": "Kills, drops and balance are logged by tibiarise on every session. No value is edited manually.",
       "lastSync": "Last sync: {date}"
     },
     "xp": {
@@ -2636,7 +2636,7 @@
       "mostRepeated": "Most repeated drop: {item} · {count}x"
     },
     "summaryLabel": "Party summary",
-    "emptyHint": "It fills in once the party logs hunts on TibiaRise."
+    "emptyHint": "It fills in once the party logs hunts on tibiarise."
   },
   "LoginConsent": "By logging in, you agree to our <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
   "CookieConsent": {
@@ -2667,11 +2667,11 @@
   "PrivacyPolicy": {
     "title": "Privacy Policy",
     "updatedAt": "Last updated: December 19, 2026",
-    "introduction": "Your privacy matters at TibiaRise. This policy explains what personal data we collect and how we use it, in line with Brazil's LGPD (General Data Protection Law) and the EU's GDPR (General Data Protection Regulation).",
+    "introduction": "Your privacy matters at tibiarise. This policy explains what personal data we collect and how we use it, in line with Brazil's LGPD (General Data Protection Law) and the EU's GDPR (General Data Protection Regulation).",
     "sections": [
       {
         "title": "1. Information we collect",
-        "content": "We collect what we need to run TibiaRise: (a) Your email address, from Google sign-in, Discord sign-in (verified email only), or the sign-in code we send to the email you enter — we do not store a password; (b) The names of Tibia characters you link and verify, plus the public character data we fetch from TibiaData (world, vocation, level, experience); (c) Hunts, drops and party sessions you log on the site or that the Companion app sends when you copy the Party Hunt Analyser; (d) In-game events the Companion reads on your computer from the Tibia client's auto screenshots: event type, time, character, and the achievement or creature name from on-device OCR — the images stay on your PC; (e) Profile photo and banner you upload; (f) Stream overlay settings, a Riseling pet if you hatch one, social usernames you add, and character follows; (g) Companion device identifiers (hashes of the pairing code and device token only), app version and last seen time; if Party Live is on, the character name read from the Tibia window title; (h) IP address, kept briefly, to rate-limit abuse (for example image reports and tool ratings)."
+        "content": "We collect what we need to run tibiarise: (a) Your email address, from Google sign-in, Discord sign-in (verified email only), or the sign-in code we send to the email you enter — we do not store a password; (b) The names of Tibia characters you link and verify, plus the public character data we fetch from TibiaData (world, vocation, level, experience); (c) Hunts, drops and party sessions you log on the site or that the Companion app sends when you copy the Party Hunt Analyser; (d) In-game events the Companion reads on your computer from the Tibia client's auto screenshots: event type, time, character, and the achievement or creature name from on-device OCR — the images stay on your PC; (e) Profile photo and banner you upload; (f) Stream overlay settings, a Riseling pet if you hatch one, social usernames you add, and character follows; (g) Companion device identifiers (hashes of the pairing code and device token only), app version and last seen time; if Party Live is on, the character name read from the Tibia window title; (h) IP address, kept briefly, to rate-limit abuse (for example image reports and tool ratings)."
       },
       {
         "title": "2. How we use your data",
@@ -2683,7 +2683,7 @@
       },
       {
         "title": "4. Third parties",
-        "content": "We do not sell your personal data or share it with third parties for their marketing. To run the service we use: Google and Discord (sign-in); Resend (email); PostHog (analytics with consent, and Companion flags); TibiaData (public Tibia data); Vercel (website hosting); PostgreSQL on our VPS (storage, cron and related services); Cloudflare R2 (profile images and Companion downloads). Optional donations go through Ko-fi; TibiaRise does not process cards or store payment details. Your account email is not published on the site."
+        "content": "We do not sell your personal data or share it with third parties for their marketing. To run the service we use: Google and Discord (sign-in); Resend (email); PostHog (analytics with consent, and Companion flags); TibiaData (public Tibia data); Vercel (website hosting); PostgreSQL on our VPS (storage, cron and related services); Cloudflare R2 (profile images and Companion downloads). Optional donations go through Ko-fi; tibiarise does not process cards or store payment details. Your account email is not published on the site."
       },
       {
         "title": "5. What is public",
@@ -2699,18 +2699,18 @@
       },
       {
         "title": "8. Contact",
-        "content": "TibiaRise is operated by Zoltraak Labs, CNPJ 48.598.362/0001-62. For privacy questions or data requests: contact@tibiarise.app."
+        "content": "tibiarise is operated by Zoltraak Labs, CNPJ 48.598.362/0001-62. For privacy questions or data requests: contact@tibiarise.app."
       }
     ]
   },
   "TermsOfUse": {
     "title": "Terms of Use",
     "updatedAt": "Last updated: December 19, 2026",
-    "introduction": "Welcome to TibiaRise. By accessing and using the platform, you agree to these Terms of Use. Please read them carefully before using our tools.",
+    "introduction": "Welcome to tibiarise. By accessing and using the platform, you agree to these Terms of Use. Please read them carefully before using our tools.",
     "sections": [
       {
         "title": "1. Acceptance of terms",
-        "content": "By creating a TibiaRise account — with Google, Discord or an email sign-in code — or by using any of our tools (including the XP simulator, loot splitter, profit manager, parties and the Companion app), you accept these terms and the Privacy Policy."
+        "content": "By creating a tibiarise account — with Google, Discord or an email sign-in code — or by using any of our tools (including the XP simulator, loot splitter, profit manager, parties and the Companion app), you accept these terms and the Privacy Policy."
       },
       {
         "title": "2. Eligibility and conduct",
@@ -2718,11 +2718,11 @@
       },
       {
         "title": "3. Tibia intellectual property",
-        "content": "TibiaRise is an alternative and independent fansite. Tibia and CipSoft are registered trademarks of CipSoft GmbH. All Tibia graphics, images and items displayed on this platform are protected intellectual property of CipSoft GmbH or their respective owners."
+        "content": "tibiarise is an alternative and independent fansite. Tibia and CipSoft are registered trademarks of CipSoft GmbH. All Tibia graphics, images and items displayed on this platform are protected intellectual property of CipSoft GmbH or their respective owners."
       },
       {
         "title": "4. Limitation of liability",
-        "content": "TibiaRise tools, the website and the Companion are provided 'as is', without express or implied warranties of continuous accuracy. We are not responsible for in-game losses, discrepancies in loot splits arranged among players, CipSoft's decisions, or issues arising from calculation errors in the tools."
+        "content": "tibiarise tools, the website and the Companion are provided 'as is', without express or implied warranties of continuous accuracy. We are not responsible for in-game losses, discrepancies in loot splits arranged among players, CipSoft's decisions, or issues arising from calculation errors in the tools."
       },
       {
         "title": "5. Profile photos and banners",
@@ -2730,7 +2730,7 @@
       },
       {
         "title": "6. Companion app",
-        "content": "TibiaRise Companion is an unofficial Windows app. It does not open, read or change the Tibia process. It looks at the client's auto-screenshot folder, at Party Hunt Analyser text you copy, and — when Party Live is on — at the Tibia window title, as the taskbar does. Screenshot images stay on your PC; only the event facts described in the Privacy Policy are sent. Use of the app next to the Tibia client remains subject to CipSoft's rules."
+        "content": "tibiarise Companion is an unofficial Windows app. It does not open, read or change the Tibia process. It looks at the client's auto-screenshot folder, at Party Hunt Analyser text you copy, and — when Party Live is on — at the Tibia window title, as the taskbar does. Screenshot images stay on your PC; only the event facts described in the Privacy Policy are sent. Use of the app next to the Tibia client remains subject to CipSoft's rules."
       },
       {
         "title": "7. Changes to the terms",
@@ -2738,21 +2738,21 @@
       },
       {
         "title": "8. Identification",
-        "content": "TibiaRise is operated by Zoltraak Labs, CNPJ 48.598.362/0001-62. Contact: contact@tibiarise.app."
+        "content": "tibiarise is operated by Zoltraak Labs, CNPJ 48.598.362/0001-62. Contact: contact@tibiarise.app."
       }
     ]
   },
   "CodeSigningPolicy": {
     "title": "Code signing policy",
     "updatedAt": "Last updated: December 19, 2026",
-    "introduction": "This page is the TibiaRise code signing policy. It covers the Windows installer of the TibiaRise Companion, which is built from this project's source repository.",
+    "introduction": "This page is the tibiarise code signing policy. It covers the Windows installer of the tibiarise Companion, which is built from this project's source repository.",
     "provider": {
       "title": "Signing provider",
       "content": "Free code signing provided by <signpathIo>SignPath.io</signpathIo>, certificate by <signpathFoundation>SignPath Foundation</signpathFoundation>."
     },
     "signed": {
       "title": "What is signed",
-      "content": "TibiaRise is applying to SignPath Foundation so that Companion installers built automatically from this repository can be signed. Each signing request is approved by an approver listed below. Only binaries built from this project's own source are submitted for signing. Published installers may still be unsigned until that process is in place."
+      "content": "tibiarise is applying to SignPath Foundation so that Companion installers built automatically from this repository can be signed. Each signing request is approved by an approver listed below. Only binaries built from this project's own source are submitted for signing. Published installers may still be unsigned until that process is in place."
     },
     "roles": {
       "title": "Team roles",
@@ -2762,7 +2762,7 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "content": "The TibiaRise privacy policy is published at <privacy>https://tibiarise.app/en/privacy</privacy>."
+      "content": "The tibiarise privacy policy is published at <privacy>https://tibiarise.app/en/privacy</privacy>."
     }
   },
   "Charms": {
@@ -2881,26 +2881,26 @@
       "regionLabel": "Partnership",
       "sponsoredLabel": "Partner",
       "availableLabel": "Partner",
-      "houseHeadline": "Grow with the TibiaRise community",
+      "houseHeadline": "Grow with the tibiarise community",
       "houseDescription": "Relevant Tibia services can reach players here without intrusive ads or tracking-heavy networks.",
       "houseCta": "Partner with us"
     },
     "page": {
-      "metaTitle": "Partner with TibiaRise",
-      "metaDescription": "Build a relevant, respectful partnership with the TibiaRise player community.",
-      "eyebrow": "TibiaRise partnerships",
+      "metaTitle": "Partner with tibiarise",
+      "metaDescription": "Build a relevant, respectful partnership with the tibiarise player community.",
+      "eyebrow": "tibiarise partnerships",
       "title": "Useful partnerships, never noisy ads.",
-      "description": "A space for services that genuinely help Tibia players. Every partnership is reviewed, clearly labeled and designed by TibiaRise.",
+      "description": "A space for services that genuinely help Tibia players. Every partnership is reviewed, clearly labeled and designed by tibiarise.",
       "principlesTitle": "How it works",
       "principles": [
         "One restrained placement per eligible public page.",
-        "Clear disclosure and TibiaRise-controlled presentation.",
+        "Clear disclosure and tibiarise-controlled presentation.",
         "Relevant, reputable Tibia services only.",
         "No pop-ups, autoplay, deceptive controls, or ad-network profiling."
       ],
       "formatLabel": "Native format",
       "formatTitle": "How the card looks",
-      "formatDescription": "One placement per eligible public page, with layout and Portuguese, English and Spanish translation handled by TibiaRise.",
+      "formatDescription": "One placement per eligible public page, with layout and Portuguese, English and Spanish translation handled by tibiarise.",
       "contactCta": "Discuss a partnership",
       "cardPreview": {
         "label": "PARTNER",
@@ -2933,8 +2933,8 @@
     "xpYesterday": "XP yesterday",
     "latestAchievement": "Latest achievement",
     "achievementName": "{name} · {tier}",
-    "pageTitle": "{name}'s overlay · TibiaRise",
-    "builderTitle": "Stream studio · TibiaRise",
+    "pageTitle": "{name}'s overlay · tibiarise",
+    "builderTitle": "Stream studio · tibiarise",
     "previewEmpty": "Pick a character with tracked history to preview it with real data.",
     "alerts": {
       "heading": {
@@ -2948,7 +2948,7 @@
         "DEATH_PVE": "Died",
         "DEATH_PVP": "Died in PvP"
       },
-      "source": "via TibiaRise Companion",
+      "source": "via tibiarise Companion",
       "queued": "+{count} queued"
     },
     "chat": {
@@ -2972,9 +2972,9 @@
     "emptyRecord": "No record yet. It shows after the first tracked XP day."
   },
   "LoginPage": {
-    "metaTitle": "Sign in · TibiaRise",
+    "metaTitle": "Sign in · tibiarise",
     "eyebrow": "My account",
-    "title": "Sign in to TibiaRise",
+    "title": "Sign in to tibiarise",
     "description": "Your account keeps what's yours: hunts, parties and your stream overlay.",
     "perks": {
       "profit": "Profit Manager with the real profit of each hunt",
@@ -3016,7 +3016,7 @@
     "streak": "streak",
     "days": "{n, plural, one {# day} other {# days}}",
     "nextLevel": "next level",
-    "flavor": "{days, plural, one {# server save} other {# server saves}} tracked on TibiaRise"
+    "flavor": "{days, plural, one {# server save} other {# server saves}} tracked on tibiarise"
   },
   "RiseCardPage": {
     "title": "{name}'s RiseCard",
@@ -3029,7 +3029,7 @@
     },
     "rarityHint": "The frame follows the character's top achievement, from Novice to Legendary.",
     "meta": {
-      "title": "{name}'s RiseCard | TibiaRise",
+      "title": "{name}'s RiseCard | tibiarise",
       "description": "{name}'s level, record and streak on a holographic card to share."
     },
     "actions": {
@@ -3063,7 +3063,7 @@
       "size": "Signature size",
       "banner": "Banner 1200×300",
       "forum": "Forum 468×60",
-      "alt": "{name}'s TibiaRise signature",
+      "alt": "{name}'s tibiarise signature",
       "hint": "The image redraws on every highscore refresh, about once an hour."
     },
     "profile": {
@@ -3076,8 +3076,8 @@
   },
   "AchievementsPage": {
     "meta": {
-      "title": "{name}'s achievements | TibiaRise",
-      "description": "Achievements, tiers and frame of {name} on TibiaRise."
+      "title": "{name}'s achievements | tibiarise",
+      "description": "Achievements, tiers and frame of {name} on tibiarise."
     },
     "breadcrumb": "Achievements",
     "hero": {
@@ -3229,19 +3229,19 @@
   },
   "CompanionLanding": {
     "meta": {
-      "title": "TibiaRise Companion: your Tibia, tracked for you",
+      "title": "tibiarise Companion: your Tibia, tracked for you",
       "description": "A free Windows app with Mirrors, Timers and Snap on top of Tibia, a profile timeline, stream alerts and saved hunts. It never sends keys to the game."
     },
     "hero": {
       "eyebrow": "New in 0.4: Mirrors, Timers and Snap",
       "title": "You play.",
-      "titleAccent": "TibiaRise keeps score.",
-      "subtitle": "Cooldowns next to your character, timers on the same key as the spell, and screenshots with a hotkey. Every level, boss and achievement, TibiaRise counts on its own.",
+      "titleAccent": "tibiarise keeps score.",
+      "subtitle": "Cooldowns next to your character, timers on the same key as the spell, and screenshots with a hotkey. Every level, boss and achievement, tibiarise counts on its own.",
       "download": "Download for Windows",
       "watch": "Watch in 29 seconds",
       "note": "Free · Windows 10 and 11 · never sends keys to Tibia"
     },
-    "signing": "TibiaRise will use SignPath Foundation for code signing. Current Companion installers are not signed. <policy>Code signing policy</policy>",
+    "signing": "tibiarise will use SignPath Foundation for code signing. Current Companion installers are not signed. <policy>Code signing policy</policy>",
     "inGame": {
       "eyebrow": "On the game screen",
       "title": "What matters, next to your character.",
@@ -3289,7 +3289,7 @@
       "items": [
         {
           "title": "Download and install",
-          "text": "It installs for your Windows user only, without admin rights. If Windows says “Windows protected your PC”, click More info, then Run anyway: the installer isn't code-signed yet. TibiaRise will use SignPath Foundation for code signing."
+          "text": "It installs for your Windows user only, without admin rights. If Windows says “Windows protected your PC”, click More info, then Run anyway: the installer isn't code-signed yet. tibiarise will use SignPath Foundation for code signing."
         },
         {
           "title": "Type the code",
@@ -3377,7 +3377,7 @@
         },
         {
           "q": "Is it against Tibia's rules?",
-          "a": "Tibia's rules forbid using unofficial software to play or to manipulate the client. The Companion doesn't play, automate anything or touch the client: mirrors only show what is already on your screen, and timers only start when you press the key. TibiaRise isn't affiliated with CipSoft and doesn't speak for it: when in doubt, the official rules always come first."
+          "a": "Tibia's rules forbid using unofficial software to play or to manipulate the client. The Companion doesn't play, automate anything or touch the client: mirrors only show what is already on your screen, and timers only start when you press the key. tibiarise isn't affiliated with CipSoft and doesn't speak for it: when in doubt, the official rules always come first."
         },
         {
           "q": "Can I get banned for using it?",
@@ -3392,7 +3392,7 @@
       "general": [
         {
           "q": "Why does Windows show a warning when I install it?",
-          "a": "The installer isn't code-signed yet, so SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway. TibiaRise will use SignPath Foundation for code signing; see the Code signing policy."
+          "a": "The installer isn't code-signed yet, so SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway. tibiarise will use SignPath Foundation for code signing; see the Code signing policy."
         },
         {
           "q": "Does it work on Mac or Linux?",
@@ -3420,7 +3420,7 @@
         },
         {
           "q": "How much does it cost?",
-          "a": "Nothing. The Companion is free, like the rest of TibiaRise."
+          "a": "Nothing. The Companion is free, like the rest of tibiarise."
         }
       ]
     },
@@ -3432,8 +3432,8 @@
   },
   "StreamersLanding": {
     "meta": {
-      "title": "TibiaRise for Streamers: a Tibia overlay for OBS",
-      "description": "Free OBS overlay with level, stream goal, achievements, record and your last hunt. Real-time level up, boss and achievement alerts with the TibiaRise Companion."
+      "title": "tibiarise for Streamers: a Tibia overlay for OBS",
+      "description": "Free OBS overlay with level, stream goal, achievements, record and your last hunt. Real-time level up, boss and achievement alerts with the tibiarise Companion."
     },
     "hero": {
       "eyebrow": "For Streamers",
@@ -3491,7 +3491,7 @@
         },
         "color": {
           "title": "Any colour",
-          "text": "Your vocation colour, TibiaRise colours or your brand's hex."
+          "text": "Your vocation colour, tibiarise colours or your brand's hex."
         },
         "goal": {
           "title": "Background your way",
@@ -3658,7 +3658,7 @@
       "failed": "Could not save the egg. Try again."
     },
     "welcome": {
-      "eyebrow": "Welcome to TibiaRise",
+      "eyebrow": "Welcome to tibiarise",
       "title": "Pick your egg",
       "faisca": "Hi, I'm the Faísca. After every server save I gather the XP left in the air and hatch eggs with it. Pick one: it hatches when you verify one of your characters."
     },
@@ -3935,7 +3935,7 @@
       "submit": "See my year",
       "submitting": "Building your year…",
       "errorShort": "Enter at least 2 characters.",
-      "note": "We only use what TibiaRise already recorded for that character.",
+      "note": "We only use what tibiarise already recorded for that character.",
       "hint": "Build the recap here. The search in the header opens the profile.",
       "example": {
         "kicker": "Example",
@@ -3951,7 +3951,7 @@
     },
     "notFound": {
       "title": "No character named {name}",
-      "description": "TibiaRise has no record of that name. Check the spelling and try again.",
+      "description": "tibiarise has no record of that name. Check the spelling and try again.",
       "action": "Try another name"
     },
     "empty": {
@@ -3983,7 +3983,7 @@
       "tracking": {
         "kicker": "The start",
         "lead": "Every story starts somewhere. This one starts on",
-        "line": "That is when TibiaRise began tracking {name}. The numbers count from that day."
+        "line": "That is when tibiarise began tracking {name}. The numbers count from that day."
       },
       "xp": {
         "kicker": "Experience",
@@ -4016,7 +4016,7 @@
         "lead": "Nobody levels alone. By XP gained this year, {name} placed",
         "figure": "#{place}",
         "figureTop": "Top {percent}%",
-        "line": "among {total} characters TibiaRise tracks on {world}.",
+        "line": "among {total} characters tibiarise tracks on {world}.",
         "vocation": "Among {family, select, knight {knights} paladin {paladins} sorcerer {sorcerers} druid {druids} other {monks}} only: #{place} of {total}."
       },
       "activeDays": {
@@ -4090,7 +4090,7 @@
         "line": "{count, plural, one {badge unlocked} other {badges unlocked}}.",
         "item": "{name} ({tier})",
         "names": "Among them: {names}.",
-        "lead": "On TibiaRise, the year also earned"
+        "lead": "On tibiarise, the year also earned"
       },
       "persona": {
         "kicker": "Profile of the year",
@@ -4134,7 +4134,7 @@
         "Experience: counted by hunting day, the day before the server save that recorded the gain.",
         "Days without a record: when days are missing, the whole gain lands on the day the record closed. That day never becomes the best day.",
         "Levels: counted from the last record before 1 January. With no earlier record, from the first one in 2026.",
-        "Ranking: compares the year's XP among the characters TibiaRise tracks on the same world. Updates every 6 hours.",
+        "Ranking: compares the year's XP among the characters tibiarise tracks on the same world. Updates every 6 hours.",
         "Profile of the year: comes from fixed rules over the numbers on the cards.",
         "Bosses, achievements, skills and treasures: read by the companion from game screens.",
         "Hunts: only from parties the character belongs to today. If the analyser was saved, the character has to be on its list. Hunts, profit and deaths follow the character's privacy settings."
@@ -4213,9 +4213,9 @@
       "loadMore": "Load more",
       "note": "Characters you follow come first. Unverified characters stay visible, without the badge.",
       "meta": {
-        "followers": "{name}'s followers | TibiaRise",
-        "following": "Who {name} follows | TibiaRise",
-        "description": "Followers and who {name} follows on TibiaRise."
+        "followers": "{name}'s followers | tibiarise",
+        "following": "Who {name} follows | tibiarise",
+        "description": "Followers and who {name} follows on tibiarise."
       }
     },
     "feed": {

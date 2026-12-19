@@ -1,7 +1,7 @@
-//! What the TibiaRise Companion does, without the desktop shell.
+//! What the tibiarise Companion does, without the desktop shell.
 //!
 //! It never touches the Tibia process: it reads the screenshots the client
-//! saves and text the player copies, and talks to TibiaRise.
+//! saves and text the player copies, and talks to tibiarise.
 
 pub mod api;
 pub mod backfill;

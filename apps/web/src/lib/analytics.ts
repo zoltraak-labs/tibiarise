@@ -8,7 +8,7 @@ import {
 } from "@/lib/analytics-consent";
 
 /**
- * Every product event TibiaRise sends, with its properties. Names are
+ * Every product event tibiarise sends, with its properties. Names are
  * object_action in snake_case. Properties never hold an email, a character
  * name or an overlay token.
  */

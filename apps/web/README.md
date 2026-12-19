@@ -1,14 +1,14 @@
-## TibiaRise Frontend Documentation
+## tibiarise Frontend Documentation
 
 ### Overview
 
-TibiaRise is a web application built for Tibia players to track their in-game progress. The frontend is a modern, fast, and scalable application built with Next.js and a comprehensive set of libraries to provide a smooth user experience. This document outlines the key aspects of the frontend architecture and development practices.
+tibiarise is a web application built for Tibia players to track their in-game progress. The frontend is a modern, fast, and scalable application built with Next.js and a comprehensive set of libraries to provide a smooth user experience. This document outlines the key aspects of the frontend architecture and development practices.
 
 ***
 
 ### 1. Technology Stack
 
-The TibiaRise frontend is built using the following core technologies:
+The tibiarise frontend is built using the following core technologies:
 
 * **Framework**: **Next.js 15** (with App Router) for server-side rendering, routing, and a component-based architecture.
 * **Language**: **TypeScript** for type-safe code.

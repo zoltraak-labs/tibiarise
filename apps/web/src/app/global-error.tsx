@@ -8,23 +8,23 @@ import "./globals.css";
 const COPY = {
   pt: {
     title: "Algo deu errado",
-    description: "Algo quebrou ao carregar o TibiaRise. Tente de novo.",
+    description: "Algo quebrou ao carregar o tibiarise. Tente de novo.",
     retry: "Tentar novamente",
   },
   en: {
     title: "Something went wrong",
-    description: "Something broke while loading TibiaRise. Try again.",
+    description: "Something broke while loading tibiarise. Try again.",
     retry: "Try again",
   },
   es: {
     title: "Algo salió mal",
-    description: "Algo falló al cargar TibiaRise. Inténtalo de nuevo.",
+    description: "Algo falló al cargar tibiarise. Inténtalo de nuevo.",
     retry: "Intentar de nuevo",
   },
   pl: {
     title: "Coś poszło nie tak",
     description:
-      "Coś się zepsuło podczas ładowania TibiaRise. Spróbuj ponownie.",
+      "Coś się zepsuło podczas ładowania tibiarise. Spróbuj ponownie.",
     retry: "Spróbuj ponownie",
   },
 } as const;
@@ -56,7 +56,7 @@ export default function GlobalError({
   return (
     <html lang={locale} className="dark">
       <body className="bg-paper font-sans text-ink">
-        <title>{`${copy.title} · TibiaRise`}</title>
+        <title>{`${copy.title} · tibiarise`}</title>
         <main className="flex min-h-dvh items-center justify-center px-4">
           <div
             role="alert"

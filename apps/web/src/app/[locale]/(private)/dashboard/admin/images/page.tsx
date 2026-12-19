@@ -5,7 +5,7 @@ import { getAdminEmail } from "@/lib/admin";
 import { listModerationQueue } from "@/services/character-images/moderation";
 
 export const metadata: Metadata = {
-  title: "Image moderation · TibiaRise",
+  title: "Image moderation · tibiarise",
   robots: { index: false, follow: false },
 };
 

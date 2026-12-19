@@ -23,7 +23,7 @@ export async function getCreatureDetails(
       `https://tibiawiki.dev/api/creatures/${encodeURIComponent(titleCaseName)}`,
       {
         headers: {
-          "User-Agent": "TibiaRise/1.0",
+          "User-Agent": "tibiarise/1.0",
         },
         next: { revalidate: 3600 }, // Cache for 1 hour
       },

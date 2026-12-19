@@ -35,7 +35,7 @@ export default function OfflinePage() {
           <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-paper-3">
             <Image
               src="/icons/icon-192x192.png"
-              alt="TibiaRise"
+              alt="tibiarise"
               width={56}
               height={56}
               priority

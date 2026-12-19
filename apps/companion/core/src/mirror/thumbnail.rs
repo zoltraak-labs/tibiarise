@@ -280,7 +280,7 @@ mod tests {
         assert!(is_tibia_title("Tibia"));
         assert!(is_tibia_title("Tibia - Eldra"));
         // Our own window and look-alikes are not the client.
-        assert!(!is_tibia_title("TibiaRise Companion"));
+        assert!(!is_tibia_title("tibiarise Companion"));
         assert!(!is_tibia_title("Tibiavision"));
         assert!(!is_tibia_title("Tibia Wiki - Google Chrome"));
         assert!(!is_tibia_title(""));

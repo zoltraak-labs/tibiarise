@@ -129,7 +129,7 @@ export function Status({ state, onState }: Props) {
       <nav className="sidebar" aria-label="Seções">
         <div className="sidebar-brand">
           <Mark />
-          <span>TibiaRise</span>
+          <span>tibiarise</span>
         </div>
         {PAGES.filter((item) => item.id !== "party" || partyLive).map(
           (item) => (

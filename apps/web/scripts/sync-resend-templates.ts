@@ -13,7 +13,7 @@ const apiKey = process.env.RESEND_API_KEY;
 if (!apiKey) throw new Error("RESEND_API_KEY is required");
 
 const from =
-  process.env.AUTH_EMAIL_FROM ?? "TibiaRise <no-reply@tibiarise.app>";
+  process.env.AUTH_EMAIL_FROM ?? "tibiarise <no-reply@tibiarise.app>";
 
 async function resend(method: string, path: string, body?: unknown) {
   const res = await fetch(`https://api.resend.com${path}`, {

@@ -228,7 +228,7 @@ export function getSeoContractPublicParty(slug: string) {
     name: isThin ? "SEO Thin Party" : "SEO Contract Party",
     description: isThin
       ? "Short party."
-      : "A public Tibia party tracking coordinated hunts and member progress with TibiaRise.",
+      : "A public Tibia party tracking coordinated hunts and member progress with tibiarise.",
     slug,
     createdAt,
     privateOwnerEmail: SEO_CONTRACT_PARTY_PRIVATE_EMAIL,

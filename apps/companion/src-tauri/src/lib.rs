@@ -1,5 +1,5 @@
-//! TibiaRise Companion: a tray app that sends the events the Tibia client
-//! captures in its auto screenshots to the player's TibiaRise profile.
+//! tibiarise Companion: a tray app that sends the events the Tibia client
+//! captures in its auto screenshots to the player's tibiarise profile.
 
 mod commands;
 mod hotkeys;
@@ -60,7 +60,7 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     )?;
 
     let mut tray = TrayIconBuilder::with_id("main")
-        .tooltip("TibiaRise Companion")
+        .tooltip("tibiarise Companion")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| {
@@ -258,5 +258,5 @@ pub fn run() {
             commands::mirror_draw,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running TibiaRise Companion");
+        .expect("error while running tibiarise Companion");
 }

@@ -1,5 +1,5 @@
 /**
- * The TibiaRise symbol for the dark companion windows: two paper squares on
+ * The tibiarise symbol for the dark companion windows: two paper squares on
  * the ground and one stepped up in light indigo. Same drawing as
  * packages/ui Logo (tone "dark") and apps/web/public/mark.svg.
  */

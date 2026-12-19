@@ -32,7 +32,7 @@ export async function generateMetadata({
     path: `/party/${party?.slug ?? slug}`,
     title: party
       ? t("meta.title", { name: party.name })
-      : `${t("notFound.title")} | TibiaRise`,
+      : `${t("notFound.title")} | tibiarise`,
     description:
       party?.description ??
       (party ? t("drops.aboutDescription") : t("notFound.description")),

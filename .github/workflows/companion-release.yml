@@ -93,7 +93,7 @@ jobs:
         run: |
           node -e '
             const e = process.env;
-            const signCommand = `artifact-signing-cli -e ${e.AZURE_SIGNING_ENDPOINT} -a ${e.AZURE_SIGNING_ACCOUNT} -c ${e.AZURE_SIGNING_PROFILE} -d "TibiaRise Companion" %1`;
+            const signCommand = `artifact-signing-cli -e ${e.AZURE_SIGNING_ENDPOINT} -a ${e.AZURE_SIGNING_ACCOUNT} -c ${e.AZURE_SIGNING_PROFILE} -d "tibiarise Companion" %1`;
             require("fs").writeFileSync(
               "apps/companion/src-tauri/tauri.signing.conf.json",
               JSON.stringify({ bundle: { windows: { signCommand } } }),
@@ -125,8 +125,8 @@ jobs:
           projectPath: apps/companion
           args: --bundles nsis ${{ steps.signing.outputs.enabled == 'true' && '--config src-tauri/tauri.signing.conf.json' || '' }}
           tagName: companion-v__VERSION__
-          releaseName: TibiaRise Companion v__VERSION__
-          releaseBody: ${{ steps.signing.outputs.enabled == 'true' && 'Windows installer for TibiaRise Companion.' || 'Windows installer for TibiaRise Companion. It is not code-signed, so Windows SmartScreen shows a warning on first run.' }}
+          releaseName: tibiarise Companion v__VERSION__
+          releaseBody: ${{ steps.signing.outputs.enabled == 'true' && 'Windows installer for tibiarise Companion.' || 'Windows installer for tibiarise Companion. It is not code-signed, so Windows SmartScreen shows a warning on first run.' }}
           releaseDraft: true
           prerelease: false
 

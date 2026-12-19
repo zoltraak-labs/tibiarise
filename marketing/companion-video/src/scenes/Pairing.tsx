@@ -96,7 +96,7 @@ export const Pairing: React.FC<{ copy: Copy }> = ({ copy }) => {
               flex: 1,
             }}
           >
-            TibiaRise Companion
+            tibiarise Companion
           </span>
           <Icon name="minus" size={20} color={C.muted} />
           <Icon name="x" size={20} color={C.muted} />

@@ -90,7 +90,7 @@ export const Intro: React.FC<{ copy: Copy }> = ({ copy }) => {
           stagger={4}
           size={132}
           lineHeight={1.12}
-          accent={["TibiaRise"]}
+          accent={["tibiarise"]}
         />
       </div>
     </AbsoluteFill>

@@ -1,6 +1,6 @@
 # tibiarise — identidade visual
 
-Fonte: PDF «TibiaRise · identidade visual Versão 1 · dez 2026» e `DESIGN.md`. O desenho canônico do logo está em `packages/ui/src/components/Logo.tsx`. O favicon SVG é `apps/web/public/mark.svg`.
+Fonte: PDF «tibiarise · identidade visual Versão 1 · dez 2026» e `DESIGN.md`. O desenho canônico do logo está em `packages/ui/src/components/Logo.tsx`. O favicon SVG é `apps/web/public/mark.svg`.
 
 A marca troca o R com faísca no quadrado índigo por três quadrados: dois no chão e um que sobe. Calma e precisa, do favicon ao overlay da live.
 

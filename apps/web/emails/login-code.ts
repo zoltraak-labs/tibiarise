@@ -10,9 +10,9 @@ export const loginCodeTemplateAlias = (locale: EmailLocale) =>
   `login-code-${locale}`;
 
 export const loginCodeSubject: Record<EmailLocale, string> = {
-  en: "Your TibiaRise sign-in code",
-  pt: "Seu código de acesso ao TibiaRise",
-  es: "Tu código de acceso a TibiaRise",
+  en: "Your tibiarise sign-in code",
+  pt: "Seu código de acesso ao tibiarise",
+  es: "Tu código de acceso a tibiarise",
 };
 
 const COPY: Record<
@@ -29,7 +29,7 @@ const COPY: Record<
   en: {
     preheader: "Use this code to sign in. It expires in 10 minutes.",
     title: "Your sign-in code",
-    intro: "Enter this code on the TibiaRise login page to continue.",
+    intro: "Enter this code on the tibiarise login page to continue.",
     expires: "It expires in 10 minutes and works only once.",
     ignore:
       "Didn't ask for it? You can safely ignore this email. Nobody can sign in without the code.",
@@ -38,7 +38,7 @@ const COPY: Record<
   pt: {
     preheader: "Use este código para entrar. Ele expira em 10 minutos.",
     title: "Seu código de acesso",
-    intro: "Digite este código na página de login do TibiaRise para continuar.",
+    intro: "Digite este código na página de login do tibiarise para continuar.",
     expires: "Ele expira em 10 minutos e só vale uma vez.",
     ignore:
       "Não pediu? Pode ignorar este e-mail. Ninguém consegue entrar sem o código.",
@@ -48,7 +48,7 @@ const COPY: Record<
     preheader: "Usa este código para entrar. Expira en 10 minutos.",
     title: "Tu código de acceso",
     intro:
-      "Introduce este código en la página de inicio de sesión de TibiaRise para continuar.",
+      "Introduce este código en la página de inicio de sesión de tibiarise para continuar.",
     expires: "Expira en 10 minutos y solo sirve una vez.",
     ignore:
       "¿No lo pediste? Puedes ignorar este correo. Nadie puede entrar sin el código.",

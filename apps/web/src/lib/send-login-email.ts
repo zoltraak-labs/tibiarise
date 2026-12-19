@@ -30,7 +30,7 @@ export async function sendLoginCodeEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.AUTH_EMAIL_FROM ?? "TibiaRise <no-reply@tibiarise.app>",
+      from: process.env.AUTH_EMAIL_FROM ?? "tibiarise <no-reply@tibiarise.app>",
       to,
       subject: `${code} · ${loginCodeSubject[locale]}`,
       template: {

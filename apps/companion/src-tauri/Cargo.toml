@@ -1,6 +1,6 @@
 [package]
 name = "tibiarise-companion"
-description = "TibiaRise Companion"
+description = "tibiarise Companion"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

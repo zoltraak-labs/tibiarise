@@ -15,7 +15,7 @@ export const Default: Story = {
     <div className="w-[300px]">
       <div className="space-y-1">
         <h4 className="text-sm font-medium leading-none text-ink">
-          TibiaRise App
+          tibiarise App
         </h4>
         <p className="text-xs text-ink-3">
           An open-source companion dashboard for Tibia.

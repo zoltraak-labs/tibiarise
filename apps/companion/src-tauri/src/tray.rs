@@ -147,7 +147,7 @@ fn refresh_now(app: &AppHandle) {
     }
     let _ = handles.status.set_text(&status);
     let _ = handles.pause.set_text(pause);
-    let _ = handles.tray.set_tooltip(Some(format!("TibiaRise Companion · {status}")));
+    let _ = handles.tray.set_tooltip(Some(format!("tibiarise Companion · {status}")));
     // The pet, or the brand mark when there is none, it is off, or its art
     // is missing.
     let icon = strip

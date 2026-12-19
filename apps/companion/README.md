@@ -1,6 +1,6 @@
-# TibiaRise Companion
+# tibiarise Companion
 
-A small Windows tray app that sends what happens in your game to your TibiaRise profile:
+A small Windows tray app that sends what happens in your game to your tibiarise profile:
 
 - **Achievements, bestiary, bosses, level and skill ups, deaths and treasures.** It reads them from the screenshots the Tibia client saves on its own.
 - **Party hunts.** When you copy the Party Hunt Analyser, it asks if you want to save the session to one of your parties.
@@ -22,7 +22,7 @@ It never opens, reads or changes the Tibia process. It only looks at the screens
 
 1. Open the app. It shows an 8-character code.
 2. On tibiarise.app, go to **My account › Companion** and type the code. It expires in 10 minutes. The app asks for a new one on its own.
-3. Only characters you have **verified** on TibiaRise get events. Events for other characters are skipped, and the app tells you which ones.
+3. Only characters you have **verified** on tibiarise get events. Events for other characters are skipped, and the app tells you which ones.
 
 ## Turn on Auto Screenshots in Tibia
 
@@ -73,7 +73,7 @@ Take the screenshot in Tibia as usual, then press the Snap hotkey (default `Ctrl
 
 Off by default. The site says whether it is on for a player in `GET /api/companion/me` (`features.partyLive`), from the PostHog flag `companion-party-live`. Without the flag, with no PostHog key, or when PostHog does not answer, it is off: the page and the tile are hidden, no heartbeat is sent, no party is read and no overlay opens. The app asks again every 10 minutes.
 
-Pick a party in the Party Live card. Each member's companion tells TibiaRise whether Tibia is logged in and as which character (read from the window title, `Tibia - Eldra`). A change is sent at once and a keepalive every 30 seconds; the party is read every 10 seconds, and only while the overlay, the alert sound or the app window is on. The site sets both paces in its answers (`nextMs`), can pause Party Live for every app (`Retry-After`), and can move these requests to the Party Live service (`liveUrl`, see `apps/live`). A drop plays a sound after the tolerance you set (3 s by default). "Avisar que estou online" turns your own heartbeat off. A drop that leaves the window title unchanged cannot be seen.
+Pick a party in the Party Live card. Each member's companion tells tibiarise whether Tibia is logged in and as which character (read from the window title, `Tibia - Eldra`). A change is sent at once and a keepalive every 30 seconds; the party is read every 10 seconds, and only while the overlay, the alert sound or the app window is on. The site sets both paces in its answers (`nextMs`), can pause Party Live for every app (`Retry-After`), and can move these requests to the Party Live service (`liveUrl`, see `apps/live`). A drop plays a sound after the tolerance you set (3 s by default). "Avisar que estou online" turns your own heartbeat off. A drop that leaves the window title unchanged cannot be seen.
 
 ### Timers
 

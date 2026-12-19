@@ -285,7 +285,7 @@ mod tests {
         assert_eq!(character_from_title("Tibia - Kael Thorn ").as_deref(), Some("Kael Thorn"));
         assert_eq!(character_from_title("Tibia"), None);
         assert_eq!(character_from_title("Tibia - "), None);
-        assert_eq!(character_from_title("TibiaRise Companion"), None);
+        assert_eq!(character_from_title("tibiarise Companion"), None);
     }
 
     #[test]

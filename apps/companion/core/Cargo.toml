@@ -1,6 +1,6 @@
 [package]
 name = "tibiarise-companion-core"
-description = "What the TibiaRise Companion does, without the desktop shell"
+description = "What the tibiarise Companion does, without the desktop shell"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

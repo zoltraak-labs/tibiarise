@@ -3,7 +3,7 @@ import { knownLocale } from "@/lib/login-events";
 export type SiteSurface = "site" | "dashboard" | "studio";
 
 /**
- * Which part of TibiaRise a page belongs to, from its path: the public site,
+ * Which part of tibiarise a page belongs to, from its path: the public site,
  * the signed-in dashboard, or the stream studio. Registered on every event so
  * a chart can be split by surface without parsing URLs.
  */

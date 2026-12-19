@@ -48,7 +48,7 @@ export function PwaInstallBanner() {
         <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-paper-3">
           <Image
             src="/icons/icon-192x192.png"
-            alt="TibiaRise icon"
+            alt="tibiarise icon"
             width={40}
             height={40}
             className="rounded-lg"
@@ -57,7 +57,7 @@ export function PwaInstallBanner() {
 
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-medium text-ink">
-            Instalar TibiaRise
+            Instalar tibiarise
           </h2>
           <p className="truncate text-xs text-ink-2">
             Acesse direto da sua tela inicial e use offline

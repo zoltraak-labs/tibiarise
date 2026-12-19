@@ -28,7 +28,7 @@ export function PwaInstallButton({
       type="button"
       onClick={() => install()}
       className={`${baseStyles} ${variantStyles} ${className}`}
-      title="Instalar TibiaRise no seu dispositivo"
+      title="Instalar tibiarise no seu dispositivo"
     >
       <DownloadSimple size={14} weight="bold" />
       <span>Instalar App</span>

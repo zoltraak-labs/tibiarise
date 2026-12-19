@@ -36,7 +36,7 @@ export async function generateMetadata({
   return buildLocalizedMetadata({
     locale,
     path: "/code-signing",
-    title: `${t("title")} | TibiaRise`,
+    title: `${t("title")} | tibiarise`,
     description: t("introduction"),
   });
 }

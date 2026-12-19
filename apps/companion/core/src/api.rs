@@ -1,4 +1,4 @@
-//! The TibiaRise companion API.
+//! The tibiarise companion API.
 
 use std::time::Duration;
 

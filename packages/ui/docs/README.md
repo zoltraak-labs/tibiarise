@@ -1,6 +1,6 @@
-# TibiaRise — Design System
+# tibiarise — Design System
 
-A complete visual identity and component system for **TibiaRise**, a tracking and analytics tool for serious [Tibia](https://www.tibia.com) players. The product logs daily exp progression, hunt efficiency and server rankings — and the brand exists to feel **precise, trusted, and unlike anything else in the ecosystem** (which skews dark-navy, neon, and pixel-art gaming).
+A complete visual identity and component system for **tibiarise**, a tracking and analytics tool for serious [Tibia](https://www.tibia.com) players. The product logs daily exp progression, hunt efficiency and server rankings — and the brand exists to feel **precise, trusted, and unlike anything else in the ecosystem** (which skews dark-navy, neon, and pixel-art gaming).
 
 > "Track your character's daily exp progression, analyse hunt efficiency across sessions and see exactly where you stand on your server — with no noise, no filler."
 
@@ -12,7 +12,7 @@ A complete visual identity and component system for **TibiaRise**, a tracking an
 
 ---
 
-## CONTENT FUNDAMENTALS — how TibiaRise writes
+## CONTENT FUNDAMENTALS — how tibiarise writes
 
 The voice is **Precise · Personal · Calm · Useful**. Copy reads like a competent teammate stating facts, not a marketer.
 
@@ -49,7 +49,7 @@ The voice is **Precise · Personal · Calm · Useful**. Copy reads like a compet
 
 **Color**
 
-- Neutrals are **warm**, not grey: ink (`#16120E`) through paper (`#F6F4F0`). **The page background is always Paper — never pure `#FFFFFF`, never dark navy.** The warmth is what separates TibiaRise from generic SaaS.
+- Neutrals are **warm**, not grey: ink (`#16120E`) through paper (`#F6F4F0`). **The page background is always Paper — never pure `#FFFFFF`, never dark navy.** The warmth is what separates tibiarise from generic SaaS.
 - A **single accent: Sage `#4A6741`.** Used _once per view_ — the wordmark "rise", the mark's arrow, one primary CTA, and positive data. Never two sage elements competing.
 - **Terracotta `#A05040` is data-only** — negative deltas and errors. Never decorative, never branding.
 - No other hues. Never mix sage with blue, gold, or red as a secondary accent.
@@ -78,7 +78,7 @@ The voice is **Precise · Personal · Calm · Useful**. Copy reads like a compet
 
 ## ICONOGRAPHY
 
-TibiaRise is **deliberately icon-light** — this is part of the identity.
+tibiarise is **deliberately icon-light** — this is part of the identity.
 
 - **The directional arrows `↑` / `↓` (Unicode U+2191 / U+2193) are the core icon language.** They prefix deltas, badges, banners and voice examples — sage `↑` for gains, terracotta `↓` for losses. Use these literal glyphs, set in DM Mono, rather than an icon library wherever a direction is implied.
 - **The brand mark** is the three-square symbol in `src/components/Logo.tsx`. It is reserved for the logo — **never reused as a decorative UI icon.**

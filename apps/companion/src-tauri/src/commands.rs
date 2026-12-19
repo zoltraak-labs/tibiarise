@@ -186,7 +186,7 @@ pub fn dismiss_hunt(app: App, handle: AppHandle) {
     crate::windows::close_hunt_popup(&handle);
 }
 
-/// Opens a TibiaRise page (a path like `/dashboard/companion`) in the browser.
+/// Opens a tibiarise page (a path like `/dashboard/companion`) in the browser.
 #[tauri::command]
 pub fn open_site(app: App, handle: AppHandle, path: String) {
     let path = if path.starts_with('/') { path } else { format!("/{path}") };

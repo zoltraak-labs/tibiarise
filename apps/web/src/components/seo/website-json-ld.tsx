@@ -10,14 +10,14 @@ export function WebsiteJsonLd() {
           {
             "@type": "Organization",
             "@id": `${SITE_URL}/#organization`,
-            name: "TibiaRise",
+            name: "tibiarise",
             url: SITE_URL,
             logo: `${SITE_URL}/icons/icon-512x512.png`,
           },
           {
             "@type": "WebSite",
             "@id": `${SITE_URL}/#website`,
-            name: "TibiaRise",
+            name: "tibiarise",
             url: SITE_URL,
             publisher: { "@id": `${SITE_URL}/#organization` },
             potentialAction: {

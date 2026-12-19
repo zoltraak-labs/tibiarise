@@ -1,7 +1,7 @@
 import type React from "react";
 
 /**
- * The TibiaRise symbol: two squares on the ground and one stepped up.
+ * The tibiarise symbol: two squares on the ground and one stepped up.
  * Same drawing as packages/ui Logo (tone "dark") and apps/web/public/mark.svg.
  * `draw` (0–1) fades the base in; `spark` (0–1) fades the indigo step in.
  * The mark is never rotated.

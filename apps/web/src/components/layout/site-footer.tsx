@@ -140,7 +140,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs leading-relaxed text-ink-3 lg:mt-20 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-          <p className="shrink-0">© {new Date().getFullYear()} TibiaRise</p>
+          <p className="shrink-0">© {new Date().getFullYear()} tibiarise</p>
           <div className="flex max-w-[640px] flex-col gap-1.5 lg:items-end lg:text-right">
             <p>
               {t.rich("tibia", {

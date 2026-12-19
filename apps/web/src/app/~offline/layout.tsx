@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Offline | TibiaRise",
+  title: "Offline | tibiarise",
   description: "Você está sem conexão com a internet.",
   robots: { index: false, follow: false },
 };

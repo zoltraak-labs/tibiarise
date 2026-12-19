@@ -11,7 +11,7 @@ export interface CharacterMetaStats {
 }
 
 /**
- * Figures only TibiaRise has (recent XP and best day), so the search snippet
+ * Figures only tibiarise has (recent XP and best day), so the search snippet
  * of a character page says something tibia.com and fansites don't.
  * `experienceTable` is newest first and holds closed cycles only.
  */

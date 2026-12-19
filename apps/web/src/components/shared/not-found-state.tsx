@@ -24,7 +24,7 @@ export async function NotFoundState({
 
   return (
     <div className="mx-auto flex min-h-[60vh] w-full max-w-[1200px] items-center justify-center px-4 py-16 sm:px-8">
-      <DocumentTitle title={`${t("title")} · TibiaRise`} />
+      <DocumentTitle title={`${t("title")} · tibiarise`} />
       <div className="flex w-full max-w-[560px] flex-col items-center gap-6 rounded-[32px] bg-paper-2 px-6 py-12 text-center shadow-[var(--shadow)] sm:px-12">
         {tr ? (
           <Faisca variant="faisca_fala" size={128} alt={tr("notFound.alt")} />

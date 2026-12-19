@@ -19,9 +19,9 @@
   <img src="apps/web/public/companion/companion-en.jpg" alt="Every level, boss and achievement lands on your profile and on stream." width="860">
 </p>
 
-## What is TibiaRise?
+## What is tibiarise?
 
-TibiaRise is a free, open source fansite for [Tibia](https://www.tibia.com) players. It follows your characters day after day, helps your party coordinate, and turns what happens in the game into a timeline you can share.
+tibiarise is a free, open source fansite for [Tibia](https://www.tibia.com) players. It follows your characters day after day, helps your party coordinate, and turns what happens in the game into a timeline you can share.
 
 - **Character tracking.** Daily experience, level history, streaks and world rankings for every character you verify.
 - **Achievements and bestiary.** See where you stand against comparable characters.
@@ -36,7 +36,7 @@ TibiaRise is a free, open source fansite for [Tibia](https://www.tibia.com) play
 
 ## Companion
 
-The **TibiaRise Companion** is a small Windows tray app that sends what happens in your game to your profile. Download it from **My account › Companion** on [tibiarise.app](https://tibiarise.app).
+The **tibiarise Companion** is a small Windows tray app that sends what happens in your game to your profile. Download it from **My account › Companion** on [tibiarise.app](https://tibiarise.app).
 
 - Reads the screenshots the Tibia client saves on its own (level ups, skill ups, achievements, bestiary, bosses, deaths, treasures).
 - Offers to save a Party Hunt Analyser session when you copy it.
@@ -133,6 +133,6 @@ Issues and pull requests are welcome. Before you open one:
 
 ## License
 
-TibiaRise is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a service, you must publish your changes under the same license.
+tibiarise is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a service, you must publish your changes under the same license.
 
-TibiaRise is a fan project. It is not affiliated with or endorsed by CipSoft GmbH. Tibia is a registered trademark of CipSoft GmbH.
+tibiarise is a fan project. It is not affiliated with or endorsed by CipSoft GmbH. Tibia is a registered trademark of CipSoft GmbH.

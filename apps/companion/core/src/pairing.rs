@@ -1,4 +1,4 @@
-//! Linking the app to a TibiaRise account with a short code.
+//! Linking the app to a tibiarise account with a short code.
 
 use crate::api::{Api, ApiError, ClaimResult, PairingStart};
 

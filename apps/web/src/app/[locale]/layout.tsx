@@ -23,13 +23,13 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   // Fallback for routes that declare no title of their own (overlay,
   // not-found, dev login). Section layouts and pages override it.
-  title: "TibiaRise",
-  applicationName: "TibiaRise",
+  title: "tibiarise",
+  applicationName: "tibiarise",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "TibiaRise",
+    title: "tibiarise",
   },
   formatDetection: {
     telephone: false,

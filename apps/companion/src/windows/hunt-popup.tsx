@@ -14,7 +14,7 @@ import { commands, formatGold, type HuntOffer } from "../lib/companion";
 import { Mark } from "./mark";
 
 const errors: Record<string, string> = {
-  invalid: "O TibiaRise não aceitou esse texto como sessão.",
+  invalid: "O tibiarise não aceitou esse texto como sessão.",
   unauthorized: "O app foi desconectado da sua conta.",
   offline: "Sem conexão. Tente de novo em instantes.",
 };
@@ -330,7 +330,7 @@ function PartyForm({
 
       {offer.parties.length === 0 ? (
         <p className="notice">
-          Você ainda não tem uma party no TibiaRise. Crie uma no site para
+          Você ainda não tem uma party no tibiarise. Crie uma no site para
           salvar sessões.
         </p>
       ) : (

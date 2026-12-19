@@ -127,7 +127,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
     [
-      `### TibiaRise Companion v${version}`,
+      `### tibiarise Companion v${version}`,
       "",
       ...links.map(([label, url]) => `- ${label}: ${url}`),
       "",

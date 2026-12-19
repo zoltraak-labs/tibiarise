@@ -21,7 +21,7 @@ pub fn show_hunt_popup(app: &AppHandle) {
         return;
     }
     let built = WebviewWindowBuilder::new(app, "hunt", WebviewUrl::App("index.html?view=hunt".into()))
-        .title("TibiaRise Companion")
+        .title("tibiarise Companion")
         .inner_size(POPUP_WIDTH, POPUP_HEIGHT)
         .resizable(false)
         .maximizable(false)

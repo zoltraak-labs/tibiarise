@@ -10,7 +10,7 @@ export function MainWindow() {
     return (
       <main className="center">
         <Mark size={40} />
-        <p className="muted">Conectando ao TibiaRise…</p>
+        <p className="muted">Conectando ao tibiarise…</p>
       </main>
     );
   }

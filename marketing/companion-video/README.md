@@ -1,4 +1,4 @@
-# TibiaRise Companion explainer video
+# tibiarise Companion explainer video
 
 A 42-second explainer for the Companion landing page (`tibiarise.app/companion`),
 built with [Remotion](https://www.remotion.dev) 4. One component renders both

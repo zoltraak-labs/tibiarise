@@ -1,6 +1,6 @@
-# TibiaRise domain language
+# tibiarise domain language
 
-TibiaRise tracks Tibia characters and helps players coordinate hunts and boss encounters.
+tibiarise tracks Tibia characters and helps players coordinate hunts and boss encounters.
 
 ## Domains
 
@@ -25,7 +25,7 @@ TibiaRise tracks Tibia characters and helps players coordinate hunts and boss en
 ### TibiaData Integration
 
 - **TibiaData** — the upstream source for live Tibia Character and World information.
-- **Upstream Character** — TibiaData's representation before translation into TibiaRise domain data.
+- **Upstream Character** — TibiaData's representation before translation into tibiarise domain data.
 
 ### Boss Room
 

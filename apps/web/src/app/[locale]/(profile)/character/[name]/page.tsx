@@ -59,7 +59,7 @@ export async function generateMetadata({
     vocation: character.vocation ?? "",
     world: character.world,
   });
-  // Lead the snippet with figures only TibiaRise has when there are any.
+  // Lead the snippet with figures only tibiarise has when there are any.
   const stats = characterMetaStats(
     profile.experienceTable,
     profile.bestDayEver,

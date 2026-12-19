@@ -121,7 +121,7 @@ export default async function PartnersPage({
           </div>
           <p className="text-[14px] text-ink-3">{t("formatDescription")}</p>
           <a
-            href="mailto:contact@tibiarise.app?subject=TibiaRise%20partnership"
+            href="mailto:contact@tibiarise.app?subject=tibiarise%20partnership"
             className="press mt-auto inline-flex h-[46px] items-center self-start rounded-full bg-brand px-[22px] font-semibold text-[#0D0E10] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {t("contactCta")}

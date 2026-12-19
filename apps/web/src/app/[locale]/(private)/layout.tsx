@@ -9,7 +9,7 @@ import { OMIT_FROM_PRIVATE, omitMessages } from "@/i18n/client-messages";
 
 /**
  * Fallback title for account pages that declare none ("Minha conta ·
- * TibiaRise"). Pages that set their own title replace it.
+ * tibiarise"). Pages that set their own title replace it.
  */
 export async function generateMetadata({
   params,
@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "TopNav" });
   return {
-    title: `${t("nav.account")} · TibiaRise`,
+    title: `${t("nav.account")} · tibiarise`,
     robots: { index: false, follow: false },
   };
 }

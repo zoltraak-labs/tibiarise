@@ -1,6 +1,6 @@
 # Como os testes funcionam
 
-Este documento descreve a estratégia de testes do TibiaRise, como executar cada suíte e como adicionar cobertura sem acoplar os testes ao Next.js ou a um banco de produção.
+Este documento descreve a estratégia de testes do tibiarise, como executar cada suíte e como adicionar cobertura sem acoplar os testes ao Next.js ou a um banco de produção.
 
 ## Visão geral
 

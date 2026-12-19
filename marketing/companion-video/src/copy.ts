@@ -2,7 +2,7 @@ export type Lang = "pt" | "en";
 
 export const COPY = {
   pt: {
-    intro: ["Você joga.", "O TibiaRise conta."],
+    intro: ["Você joga.", "O tibiarise conta."],
     chores: [
       "Copiar o log da hunt",
       "Anotar cada achievement",
@@ -44,7 +44,7 @@ export const COPY = {
     url: "tibiarise.app/companion",
   },
   en: {
-    intro: ["You play.", "TibiaRise keeps score."],
+    intro: ["You play.", "tibiarise keeps score."],
     chores: [
       "Copy the hunt log",
       "Write down every achievement",
