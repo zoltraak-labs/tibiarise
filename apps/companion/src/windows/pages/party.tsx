@@ -152,8 +152,8 @@ export function PartyPage({ state, view, setView }: Props) {
             </p>
           ) : view.error === "notInParty" ? (
             <p className="empty">
-              O rise diz que você não está mais nesta party. Escolha outra
-              ao lado.
+              O rise diz que você não está mais nesta party. Escolha outra ao
+              lado.
             </p>
           ) : view.members.length === 0 ? (
             <p className="empty">Carregando a party…</p>

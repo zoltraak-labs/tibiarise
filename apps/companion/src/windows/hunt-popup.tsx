@@ -330,8 +330,8 @@ function PartyForm({
 
       {offer.parties.length === 0 ? (
         <p className="notice">
-          Você ainda não tem uma party no rise. Crie uma no site para
-          salvar sessões.
+          Você ainda não tem uma party no rise. Crie uma no site para salvar
+          sessões.
         </p>
       ) : (
         <label className="field">

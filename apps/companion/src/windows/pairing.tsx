@@ -59,9 +59,7 @@ export function Pairing({ state }: { state: UiState }) {
       </section>
 
       {state.hint === "offline" && (
-        <p className="notice warn">
-          Sem conexão com o rise. Tentando de novo…
-        </p>
+        <p className="notice warn">Sem conexão com o rise. Tentando de novo…</p>
       )}
 
       <footer className="footnote">

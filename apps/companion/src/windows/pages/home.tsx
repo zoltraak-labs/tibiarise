@@ -49,8 +49,8 @@ function Hint({ state }: { state: UiState }) {
   if (state.hint === "offline") {
     return (
       <div className="notice warn">
-        Sem conexão com o rise. Os eventos ficam na fila e são enviados
-        quando a conexão voltar.
+        Sem conexão com o rise. Os eventos ficam na fila e são enviados quando a
+        conexão voltar.
       </div>
     );
   }
