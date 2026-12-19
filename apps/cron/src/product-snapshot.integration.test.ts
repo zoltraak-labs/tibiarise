@@ -17,6 +17,8 @@ test("the snapshot counts accounts, devices, overlays and active days", {
   const { prisma } = await import("@tibiarise/database");
   const { collectProductSnapshot } = await import("./product-snapshot");
 
+  // The job counts the whole database. Other integration files used to run
+  // against the same Postgres at the same time and change these totals.
   const before = await collectProductSnapshot();
   const suffix = randomUUID().slice(0, 8);
   const user = await prisma.user.create({

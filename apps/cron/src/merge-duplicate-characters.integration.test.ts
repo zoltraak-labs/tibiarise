@@ -520,13 +520,10 @@ test("name lookup ignores case and the unique index rejects a second casing", {
       stored.toUpperCase(),
       `Missing ${suffix}`,
     ]);
-    assert.deepEqual(
-      [...matches],
-      [
-        [stored.toLowerCase(), character.id],
-        [stored.toUpperCase(), character.id],
-      ],
-    );
+    assert.equal(matches.size, 2);
+    assert.equal(matches.get(stored.toLowerCase()), character.id);
+    assert.equal(matches.get(stored.toUpperCase()), character.id);
+    assert.equal(matches.has(`Missing ${suffix}`), false);
 
     await assert.rejects(
       prisma.character.create({

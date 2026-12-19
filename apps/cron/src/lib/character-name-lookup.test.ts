@@ -40,6 +40,23 @@ describe("character name lookup", () => {
     );
   });
 
+  it("keeps the map in the order the names were asked, not the query order", async () => {
+    const db: NameLookupDb = {
+      $queryRaw: (async () => [
+        { name: "B", id: "id-b" },
+        { name: "A", id: "id-a" },
+      ]) as NameLookupDb["$queryRaw"],
+    };
+    const matches = await matchCharacterIdsByName(db, ["A", "B"]);
+    assert.deepEqual(
+      [...matches],
+      [
+        ["A", "id-a"],
+        ["B", "id-b"],
+      ],
+    );
+  });
+
   it("asks nothing for no names and splits long lists", async () => {
     const calls: string[][] = [];
     const db = fakeDb({}, calls);

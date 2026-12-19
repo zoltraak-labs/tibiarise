@@ -173,6 +173,8 @@ Regras obrigatórias:
 - Não dependa da ordem de execução ou de dados previamente existentes.
 - Desconecte o Prisma ao terminar.
 
+Os arquivos compartilham um único PostgreSQL. O runner os executa no mesmo processo, um a um (`--test-isolation=none`) e o Turbo um workspace por vez, para que um teste que conta o banco inteiro ou altera um índice não veja o efeito de outro. A suíte rápida (sufixo `.test.ts`) não inclui `*.integration.test.ts`.
+
 Sem `TEST_DATABASE_URL`, os testes de integração são marcados como `SKIP` localmente. No CI a variável é sempre configurada, portanto todos devem executar.
 
 Para preparar um banco local vazio:

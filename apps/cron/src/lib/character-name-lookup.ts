@@ -34,7 +34,13 @@ export async function matchCharacterIdsByName(
       FROM unnest(${chunk}::text[]) AS n(name)
       JOIN "Character" c ON lower(c.name) = lower(n.name)
     `;
-    for (const row of rows) matches.set(row.name, row.id);
+    // Postgres does not guarantee join order. Walk the names as asked so the
+    // Map stays stable for callers that iterate it.
+    const idByName = new Map(rows.map((row) => [row.name, row.id]));
+    for (const name of chunk) {
+      const id = idByName.get(name);
+      if (id !== undefined) matches.set(name, id);
+    }
   }
   return matches;
 }

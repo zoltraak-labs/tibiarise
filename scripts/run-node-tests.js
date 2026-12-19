@@ -13,7 +13,15 @@ function findTests(directory) {
       return findTests(path);
     }
 
-    return entry.isFile() && entry.name.endsWith(suffix) ? [path] : [];
+    if (!entry.isFile() || !entry.name.endsWith(suffix)) {
+      return [];
+    }
+    // `.test.ts` also matches `foo.integration.test.ts`. Keep those for the
+    // integration command, which uses the more specific suffix.
+    if (suffix === ".test.ts" && entry.name.endsWith(".integration.test.ts")) {
+      return [];
+    }
+    return [path];
   });
 }
 
@@ -33,7 +41,16 @@ const literal = (path) => path.replace(/[[\]*?{}]/g, (char) => `[${char}]`);
 
 const result = spawnSync(
   process.execPath,
-  ["--import", "tsx", "--test", ...tests.map(literal)],
+  [
+    "--import",
+    "tsx",
+    "--test",
+    // Integration files share one Postgres. Isolation "none" runs them in one
+    // process, one file at a time, so a job that counts the whole database
+    // (or drops an index) does not see rows from another file.
+    ...(suffix.includes(".integration.") ? ["--test-isolation=none"] : []),
+    ...tests.map(literal),
+  ],
   { stdio: "inherit" },
 );
 
