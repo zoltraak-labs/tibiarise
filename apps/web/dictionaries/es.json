@@ -1486,7 +1486,7 @@
         "add": "Agregar personaje",
         "previousOwner": {
           "title": "Datos del dueño anterior",
-          "body": "Este personaje tuvo otro dueño en tibiarise. Sus fotos, parties, registros de profit e historial de XP siguen aquí.",
+          "body": "Este personaje tuvo otro dueño en rise. Sus fotos, parties, registros de profit e historial de XP siguen aquí.",
           "button": "Borrar datos del dueño anterior",
           "confirmTitle": "¿Borrar los datos del dueño anterior?",
           "confirmBody": "Se borran las fotos, las participaciones en parties, el overlay y los registros de profit de antes de tu verificación. Lo que agregaste después se queda. No se puede deshacer.",
@@ -1581,7 +1581,7 @@
       },
       "loading": "Buscando personajes...",
       "title": "Verifica tu personaje",
-      "description": "Valida la propiedad de tu personaje para mantener estadísticas precisas y habilitar funciones premium en tibiarise.",
+      "description": "Valida la propiedad de tu personaje para mantener estadísticas precisas y habilitar funciones premium en rise.",
       "stepsLabels": {
         "firstStep": "Escribir nombre",
         "secondStep": "Obtener código",
@@ -1609,7 +1609,7 @@
         },
         "thirdStep": {
           "title": "Todo listo.",
-          "description": "Tu personaje fue verificado correctamente. Ahora tibiarise guardará y expondrá tu progreso óptimamente.",
+          "description": "Tu personaje fue verificado correctamente. Ahora rise guardará y expondrá tu progreso óptimamente.",
           "successMessage": "Personaje verificado con éxito.",
           "errorMessage": "Hubo un problema al validar tu personaje. Por favor, inténtalo de nuevo.",
           "button1Label": "Ir al dashboard",
@@ -2432,7 +2432,7 @@
     },
     "presenca": {
       "name": "Presencia",
-      "description": "Server saves en los que el personaje subió de nivel, contados desde que tibiarise lo sigue.",
+      "description": "Server saves en los que el personaje subió de nivel, contados desde que rise lo sigue.",
       "locked": "Sube de nivel en más server saves para desbloquear Novato ({current}/{threshold} server saves)"
     },
     "ascensao": {
@@ -2572,7 +2572,7 @@
     },
     "about": {
       "xpDescription": "La exp de cada integrante se lee de la fuente oficial una vez al día. Sesiones y XP/h vienen del party hunt analyser importado por el grupo.",
-      "bossDescription": "Kills, drops y saldo son registrados por tibiarise en cada sesión. Ningún valor se edita manualmente.",
+      "bossDescription": "Kills, drops y saldo son registrados por rise en cada sesión. Ningún valor se edita manualmente.",
       "lastSync": "Última sincronización: {date}"
     },
     "xp": {
@@ -2636,7 +2636,7 @@
       "mostRepeated": "Ítem más repetido: {item} · {count}x"
     },
     "summaryLabel": "Resumen de la party",
-    "emptyHint": "Aparece en cuanto la party registre hunts en tibiarise."
+    "emptyHint": "Aparece en cuanto la party registre hunts en rise."
   },
   "LoginConsent": "Al iniciar sesión, aceptas nuestros <terms>Términos de uso</terms> y <privacy>Política de privacidad</privacy>.",
   "CookieConsent": {
@@ -3935,7 +3935,7 @@
       "submit": "Ver mi año",
       "submitting": "Armando tu año…",
       "errorShort": "Escribe al menos 2 caracteres.",
-      "note": "Solo usamos lo que tibiarise ya registró de ese personaje.",
+      "note": "Solo usamos lo que rise ya registró de ese personaje.",
       "hint": "Aquí armas la retrospectiva. La búsqueda de arriba abre el perfil.",
       "example": {
         "kicker": "Ejemplo",
@@ -3951,7 +3951,7 @@
     },
     "notFound": {
       "title": "No hay un personaje llamado {name}",
-      "description": "tibiarise no tiene registro de ese nombre. Revisa cómo está escrito e inténtalo de nuevo.",
+      "description": "rise no tiene registro de ese nombre. Revisa cómo está escrito e inténtalo de nuevo.",
       "action": "Probar otro nombre"
     },
     "empty": {
@@ -3983,7 +3983,7 @@
       "tracking": {
         "kicker": "El comienzo",
         "lead": "Toda historia empieza en algún lugar. Esta empieza el",
-        "line": "Ese día tibiarise empezó a seguir a {name}. Los números cuentan desde entonces."
+        "line": "Ese día rise empezó a seguir a {name}. Los números cuentan desde entonces."
       },
       "xp": {
         "kicker": "Experiencia",
@@ -4016,7 +4016,7 @@
         "lead": "Nadie sube solo. Por XP ganada en el año, {name} quedó en",
         "figure": "#{place}",
         "figureTop": "Top {percent}%",
-        "line": "entre {total} personajes de {world} que tibiarise sigue.",
+        "line": "entre {total} personajes de {world} que rise sigue.",
         "vocation": "Solo entre los {family, select, knight {knights} paladin {paladins} sorcerer {sorcerers} druid {druids} other {monks}}: #{place} de {total}."
       },
       "activeDays": {
@@ -4090,7 +4090,7 @@
         "line": "{count, plural, one {logro desbloqueado} other {logros desbloqueados}}.",
         "item": "{name} ({tier})",
         "names": "Entre ellos: {names}.",
-        "lead": "En tibiarise, el año también dejó"
+        "lead": "En rise, el año también dejó"
       },
       "persona": {
         "kicker": "Perfil del año",
@@ -4134,7 +4134,7 @@
         "Experiencia: la contamos por el día de hunt, que es el día anterior al server save que registró la ganancia.",
         "Días sin registro: cuando faltan días, toda la ganancia cae en el día en que cerró el registro. Ese día nunca es el mejor día.",
         "Niveles: contados desde el último registro antes del 1 de enero. Sin registro anterior, desde el primero de 2026.",
-        "Ranking: compara la XP del año entre los personajes que tibiarise sigue en el mismo mundo. Se actualiza cada 6 horas.",
+        "Ranking: compara la XP del año entre los personajes que rise sigue en el mismo mundo. Se actualiza cada 6 horas.",
         "Perfil del año: sale de reglas fijas sobre los números de las tarjetas.",
         "Bosses, achievements, skills y tesoros: leídos por el companion en las pantallas del juego.",
         "Hunts: solo de parties en las que el personaje está hoy. Si se guardó el analyser, tiene que aparecer en su lista. Hunts, profit y muertes siguen la privacidad del personaje."

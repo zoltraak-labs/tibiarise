@@ -49,7 +49,7 @@ function Hint({ state }: { state: UiState }) {
   if (state.hint === "offline") {
     return (
       <div className="notice warn">
-        Sem conexão com o tibiarise. Os eventos ficam na fila e são enviados
+        Sem conexão com o rise. Os eventos ficam na fila e são enviados
         quando a conexão voltar.
       </div>
     );
@@ -182,7 +182,7 @@ export function HomePage({ state, onState, mirrors, live, timers, go }: Props) {
               className="link"
               onClick={() => commands.openSite("/dashboard/characters")}
             >
-              Verificar no tibiarise
+              Verificar no rise
             </button>
           </p>
         ) : (
@@ -192,7 +192,7 @@ export function HomePage({ state, onState, mirrors, live, timers, go }: Props) {
                 key={character.name}
                 type="button"
                 className="character-card"
-                title={`Abrir ${character.name} no tibiarise`}
+                title={`Abrir ${character.name} no rise`}
                 onClick={() =>
                   commands.openSite(
                     `/character/${encodeURIComponent(character.name)}`,

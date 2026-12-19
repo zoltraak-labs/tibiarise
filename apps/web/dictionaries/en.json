@@ -1486,7 +1486,7 @@
         "add": "Add character",
         "previousOwner": {
           "title": "Previous owner's data",
-          "body": "This character had another owner on tibiarise. Their photos, parties, profit records and XP history are still here.",
+          "body": "This character had another owner on rise. Their photos, parties, profit records and XP history are still here.",
           "button": "Delete previous owner's data",
           "confirmTitle": "Delete the previous owner's data?",
           "confirmBody": "This removes the photos, party memberships, overlay and profit records from before your verification. Anything you added since stays. This can't be undone.",
@@ -2432,7 +2432,7 @@
     },
     "presenca": {
       "name": "Presence",
-      "description": "Server saves in which the character gained a level, counted since tibiarise started tracking.",
+      "description": "Server saves in which the character gained a level, counted since rise started tracking.",
       "locked": "Gain a level in more server saves to unlock Novice ({current}/{threshold} server saves)"
     },
     "ascensao": {
@@ -2572,7 +2572,7 @@
     },
     "about": {
       "xpDescription": "Each member's experience is read from the official source once a day. Sessions and xp/h come from the party hunt analyser imported by the group.",
-      "bossDescription": "Kills, drops and balance are logged by tibiarise on every session. No value is edited manually.",
+      "bossDescription": "Kills, drops and balance are logged by rise on every session. No value is edited manually.",
       "lastSync": "Last sync: {date}"
     },
     "xp": {
@@ -2636,7 +2636,7 @@
       "mostRepeated": "Most repeated drop: {item} · {count}x"
     },
     "summaryLabel": "Party summary",
-    "emptyHint": "It fills in once the party logs hunts on tibiarise."
+    "emptyHint": "It fills in once the party logs hunts on rise."
   },
   "LoginConsent": "By logging in, you agree to our <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
   "CookieConsent": {
@@ -3935,7 +3935,7 @@
       "submit": "See my year",
       "submitting": "Building your year…",
       "errorShort": "Enter at least 2 characters.",
-      "note": "We only use what tibiarise already recorded for that character.",
+      "note": "We only use what rise already recorded for that character.",
       "hint": "Build the recap here. The search in the header opens the profile.",
       "example": {
         "kicker": "Example",
@@ -3951,7 +3951,7 @@
     },
     "notFound": {
       "title": "No character named {name}",
-      "description": "tibiarise has no record of that name. Check the spelling and try again.",
+      "description": "rise has no record of that name. Check the spelling and try again.",
       "action": "Try another name"
     },
     "empty": {
@@ -3983,7 +3983,7 @@
       "tracking": {
         "kicker": "The start",
         "lead": "Every story starts somewhere. This one starts on",
-        "line": "That is when tibiarise began tracking {name}. The numbers count from that day."
+        "line": "That is when rise began tracking {name}. The numbers count from that day."
       },
       "xp": {
         "kicker": "Experience",
@@ -4016,7 +4016,7 @@
         "lead": "Nobody levels alone. By XP gained this year, {name} placed",
         "figure": "#{place}",
         "figureTop": "Top {percent}%",
-        "line": "among {total} characters tibiarise tracks on {world}.",
+        "line": "among {total} characters rise tracks on {world}.",
         "vocation": "Among {family, select, knight {knights} paladin {paladins} sorcerer {sorcerers} druid {druids} other {monks}} only: #{place} of {total}."
       },
       "activeDays": {
@@ -4090,7 +4090,7 @@
         "line": "{count, plural, one {badge unlocked} other {badges unlocked}}.",
         "item": "{name} ({tier})",
         "names": "Among them: {names}.",
-        "lead": "On tibiarise, the year also earned"
+        "lead": "On rise, the year also earned"
       },
       "persona": {
         "kicker": "Profile of the year",
@@ -4134,7 +4134,7 @@
         "Experience: counted by hunting day, the day before the server save that recorded the gain.",
         "Days without a record: when days are missing, the whole gain lands on the day the record closed. That day never becomes the best day.",
         "Levels: counted from the last record before 1 January. With no earlier record, from the first one in 2026.",
-        "Ranking: compares the year's XP among the characters tibiarise tracks on the same world. Updates every 6 hours.",
+        "Ranking: compares the year's XP among the characters rise tracks on the same world. Updates every 6 hours.",
         "Profile of the year: comes from fixed rules over the numbers on the cards.",
         "Bosses, achievements, skills and treasures: read by the companion from game screens.",
         "Hunts: only from parties the character belongs to today. If the analyser was saved, the character has to be on its list. Hunts, profit and deaths follow the character's privacy settings."

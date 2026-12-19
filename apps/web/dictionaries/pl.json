@@ -1486,7 +1486,7 @@
         "add": "Dodaj postać",
         "previousOwner": {
           "title": "Dane poprzedniego właściciela",
-          "body": "Ta postać miała w tibiarise innego właściciela. Jego zdjęcia, party, zapisy zysków i historia XP nadal tu są.",
+          "body": "Ta postać miała w rise innego właściciela. Jego zdjęcia, party, zapisy zysków i historia XP nadal tu są.",
           "button": "Usuń dane poprzedniego właściciela",
           "confirmTitle": "Usunąć dane poprzedniego właściciela?",
           "confirmBody": "Spowoduje to usunięcie zdjęć, członkostw w party, overlaya i zapisów zysków sprzed Twojej weryfikacji. To, co dodałeś od tamtej pory, zostaje. Tej operacji nie można cofnąć.",
@@ -2432,7 +2432,7 @@
     },
     "presenca": {
       "name": "Obecność",
-      "description": "Server save'y, w których postać awansowała na wyższy poziom, liczone od początku śledzenia w tibiarise.",
+      "description": "Server save'y, w których postać awansowała na wyższy poziom, liczone od początku śledzenia w rise.",
       "locked": "Awansuj w większej liczbie server save'ów, aby odblokować Nowicjusza ({current}/{threshold} server save'ów)"
     },
     "ascensao": {
@@ -2572,7 +2572,7 @@
     },
     "about": {
       "xpDescription": "Doświadczenie każdego członka jest pobierane z oficjalnego źródła raz dziennie. Sesje i xp/h pochodzą z Party Hunt Analyzera zaimportowanego przez grupę.",
-      "bossDescription": "Zabicia, dropy i bilans są zapisywane przez tibiarise w każdej sesji. Żadna wartość nie jest edytowana ręcznie.",
+      "bossDescription": "Zabicia, dropy i bilans są zapisywane przez rise w każdej sesji. Żadna wartość nie jest edytowana ręcznie.",
       "lastSync": "Ostatnia synchronizacja: {date}"
     },
     "xp": {
@@ -2636,7 +2636,7 @@
       "mostRepeated": "Najczęściej powtarzany drop: {item} · {count}x"
     },
     "summaryLabel": "Podsumowanie party",
-    "emptyHint": "Uzupełni się, gdy party zacznie zapisywać hunty w tibiarise."
+    "emptyHint": "Uzupełni się, gdy party zacznie zapisywać hunty w rise."
   },
   "LoginConsent": "Logując się, akceptujesz nasz <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>.",
   "CookieConsent": {
@@ -3935,7 +3935,7 @@
       "submit": "Zobacz mój rok",
       "submitting": "Składam Twój rok…",
       "errorShort": "Wpisz co najmniej 2 znaki.",
-      "note": "Używamy tylko tego, co tibiarise już zapisał dla tej postaci.",
+      "note": "Używamy tylko tego, co rise już zapisał dla tej postaci.",
       "hint": "Tutaj składasz retrospektywę. Szukanie u góry otwiera profil.",
       "example": {
         "kicker": "Przykład",
@@ -3951,7 +3951,7 @@
     },
     "notFound": {
       "title": "Brak postaci o nazwie {name}",
-      "description": "tibiarise nie ma zapisu tej nazwy. Sprawdź pisownię i spróbuj ponownie.",
+      "description": "rise nie ma zapisu tej nazwy. Sprawdź pisownię i spróbuj ponownie.",
       "action": "Inna nazwa"
     },
     "empty": {
@@ -3983,7 +3983,7 @@
       "tracking": {
         "kicker": "Początek",
         "lead": "Każda historia gdzieś się zaczyna. Ta zaczyna się",
-        "line": "Wtedy tibiarise zaczął śledzić postać {name}. Liczby są od tego dnia."
+        "line": "Wtedy rise zaczął śledzić postać {name}. Liczby są od tego dnia."
       },
       "xp": {
         "kicker": "Doświadczenie",
@@ -4016,7 +4016,7 @@
         "lead": "Nikt nie leveluje sam. W XP zdobytym w tym roku {name} ma miejsce",
         "figure": "#{place}",
         "figureTop": "Top {percent}%",
-        "line": "Tyle postaci śledzi tibiarise na {world}: {total}.",
+        "line": "Tyle postaci śledzi rise na {world}: {total}.",
         "vocation": "{family, select, knight {Knighci} paladin {Paladini} sorcerer {Sorcererzy} druid {Druidzi} other {Monkowie}}: #{place} z {total}."
       },
       "activeDays": {
@@ -4090,7 +4090,7 @@
         "line": "{count, plural, one {odblokowane osiągnięcie} few {odblokowane osiągnięcia} many {odblokowanych osiągnięć} other {odblokowanego osiągnięcia}}.",
         "item": "{name} ({tier})",
         "names": "Wśród nich: {names}.",
-        "lead": "W tibiarise rok przyniósł też"
+        "lead": "W rise rok przyniósł też"
       },
       "persona": {
         "kicker": "Profil roku",
@@ -4134,7 +4134,7 @@
         "Doświadczenie: liczymy po dniu polowania, czyli dniu przed server save, który zapisał zysk.",
         "Dni bez zapisu: gdy brakuje dni, cały zysk trafia na dzień, w którym zapis się zamknął. Taki dzień nigdy nie jest najlepszym dniem.",
         "Poziomy: liczone od ostatniego zapisu przed 1 stycznia. Bez wcześniejszego zapisu od pierwszego z 2026.",
-        "Ranking: porównuje XP z roku wśród postaci śledzonych przez tibiarise na tym samym świecie. Odświeża się co 6 godzin.",
+        "Ranking: porównuje XP z roku wśród postaci śledzonych przez rise na tym samym świecie. Odświeża się co 6 godzin.",
         "Profil roku: wynika ze stałych reguł opartych na liczbach z kart.",
         "Bossy, achievements, skille i skarby: odczytane przez companion z ekranów gry.",
         "Polowania: tylko z party, do których postać należy dziś. Jeśli zapisano analyser, postać musi być na jego liście. Polowania, profit i śmierci zależą od prywatności postaci."

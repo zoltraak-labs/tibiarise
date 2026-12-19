@@ -91,7 +91,7 @@ export function PwaIosModal() {
             <div>
               <span className="font-semibold text-white">3. Confirmar</span>
               <p className="text-ink-2">
-                Toque em "Adicionar" no canto superior direito. O tibiarise
+                Toque em "Adicionar" no canto superior direito. O rise
                 funcionará como um app nativo!
               </p>
             </div>

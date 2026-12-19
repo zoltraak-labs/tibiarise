@@ -1486,7 +1486,7 @@
         "add": "Adicionar personagem",
         "previousOwner": {
           "title": "Dados do dono anterior",
-          "body": "Este personagem já teve outro dono no tibiarise. Fotos, parties, registros de profit e o histórico de XP dele continuam aqui.",
+          "body": "Este personagem já teve outro dono no rise. Fotos, parties, registros de profit e o histórico de XP dele continuam aqui.",
           "button": "Apagar dados do dono anterior",
           "confirmTitle": "Apagar dados do dono anterior?",
           "confirmBody": "Saem as fotos, as participações em parties, o overlay e os registros de profit de antes da sua verificação. O que você adicionou depois fica. Não dá para desfazer.",
@@ -1581,7 +1581,7 @@
       },
       "loading": "Buscando personagens...",
       "title": "Verifique seu personagem",
-      "description": "Valide a propriedade do seu personagem para manter as estatísticas precisas e habilitar recursos avançados no tibiarise.",
+      "description": "Valide a propriedade do seu personagem para manter as estatísticas precisas e habilitar recursos avançados no rise.",
       "stepsLabels": {
         "firstStep": "Inserir nome",
         "secondStep": "Obter código",
@@ -1609,7 +1609,7 @@
         },
         "thirdStep": {
           "title": "Tudo pronto.",
-          "description": "Seu personagem foi validado com sucesso. Agora o tibiarise está gravando e exibindo seu progresso de forma otimizada.",
+          "description": "Seu personagem foi validado com sucesso. Agora o rise está gravando e exibindo seu progresso de forma otimizada.",
           "successMessage": "Personagem verificado com sucesso.",
           "errorMessage": "Ocorreu um problema ao validar seu personagem. Por favor, tente novamente.",
           "button1Label": "Ir para o dashboard",
@@ -2432,7 +2432,7 @@
     },
     "presenca": {
       "name": "Presença",
-      "description": "Server saves em que o personagem subiu de level, contados desde que o tibiarise acompanha.",
+      "description": "Server saves em que o personagem subiu de level, contados desde que o rise acompanha.",
       "locked": "Suba de level em mais server saves para desbloquear Novato ({current}/{threshold} server saves)"
     },
     "ascensao": {
@@ -2572,7 +2572,7 @@
     },
     "about": {
       "xpDescription": "A exp de cada integrante é lida da fonte oficial uma vez por dia. Sessões e XP/h vêm do party hunt analyser importado pelo grupo.",
-      "bossDescription": "Kills, drops e saldo são registrados pelo tibiarise a cada sessão. Nenhum valor é editado manualmente.",
+      "bossDescription": "Kills, drops e saldo são registrados pelo rise a cada sessão. Nenhum valor é editado manualmente.",
       "lastSync": "Última sincronização: {date}"
     },
     "xp": {
@@ -2636,7 +2636,7 @@
       "mostRepeated": "Item mais repetido: {item} · {count}x"
     },
     "summaryLabel": "Resumo da party",
-    "emptyHint": "Aparece assim que a party registrar hunts no tibiarise."
+    "emptyHint": "Aparece assim que a party registrar hunts no rise."
   },
   "LoginConsent": "Ao fazer login, você concorda com nossos <terms>termos de uso</terms> e <privacy>política de privacidade</privacy>.",
   "CookieConsent": {
@@ -3935,7 +3935,7 @@
       "submit": "Ver meu ano",
       "submitting": "Montando seu ano…",
       "errorShort": "Digite pelo menos 2 caracteres.",
-      "note": "Usamos só o que o tibiarise já registrou desse personagem.",
+      "note": "Usamos só o que o rise já registrou desse personagem.",
       "hint": "Aqui você monta a retrospectiva. A busca do topo abre o perfil.",
       "example": {
         "kicker": "Exemplo",
@@ -3951,7 +3951,7 @@
     },
     "notFound": {
       "title": "Nenhum personagem chamado {name}",
-      "description": "O tibiarise não tem registro desse nome. Confira a grafia e tente de novo.",
+      "description": "O rise não tem registro desse nome. Confira a grafia e tente de novo.",
       "action": "Tentar outro nome"
     },
     "empty": {
@@ -3983,7 +3983,7 @@
       "tracking": {
         "kicker": "O começo",
         "lead": "Toda história começa em algum lugar. Esta começa em",
-        "line": "Foi quando o tibiarise passou a acompanhar {name}. Os números contam a partir desse dia."
+        "line": "Foi quando o rise passou a acompanhar {name}. Os números contam a partir desse dia."
       },
       "xp": {
         "kicker": "Experiência",
@@ -4016,7 +4016,7 @@
         "lead": "Ninguém upa sozinho. Na XP do ano, {name} ficou em",
         "figure": "#{place}",
         "figureTop": "Top {percent}%",
-        "line": "entre {total} personagens de {world} que o tibiarise acompanha.",
+        "line": "entre {total} personagens de {world} que o rise acompanha.",
         "vocation": "Só entre os {family, select, knight {knights} paladin {paladins} sorcerer {sorcerers} druid {druids} other {monks}}: #{place} de {total}."
       },
       "activeDays": {
@@ -4090,7 +4090,7 @@
         "line": "{count, plural, one {conquista desbloqueada} other {conquistas desbloqueadas}}.",
         "item": "{name} ({tier})",
         "names": "Entre elas: {names}.",
-        "lead": "No tibiarise, o ano também rendeu"
+        "lead": "No rise, o ano também rendeu"
       },
       "persona": {
         "kicker": "Perfil do ano",
@@ -4134,7 +4134,7 @@
         "Experiência: contamos pelo dia de caça, que é o dia anterior ao server save que registrou o ganho.",
         "Dias sem registro: quando faltam dias, o ganho inteiro entra no dia em que o registro fechou. Esse dia nunca vira o melhor dia.",
         "Levels: contados a partir do último registro antes de 1 de janeiro. Sem registro anterior, a partir do primeiro de 2026.",
-        "Ranking: compara a XP do ano entre os personagens que o tibiarise acompanha no mesmo mundo. Atualiza a cada 6 horas.",
+        "Ranking: compara a XP do ano entre os personagens que o rise acompanha no mesmo mundo. Atualiza a cada 6 horas.",
         "Perfil do ano: sai de regras fixas sobre os números dos cartões.",
         "Bosses, achievements, skills e tesouros: lidos pelo companion nas telas do jogo.",
         "Hunts: só entram as de parties em que o personagem está hoje. Se o analyser foi salvo, ele precisa aparecer na lista. Hunts, profit e mortes seguem a privacidade do personagem."

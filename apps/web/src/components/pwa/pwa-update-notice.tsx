@@ -23,7 +23,7 @@ export function PwaUpdateNotice() {
               Atualização disponível
             </h2>
             <p className="text-[11px] text-ink-2">
-              Uma nova versão do tibiarise está pronta.
+              Uma nova versão do rise está pronta.
             </p>
           </div>
         </div>

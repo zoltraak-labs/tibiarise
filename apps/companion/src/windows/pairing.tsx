@@ -60,7 +60,7 @@ export function Pairing({ state }: { state: UiState }) {
 
       {state.hint === "offline" && (
         <p className="notice warn">
-          Sem conexão com o tibiarise. Tentando de novo…
+          Sem conexão com o rise. Tentando de novo…
         </p>
       )}
 

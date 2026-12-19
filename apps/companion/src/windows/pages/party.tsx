@@ -80,7 +80,7 @@ export function PartyPage({ state, view, setView }: Props) {
           </div>
           {parties.length === 0 && (
             <p className="empty">
-              Você ainda não está em nenhuma party no tibiarise.
+              Você ainda não está em nenhuma party no rise.
             </p>
           )}
 
@@ -152,7 +152,7 @@ export function PartyPage({ state, view, setView }: Props) {
             </p>
           ) : view.error === "notInParty" ? (
             <p className="empty">
-              O tibiarise diz que você não está mais nesta party. Escolha outra
+              O rise diz que você não está mais nesta party. Escolha outra
               ao lado.
             </p>
           ) : view.members.length === 0 ? (
@@ -173,7 +173,7 @@ export function PartyPage({ state, view, setView }: Props) {
           )}
           {view.error === "offline" && (
             <p className="notice warn">
-              Sem conexão com o tibiarise. Mostrando o último estado.
+              Sem conexão com o rise. Mostrando o último estado.
             </p>
           )}
           {view.members.some((member) => member.status === "noCompanion") && (
