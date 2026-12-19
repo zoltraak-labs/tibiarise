@@ -4,7 +4,7 @@ name: Companion release
 # GitHub release. Run it by hand or push a tag like companion-v0.1.0.
 # It is also uploaded to the Cloudflare R2 bucket behind
 # downloads.tibiarise.app, which serves the public download link and the
-# updater manifest (the repository is private).
+# updater manifest.
 #
 # Secrets:
 # - R2_DOWNLOADS_ACCESS_KEY_ID, R2_DOWNLOADS_SECRET_ACCESS_KEY: an R2 token

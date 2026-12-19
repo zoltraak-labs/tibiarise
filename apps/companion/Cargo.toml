@@ -6,7 +6,7 @@ resolver = "2"
 version = "0.4.0"
 edition = "2021"
 rust-version = "1.90"
-license = "UNLICENSED"
+license = "AGPL-3.0-only"
 
 [profile.release]
 codegen-units = 1

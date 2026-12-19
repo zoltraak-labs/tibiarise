@@ -96,3 +96,7 @@ Veja [DEPLOY.md](./DEPLOY.md) para instruções detalhadas de deploy.
 ## Testes
 
 Veja [TESTING.md](./docs/TESTING.md) para arquitetura, comandos, integração com PostgreSQL e orientações para adicionar novos testes.
+
+## Licença
+
+[AGPL-3.0](./LICENSE). Quem rodar uma versão modificada do TibiaRise como serviço precisa publicar o código dessa versão.
