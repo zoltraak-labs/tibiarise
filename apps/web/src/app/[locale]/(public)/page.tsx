@@ -17,7 +17,6 @@ import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
 
 export const revalidate = 600;
 
-const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
 const GRID_MASK = "radial-gradient(60% 90% at 50% 0%, #000, transparent 75%)";
 
 export default async function Home({
@@ -67,15 +66,6 @@ export default async function Home({
             WebkitMaskImage: GRID_MASK,
           }}
         />
-        <svg
-          aria-hidden="true"
-          width="40"
-          height="40"
-          viewBox="0 0 12 12"
-          className="relative fill-brand"
-        >
-          <path d={SPARK} />
-        </svg>
         {stats.totalCharacters > 0 && (
           <span className="relative rounded-full bg-paper-3 px-3 py-1.5 text-[13px] text-ink-2">
             {t("hero.badge", {

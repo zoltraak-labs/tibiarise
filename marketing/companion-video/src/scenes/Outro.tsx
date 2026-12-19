@@ -138,7 +138,7 @@ export const Outro: React.FC<{ copy: Copy }> = ({ copy }) => {
               left: 960 - 75,
               top: 300 - 75,
               opacity: Math.min(1, markIn * 1.5),
-              transform: `scale(${lerp(markIn, 0.4, 1)}) rotate(${lerp(markIn, -18, 0)}deg)`,
+              transform: `scale(${lerp(markIn, 0.4, 1)})`,
               filter: "drop-shadow(0 24px 50px rgba(140,141,255,0.4))",
             }}
           >

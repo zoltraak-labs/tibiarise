@@ -25,7 +25,7 @@ export const Words: React.FC<{
   stagger = 3,
   size,
   family = FONT.display,
-  weight = 500,
+  weight = 600,
   color = C.text,
   accent = [],
   lineHeight = 1.08,

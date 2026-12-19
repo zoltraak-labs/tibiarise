@@ -1,8 +1,6 @@
-import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
-import { loadFont as loadGeist } from "@remotion/google-fonts/Geist";
-import { loadFont as loadGeistMono } from "@remotion/google-fonts/GeistMono";
+import { continueRender, delayRender, staticFile } from "remotion";
 
-// TibiaRise dark "Redesign" tokens.
+// TibiaRise dark tokens. Allo is loaded from the static cuts already in the repo.
 export const C = {
   bg: "#0D0E10",
   surface: "#16171A",
@@ -20,14 +18,45 @@ export const C = {
   danger: "#FF8A80",
 } as const;
 
-const subsets: ("latin" | "latin-ext")[] = ["latin", "latin-ext"];
+const fontWait = delayRender("Loading Allo");
+
+const faces = [
+  new FontFace("Allo", `url(${staticFile("fonts/Allo-400.ttf")})`, {
+    weight: "400",
+  }),
+  new FontFace("Allo", `url(${staticFile("fonts/Allo-600.ttf")})`, {
+    weight: "600",
+  }),
+  new FontFace(
+    "Allo Display",
+    `url(${staticFile("fonts/AlloDisplay-500.ttf")})`,
+    { weight: "500" },
+  ),
+  new FontFace(
+    "Allo Display",
+    `url(${staticFile("fonts/AlloDisplay-600.ttf")})`,
+    { weight: "600" },
+  ),
+];
+
+Promise.all(faces.map((face) => face.load()))
+  .then((loaded) => {
+    for (const face of loaded) {
+      // DOM lib typings in this project omit FontFaceSet.add.
+      (document.fonts as FontFaceSet & { add(font: FontFace): void }).add(face);
+    }
+    continueRender(fontWait);
+  })
+  .catch((error) => {
+    console.error(error);
+    continueRender(fontWait);
+  });
 
 export const FONT = {
-  display: loadFraunces("normal", { weights: ["500"], subsets }).fontFamily,
-  ui: loadGeist("normal", { weights: ["400", "500", "600"], subsets })
-    .fontFamily,
-  mono: loadGeistMono("normal", { weights: ["400", "500"], subsets })
-    .fontFamily,
+  display: "Allo Display",
+  ui: "Allo",
+  // Kept as the name for data text. Allo, with tabular figures in the scenes.
+  mono: "Allo",
 };
 
 export const FPS = 30;

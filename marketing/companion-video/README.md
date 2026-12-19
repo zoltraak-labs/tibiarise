@@ -15,9 +15,8 @@ cd marketing/companion-video
 npm install
 ```
 
-Rendering downloads a headless Chrome on first run, and fonts (Fraunces, Geist,
-Geist Mono) come from Google Fonts through `@remotion/google-fonts`, so the
-first render needs network access.
+Rendering downloads a headless Chrome on first run. Allo comes from the static
+TTF cuts in `public/fonts`, copied from `apps/web/assets/og-fonts`.
 
 ## Preview
 
@@ -48,7 +47,7 @@ node render.mjs --stills   # check frames for both languages into ./out/stills
 
 - `src/copy.ts`: all on-screen text in both languages. Copy is final, so edit
   with care. A `\n` in a caption forces a line break.
-- `src/theme.ts`: colour tokens, fonts, and the beat grid. Scene cuts snap to
+- `src/theme.ts`: colour tokens, Allo, and the beat grid. Scene cuts snap to
   the soundtrack's beats (110 BPM, first beat at 1.94 s), so if the music
   changes, update `FIRST_BEAT`/`BEAT` and the `SCENES` table.
 - `src/scenes/*`: one file per scene. Timings inside a scene are in

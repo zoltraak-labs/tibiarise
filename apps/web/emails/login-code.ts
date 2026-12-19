@@ -33,7 +33,7 @@ const COPY: Record<
     expires: "It expires in 10 minutes and works only once.",
     ignore:
       "Didn't ask for it? You can safely ignore this email. Nobody can sign in without the code.",
-    footer: "TibiaRise · the Tibia companion for hunters",
+    footer: "Made by Zoltraak Labs",
   },
   pt: {
     preheader: "Use este código para entrar. Ele expira em 10 minutos.",
@@ -42,7 +42,7 @@ const COPY: Record<
     expires: "Ele expira em 10 minutos e só vale uma vez.",
     ignore:
       "Não pediu? Pode ignorar este e-mail. Ninguém consegue entrar sem o código.",
-    footer: "TibiaRise · o companheiro de Tibia para hunters",
+    footer: "Feito pela Zoltraak Labs",
   },
   es: {
     preheader: "Usa este código para entrar. Expira en 10 minutos.",
@@ -52,13 +52,16 @@ const COPY: Record<
     expires: "Expira en 10 minutos y solo sirve una vez.",
     ignore:
       "¿No lo pediste? Puedes ignorar este correo. Nadie puede entrar sin el código.",
-    footer: "TibiaRise · el compañero de Tibia para hunters",
+    footer: "Hecho por Zoltraak Labs",
   },
 };
 
-const FONT =
-  "'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const MONO = "'DM Mono',SFMono-Regular,Menlo,Consolas,monospace";
+/**
+ * Mail clients do not load Allo or SVG. The stack falls back to Arial, and
+ * the lockup is a PNG of the outlines in packages/ui Logo (tone "ink").
+ */
+const FONT = "Allo,Arial,Helvetica,sans-serif";
+const LOCKUP = "https://tibiarise.app/brand/lockup-ink.png";
 
 /** Table-based, inline-styled HTML: the only thing every mail client renders. */
 export function renderLoginCodeHtml(locale: EmailLocale): string {
@@ -77,20 +80,27 @@ export function renderLoginCodeHtml(locale: EmailLocale): string {
   <tr><td align="center" style="padding:32px 16px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
       <tr><td align="center" style="padding-bottom:20px;">
-        <img src="https://tibiarise.app/icons/icon-192x192.png" width="48" height="48" alt="TibiaRise" style="display:block;border:0;border-radius:14px;">
+        <img src="${LOCKUP}" width="178" height="40" alt="tibiarise" style="display:block;border:0;height:40px;width:auto;">
       </td></tr>
       <tr><td style="background:#ffffff;border-radius:28px;padding:36px 32px;font-family:${FONT};color:#15161a;">
         <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.02em;color:#15161a;">${c.title}</h1>
         <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#6b6e76;">${c.intro}</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr><td align="center" style="background:#ececff;border-radius:20px;padding:22px 12px;">
-            <span style="font-family:${MONO};font-size:36px;line-height:1;font-weight:500;letter-spacing:0.28em;padding-left:0.28em;color:#4b4cd6;">{{{CODE}}}</span>
+            <span style="font-family:${FONT};font-size:36px;line-height:1;font-weight:600;letter-spacing:0.28em;padding-left:0.28em;color:#4b4cd6;">{{{CODE}}}</span>
           </td></tr>
         </table>
         <p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:#15161a;">${c.expires}</p>
         <p style="margin:20px 0 0;padding-top:20px;border-top:1px solid #e6e6e0;font-size:13px;line-height:1.5;color:#6b6e76;">${c.ignore}</p>
       </td></tr>
-      <tr><td align="center" style="padding:20px 8px 0;font-family:${FONT};font-size:12px;line-height:1.5;color:#6b6e76;">${c.footer}</td></tr>
+      <tr><td style="padding:20px 8px 0;font-family:${FONT};font-size:12px;line-height:1.5;color:#6b6e76;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td align="left" style="font-family:${FONT};font-size:12px;color:#6b6e76;">tibiarise.app</td>
+            <td align="right" style="font-family:${FONT};font-size:12px;color:#6b6e76;">${c.footer}</td>
+          </tr>
+        </table>
+      </td></tr>
     </table>
   </td></tr>
 </table>

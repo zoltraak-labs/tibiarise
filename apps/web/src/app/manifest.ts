@@ -2,15 +2,17 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TibiaRise - Tibia Companion & Analytics",
-    short_name: "TibiaRise",
+    name: "tibiarise",
+    short_name: "tibiarise",
     description:
-      "Seu companheiro definitivo para Tibia: analisador de hunts, calculadora de loot split, progresso de personagens e ferramentas diárias.",
+      "Acompanhe seu progresso no Tibia hunt após hunt: experiência, lucro, parties e as ferramentas para planejar o próximo level.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
-    background_color: "#0d0e10",
+    // Splash behind the icon. The PDF paints that tile in tinta (#15161A),
+    // not the site's dark paper (#0D0E10). theme_color stays the site token.
+    background_color: "#15161a",
     theme_color: "#0d0e10",
     orientation: "portrait-primary",
     lang: "pt",

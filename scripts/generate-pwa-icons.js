@@ -3,87 +3,143 @@ const path = require("node:path");
 const sharp = require("sharp");
 
 const outDir = path.join(__dirname, "../apps/web/public/icons");
+const brandDir = path.join(__dirname, "../apps/web/public/brand");
 if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
 }
+if (!fs.existsSync(brandDir)) {
+  fs.mkdirSync(brandDir, { recursive: true });
+}
 
-function buildSvg(size, isMaskable = false) {
-  // Safe padding for maskable is larger (glyph fits in 60% of size)
-  // For standard icon, glyph fits in 68% of size
-  const glyphRatio = isMaskable ? 0.58 : 0.68;
-  const glyphSize = size * glyphRatio;
-  const offset = (size - glyphSize) / 2;
+const INK = "#15161A";
+const PAPER = "#F2F2EF";
+const INDIGO_LIGHT = "#4B4CD6";
+const INDIGO_DARK = "#8C8DFF";
 
-  // Scale factor based on original 52x52 viewBox
-  const scale = glyphSize / 52;
-  const stroke1 = (1.5 * scale).toFixed(2);
-  const stroke2 = (2.5 * scale).toFixed(2);
-  const stroke3 = (1.0 * scale).toFixed(2);
+/** Same geometry as packages/ui Logo and apps/web/public/mark.svg. */
+function squares({ base, step }) {
+  return `
+    <rect x="1" y="9" width="6" height="6" fill="${base}"/>
+    <rect x="9" y="9" width="6" height="6" fill="${base}"/>
+    <rect x="9" y="1" width="6" height="6" fill="${step}"/>
+  `;
+}
 
-  // Rounded rect for non-maskable icon (smooth squircle feel)
-  const bgCornerRadius = isMaskable ? 0 : Math.round(size * 0.22);
+function wordmarkPaths() {
+  const source = fs.readFileSync(
+    path.join(__dirname, "../packages/ui/src/components/logo-paths.ts"),
+    "utf8",
+  );
+  const start = source.indexOf("export const WORDMARK_PATHS");
+  const end = source.indexOf("export const EDITORIAL_WORDMARK_PATHS");
+  if (start < 0 || end < 0 || end <= start) {
+    throw new Error("WORDMARK_PATHS not found in logo-paths.ts");
+  }
+  const block = source.slice(start, end);
+  return [...block.matchAll(/"(M[^"]*)"/g)].map((match) => match[1]);
+}
 
+/**
+ * App icon: tinta square, symbol in paper and light indigo.
+ * `ratio` is the symbol size as a fraction of the tile (LogoIcon tile uses 56%).
+ * Maskable icons keep the symbol inside the safe zone.
+ */
+function tileSvg(size, ratio) {
+  const glyph = size * ratio;
+  const offset = (size - glyph) / 2;
   return `
     <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-      <defs>
-        <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1f1b16"/>
-          <stop offset="100%" stop-color="#13100c"/>
-        </linearGradient>
-        <radialGradient id="sageGlow" cx="50%" cy="35%" r="45%">
-          <stop offset="0%" stop-color="#4a6741" stop-opacity="0.25"/>
-          <stop offset="100%" stop-color="#4a6741" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-
-      <!-- Background -->
-      <rect width="${size}" height="${size}" rx="${bgCornerRadius}" fill="url(#bgGrad)" />
-      ${!isMaskable ? `<rect width="${size - 2}" height="${size - 2}" x="1" y="1" rx="${bgCornerRadius}" fill="none" stroke="rgba(240, 237, 232, 0.08)" stroke-width="1"/>` : ""}
-
-      <!-- Ambient sage glow -->
-      <circle cx="${size / 2}" cy="${size * 0.42}" r="${glyphSize * 0.6}" fill="url(#sageGlow)"/>
-
-      <!-- Glyph centered -->
-      <g transform="translate(${offset}, ${offset}) scale(${scale})">
-        <!-- Stem -->
-        <path d="M26 40 L26 12" stroke="#F0EDE8" stroke-width="1.6" stroke-linecap="round"/>
-        <!-- Arrowhead (Sage) -->
-        <path d="M17 20 L26 12 L35 20" stroke="#7AAD6E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <!-- Tail feather / base mark -->
-        <path d="M20 34 L26 40 L32 34" stroke="#F0EDE8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.32"/>
-      </g>
+      <rect width="${size}" height="${size}" fill="${INK}"/>
+      <svg x="${offset}" y="${offset}" width="${glyph}" height="${glyph}" viewBox="1 1 14 14">
+        ${squares({ base: PAPER, step: INDIGO_DARK })}
+      </svg>
     </svg>
   `;
 }
 
+/** Favicon at 16 px: the symbol alone, no background square. */
+function favicon16Svg() {
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="1 1 14 14">
+      ${squares({ base: INK, step: INDIGO_LIGHT })}
+    </svg>
+  `;
+}
+
+function markSvg(base, step, size) {
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="1 1 14 14">
+      ${squares({ base, step })}
+    </svg>
+  `;
+}
+
+function lockupSvg(base, step) {
+  const paths = wordmarkPaths()
+    .map((d) => `<path d="${d}" fill="${base}"/>`)
+    .join("");
+  // 2× the 40 px email lockup, same box as packages/ui Logo.
+  const height = 80;
+  const width = Math.round((height * 71.42) / 16);
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 71.42 16">
+      ${squares({ base, step })}
+      ${paths}
+    </svg>
+  `;
+}
+
+async function writePng(svg, dest) {
+  await sharp(Buffer.from(svg)).png().toFile(dest);
+  console.log(`✓ ${path.relative(path.join(__dirname, ".."), dest)}`);
+}
+
 async function generate() {
-  console.log("Generating PWA icons...");
+  console.log("Generating brand icons...");
 
   const iconConfigs = [
-    { name: "icon-192x192.png", size: 192, maskable: false },
-    { name: "icon-512x512.png", size: 512, maskable: false },
-    { name: "icon-maskable-192x192.png", size: 192, maskable: true },
-    { name: "icon-maskable-512x512.png", size: 512, maskable: true },
-    { name: "apple-touch-icon.png", size: 180, maskable: false },
-    { name: "favicon-32x32.png", size: 32, maskable: false },
-    { name: "favicon-16x16.png", size: 16, maskable: false },
+    { name: "icon-192x192.png", size: 192, ratio: 0.56 },
+    { name: "icon-512x512.png", size: 512, ratio: 0.56 },
+    { name: "icon-maskable-192x192.png", size: 192, ratio: 0.4 },
+    { name: "icon-maskable-512x512.png", size: 512, ratio: 0.4 },
+    { name: "apple-touch-icon.png", size: 180, ratio: 0.56 },
+    { name: "favicon-32x32.png", size: 32, ratio: 0.56 },
   ];
 
   for (const config of iconConfigs) {
-    const svg = Buffer.from(buildSvg(config.size, config.maskable));
-    const destPath = path.join(outDir, config.name);
-    await sharp(svg).png().toFile(destPath);
-    console.log(`✓ Generated ${config.name} (${config.size}x${config.size})`);
+    await writePng(
+      tileSvg(config.size, config.ratio),
+      path.join(outDir, config.name),
+    );
   }
 
-  // Also create apple-touch-icon in public/ root if requested by older devices
+  await writePng(favicon16Svg(), path.join(outDir, "favicon-16x16.png"));
+
   const appleTouchPath = path.join(
     __dirname,
     "../apps/web/public/apple-touch-icon.png",
   );
   fs.copyFileSync(path.join(outDir, "apple-touch-icon.png"), appleTouchPath);
+  console.log("✓ apps/web/public/apple-touch-icon.png");
 
-  console.log("All PWA icons generated successfully!");
+  await writePng(
+    markSvg(PAPER, INDIGO_DARK, 72),
+    path.join(brandDir, "mark-paper.png"),
+  );
+  await writePng(
+    markSvg(INK, INDIGO_LIGHT, 72),
+    path.join(brandDir, "mark-ink.png"),
+  );
+  await writePng(
+    lockupSvg(INK, INDIGO_LIGHT),
+    path.join(brandDir, "lockup-ink.png"),
+  );
+  await writePng(
+    lockupSvg(PAPER, INDIGO_DARK),
+    path.join(brandDir, "lockup-paper.png"),
+  );
+
+  console.log("Brand icons generated.");
 }
 
 generate().catch((err) => {

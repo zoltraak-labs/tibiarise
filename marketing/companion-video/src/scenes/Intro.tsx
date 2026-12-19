@@ -59,7 +59,7 @@ export const Intro: React.FC<{ copy: Copy }> = ({ copy }) => {
           width: markSize,
           height: markSize,
           opacity: Math.min(1, enter * 1.6),
-          transform: `scale(${scale}) rotate(${lerp(enter, -24, 0)}deg)`,
+          transform: `scale(${scale})`,
           filter: "drop-shadow(0 24px 50px rgba(140,141,255,0.35))",
         }}
       >
