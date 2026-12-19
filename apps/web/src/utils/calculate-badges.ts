@@ -42,6 +42,7 @@ export type Badge = {
   percentile: number | null;
   cohortSize: number | null;
   currentPercentile: number | null;
+  widened: PersistedAchievement["widened"];
 };
 
 function toBadge(item: PersistedAchievement): Badge {
@@ -75,6 +76,7 @@ function toBadge(item: PersistedAchievement): Badge {
     percentile: item.percentile,
     cohortSize: item.cohortSize,
     currentPercentile: item.currentPercentile,
+    widened: item.widened,
   };
 }
 
@@ -100,6 +102,7 @@ export function calculateBadges(data: CharacterData): Badge[] {
         cohortSize: null,
         currentPercentile: null,
         lock: null,
+        widened: null,
         missing: null,
       },
     ),

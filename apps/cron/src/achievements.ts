@@ -5,6 +5,7 @@ import {
   type BadgeId,
   type BadgeTier,
   badgeCategory,
+  COHORT_WIDEN_STEPS,
   COLLECTION_TIERS,
   type CollectionBadgeId,
   capTierByTrackedDays,
@@ -19,7 +20,7 @@ import {
 } from "@tibiarise/shared";
 import { advanceCounters } from "./lib/achievement-counters";
 import { settleCharacterWrites } from "./lib/character-writes";
-import { rankInCohorts } from "./lib/percentile-cohorts";
+import { rankWithWidening } from "./lib/percentile-cohorts";
 import { loadWorldFamilies, syncWorlds } from "./lib/worlds";
 
 const CHARACTER_BATCH = 300;
@@ -298,7 +299,8 @@ async function processBatch(
 
 /**
  * Percentile of each performance best mark inside its cohort: same PvP and
- * vocation family, level within ±10% of the character's own level. SQL loads
+ * vocation family, level within ±10% of the character's own level. A cohort
+ * under MIN_COHORT_SIZE is widened first (level band, then every vocation). SQL loads
  * one row per mark; the ranking is a sliding window per group, never a
  * pairwise join (that join filled the database temp disk).
  */
@@ -308,12 +310,14 @@ async function applyPercentiles(): Promise<number> {
       characterId: string;
       badgeId: string;
       group: string;
+      wideGroup: string;
       level: number;
       value: number;
       trackedDays: number;
     }[]
   >`
     SELECT "characterId", "badgeId", "badgeId" || '|' || family || '|' || voc AS "group",
+           "badgeId" || '|' || family AS "wideGroup",
            level, v AS value, "trackedDays"
     FROM (
       SELECT ca."characterId", ca."badgeId", ca."bestValue"::float8 AS v,
@@ -332,7 +336,7 @@ async function applyPercentiles(): Promise<number> {
       WHERE ca."badgeId" IN ('predador', 'ascensao', 'elite') AND ca."bestValue" > 0
     ) base
     WHERE voc IS NOT NULL`;
-  const ranks = rankInCohorts(marks);
+  const ranks = rankWithWidening(marks, COHORT_WIDEN_STEPS, MIN_COHORT_SIZE);
   const rows = marks.map((mark, index) => ({ ...mark, ...ranks[index] }));
 
   const stored = new Map<string, Stored>();
@@ -393,9 +397,16 @@ async function applyPercentiles(): Promise<number> {
               (previous?.percentile == null ||
                 percentile < previous.percentile)));
         changed += better ? 1 : 0;
+        // Only a widened cohort carries the key, so the narrow ones keep
+        // the meta they already have and are not rewritten.
+        const widened =
+          row.bandPct !== 10 || row.anyVocation
+            ? { band: row.bandPct, anyVocation: row.anyVocation }
+            : undefined;
         const meta = {
           lock: small ? "small_cohort" : null,
           currentPercentile: small ? null : percentile,
+          ...(widened && !small ? { widened } : {}),
         };
         // Nothing moved for this character: skip the write.
         if (
