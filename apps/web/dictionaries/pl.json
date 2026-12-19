@@ -3255,7 +3255,7 @@
         },
         {
           "title": "Tylko obraz",
-          "text": "Kopię rysuje Windows. Aplikacja nie czyta, nie zapisuje i nie wysyła tego, co widać."
+          "text": "Windows rysuje wycinek (API miniaturek DWM, ta sama co podglądy Alt+Tab). Obraz nigdy nie trafia do aplikacji."
         }
       ]
     },
@@ -3312,19 +3312,35 @@
     "trust": {
       "eyebrow": "Bezpieczeństwo",
       "title": "Zbudowana tak, by nie narażać twojego konta.",
+      "lead": "Nigdy nie otwiera, nie czyta ani nie zmienia procesu Tibii. Patrzy tylko na folder screenshotów, na tekst, który kopiujesz i który zaczyna się od „Session data”, oraz na tytuł i rozmiar okna Tibii, tak jak pasek zadań.",
       "readsTitle": "Co czyta",
       "reads": [
-        "Screenshoty, które zapisuje sam klient Tibii",
-        "Tekst z Hunt Analyser, tylko gdy włączysz opcję schowka",
-        "Tytuł i rozmiar okna Tibii",
-        "Tylko klawisze skrótów, które ustawisz"
+        "Folder screenshotów",
+        "Tekst, który kopiujesz i który zaczyna się od „Session data”",
+        "Tytuł i rozmiar okna Tibii, tak jak pasek zadań"
       ],
       "neverTitle": "Czego nigdy nie robi",
       "never": [
-        "Nie otwiera procesu Tibii ani nie czyta jej pamięci",
-        "Nie wstrzykuje kodu ani nie wysyła klawiszy i kliknięć do gry",
-        "Nie pyta o hasło do Tibii ani nie wysyła tego, co widać na czacie",
-        "Nie wysyła obrazów z twojego PC: wychodzi tylko typ zdarzenia, godzina i nazwa"
+        "Otwierać, czytać ani zmieniać procesu Tibii",
+        "Otwierać, robić hook ani wstrzykiwać kodu do Tibii",
+        "Wysyłać klawisza lub kliknięcia do Tibii",
+        "Czytać, analizować, zapisywać ani wysyłać tego, co pokazuje mirror"
+      ],
+      "privacyTitle": "Prywatność",
+      "privacy": [
+        "Screenshoty zostają na twoim PC. Aplikacja czyta nazwy achievementów i stworzeń przez OCR na twojej maszynie. Wysyłane są tylko typ zdarzenia, godzina, postać i ta nazwa.",
+        "Schowek jest sprawdzany tylko przy włączonym „Zapisz skopiowane hunty”. Wszystko, co nie jest kopią Party Hunt Analyser, jest od razu odrzucane. Nie jest przechowywane, logowane ani wysyłane.",
+        "Twoje logowanie zostaje w Menedżerze poświadczeń Windows. Aplikacja trzyma token urządzenia, nie twoje hasło. Unieważnij go w każdej chwili w Moje konto › Companion.",
+        "Ty wybierasz, co jest publiczne. Zgony są ukryte na profilu, dopóki ich nie włączysz, i ty wybierasz, które zdarzenia pojawiają się jako alerty na streamie."
+      ],
+      "mirrorsTitle": "Mirrors tylko pokazują, nigdy nie czytają",
+      "mirrorsLead": "Windows rysuje wycinek w oknie mirrora (API miniaturek DWM, ta sama co podglądy Alt+Tab). Obraz nigdy nie trafia do aplikacji: nie ma klatki do czytania, analizy, zapisu ani wysyłki.",
+      "mirrors": [
+        "Żadnych pikseli w naszym kodzie. Nic nie czyta, nie filtruje, nie rozpoznaje ani nie przechowuje tego, co pokazuje mirror. Kod mirrora nie może używać OCR, obrazów, schowka, sieci ani żadnego wywołania, które kopiuje piksele z okna.",
+        "Bez wejścia. Aplikacja nigdy nie wysyła klawisza ani kliknięcia do Tibii. Odblokowany mirror przyjmuje własne kliknięcia (żeby go przeciągnąć); zablokowany mysz ignoruje, a Windows przekazuje kliknięcie oknu poniżej. Aplikacja nigdy nie przekazuje wejścia.",
+        "Nic na ekranie niczego nie uruchamia. Żaden dźwięk, alert, timer ani żądanie nie zależy od tego, co pokazuje mirror. Timer startuje tylko po naciśnięciu przycisku lub skrótu.",
+        "Bez dostępu do procesu. Nigdy nie otwiera, nie robi hooka ani nie wstrzykuje kodu do Tibii. Listuje tylko tytuły i rozmiary okien, żeby znaleźć klienta i odczytać nazwę postaci dla Party Live.",
+        "Czysta kopia. Bez filtrów, podświetleń i zmian kontrastu. Zmiana rozmiaru tylko powiększa wybrany wycinek, a ramka i odliczanie siedzą wokół niego, nigdy na nim."
       ]
     },
     "faq": {
@@ -3333,11 +3349,11 @@
       "safety": [
         {
           "q": "Czy bezpiecznie jest używać Companion razem z Tibią?",
-          "a": "Jest zbudowana tak, by nie ingerować w grę. Nie otwiera procesu Tibii, nie czyta jej pamięci, nie wstrzykuje kodu ani nie wysyła klawiszy czy kliknięć. Czyta screenshoty zapisane przez samego klienta, tekst skopiowany z Hunt Analyzera oraz tytuł i rozmiar okna Tibii. Dla skrótów rozpoznaje tylko ustawione przez ciebie klawisze: nic, co piszesz, nie jest zapisywane ani wysyłane."
+          "a": "Nigdy nie otwiera, nie czyta ani nie zmienia procesu Tibii. Patrzy tylko na folder screenshotów, na tekst, który kopiujesz i który zaczyna się od „Session data”, oraz na tytuł i rozmiar okna Tibii, tak jak pasek zadań. Nie wstrzykuje kodu ani nie wysyła klawisza lub kliknięcia do Tibii."
         },
         {
           "q": "Czy mirrory czytają ekran gry?",
-          "a": "Nie. Windows rysuje kopię w oknie mirrora, a obraz nigdy nie trafia do aplikacji. Dlatego niczego nie rozpoznaje, nie zapisuje i nie uruchamia na podstawie tego, co tam widać."
+          "a": "Nie. Windows rysuje wycinek w oknie mirrora (API miniaturek DWM, ta sama co podglądy Alt+Tab). Obraz nigdy nie trafia do aplikacji: nie ma klatki do czytania, analizy, zapisu ani wysyłki. Nic nie czyta, nie filtruje, nie rozpoznaje ani nie przechowuje tego, co pokazuje mirror. Żaden dźwięk, alert, timer ani żądanie nie zależy od tego, co pokazuje mirror."
         },
         {
           "q": "Czy to narusza zasady Tibii?",
@@ -3349,7 +3365,7 @@
         },
         {
           "q": "Czy aplikacja widzi moje hasło, konto lub czat?",
-          "a": "Nie. Nigdy nie prosi o twoje hasło do Tibii i go nie zna. Screenshoty mogą pokazywać twój czat, ale obrazy nigdy nie opuszczają twojego PC: wysyłany jest tylko typ eventu, czas oraz nazwa achievementu lub stworzenia. Schowek jest czytany tylko, gdy ta opcja jest włączona, a każdy tekst, który nie jest Hunt Analyzerem, jest od razu odrzucany."
+          "a": "Twoje logowanie zostaje w Menedżerze poświadczeń Windows. Aplikacja trzyma token urządzenia, nie twoje hasło. Screenshoty zostają na twoim PC. Aplikacja czyta nazwy achievementów i stworzeń przez OCR na twojej maszynie. Wysyłane są tylko typ zdarzenia, godzina, postać i ta nazwa. Schowek jest sprawdzany tylko przy włączonym „Zapisz skopiowane hunty”. Wszystko, co nie jest kopią Party Hunt Analyser, jest od razu odrzucane. Nie jest przechowywane, logowane ani wysyłane."
         }
       ],
       "generalTitle": "Korzystanie",

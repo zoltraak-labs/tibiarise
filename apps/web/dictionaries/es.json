@@ -3255,7 +3255,7 @@
         },
         {
           "title": "Solo imagen",
-          "text": "Windows dibuja la copia. La app no lee, no guarda ni envía lo que muestra."
+          "text": "Windows dibuja el recorte (la API de miniaturas de DWM, la misma de las vistas previas de Alt+Tab). La imagen nunca llega a la app."
         }
       ]
     },
@@ -3312,19 +3312,35 @@
     "trust": {
       "eyebrow": "Seguridad",
       "title": "Hecho para no arriesgar tu cuenta.",
+      "lead": "Nunca abre, lee ni cambia el proceso de Tibia. Solo mira la carpeta de capturas, el texto que copias y que empieza por “Session data”, y el título y el tamaño de la ventana de Tibia, como la barra de tareas.",
       "readsTitle": "Lo que lee",
       "reads": [
-        "Las capturas que el propio cliente de Tibia guarda",
-        "El texto del Hunt Analyser, solo si activas la opción del portapapeles",
-        "El título y el tamaño de la ventana de Tibia",
-        "Solo las teclas de los atajos que configuraste"
+        "La carpeta de capturas",
+        "El texto que copias y que empieza por “Session data”",
+        "El título y el tamaño de la ventana de Tibia, como la barra de tareas"
       ],
       "neverTitle": "Lo que nunca hace",
       "never": [
-        "Abrir el proceso de Tibia ni leer su memoria",
-        "Inyectar código ni mandar teclas y clics al juego",
-        "Pedir tu contraseña de Tibia ni enviar lo que sale en el chat",
-        "Sacar imágenes de tu PC: solo salen el tipo de evento, la hora y el nombre"
+        "Abrir, leer o cambiar el proceso de Tibia",
+        "Abrir, hacer hook o inyectar en Tibia",
+        "Enviar una tecla o un clic a Tibia",
+        "Leer, analizar, guardar o enviar lo que muestra un mirror"
+      ],
+      "privacyTitle": "Privacidad",
+      "privacy": [
+        "Las capturas se quedan en tu PC. La app lee nombres de achievements y criaturas con OCR en tu máquina. Solo se envían el tipo de evento, la hora, el personaje y ese nombre.",
+        "El portapapeles solo se consulta con “Guardar hunts copiadas” activado. Cualquier cosa que no sea una copia del Party Hunt Analyser se descarta al momento. No se guarda, no se registra ni se envía.",
+        "Tu inicio de sesión queda en el Administrador de credenciales de Windows. La app guarda un token del dispositivo, no tu contraseña. Revócalo cuando quieras en Mi cuenta › Companion.",
+        "Tú eliges qué es público. Las muertes quedan ocultas en tu perfil hasta que las actives, y eliges qué eventos aparecen como alertas en el stream."
+      ],
+      "mirrorsTitle": "Los mirrors solo muestran, nunca leen",
+      "mirrorsLead": "Windows dibuja el recorte dentro de la ventana del mirror (la API de miniaturas de DWM, la misma de las vistas previas de Alt+Tab). La imagen nunca llega a la app: no hay frame para leer, analizar, guardar o enviar.",
+      "mirrors": [
+        "Ningún píxel en nuestro código. Nada lee, filtra, reconoce ni guarda lo que muestra un mirror. El código del mirror no puede usar OCR, imágenes, el portapapeles, la red ni ninguna llamada que copie píxeles de una ventana.",
+        "Sin entrada. La app nunca envía una tecla ni un clic a Tibia. Un mirror desbloqueado recibe sus propios clics (para arrastrarlo); uno bloqueado lo ignora el ratón, y Windows entrega el clic a la ventana de abajo. La app nunca reenvía la entrada.",
+        "Nada en la pantalla dispara nada. Ningún sonido, alerta, timer o petición depende de lo que muestra un mirror. Un timer solo empieza cuando pulsas su botón o atajo.",
+        "Sin acceso al proceso. Nunca abre, hace hook ni inyecta en Tibia. Solo lista títulos y tamaños de ventana, para encontrar el cliente y leer el nombre del personaje en Party Live.",
+        "Copia pura. Sin filtros, realces ni cambios de contraste. Redimensionar solo agranda el recorte que elegiste, y el borde y la cuenta quedan alrededor, nunca encima."
       ]
     },
     "faq": {
@@ -3333,11 +3349,11 @@
       "safety": [
         {
           "q": "¿Es seguro usar el Companion junto con Tibia?",
-          "a": "Está hecho para no tocar el juego. No abre el proceso de Tibia, no lee su memoria, no inyecta código ni envía teclas o clics. Lee las capturas que guarda el propio cliente, el texto que copias del Hunt Analyser, y el título y el tamaño de la ventana de Tibia. Para los atajos, solo reconoce las teclas que configuraste: nada de lo que escribes se guarda ni se envía."
+          "a": "Nunca abre, lee ni cambia el proceso de Tibia. Solo mira la carpeta de capturas, el texto que copias y que empieza por “Session data”, y el título y el tamaño de la ventana de Tibia, como la barra de tareas. No inyecta código ni envía una tecla o un clic a Tibia."
         },
         {
           "q": "¿Los mirrors leen la pantalla del juego?",
-          "a": "No. Windows dibuja la copia dentro de la ventana del mirror, y la imagen nunca llega a la app. Por eso no reconoce nada, no guarda nada y no activa nada por lo que aparezca ahí."
+          "a": "No. Windows dibuja el recorte dentro de la ventana del mirror (la API de miniaturas de DWM, la misma de las vistas previas de Alt+Tab). La imagen nunca llega a la app: no hay frame para leer, analizar, guardar o enviar. Nada lee, filtra, reconoce ni guarda lo que muestra un mirror. Ningún sonido, alerta, timer o petición depende de lo que muestra un mirror."
         },
         {
           "q": "¿Va contra las reglas de Tibia?",
@@ -3349,7 +3365,7 @@
         },
         {
           "q": "¿La app ve mi contraseña, mi cuenta o mi chat?",
-          "a": "No. Nunca pide ni conoce tu contraseña de Tibia. Las capturas pueden mostrar el chat, pero las imágenes nunca salen de tu PC: solo se envían el tipo de evento, la hora y el nombre del achievement o la criatura. El portapapeles solo se lee con esa opción activada, y cualquier texto que no sea un Hunt Analyser se descarta al momento."
+          "a": "Tu inicio de sesión queda en el Administrador de credenciales de Windows. La app guarda un token del dispositivo, no tu contraseña. Las capturas se quedan en tu PC. La app lee nombres de achievements y criaturas con OCR en tu máquina. Solo se envían el tipo de evento, la hora, el personaje y ese nombre. El portapapeles solo se consulta con “Guardar hunts copiadas” activado. Cualquier cosa que no sea una copia del Party Hunt Analyser se descarta al momento. No se guarda, no se registra ni se envía."
         }
       ],
       "generalTitle": "Uso",

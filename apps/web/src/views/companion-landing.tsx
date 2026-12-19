@@ -452,10 +452,12 @@ function TrustList({
   title,
   items,
   tone,
+  intro,
 }: {
   title: string;
   items: string[];
   tone: "yes" | "no";
+  intro?: string;
 }) {
   const Icon = tone === "yes" ? Check : X;
   return (
@@ -463,6 +465,9 @@ function TrustList({
       <h3 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-3">
         {title}
       </h3>
+      {intro ? (
+        <p className="text-[16px] leading-relaxed text-ink-3">{intro}</p>
+      ) : null}
       <ul className="flex flex-col border-b border-border">
         {items.map((item) => (
           <li
@@ -498,6 +503,7 @@ function Trust() {
         index="04"
         eyebrow={t("eyebrow")}
         title={t("title")}
+        subtitle={t("lead")}
       />
       <Reveal className="grid gap-12 md:grid-cols-2 md:gap-16">
         <TrustList
@@ -509,6 +515,21 @@ function Trust() {
           tone="no"
           title={t("neverTitle")}
           items={t.raw("never") as string[]}
+        />
+      </Reveal>
+      <Reveal>
+        <TrustList
+          tone="yes"
+          title={t("privacyTitle")}
+          items={t.raw("privacy") as string[]}
+        />
+      </Reveal>
+      <Reveal>
+        <TrustList
+          tone="yes"
+          title={t("mirrorsTitle")}
+          intro={t("mirrorsLead")}
+          items={t.raw("mirrors") as string[]}
         />
       </Reveal>
     </section>

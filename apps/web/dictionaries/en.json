@@ -3255,7 +3255,7 @@
         },
         {
           "title": "Picture only",
-          "text": "Windows draws the copy. The app doesn't read, save or send what it shows."
+          "text": "Windows draws the crop (the DWM thumbnail API, the one behind Alt+Tab previews). The picture never reaches the app."
         }
       ]
     },
@@ -3312,19 +3312,35 @@
     "trust": {
       "eyebrow": "Safety",
       "title": "Built not to put your account at risk.",
+      "lead": "It never opens, reads or changes the Tibia process. It only looks at the screenshots folder, at text you copy that starts with “Session data”, and at the title and size of the Tibia window, as the taskbar does.",
       "readsTitle": "What it reads",
       "reads": [
-        "The screenshots the Tibia client itself saves",
-        "Hunt Analyser text, only if you turn the clipboard option on",
-        "The title and size of the Tibia window",
-        "Only the hotkeys you set up"
+        "The screenshots folder",
+        "Text you copy that starts with “Session data”",
+        "The title and size of the Tibia window, as the taskbar does"
       ],
       "neverTitle": "What it never does",
       "never": [
-        "Open the Tibia process or read its memory",
-        "Inject code or send keys and clicks to the game",
-        "Ask for your Tibia password or send what shows up in chat",
-        "Send images off your PC: only the event type, the time and the name go out"
+        "Open, read or change the Tibia process",
+        "Open, hook or inject into Tibia",
+        "Send a key or a click to Tibia",
+        "Read, analyse, save or send what a mirror shows"
+      ],
+      "privacyTitle": "Privacy",
+      "privacy": [
+        "Screenshots stay on your PC. The app reads achievement and creature names with OCR on your machine. Only the event type, the time, the character and that name are sent.",
+        "The clipboard is only checked while “Save copied hunts” is on. Anything that isn't a Party Hunt Analyser copy is dropped right away. It isn't stored, logged or sent.",
+        "Your login stays in Windows Credential Manager. The app holds a device token, not your password. Revoke it any time under My account › Companion.",
+        "You choose what's public. Deaths are hidden from your profile until you turn them on, and you pick which events show up as stream alerts."
+      ],
+      "mirrorsTitle": "Mirrors only show, never read",
+      "mirrorsLead": "Windows draws the crop inside the mirror's window for us (the DWM thumbnail API, the one behind Alt+Tab previews). The picture never reaches the app: there is no frame to read, analyse, save or send.",
+      "mirrors": [
+        "No pixels in our code. Nothing reads, filters, recognises or stores what a mirror shows. The mirror code cannot use OCR, images, the clipboard, the network or any call that copies pixels out of a window.",
+        "No input. The app never sends a key or a click to Tibia. An unlocked mirror takes its own clicks (to be dragged); a locked one is ignored by the mouse, and Windows delivers the click to the window below. The app never passes input on.",
+        "Nothing on the screen triggers anything. No sound, alert, timer or request depends on what a mirror shows. A timer starts only when you press its button or hotkey.",
+        "No process access. It never opens, hooks or injects into Tibia. It lists window titles and sizes only, to find the client and to read the character name for Party Live.",
+        "Pure copy. No filters, highlights or contrast changes. Resizing only enlarges the crop you chose, and the border and the countdown sit around it, never on it."
       ]
     },
     "faq": {
@@ -3333,11 +3349,11 @@
       "safety": [
         {
           "q": "Is it safe to use the Companion alongside Tibia?",
-          "a": "It's built to leave the game alone. It doesn't open the Tibia process, read its memory, inject code or send keystrokes or clicks. It reads the screenshots the client itself saves, the text you copy from the Hunt Analyser, and the title and size of the Tibia window. For hotkeys, it only recognises the keys you set: nothing you type is stored or sent."
+          "a": "It never opens, reads or changes the Tibia process. It only looks at the screenshots folder, at text you copy that starts with “Session data”, and at the title and size of the Tibia window, as the taskbar does. It doesn't inject code or send a key or a click to Tibia."
         },
         {
           "q": "Do mirrors read the game screen?",
-          "a": "No. Windows draws the copy inside the mirror's window, and the picture never reaches the app. So it recognises nothing, saves nothing and triggers nothing because of what appears there."
+          "a": "No. Windows draws the crop inside the mirror's window for us (the DWM thumbnail API, the one behind Alt+Tab previews). The picture never reaches the app: there is no frame to read, analyse, save or send. Nothing reads, filters, recognises or stores what a mirror shows. No sound, alert, timer or request depends on what a mirror shows."
         },
         {
           "q": "Is it against Tibia's rules?",
@@ -3349,7 +3365,7 @@
         },
         {
           "q": "Can the app see my password, account or chat?",
-          "a": "No. It never asks for or knows your Tibia password. Screenshots may show your chat, but the images never leave your PC: only the event type, the time and the achievement or creature name are sent. The clipboard is only read while that option is on, and any text that isn't a Hunt Analyser is dropped right away."
+          "a": "Your login stays in Windows Credential Manager. The app holds a device token, not your password. Screenshots stay on your PC. The app reads achievement and creature names with OCR on your machine. Only the event type, the time, the character and that name are sent. The clipboard is only checked while “Save copied hunts” is on. Anything that isn't a Party Hunt Analyser copy is dropped right away. It isn't stored, logged or sent."
         }
       ],
       "generalTitle": "Using it",
