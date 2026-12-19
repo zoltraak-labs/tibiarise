@@ -109,6 +109,7 @@ export const CHARACTER_CLIENT_MESSAGES = [
   // Character pages
   "CharacterPage",
   "AchievementsPage",
+  "Badges",
   "CompanionEvents",
   "Dashboard.ProfitManagerPage",
   "RiseCard",
