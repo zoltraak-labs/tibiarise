@@ -114,4 +114,5 @@ export const CHARACTER_CLIENT_MESSAGES = [
   "RiseCard",
   "RiseCardPage",
   "Riselings",
+  "Social",
 ] as const;
