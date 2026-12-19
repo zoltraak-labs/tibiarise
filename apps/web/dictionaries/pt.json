@@ -3230,7 +3230,7 @@
         },
         {
           "title": "Só imagem",
-          "text": "O Windows desenha a cópia. O app não lê, não salva e não envia o que aparece nela."
+          "text": "O Windows desenha o recorte (a API de miniatura do DWM, a mesma das prévias do Alt+Tab). A imagem nunca chega ao app."
         }
       ]
     },
@@ -3287,19 +3287,35 @@
     "trust": {
       "eyebrow": "Segurança",
       "title": "Feito para não arriscar sua conta.",
+      "lead": "Ele nunca abre, lê ou altera o processo do Tibia. Só olha a pasta de screenshots, o texto que você copia e que começa com “Session data”, e o título e o tamanho da janela do Tibia, como a barra de tarefas.",
       "readsTitle": "O que ele lê",
       "reads": [
-        "Os screenshots que o próprio cliente do Tibia grava",
-        "O texto do Hunt Analyser, só se você ligar a opção de clipboard",
-        "O título e o tamanho da janela do Tibia",
-        "Só as teclas dos atalhos que você configurou"
+        "A pasta de screenshots",
+        "O texto que você copia e que começa com “Session data”",
+        "O título e o tamanho da janela do Tibia, como a barra de tarefas"
       ],
       "neverTitle": "O que ele nunca faz",
       "never": [
-        "Abrir o processo ou ler a memória do Tibia",
-        "Injetar código ou mandar teclas e cliques para o jogo",
-        "Pedir sua senha do Tibia ou enviar o que aparece no chat",
-        "Mandar as imagens para fora do seu PC: só vão o tipo do evento, a hora e o nome"
+        "Abrir, ler ou alterar o processo do Tibia",
+        "Abrir, fazer hook ou injetar no Tibia",
+        "Mandar uma tecla ou um clique para o Tibia",
+        "Ler, analisar, salvar ou enviar o que um mirror mostra"
+      ],
+      "privacyTitle": "Privacidade",
+      "privacy": [
+        "Os screenshots ficam no seu PC. O app lê nomes de achievements e criaturas com OCR na sua máquina. Só o tipo do evento, a hora, o personagem e esse nome são enviados.",
+        "O clipboard só é consultado com “Salvar hunts copiadas” ligado. Qualquer coisa que não seja uma cópia do Party Hunt Analyser é descartada na hora. Não é guardada, registrada nem enviada.",
+        "Seu login fica no Gerenciador de Credenciais do Windows. O app guarda um token do aparelho, não a sua senha. Revogue quando quiser em Minha conta › Companion.",
+        "Você escolhe o que é público. Mortes ficam escondidas no perfil até você ligar, e você escolhe quais eventos aparecem como alertas na live."
+      ],
+      "mirrorsTitle": "Mirrors só mostram, nunca leem",
+      "mirrorsLead": "O Windows desenha o recorte dentro da janela do mirror (a API de miniatura do DWM, a mesma das prévias do Alt+Tab). A imagem nunca chega ao app: não há frame para ler, analisar, salvar ou enviar.",
+      "mirrors": [
+        "Nenhum pixel no nosso código. Nada lê, filtra, reconhece ou guarda o que um mirror mostra. O código do mirror não pode usar OCR, imagens, o clipboard, a rede nem qualquer chamada que copie pixels de uma janela.",
+        "Sem entrada. O app nunca manda uma tecla ou um clique para o Tibia. Um mirror desbloqueado recebe os próprios cliques (para ser arrastado); um bloqueado é ignorado pelo mouse, e o Windows entrega o clique à janela de baixo. O app nunca repassa entrada.",
+        "Nada na tela dispara nada. Nenhum som, alerta, timer ou pedido depende do que um mirror mostra. Um timer só começa quando você aperta o botão ou o atalho.",
+        "Sem acesso ao processo. Nunca abre, faz hook nem injeta no Tibia. Só lista títulos e tamanhos de janela, para achar o cliente e ler o nome do personagem no Party Live.",
+        "Cópia pura. Sem filtros, destaques ou mudança de contraste. Redimensionar só amplia o recorte que você escolheu, e a borda e a contagem ficam ao redor, nunca em cima."
       ]
     },
     "faq": {
@@ -3308,11 +3324,11 @@
       "safety": [
         {
           "q": "É seguro usar o Companion junto com o Tibia?",
-          "a": "Ele foi feito para não mexer no jogo. Não abre o processo do Tibia, não lê a memória, não injeta código e não manda teclas ou cliques. Ele lê os screenshots que o próprio cliente grava, o texto que você copia do Hunt Analyser, e o título e o tamanho da janela do Tibia. Para os atalhos, reconhece só as teclas que você configurou: nada do que você digita é guardado ou enviado."
+          "a": "Ele nunca abre, lê ou altera o processo do Tibia. Só olha a pasta de screenshots, o texto que você copia e que começa com “Session data”, e o título e o tamanho da janela do Tibia, como a barra de tarefas. Não injeta código nem manda uma tecla ou um clique para o Tibia."
         },
         {
           "q": "Os mirrors leem a tela do jogo?",
-          "a": "Não. O Windows desenha a cópia dentro da janela do mirror, e a imagem nunca chega ao app. Por isso ele não reconhece nada, não salva nada e não dispara nada por causa do que aparece ali."
+          "a": "Não. O Windows desenha o recorte dentro da janela do mirror (a API de miniatura do DWM, a mesma das prévias do Alt+Tab). A imagem nunca chega ao app: não há frame para ler, analisar, salvar ou enviar. Nada lê, filtra, reconhece ou guarda o que um mirror mostra. Nenhum som, alerta, timer ou pedido depende do que um mirror mostra."
         },
         {
           "q": "Isso vai contra as regras do Tibia?",
@@ -3324,7 +3340,7 @@
         },
         {
           "q": "O app vê minha senha, minha conta ou meu chat?",
-          "a": "Não. Ele nunca pede nem conhece a senha do Tibia. Os screenshots podem mostrar o chat, mas as imagens nunca saem do seu PC: só o tipo do evento, o horário e o nome do achievement ou da criatura são enviados. O clipboard só é lido com a opção ligada, e qualquer texto que não seja um Hunt Analyser é descartado na hora."
+          "a": "Seu login fica no Gerenciador de Credenciais do Windows. O app guarda um token do aparelho, não a sua senha. Os screenshots ficam no seu PC. O app lê nomes de achievements e criaturas com OCR na sua máquina. Só o tipo do evento, a hora, o personagem e esse nome são enviados. O clipboard só é consultado com “Salvar hunts copiadas” ligado. Qualquer coisa que não seja uma cópia do Party Hunt Analyser é descartada na hora. Não é guardada, registrada nem enviada."
         }
       ],
       "generalTitle": "Uso",
