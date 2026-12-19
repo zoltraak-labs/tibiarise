@@ -3,11 +3,11 @@ import { calendarDay } from "@/lib/format";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
 import type { BadgeTier } from "@/utils/calculate-badges";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import {
   alpha,
   DISPLAY,
   GOLD,
-  loadShareFonts,
   MUTED,
   resolveShareLocale,
   SHARE_HEIGHT,

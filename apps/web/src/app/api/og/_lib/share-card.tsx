@@ -1,7 +1,6 @@
 import { WORDMARK_PATHS } from "@tibiarise/ui/logo-paths";
 import type { ReactNode } from "react";
 import type { BadgeTier } from "@/utils/calculate-badges";
-import { loadAlloFonts } from "./fonts";
 
 /**
  * Building blocks for the 1200×630 share images (spec §6). Satori renders
@@ -435,6 +434,3 @@ export function ShareCanvas({
     </div>
   );
 }
-
-/** Allo (text) and Allo Display (big numbers), read from disk once. */
-export const loadShareFonts = loadAlloFonts;
