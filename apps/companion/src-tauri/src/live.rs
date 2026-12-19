@@ -4,7 +4,7 @@
 //! The decisions (what a heartbeat carries, when a drop is announced) are in
 //! `core::live`. This file only runs the timer, calls the site, and opens the
 //! overlay. Like `runtime.rs` it needs a Tauri `AppHandle`, so it is covered
-//! by manual UAT (`WINDOWS-UAT.md`).
+//! by manual testing on Windows.
 
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};

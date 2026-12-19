@@ -7,7 +7,7 @@
 //! `core/src/mirror` and in `.specs/features/companion-vision/spec.md`.
 //!
 //! Like `runtime.rs` it needs a Tauri `AppHandle`, so it is covered by manual
-//! UAT (`WINDOWS-UAT.md`); every decision it makes is a function in `core`.
+//! manual testing on Windows; every decision it makes is a function in `core`.
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;

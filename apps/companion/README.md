@@ -131,7 +131,7 @@ The release workflow signs the installer with Azure Artifact Signing when the se
 
 ### Checks
 
-`.github/workflows/companion-ci.yml` runs the Rust tests on Linux (core only) and on Windows (the whole workspace), builds the installer, and keeps it as the `companion-installer` artifact for 7 days. `WINDOWS-UAT.md` is what has to be checked by hand on a Windows machine.
+`.github/workflows/companion-ci.yml` runs the Rust tests on Linux (core only) and on Windows (the whole workspace), builds the installer, and keeps it as the `companion-installer` artifact for 7 days. The Windows behaviour that CI cannot see is checked by hand before a release.
 
 Not done yet:
 - macOS and Linux builds. The core already compiles there, but only Windows is released.

@@ -4,7 +4,7 @@
 //! file ticks the clock, plays the sound, keeps the runs on disk and owns the
 //! small list over the game. That window is transparent and always lets the
 //! mouse through. A timer starts only from the player's action: a button or
-//! a global hotkey. Covered by manual UAT, like `runtime.rs` (`WINDOWS-UAT.md`).
+//! a global hotkey. Covered by manual testing on Windows, like `runtime.rs`.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;

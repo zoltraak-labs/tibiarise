@@ -89,10 +89,6 @@ Types e utils compartilhados:
 - Models TypeScript
 - Funções utilitárias (formatação, cálculos)
 
-## Deploy
-
-Veja [DEPLOY.md](./DEPLOY.md) para instruções detalhadas de deploy.
-
 ## Testes
 
 Veja [TESTING.md](./docs/TESTING.md) para arquitetura, comandos, integração com PostgreSQL e orientações para adicionar novos testes.
