@@ -8,6 +8,7 @@ import {
   WindowsLogo,
   X,
 } from "@phosphor-icons/react";
+import { LogoIcon } from "@tibiarise/ui";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
@@ -24,28 +25,6 @@ type Props = {
   size: string;
   video: { src: string; poster: string };
 };
-
-function Mark({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="11" fill="#8C8DFF" />
-      <g transform="translate(7 7) scale(0.9167)">
-        <path
-          d="M6.5 20.5V4.5h5.8a4 4 0 0 1 0 8H6.5 M11.8 12.5l4.4 8"
-          fill="none"
-          stroke="#0D0E10"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M19.5 1.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"
-          fill="#0D0E10"
-        />
-      </g>
-    </svg>
-  );
-}
 
 /** Fades and lifts its content in the first time it scrolls into view. */
 function Reveal({
@@ -206,7 +185,7 @@ function Hero({ downloadUrl, video }: Pick<Props, "downloadUrl" | "video">) {
     >
       <div className="flex flex-col items-center gap-7">
         <span className="flex items-center gap-2 text-[13px] text-ink-3">
-          <Mark size={18} />
+          <LogoIcon size={18} />
           {t("eyebrow")}
         </span>
         <h1
@@ -577,7 +556,7 @@ function FinalCta({ downloadUrl, version, size }: Omit<Props, "video">) {
   return (
     <section aria-labelledby="companion-cta" className="py-8">
       <Reveal className="flex flex-col items-center gap-6 rounded-[28px] bg-[#0D0E10] px-6 py-20 text-center">
-        <Mark size={44} />
+        <LogoIcon size={44} tone="dark" />
         <h2
           id="companion-cta"
           className="max-w-[720px] font-display text-[clamp(34px,5vw,60px)] font-semibold leading-[1.04] tracking-[-0.025em] text-[#F2F2EF]"

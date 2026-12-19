@@ -2,8 +2,8 @@
  * The weekly recap e-mail, narrated by the pet in the first person plural.
  * Pure: the cron gathers the numbers and sends, this module only decides the
  * words and draws the table-based, inline-styled HTML every mail client reads.
- * Fonts: the product font is not available in mail clients, so the system sans
- * is used.
+ * Fonts: mail clients do not load Allo, so the stack names it and falls back
+ * to Arial. The header symbol is a PNG of the mark (paper and light indigo).
  */
 
 export const RECAP_LOCALES = ["en", "pt", "es", "pl"] as const;
@@ -288,8 +288,8 @@ export function renderWeeklyRecapEmail(
       bestDayName ?? "",
     ],
   ];
-  const FONT =
-    "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const FONT = "Allo,Arial,Helvetica,sans-serif";
+  const MARK = "https://tibiarise.app/brand/mark-paper.png";
   const cell = ([label, value, sub]: [string, string, string]) =>
     `<td width="50%" style="padding:5px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1D1E24;border-radius:20px;"><tr><td style="padding:14px 16px;font-family:${FONT};"><div style="font-size:13px;color:#9A9DA5;">${escapeHtml(label)}</div><div style="font-size:30px;font-weight:600;color:#F2F2EF;letter-spacing:-0.02em;">${escapeHtml(value)}</div><div style="font-size:12px;color:#9A9DA5;">${escapeHtml(sub)}</div></td></tr></table></td>`;
 
@@ -306,7 +306,7 @@ export function renderWeeklyRecapEmail(
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#15161A;">
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${FONT};color:#F2F2EF;">
-<tr><td style="padding-bottom:20px;font-size:13px;color:#9A9DA5;"><span style="font-size:18px;font-weight:700;color:#F2F2EF;">tibiarise</span><span style="float:right;">${escapeHtml(weekLabel)}</span></td></tr>
+<tr><td style="padding-bottom:20px;font-size:13px;color:#9A9DA5;"><img src="${MARK}" width="18" height="18" alt="" style="display:inline-block;border:0;vertical-align:middle;margin-right:8px;"><span style="font-size:18px;font-weight:600;color:#F2F2EF;vertical-align:middle;">tibiarise</span><span style="float:right;">${escapeHtml(weekLabel)}</span></td></tr>
 <tr><td align="center" style="background:#1D1E24;border-radius:32px;padding:28px;">
 <img src="${escapeHtml(input.petImageUrl)}" width="160" height="160" alt="${escapeHtml(input.petName)}" style="display:block;border:0;image-rendering:pixelated;">
 <h1 style="margin:12px 0 0;font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-0.02em;color:#F2F2EF;">${escapeHtml(title)}</h1>

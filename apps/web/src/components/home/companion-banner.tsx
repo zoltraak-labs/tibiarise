@@ -1,7 +1,6 @@
+import { LogoIcon } from "@tibiarise/ui";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-
-const SPARK = "M6 0l1.3 4.2L11.5 6 7.3 7.3 6 12 4.7 7.3.5 6l4.2-1.8z";
 
 /** Dark in both themes, like the Companion page it points to. */
 export async function CompanionBanner() {
@@ -19,16 +18,9 @@ export async function CompanionBanner() {
       />
       <span
         aria-hidden="true"
-        className="relative flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-[#8C8DFF]"
+        className="relative flex size-14 shrink-0 items-center justify-center"
       >
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 12 12"
-          className="fill-[#0D0E10]"
-        >
-          <path d={SPARK} />
-        </svg>
+        <LogoIcon size={40} tone="dark" />
       </span>
       <span className="relative flex min-w-[240px] flex-1 flex-col gap-1">
         <span className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#A9AAFF]">

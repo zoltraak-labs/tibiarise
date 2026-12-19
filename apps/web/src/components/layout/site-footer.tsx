@@ -139,18 +139,8 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs leading-relaxed text-ink-3 lg:mt-20 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-          <p className="shrink-0">
-            © {new Date().getFullYear()} TibiaRise · {t("madeWith")}{" "}
-            <a
-              href="https://github.com/zoltraak-labs"
-              target="_blank"
-              rel="noreferrer"
-              className={creditClass}
-            >
-              Zoltraak Labs
-            </a>
-          </p>
-          <div className="flex max-w-[640px] flex-col gap-1.5 lg:text-right">
+          <p className="shrink-0">© {new Date().getFullYear()} TibiaRise</p>
+          <div className="flex max-w-[640px] flex-col gap-1.5 lg:items-end lg:text-right">
             <p>
               {t.rich("tibia", {
                 tibia: external("https://tibia.com"),
@@ -163,6 +153,17 @@ export function SiteFooter() {
                 wiki: external("https://www.tibiawiki.com.br/"),
                 trade: external("https://tibiatrade.gg/"),
               })}
+            </p>
+            <p>
+              {t("madeWith")}{" "}
+              <a
+                href="https://github.com/zoltraak-labs"
+                target="_blank"
+                rel="noreferrer"
+                className={creditClass}
+              >
+                Zoltraak Labs
+              </a>
             </p>
           </div>
         </div>

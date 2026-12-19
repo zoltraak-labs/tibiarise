@@ -1,306 +1,74 @@
-# TibiaRise - Conceito Híbrido: Análise Social
+# tibiarise — identidade visual
 
-## Visão Geral do Conceito
+Fonte: PDF «TibiaRise · identidade visual Versão 1 · dez 2026» e `DESIGN.md`. O desenho canônico do logo está em `packages/ui/src/components/Logo.tsx`. O favicon SVG é `apps/web/public/mark.svg`.
 
-**Essência:** Uma plataforma séria e confiável (data-driven) que celebra conquistas e promove conexão entre jogadores, sem cair no corporativo nem no infantil.
+A marca troca o R com faísca no quadrado índigo por três quadrados: dois no chão e um que sobe. Calma e precisa, do favicon ao overlay da live.
 
-**Equilíbrio:** 60% precisão/confiabilidade + 40% comunidade/celebração
+## Conceito
 
-**Tom de voz:** Inteligente mas acessível, competente mas não arrogante, celebrativo mas não exagerado
+Três quadrados, um que sobe. Cada quadrado mede 6, com vão de 2.
 
----
+1. **Base.** Dois quadrados no chão, em tinta. Nunca levam cor.
+2. **Degrau.** O terceiro sobe um degrau e é o único em índigo. É o próximo nível e o único ponto de cor da marca.
+3. **Minúsculas.** O wordmark é `tibiarise`, em Allo 600, sem ponto final. O símbolo já sobe; o texto só diz o nome.
 
-## Pilares do Branding
+Sai o R com faísca no quadrado índigo arredondado.
 
-### 1. Precisão Humanizada
+## Versões
 
-- **O que é:** Dados precisos apresentados de forma acessível e até envolvente
-- **Como evitar:** Gráficos corporativos, excesso de números sem contexto
-- **Como aplicar:**
-  - Visualizações criativas de dados (não só barras e linhas)
-  - Storytelling com os números
-  - Micro-celebrações de marcos alcançados
+O logo principal é o símbolo com o wordmark. A cor entra só no degrau, no índigo certo para o fundo.
 
-### 2. Competição Saudável
+| Versão | Uso | Cores |
+| --- | --- | --- |
+| Sobre claro | fundo claro | tinta `#15161A` no texto e na base; índigo `#4B4CD6` no degrau |
+| Sobre escuro | fundo escuro | papel `#F2F2EF` no texto e na base; índigo claro `#8C8DFF` no degrau |
+| Tinta única | impressão, carimbo, fundo sem controle de cor | uma cor, sem índigo (`tone="mono"`) |
+| Branco único | índigo ou foto escura | papel `#F2F2EF`, sem outra cor (`tone="white"`) |
 
-- **O que é:** Comparações que motivam sem frustrar
-- **Como evitar:** Rankings agressivos, hierarquias rígidas
-- **Como aplicar:**
-  - "Compare com jogadores similares"
-  - Conquistas pessoais em destaque
-  - Progresso individual vs progresso da comunidade
+O símbolo sozinho vai em favicon, avatar e ícone de app. A partir de 16 px os três quadrados ainda se leem; abaixo disso, não use.
 
-### 3. Conquista e Reconhecimento
+A versão editorial sobe o pingo do último i. Só em tinta, só para cards e redes, nunca no lugar do logo principal.
 
-- **O que é:** Sistema de gamificação significativo
-- **Como evitar:** Badges genéricas, conquistas vazias
-- **Como aplicar:**
-  - Conquistas baseadas em dados reais de progresso
-  - Títulos e reconhecimentos criativos
-  - Marcos compartilháveis
+## Cor e tipo
 
----
+| Nome | Hex | Uso na marca |
+| --- | --- | --- |
+| Tinta | `#15161A` | texto, base do símbolo, fundo escuro da marca, quadrado do ícone |
+| Papel | `#F2F2EF` | fundo claro e texto no escuro |
+| Pedra | `#E6E6E0` | superfícies e cartões no claro |
+| Índigo | `#4B4CD6` | o degrau, sobre fundo claro |
+| Índigo claro | `#8C8DFF` | o degrau, sobre fundo escuro |
+| Cinza | `#3A3C42` · `#55575E` | texto de apoio e rótulos no claro |
 
-## Identidade Visual
+Ponto final: sem ele por padrão. Se precisar, em tinta, nunca em índigo.
 
-### Paleta de Cores Proposta
+Tipografia: tudo em Allo. Logo e títulos em Allo 600 com ROND 50. Texto, números, rótulos e tags em Allo 400/500. Sem serifa e sem mono.
 
-**Core Colors:**
+Os tokens de interface em `DESIGN.md` ainda usam fundo escuro `#0D0E10` e cinzas `#6B6E76` / `#9A9DA5`. Essa diferença com a paleta da marca fica registrada; este guia não troca os tokens do site.
 
-- **Primary:** `#2563eb` - Azul confiável (Royal Blue)
-  - Representa: dados, confiabilidade, profundidade
-  - Uso: elementos principais, CTAs, navegação
+## Onde a marca aparece
 
-- **Secondary:** `#8b5cf6` - Roxo inteligente (Violet)
-  - Representa: insights, progresso, conquistas
-  - Uso: destaques, conquistas, elementos especiais
+- **Navegação.** Lockup à esquerda, 24 px de altura, nas duas versões do tema.
+- **Favicon e ícone do app.** Quadrado de tinta com o símbolo em papel e índigo claro. Em 16 px o favicon aparece sem o quadrado. Os PNG saem de `scripts/generate-pwa-icons.js`.
+- **Companion.** Título da janela e menu da bandeja levam só o símbolo, em 16 px.
+- **Avatar de Discord e redes.** Círculo de tinta. O de índigo com branco único fica para campanhas.
+- **Card de level up.** Fundo de tinta, o logo no topo e o número em destaque. O símbolo grande fica apagado, com o degrau em índigo claro.
+- **Overlay da live.** Faixa de tinta no canto. O ícone aparece em 40 px.
+- **Rodapé e assinatura.** O logo do app fica à esquerda. A assinatura «feito pela Zoltraak Labs» fica à direita, só texto.
 
-**Support Colors:**
+O PDF descreve essa assinatura «em mono» e, na seção de tipo, pede tudo em Allo, sem mono. O rodapé do site hoje usa Allo. A escolha entre as duas frases do PDF fica em aberto.
 
-- **Success/Progress:** `#10b981` - Verde crescimento (Emerald)
-- **Warning/Challenge:** `#f59e0b` - Laranja energia (Amber)
-- **Danger/Decline:** `#ef4444` - Vermelho alerta (Red)
-- **Neutral Dark:** `#1e293b` - Slate escuro
-- **Neutral Light:** `#f1f5f9` - Slate claro
+## Regras
 
-**Gradient Signature:**
+Faça:
 
-- `#2563eb` → `#8b5cf6` (Blue to Violet)
-- Uso: elementos de destaque, headers, celebrações
+- Deixe um quadrado do símbolo de espaço livre em todos os lados.
 
-### Sistema de Ícones
+Não faça:
 
-**Estilo:** Linha arredondada (rounded), peso médio, 2px stroke
+- Outra cor no degrau. Só índigo.
+- Ponto final em índigo.
+- Girar ou espelhar o degrau. Se desce, não é Rise.
+- Serifa ou maiúsculas no wordmark. Sempre `tibiarise`, em Allo 600, em minúsculas.
 
-- Não usar: ícones corporativos de dashboard
-- Usar: ícones que contam histórias (troféu, espada cruzada, escudo, estrela, coroa, raio)
-
-**Categorias:**
-
-1. **Progresso:** Setas criativas, níveis, estrelas ascendentes
-2. **Social:** Pessoas estilizadas, conexões, grupos
-3. **Conquistas:** Troféus únicos, medalhas, coroas
-4. **Stats:** Números estilizados, porcentagens com personalidade
-
-### Tipografia
-
-**Display/Headers:**
-
-- Fonte: Inter ou similar (moderna, legível, versátil)
-- Peso: 700 (Bold) para títulos
-- Peso: 600 (SemiBold) para subtítulos
-- Características: Clean mas com personalidade
-
-**Body:**
-
-- Fonte: mesma família (Inter)
-- Peso: 400 (Regular) para texto
-- Peso: 500 (Medium) para ênfases
-
-**Mono/Data:**
-
-- Fonte: JetBrains Mono ou Fira Code
-- Uso: estatísticas, números importantes, comparações
-- Mantém a precisão sem ser corporativo
-
----
-
-## Elementos de Marca
-
-### 1. Logo Concept
-
-**Direção sugerida:**
-
-- Wordmark "TibiaRise" com elemento simbólico integrado
-- Evitar: gráficos literais, dashboards, setas óbvias
-- Explorar:
-  - "R" estilizado que também parece um troféu/conquista
-  - Elemento que sugere progressão sem ser literal
-  - Forma que pode virar um badge/selo
-
-**Versões necessárias:**
-
-- Full (wordmark + símbolo)
-- Icon only (favicon, app icon)
-- Monochrome
-- Small sizes (até 16x16px)
-
-### 2. Sistema de Badges/Conquistas
-
-**Estilo Visual:**
-
-- Formas geométricas interessantes (hexágonos, escudos estilizados)
-- Gradientes sutis da paleta
-- Ícones minimalistas dentro
-- Borda/glow quando conquistado
-
-**Categorias de Conquistas:**
-
-- **Marcos de Experiência:** "Ascendente", "Veterano", "Lenda"
-- **Consistência:** "Dedicado", "Persistente", "Incansável"
-- **Social:** "Mentor", "Competidor", "Comunidade"
-- **Análise:** "Estrategista", "Calculista", "Otimizador"
-
-### 3. Ilustrações e Gráficos
-
-**Estilo de Ilustração:**
-
-- Minimalista mas expressivo
-- Uso inteligente de gradientes
-- Formas geométricas suaves
-- Evitar: realismo, cartoon extremo
-
-**Aplicações:**
-
-- Empty states significativos
-- Celebrações de marcos
-- Backgrounds sutis
-- Elementos decorativos pontuais
-
-### 4. Padrões e Texturas
-
-**Background Patterns:**
-
-- Grids sutis (muito transparentes)
-- Dots pattern para áreas de destaque
-- Noise texture leve para profundidade
-- Evitar: texturas pesadas, padrões distrativos
-
----
-
-## Tom de Voz e Mensagens
-
-### Princípios de Comunicação:
-
-**SIM:**
-
-- "Você subiu 2 níveis esta semana! 🎯"
-- "Compare seu progresso com jogadores similares"
-- "Conquista desbloqueada: Ascendente"
-- "Seu ritmo está 15% acima da média"
-
-**NÃO:**
-
-- "Parabéns campeão!!! 🎉🎊🏆" (exagerado)
-- "Você está em último lugar" (desmotivador)
-- "Seus KPIs indicam..." (corporativo)
-- "Achievement Unlocked" (genérico)
-
-### Microcopy Examples:
-
-**Dashboard:**
-
-- "Seu progresso esta semana" (não "Suas métricas")
-- "Jogadores que você segue" (não "Sua rede")
-- "Próxima conquista: faltam 500k exp" (motivador e específico)
-
-**Comparações:**
-
-- "Você vs [Nome]" (direto)
-- "Similar ao seu nível" (inclusivo)
-- "Top 10% em [stat]" (celebrativo sem arrogância)
-
-**Conquistas:**
-
-- Nome criativo + descrição clara
-- Ex: "Maratonista - Ganhou 10M+ exp em uma semana"
-- Ex: "Analista - Visualizou estatísticas 100 vezes"
-
----
-
-## Aplicações na Interface
-
-### Homepage/Landing
-
-- Hero com gradiente sutil
-- Dados reais sendo animados (números subindo, gráficos crescendo)
-- Social proof: "X jogadores acompanhando seu progresso"
-- Preview de conquistas possíveis
-
-### Dashboard Principal
-
-- Cards com bordas sutis e shadow suave
-- Gráficos com cores da paleta, não genéricos
-- Highlights em roxo para conquistas recentes
-- Micro-animações em hover
-
-### Perfil de Personagem
-
-- Header com gradiente + estatísticas principais
-- Seção de conquistas em grid (desbloqueadas em cor, locked em cinza)
-- Timeline de progresso
-- Comparação sutil com média da comunidade
-
-### Comparação entre Players
-
-- Side-by-side limpo
-- Highlights em stats onde cada um se destaca
-- Sem "vencedor óbvio", apenas diferenças
-- Opção de "Adicionar aos favoritos"
-
----
-
-## Sistema de Design - Componentes
-
-### Buttons
-
-- **Primary:** Azul com hover em roxo
-- **Secondary:** Outline roxo
-- **Ghost:** Transparente com hover suave
-- Border-radius: 8px (arredondado mas não excessivo)
-
-### Cards
-
-- Background: Branco com shadow suave (light mode)
-- Background: Slate dark com border sutil (dark mode)
-- Border-radius: 12px
-- Padding: 24px
-- Hover: shadow aumenta, sutil lift
-
-### Badges (UI)
-
-- Pequenos: 20px height
-- Médios: 24px height
-- Pills com background colorido em 10% opacity
-- Texto em 90% opacity da mesma cor
-
-### Data Visualization
-
-- Gráficos com gradientes sutis
-- Linha: 3px de espessura
-- Points: 6px radius com glow em hover
-- Tooltip: card flutuante com info contextual
-
----
-
-## Moodboard Visual
-
-### Referências de Estilo:
-
-1. **Linear.app** - Clean, profissional mas não corporativo
-2. **Raycast** - Ícones com personalidade, cores vivas mas elegantes
-3. **Vercel** - Gradientes sutis, tipografia forte
-4. **Arc Browser** - Celebra conquistas sem ser infantil
-5. **Notion** - Organização clara com toque humano
-
-### Elementos a incorporar:
-
-- Gradientes sutis como em modern SaaS
-- Gamification como em Duolingo (mas mais sério)
-- Comunidade como em GitHub (stats + social)
-- Dados como em Strava (números que motivam)
-
----
-
-## Observações Finais
-
-**Diferencial do TibiaRise:**
-Não é apenas mais uma ferramenta de tracking - é uma plataforma que:
-
-- Entende que dados podem ser envolventes
-- Sabe que competição pode ser saudável
-- Reconhece que conquistas importam
-- Respeita a inteligência do jogador
-
-**Identidade em uma frase:**
-"TibiaRise: onde seu progresso encontra reconhecimento através de dados que inspiram."
+O símbolo nunca ganha um quadrado de fundo, exceto como ícone de app ou tile de avatar.

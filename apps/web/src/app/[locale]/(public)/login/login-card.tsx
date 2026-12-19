@@ -181,13 +181,6 @@ export function LoginCard({ callbackUrl }: { callbackUrl: string }) {
 
         <div className="relative">
           <LogoIcon size={56} />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 12 12"
-            className="twinkle absolute -top-3 -right-4 size-4 fill-brand"
-          >
-            <path d={SPARK} />
-          </svg>
         </div>
 
         <div className="relative flex flex-col gap-2">

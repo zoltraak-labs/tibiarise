@@ -81,11 +81,11 @@ The voice is **Precise · Personal · Calm · Useful**. Copy reads like a compet
 TibiaRise is **deliberately icon-light** — this is part of the identity.
 
 - **The directional arrows `↑` / `↓` (Unicode U+2191 / U+2193) are the core icon language.** They prefix deltas, badges, banners and voice examples — sage `↑` for gains, terracotta `↓` for losses. Use these literal glyphs, set in DM Mono, rather than an icon library wherever a direction is implied.
-- **The brand mark** (`assets/mark.svg`) is the only bespoke graphic: a sage rise-arrow + ink stem + faint 22%-opacity echo. It is reserved for the logo — **never reused as a decorative UI icon.**
+- **The brand mark** is the three-square symbol in `src/components/Logo.tsx`. It is reserved for the logo — **never reused as a decorative UI icon.**
 - **No icon font, no sprite sheet, no emoji.** Emoji are explicitly banned in UI copy. A `▾` chevron (Unicode) is acceptable for select menus.
 - **If a screen genuinely needs UI glyphs** (search, export, settings) that the brand guide doesn't cover, substitute **[Phosphor](https://phosphoricons.com)** at regular weight and recolor to ink — and **flag the substitution**, since the source brand guide specifies none. Prefer doing without.
 
-Assets in `assets/`: `mark.svg` (light), `mark-dark.svg`, `logo-lockup.svg`.
+The logo lives in `src/components/Logo.tsx`. `assets/cover.png` is the Storybook cover.
 
 ---
 
@@ -103,7 +103,7 @@ Assets in `assets/`: `mark.svg` (light), `mark-dark.svg`, `logo-lockup.svg`.
 
 - `styles.css` — the one file consumers link. `@import`s only.
 - `tokens/colors.css` · `tokens/typography.css` · `tokens/spacing.css` · `tokens/fonts.css` — CSS custom properties + the DM Sans / DM Mono webfont import. 78 tokens (base + semantic aliases).
-- `assets/` — `mark.svg`, `mark-dark.svg`, `logo-lockup.svg`.
+- `assets/` — `cover.png`.
 
 **Components** (`components/<group>/` — React, namespace `window.TibiaRiseDesignSystem_6de9f1`)
 

@@ -64,6 +64,7 @@ test("the e-mail is narrated by the pet, escapes names and links to settings", (
   assert.ok(mail.html.includes(base.settingsUrl));
   assert.ok(mail.text.includes(base.settingsUrl));
   assert.match(mail.subject, /Sir Brie/);
+  assert.ok(mail.html.includes("https://tibiarise.app/brand/mark-paper.png"));
 });
 
 test("a quiet week says nothing was lost", () => {
