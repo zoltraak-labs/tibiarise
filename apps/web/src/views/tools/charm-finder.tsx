@@ -33,6 +33,7 @@ import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { CHARMS } from "@/data/charms";
 import { trackToolUsedOnce } from "@/lib/analytics";
 import { normalizeCreature } from "@/lib/charm-finder/normalize";
+import { setupsShareSameResult } from "@/lib/charm-finder/setups-match";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { TibiaWikiCreature } from "@/models/tibia-data.model";
@@ -137,7 +138,19 @@ export default function CharmFinderView() {
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [failedCreatures, setFailedCreatures] = useState<string[]>([]);
+  const [loadProgress, setLoadProgress] = useState<{
+    loaded: number;
+    total: number;
+  } | null>(null);
+  const [errorNonce, setErrorNonce] = useState(0);
+  const [invalidField, setInvalidField] = useState<
+    "log" | "charms" | "level" | null
+  >(null);
   const resultsRef = useRef<HTMLElement>(null);
+  const levelRef = useRef<HTMLInputElement>(null);
+  const logRef = useRef<HTMLTextAreaElement>(null);
+  const firstCharmRef = useRef<HTMLButtonElement>(null);
+  const charmListRef = useRef<HTMLDivElement>(null);
 
   // Level comes from the signed-in account, so the user does not retype it.
   const accountLevel =
@@ -161,6 +174,8 @@ export default function CharmFinderView() {
     setAnalyzerText("");
     setAnalysisError(null);
     setHasAnalyzed(false);
+    setLoadProgress(null);
+    setInvalidField(null);
   }, []);
 
   useEffect(() => {
@@ -186,8 +201,36 @@ export default function CharmFinderView() {
     }
   };
 
-  const loadCreatures = async (items: { name: string; count: number }[]) => {
+  const revealField = (element: HTMLElement | null) => {
+    if (!element) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    element.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "center",
+    });
+    element.focus();
+  };
+
+  const failValidation = (
+    message: string,
+    field: HTMLElement | null,
+    which: "log" | "charms" | "level",
+  ) => {
+    toast.error(message);
+    setAnalysisError(message);
+    setInvalidField(which);
+    setErrorNonce((n) => n + 1);
+    revealField(field);
+  };
+
+  const loadCreatures = async (
+    items: { name: string; count: number }[],
+    onProgress?: (loaded: number, total: number) => void,
+  ) => {
     const loaded: AnalyzedCreature[] = [];
+    onProgress?.(0, items.length);
     for (let i = 0; i < items.length; i += BATCH_SIZE) {
       const batch = items.slice(i, i + BATCH_SIZE);
       const results = await Promise.allSettled(
@@ -201,6 +244,7 @@ export default function CharmFinderView() {
           data: r.status === "fulfilled" ? r.value || undefined : undefined,
         });
       }
+      onProgress?.(loaded.length, items.length);
     }
     return loaded;
   };
@@ -227,36 +271,46 @@ export default function CharmFinderView() {
 
   const handleAnalyze = async () => {
     if (!analyzerText.trim()) {
-      const msg = t("CharmFinderPage.errors.pasteLog");
-      toast.error(msg);
-      setAnalysisError(msg);
+      failValidation(
+        t("CharmFinderPage.errors.pasteLog"),
+        logRef.current,
+        "log",
+      );
       return;
     }
     if (selectedCharms.length === 0) {
-      const msg = t("CharmFinderPage.errors.selectCharm");
-      toast.error(msg);
-      setAnalysisError(msg);
+      failValidation(
+        t("CharmFinderPage.errors.selectCharm"),
+        firstCharmRef.current ?? charmListRef.current,
+        "charms",
+      );
       return;
     }
     if (!characterLevel || characterLevel <= 0) {
-      const msg = t("CharmFinderPage.errors.levelRequired");
-      toast.error(msg);
-      setAnalysisError(msg);
+      failValidation(
+        t("CharmFinderPage.errors.levelRequired"),
+        levelRef.current,
+        "level",
+      );
       return;
     }
 
     setIsAnalyzing(true);
     setHasAnalyzed(true);
     setAnalysisError(null);
+    setInvalidField(null);
     setCreaturesData([]);
     setSetups([]);
     setFailedCreatures([]);
+    setLoadProgress({ loaded: 0, total: 0 });
 
     try {
       const parsed = parseHuntLog(analyzerText)
         .sort((a, b) => b.count - a.count)
         .slice(0, 15);
-      const loadedCreatures = await loadCreatures(parsed);
+      const loadedCreatures = await loadCreatures(parsed, (loaded, total) =>
+        setLoadProgress({ loaded, total }),
+      );
       setCreaturesData(loadedCreatures);
       setFailedCreatures(
         loadedCreatures.filter((c) => c.data === undefined).map((c) => c.name),
@@ -276,6 +330,7 @@ export default function CharmFinderView() {
       console.error(error);
     } finally {
       setIsAnalyzing(false);
+      setLoadProgress(null);
     }
   };
 
@@ -366,6 +421,14 @@ export default function CharmFinderView() {
       style: "percent",
       maximumFractionDigits: 0,
     }).format(value);
+  const analyzingLabel =
+    loadProgress && loadProgress.total > 0
+      ? t("CharmFinderPage.results.analyzingProgress", {
+          loaded: loadProgress.loaded,
+          total: loadProgress.total,
+        })
+      : t("CharmFinderPage.results.analyzing");
+  const strategiesMatch = setupsShareSameResult(setups);
 
   return (
     <div className={TOOL_PAGE_CLASS}>
@@ -424,13 +487,23 @@ export default function CharmFinderView() {
                   {t("CharmFinderPage.characterLevel")}
                 </span>
                 <input
+                  ref={levelRef}
+                  id="cf-character-level"
                   type="number"
                   min={0}
                   inputMode="numeric"
                   placeholder={t("CharmFinderPage.form.level.placeholder")}
                   value={characterLevel || ""}
-                  onChange={(e) =>
-                    setCharacterLevel(parseInt(e.target.value, 10) || 0)
+                  onChange={(e) => {
+                    setCharacterLevel(parseInt(e.target.value, 10) || 0);
+                    if (invalidField === "level") {
+                      setInvalidField(null);
+                      setAnalysisError(null);
+                    }
+                  }}
+                  aria-invalid={invalidField === "level" || undefined}
+                  aria-describedby={
+                    invalidField === "level" ? "cf-analysis-error" : undefined
                   }
                   className={FIELD}
                 />
@@ -534,16 +607,33 @@ export default function CharmFinderView() {
             </div>
 
             <TooltipProvider>
-              <div className="mt-3.5 flex flex-wrap gap-1.5">
-                {CHARMS.map((charm) => {
+              <div ref={charmListRef} className="mt-3.5 flex flex-wrap gap-1.5">
+                {CHARMS.map((charm, index) => {
                   const isSelected = selectedCharms.includes(charm.name);
                   return (
                     <Tooltip key={charm.name}>
                       <TooltipTrigger asChild>
                         <button
+                          ref={index === 0 ? firstCharmRef : undefined}
                           type="button"
                           aria-pressed={isSelected}
-                          onClick={() => toggleCharm(charm.name)}
+                          aria-invalid={
+                            index === 0 && invalidField === "charms"
+                              ? true
+                              : undefined
+                          }
+                          aria-describedby={
+                            index === 0 && invalidField === "charms"
+                              ? "cf-analysis-error"
+                              : undefined
+                          }
+                          onClick={() => {
+                            toggleCharm(charm.name);
+                            if (invalidField === "charms") {
+                              setInvalidField(null);
+                              setAnalysisError(null);
+                            }
+                          }}
                           className={cn(
                             "press inline-flex min-h-11 items-center gap-2 rounded-full pl-2 pr-3 text-[13px] sm:min-h-[34px]",
                             isSelected
@@ -601,13 +691,26 @@ export default function CharmFinderView() {
               </button>
             </div>
             <textarea
+              ref={logRef}
+              id="cf-hunt-log"
               aria-label={t("CharmFinderPage.step2.title")}
-              aria-describedby="cf-log-hint"
+              aria-invalid={invalidField === "log" || undefined}
+              aria-describedby={
+                invalidField === "log"
+                  ? "cf-log-hint cf-analysis-error"
+                  : "cf-log-hint"
+              }
               rows={7}
               placeholder={t("CharmFinderPage.form.log.placeholder")}
               className="mt-3.5 w-full resize-y rounded-[18px] border-0 bg-paper-3 px-4 py-3.5 font-mono text-base leading-[1.6] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-brand sm:text-[12px]"
               value={analyzerText}
-              onChange={(e) => setAnalyzerText(e.target.value)}
+              onChange={(e) => {
+                setAnalyzerText(e.target.value);
+                if (invalidField === "log") {
+                  setInvalidField(null);
+                  setAnalysisError(null);
+                }
+              }}
               onKeyDown={(e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                   e.preventDefault();
@@ -621,6 +724,8 @@ export default function CharmFinderView() {
 
             {analysisError && (
               <div
+                key={errorNonce}
+                id="cf-analysis-error"
                 role="alert"
                 className="mt-2.5 flex items-center gap-2 rounded-[14px] bg-paper-3 px-3 py-2 text-[12px] text-danger"
               >
@@ -633,12 +738,15 @@ export default function CharmFinderView() {
               type="button"
               onClick={handleAnalyze}
               disabled={isAnalyzing}
-              className="press mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-[#0d0e10] disabled:opacity-60"
+              aria-busy={isAnalyzing}
+              className="press mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-[#0d0e10] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isAnalyzing ? (
                 <>
                   <CircleNotch className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-                  {t("CharmFinderPage.analyzeButton.loading")}
+                  {loadProgress && loadProgress.total > 0
+                    ? analyzingLabel
+                    : t("CharmFinderPage.analyzeButton.loading")}
                 </>
               ) : (
                 t("CharmFinderPage.analyzeButton.idle")
@@ -712,12 +820,12 @@ export default function CharmFinderView() {
           {isAnalyzing && (
             <div
               role="status"
-              aria-label={t("CharmFinderPage.results.analyzing")}
+              aria-label={analyzingLabel}
               className="flex flex-col items-center justify-center gap-3 py-16"
             >
               <CircleNotch className="h-8 w-8 animate-spin text-brand-text motion-reduce:animate-none" />
               <span aria-hidden="true" className="text-[13px] text-ink-3">
-                {t("CharmFinderPage.results.analyzing")}
+                {analyzingLabel}
               </span>
             </div>
           )}
@@ -873,6 +981,11 @@ export default function CharmFinderView() {
               <p className="mt-1 text-[12px] text-ink-3">
                 {t(`CharmFinderPage.strategies.${activeStrategy}.description`)}
               </p>
+              {strategiesMatch && (
+                <p role="status" className="mt-2 text-[12px] text-ink-2">
+                  {t("CharmFinderPage.results.sameStrategies")}
+                </p>
+              )}
 
               {/* One card per creature */}
               <ul className="mt-[18px] flex flex-col gap-2.5">
