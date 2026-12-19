@@ -1,3 +1,4 @@
+import type { FrameTier } from "@tibiarise/ui";
 import type { Metadata } from "next";
 import { getUserSettings, toggleShowProfitOnHome } from "@/app/actions/user";
 import { accountTitle } from "@/services/account/account-title";
@@ -44,6 +45,7 @@ export default async function SettingsPage() {
         vocation: best.vocation,
         avatarUrl: best.avatarUrl,
         tier: best.tier,
+        chosen: (user.profileFrame as FrameTier | null) ?? null,
       }
     : null;
 

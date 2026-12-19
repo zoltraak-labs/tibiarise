@@ -54,12 +54,23 @@ test("every body has its meal, walk, tray icons and the five common moods", () =
   }
 });
 
-test("a trophy or flame the rules could not draw falls back to the idle", () => {
+test("trophy and flames exist for every body, even the ones that fill the grid", () => {
+  for (const species of PET_SPECIES) {
+    for (let body = 0; body <= 3; body += 1) {
+      for (const mood of ["trofeu", "chamas"]) {
+        assert.ok(
+          hasStrip(`mood_${mood}_${species}_${body}`),
+          `${mood} ${species} ${body}`,
+        );
+      }
+      assert.ok(hasStrip(`tray_${species}_${body}_32`));
+    }
+  }
   const choice = chooseStrip({
     species: "musgo",
     stage: "adult",
     mood: "chamas",
   });
-  assert.equal(choice.key, "idle_musgo_2");
-  assert.equal(choice.fellBack, true);
+  assert.equal(choice.key, "mood_chamas_musgo_2");
+  assert.equal(choice.fellBack, false);
 });

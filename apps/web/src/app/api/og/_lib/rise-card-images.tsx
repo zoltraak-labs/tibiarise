@@ -361,7 +361,7 @@ function Stage({
         backgroundColor: BG,
         backgroundImage: `radial-gradient(70% 45% at 50% 30%, ${glow}33, transparent 70%), radial-gradient(60% 40% at 50% 100%, rgba(246,211,101,0.10), transparent 70%)`,
         color: INK,
-        fontFamily: "Geist",
+        fontFamily: "Allo",
         position: "relative",
         overflow: "hidden",
       }}
@@ -575,7 +575,7 @@ export function CardImage({
                 color: "rgba(242,242,239,0.72)",
               }}
             >
-              {/* Geist has no ★ glyph: rarity stars are drawn as sparks. */}
+              {/* Allo has no ★ glyph: rarity stars are drawn as sparks. */}
               <div style={{ display: "flex", gap: 6 }}>
                 {Array.from({ length: Math.max(1, data.stars) }, (_, index) => (
                   <Spark key={index} size={20} color={FOIL[data.tier][3]} />
@@ -662,7 +662,7 @@ export function SignatureImage({
         borderRadius: forum ? 8 : 26,
         backgroundImage: foilGradient(data.tier),
         color: INK,
-        fontFamily: "Geist",
+        fontFamily: "Allo",
       }}
     >
       <div
@@ -926,14 +926,14 @@ export function RecapImage({
         <div
           style={{ display: "flex", flexDirection: "column", marginTop: 30 }}
         >
-          {/* Under the clipped gradient Fraunces' "+" loses its vertical
+          {/* Under the clipped gradient Allo Display's "+" may lose its vertical
               stroke and reads as a minus, so the sign is drawn on its own,
-              in solid gold and in Geist. */}
+              in solid gold and in Allo. */}
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {(recap.levelsGained > 0 || recap.xp > 0) && (
               <span
                 style={{
-                  fontFamily: "Geist",
+                  fontFamily: "Allo",
                   fontWeight: 600,
                   fontSize: 150,
                   lineHeight: 1,
@@ -946,7 +946,7 @@ export function RecapImage({
             {recap.levelsGained === 0 && recap.xp < 0 && (
               <span
                 style={{
-                  fontFamily: "Geist",
+                  fontFamily: "Allo",
                   fontWeight: 600,
                   fontSize: 150,
                   lineHeight: 1,

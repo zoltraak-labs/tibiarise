@@ -30,10 +30,18 @@ Companion draws into `apps/companion/public/riselings/` with its own manifest.
 
 `{body}` is 0 hatchling, 1 young, 2 adult, 3 adult with aura.
 
-## What the rules could not draw
+## Bodies that fill the grid
 
 The biggest bodies fill the 32 × 32 grid, so a trophy or a flame has no room
-above the head. Those combinations are not generated; the site plays the idle
-of the same body instead (`petSprite` does the fallback). The list is in
-`apps/web/public/riselings/fallbacks.json`, and it is what a pixel artist
-should draw by hand.
+above the head. For those, `extra.py` switches rule (`tight`):
+
+- Trophy: `held_trophy_pos` searches the spot where a 7 × 6 trophy hides the
+  fewest body pixels (never the eyes, preferably high and at a side) and draws
+  it held up in front of the body, with a 1 px dark outline.
+- Flames: `burning_rim` makes the upper outline of the body flicker orange and
+  yellow, with embers on the free pixels around it.
+
+Every combination is generated now, so `apps/web/public/riselings/fallbacks.json`
+is an empty list. It stays as the place the generator writes anything the rules
+cannot draw; `petSprite` still falls back to the idle strip for those. Hand-drawn
+pixel art would only be an upgrade (a flame above the head instead of a burning rim).

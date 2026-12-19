@@ -125,14 +125,24 @@ function xpPerHour(hunt: Hunt): number {
 
 /**
  * Average XP/h of a window of hunts. On hardcore, a hunt above 3× the median
- * XP/h of the window leaves the average.
+ * XP/h leaves the average. The median is the character's own: it comes from
+ * `history` (the hunts up to the end of the window, at most
+ * OUTLIER_WINDOW_DAYS of them), not from the window itself, so ten bought
+ * sessions in a row cannot lift their own limit. Without enough history
+ * (fewer than OUTLIER_MIN_XP_DAYS hunts) it falls back to the window.
  */
-export function eliteAverage(hunts: Hunt[], family: PvpFamily): number {
+export function eliteAverage(
+  hunts: Hunt[],
+  family: PvpFamily,
+  history: Hunt[] = hunts,
+): number {
   const rates = hunts.map(xpPerHour);
   if (rates.length === 0) return 0;
   let counted = rates;
   if (family === "hardcore") {
-    const limit = median(rates) * HARDCORE_OUTLIER_FACTOR;
+    const reference =
+      history.length >= OUTLIER_MIN_XP_DAYS ? history.map(xpPerHour) : rates;
+    const limit = median(reference) * HARDCORE_OUTLIER_FACTOR;
     counted = rates.filter((rate) => rate <= limit);
   }
   return counted.reduce((sum, rate) => sum + rate, 0) / (counted.length || 1);
@@ -141,6 +151,11 @@ export function eliteAverage(hunts: Hunt[], family: PvpFamily): number {
 /** Usable hunts: XP recorded and a duration. */
 export function huntsWithXp(hunts: Hunt[]): Hunt[] {
   return hunts.filter((hunt) => hunt.xp > 0 && hunt.minutes > 0);
+}
+
+/** The latest OUTLIER_WINDOW_DAYS hunts ending before `end`. */
+function historyUntil(sorted: Hunt[], end: number): Hunt[] {
+  return sorted.slice(Math.max(0, end - OUTLIER_WINDOW_DAYS), end);
 }
 
 /**
@@ -158,11 +173,19 @@ export function eliteMark(
   let best: Mark = { value: 0, at: null };
   for (let i = 0; i + ELITE_WINDOW <= usable.length; i++) {
     const window = usable.slice(i, i + ELITE_WINDOW);
-    const value = eliteAverage(window, family);
+    const value = eliteAverage(
+      window,
+      family,
+      historyUntil(usable, i + ELITE_WINDOW),
+    );
     if (value > best.value)
       best = { value, at: window[window.length - 1].date };
   }
-  const current = eliteAverage(usable.slice(-ELITE_WINDOW), family);
+  const current = eliteAverage(
+    usable.slice(-ELITE_WINDOW),
+    family,
+    historyUntil(usable, usable.length),
+  );
   return { current, best };
 }
 

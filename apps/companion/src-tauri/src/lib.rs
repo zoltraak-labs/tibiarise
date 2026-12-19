@@ -11,6 +11,7 @@ mod snip;
 mod state;
 mod timers;
 mod toast;
+mod tray;
 mod updates;
 mod windows;
 
@@ -31,7 +32,9 @@ const MINIMIZED_ARG: &str = "--minimized";
 
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Abrir Companion", true, None::<&str>)?;
-    let pause = MenuItem::with_id(app, "pause", "Pausar / retomar", true, None::<&str>)?;
+    // The first line says what the app is doing; it is not a button.
+    let status = MenuItem::with_id(app, "status", "Observando · fila vazia", false, None::<&str>)?;
+    let pause = MenuItem::with_id(app, "pause", "Pausar", true, None::<&str>)?;
     let profile = MenuItem::with_id(app, "profile", "Abrir meu perfil", true, None::<&str>)?;
     let folder = MenuItem::with_id(app, "folder", "Abrir pasta de screenshots", true, None::<&str>)?;
     let mirrors = MenuItem::with_id(app, "mirrors", "Esconder / mostrar mirrors", true, None::<&str>)?;
@@ -41,6 +44,8 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
+            &status,
+            &PredefinedMenuItem::separator(app)?,
             &open,
             &pause,
             &profile,
@@ -122,7 +127,8 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }
-    tray.build(app)?;
+    let tray = tray.build(app)?;
+    app.manage(tray::TrayHandles::new(tray, status, pause));
     Ok(())
 }
 
@@ -145,6 +151,7 @@ pub fn run() {
         ))
         .plugin(hotkeys::plugin())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
@@ -170,6 +177,8 @@ pub fn run() {
             hotkeys::start(app.handle());
             hotkeys::refresh(app.handle());
             build_tray(app)?;
+            tray::refresh(app.handle());
+            tray::start(app.handle());
             // A dev run has no signed release to compare with.
             if !cfg!(debug_assertions) {
                 updates::start(app.handle().clone());
@@ -229,6 +238,9 @@ pub fn run() {
             commands::disconnect,
             commands::set_hotkeys,
             commands::set_overlays_follow,
+            commands::set_show_pet,
+            commands::set_ignored_events,
+            commands::hunts,
             commands::timers_state,
             commands::timers_act,
             commands::snip_image,

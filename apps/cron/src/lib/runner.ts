@@ -9,7 +9,8 @@ import {
 /**
  * `backfill` and `merge-duplicates` are manual: never part of `all`, not
  * scheduled. `snapshot` is scheduled once a day on its own: it only reports
- * product totals to PostHog.
+ * product totals to PostHog. `weekly-recap` is scheduled once a week on its own:
+ * it e-mails the opted-in pets' recap.
  */
 export type ConcreteJob =
   | "seed"
@@ -21,7 +22,8 @@ export type ConcreteJob =
   | "renames"
   | "backfill"
   | "merge-duplicates"
-  | "snapshot";
+  | "snapshot"
+  | "weekly-recap";
 export type Command = ConcreteJob | "all";
 export type JobResult = {
   success: boolean;
@@ -107,6 +109,7 @@ function isCommand(command: string): command is Command {
     command === "backfill" ||
     command === "merge-duplicates" ||
     command === "snapshot" ||
+    command === "weekly-recap" ||
     command === "all"
   );
 }
@@ -269,7 +272,7 @@ function invalidCommand(
   const now = dependencies.now ?? Date.now;
   const run: JobRun = createJobRun(command, now, dependencies.createId);
   const error = new Error(
-    `Unknown job: ${command}. Available jobs: seed, rankings, achievements, pet-feed, cleanup, ownership, renames, backfill, merge-duplicates, snapshot, all`,
+    `Unknown job: ${command}. Available jobs: seed, rankings, achievements, pet-feed, cleanup, ownership, renames, backfill, merge-duplicates, snapshot, weekly-recap, all`,
   );
 
   dependencies.log({

@@ -1,5 +1,6 @@
 "use client";
 
+import { applyFrameChoice, BADGE_TIER_ORDER } from "@tibiarise/shared";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -158,7 +159,11 @@ function HeroBody() {
   const reportTargetId =
     character.images?.bannerId ?? character.images?.avatarId ?? null;
   const badges = calculateBadges(data);
-  const frameTier: FrameTier = frameTierOf(badges);
+  const frameTier: FrameTier = applyFrameChoice(
+    frameTierOf(badges),
+    data.achievements?.frameChoice,
+    BADGE_TIER_ORDER,
+  );
   // The title chip shows the owner's first pinned achievement, else the best.
   const featured = data.achievements?.featured ?? [];
   const earned = sortByTier(badges).filter((badge) => badge.tier !== "none");

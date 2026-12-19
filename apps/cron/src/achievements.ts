@@ -91,6 +91,7 @@ async function processBatch(
         date: true,
         xpGained: true,
         world: true,
+        level: true,
       },
     }),
     prisma.profitEntry.findMany({
@@ -117,7 +118,7 @@ async function processBatch(
 
   const daysBy = new Map<
     string,
-    { dateKey: string; xp: number; world: string }[]
+    { dateKey: string; xp: number; world: string; level: number }[]
   >();
   for (const row of rows) {
     const list = daysBy.get(row.characterId) ?? [];
@@ -125,6 +126,7 @@ async function processBatch(
       dateKey: row.dateKey ?? row.date.slice(0, 10),
       xp: Number(row.xpGained),
       world: row.world,
+      level: row.level,
     });
     daysBy.set(row.characterId, list);
   }
@@ -160,7 +162,11 @@ async function processBatch(
         trackedDays: options.backfill ? 0 : character.trackedDays,
         cursor: options.backfill ? null : character.achievementsCursor,
         createdAt: character.createdAt,
-        days: days.map((day) => ({ dateKey: day.dateKey, xpGained: day.xp })),
+        days: days.map((day) => ({
+          dateKey: day.dateKey,
+          xpGained: day.xp,
+          level: day.level,
+        })),
       },
       { backfill: options.backfill, now },
     );

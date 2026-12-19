@@ -414,7 +414,8 @@
         "forca_do_grupo": "Party Power",
         "elite": "Elite"
       },
-      "levelLabel": "Level"
+      "levelLabel": "Level",
+      "pickShowcase": "Pick highlights"
     },
     "kpis": {
       "title": "Last 30 days",
@@ -673,6 +674,10 @@
       "kofiCta": "Support on Ko-fi",
       "letterName": "In-game letter",
       "letterDesc": "In-game letters are always welcome: your feedback shapes what comes next.",
+      "letterCta": "See the recipient",
+      "letterTo": "Send it to the character:",
+      "letterCopy": "Copy name",
+      "letterCopied": "Copied",
       "discordName": "Discord",
       "discordDesc": "Ideas, bugs and what's coming.",
       "discordCta": "Join Discord"
@@ -1762,6 +1767,37 @@
           "cancel": "Cancel"
         }
       },
+      "timeline": {
+        "allParties": "Party: All ({count})",
+        "allRespawns": "Spawn: All ({count})",
+        "allOrigins": "All origins",
+        "modalityAll": "All",
+        "titleDay": "Profit per day",
+        "titleHunt": "Profit per hunt",
+        "subtitleParty": "Party sessions and drops only · your net individual share",
+        "subtitleSolo": "Solo hunts only · after Prey Wildcards and XP Boost",
+        "subtitleAll": "From your logged hunts · your party share + solo",
+        "groupingLabel": "Profit grouping",
+        "byDay": "By day",
+        "byHunt": "By hunt",
+        "period": "Period",
+        "allMonths": "All months",
+        "modalityLabel": "Hunt type",
+        "contextLabel": "Context filter",
+        "origin": "Origin",
+        "emptyTitle": "No hunts logged",
+        "emptyFilteredTitle": "No hunts match the selected filter",
+        "emptyDescription": "When you log a solo hunt or someone in your party pastes the Party Hunt Analyser, your share of the profit shows up here automatically.",
+        "addSolo": "Log solo hunt",
+        "linkParty": "Link to a Party",
+        "updating": "Updating profit...",
+        "net": "net",
+        "huntsCount": "{count, plural, one {# hunt} other {# hunts}}",
+        "teamsCount": "{count, plural, one {# team} other {# teams}}",
+        "dropsCount": "{count, plural, one {# drop} other {# drops}}",
+        "gross": "Gross",
+        "splitLabel": "Party vs Solo split"
+      },
       "empty": {
         "title": "No profit tracked yet",
         "step1": "When the hunt ends, open the Session Analyzer in the client",
@@ -1847,7 +1883,12 @@
         },
         "locked": "{name} · locked",
         "inUse": "in use",
-        "hint": "The frame follows the highest tier {name} has earned. Sapphire unlocks with any achievement at Master tier."
+        "hint": "You can use any frame you have already earned. The frame follows {name}'s highest tier, and Sapphire unlocks with 3 achievements at Master tier.",
+        "error": "Could not change the frame."
+      },
+      "social": {
+        "title": "Social profile",
+        "description": "Follow as, social links, who shows in the lists."
       }
     },
     "PartyTrackerPage": {
@@ -2155,9 +2196,28 @@
       "settings": "Settings",
       "overlay": "Stream studio",
       "companion": "Companion",
-      "pet": "Pet"
+      "pet": "Pet",
+      "following": "Following"
     },
     "Overlay": {
+      "dragHint": "Drag the blocks to position them",
+      "dragBlock": "Move {block}: drag or use the arrow keys",
+      "backToCorner": "Back to the corner",
+      "chat": {
+        "label": "Chat commands",
+        "desc": "!level, !meta and !recorde answer on their own",
+        "title": "Chat commands",
+        "intro": "TibiaRise does not join your chat: your own bot (Nightbot, StreamElements or Streamlabs Cloudbot) calls each command's link and posts the reply. Create a command in your bot with the text below.",
+        "botLabel": "Chat bot",
+        "bots": {
+          "nightbot": "Nightbot",
+          "streamelements": "StreamElements",
+          "streamlabs": "Streamlabs"
+        },
+        "copy": "Copy",
+        "note": "Replies use the language of the site you are using now and the same numbers as the overlay.",
+        "saveFirst": "Save the overlay to unlock the command links."
+      },
       "title": "Stream studio",
       "intro": "Build as many overlays as you like, one per scene or character: pick the blocks, the corner and size of each, the colour and the background. With the Companion, alerts show up right away.",
       "character": "Character",
@@ -2183,7 +2243,7 @@
       "regenerate": "Regenerate link",
       "step1": "In OBS, add a Browser Source",
       "step2": "Paste the link and use 1920 × 1080",
-      "step3": "Done: the data updates on every server save",
+      "step3": "Done: the numbers update several times a day, when the character logs out",
       "warning": "The link is yours alone. If it leaks, generate a new one here and the old one stops working.",
       "saved": "Overlay saved.",
       "copied": "Link copied.",
@@ -2265,7 +2325,7 @@
       "surfaces": {
         "glass": "Glass",
         "solid": "Solid",
-        "minimal": "None"
+        "minimal": "Minimal"
       },
       "surfaceHints": {
         "glass": "See-through, with a light rim and sheen. OBS does not let the browser see the game, so glass cannot blur the scene: it lets the game show through.",
@@ -2299,7 +2359,7 @@
       "create": "Create overlay",
       "limitError": "You reached the overlay limit. Delete one to create another.",
       "verifyCharacter": "Verify a character",
-      "step3Live": "Done: data on every server save, alerts and hunts right away through the Companion",
+      "step3Live": "Done: the numbers update several times a day, when the character logs out. Alerts and hunts come in right away through the Companion",
       "alerts": {
         "title": "Live alerts",
         "intro": "The Companion reads Tibia's auto screenshots and the alert shows at the top of the overlay within seconds. Each overlay has its own alerts.",
@@ -2368,8 +2428,8 @@
     },
     "presenca": {
       "name": "Presence",
-      "description": "Total days with activity tracked on TibiaRise.",
-      "locked": "Track more active days to unlock Novice ({current}/{threshold} days)"
+      "description": "Server saves in which the character gained a level, counted since TibiaRise started tracking.",
+      "locked": "Gain a level in more server saves to unlock Novice ({current}/{threshold} server saves)"
     },
     "ascensao": {
       "name": "Ascension",
@@ -2412,7 +2472,7 @@
     }
   },
   "Footer": {
-    "madeWith": "Built by",
+    "madeWith": "Made by",
     "tibia": "<tibia>Tibia</tibia> is a registered trademark of <cip>CipSoft GmbH</cip>. Tibia and all related content are copyrighted.",
     "thanks": "Special thanks to <data>TibiaData</data>, <wiki>TibiaWiki</wiki>, and <trade>TibiaTrade</trade> for their invaluable data and tools.",
     "homeLabel": "TibiaRise, home page",
@@ -2843,6 +2903,14 @@
       "source": "via TibiaRise Companion",
       "queued": "+{count} queued"
     },
+    "chat": {
+      "level": "{name} is level {level} ({percent}% to the next).",
+      "meta": "Stream goal: level {goal}. {remaining, plural, one {# level to go} other {# levels to go}}, ~{days} days at the current pace.",
+      "metaNoDays": "Stream goal: level {goal}. {remaining, plural, one {# level to go} other {# levels to go}}.",
+      "noGoal": "The stream goal has already been reached.",
+      "recorde": "Best XP day: +{xp}, on {date}.",
+      "noRecord": "No XP record yet."
+    },
     "hunt": {
       "title": "Last hunt",
       "duration": "{hours}h{minutes}",
@@ -3002,7 +3070,7 @@
     },
     "outliers": {
       "title": "{n, plural, =0 {No out-of-curve server saves} one {# out-of-curve server save} other {# out-of-curve server saves}}",
-      "text": "On Hardcore PvP worlds, killing players gives XP and deaths can be arranged. A server save above 3× the median of your days with XP does not count for Predator or Ascension. It still counts for The big account.",
+      "text": "On Hardcore PvP worlds, killing players gives XP and deaths can be arranged. A server save above 3× the median of your days with XP does not count for Predator or Ascension. It still counts for The big account. In Elite, a hunt above 3× your median XP/h also stays out of the average.",
       "chart": "XP of the last 30 server saves, with out-of-curve days hatched",
       "outlier": "out of the curve",
       "legendCounts": "Day that counts",
@@ -3059,7 +3127,7 @@
         "ascensao": "XP over 7 consecutive server saves, compared with your cohort.",
         "elite": "Average XP per hour of your last 10 hunts with logged XP.",
         "a_grande_conta": "Total XP the character has earned.",
-        "presenca": "Server saves in which the character gained XP.",
+        "presenca": "Counts only server saves in which the character gained a level.",
         "sem_intervalo": "Best run of consecutive server saves with XP.",
         "cacador_de_ouro": "Public net profit in the Profit Manager.",
         "forca_do_grupo": "Party hunts logged in the Party Tracker."
@@ -3612,6 +3680,10 @@
       "zeroNote": "{date} stayed at 0: no character gained XP. {name} just slept and lost nothing.",
       "todayTitle": "Today",
       "stagesTitle": "Stages",
+      "risedexTitle": "Risedex",
+      "risedexBody": "{found} of {total} found. Each species has three bodies; the ones you have not reached stay a silhouette.",
+      "risedexNumber": "No. {number}",
+      "risedexLocked": "???",
       "stagesPace": "Adult in ~{days} days at your pace. The aura also comes with any Legendary achievement.",
       "stagesAura": "The aura comes at Lv 60 or with any Legendary achievement.",
       "accessoriesTitle": "Accessories",
@@ -3719,6 +3791,8 @@
       "accessoriesPlaceholder": "Accessory art does not exist yet: the slots already keep your choice.",
       "death": "Show the bandage when I die",
       "deathHint": "Only applies if your deaths are public on the timeline. Off, a death day becomes a normal mood.",
+      "weeklyRecap": "Weekly recap",
+      "weeklyRecapHint": "Your pet tells you the week by e-mail: levels, bosses, sparks and the best day. Off by default.",
       "motion": "Animations",
       "motionHint": "Still shows a single frame, everywhere.",
       "motionSystem": "Follow the system",
@@ -4010,6 +4084,139 @@
       "note": "The image shows public data only.",
       "title": "{name}'s 2026 in Tibia",
       "callout": "Make yours at"
+    }
+  },
+  "Social": {
+    "follow": {
+      "follow": "Follow",
+      "following": "Following",
+      "unfollow": "Unfollow",
+      "you": "You",
+      "followingAs": "Following as {name}",
+      "switch": "switch",
+      "needCharacter": "Verify a character to follow others.",
+      "error": "Could not update right now. Try again."
+    },
+    "profile": {
+      "label": "Social profile",
+      "followers": "{count, plural, one {{count} follower} other {{count} followers}}",
+      "following": "{count} following",
+      "share": "Share",
+      "copied": "Link copied.",
+      "mutuals": "Followed by {names}",
+      "mutualsMore": "Followed by {names} and {count} more you follow",
+      "othersTitle": "Owner's other characters",
+      "othersCount": "{count, plural, one {{count} character} other {{count} characters}}",
+      "otherSub": "{vocation} · {world} · level {level}",
+      "followersShort": "{count, plural, one {{count} follower} other {{count} followers}}",
+      "recentTitle": "Recent activity",
+      "note": "Only verified characters show social links and other characters. Any tracked character can be followed."
+    },
+    "networks": {
+      "twitch": "Twitch",
+      "kick": "Kick",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "x": "X"
+    },
+    "events": {
+      "level": "Reached level {level}",
+      "record": "Personal record: {xp} XP in one server save",
+      "achievement": "Earned {badge} · {tier}"
+    },
+    "list": {
+      "breadcrumb": "Breadcrumb",
+      "followers": "Followers",
+      "following": "Following",
+      "title": {
+        "followers": "{name}'s followers",
+        "following": "Who {name} follows"
+      },
+      "tabFollowers": "Followers · {count}",
+      "tabFollowing": "Following · {count}",
+      "search": "Search character",
+      "hiddenFollowers": "This character's owner only shows the follower count.",
+      "hiddenFollowing": "This character's owner only shows the number they follow.",
+      "noResults": "No character with that name.",
+      "empty": "Nobody here yet.",
+      "error": "Could not load the list.",
+      "verified": "verified",
+      "followsYou": "follows you",
+      "sub": "{vocation} · {world} · level {level}",
+      "loadMore": "Load more",
+      "note": "Characters you follow come first. Unverified characters stay visible, without the badge.",
+      "meta": {
+        "followers": "{name}'s followers | TibiaRise",
+        "following": "Who {name} follows | TibiaRise",
+        "description": "Followers and who {name} follows on TibiaRise."
+      }
+    },
+    "feed": {
+      "title": "Who you follow",
+      "subtitle": "{count, plural, one {Level ups, records and achievements from the character {name} follows. Updates every server save.} other {Level ups, records and achievements from the {count} characters {name} follows. Updates every server save.}}",
+      "noCharacter": "Verify a character to follow others and see their activity here.",
+      "filterLabel": "Activity type",
+      "filters": {
+        "all": "All",
+        "level": "Level ups",
+        "record": "Records",
+        "achievement": "Achievements"
+      },
+      "emptyNoFollows": "You are not following anyone yet. Start with the suggestions on the side or open a character profile.",
+      "empty": "Nothing new in the last 14 days.",
+      "saveLatest": "Today's server save · {day}",
+      "saveEarlier": "Server save of {day}",
+      "xp": "+{xp} XP",
+      "topTitle": "Top gainers yesterday",
+      "topNote": "among the characters you follow",
+      "you": "{name} · you",
+      "suggestTitle": "Suggested follows",
+      "suggestNote": "From your world and your level range.",
+      "suggestSub": "{vocation} · {world} · level {level}"
+    },
+    "settings": {
+      "title": "Social profile",
+      "back": "Settings",
+      "noCharacters": "Verify a character to set up your social profile.",
+      "followAs": {
+        "title": "Follow as",
+        "description": "The character shown when you follow someone. You can switch while following."
+      },
+      "links": {
+        "title": "Social networks",
+        "verifiedOnly": "Only shown on verified characters.",
+        "hint": "Fill in only the username. Leave blank what you do not want to show.",
+        "placeholder": "username",
+        "showOn": "Show the links on",
+        "chipUnverified": "{name} · unverified"
+      },
+      "privacy": {
+        "title": "Social profile privacy",
+        "otherCharacters": {
+          "title": "Show my other characters",
+          "description": "The profiles of your verified characters list the other characters on your account."
+        },
+        "following": {
+          "title": "Show who I follow",
+          "description": "Other players can open the list of who your characters follow."
+        },
+        "followers": {
+          "title": "Show my followers",
+          "description": "The numbers stay public. The list of names is only for you."
+        }
+      },
+      "list": {
+        "title": "Which ones appear in the list",
+        "description": "A hidden character disappears from the list on other profiles. It keeps its own profile, followers and links if you allow it."
+      },
+      "characterSub": "level {level} · {world} · {vocation}",
+      "characterSubUnverified": "level {level} · {world} · unverified",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "saved": "Social profile saved.",
+      "error": "Could not save. Try again.",
+      "invalidLinks": "Check the marked usernames: only letters, numbers and the symbols the network accepts."
     }
   }
 }

@@ -34,7 +34,7 @@ export interface KpiCardProps {
 const EMPTY = "—";
 
 /**
- * KPI card (spec §2.5): label, big Fraunces number with a smaller unit,
+ * KPI card (spec §2.5): label, big display number with a smaller unit,
  * the full value in mono underneath and an optional context chip.
  */
 export function KpiCard({
@@ -74,7 +74,7 @@ export function KpiCard({
       <div className="mt-1.5 flex min-w-0 items-baseline gap-1.5">
         <span
           className={cn(
-            "font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink [font-variant-numeric:lining-nums]",
+            "font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink tabular-nums",
             size === "md" ? "text-[42px]" : "text-[34px]",
             empty && "text-ink-2",
           )}

@@ -29,6 +29,7 @@ function createHarness(
       backfill: ok,
       "merge-duplicates": ok,
       snapshot: ok,
+      "weekly-recap": ok,
       ...jobs,
     },
     acquireLock,

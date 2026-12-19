@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { advanceCounters } from "./achievement-counters";
+import { advanceCounters, levelGainDays } from "./achievement-counters";
 
 const day = (dateKey: string, xpGained: number) => ({ dateKey, xpGained });
 const base = {
@@ -49,5 +49,26 @@ describe("achievement counters", () => {
     );
     assert.ok(result.trackedDays > 365);
     assert.equal(result.activeDays, 365);
+  });
+
+  it("counts presence only on server saves where the level went up", () => {
+    const lvl = (dateKey: string, xpGained: number, level: number) => ({
+      dateKey,
+      xpGained,
+      level,
+    });
+    const result = advanceCounters({
+      ...base,
+      days: [
+        lvl("2026-03-01", 10, 100),
+        lvl("2026-03-02", 5, 100),
+        lvl("2026-03-03", 50, 101),
+        lvl("2026-03-04", 0, 101),
+        lvl("2026-03-05", 90, 103),
+      ],
+    });
+    assert.equal(result.activeDays, 2);
+    assert.equal(result.trackedDays, 5);
+    assert.deepEqual([...levelGainDays([lvl("2026-03-01", 1, 9)])], []);
   });
 });

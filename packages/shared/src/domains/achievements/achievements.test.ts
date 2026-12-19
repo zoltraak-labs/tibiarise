@@ -141,6 +141,18 @@ describe("elite", () => {
     assert.equal(eliteMark(hunts, "hardcore")?.best.value, 100);
     assert.ok((eliteMark(hunts, "regular")?.best.value ?? 0) > 100);
   });
+
+  it("measures the 3× limit against the character's own history, not the window", () => {
+    // Last ten hunts: four normal and six bought. The window's own median is
+    // inflated, the trailing 30 hunts keep it at 100 XP/h.
+    const hunts = [
+      ...Array.from({ length: 24 }, (_, i) => hunt(i, 100)),
+      ...Array.from({ length: 6 }, (_, i) => hunt(24 + i, 5000)),
+    ];
+    assert.equal(eliteMark(hunts, "hardcore")?.current, 100);
+    assert.equal(eliteMark(hunts, "hardcore")?.best.value, 100);
+    assert.ok((eliteMark(hunts, "regular")?.current ?? 0) > 1000);
+  });
 });
 
 describe("streak and vocation", () => {

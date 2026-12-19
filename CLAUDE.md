@@ -90,7 +90,7 @@ Directory layout inside `apps/web/src/`:
 
 Internal component library built on Radix UI primitives + Tailwind CSS. Exports from `src/index.ts`. Components wrap shadcn patterns but live here rather than in the app so they can be shared. Storybook is the development environment for this package.
 
-**Design System**: See `DESIGN.md` for the canonical design reference. Key tokens: neutral paper and ink surfaces, indigo brand (`--brand` #8C8DFF), Geist for UI, Geist Mono for data, Fraunces for display headings. Dark mode uses deep ink surfaces (#0D0E10).
+**Design System**: See `DESIGN.md` for the canonical design reference. Key tokens: neutral paper and ink surfaces, indigo brand (`--brand` #8C8DFF), Allo for everything (no mono, no serif; tabular figures for numbers), brand mark of three squares with one stepped up in indigo. Dark mode uses deep ink surfaces (#0D0E10).
 
 ### `@tibiarise/database` (packages/database)
 

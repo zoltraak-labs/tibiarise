@@ -8,11 +8,13 @@ import {
   VocationAvatar,
 } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useRef } from "react";
 import {
+  blockPosition,
   blockScale,
   CORNERS,
   type Corner,
+  clampPosition,
   type LastHunt,
   OVERLAY_BLOCKS,
   type OverlayBlock,
@@ -57,7 +59,7 @@ export function overlayAccent(color: OverlayColor, vocation?: string | null) {
 }
 
 const DISPLAY = {
-  fontFamily: "var(--font-fraunces), Georgia, serif",
+  fontFamily: "Allo, system-ui, sans-serif",
   fontVariationSettings: "'SOFT' 100, 'opsz' 144",
 } as const;
 
@@ -138,12 +140,169 @@ function Big({ color, children }: { color: string; children: ReactNode }) {
  * theme; the page around it is transparent in OBS. In the studio preview a
  * block without data shows a placeholder so it can still be placed.
  */
+/** What the studio passes so blocks in the preview can be dragged. */
+export type SceneEditor = {
+  /** The preview's on-screen size over the 1920×1080 scene. */
+  scale: number;
+  /** A block's name, for assistive tech. */
+  label: (block: OverlayBlock) => string;
+  /** A block was dropped at a new top-left (scene pixels). */
+  onMove: (block: OverlayBlock, position: { x: number; y: number }) => void;
+};
+
+const KEY_STEP = 10;
+const KEY_STEP_BIG = 50;
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/**
+ * One block of the scene. On stream it is a plain box; with an `editor` it
+ * can be dragged (pointer or arrow keys) and reports where it was dropped.
+ * Dragging only translates the element, so it keeps its place in the tree and
+ * the pointer capture; the new position is saved on release.
+ */
+function SceneBlock({
+  block,
+  layout,
+  editor,
+  label,
+  children,
+}: {
+  block: OverlayBlock;
+  layout: OverlayLayout[OverlayBlock];
+  editor?: SceneEditor;
+  label: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    pointer: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    width: number;
+    height: number;
+    next: { x: number; y: number };
+  } | null>(null);
+  const free = blockPosition(layout);
+
+  /** The block's top-left and size in scene pixels, wherever it sits now. */
+  const measure = () => {
+    const el = ref.current;
+    const root = el?.closest("[data-overlay-root]");
+    if (!el || !root || !editor) return null;
+    const box = el.getBoundingClientRect();
+    const origin = root.getBoundingClientRect();
+    return {
+      x: (box.left - origin.left) / editor.scale,
+      y: (box.top - origin.top) / editor.scale,
+      width: box.width / editor.scale,
+      height: box.height / editor.scale,
+    };
+  };
+
+  const dragProps = editor
+    ? {
+        tabIndex: 0,
+        role: "button" as const,
+        "aria-label": label,
+        className:
+          "cursor-grab touch-none outline-offset-[6px] hover:outline-[4px] hover:outline-dashed hover:outline-[#B57CFF] focus-visible:outline-[4px] focus-visible:outline-dashed focus-visible:outline-[#B57CFF] active:cursor-grabbing",
+        onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
+          const start = measure();
+          if (!start || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = {
+            pointer: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            startX: start.x,
+            startY: start.y,
+            width: start.width,
+            height: start.height,
+            next: { x: start.x, y: start.y },
+          };
+        },
+        onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
+          const state = drag.current;
+          if (!state || !editor || state.pointer !== event.pointerId) return;
+          state.next = clampPosition(
+            {
+              x: state.startX + (event.clientX - state.x) / editor.scale,
+              y: state.startY + (event.clientY - state.y) / editor.scale,
+            },
+            { width: state.width, height: state.height },
+          );
+          if (ref.current) {
+            ref.current.style.transform = `translate(${state.next.x - state.startX}px, ${state.next.y - state.startY}px)`;
+          }
+        },
+        onPointerUp: (event: React.PointerEvent<HTMLDivElement>) => {
+          const state = drag.current;
+          if (!state || state.pointer !== event.pointerId) return;
+          drag.current = null;
+          if (ref.current) ref.current.style.transform = "";
+          if (state.next.x !== state.startX || state.next.y !== state.startY) {
+            editor?.onMove(block, state.next);
+          }
+        },
+        onPointerCancel: () => {
+          drag.current = null;
+          if (ref.current) ref.current.style.transform = "";
+        },
+        onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+          const arrow = ARROWS[event.key];
+          const now = measure();
+          if (!arrow || !now || !editor) return;
+          event.preventDefault();
+          const step = event.shiftKey ? KEY_STEP_BIG : KEY_STEP;
+          editor.onMove(
+            block,
+            clampPosition(
+              { x: now.x + arrow[0] * step, y: now.y + arrow[1] * step },
+              now,
+            ),
+          );
+        },
+      }
+    : {};
+
+  return (
+    <div
+      ref={ref}
+      data-block={block}
+      style={
+        free
+          ? {
+              position: "absolute",
+              left: free.x,
+              top: free.y,
+              width: "max-content",
+            }
+          : undefined
+      }
+      {...dragProps}
+    >
+      {/* zoom (unlike transform) resizes the box, so stacked blocks keep
+          their spacing at every size. */}
+      <div style={{ zoom: blockScale(layout.size) }}>{children}</div>
+    </div>
+  );
+}
+
 export function OverlayScene({
   data,
   preview = false,
+  editor,
 }: {
   data: OverlayData;
   preview?: boolean;
+  editor?: SceneEditor;
 }) {
   const t = useTranslations("Overlay");
   const badges = useTranslations("CharacterPage.header.badges");
@@ -160,7 +319,9 @@ export function OverlayScene({
     !holoBar &&
     layout.characterBar.on &&
     layout.personalRecord.on &&
-    layout.characterBar.corner === layout.personalRecord.corner;
+    layout.characterBar.corner === layout.personalRecord.corner &&
+    !blockPosition(layout.characterBar) &&
+    !blockPosition(layout.personalRecord);
   const achievementId = data.latestAchievement?.id as BadgeId | undefined;
   const hunt = data.lastHunt;
 
@@ -302,7 +463,18 @@ export function OverlayScene({
           </div>
         </>
       )}
-      <LogoIcon size={40} className="ml-1.5 shrink-0" />
+      <div
+        aria-hidden="true"
+        className="ml-1.5 flex shrink-0 items-center justify-center"
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 8,
+          background: "#26272e",
+        }}
+      >
+        <LogoIcon size={22} tone="dark" />
+      </div>
     </div>
   );
 
@@ -449,17 +621,19 @@ export function OverlayScene({
 
   return (
     <div
+      data-overlay-root=""
       className="dark relative overflow-hidden text-[#F2F2EF]"
       style={{
         width: OVERLAY_WIDTH,
         height: OVERLAY_HEIGHT,
-        fontFamily: "var(--font-geist), system-ui, sans-serif",
+        fontFamily: "Allo, system-ui, sans-serif",
       }}
     >
       {CORNERS.map((corner) => {
         const blocks = OVERLAY_BLOCKS.filter(
           (block) =>
             layout[block].on &&
+            !blockPosition(layout[block]) &&
             layout[block].corner === corner &&
             content[block],
         );
@@ -471,19 +645,33 @@ export function OverlayScene({
             style={{ gap: 20, ...POSITION[corner] }}
           >
             {blocks.map((block) => (
-              // zoom (unlike transform) resizes the box, so stacked blocks
-              // keep their spacing at every size.
-              <div
+              <SceneBlock
                 key={block}
-                data-block={block}
-                style={{ zoom: blockScale(layout[block].size) }}
+                block={block}
+                layout={layout[block]}
+                editor={editor}
+                label={editor?.label(block) ?? ""}
               >
                 {content[block]}
-              </div>
+              </SceneBlock>
             ))}
           </div>
         );
       })}
+      {OVERLAY_BLOCKS.filter(
+        (block) =>
+          layout[block].on && blockPosition(layout[block]) && content[block],
+      ).map((block) => (
+        <SceneBlock
+          key={block}
+          block={block}
+          layout={layout[block]}
+          editor={editor}
+          label={editor?.label(block) ?? ""}
+        >
+          {content[block]}
+        </SceneBlock>
+      ))}
       {data.card &&
         (layout.riseCard.on || (layout.characterBar.on && holoBar)) && (
           <LevelBurst level={data.card.level} />

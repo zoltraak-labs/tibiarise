@@ -117,6 +117,8 @@ impl Inner {
             mirrors_hotkey: self.settings.mirrors_hotkey.clone(),
             editor_hotkey: self.settings.editor_hotkey.clone(),
             overlays_follow_tibia: self.settings.overlays_follow_tibia,
+            show_pet: self.settings.show_pet,
+            ignored_events: self.settings.ignored_events.clone(),
         }
     }
 }
@@ -168,6 +170,8 @@ pub struct UiState {
     pub mirrors_hotkey: String,
     pub editor_hotkey: String,
     pub overlays_follow_tibia: bool,
+    pub show_pet: bool,
+    pub ignored_events: Vec<EventType>,
 }
 
 #[cfg(test)]

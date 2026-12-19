@@ -9,6 +9,7 @@ export * from "./domains/indexnow";
 export * from "./domains/pet";
 export * from "./domains/ranking";
 export * from "./domains/server-save";
+export * from "./domains/social";
 export * from "./domains/tibiadata";
 export * from "./models";
 // Utils

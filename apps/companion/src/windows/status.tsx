@@ -9,6 +9,7 @@ import {
 import { useHotkeyOwners } from "../lib/hotkey-owners";
 import { Mark } from "./mark";
 import { HomePage } from "./pages/home";
+import { HuntsPage } from "./pages/hunts";
 import { MirrorsPage } from "./pages/mirrors";
 import { PartyPage } from "./pages/party";
 import { SettingsPage } from "./pages/settings";
@@ -22,6 +23,7 @@ export type PageId =
   | "party"
   | "timers"
   | "snap"
+  | "hunts"
   | "settings";
 
 const PAGES: { id: PageId; label: string; icon: IconName }[] = [
@@ -31,6 +33,7 @@ const PAGES: { id: PageId; label: string; icon: IconName }[] = [
   { id: "party", label: "Party Live", icon: "party" },
   { id: "timers", label: "Timers", icon: "timers" },
   { id: "snap", label: "Snap", icon: "snap" },
+  { id: "hunts", label: "Hunts", icon: "hunts" },
 ];
 
 const STORAGE_KEY = "companion.page";
@@ -115,6 +118,7 @@ export function Status({ state, onState }: Props) {
       />
     ),
     snap: <SnapPage state={state} onState={onState} owners={owners} />,
+    hunts: <HuntsPage />,
     settings: <SettingsPage state={state} onState={onState} owners={owners} />,
   } satisfies Record<PageId, unknown>;
 

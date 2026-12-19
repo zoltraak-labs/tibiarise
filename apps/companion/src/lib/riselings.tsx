@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import type { EventType, Pet } from "./companion";
+import { commands, type EventType, type Pet } from "./companion";
 import { STRIPS } from "./riselings.generated";
 
 const SHOW_PET_KEY = "tibiarise-companion-show-pet";
 
-/** "Mostrar o pet": kept on this machine, default on. */
+/**
+ * "Mostrar o pet": default on. The tray (Rust) needs it too, so each change is
+ * sent to the app, and so is the saved choice when a window opens, which
+ * carries over what 0.4.0 kept only in the web view.
+ */
 export function useShowPet(): [boolean, (show: boolean) => void] {
   const [show, setShow] = useState(() => {
     try {
@@ -13,8 +17,13 @@ export function useShowPet(): [boolean, (show: boolean) => void] {
       return true;
     }
   });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the choice made before this window opened
+  useEffect(() => {
+    commands.setShowPet(show).catch(() => {});
+  }, []);
   const update = (value: boolean) => {
     setShow(value);
+    commands.setShowPet(value).catch(() => {});
     try {
       localStorage.setItem(SHOW_PET_KEY, value ? "on" : "off");
     } catch {

@@ -28,6 +28,11 @@ const ITEMS = [
     match: (path: string) => path.startsWith("/dashboard/party"),
   },
   {
+    href: "/dashboard/following",
+    key: "following",
+    match: (path: string) => path.startsWith("/dashboard/following"),
+  },
+  {
     href: "/dashboard/companion",
     key: "companion",
     match: (path: string) => path.startsWith("/dashboard/companion"),
