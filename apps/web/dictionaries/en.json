@@ -2699,7 +2699,7 @@
       },
       {
         "title": "8. Contact",
-        "content": "TibiaRise is made by Zoltraak Labs. For privacy questions or data requests: contact@tibiarise.app."
+        "content": "TibiaRise is operated by Zoltraak Labs, CNPJ 48.598.362/0001-62. For privacy questions or data requests: contact@tibiarise.app."
       }
     ]
   },
@@ -2735,6 +2735,10 @@
       {
         "title": "7. Changes to the terms",
         "content": "We may update these terms periodically. Significant changes will be announced on the site or via an update in the footer. Continued use of the platform after changes constitutes acceptance of the new terms."
+      },
+      {
+        "title": "8. Identification",
+        "content": "TibiaRise is operated by Zoltraak Labs, CNPJ 48.598.362/0001-62. Contact: contact@tibiarise.app."
       }
     ]
   },
