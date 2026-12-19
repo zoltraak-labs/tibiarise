@@ -140,6 +140,7 @@ async function fetchAchievements(
         lock?: string | null;
         missing?: number;
         currentPercentile?: number | null;
+        widened?: { band?: number; anyVocation?: boolean } | null;
       };
       return {
         id: row.badgeId as BadgeId,
@@ -154,6 +155,13 @@ async function fetchAchievements(
             ? meta.lock
             : null,
         missing: meta.missing ?? null,
+        widened:
+          typeof meta.widened?.band === "number"
+            ? {
+                band: meta.widened.band,
+                anyVocation: meta.widened.anyVocation === true,
+              }
+            : null,
       };
     });
   return {

@@ -44,6 +44,8 @@ export type PersistedAchievement = {
   currentPercentile: number | null;
   /** Why a performance achievement has no mark yet. */
   lock: "small_cohort" | "need_hunts" | null;
+  /** Set when the cohort had to be widened to reach the minimum size. */
+  widened: { band: number; anyVocation: boolean } | null;
   /** Hunts still missing for Elite. */
   missing: number | null;
 };

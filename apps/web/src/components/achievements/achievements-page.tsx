@@ -295,7 +295,21 @@ export async function AchievementsPage({
 
   // Cohort
   const family = vocationFamilyOf(character.vocation);
-  const range = cohortLevelRange(character.level);
+  // The widest cohort any performance badge needed: the subtitle states it.
+  const widest = performanceBadges.reduce<{
+    band: number;
+    anyVocation: boolean;
+  }>(
+    (acc, badge) => {
+      const w = badge.widened;
+      if (!w) return acc;
+      if (w.anyVocation && !acc.anyVocation) return w;
+      if (w.anyVocation === acc.anyVocation && w.band > acc.band) return w;
+      return acc;
+    },
+    { band: 10, anyVocation: false },
+  );
+  const range = cohortLevelRange(character.level, widest.band / 100);
   const cohortSize = Math.max(
     0,
     ...performanceBadges.map((badge) => badge.cohortSize ?? 0),
@@ -522,7 +536,9 @@ export async function AchievementsPage({
             <p className="text-[13px] text-ink-2">
               {family
                 ? t("performance.subtitle", {
-                    family: t(`performance.families.${family}`),
+                    family: t(
+                      `performance.families.${widest.anyVocation ? "any" : family}`,
+                    ),
                     min: formatNumber(Math.round(range.min), locale),
                     max: formatNumber(Math.round(range.max), locale),
                     worlds: t(

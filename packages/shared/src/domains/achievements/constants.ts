@@ -93,6 +93,25 @@ export const MIN_COHORT_SIZE = 100;
 /** Level band of a cohort: the character's level ±10%. */
 export const COHORT_LEVEL_BAND = 0.1;
 
+/**
+ * A cohort that has fewer than MIN_COHORT_SIZE characters is widened step by
+ * step until it has enough: first the level band (±20%, ±35%, ±50%) inside
+ * the vocation, then every vocation of the same PvP family. The first step
+ * that reaches the minimum wins.
+ */
+export const COHORT_WIDEN_STEPS: readonly {
+  /** Level band as a whole percent (10 = ±10%). */
+  bandPct: number;
+  anyVocation: boolean;
+}[] = [
+  { bandPct: 10, anyVocation: false },
+  { bandPct: 20, anyVocation: false },
+  { bandPct: 35, anyVocation: false },
+  { bandPct: 50, anyVocation: false },
+  { bandPct: 10, anyVocation: true },
+  { bandPct: 20, anyVocation: true },
+];
+
 /** Tracked server saves needed before Mestre / Lendário can be saved. */
 export const MIN_TRACKED_DAYS: Record<"mestre" | "lendario", number> = {
   mestre: 30,
@@ -133,9 +152,12 @@ export function vocationFamilyOf(
 }
 
 /** Level range of a cohort, with the current level on both sides. */
-export function cohortLevelRange(level: number): { min: number; max: number } {
+export function cohortLevelRange(
+  level: number,
+  band: number = COHORT_LEVEL_BAND,
+): { min: number; max: number } {
   return {
-    min: level * (1 - COHORT_LEVEL_BAND),
-    max: level * (1 + COHORT_LEVEL_BAND),
+    min: level * (1 - band),
+    max: level * (1 + band),
   };
 }
