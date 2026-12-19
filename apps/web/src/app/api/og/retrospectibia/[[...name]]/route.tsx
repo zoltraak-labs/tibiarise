@@ -10,8 +10,9 @@ import { nameFromRiseCardSlug } from "@/domains/rise-card";
 import { loadKnownNames } from "@/services/retrospectibia/known-names";
 import { loadRetrospective } from "@/services/retrospectibia/load-retrospective";
 import { loadWorldYear } from "@/services/retrospectibia/world-year";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import { RetrospectibiaImage } from "../../_lib/retrospectibia-image";
-import { loadShareFonts, resolveShareLocale } from "../../_lib/share-card";
+import { resolveShareLocale } from "../../_lib/share-card";
 
 const SIZES = {
   wide: { width: 1200, height: 630 },

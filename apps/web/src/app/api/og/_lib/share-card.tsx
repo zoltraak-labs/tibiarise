@@ -1,3 +1,4 @@
+import { WORDMARK_PATHS } from "@tibiarise/ui/logo-paths";
 import type { ReactNode } from "react";
 import type { BadgeTier } from "@/utils/calculate-badges";
 
@@ -27,7 +28,7 @@ export const SURFACE = "#16171A";
 export const GOLD = "#F6D365";
 export const BRAND = "#8C8DFF";
 
-export const DISPLAY = { fontFamily: "Fraunces" } as const;
+export const DISPLAY = { fontFamily: "Allo Display" } as const;
 
 /** `?locale=pt`, then the first supported Accept-Language, then English. */
 export function resolveShareLocale(request: Request): ShareLocale {
@@ -373,47 +374,17 @@ export function Spark({ size, color }: { size: number; color: string }) {
   );
 }
 
-/** The mark (44px square, R stroke and spark) and the Fraunces wordmark. */
-export function ShareLogo() {
+/** The brand lockup (symbol + tibiarise outlines) in its dark-background colours. */
+export function ShareLogo({ height = 32 }: { height?: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <div
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 13,
-          background: BRAND,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <svg width={26} height={26} viewBox="0 0 24 24">
-          <path
-            d="M6.5 20.5V4.5h5.8a4 4 0 0 1 0 8H6.5 M11.8 12.5l4.4 8"
-            fill="none"
-            stroke={BG}
-            strokeWidth={2.6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M19.5 1.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"
-            fill={BG}
-          />
-        </svg>
-      </div>
-      <span
-        style={{
-          ...DISPLAY,
-          fontWeight: 600,
-          fontSize: 26,
-          letterSpacing: "-0.02em",
-        }}
-      >
-        TibiaRise
-      </span>
-    </div>
+    <svg width={(height * 71.42) / 16} height={height} viewBox="0 0 71.42 16">
+      <rect x="1" y="9" width="6" height="6" fill={INK} />
+      <rect x="9" y="9" width="6" height="6" fill={INK} />
+      <rect x="9" y="1" width="6" height="6" fill={BRAND} />
+      {WORDMARK_PATHS.map((d) => (
+        <path key={d} d={d} fill={INK} />
+      ))}
+    </svg>
   );
 }
 
@@ -443,7 +414,7 @@ export function ShareCanvas({
         backgroundColor: BG,
         backgroundImage: glow,
         color: INK,
-        fontFamily: "Geist",
+        fontFamily: "Allo",
         overflow: "hidden",
       }}
     >
@@ -462,66 +433,4 @@ export function ShareCanvas({
       {children}
     </div>
   );
-}
-
-type FontEntry = {
-  name: string;
-  data: ArrayBuffer;
-  weight: 400 | 500 | 600;
-  style: "normal";
-};
-
-/** Google Fonts serves TTF to clients that don't ask for woff2. */
-async function googleFont(family: string): Promise<ArrayBuffer> {
-  const css = await fetch(
-    `https://fonts.googleapis.com/css2?family=${family}`,
-  ).then((response) => response.text());
-  const url = css.match(
-    /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/,
-  )?.[1];
-  if (!url) throw new Error(`font ${family}`);
-  return fetch(url).then((response) => response.arrayBuffer());
-}
-
-let fontsPromise: Promise<FontEntry[]> | null = null;
-
-/**
- * Fraunces (static instance at opsz 144 and SOFT 100, as the spec's
- * font-variation-settings) and Geist. Loaded once per server instance; on a
- * network failure the image falls back to the built-in font and the next
- * request tries again.
- */
-export function loadShareFonts(): Promise<FontEntry[]> {
-  if (!fontsPromise) {
-    fontsPromise = Promise.all([
-      googleFont("Fraunces:opsz,wght,SOFT@144,600,100"),
-      googleFont("Fraunces:opsz,wght,SOFT@144,500,100"),
-      googleFont("Geist:wght@400"),
-      googleFont("Geist:wght@600"),
-    ])
-      .then(
-        ([fraunces600, fraunces500, geist400, geist600]) =>
-          [
-            {
-              name: "Fraunces",
-              data: fraunces600,
-              weight: 600,
-              style: "normal",
-            },
-            {
-              name: "Fraunces",
-              data: fraunces500,
-              weight: 500,
-              style: "normal",
-            },
-            { name: "Geist", data: geist400, weight: 400, style: "normal" },
-            { name: "Geist", data: geist600, weight: 600, style: "normal" },
-          ] satisfies FontEntry[],
-      )
-      .catch(() => {
-        fontsPromise = null;
-        return [];
-      });
-  }
-  return fontsPromise;
 }

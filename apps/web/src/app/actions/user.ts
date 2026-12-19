@@ -45,6 +45,7 @@ export async function getUserSettings() {
     },
     select: {
       showProfitOnHome: true,
+      profileFrame: true,
     },
   });
 

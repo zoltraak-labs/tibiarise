@@ -7,13 +7,13 @@ import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
 import type { BadgeTier } from "@/utils/calculate-badges";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import {
   alpha,
   BRAND,
   DISPLAY,
   GOLD,
   INK,
-  loadShareFonts,
   MUTED,
   resolveShareLocale,
   SHARE_HEIGHT,

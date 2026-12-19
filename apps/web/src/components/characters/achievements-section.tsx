@@ -13,6 +13,7 @@ import { Link } from "@/i18n/routing";
 import { limitText } from "@/lib/achievements-ui";
 import type { AppLocale } from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
+import { useSocialProfile } from "@/queries/social.queries";
 import { BADGE_GLYPHS } from "@/utils/badge-glyphs";
 import {
   type Badge,
@@ -126,7 +127,11 @@ export function HeroShowcase() {
   const t = useTranslations("CharacterPage");
   const locale = useLocale() as AppLocale;
   const { data } = useGetCharacterData();
+  const { data: social } = useSocialProfile(data?.character.name ?? "");
   if (!data) return null;
+  // Only the verified owner can pin achievements (see setFeaturedAchievements).
+  const isOwner =
+    data.character.isVerified && social?.viewer.isOwnCharacter === true;
 
   const badges = calculateBadges(data);
   const earned = sortByTier(badges).filter((badge) => badge.unlocked);
@@ -152,9 +157,19 @@ export function HeroShowcase() {
     >
       {showcase.length > 0 && (
         <div className="min-w-0 flex-[999_1_520px]">
-          <h2 className="text-[13px] font-medium text-ink-3">
-            {t("header.showcase")}
-          </h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-[13px] font-medium text-ink-3">
+              {t("header.showcase")}
+            </h2>
+            {isOwner && (
+              <Link
+                href={`/character/${encodeURIComponent(data.character.name)}/conquistas`}
+                className="text-[13px] text-ink-3 hover:text-ink hover:underline"
+              >
+                {t("header.pickShowcase")}
+              </Link>
+            )}
+          </div>
           <ul className="mt-3.5 flex flex-wrap gap-7">
             {showcase.map((badge) => {
               const name = t(`header.badges.${badge.id}`);

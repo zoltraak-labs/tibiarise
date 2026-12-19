@@ -12,7 +12,7 @@ export function MyCharactersCard() {
   const t = useTranslations("Homepage.mine");
   const { data: session } = useSession();
   const email = session?.user?.email ?? "";
-  const { data } = useGetUserCharacters(email);
+  const { data } = useGetUserCharacters(email, true);
   const characters = Array.isArray(data) ? data.slice(0, 3) : [];
 
   if (!email) return null;
@@ -47,7 +47,7 @@ export function MyCharactersCard() {
             href={`/character/${encodeURIComponent(character.name)}`}
             className="lift flex items-center gap-3.5 rounded-[22px] bg-paper-3 p-3.5 text-ink"
           >
-            <ProfileFrame tier="none" size={56}>
+            <ProfileFrame tier={character.frameTier ?? "none"} size={56}>
               <VocationAvatar
                 vocation={character.vocation}
                 name={character.name}

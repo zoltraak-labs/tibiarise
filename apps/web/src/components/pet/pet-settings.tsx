@@ -3,7 +3,7 @@
 import { MAX_VISIBLE_ACCESSORIES } from "@tibiarise/shared";
 import { Switch } from "@tibiarise/ui";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updatePetAction } from "@/app/actions/pet";
@@ -54,6 +54,7 @@ function Row({
 export function PetSettings({ pet }: { pet: PetState | null }) {
   const t = useTranslations("Riselings");
   const copy = usePetCopy();
+  const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState(pet);
@@ -211,6 +212,28 @@ export function PetSettings({ pet }: { pet: PetState | null }) {
             </ul>
           </div>
         )}
+
+        <Row
+          id="pet-weekly-recap"
+          title={t("settings.weeklyRecap")}
+          hint={t("settings.weeklyRecapHint")}
+        >
+          <Switch
+            id="pet-weekly-recap"
+            checked={state.settings.weeklyRecap}
+            disabled={pending || !state.hatched}
+            onCheckedChange={(on) =>
+              save(
+                "weeklyRecap",
+                { weeklyRecap: on, weeklyRecapLocale: locale },
+                (s) => ({
+                  ...s,
+                  settings: { ...s.settings, weeklyRecap: on },
+                }),
+              )
+            }
+          />
+        </Row>
 
         <Row
           id="pet-death"

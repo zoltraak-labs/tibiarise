@@ -31,6 +31,7 @@ const configSchema = z.object({
   blocks: z.unknown().optional(),
   alertsEnabled: z.boolean().optional(),
   alertTypes: z.array(eventType).max(20).optional(),
+  chatCommands: z.boolean().optional(),
 });
 
 const actionSchema = z.discriminatedUnion("action", [
@@ -67,6 +68,7 @@ async function readConfig(
     blocks: parseLayout(data.blocks),
     alertsEnabled: data.alertsEnabled ?? true,
     alertTypes: [...new Set(data.alertTypes ?? [])],
+    chatCommands: data.chatCommands ?? false,
   };
 }
 

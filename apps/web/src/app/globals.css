@@ -11,6 +11,12 @@
      rendering in light mode (and vice-versa). */
   color-scheme: light;
 
+  /* Legacy font variables from the next/font era. CSS modules that still
+     read them (rise-card) now resolve to Allo. */
+  --font-geist: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-fraunces: "Allo", ui-sans-serif, system-ui, sans-serif;
+
   /* Redesign tokens (light). Old names are kept as aliases so existing
      screens pick up the new palette without a rewrite. */
   --paper: #f2f2ef; /* bg */
@@ -312,9 +318,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-geist);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-fraunces);
+  /* One family, Allo (loaded in [locale]/layout.tsx). There is no mono and
+     no serif: font-mono and font-display stay as class names, but resolve to
+     Allo, with tabular figures for data (see @layer base below). */
+  --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Allo", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -350,6 +359,19 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Allo replaces the old mono: anything styled font-mono is data (numbers,
+     tags, labels), so it gets tabular figures. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Headings and the logo are Allo 600 with roundness 50 (the font default;
+     set explicitly so it survives optical-size changes). */
+  .font-display {
+    font-variation-settings: "ROND" 50;
   }
 }
 

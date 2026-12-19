@@ -21,6 +21,7 @@ export type OverlayConfigInput = {
   blocks: OverlayLayout;
   alertsEnabled: boolean;
   alertTypes: CharacterEventType[];
+  chatCommands: boolean;
 };
 
 const SELECT = {
@@ -34,6 +35,7 @@ const SELECT = {
   blocks: true,
   alertsEnabled: true,
   alertTypes: true,
+  chatCommands: true,
   lastSeenAt: true,
 } as const;
 
@@ -48,6 +50,7 @@ type Row = {
   blocks: unknown;
   alertsEnabled: boolean;
   alertTypes: CharacterEventType[];
+  chatCommands: boolean;
   lastSeenAt: Date | null;
 };
 

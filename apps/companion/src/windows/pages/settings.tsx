@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { commands, type UiState } from "../../lib/companion";
+import {
+  commands,
+  type EventType,
+  eventLabels,
+  type UiState,
+} from "../../lib/companion";
 import { useShowPet } from "../../lib/riselings";
 import { HotkeyInput } from "../hotkey-input";
 import { PageHeader, Toggle } from "../ui";
@@ -37,11 +42,25 @@ export function useSaveHotkeys(
   );
 }
 
-type Tab = "general" | "hotkeys" | "account";
+/** The events the app reads, in the order the Tibia client lists them. */
+const EVENT_ORDER: EventType[] = [
+  "LEVEL_UP",
+  "SKILL_UP",
+  "ACHIEVEMENT",
+  "BESTIARY_UNLOCKED",
+  "BESTIARY_COMPLETED",
+  "BOSS_DEFEATED",
+  "DEATH_PVE",
+  "DEATH_PVP",
+  "TREASURE_FOUND",
+];
+
+type Tab = "general" | "hotkeys" | "screenshots" | "account";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "general", label: "Geral" },
   { id: "hotkeys", label: "Atalhos" },
+  { id: "screenshots", label: "Screenshots" },
   { id: "account", label: "Conta" },
 ];
 
@@ -77,38 +96,6 @@ export function SettingsPage({ state, onState, owners }: Props) {
 
       {tab === "general" && (
         <section className="card" role="tabpanel">
-          <div className="row">
-            <span>
-              <span className="row-label">Pasta de screenshots</span>
-              <span className="row-detail mono path" title={state.folder ?? ""}>
-                {state.folder ?? "Nenhuma pasta escolhida"}
-              </span>
-            </span>
-            <span className="row-actions">
-              {state.folderExists && (
-                <button
-                  type="button"
-                  className="button ghost"
-                  onClick={commands.openFolder}
-                >
-                  Abrir
-                </button>
-              )}
-              <button
-                type="button"
-                className="button ghost"
-                onClick={() => commands.chooseFolder().then(onState)}
-              >
-                Trocar
-              </button>
-            </span>
-          </div>
-          <Toggle
-            label="Enviar screenshots"
-            detail="Desligado, novos screenshots são ignorados."
-            checked={!state.paused}
-            onChange={(on) => commands.setPaused(!on).then(onState)}
-          />
           <Toggle
             label="Salvar hunts copiadas"
             detail="Ao copiar o Party Hunt Analyser, pergunta se quer salvar a sessão."
@@ -134,7 +121,7 @@ export function SettingsPage({ state, onState, owners }: Props) {
           {state.account?.pet && (
             <Toggle
               label="Mostrar o pet"
-              detail="No Início."
+              detail="Na bandeja e no Início. Desligado, vira a marca do R."
               checked={showPet}
               onChange={setShowPet}
             />
@@ -215,6 +202,91 @@ export function SettingsPage({ state, onState, owners }: Props) {
             <p className="footnote">
               Teclas sem Ctrl ou Alt só valem com o Tibia na frente, e o jogo
               também recebe a tecla. O companion nunca manda teclas para o jogo.
+            </p>
+          </aside>
+        </div>
+      )}
+
+      {tab === "screenshots" && (
+        <div className="split wide-aside" role="tabpanel">
+          <section className="card">
+            <div className="row">
+              <span>
+                <span className="row-label">Pasta de screenshots</span>
+                <span
+                  className="row-detail mono path"
+                  title={state.folder ?? ""}
+                >
+                  {state.folder ?? "Nenhuma pasta escolhida"}
+                </span>
+              </span>
+              <span className="row-actions">
+                {state.folderExists && (
+                  <button
+                    type="button"
+                    className="button ghost"
+                    onClick={commands.openFolder}
+                  >
+                    Abrir
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="button ghost"
+                  onClick={() => commands.chooseFolder().then(onState)}
+                >
+                  Trocar
+                </button>
+              </span>
+            </div>
+            <Toggle
+              label="Enviar screenshots"
+              detail="Desligado, novos screenshots são ignorados."
+              checked={!state.paused}
+              onChange={(on) => commands.setPaused(!on).then(onState)}
+            />
+            <div className="row">
+              <span>
+                <span className="row-label">Eventos lidos</span>
+                <span className="row-detail">
+                  Os que você desmarca são ignorados: não são lidos,
+                  enfileirados nem enviados.
+                </span>
+              </span>
+            </div>
+            {EVENT_ORDER.map((type) => (
+              <Toggle
+                key={type}
+                label={eventLabels[type]}
+                checked={!state.ignoredEvents.includes(type)}
+                onChange={(read) =>
+                  commands
+                    .setIgnoredEvents(
+                      read
+                        ? state.ignoredEvents.filter((item) => item !== type)
+                        : [...state.ignoredEvents, type],
+                    )
+                    .then(onState)
+                }
+              />
+            ))}
+          </section>
+          <aside className="card">
+            <h2 className="card-title">Como funciona</h2>
+            <ol className="steps">
+              <li>
+                No cliente do Tibia, ative <em>Auto Screenshots</em> e marque os
+                eventos que quer guardar.
+              </li>
+              <li>O Companion lê só os screenshots dessa pasta.</li>
+              <li>
+                As imagens ficam no seu computador. Só o tipo do evento, a hora,
+                o personagem e o nome são enviados.
+              </li>
+            </ol>
+            <p className="footnote">
+              Pausar só para o envio de eventos. O Snap segue funcionando, ele
+              não guarda nem envia nada.
             </p>
           </aside>
         </div>

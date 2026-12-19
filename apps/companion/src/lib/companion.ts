@@ -86,6 +86,9 @@ export type UiState = {
   mirrorsHotkey: string;
   editorHotkey: string;
   overlaysFollowTibia: boolean;
+  showPet: boolean;
+  /** Screenshot events the app skips. */
+  ignoredEvents: EventType[];
 };
 
 export type HuntOffer = {
@@ -108,6 +111,21 @@ export type ProfitInput = {
   boostTibiaCoins: number;
   /** Keep the name as the one filled in next time. */
   preferred: boolean;
+};
+
+/** One hunt the account saved, from `GET /api/companion/hunt-sessions`. */
+export type Hunt = {
+  id: string;
+  kind: "party" | "solo";
+  name: string;
+  /** The party's name, or the character's for a solo hunt. */
+  where: string;
+  huntDate: string;
+  savedAt: string;
+  durationMinutes: number | null;
+  balance: number;
+  /** The site page that holds it. */
+  path: string;
 };
 
 export const commands = {
@@ -137,6 +155,11 @@ export const commands = {
   }) => invoke<UiState>("set_hotkeys", keys),
   setOverlaysFollow: (follow: boolean) =>
     invoke<UiState>("set_overlays_follow", { follow }),
+  setShowPet: (show: boolean) => invoke<UiState>("set_show_pet", { show }),
+  setIgnoredEvents: (events: EventType[]) =>
+    invoke<UiState>("set_ignored_events", { events }),
+  /** Rejects with "offline" or "unauthorized". */
+  hunts: () => invoke<Hunt[]>("hunts"),
 };
 
 /** The app state, re-read every time the Rust side says it changed. */

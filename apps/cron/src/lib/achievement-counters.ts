@@ -7,7 +7,7 @@ export interface CounterInput {
   cursor: string | null;
   createdAt: Date;
   /** Every server save the database still has, oldest first. */
-  days: { dateKey: string; xpGained: number }[];
+  days: { dateKey: string; xpGained: number; level?: number }[];
 }
 
 export interface CounterResult {
@@ -19,6 +19,27 @@ export interface CounterResult {
 }
 
 const DAY_MS = 86_400_000;
+
+/**
+ * Presença counts server saves in which the character went up a level, not
+ * any day with XP. The level of the day before comes from the same list, so
+ * the oldest day on record is never counted (its predecessor is gone). Rows
+ * without a level fall back to "gained XP".
+ */
+export function levelGainDays(days: CounterInput["days"]): Set<string> {
+  const gained = new Set<string>();
+  days.forEach((day, index) => {
+    if (day.level === undefined) {
+      if (day.xpGained > 0) gained.add(day.dateKey);
+      return;
+    }
+    const previous = days[index - 1]?.level;
+    if (previous !== undefined && day.level > previous) {
+      gained.add(day.dateKey);
+    }
+  });
+  return gained;
+}
 
 /**
  * Advances the permanent counters with the server saves after the cursor.
@@ -34,8 +55,9 @@ export function advanceCounters(
     (day) => input.cursor === null || day.dateKey > input.cursor,
   );
   let trackedDays = input.trackedDays + fresh.length;
+  const levelDays = levelGainDays(input.days);
   const activeDays =
-    input.activeDays + fresh.filter((day) => day.xpGained > 0).length;
+    input.activeDays + fresh.filter((day) => levelDays.has(day.dateKey)).length;
 
   if (options.backfill && input.days.length >= 365) {
     const since = Math.floor(

@@ -414,7 +414,8 @@
         "forca_do_grupo": "Força do Grupo",
         "elite": "Elite"
       },
-      "levelLabel": "Level"
+      "levelLabel": "Level",
+      "pickShowcase": "Escolher destaques"
     },
     "kpis": {
       "title": "Últimos 30 dias",
@@ -673,6 +674,10 @@
       "kofiCta": "Apoiar no Ko-fi",
       "letterName": "Carta no jogo",
       "letterDesc": "Cartas in-game são sempre bem-vindas: o feedback molda o que vem a seguir.",
+      "letterCta": "Ver destinatário",
+      "letterTo": "Envie para o personagem:",
+      "letterCopy": "Copiar nome",
+      "letterCopied": "Copiado",
       "discordName": "Discord",
       "discordDesc": "Ideias, bugs e o que vem por aí.",
       "discordCta": "Entrar no Discord"
@@ -1762,6 +1767,37 @@
           "cancel": "Cancelar"
         }
       },
+      "timeline": {
+        "allParties": "Party: Todas ({count})",
+        "allRespawns": "Respawn: Todos ({count})",
+        "allOrigins": "Todas as origens",
+        "modalityAll": "Todos",
+        "titleDay": "Lucro por dia",
+        "titleHunt": "Lucro por hunt",
+        "subtitleParty": "Apenas sessões e drops de Party · sua cota individual líquida",
+        "subtitleSolo": "Apenas hunts individuais · descontando Prey Wildcards e XP Boost",
+        "subtitleAll": "Das suas hunts registradas · parte individual de party + solo",
+        "groupingLabel": "Agrupamento do lucro",
+        "byDay": "Por dia",
+        "byHunt": "Por hunt",
+        "period": "Período",
+        "allMonths": "Todos os meses",
+        "modalityLabel": "Modalidade de hunt",
+        "contextLabel": "Filtro contextual",
+        "origin": "Origem",
+        "emptyTitle": "Nenhuma hunt registrada",
+        "emptyFilteredTitle": "Nenhuma hunt encontrada no filtro selecionado",
+        "emptyDescription": "Quando você registra uma hunt solo ou alguém da sua party cola o Party Hunt Analyser, a sua parte do lucro aparece aqui automaticamente.",
+        "addSolo": "Registrar hunt solo",
+        "linkParty": "Vincular a uma Party",
+        "updating": "Atualizando lucro...",
+        "net": "líquidos",
+        "huntsCount": "{count, plural, one {# hunt} other {# hunts}}",
+        "teamsCount": "{count, plural, one {# time} other {# times}}",
+        "dropsCount": "{count, plural, one {# drop} other {# drops}}",
+        "gross": "Bruto",
+        "splitLabel": "Proporção Party vs Solo"
+      },
       "empty": {
         "title": "Nenhum profit registrado ainda",
         "step1": "No fim da hunt, abra o Session Analyzer no cliente",
@@ -1847,7 +1883,12 @@
         },
         "locked": "{name} · bloqueada",
         "inUse": "em uso",
-        "hint": "A moldura acompanha o maior tier já conquistado pelo {name}. Safira libera com qualquer conquista no tier Mestre."
+        "hint": "Você pode usar qualquer moldura que já conquistou. A moldura segue o maior tier do {name}, e a Safira libera com 3 conquistas no tier Mestre.",
+        "error": "Não deu para trocar a moldura."
+      },
+      "social": {
+        "title": "Perfil social",
+        "description": "Seguir como, redes, quem aparece nas listas."
       }
     },
     "PartyTrackerPage": {
@@ -2155,9 +2196,28 @@
       "settings": "Configurações",
       "overlay": "Estúdio de stream",
       "companion": "Companion",
-      "pet": "Pet"
+      "pet": "Pet",
+      "following": "Quem você segue"
     },
     "Overlay": {
+      "dragHint": "Arraste os blocos para posicionar",
+      "dragBlock": "Mover {block}: arraste ou use as setas do teclado",
+      "backToCorner": "Voltar ao canto",
+      "chat": {
+        "label": "Comandos no chat",
+        "desc": "!level, !meta e !recorde respondem sozinhos",
+        "title": "Comandos no chat",
+        "intro": "O TibiaRise não entra no seu chat: o seu bot (Nightbot, StreamElements ou Streamlabs Cloudbot) chama o link de cada comando e posta a resposta. Crie um comando no bot com o texto abaixo.",
+        "botLabel": "Bot do chat",
+        "bots": {
+          "nightbot": "Nightbot",
+          "streamelements": "StreamElements",
+          "streamlabs": "Streamlabs"
+        },
+        "copy": "Copiar",
+        "note": "As respostas saem no idioma do site que você está usando agora e seguem os mesmos números do overlay.",
+        "saveFirst": "Salve o overlay para liberar os links dos comandos."
+      },
       "title": "Estúdio de stream",
       "intro": "Monte quantos overlays quiser, um por cena ou personagem: escolha os blocos, o canto e o tamanho de cada um, a cor e o fundo. Com o Companion, os alertas entram na hora.",
       "character": "Personagem",
@@ -2183,7 +2243,7 @@
       "regenerate": "Gerar novo link",
       "step1": "No OBS, adicione uma Fonte de navegador",
       "step2": "Cole o link e use 1920 × 1080",
-      "step3": "Pronto: os dados se atualizam a cada server save",
+      "step3": "Pronto: os números atualizam várias vezes ao dia, quando o personagem sai do jogo",
       "warning": "O link é só seu. Se vazar, gere outro aqui e o antigo para de funcionar.",
       "saved": "Overlay salvo.",
       "copied": "Link copiado.",
@@ -2265,7 +2325,7 @@
       "surfaces": {
         "glass": "Vidro",
         "solid": "Sólido",
-        "minimal": "Sem fundo"
+        "minimal": "Mínimo"
       },
       "surfaceHints": {
         "glass": "Translúcido, com borda clara e brilho. O OBS não deixa o navegador ver o jogo, então o vidro não desfoca a cena: ele deixa o jogo aparecer por trás.",
@@ -2299,7 +2359,7 @@
       "create": "Criar overlay",
       "limitError": "Você chegou ao limite de overlays. Exclua um para criar outro.",
       "verifyCharacter": "Verificar personagem",
-      "step3Live": "Pronto: dados a cada server save, alertas e hunts na hora pelo Companion",
+      "step3Live": "Pronto: os números atualizam várias vezes ao dia, quando o personagem sai do jogo. Alertas e hunts entram na hora pelo Companion",
       "alerts": {
         "title": "Alertas na live",
         "intro": "O Companion lê os screenshots automáticos do Tibia e o alerta aparece no topo do overlay em segundos. Cada overlay tem seus próprios alertas.",
@@ -2368,8 +2428,8 @@
     },
     "presenca": {
       "name": "Presença",
-      "description": "Dias totais com atividade registrada no TibiaRise.",
-      "locked": "Registre mais dias ativos para desbloquear Novato ({current}/{threshold} dias)"
+      "description": "Server saves em que o personagem subiu de level, contados desde que o TibiaRise acompanha.",
+      "locked": "Suba de level em mais server saves para desbloquear Novato ({current}/{threshold} server saves)"
     },
     "ascensao": {
       "name": "Ascensão",
@@ -2412,7 +2472,7 @@
     }
   },
   "Footer": {
-    "madeWith": "Desenvolvido por",
+    "madeWith": "Feito pela",
     "tibia": "<tibia>Tibia</tibia> é uma marca registrada da <cip>CipSoft GmbH</cip>. Tibia e todos os elementos associados são propriedades intelectuais protegidas por direitos autorais.",
     "thanks": "Agradecimentos especiais a <data>TibiaData</data>, <wiki>TibiaWiki</wiki> e <trade>TibiaTrade</trade> pela integração de dados e ferramentas essenciais.",
     "homeLabel": "TibiaRise, página inicial",
@@ -2843,6 +2903,14 @@
       "source": "via TibiaRise Companion",
       "queued": "+{count} na fila"
     },
+    "chat": {
+      "level": "{name} está no level {level} ({percent}% para o próximo).",
+      "meta": "Meta da live: level {goal}. {remaining, plural, one {Falta # level} other {Faltam # levels}}, ~{days} dias no ritmo atual.",
+      "metaNoDays": "Meta da live: level {goal}. {remaining, plural, one {Falta # level} other {Faltam # levels}}.",
+      "noGoal": "A meta da live já foi batida.",
+      "recorde": "Recorde de XP em um dia: +{xp}, em {date}.",
+      "noRecord": "Ainda não há recorde de XP registrado."
+    },
     "hunt": {
       "title": "Última hunt",
       "duration": "{hours}h{minutes}",
@@ -3002,7 +3070,7 @@
     },
     "outliers": {
       "title": "{n, plural, =0 {Nenhum server save fora da curva} one {# server save fora da curva} other {# server saves fora da curva}}",
-      "text": "Em mundos Hardcore PvP, matar jogadores dá XP e dá para combinar mortes. Um server save acima de 3× a mediana dos seus dias com XP não conta para Predador nem Ascensão. Ele continua valendo para A grande conta.",
+      "text": "Em mundos Hardcore PvP, matar jogadores dá XP e dá para combinar mortes. Um server save acima de 3× a mediana dos seus dias com XP não conta para Predador nem Ascensão. Ele continua valendo para A grande conta. Na Elite, uma hunt acima de 3× a sua mediana de XP/h também fica fora da média.",
       "chart": "XP dos últimos 30 server saves, com os dias fora da curva hachurados",
       "outlier": "fora da curva",
       "legendCounts": "Dia que conta",
@@ -3059,7 +3127,7 @@
         "ascensao": "XP somada em 7 server saves seguidos, comparada com a sua faixa.",
         "elite": "XP por hora média das últimas 10 hunts com XP registrada.",
         "a_grande_conta": "XP total acumulada pelo personagem.",
-        "presenca": "Server saves em que o personagem ganhou XP.",
+        "presenca": "Conta só server saves em que o personagem upou.",
         "sem_intervalo": "Melhor sequência de server saves seguidos com XP.",
         "cacador_de_ouro": "Profit líquido público no Profit Manager.",
         "forca_do_grupo": "Hunts em party registradas no Party Tracker."
@@ -3612,6 +3680,10 @@
       "zeroNote": "{date} ficou em 0: nenhum personagem ganhou XP. {name} só dormiu, não perdeu nada.",
       "todayTitle": "Hoje",
       "stagesTitle": "Estágios",
+      "risedexTitle": "Risedex",
+      "risedexBody": "{found} de {total} encontrados. Cada espécie tem três corpos; os que você ainda não alcançou ficam em silhueta.",
+      "risedexNumber": "Nº {number}",
+      "risedexLocked": "???",
       "stagesPace": "Adulto em ~{days} dias no seu ritmo. A aura também vem com qualquer conquista em Lendário.",
       "stagesAura": "A aura vem no Lv 60 ou com qualquer conquista em Lendário.",
       "accessoriesTitle": "Acessórios",
@@ -3719,6 +3791,8 @@
       "accessoriesPlaceholder": "A arte dos acessórios ainda não existe: os espaços já guardam a sua escolha.",
       "death": "Mostrar curativo quando eu morrer",
       "deathHint": "Só vale se suas mortes estiverem públicas na linha do tempo. Desligado, o dia de morte vira humor normal.",
+      "weeklyRecap": "Resumo semanal",
+      "weeklyRecapHint": "Seu pet conta a semana por e-mail: níveis, bosses, faíscas e o melhor dia. Desligado por padrão.",
       "motion": "Animações",
       "motionHint": "Parado mostra só o primeiro frame, em todo lugar.",
       "motionSystem": "Seguir o sistema",
@@ -4010,6 +4084,139 @@
       "note": "A imagem mostra só dados públicos.",
       "title": "O 2026 de {name} em Tibia",
       "callout": "Monte o seu em"
+    }
+  },
+  "Social": {
+    "follow": {
+      "follow": "Seguir",
+      "following": "Seguindo",
+      "unfollow": "Deixar de seguir",
+      "you": "Você",
+      "followingAs": "Seguindo como {name}",
+      "switch": "trocar",
+      "needCharacter": "Verifique um personagem para poder seguir outros.",
+      "error": "Não deu para atualizar agora. Tente de novo."
+    },
+    "profile": {
+      "label": "Perfil social",
+      "followers": "{count, plural, one {{count} seguidor} other {{count} seguidores}}",
+      "following": "{count} seguindo",
+      "share": "Compartilhar",
+      "copied": "Link copiado.",
+      "mutuals": "Seguido por {names}",
+      "mutualsMore": "Seguido por {names} e mais {count} que você segue",
+      "othersTitle": "Outros personagens do dono",
+      "othersCount": "{count, plural, one {{count} personagem} other {{count} personagens}}",
+      "otherSub": "{vocation} · {world} · level {level}",
+      "followersShort": "{count, plural, one {{count} seguidor} other {{count} seguidores}}",
+      "recentTitle": "Atividade recente",
+      "note": "Só personagens verificados mostram redes sociais e outros personagens. Qualquer personagem acompanhado pode ser seguido."
+    },
+    "networks": {
+      "twitch": "Twitch",
+      "kick": "Kick",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "x": "X"
+    },
+    "events": {
+      "level": "Subiu para o level {level}",
+      "record": "Recorde pessoal: {xp} de XP em um server save",
+      "achievement": "Conquistou {badge} · {tier}"
+    },
+    "list": {
+      "breadcrumb": "Navegação",
+      "followers": "Seguidores",
+      "following": "Seguindo",
+      "title": {
+        "followers": "Seguidores de {name}",
+        "following": "Quem {name} segue"
+      },
+      "tabFollowers": "Seguidores · {count}",
+      "tabFollowing": "Seguindo · {count}",
+      "search": "Buscar personagem",
+      "hiddenFollowers": "O dono deste personagem mostra só o número de seguidores.",
+      "hiddenFollowing": "O dono deste personagem mostra só o número de quem segue.",
+      "noResults": "Nenhum personagem com esse nome.",
+      "empty": "Ainda não há ninguém aqui.",
+      "error": "Não deu para carregar a lista.",
+      "verified": "verificado",
+      "followsYou": "segue você",
+      "sub": "{vocation} · {world} · level {level}",
+      "loadMore": "Carregar mais",
+      "note": "Quem você segue aparece primeiro. Personagens sem verificação seguem visíveis, sem selo.",
+      "meta": {
+        "followers": "Seguidores de {name} | TibiaRise",
+        "following": "Quem {name} segue | TibiaRise",
+        "description": "Seguidores e quem {name} segue no TibiaRise."
+      }
+    },
+    "feed": {
+      "title": "Quem você segue",
+      "subtitle": "{count, plural, one {Level ups, recordes e conquistas do personagem que {name} segue. Atualiza a cada server save.} other {Level ups, recordes e conquistas dos {count} personagens que {name} segue. Atualiza a cada server save.}}",
+      "noCharacter": "Verifique um personagem para seguir outros e ver a atividade deles aqui.",
+      "filterLabel": "Tipo de atividade",
+      "filters": {
+        "all": "Tudo",
+        "level": "Level ups",
+        "record": "Recordes",
+        "achievement": "Conquistas"
+      },
+      "emptyNoFollows": "Você ainda não segue ninguém. Comece pelas sugestões ao lado ou abra o perfil de um personagem.",
+      "empty": "Nada novo nos últimos 14 dias.",
+      "saveLatest": "Server save de hoje · {day}",
+      "saveEarlier": "Server save de {day}",
+      "xp": "+{xp} de XP",
+      "topTitle": "Quem mais upou ontem",
+      "topNote": "entre quem você segue",
+      "you": "{name} · você",
+      "suggestTitle": "Para seguir",
+      "suggestNote": "Do seu mundo e da sua faixa de level.",
+      "suggestSub": "{vocation} · {world} · level {level}"
+    },
+    "settings": {
+      "title": "Perfil social",
+      "back": "Configurações",
+      "noCharacters": "Verifique um personagem para configurar o perfil social.",
+      "followAs": {
+        "title": "Seguir como",
+        "description": "O personagem que aparece quando você segue alguém. Dá para trocar na hora de seguir."
+      },
+      "links": {
+        "title": "Redes sociais",
+        "verifiedOnly": "Só aparecem em personagens verificados.",
+        "hint": "Preencha só o usuário. Deixe em branco o que não quiser mostrar.",
+        "placeholder": "usuário",
+        "showOn": "Mostrar as redes em",
+        "chipUnverified": "{name} · sem verificação"
+      },
+      "privacy": {
+        "title": "Privacidade do perfil social",
+        "otherCharacters": {
+          "title": "Mostrar meus outros personagens",
+          "description": "Nos perfis dos seus personagens verificados aparece a lista de outros personagens da sua conta."
+        },
+        "following": {
+          "title": "Mostrar quem eu sigo",
+          "description": "Outros jogadores podem abrir a lista de quem seus personagens seguem."
+        },
+        "followers": {
+          "title": "Mostrar meus seguidores",
+          "description": "Os números continuam públicos. A lista de nomes fica só para você."
+        }
+      },
+      "list": {
+        "title": "Quais aparecem na lista",
+        "description": "Um personagem escondido some da lista nos perfis dos outros. Ele continua com o próprio perfil, seguidores e redes, se você deixar."
+      },
+      "characterSub": "level {level} · {world} · {vocation}",
+      "characterSubUnverified": "level {level} · {world} · sem verificação",
+      "cancel": "Cancelar",
+      "save": "Salvar alterações",
+      "saved": "Perfil social salvo.",
+      "error": "Não deu para salvar. Tente de novo.",
+      "invalidLinks": "Confira os usuários marcados: só letras, números e os símbolos que a rede aceita."
     }
   }
 }

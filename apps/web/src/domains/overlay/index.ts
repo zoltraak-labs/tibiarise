@@ -47,10 +47,50 @@ export type OverlayBlock = (typeof OVERLAY_BLOCKS)[number];
 export type BlockSize = (typeof BLOCK_SIZES)[number];
 export type Corner = (typeof CORNERS)[number];
 export type BarVariant = (typeof BAR_VARIANTS)[number];
-export type BlockLayout = { on: boolean; size: BlockSize; corner: Corner };
+/**
+ * `x` and `y` are set once the streamer dragged the block: the top-left of
+ * the block in pixels of the 1920×1080 scene. Without them the block sits in
+ * its corner slot, which is how every overlay saved before dragging works.
+ */
+export type BlockLayout = {
+  on: boolean;
+  size: BlockSize;
+  corner: Corner;
+  x?: number;
+  y?: number;
+};
 export type OverlayLayout = Record<OverlayBlock, BlockLayout> & {
   characterBar: BlockLayout & { variant: BarVariant };
 };
+
+/** The overlay scene, in pixels. */
+export const CANVAS_WIDTH = 1920;
+export const CANVAS_HEIGHT = 1080;
+
+/** A block's free position, or undefined while it sits in its corner. */
+export function blockPosition(
+  block: Pick<BlockLayout, "x" | "y">,
+): { x: number; y: number } | undefined {
+  return block.x === undefined || block.y === undefined
+    ? undefined
+    : { x: block.x, y: block.y };
+}
+
+/**
+ * Keeps a dragged block inside the scene. `size` is the block's rendered
+ * width and height; without it only the top-left corner is kept in bounds.
+ */
+export function clampPosition(
+  position: { x: number; y: number },
+  size = { width: 0, height: 0 },
+): { x: number; y: number } {
+  const limit = (value: number, max: number) =>
+    Math.round(Math.min(Math.max(value, 0), Math.max(max, 0)));
+  return {
+    x: limit(position.x, CANVAS_WIDTH - size.width),
+    y: limit(position.y, CANVAS_HEIGHT - size.height),
+  };
+}
 
 const HOME_CORNER: Record<OverlayBlock, Corner> = {
   pet: "bl",
@@ -103,12 +143,20 @@ export function parseLayout(input: unknown): OverlayLayout {
         return [block, { ...home, on: block === "characterBar" }];
       }
       const value = raw as Record<string, unknown>;
+      const free =
+        typeof value.x === "number" &&
+        typeof value.y === "number" &&
+        Number.isFinite(value.x) &&
+        Number.isFinite(value.y)
+          ? clampPosition({ x: value.x, y: value.y })
+          : undefined;
       return [
         block,
         {
           on: value.on === true,
           size: oneOf(BLOCK_SIZES, value.size) ?? home.size,
           corner: oneOf(CORNERS, value.corner) ?? home.corner,
+          ...free,
         },
       ];
     }),
@@ -264,6 +312,7 @@ export function overlaySnapshot(
     blocks: OverlayLayout;
     alertsEnabled: boolean;
     alertTypes: readonly string[];
+    chatCommands?: boolean;
   },
   context: { companionPaired: boolean; overlayCount: number },
 ) {
@@ -274,6 +323,7 @@ export function overlaySnapshot(
     block_positions: Object.fromEntries(
       on.map((block) => [block, overlay.blocks[block].corner]),
     ),
+    blocks_dragged: on.filter((block) => blockPosition(overlay.blocks[block])),
     block_sizes: Object.fromEntries(
       on.map((block) => [block, overlay.blocks[block].size]),
     ),
@@ -284,7 +334,86 @@ export function overlaySnapshot(
     color: overlay.color,
     alerts_enabled: overlay.alertsEnabled,
     alert_types_count: overlay.alertTypes.length,
+    chat_commands: overlay.chatCommands === true,
     companion_paired: context.companionPaired,
     overlay_count: context.overlayCount,
   };
+}
+
+export const CHAT_COMMANDS = ["level", "meta", "recorde"] as const;
+export type ChatCommand = (typeof CHAT_COMMANDS)[number];
+export const CHAT_BOTS = ["nightbot", "streamelements", "streamlabs"] as const;
+export type ChatBot = (typeof CHAT_BOTS)[number];
+
+const CHAT_ALIASES: Record<string, ChatCommand> = {
+  level: "level",
+  lvl: "level",
+  meta: "meta",
+  goal: "meta",
+  recorde: "recorde",
+  record: "recorde",
+};
+
+/** The command a chat bot sent (`!level`, `level`, `Meta`...), if it is one of ours. */
+export function parseChatCommand(value: unknown): ChatCommand | null {
+  if (typeof value !== "string") return null;
+  return CHAT_ALIASES[value.trim().replace(/^!/, "").toLowerCase()] ?? null;
+}
+
+export type ChatReply = {
+  key: ChatCommand | "metaNoDays" | "noGoal" | "noRecord";
+  values: Record<string, string | number>;
+};
+
+/**
+ * What a chat command answers, as a message key and its values, so the route
+ * can phrase it in the streamer's language. Pure: numbers stay plain here and
+ * `format` (the route's locale formatter) turns them into text.
+ */
+export function buildChatReply(
+  command: ChatCommand,
+  data: {
+    name: string;
+    level: number;
+    percentToNext: number;
+    goal: { level: number; remainingLevels: number; days: number | null };
+    personalRecord: { xp: number; date: string } | null;
+  },
+  format: (value: number) => string = String,
+): ChatReply {
+  if (command === "level") {
+    return {
+      key: "level",
+      values: {
+        name: data.name,
+        level: data.level,
+        percent: format(Math.round(data.percentToNext)),
+      },
+    };
+  }
+  if (command === "meta") {
+    if (data.goal.remainingLevels <= 0) return { key: "noGoal", values: {} };
+    const values = {
+      goal: data.goal.level,
+      remaining: data.goal.remainingLevels,
+    };
+    return data.goal.days === null
+      ? { key: "metaNoDays", values }
+      : { key: "meta", values: { ...values, days: data.goal.days } };
+  }
+  if (!data.personalRecord) return { key: "noRecord", values: {} };
+  return {
+    key: "recorde",
+    values: {
+      xp: format(data.personalRecord.xp),
+      date: data.personalRecord.date.slice(0, 10),
+    },
+  };
+}
+
+/** The line a streamer pastes into their chat bot to wire one command. */
+export function chatSnippet(bot: ChatBot, url: string): string {
+  if (bot === "nightbot") return `$(urlfetch ${url})`;
+  if (bot === "streamelements") return `\${customapi.${url}}`;
+  return `$readapi(${url})`;
 }

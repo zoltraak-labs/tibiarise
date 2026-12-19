@@ -58,6 +58,8 @@ export type AchievementData = {
   profitHidden: boolean;
   /** Achievements the verified owner pinned to the profile, in order. */
   featured: BadgeId[];
+  /** Frame the owner chose to show, at most what the character earned. Null follows the earned tier. */
+  frameChoice?: BadgeTier | null;
 };
 
 export type CharacterData = {

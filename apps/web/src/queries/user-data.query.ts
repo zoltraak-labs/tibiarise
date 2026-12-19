@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { BadgeTier } from "@/utils/calculate-badges";
 
 interface UserCharacter {
   id: string;
@@ -8,10 +9,14 @@ interface UserCharacter {
   vocation: string | null;
   /** Owner-uploaded profile photo, when visible. */
   photoUrl?: string | null;
+  /** Highest achievement tier, only when asked for with `withTiers`. */
+  frameTier?: BadgeTier;
 }
 
-export const getUserCharacters = async (email: string) => {
-  const data = await fetch(`/api/user/${email}/characters`);
+export const getUserCharacters = async (email: string, withTiers = false) => {
+  const data = await fetch(
+    `/api/user/${email}/characters${withTiers ? "?tiers=1" : ""}`,
+  );
 
   if (!data.ok) {
     throw new Error("Failed to fetch user characters");
@@ -21,10 +26,12 @@ export const getUserCharacters = async (email: string) => {
   return characters;
 };
 
-export const useGetUserCharacters = (email: string) => {
+export const useGetUserCharacters = (email: string, withTiers = false) => {
   return useQuery<UserCharacter[]>({
-    queryKey: ["user", email, "characters"],
-    queryFn: () => getUserCharacters(email),
+    queryKey: withTiers
+      ? ["user", email, "characters", "tiers"]
+      : ["user", email, "characters"],
+    queryFn: () => getUserCharacters(email, withTiers),
     refetchOnWindowFocus: true,
     enabled: !!email,
     retry: 1,

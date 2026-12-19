@@ -16,9 +16,10 @@
   --gold-tint: #2a2414;
   --danger: #ff8a80;
   --success: #7fe3ac;
-  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --font-display: "Fraunces", Georgia, serif;
+  /* One family: Allo (bundled, see main.tsx). No mono, no serif. */
+  --font-sans: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -33,6 +34,8 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
+  /* Allo has no mono: every number is tabular. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
@@ -92,7 +95,8 @@ main {
 
 .display {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-variation-settings: "ROND" 50;
+  font-weight: 600;
   font-size: 26px;
   line-height: 1.15;
   margin: 0;
@@ -2425,4 +2429,19 @@ body:has(.editor) {
   white-space: nowrap;
   transform: translateX(-50%);
   cursor: default;
+}
+
+/* Hunts page: the event list with a balance and a link on each row. */
+.event.hunt {
+  grid-template-columns: 96px 1fr auto auto;
+  gap: 14px;
+}
+
+.hunt-balance {
+  color: var(--success);
+  text-align: right;
+}
+
+.hunt-balance.neg {
+  color: var(--danger);
 }

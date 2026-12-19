@@ -97,6 +97,97 @@ export function createHuntSessionsPost({
   };
 }
 
+type HuntListDependencies = {
+  db: Pick<typeof prisma, "huntSession" | "profitEntry">;
+  authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
+};
+
+const LIST_LIMIT = 30;
+
+/**
+ * The hunts this account has saved lately, party sessions and solo profit
+ * entries mixed, newest first. The app's Hunts page lists them and links each
+ * to the site, which holds the details.
+ */
+export function createHuntSessionsGet({
+  db,
+  authenticate,
+}: HuntListDependencies) {
+  return async function GET(request: Request) {
+    const device = await authenticate(request);
+    if (!device) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const [party, solo] = await Promise.all([
+      db.huntSession.findMany({
+        where: { party: { members: { some: { userId: device.userId } } } },
+        orderBy: { createdAt: "desc" },
+        take: LIST_LIMIT,
+        select: {
+          id: true,
+          partyId: true,
+          huntName: true,
+          huntDate: true,
+          createdAt: true,
+          duration: true,
+          balance: true,
+          party: { select: { name: true } },
+        },
+      }),
+      db.profitEntry.findMany({
+        where: { character: { userId: device.userId } },
+        orderBy: { createdAt: "desc" },
+        take: LIST_LIMIT,
+        select: {
+          id: true,
+          huntName: true,
+          huntDate: true,
+          createdAt: true,
+          huntDuration: true,
+          netProfit: true,
+          character: { select: { name: true } },
+        },
+      }),
+    ]);
+
+    const hunts = [
+      ...party.map((hunt) => ({
+        id: hunt.id,
+        kind: "party" as const,
+        name: hunt.huntName,
+        where: hunt.party.name,
+        huntDate: hunt.huntDate.toISOString(),
+        savedAt: hunt.createdAt.toISOString(),
+        durationMinutes: hunt.duration,
+        // Gold amounts fit a JS number far past what a hunt can earn.
+        balance: Number(hunt.balance),
+        path: `/dashboard/party/${hunt.partyId}`,
+      })),
+      ...solo.map((entry) => ({
+        id: entry.id,
+        kind: "solo" as const,
+        name: entry.huntName,
+        where: entry.character.name,
+        huntDate: entry.huntDate.toISOString(),
+        savedAt: entry.createdAt.toISOString(),
+        durationMinutes: entry.huntDuration,
+        balance: Number(entry.netProfit),
+        path: "/dashboard/profit-manager",
+      })),
+    ]
+      .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+      .slice(0, LIST_LIMIT);
+
+    return NextResponse.json({ hunts });
+  };
+}
+
+export const GET = createHuntSessionsGet({
+  db: prisma,
+  authenticate: (request) => authenticateDevice(request, prisma),
+});
+
 export const POST = createHuntSessionsPost({
   db: prisma,
   authenticate: (request) => authenticateDevice(request, prisma),

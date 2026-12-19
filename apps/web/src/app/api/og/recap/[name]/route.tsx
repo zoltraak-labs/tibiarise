@@ -7,17 +7,14 @@ import { nameFromRiseCardSlug } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import type { StripKey } from "@/lib/riselings/strips.generated";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import { firstFrame } from "../../_lib/pet-sprite";
 import {
   RECAP_IMAGE,
   RecapImage,
   resolveRiseCardArt,
 } from "../../_lib/rise-card-images";
-import {
-  loadShareFonts,
-  resolveShareLocale,
-  type ShareLocale,
-} from "../../_lib/share-card";
+import { resolveShareLocale, type ShareLocale } from "../../_lib/share-card";
 
 /** The weekly recap as a 1080×1920 story. 404 until there is a week to show. */
 export async function GET(

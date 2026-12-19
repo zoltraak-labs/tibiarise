@@ -13,6 +13,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { formatDuration } from "@/components/party/party-format";
+import { AddProfitEntry } from "@/components/profit-manager/add-profit-entry";
 import { CountUp } from "@/components/shared/count-up";
 import {
   calculateUnifiedSummary,
@@ -36,6 +37,9 @@ interface UnifiedProfitTimelineProps {
   onOpenAddSolo?: () => void;
   onEditSoloEntry?: (entry: UnifiedProfitEntry) => void;
   isPublicProfile?: boolean;
+  /** Character the empty-state form saves to; without it the hero is skipped. */
+  heroCharacter?: { id: string; name: string };
+  onHuntSaved?: () => void;
   className?: string;
 }
 
@@ -45,6 +49,8 @@ export function UnifiedProfitTimeline({
   onOpenAddSolo,
   onEditSoloEntry,
   isPublicProfile = false,
+  heroCharacter,
+  onHuntSaved,
   className,
 }: UnifiedProfitTimelineProps) {
   const locale = useLocale() as AppLocale;
@@ -90,7 +96,9 @@ export function UnifiedProfitTimeline({
       return [
         {
           value: "all",
-          label: `Party: Todas (${baseSummary?.partyBreakdown.length ?? 0})`,
+          label: t("timeline.allParties", {
+            count: baseSummary?.partyBreakdown.length ?? 0,
+          }),
         },
         ...(baseSummary?.partyBreakdown.map((p) => ({
           value: p.partyId,
@@ -102,7 +110,9 @@ export function UnifiedProfitTimeline({
       return [
         {
           value: "all",
-          label: `Respawn: Todos (${baseSummary?.respawnBreakdown.length ?? 0})`,
+          label: t("timeline.allRespawns", {
+            count: baseSummary?.respawnBreakdown.length ?? 0,
+          }),
         },
         ...(baseSummary?.respawnBreakdown.map((r) => ({
           value: r.name,
@@ -110,8 +120,8 @@ export function UnifiedProfitTimeline({
         })) ?? []),
       ];
     }
-    return [{ value: "all", label: "Todas as origens" }];
-  }, [modality, baseSummary]);
+    return [{ value: "all", label: t("timeline.allOrigins") }];
+  }, [modality, baseSummary, t]);
 
   const handleModalityChange = (newModality: ProfitModality) => {
     startTransition(() => {
@@ -145,8 +155,18 @@ export function UnifiedProfitTimeline({
   const isEmpty = allEntries.length === 0;
   const isFilteredEmpty = filteredEntries.length === 0;
 
+  if (isEmpty && !isPublicProfile && heroCharacter) {
+    return (
+      <ProfitEmptyHero
+        character={heroCharacter}
+        onSaved={onHuntSaved}
+        className={className}
+      />
+    );
+  }
+
   const modalityOptions = [
-    { value: "all" as const, label: "Todos" },
+    { value: "all" as const, label: t("timeline.modalityAll") },
     {
       value: "party" as const,
       label: (
@@ -170,13 +190,14 @@ export function UnifiedProfitTimeline({
   const headlineValue = activeSummary.totalNetProfit;
   const isNegative = headlineValue < 0;
 
-  const title = granularity === "day" ? "Lucro por dia" : "Lucro por hunt";
+  const title =
+    granularity === "day" ? t("timeline.titleDay") : t("timeline.titleHunt");
   const subtitle =
     modality === "party"
-      ? "Apenas sessões e drops de Party · tua cota individual líquida"
+      ? t("timeline.subtitleParty")
       : modality === "solo"
-        ? "Apenas hunts individuais · descontando Prey Wildcards e XP Boost"
-        : "Das tuas hunts registradas · parte individual de party + solo";
+        ? t("timeline.subtitleSolo")
+        : t("timeline.subtitleAll");
 
   return (
     <section
@@ -201,14 +222,14 @@ export function UnifiedProfitTimeline({
 
         {/* Granularity Toggle */}
         <SegmentedControl<ProfitGranularity>
-          aria-label="Agrupamento do lucro"
+          aria-label={t("timeline.groupingLabel")}
           tone="soft"
           size="sm"
           value={granularity}
           onValueChange={handleGranularityChange}
           options={[
-            { value: "day", label: "Por dia" },
-            { value: "hunt", label: "Por hunt" },
+            { value: "day", label: t("timeline.byDay") },
+            { value: "hunt", label: t("timeline.byHunt") },
           ]}
         />
       </div>
@@ -219,19 +240,19 @@ export function UnifiedProfitTimeline({
         {monthOptions.length > 0 && (
           <Select value={selectedMonth} onValueChange={handleMonthChange}>
             <SelectTrigger
-              aria-label="Período"
+              aria-label={t("timeline.period")}
               size="sm"
               className="h-[38px] w-auto gap-2 rounded-full border-0 bg-paper-3 px-3.5 text-[13px] font-medium text-ink shadow-none"
             >
-              <SelectValue placeholder="Período">
+              <SelectValue placeholder={t("timeline.period")}>
                 {selectedMonth === "all"
-                  ? "Todos os meses"
+                  ? t("timeline.allMonths")
                   : (monthOptions.find((m) => m.key === selectedMonth)?.label ??
                     selectedMonth)}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos os meses</SelectItem>
+              <SelectItem value="all">{t("timeline.allMonths")}</SelectItem>
               {monthOptions.map((m) => (
                 <SelectItem key={m.key} value={m.key}>
                   {m.label} ({m.count})
@@ -243,7 +264,7 @@ export function UnifiedProfitTimeline({
 
         {/* Modality SegmentedControl */}
         <SegmentedControl<ProfitModality>
-          aria-label="Modalidade de hunt"
+          aria-label={t("timeline.modalityLabel")}
           tone="soft"
           size="sm"
           value={modality}
@@ -256,13 +277,13 @@ export function UnifiedProfitTimeline({
           <div className="ml-auto">
             <Select value={selectedContext} onValueChange={handleContextChange}>
               <SelectTrigger
-                aria-label="Filtro contextual"
+                aria-label={t("timeline.contextLabel")}
                 size="sm"
                 className="h-[38px] w-auto gap-2 rounded-full border-0 bg-paper-3 px-3.5 text-[13px] font-medium text-ink shadow-none"
               >
-                <SelectValue placeholder="Origem">
+                <SelectValue placeholder={t("timeline.origin")}>
                   {contextOptions.find((c) => c.value === selectedContext)
-                    ?.label ?? "Todas as origens"}
+                    ?.label ?? t("timeline.allOrigins")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -298,12 +319,11 @@ export function UnifiedProfitTimeline({
             style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
           >
             {isEmpty
-              ? "Nenhuma hunt registrada"
-              : "Nenhuma hunt encontrada no filtro selecionado"}
+              ? t("timeline.emptyTitle")
+              : t("timeline.emptyFilteredTitle")}
           </h3>
           <p className="max-w-[420px] text-[13px] leading-relaxed text-ink-3">
-            Quando tu registra uma hunt solo ou alguém da tua party cola o Party
-            Hunt Analyser, a tua parte do lucro aparece aqui automaticamente.
+            {t("timeline.emptyDescription")}
           </p>
 
           {!isPublicProfile && (
@@ -314,20 +334,20 @@ export function UnifiedProfitTimeline({
                   onClick={onOpenAddSolo}
                   className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105"
                 >
-                  + Registrar hunt solo
+                  + {t("timeline.addSolo")}
                 </button>
               )}
               <Link
                 href="/dashboard/party"
                 className="inline-flex h-10 items-center gap-1.5 rounded-full bg-paper-2 px-4 text-[13px] font-medium text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-3"
               >
-                Vincular a uma Party
+                {t("timeline.linkParty")}
               </Link>
             </div>
           )}
         </div>
       ) : (
-        <Pending pending={isPending} label="Atualizando lucro...">
+        <Pending pending={isPending} label={t("timeline.updating")}>
           {/* Hero KPI Block */}
           <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
             <div className="w-full">
@@ -355,7 +375,7 @@ export function UnifiedProfitTimeline({
                   gp{" "}
                   {selectedMonth !== "all"
                     ? `· ${monthOptions.find((m) => m.key === selectedMonth)?.label ?? ""}`
-                    : "líquidos"}
+                    : t("timeline.net")}
                 </span>
               </div>
 
@@ -370,8 +390,15 @@ export function UnifiedProfitTimeline({
                         {activeSummary.partyNetProfit > 0 ? "+" : ""}
                         {formatGoldKk(activeSummary.partyNetProfit, locale)}
                       </strong>{" "}
-                      ({activeSummary.partyHunts} hunts ·{" "}
-                      {activeSummary.partyBreakdown.length} times)
+                      (
+                      {t("timeline.huntsCount", {
+                        count: activeSummary.partyHunts,
+                      })}{" "}
+                      ·{" "}
+                      {t("timeline.teamsCount", {
+                        count: activeSummary.partyBreakdown.length,
+                      })}
+                      )
                     </span>
                     <span>·</span>
                     <span className="inline-flex items-center gap-1 text-ink">
@@ -381,12 +408,16 @@ export function UnifiedProfitTimeline({
                         {activeSummary.soloNetProfit > 0 ? "+" : ""}
                         {formatGoldKk(activeSummary.soloNetProfit, locale)}
                       </strong>{" "}
-                      ({activeSummary.soloHunts} hunts)
+                      (
+                      {t("timeline.huntsCount", {
+                        count: activeSummary.soloHunts,
+                      })}
+                      )
                     </span>
                     <span>·</span>
                     <span>
-                      {formatNumber(activeSummary.totalNetProfit, locale)} gp
-                      líquidos
+                      {formatNumber(activeSummary.totalNetProfit, locale)} gp{" "}
+                      {t("timeline.net")}
                     </span>
                   </>
                 )}
@@ -404,15 +435,18 @@ export function UnifiedProfitTimeline({
                         {p.netProfit > 0 ? "+" : ""}
                         {formatGoldKk(p.netProfit, locale)}
                       </strong>{" "}
-                      ({p.huntCount} hunts
-                      {p.dropCount > 0 ? ` + ${p.dropCount} drop` : ""})
+                      ({t("timeline.huntsCount", { count: p.huntCount })}
+                      {p.dropCount > 0
+                        ? ` + ${t("timeline.dropsCount", { count: p.dropCount })}`
+                        : ""}
+                      )
                     </span>
                   ))}
 
                 {modality === "solo" && (
                   <>
                     <span className="text-ink">
-                      Bruto:{" "}
+                      {t("timeline.gross")}:{" "}
                       <strong>
                         +{formatGoldKk(activeSummary.grossProfit, locale)}
                       </strong>
@@ -434,8 +468,10 @@ export function UnifiedProfitTimeline({
                       </>
                     )}
                     <span>
-                      {activeSummary.soloHunts} hunts ·{" "}
-                      {formatDuration(activeSummary.totalDurationMinutes)}
+                      {t("timeline.huntsCount", {
+                        count: activeSummary.soloHunts,
+                      })}{" "}
+                      · {formatDuration(activeSummary.totalDurationMinutes)}
                     </span>
                   </>
                 )}
@@ -444,7 +480,7 @@ export function UnifiedProfitTimeline({
               {/* Proportional Split Bar Track */}
               <div
                 role="region"
-                aria-label="Proporção Party vs Solo"
+                aria-label={t("timeline.splitLabel")}
                 className="mt-2.5 flex h-[5px] w-full gap-0.5 overflow-hidden rounded-full bg-paper-3"
               >
                 {activeSummary.partySharePct > 0 && (
@@ -494,6 +530,78 @@ export function UnifiedProfitTimeline({
           </div>
         </Pending>
       )}
+    </section>
+  );
+}
+
+function ProfitEmptyHero({
+  character,
+  onSaved,
+  className,
+}: {
+  character: { id: string; name: string };
+  onSaved?: () => void;
+  className?: string;
+}) {
+  const t = useTranslations("Dashboard.ProfitManagerPage");
+  const steps = [t("empty.step1"), t("empty.step2"), t("empty.step3")];
+
+  return (
+    <section
+      aria-labelledby="profit-empty-heading"
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-8 rounded-[36px] bg-paper-2 p-6 shadow-[var(--shadow)] [background-image:radial-gradient(70%_100%_at_0%_100%,rgba(246,211,101,0.14),transparent_60%)] sm:p-10",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3.5">
+        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-paper-3 py-1.5 pr-3.5 pl-2 text-[13px] font-medium text-ink-2">
+          <span className="flex size-7 items-center justify-center rounded-full bg-gold-tint text-gold-text">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+          </span>
+          {t("empty.badge")}
+        </span>
+        <h2
+          id="profit-empty-heading"
+          className="text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink sm:text-[34px]"
+        >
+          {t("empty.titleFor", { name: character.name })}
+        </h2>
+        <p className="max-w-[440px] text-[15px] text-ink-2">
+          {t("empty.description")}
+        </p>
+        <ol className="mt-1 flex flex-col gap-2">
+          {steps.map((step, i) => (
+            <li key={step} className="flex items-center gap-3 text-[14px]">
+              <span className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-full bg-paper-3 text-[12px] font-semibold text-ink">
+                {i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="min-w-0 flex-[1_1_380px] rounded-[28px] bg-paper-3/60 p-5 shadow-[var(--shadow)]">
+        <AddProfitEntry
+          character={character.id}
+          setIsDialogOpen={(open) => {
+            if (!open) onSaved?.();
+          }}
+        />
+      </div>
     </section>
   );
 }

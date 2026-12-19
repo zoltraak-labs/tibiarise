@@ -194,6 +194,10 @@ export const ProfitManagerView = () => {
             data={unifiedData}
             isLoading={isLoadingUnified}
             onOpenAddSolo={() => setIsDialogOpen(true)}
+            heroCharacter={
+              current ? { id: current.id, name: current.name } : undefined
+            }
+            onHuntSaved={() => refetchUnified()}
             onEditSoloEntry={(entry) => setSelectedSoloEntry(entry)}
           />
 
