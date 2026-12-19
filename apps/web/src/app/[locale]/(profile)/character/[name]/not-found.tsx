@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
+import type { LiveCharacterLookup } from "@/services/character/live-character-lookup";
 
 // "Predador" claws, the locked glyph used on the not-found state.
 const CLAWS = [
@@ -57,6 +58,35 @@ export default function CharacterNotFound() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // Client-only: crawlers that skip JS never hit TibiaData. A timeout or
+  // error leaves `live` empty and the original copy stays on screen.
+  const { data: live } = useQuery<LiveCharacterLookup>({
+    queryKey: ["character-live", requested],
+    queryFn: async () => {
+      const response = await fetch(
+        `/api/character-lookup?name=${encodeURIComponent(requested)}`,
+      );
+      return response.ok
+        ? response.json()
+        : ({ status: "unavailable" } satisfies LiveCharacterLookup);
+    },
+    enabled: requested.length >= 2,
+    staleTime: 5 * 60 * 1000,
+    retry: 0,
+  });
+
+  const liveName = live?.status === "found" ? live.name : requested;
+  const description =
+    live?.status === "found"
+      ? t("descriptionUntracked", {
+          name: live.name,
+          level: live.level,
+          world: live.world,
+        })
+      : live?.status === "missing"
+        ? t("descriptionMissing")
+        : t("description");
+
   const search = (event: React.FormEvent) => {
     event.preventDefault();
     const trimmed = query.trim();
@@ -78,9 +108,9 @@ export default function CharacterNotFound() {
         className="mt-2 font-display text-[clamp(32px,6vw,46px)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink"
         style={{ fontVariationSettings: "'SOFT' 100, 'opsz' 144" }}
       >
-        {requested ? t("titleNamed", { name: requested }) : t("title")}
+        {requested ? t("titleNamed", { name: liveName }) : t("title")}
       </h1>
-      <p className="max-w-[480px] text-base text-ink-2">{t("description")}</p>
+      <p className="max-w-[480px] text-base text-ink-2">{description}</p>
 
       <form
         onSubmit={search}
@@ -150,12 +180,12 @@ export default function CharacterNotFound() {
         </section>
       )}
 
-      {requested && (
+      {requested && live?.status !== "missing" && (
         <Link
-          href="/dashboard/characters"
+          href={`/dashboard/characters?name=${encodeURIComponent(liveName)}`}
           className="mt-2 inline-flex min-h-11 items-center text-sm text-ink-2 underline-offset-2 hover:underline"
         >
-          {t("track", { name: requested })}
+          {t("track", { name: liveName })}
         </Link>
       )}
     </div>

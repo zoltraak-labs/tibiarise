@@ -455,6 +455,8 @@
     "notFoundState": {
       "title": "No encontramos este personaje",
       "description": "El nombre puede tener otra grafía, el personaje pudo haber sido renombrado o aún no está en nuestro rastreo.",
+      "descriptionUntracked": "{name} existe en Tibia (level {level} en {world}), pero aún no está en nuestro rastreo.",
+      "descriptionMissing": "Este personaje no existe en Tibia. Revisa la grafía o busca otro nombre.",
       "searchLabel": "Buscar personaje",
       "searchPlaceholder": "Nombre del personaje",
       "search": "Buscar",
@@ -1165,6 +1167,8 @@
       "option": "Opción #{n}",
       "alternativeDescription": "Esta configuración obtiene una puntuación de {score}, siendo aproximadamente {pct}% menos eficiente que la configuración óptima anterior.",
       "analyzing": "Analizando hunt...",
+      "analyzingProgress": "Cargando criaturas {loaded} de {total}",
+      "sameStrategies": "Estos criterios produjeron la misma asignación de charms.",
       "creatures": "Criaturas",
       "slotsUsed": "Slots usados",
       "clear": "Limpiar",

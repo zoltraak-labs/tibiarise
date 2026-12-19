@@ -455,6 +455,8 @@
     "notFoundState": {
       "title": "We could not find this character",
       "description": "The name may be spelled differently, the character may have been renamed, or it may not be in our tracking yet.",
+      "descriptionUntracked": "{name} exists in Tibia (level {level} on {world}) but is not in our tracking yet.",
+      "descriptionMissing": "This character does not exist in Tibia. Check the spelling or try another name.",
       "searchLabel": "Search character",
       "searchPlaceholder": "Character name",
       "search": "Search",
@@ -1165,6 +1167,8 @@
       "option": "Option #{n}",
       "alternativeDescription": "This setup yields an overall score of {score}, which is roughly {pct}% less effective than the optimal configuration above.",
       "analyzing": "Analyzing hunt...",
+      "analyzingProgress": "Loading creatures {loaded} of {total}",
+      "sameStrategies": "These criteria produced the same charm placement.",
       "creatures": "Creatures",
       "slotsUsed": "Slots used",
       "clear": "Clear",
