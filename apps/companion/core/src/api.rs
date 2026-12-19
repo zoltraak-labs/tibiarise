@@ -61,6 +61,26 @@ pub struct Pet {
     pub sprite: String,
 }
 
+/// One hunt the account saved, party session or solo profit, as
+/// `GET /api/companion/hunt-sessions` lists it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Hunt {
+    pub id: String,
+    /// `party` or `solo`.
+    pub kind: String,
+    pub name: String,
+    /// The party's name, or the character's for a solo hunt.
+    #[serde(rename = "where")]
+    pub place: String,
+    pub hunt_date: String,
+    pub saved_at: String,
+    pub duration_minutes: Option<i64>,
+    pub balance: f64,
+    /// The site page that holds it, to open from the app.
+    pub path: String,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Account {
     pub characters: Vec<Character>,
@@ -283,6 +303,18 @@ impl Api {
         Ok(Self::check(response)?.json()?)
     }
 
+    /// The hunts the account saved lately, newest first.
+    pub fn hunts(&self) -> Result<Vec<Hunt>, ApiError> {
+        #[derive(Deserialize)]
+        struct Body {
+            hunts: Vec<Hunt>,
+        }
+        let response = self
+            .authed(self.client.get(self.url("/api/companion/hunt-sessions")))
+            .send()?;
+        Ok(Self::check(response)?.json::<Body>()?.hunts)
+    }
+
     /// The Party Live heartbeat: the character the Tibia window is logged in
     /// as, or None when Tibia is closed or on the login screen.
     pub fn send_presence(&self, character: Option<&str>) -> Result<LiveHints, ApiError> {
@@ -449,6 +481,16 @@ mod tests {
         let account: Account = serde_json::from_str(body).unwrap();
         assert_eq!(account.characters[0].name, "Gui");
         assert_eq!(account.parties[0].member_count, 4);
+    }
+
+    #[test]
+    fn the_hunt_list_parses() {
+        let body = r#"{"id":"h1","kind":"party","name":"Soul War","where":"Os Bravos","huntDate":"2026-10-28T20:00:00.000Z","savedAt":"2026-10-28T22:00:00.000Z","durationMinutes":102,"balance":2316190,"path":"/dashboard/party/p1"}"#;
+        let hunt: Hunt = serde_json::from_str(body).unwrap();
+        assert_eq!(hunt.place, "Os Bravos");
+        assert_eq!(hunt.duration_minutes, Some(102));
+        let solo = body.replace("102", "null");
+        assert_eq!(serde_json::from_str::<Hunt>(&solo).unwrap().duration_minutes, None);
     }
 
     #[test]

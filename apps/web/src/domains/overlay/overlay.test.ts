@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildChatReply,
   buildLastHunt,
+  chatSnippet,
   clampOpacity,
+  clampPosition,
   cleanOverlayName,
   DEFAULT_LAYOUT,
   isOverlayColor,
   LAST_HUNT_MAX_AGE_MS,
   overlaySnapshot,
+  parseChatCommand,
   parseColor,
   parseLayout,
   parseLook,
@@ -232,4 +236,75 @@ test("the analytics snapshot lists the blocks on, where and how big", () => {
   assert.equal(snapshot.bar_variant, "classic");
   assert.equal(snapshot.alert_types_count, 2);
   assert.equal(snapshot.overlay_count, 2);
+});
+
+test("a dragged block keeps its x/y, clamped to the scene", () => {
+  const layout = parseLayout({
+    goal: { on: true, size: "m", corner: "tr", x: 300.4, y: 120 },
+    lastHunt: { on: true, size: "m", corner: "tl", x: 5000, y: -20 },
+    riseCard: { on: true, size: "m", corner: "bl", x: 10 },
+    pet: { on: true, size: "m", corner: "bl", x: "a", y: 3 },
+  });
+  assert.deepEqual([layout.goal.x, layout.goal.y], [300, 120]);
+  assert.deepEqual([layout.lastHunt.x, layout.lastHunt.y], [1920, 0]);
+  // A half position or a non-number is ignored: the corner applies.
+  assert.equal(layout.riseCard.x, undefined);
+  assert.equal(layout.pet.y, undefined);
+});
+
+test("blocks without a position stay in their corner", () => {
+  const layout = parseLayout({ goal: { on: true, corner: "ul" } });
+  assert.equal("x" in layout.goal, false);
+  assert.equal(layout.goal.corner, "ul");
+});
+
+test("clampPosition keeps the whole block on screen", () => {
+  assert.deepEqual(
+    clampPosition({ x: 1900, y: 1070 }, { width: 400, height: 100 }),
+    { x: 1520, y: 980 },
+  );
+  assert.deepEqual(clampPosition({ x: -5, y: -5 }), { x: 0, y: 0 });
+});
+
+test("chat commands accept the bang and the aliases", () => {
+  assert.equal(parseChatCommand("!Level"), "level");
+  assert.equal(parseChatCommand("goal"), "meta");
+  assert.equal(parseChatCommand(" record "), "recorde");
+  assert.equal(parseChatCommand("ban"), null);
+  assert.equal(parseChatCommand(undefined), null);
+});
+
+test("chat replies carry the numbers the message needs", () => {
+  const data = {
+    name: "Gui",
+    level: 1367,
+    percentToNext: 23.6,
+    goal: { level: 1400, remainingLevels: 33, days: 90 },
+    personalRecord: { xp: 88_500_000, date: "2026-11-02T00:00:00.000Z" },
+  };
+  assert.deepEqual(buildChatReply("level", data), {
+    key: "level",
+    values: { name: "Gui", level: 1367, percent: "24" },
+  });
+  assert.deepEqual(buildChatReply("meta", data).values, {
+    goal: 1400,
+    remaining: 33,
+    days: 90,
+  });
+  assert.equal(
+    buildChatReply("meta", { ...data, goal: { ...data.goal, days: null } }).key,
+    "metaNoDays",
+  );
+  assert.equal(buildChatReply("recorde", data).values.date, "2026-11-02");
+  assert.equal(
+    buildChatReply("recorde", { ...data, personalRecord: null }).key,
+    "noRecord",
+  );
+});
+
+test("chat snippets match each bot's syntax", () => {
+  const url = "https://x.test/api/overlay/t/chat?cmd=level";
+  assert.equal(chatSnippet("nightbot", url), `$(urlfetch ${url})`);
+  assert.equal(chatSnippet("streamelements", url), `\${customapi.${url}}`);
+  assert.equal(chatSnippet("streamlabs", url), `$readapi(${url})`);
 });

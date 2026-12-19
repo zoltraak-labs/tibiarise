@@ -13,6 +13,7 @@ import { TopGainersCard } from "@/components/home/top-gainers-card";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { type AppLocale, formatNumber } from "@/lib/format";
+import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
 
 export const revalidate = 600;
 
@@ -30,6 +31,16 @@ export default async function Home({
   const stats = await getHomeStats();
   const leader = stats.topGainers[0];
   const riselings = isRiselingsEnabled();
+  // Frame tiers of everyone listed as a top gainer (profiles are cached).
+  const gainerNames = [
+    ...new Set(
+      [
+        ...stats.topGainers,
+        ...stats.topGainersByPvpType.flatMap((group) => group.gainers),
+      ].map((gainer) => gainer.characterName),
+    ),
+  ];
+  const tiers = Object.fromEntries(await getMemberFrameTiers(gainerNames));
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
@@ -120,6 +131,7 @@ export default async function Home({
         <TopGainersCard
           gainers={stats.topGainers}
           byPvpType={stats.topGainersByPvpType}
+          tiers={tiers}
         />
         <MyCharactersCard />
       </div>

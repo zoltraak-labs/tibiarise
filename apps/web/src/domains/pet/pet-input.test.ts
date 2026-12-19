@@ -39,3 +39,15 @@ test("preferences keep only known fields with the right types", () => {
   assert.deepEqual(parsePreferences(null), {});
   assert.equal(parsePreferences({ motion: "fast" }).motion, undefined);
 });
+
+test("the weekly recap preference is a boolean with a known locale", () => {
+  assert.deepEqual(
+    parsePreferences({ weeklyRecap: true, weeklyRecapLocale: "pt" }),
+    { weeklyRecap: true, weeklyRecapLocale: "pt" },
+  );
+  assert.deepEqual(parsePreferences({ weeklyRecap: "yes" }), {});
+  assert.equal(
+    parsePreferences({ weeklyRecapLocale: "fr" }).weeklyRecapLocale,
+    "en",
+  );
+});

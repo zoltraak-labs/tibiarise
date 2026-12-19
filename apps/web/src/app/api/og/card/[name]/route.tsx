@@ -6,13 +6,14 @@ import { nameFromRiseCardSlug } from "@/domains/rise-card";
 import { prisma } from "@/lib/db";
 import type { StripKey } from "@/lib/riselings/strips.generated";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import { firstFrame } from "../../_lib/pet-sprite";
 import {
   CARD_IMAGE,
   CardImage,
   resolveRiseCardArt,
 } from "../../_lib/rise-card-images";
-import { loadShareFonts, resolveShareLocale } from "../../_lib/share-card";
+import { resolveShareLocale } from "../../_lib/share-card";
 
 // Fonts, the photo re-encode and the render can take a while on a cold start;
 // the default 10s limit made the stream kit preview fail intermittently.

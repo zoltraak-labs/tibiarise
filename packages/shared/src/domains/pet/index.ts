@@ -419,3 +419,40 @@ export function characterCycleInput(
     streak: current?.streak ?? 0,
   };
 }
+
+export * from "./weekly-recap";
+
+/**
+ * The Risedex: a numbered collection of every species at each of its three
+ * bodies (baby, young, adult), No. 001 to 015. An account raises one pet, so
+ * an entry is found when that pet reached the body; the rest stay silhouettes.
+ */
+export const RISEDEX_STAGES = ["baby", "young", "adult"] as const;
+export type RisedexStage = (typeof RISEDEX_STAGES)[number];
+
+export interface RisedexEntry {
+  /** 1 to 15. */
+  number: number;
+  species: PetSpecies;
+  stage: RisedexStage;
+  found: boolean;
+}
+
+export const RISEDEX_SIZE = PET_SPECIES.length * RISEDEX_STAGES.length;
+
+export function risedexEntries(
+  pet: { species: PetSpecies; stage: PetStage } | null,
+): RisedexEntry[] {
+  const reached =
+    pet === null || pet.stage === "egg"
+      ? -1
+      : RISEDEX_STAGES.indexOf(pet.stage as RisedexStage);
+  return PET_SPECIES.flatMap((species, s) =>
+    RISEDEX_STAGES.map((stage, i) => ({
+      number: s * RISEDEX_STAGES.length + i + 1,
+      species,
+      stage,
+      found: pet?.species === species && i <= reached,
+    })),
+  );
+}

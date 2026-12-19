@@ -12,6 +12,7 @@ import { mergeRenamedCharacters } from "./merge-renamed-characters";
 import { runPetFeed } from "./pet-feed";
 import { runProductSnapshot } from "./product-snapshot";
 import { seedPlayersExperience } from "./seed-experience";
+import { runWeeklyRecap } from "./weekly-recap";
 import { computeWorldRankings } from "./world-rankings";
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
@@ -27,6 +28,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       backfill: backfillSnapshots,
       "merge-duplicates": runMergeDuplicates,
       snapshot: () => runProductSnapshot(posthog),
+      "weekly-recap": () => runWeeklyRecap(),
     },
     log,
     posthog,

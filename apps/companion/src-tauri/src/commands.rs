@@ -8,7 +8,8 @@ use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_dialog::DialogExt as _;
 use tauri_plugin_opener::OpenerExt as _;
-use tibiarise_companion_core::api::{Party, ProfitInput};
+use tibiarise_companion_core::api::{ApiError, Hunt, Party, ProfitInput};
+use tibiarise_companion_core::filename::EventType;
 use tibiarise_companion_core::clipboard::SessionKind;
 use tibiarise_companion_core::mirror::model::{Point, Rect};
 use tibiarise_companion_core::snap::Region;
@@ -341,6 +342,48 @@ pub async fn set_overlays_follow(app: App<'_>, handle: AppHandle, follow: bool) 
         app.snapshot()
     })
     .await
+}
+
+/// "Mostrar o pet": the tray icon is the pet, and it gets notifications.
+#[tauri::command]
+pub fn set_show_pet(app: App, show: bool) -> UiState {
+    let changed = {
+        let mut inner = app.lock();
+        let changed = inner.settings.show_pet != show;
+        inner.settings.show_pet = show;
+        changed
+    };
+    if changed {
+        app.save_settings();
+        app.changed();
+    }
+    app.snapshot()
+}
+
+/// The screenshot events the app skips.
+#[tauri::command]
+pub fn set_ignored_events(app: App, events: Vec<EventType>) -> UiState {
+    let mut events = events;
+    events.dedup();
+    app.lock().settings.ignored_events = events;
+    app.save_settings();
+    app.changed();
+    app.snapshot()
+}
+
+/// The hunts the account saved lately, for the Hunts page.
+#[tauri::command]
+pub async fn hunts(app: App<'_>) -> Result<Vec<Hunt>, String> {
+    let app = app.inner().clone();
+    off_main(move || match app.api().hunts() {
+        Ok(hunts) => Ok(hunts),
+        Err(ApiError::Unauthorized) => {
+            app.unpaired();
+            Err("unauthorized".to_string())
+        }
+        Err(_) => Err("offline".to_string()),
+    })
+    .await?
 }
 
 #[tauri::command]

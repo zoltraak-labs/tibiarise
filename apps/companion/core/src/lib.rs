@@ -17,4 +17,5 @@ pub mod settings;
 pub mod snap;
 pub mod sound;
 pub mod timers;
+pub mod tray;
 pub mod watcher;

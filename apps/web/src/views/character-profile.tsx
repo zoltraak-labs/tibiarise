@@ -15,6 +15,7 @@ import { RiseCardSection } from "@/components/characters/rise-card-section";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { FaiscaNote } from "@/components/pet/faisca-note";
 import { ProfilePet } from "@/components/pet/profile-pet";
+import { SocialBlock } from "@/components/social/social-block";
 import type { PublicPet } from "@/domains/pet/pet-state";
 import { Link } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
@@ -60,6 +61,7 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
   return (
     <div className={PAGE_CLASS} style={accent}>
       <ProfileHero />
+      <SocialBlock name={data?.character.name ?? ""} />
       {pet && <ProfilePet pet={pet} />}
       <CharacterKpis />
       <AchievementsSection />

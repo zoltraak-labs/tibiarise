@@ -563,6 +563,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_brie_2": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_brie_2": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_brie_2": {
     "n": 44,
     "tick": 100,
@@ -601,6 +613,18 @@
   },
   "mood_curativo_brie_3": {
     "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_trofeu_brie_3": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_brie_3": {
+    "n": 8,
     "tick": 110,
     "w": 32,
     "h": 32
@@ -701,6 +725,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_pipo_1": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_pipo_1": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_pipo_1": {
     "n": 44,
     "tick": 100,
@@ -743,6 +779,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_pipo_2": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_pipo_2": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_pipo_2": {
     "n": 44,
     "tick": 100,
@@ -781,6 +829,18 @@
   },
   "mood_curativo_pipo_3": {
     "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_trofeu_pipo_3": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_pipo_3": {
+    "n": 8,
     "tick": 110,
     "w": 32,
     "h": 32
@@ -881,6 +941,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_brasa_1": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_brasa_1": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_brasa_1": {
     "n": 44,
     "tick": 100,
@@ -923,6 +995,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_brasa_2": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_brasa_2": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_brasa_2": {
     "n": 44,
     "tick": 100,
@@ -961,6 +1045,18 @@
   },
   "mood_curativo_brasa_3": {
     "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_trofeu_brasa_3": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_brasa_3": {
+    "n": 8,
     "tick": 110,
     "w": 32,
     "h": 32
@@ -1061,6 +1157,12 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_musgo_1": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "mood_chamas_musgo_1": {
     "n": 8,
     "tick": 110,
@@ -1109,6 +1211,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_musgo_2": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_musgo_2": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_musgo_2": {
     "n": 44,
     "tick": 100,
@@ -1147,6 +1261,18 @@
   },
   "mood_curativo_musgo_3": {
     "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_trofeu_musgo_3": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_musgo_3": {
+    "n": 8,
     "tick": 110,
     "w": 32,
     "h": 32
@@ -1301,6 +1427,18 @@
     "w": 32,
     "h": 32
   },
+  "mood_trofeu_bo_2": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_bo_2": {
+    "n": 8,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
   "feed_bo_2": {
     "n": 44,
     "tick": 100,
@@ -1339,6 +1477,18 @@
   },
   "mood_curativo_bo_3": {
     "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_trofeu_bo_3": {
+    "n": 12,
+    "tick": 110,
+    "w": 32,
+    "h": 32
+  },
+  "mood_chamas_bo_3": {
+    "n": 8,
     "tick": 110,
     "w": 32,
     "h": 32

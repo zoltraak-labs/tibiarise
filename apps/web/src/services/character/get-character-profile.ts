@@ -122,7 +122,7 @@ async function fetchAchievements(
     userId
       ? prisma.user.findUnique({
           where: { id: userId },
-          select: { showProfitOnHome: true },
+          select: { showProfitOnHome: true, profileFrame: true },
         })
       : Promise.resolve(null),
     prisma.characterAchievement.findMany({ where: { characterId } }),
@@ -161,6 +161,7 @@ async function fetchAchievements(
     trackedDays,
     pvpFamily: worldRow?.family === "hardcore" ? "hardcore" : "regular",
     profitHidden,
+    frameChoice: owner?.profileFrame ? (owner.profileFrame as BadgeTier) : null,
     featured: featured.filter(
       (id) => !(profitHidden && id === "cacador_de_ouro"),
     ) as BadgeId[],

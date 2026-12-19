@@ -60,6 +60,15 @@ model Character {
     /// Event types the owner keeps off the public timeline.
     timelineHiddenTypes        CharacterEventType[] @default([DEATH_PVE, DEATH_PVP])
     events                     CharacterEvent[]
+    /// The owner keeps this character off the "Outros personagens" list that
+    /// the profiles of their other verified characters show.
+    hiddenFromOwnerList        Boolean              @default(false)
+    /// Whether this character's profile shows the owner's social links.
+    /// Only a verified character ever does.
+    showSocialLinks            Boolean              @default(true)
+    /// Characters this one follows and the ones that follow it.
+    following                  Follow[]             @relation("FollowFollower")
+    followers                  Follow[]             @relation("FollowFollowed")
 
     @@index([world])
     @@index([userId])
@@ -115,8 +124,11 @@ model OverlayConfig {
     color       String    @default("vocation")
     /// Background opacity of the glass and solid styles, 0-100.
     opacity     Int       @default(85)
-    /// Per block: { on, size, corner }. Older rows hold plain booleans.
+    /// Per block: { on, size, corner } plus optional x/y in pixels of the 1920x1080
+    /// scene (top-left of the block) once dragged. Older rows hold plain booleans.
     blocks      Json      @default("{}")
+    /// The public chat-command endpoint (!level, !meta, !recorde) answers only when on.
+    chatCommands Boolean   @default(false)
     /// Live alerts fed by the companion app.
     alertsEnabled Boolean              @default(true)
     alertTypes    CharacterEventType[] @default([LEVEL_UP, ACHIEVEMENT, BOSS_DEFEATED, BESTIARY_COMPLETED])
@@ -172,6 +184,23 @@ model User {
     /// with consent. Null until the browser reports it.
     analyticsConsent Boolean?
     activeDays       ProductActiveDay[]
+    /// Frame the owner chose to show (a BadgeTier). Never above what each
+    /// character earned. Null follows the highest tier earned.
+    profileFrame     String?
+    /// Character that follows when the user taps "Seguir". Plain id, checked
+    /// against the user's characters when read: a deleted or sold character
+    /// just falls back to the first one.
+    followAsCharacterId String?
+    /// Usernames only: { twitch, kick, youtube, instagram, tiktok, x }.
+    /// Shown on the profiles of the user's verified characters.
+    socialLinks      Json          @default("{}")
+    /// Profiles of the user's verified characters list their other characters.
+    showOtherCharacters Boolean    @default(false)
+    /// Others can open the list of who the user's characters follow.
+    showFollowing    Boolean       @default(false)
+    /// Others can open the list of who follows the user's characters.
+    /// The counters are always public; this only unlocks the names.
+    showFollowers    Boolean       @default(false)
 }
 
 /// One row per account, surface and UTC day on which the surface was used:
@@ -629,6 +658,12 @@ model Pet {
     /// Show the bandage mood after a death. Off unless the owner opts in.
     showDeathMood     Boolean  @default(false)
     motion            PetMotion @default(system)
+    /// Opt-in weekly recap e-mail narrated by the pet. Off by default.
+    weeklyRecap       Boolean  @default(false)
+    /// Locale of the recap e-mail, copied from the site when it is turned on.
+    weeklyRecapLocale String   @default("en")
+    /// Last cycle a recap was sent for, so a rerun never sends twice.
+    weeklyRecapSentCycle DateTime? @db.Date
     feeds       PetFeed[]
     user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -665,4 +700,21 @@ model ToolRating {
 
     @@unique([tool, voterHash])
     @@index([tool])
+}
+
+/// A character following another. The follower is always a character the
+/// acting user owned at the time; the followed can be any tracked character,
+/// verified or not. Self-follow is blocked by a CHECK constraint (see the
+/// migration) and by the service.
+model Follow {
+    id                  String    @id @default(uuid())
+    followerCharacterId String
+    followedCharacterId String
+    createdAt           DateTime  @default(now())
+    follower            Character @relation("FollowFollower", fields: [followerCharacterId], references: [id], onDelete: Cascade)
+    followed            Character @relation("FollowFollowed", fields: [followedCharacterId], references: [id], onDelete: Cascade)
+
+    @@unique([followerCharacterId, followedCharacterId])
+    @@index([followedCharacterId, createdAt(sort: Desc)])
+    @@index([followerCharacterId, createdAt(sort: Desc)])
 }

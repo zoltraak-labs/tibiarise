@@ -54,7 +54,7 @@ export function RetrospectibiaImage({
         padding: story ? "110px 80px 100px" : "48px 56px",
         backgroundColor: STAGE,
         color: DARK,
-        fontFamily: "Geist",
+        fontFamily: "Allo",
         overflow: "hidden",
       }}
     >
@@ -211,9 +211,9 @@ export function RetrospectibiaImage({
                 letterSpacing: "-0.03em",
               }}
             >
-              {/* Satori draws Fraunces' "+" broken, so signs come from Geist. */}
+              {/* Signs come from the text cut (Allo) so Satori draws a plain "+". */}
               {/^[+#]/.test(item.value) ? (
-                <span style={{ fontFamily: "Geist" }}>{item.value[0]}</span>
+                <span style={{ fontFamily: "Allo" }}>{item.value[0]}</span>
               ) : null}
               <span>{item.value.replace(/^[+#]/, "")}</span>
             </div>

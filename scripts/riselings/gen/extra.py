@@ -95,13 +95,106 @@ def corner_spots(an):
             (max(2, an['x0'] - 2), min(29, an['y1'] - 6)), (min(29, an['x1'] + 2), min(29, an['y1'] - 8))]
 
 
+def tight(pid, stage, humor):
+    """True when the body leaves no free rows above the head for the layer."""
+    return humor in NEED and not has_room(pid, stage, humor)
+
+
+def held_trophy_pos(a, an):
+    """Where a 7 x 6 trophy hides the least of a body that fills the grid: held
+    up at a side or a corner, in front of the body, never over the eyes."""
+    t = trophy(0, 0)
+    tm = t[:, :, 3] > 0
+    bm = a[:, :, 3] > 0
+    em = np.zeros(bm.shape, bool)
+    for x0, y0, x1, y1 in an['eyes']:
+        em[max(0, y0 - 1):y1 + 2, max(0, x0 - 1):x1 + 2] = True
+    best = None
+    for y in range(0, 27):
+        for x in range(0, 26):
+            win = (slice(y, y + 6), slice(x, x + 7))
+            m = tm[0:6, 0:7]
+            covered = int((bm[win] & m).sum())
+            eyes_hit = int((em[win] & m).sum())
+            # prefer high spots and the outer thirds of the body
+            side = abs((x + 3) - an['cx'])
+            cost = covered + 40 * eyes_hit + y * 0.25 - side * 0.15
+            if best is None or cost < best[0]:
+                best = (cost, x, y)
+    return best[1], best[2]
+
+
+def outlined(layer):
+    """1 px dark outline around a layer so it reads over the body."""
+    m = layer[:, :, 3] > 0
+    o = blank()
+    for y in range(32):
+        for x in range(32):
+            if not m[y, x]:
+                for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                    Y, X = y + dy, x + dx
+                    if 0 <= Y < 32 and 0 <= X < 32 and m[Y, X]:
+                        o[y, x] = (*EYE, 255)
+                        break
+    return over(o, layer)
+
+
+def burning_rim(a, an, i):
+    """A body that fills the grid cannot carry a flame above its head, so its
+    upper outline burns: the top edge flickers orange and yellow and embers
+    rise from the free pixels around it."""
+    f = a.copy()
+    limit = an['y0'] + int((an['y1'] - an['y0']) * 0.45)
+    cols = [ORANGE, YELLOW, ORANGE, PALE, ORANGE]
+    for x in range(32):
+        ys = np.where(a[:, x, 3] > 0)[0]
+        if len(ys) == 0 or ys[0] > limit:
+            continue
+        y = int(ys[0])
+        c = cols[(x * 2 + i * 3) % 5]
+        put(f, x, y, c)
+        if (x + i) % 3 == 0:
+            put(f, x, y + 1, cols[(x + i) % 5] if (x + i) % 2 else ORANGE)
+            if y > 0:
+                put(f, x, y - 1, YELLOW if (x + i) % 2 else ORANGE)
+    # embers on free pixels beside and above the body
+    for j, (sx, sy) in enumerate(corner_spots(an)):
+        if f[sy, sx, 3] == 0 and (i + j) % 3 != 2:
+            put(f, sx, sy - ((i + j) % 3), ORANGE if (i + j) % 2 else YELLOW)
+    return f
+
+
+def tight_frames(pid, stage, humor, body, floats, an, ym):
+    fr = []
+    if humor == 'trofeu':
+        tx, ty = held_trophy_pos(body, an)
+        for i in range(12):
+            tdy = [0, 0, -1, -1, 0, 0, 0, 0, -1, -1, 0, 0][i]
+            bdy = [0, 0, 0, -1, -1, 0, 0, 0, 0, -1, -1, 0][i]
+            f = shift(body, 0, bdy)
+            for fa in floats:
+                f = over(f, fa)
+            f = over(f, outlined(trophy(tx, ty + tdy)))
+            fr.append(f)
+    else:
+        for i in range(8):
+            squash = i in (2, 3, 6, 7)
+            f = compress(body, ym) if squash else body
+            f = burning_rim(f, an, i)
+            for fa in floats:
+                f = over(f, fa)
+            fr.append(f)
+    return fr
+
+
 def mood_frames(pid, stage, humor):
     base = body_sprite(pid, stage)
     lev = (pid, stage) in LEVITATE
     if humor == 'normal':
         return idle_frames(pid, stage, levitate=lev, sway=(pid == 'musgo'),
                            aura_ref=body_sprite(pid, 2) if stage == 3 else None)
-    if humor in ('trofeu', 'chamas'):
+    is_tight = tight(pid, stage, humor)
+    if humor in ('trofeu', 'chamas') and not is_tight:
         base = make_room(base, NEED[humor])
     body, floats = split_float(base)
     an = anchors(body)
@@ -109,6 +202,11 @@ def mood_frames(pid, stage, humor):
     eb = an['eyes']
     top = an['y0']
     fr = []
+    if is_tight:
+        fr = tight_frames(pid, stage, humor, body, floats, an, ym)
+        if lev:
+            fr = [shift(f, 0, [0, 0, -1, -1, -1, -1, 0, 0][i % 8]) for i, f in enumerate(fr)]
+        return fr
     if humor == 'radiante':
         spots = corner_spots(an)
         for i in range(12):
@@ -285,8 +383,12 @@ def tray_frames(pid, stage):
         if state == 'normal':
             f = base
         elif state == 'trofeu':
-            room = make_room(base, NEED['trofeu'])
-            f = over(room, trophy(anchors(room)['cx'] - 3, max(0, bbox(room)[1] - 7)))
+            if tight(pid, stage, 'trofeu'):
+                tx, ty = held_trophy_pos(base, anchors(base))
+                f = over(base, outlined(trophy(tx, ty)))
+            else:
+                room = make_room(base, NEED['trofeu'])
+                f = over(room, trophy(anchors(room)['cx'] - 3, max(0, bbox(room)[1] - 7)))
         else:
             an = anchors(base)
             f = blink(base, an['eyes']) if an['eyes'] else base
@@ -315,9 +417,6 @@ def emit_all(emit, man, out):
     for pid in PETS:
         for s in range(4):
             for h in HUMORS:
-                if h in NEED and not has_room(pid, s, h):
-                    fallbacks.append(f'mood_{h}_{pid}_{s}')
-                    continue
                 emit(f'mood_{h}_{pid}_{s}', mood_frames(pid, s, h), TICK.get(h, 110))
             emit(f'feed_{pid}_{s}', feeding(pid, s), 100)
             # 140 frames: kept at 2x so the strip stays under browser texture limits.
@@ -328,8 +427,6 @@ def emit_all(emit, man, out):
     for pid in PETS:
         for s in range(4):
             full, heads = tray_frames(pid, s)
-            if not has_room(pid, s, 'trofeu'):
-                fallbacks.append(f'tray_trofeu_{pid}_{s}')
             for name, frames in (('32', full), ('16', heads)):
                 save_strip(frames, f'{out}/tray_{pid}_{s}_{name}.png', scale=1)
                 man[f'tray_{pid}_{s}_{name}'] = {

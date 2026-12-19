@@ -58,6 +58,7 @@ export type AnalyticsEvents = {
     saved: boolean;
   };
   overlay_link_regenerated: Record<string, never>;
+  overlay_chat_snippet_copied: { bot: string; command: string };
   overlay_deleted: { overlay_count: number };
   stream_kit_asset_used: { asset: string; action: "copy" | "download" };
 
@@ -84,6 +85,20 @@ export type AnalyticsEvents = {
   retrospectibia_completed: { cards: number; persona: string };
   retrospectibia_closed: { card: string; position: number; cards: number };
 
+  // Social
+  /** `target_verified` splits follows of owned profiles from tracked-only ones. */
+  character_followed: { source: FollowSource; target_verified: boolean };
+  character_unfollowed: { source: FollowSource };
+  follow_as_switched: Record<string, never>;
+  social_settings_saved: {
+    links_count: number;
+    show_other_characters: boolean;
+    show_following: boolean;
+    show_followers: boolean;
+    follow_as_changed: boolean;
+  };
+  social_feed_filtered: { filter: "all" | "level" | "record" | "achievement" };
+
   // Sharing
   share_action: {
     surface: ShareSurface;
@@ -93,7 +108,7 @@ export type AnalyticsEvents = {
   };
 
   // Support and partners
-  support_link_clicked: { target: "kofi" | "discord" };
+  support_link_clicked: { target: "kofi" | "discord" | "letter" };
   partnership_impression: { campaign_id: string; placement: string };
   partnership_click: { campaign_id: string; placement: string };
 };
@@ -110,6 +125,13 @@ export type ShareSurface =
   | "character_profile"
   | "recap"
   | "retrospectibia";
+
+export type FollowSource =
+  | "profile"
+  | "followers_list"
+  | "following_list"
+  | "other_characters"
+  | "suggestions";
 
 export type LoginMethod = "google" | "discord" | "email";
 

@@ -141,6 +141,40 @@ impl Companion {
     /// Tells every window to re-read the state.
     pub fn changed(&self) {
         let _ = self.handle.emit("state-changed", ());
+        crate::tray::refresh(&self.handle);
+    }
+
+    /// A level up or a boss the site just accepted: the pet says so in a
+    /// Windows notification, if the player keeps the pet on. Imported history
+    /// and events that waited out a long offline stay quiet.
+    fn celebrate(&self, event: &QueuedEvent) {
+        if event.backfill || chrono::Utc::now() - event.occurred_at > chrono::Duration::minutes(10) {
+            return;
+        }
+        let pet = {
+            let inner = self.lock();
+            if !inner.settings.show_pet {
+                return;
+            }
+            match inner.account.as_ref().and_then(|account| account.pet.as_ref()) {
+                Some(pet) => pet.name.clone(),
+                None => return,
+            }
+        };
+        let clock = event.occurred_at.with_timezone(&chrono::Local).format("%H:%M").to_string();
+        let Some((title, body)) = tibiarise_companion_core::tray::notification(
+            event.event_type,
+            &event.character_name,
+            event.name.as_deref(),
+            pet.as_deref(),
+            &clock,
+        ) else {
+            return;
+        };
+        use tauri_plugin_notification::NotificationExt as _;
+        if let Err(error) = self.handle.notification().builder().title(title).body(body).show() {
+            log::warn!("could not show the notification: {error}");
+        }
     }
 
     pub fn save_settings(&self) {
@@ -355,6 +389,9 @@ impl Companion {
         else {
             return;
         };
+        if self.lock().settings.ignored_events.contains(&event.event_type) {
+            return;
+        }
         let name = ocr::read_name(path, event.event_type, &self.engines);
         log::info!(
             "{} {} {:?}",
@@ -436,6 +473,7 @@ impl Companion {
                     for event in &report.accepted {
                         inner.mark(&event.character_name, event.event_type, event.occurred_at, "sent", None);
                     }
+                    let accepted = report.accepted.clone();
                     for (event, reason) in &report.rejected {
                         inner.mark(
                             &event.character_name,
@@ -447,6 +485,10 @@ impl Companion {
                         if reason == "not_verified" && !inner.unverified.contains(&event.character_name) {
                             inner.unverified.push(event.character_name.clone());
                         }
+                    }
+                    drop(inner);
+                    for event in &accepted {
+                        self.celebrate(event);
                     }
                 }
                 Err(SendError::Unauthorized) => {

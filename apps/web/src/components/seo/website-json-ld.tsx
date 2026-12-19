@@ -12,7 +12,7 @@ export function WebsiteJsonLd() {
             "@id": `${SITE_URL}/#organization`,
             name: "TibiaRise",
             url: SITE_URL,
-            logo: `${SITE_URL}/mark.svg`,
+            logo: `${SITE_URL}/icons/icon-512x512.png`,
           },
           {
             "@type": "WebSite",

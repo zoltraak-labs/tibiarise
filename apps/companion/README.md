@@ -47,6 +47,12 @@ A preset keeps a set of mirrors; switch presets on the page, with a hotkey, or f
 
 Mirrors and timers only show while Tibia (or the companion) is the window in front. Switch to the browser and they hide; come back to Tibia and they return. Turn this off in Configurações.
 
+The **Hunts** page lists the hunts you saved lately, from copied analysers and from the site, each with a **Ver no site** link. In Configurações, the **Screenshots** tab holds the folder, the pause switch and the events the app reads; an event you switch off is never read, queued or sent.
+
+### The tray and the pet
+
+The first line of the tray menu says what the app is doing (`Observando · fila vazia`, the size of the queue, `Pausado`, `Sem conexão`). With a Riseling on your account and **Mostrar o pet** on, the tray icon is the pet: normal, napping after 30 minutes with no screenshot, holding the trophy for 30 minutes after a boss. Without a pet, or with the switch off, it is the brand mark. A level up or a boss the site just accepted also shows a Windows notification with the pet's line. Imported history never does.
+
 ### Mirrors only show, never read
 
 Windows draws the crop inside the mirror's window for us (the DWM thumbnail API, the one behind Alt+Tab previews). The picture never reaches the app: there is no frame to read, analyse, save or send. The rules are fixed and tested:

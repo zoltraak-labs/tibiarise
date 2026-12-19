@@ -85,6 +85,8 @@ const state: UiState = {
   mirrorsHotkey: "Ctrl+Shift+H",
   editorHotkey: "Ctrl+Shift+E",
   overlaysFollowTibia: true,
+  showPet: true,
+  ignoredEvents: [],
 };
 
 /** Kept for the tab, so the editor and the main window share it. */
@@ -397,6 +399,34 @@ const handlers: Record<string, (args: Args) => unknown> = {
   set_overlays_follow: ({ follow }) =>
     Object.assign(state, { overlaysFollowTibia: follow }) &&
     structuredClone(state),
+  set_show_pet: ({ show }) =>
+    Object.assign(state, { showPet: show }) && structuredClone(state),
+  set_ignored_events: ({ events }) =>
+    Object.assign(state, { ignoredEvents: events }) && structuredClone(state),
+  hunts: () => [
+    {
+      id: "h1",
+      kind: "party",
+      name: "Soul War",
+      where: "Os Bravos",
+      huntDate: minutesAgo(180),
+      savedAt: minutesAgo(60),
+      durationMinutes: 102,
+      balance: 2316190,
+      path: "/dashboard/party/p1",
+    },
+    {
+      id: "e1",
+      kind: "solo",
+      name: "Cobras",
+      where: "Eldra",
+      huntDate: minutesAgo(2000),
+      savedAt: minutesAgo(1900),
+      durationMinutes: null,
+      balance: -5000,
+      path: "/dashboard/profit-manager",
+    },
+  ],
   set_hotkeys: ({ snap, snapRegion, mirrors: m, editor }) =>
     Object.assign(state, {
       snapHotkey: snap,

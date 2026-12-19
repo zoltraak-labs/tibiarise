@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
 import { nameFromRiseCardSlug } from "@/domains/rise-card";
 import { getRiseCard } from "@/services/rise-card/get-rise-card";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import {
   resolveRiseCardArt,
   SIGNATURE_IMAGE,
   SignatureImage,
 } from "../../_lib/rise-card-images";
-import { loadShareFonts, resolveShareLocale } from "../../_lib/share-card";
+import { resolveShareLocale } from "../../_lib/share-card";
 
 /**
  * The live signature: a PNG that redraws from the latest snapshot, for

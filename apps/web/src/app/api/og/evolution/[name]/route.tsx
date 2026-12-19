@@ -5,12 +5,12 @@ import { getEvolutionCard } from "@/domains/pet/evolution-card";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { prisma } from "@/lib/db";
 import type { StripKey } from "@/lib/riselings/strips.generated";
+import { loadAlloFonts as loadShareFonts } from "../../_lib/fonts";
 import { firstFrame } from "../../_lib/pet-sprite";
 import {
   BRAND,
   DISPLAY,
   GOLD,
-  loadShareFonts,
   MUTED,
   resolveShareLocale,
   SHARE_HEIGHT,

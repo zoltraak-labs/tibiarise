@@ -7,6 +7,7 @@ import type { PvpTypeGainers, TopGainer } from "@/app/actions/home";
 import { Link } from "@/i18n/routing";
 import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { BadgeTier } from "@/utils/calculate-badges";
 
 const ALL = "all";
 /** Grows a 34px pill to a 44px hit area without changing its look. */
@@ -24,9 +25,12 @@ const shortPvpType = (pvpType: string) => pvpType.replace(/\s*PvP$/i, "");
 export function TopGainersCard({
   gainers,
   byPvpType,
+  tiers = {},
 }: {
   gainers: TopGainer[];
   byPvpType: PvpTypeGainers[];
+  /** Frame tier by character name; a missing name gets the plain frame. */
+  tiers?: Record<string, BadgeTier>;
 }) {
   const t = useTranslations("Homepage.Bento");
   const locale = useLocale() as AppLocale;
@@ -112,7 +116,10 @@ export function TopGainersCard({
                 >
                   {index + 1}
                 </span>
-                <ProfileFrame tier="none" size={52}>
+                <ProfileFrame
+                  tier={tiers[gainer.characterName] ?? "none"}
+                  size={52}
+                >
                   <VocationAvatar
                     vocation={gainer.vocation}
                     name={gainer.characterName}

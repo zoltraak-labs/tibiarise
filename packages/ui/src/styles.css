@@ -69,8 +69,11 @@
   --voc-tint: var(--brand-tint);
 
   /* Fonts */
-  --font-sans: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  /* One family for everything: Allo. No serif, no mono. Numbers get tabular
+     figures through font-mono / tabular-nums (see the web globals.css). */
+  --font-sans: "Allo", system-ui, sans-serif;
+  --font-mono: "Allo", system-ui, sans-serif;
+  --font-display: "Allo", system-ui, sans-serif;
 
   /* Border Radii */
   --r-sm: 6px;
@@ -192,7 +195,7 @@
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: var(--font-display);
 
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);

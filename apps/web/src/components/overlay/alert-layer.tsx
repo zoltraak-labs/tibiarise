@@ -15,7 +15,7 @@ const POLL_MS = 3000;
 const TICK_MS = 250;
 
 const DISPLAY = {
-  fontFamily: "var(--font-fraunces), Georgia, serif",
+  fontFamily: "Allo, system-ui, sans-serif",
   fontVariationSettings: "'SOFT' 100, 'opsz' 144",
 } as const;
 
