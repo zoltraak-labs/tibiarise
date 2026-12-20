@@ -45,8 +45,6 @@ The **tibiarise Companion** is a small Windows tray app that sends what happens 
 
 It never opens, reads or changes the Tibia process. It looks at the screenshots folder, at text you copy, and at the title and size of the Tibia window, as the taskbar does. The full list of what it does and does not do is in [`apps/companion/README.md`](apps/companion/README.md), and the code is here for anyone to read.
 
-**Code signing policy.** Releases are meant to be signed with a free certificate from the [SignPath Foundation](https://signpath.org), using [SignPath.io](https://about.signpath.io). Who signs, what is signed and the privacy rules are on the [code signing policy](https://tibiarise.app/code-signing) page.
-
 ## Repository
 
 A [Turborepo](https://turbo.build/) monorepo with NPM workspaces. Node 24 is required.

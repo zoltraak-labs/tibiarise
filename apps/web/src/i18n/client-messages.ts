@@ -106,7 +106,6 @@ export const CHARACTER_CLIENT_MESSAGES = [
   "Dashboard.Account",
   "TermsOfUse.title",
   "PrivacyPolicy.title",
-  "CodeSigningPolicy.title",
   // Character pages
   "CharacterPage",
   "AchievementsPage",

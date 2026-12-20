@@ -8,7 +8,6 @@ export const CHARACTER_SITEMAP_PAGE_SIZE = Math.floor(
 
 export const STATIC_SITEMAP_PATHS = [
   "",
-  "/code-signing",
   "/companion",
   "/partners",
   "/privacy",

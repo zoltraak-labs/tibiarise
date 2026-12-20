@@ -12,7 +12,6 @@ import { TodayKpis } from "@/components/home/today-kpis";
 import { TopGainersCard } from "@/components/home/top-gainers-card";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
-import { Link } from "@/i18n/routing";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { getMemberFrameTiers } from "@/services/party/get-member-frame-tiers";
 
@@ -28,7 +27,6 @@ export default async function Home({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Homepage");
-  const codeSigning = await getTranslations("CodeSigningPolicy");
   const stats = await getHomeStats();
   const leader = stats.topGainers[0];
   const riselings = isRiselingsEnabled();
@@ -46,14 +44,6 @@ export default async function Home({
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
       <CompanionBanner />
-      <p className="px-1 text-[13px] text-ink-3">
-        <Link
-          href="/code-signing"
-          className="rounded-sm hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          {codeSigning("title")}
-        </Link>
-      </p>
 
       <section className="relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[36px] bg-paper-2 px-4 pb-[60px] pt-20 text-center shadow-[var(--shadow)] sm:px-8">
         <div

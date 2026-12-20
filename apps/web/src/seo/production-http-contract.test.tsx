@@ -325,7 +325,6 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     const paths = [
       "",
       "/partners",
-      "/code-signing",
       "/privacy",
       "/support",
       "/terms",
@@ -353,6 +352,15 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
       }),
     );
     assert.equal(new Set(privacyTitles).size, 3);
+  });
+
+  it("returns 404 for the withdrawn code-signing policy", async () => {
+    for (const locale of ["en", "pt", "es", "pl"]) {
+      const response = await fetch(`${origin}/${locale}/code-signing`);
+      const html = await response.text();
+      assert.equal(response.status, 404, `${locale}/code-signing should 404`);
+      assert.doesNotMatch(html, /SignPath/i);
+    }
   });
 
   it("returns a semantic not-found response for a missing dynamic fixture", async () => {

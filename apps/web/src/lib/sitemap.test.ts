@@ -13,7 +13,7 @@ test("static sitemap contains localized public routes and excludes private surfa
 
   for (const locale of ["en", "pt", "es", "pl"]) {
     assert.match(xml, new RegExp(`https://tibiarise.app/${locale}/tools`));
-    assert.match(
+    assert.doesNotMatch(
       xml,
       new RegExp(`https://tibiarise.app/${locale}/code-signing`),
     );
