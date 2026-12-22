@@ -2506,7 +2506,6 @@
       "contact": "Contacto",
       "privacy": "Privacidad",
       "terms": "Términos",
-      "codeSigning": "Code signing policy",
       "cookies": "Cookies"
     }
   },
@@ -2741,29 +2740,6 @@
         "content": "tibiarise lo opera Zoltraak Labs, CNPJ 48.598.362/0001-62. Contacto: contact@tibiarise.app."
       }
     ]
-  },
-  "CodeSigningPolicy": {
-    "title": "Code signing policy",
-    "updatedAt": "Última actualización: 19 de diciembre de 2026",
-    "introduction": "Esta página es la política de firma de código de tibiarise. Cubre el instalador de Windows del tibiarise Companion, generado a partir del repositorio fuente de este proyecto.",
-    "provider": {
-      "title": "Proveedor de la firma",
-      "content": "Free code signing provided by <signpathIo>SignPath.io</signpathIo>, certificate by <signpathFoundation>SignPath Foundation</signpathFoundation>."
-    },
-    "signed": {
-      "title": "Qué se firma",
-      "content": "tibiarise está solicitando a SignPath Foundation que los instaladores del Companion generados automáticamente desde este repositorio puedan firmarse. Cada solicitud de firma la aprueba un aprobador de la lista siguiente. Solo se envían a firmar binarios generados a partir del código fuente de este proyecto. Los instaladores publicados aún pueden no estar firmados hasta que ese proceso esté en marcha."
-    },
-    "roles": {
-      "title": "Roles del equipo",
-      "authors": "Autores y committers: Guilherme Vieira (<github>gitlherme</github>)",
-      "reviewers": "Revisores: Guilherme Vieira (<github>gitlherme</github>)",
-      "approvers": "Aprobadores: Guilherme Vieira (<github>gitlherme</github>)"
-    },
-    "privacy": {
-      "title": "Política de privacidad",
-      "content": "La política de privacidad de tibiarise está publicada en <privacy>https://tibiarise.app/es/privacy</privacy>."
-    }
   },
   "Charms": {
     "carnage": "Matar a una criatura tiene la probabilidad de infligir Daño Físico en área.",
@@ -3241,7 +3217,7 @@
       "watch": "Ver en 29 segundos",
       "note": "Gratis · Windows 10 y 11 · nunca envía teclas a Tibia"
     },
-    "signing": "tibiarise usará SignPath Foundation para la firma de código. Los instaladores actuales del Companion no están firmados. <policy>Code signing policy</policy>",
+    "signing": "Los instaladores actuales del Companion no están firmados.",
     "inGame": {
       "eyebrow": "En la pantalla del juego",
       "title": "Lo que importa, cerca del personaje.",
@@ -3289,7 +3265,7 @@
       "items": [
         {
           "title": "Descarga e instala",
-          "text": "Se instala solo para tu usuario, sin pedir administrador. Si Windows muestra “Windows protegió tu PC”, haz clic en Más información y luego en Ejecutar de todas formas: el instalador aún no tiene firma de código. tibiarise usará SignPath Foundation para la firma de código."
+          "text": "Se instala solo para tu usuario, sin pedir administrador. Si Windows muestra “Windows protegió tu PC”, haz clic en Más información y luego en Ejecutar de todas formas: el instalador aún no tiene firma de código."
         },
         {
           "title": "Escribe el código",
@@ -3392,7 +3368,7 @@
       "general": [
         {
           "q": "¿Por qué Windows muestra un aviso al instalarlo?",
-          "a": "El instalador aún no tiene firma de código, así que SmartScreen muestra “Windows protegió tu PC”. Haz clic en Más información y luego en Ejecutar de todas formas. tibiarise usará SignPath Foundation para la firma de código; consulta la Code signing policy."
+          "a": "El instalador aún no tiene firma de código, así que SmartScreen muestra “Windows protegió tu PC”. Haz clic en Más información y luego en Ejecutar de todas formas."
         },
         {
           "q": "¿Funciona en Mac o Linux?",

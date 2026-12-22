@@ -73,6 +73,7 @@ export const config = {
     "/companion",
     "/streamers",
     "/streamers/:path*",
+    // Withdrawn policy page: prefix the locale so /code-signing 404s in-app.
     "/code-signing",
     "/privacy",
     "/terms",

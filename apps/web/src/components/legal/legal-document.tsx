@@ -1,19 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { Link } from "@/i18n/routing";
 
 interface LegalSection {
   title: string;
-  content: ReactNode;
+  content: string;
 }
 
 const CRUMB_LINK =
   "inline-flex min-h-11 items-center rounded-full text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-h-8";
-
-const BODY_CLASS = "mt-3 text-[16px] leading-[1.75] text-ink-2 text-pretty";
-
-export const LEGAL_INLINE_LINK =
-  "text-ink underline decoration-ink-4 underline-offset-2 hover:decoration-ink";
 
 /**
  * Long-form legal text (privacy policy, terms of use): one breadcrumb, a
@@ -69,11 +63,9 @@ export async function LegalDocument({
               <h2 className="text-[22px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink sm:text-[24px]">
                 {section.title}
               </h2>
-              {typeof section.content === "string" ? (
-                <p className={BODY_CLASS}>{section.content}</p>
-              ) : (
-                <div className={BODY_CLASS}>{section.content}</div>
-              )}
+              <p className="mt-3 text-[16px] leading-[1.75] text-ink-2 text-pretty">
+                {section.content}
+              </p>
             </section>
           ))}
         </div>

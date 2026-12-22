@@ -2506,7 +2506,6 @@
       "contact": "Kontakt",
       "privacy": "Prywatność",
       "terms": "Regulamin",
-      "codeSigning": "Code signing policy",
       "cookies": "Cookies"
     }
   },
@@ -2741,29 +2740,6 @@
         "content": "tibiarise jest prowadzone przez Zoltraak Labs, CNPJ 48.598.362/0001-62. Kontakt: contact@tibiarise.app."
       }
     ]
-  },
-  "CodeSigningPolicy": {
-    "title": "Code signing policy",
-    "updatedAt": "Ostatnia aktualizacja: 19 grudnia 2026",
-    "introduction": "Ta strona to polityka podpisywania kodu tibiarise. Obejmuje instalator Windows aplikacji tibiarise Companion, budowany z repozytorium źródłowego tego projektu.",
-    "provider": {
-      "title": "Dostawca podpisu",
-      "content": "Free code signing provided by <signpathIo>SignPath.io</signpathIo>, certificate by <signpathFoundation>SignPath Foundation</signpathFoundation>."
-    },
-    "signed": {
-      "title": "Co jest podpisywane",
-      "content": "tibiarise ubiega się o to, aby SignPath Foundation podpisywała instalatory Companion budowane automatycznie z tego repozytorium. Każdą prośbę o podpis zatwierdza osoba z listy poniżej. Do podpisu wysyłane są wyłącznie binaria zbudowane z kodu źródłowego tego projektu. Opublikowane instalatory mogą nadal być niepodpisane, dopóki ten proces nie zacznie działać."
-    },
-    "roles": {
-      "title": "Role w zespole",
-      "authors": "Autorzy i committerzy: Guilherme Vieira (<github>gitlherme</github>)",
-      "reviewers": "Recenzenci: Guilherme Vieira (<github>gitlherme</github>)",
-      "approvers": "Zatwierdzający: Guilherme Vieira (<github>gitlherme</github>)"
-    },
-    "privacy": {
-      "title": "Polityka prywatności",
-      "content": "Polityka prywatności tibiarise jest opublikowana pod adresem <privacy>https://tibiarise.app/pl/privacy</privacy>."
-    }
   },
   "Charms": {
     "carnage": "Zabicie stworzenia ma szansę zadać obszarowe obrażenia fizyczne (Physical).",
@@ -3241,7 +3217,7 @@
       "watch": "Zobacz w 29 sekund",
       "note": "Za darmo · Windows 10 i 11 · nigdy nie wysyła klawiszy do Tibii"
     },
-    "signing": "tibiarise będzie korzystać z SignPath Foundation do podpisywania kodu. Obecne instalatory Companion nie są podpisane. <policy>Code signing policy</policy>",
+    "signing": "Obecne instalatory Companion nie są podpisane.",
     "inGame": {
       "eyebrow": "Na ekranie gry",
       "title": "To, co ważne, obok twojej postaci.",
@@ -3289,7 +3265,7 @@
       "items": [
         {
           "title": "Pobierz i zainstaluj",
-          "text": "Instaluje się tylko dla twojego użytkownika Windows, bez uprawnień administratora. Jeśli Windows pokaże „Windows ochronił ten komputer”, kliknij Więcej informacji, a potem Uruchom mimo to: instalator nie jest jeszcze podpisany cyfrowo. tibiarise będzie korzystać z SignPath Foundation do podpisywania kodu."
+          "text": "Instaluje się tylko dla twojego użytkownika Windows, bez uprawnień administratora. Jeśli Windows pokaże „Windows ochronił ten komputer”, kliknij Więcej informacji, a potem Uruchom mimo to: instalator nie jest jeszcze podpisany cyfrowo."
         },
         {
           "title": "Wpisz kod",
@@ -3392,7 +3368,7 @@
       "general": [
         {
           "q": "Dlaczego Windows pokazuje ostrzeżenie przy instalacji?",
-          "a": "Instalator nie jest jeszcze podpisany cyfrowo, więc SmartScreen pokazuje „Windows ochronił ten komputer”. Kliknij Więcej informacji, a potem Uruchom mimo to. tibiarise będzie korzystać z SignPath Foundation do podpisywania kodu; zobacz Code signing policy."
+          "a": "Instalator nie jest jeszcze podpisany cyfrowo, więc SmartScreen pokazuje „Windows ochronił ten komputer”. Kliknij Więcej informacji, a potem Uruchom mimo to."
         },
         {
           "q": "Czy działa na Macu lub Linuksie?",
