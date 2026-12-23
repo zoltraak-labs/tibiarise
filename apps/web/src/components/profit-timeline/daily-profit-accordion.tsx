@@ -42,7 +42,7 @@ export function DailyProfitAccordion({
     <div className="flex flex-col gap-2.5">
       {days.map((day) => {
         const isOpen = openDays[day.dateKey] ?? false;
-        const totalCount = day.entries.length;
+        const huntCount = day.partyCount + day.soloCount;
         const isWaste = day.totalNetProfit < 0;
 
         return (
@@ -64,8 +64,9 @@ export function DailyProfitAccordion({
               {/* Left: Date + Chips */}
               <div className="flex min-w-[170px] flex-wrap items-center gap-2">
                 <span className="text-[14px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
-                  {day.dateLabel} · {totalCount}{" "}
-                  {totalCount === 1 ? "hunt" : "hunts"}
+                  {day.dateLabel}
+                  {huntCount > 0 &&
+                    ` · ${huntCount} ${huntCount === 1 ? "hunt" : "hunts"}`}
                 </span>
 
                 {day.partyCount > 0 && (

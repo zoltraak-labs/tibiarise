@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { HoloCard } from "@/components/rise-card/holo-card";
 import {
-  ImageActions,
+  PRIMARY_BUTTON,
   riseCardUrls,
   SECONDARY_BUTTON,
 } from "@/components/rise-card/share-kit";
@@ -13,8 +13,8 @@ import { Link } from "@/i18n/routing";
 import { useGetCharacterData } from "@/queries/character-data.queries";
 
 /**
- * "Share your achievements" on the profile: the holo card at a glance and
- * the files to post. Open to every visitor; the card only uses public data.
+ * The holo card at a glance and the way to its page, where it is downloaded
+ * and shared. Open to every visitor; the card only uses public data.
  */
 export function RiseCardSection() {
   const t = useTranslations("RiseCardPage.profile");
@@ -46,14 +46,8 @@ export function RiseCardSection() {
           {t("title")}
         </h2>
         <p className="max-w-[56ch] text-[14px] text-ink-2">{t("intro")}</p>
-        <ImageActions
-          imageUrl={urls.card}
-          pageUrl={urls.page}
-          fileName={`risecard-${card.name}.png`}
-          title={t("title")}
-        />
         <div className="flex flex-wrap gap-2">
-          <Link href={pagePath} className={SECONDARY_BUTTON}>
+          <Link href={pagePath} className={PRIMARY_BUTTON}>
             {t("open")}
           </Link>
           {hasRecap && (

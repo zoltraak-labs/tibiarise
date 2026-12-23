@@ -58,7 +58,7 @@ const ELEMENT_COLORS: Record<string, string> = {
 };
 
 const EXAMPLE_LOG =
-  "Killed Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct";
+  "Killed Monsters:\n251x darklight striker\n120x darklight emitter\n95x darklight construct";
 
 function charmColor(element?: string) {
   return (element && ELEMENT_COLORS[element]) || "var(--color-ink-4)";

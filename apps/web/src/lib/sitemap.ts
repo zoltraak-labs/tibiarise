@@ -1,3 +1,4 @@
+import { BOSS_TIMERS_ENABLED } from "@/domains/boss-room/flag";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
 
@@ -16,13 +17,13 @@ export const STATIC_SITEMAP_PATHS = [
   "/support",
   "/terms",
   "/tools",
-  "/tools/boss-companion",
+  ...(BOSS_TIMERS_ENABLED ? ["/tools/boss-companion"] : []),
   "/tools/charm-finder",
   "/tools/compare-characters",
   "/tools/experience-simulator",
   "/tools/loot-split",
   "/world",
-] as const;
+];
 
 export interface SitemapCharacter {
   name: string;

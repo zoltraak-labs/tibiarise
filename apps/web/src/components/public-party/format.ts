@@ -15,7 +15,7 @@ const INTL_LOCALE: Record<AppLocale, string> = {
   pl: "pl-PL",
 };
 
-/** XP in the locale's short form: "1,09 bi" (pt), "48.6 M" (en). */
+/** XP in short form: "88,5 kk" (pt), "88.5 kk" (en). */
 export function formatXp(value: number, locale: AppLocale): string {
   return formatCompact(Math.round(value), locale);
 }

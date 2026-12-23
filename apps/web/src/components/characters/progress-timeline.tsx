@@ -1,12 +1,12 @@
 "use client";
 
 import { ActiveIndicator } from "@tibiarise/ui";
-import { subDays } from "date-fns";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   type AppLocale,
+  calendarDay,
   formatCompact,
   formatDate,
   formatNumber,
@@ -23,9 +23,6 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 // Bars rise one after another; long ranges share the same total stagger.
 const STAGGER_S = 0.012;
 const MAX_STAGGER_S = 0.4;
-
-/** Snapshots close the day before their stored date. */
-const dayOf = (date: string) => subDays(new Date(date), 1);
 
 /** Bars for the last N days with the average and the best day. */
 export function ProgressTimeline() {
@@ -53,7 +50,7 @@ export function ProgressTimeline() {
       history.rows
         .slice()
         .reverse()
-        .map((row) => ({ date: dayOf(row.date), xp: row.experience })),
+        .map((row) => ({ date: calendarDay(row.day), xp: row.experience })),
     [history.rows],
   );
 

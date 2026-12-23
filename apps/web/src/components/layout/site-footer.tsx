@@ -2,6 +2,7 @@
 
 import { Logo } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
+import { withoutDisabledTools } from "@/domains/boss-room/flag";
 import { Link } from "@/i18n/routing";
 
 const DISCORD_URL = "https://discord.gg/BAZDE29Eyf";
@@ -98,7 +99,7 @@ export function SiteFooter() {
                   {t(`groups.${group.key}`)}
                 </h2>
                 <ul className="mt-4 flex flex-col gap-3">
-                  {group.links.map((link) => (
+                  {withoutDisabledTools(group.links).map((link) => (
                     <li key={link.key}>
                       {"action" in link ? (
                         <button

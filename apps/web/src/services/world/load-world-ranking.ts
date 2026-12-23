@@ -1,4 +1,7 @@
-import { aggregateWorldRanking } from "@tibiarise/database";
+import {
+  aggregateWorldRanking,
+  WORLD_RANKING_LIMIT,
+} from "@tibiarise/database";
 import {
   closedSnapshotDateKey,
   type RankingPeriod as Period,
@@ -7,10 +10,11 @@ import {
   rankingWindow,
 } from "@tibiarise/shared";
 import { prisma } from "@/lib/db";
-import type {
-  ByWorldFilter,
-  ExperienceByWorld,
-  PlayerExperienceByWorld,
+import {
+  ALL_WORLDS,
+  type ByWorldFilter,
+  type ExperienceByWorld,
+  type PlayerExperienceByWorld,
 } from "@/models/experience-by-world.model";
 import { characterImageUrl } from "@/services/character-images/storage";
 
@@ -155,4 +159,46 @@ export async function loadWorldRanking(
   if (stored) return stored;
   const toKey = (await latestClosedKey(world)) ?? closedSnapshotDateKey();
   return queryLiveRanking(world, period, toKey);
+}
+
+/**
+ * Top gainers across every world, merged from the stored rankings: each world
+ * keeps its own top 100, so the overall top 100 is always among them. Worlds
+ * still on an older cycle than the newest one stay out, or two different days
+ * would compete.
+ */
+export async function loadAllWorldsRanking(
+  period: Period,
+): Promise<ExperienceByWorld> {
+  const stored = await prisma.$transaction(
+    async (tx) => {
+      const newest = await tx.worldRankingRun.findFirst({
+        where: { period },
+        orderBy: { toKey: "desc" },
+        select: { toKey: true },
+      });
+      if (!newest) return null;
+      const runs = await tx.worldRankingRun.findMany({
+        where: { period, toKey: newest.toKey },
+        select: { world: true, sourceUpdatedAt: true },
+      });
+      const rows = await tx.worldRanking.findMany({
+        where: { period, world: { in: runs.map((run) => run.world) } },
+        orderBy: [{ experienceGained: "desc" }, { characterId: "asc" }],
+        take: WORLD_RANKING_LIMIT,
+      });
+      return { toKey: newest.toKey, runs, rows };
+    },
+    { isolationLevel: "RepeatableRead" },
+  );
+  const updates = (stored?.runs ?? []).flatMap((run) =>
+    run.sourceUpdatedAt ? [run.sourceUpdatedAt.getTime()] : [],
+  );
+  return buildRanking(
+    ALL_WORLDS,
+    period,
+    stored?.toKey ?? closedSnapshotDateKey(),
+    stored?.rows ?? [],
+    updates.length ? new Date(Math.max(...updates)) : null,
+  );
 }

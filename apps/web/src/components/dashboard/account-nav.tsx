@@ -2,6 +2,7 @@
 
 import { ActiveIndicator } from "@tibiarise/ui";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -9,8 +10,7 @@ const ITEMS = [
   {
     href: "/dashboard",
     key: "overview",
-    match: (path: string) =>
-      path === "/dashboard" || path.startsWith("/dashboard/characters"),
+    match: (path: string) => path === "/dashboard",
   },
   {
     href: "/dashboard/pet",
@@ -44,6 +44,48 @@ const ITEMS = [
   },
 ] as const;
 
+/**
+ * Whether a horizontal scroller rests at its start or end. Also brings the
+ * current page's pill into view, which on a phone may start off screen.
+ */
+function useScrollEdges(current: string | undefined) {
+  const ref = useRef<HTMLElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `current` is the trigger: a new page moves the pill.
+  useEffect(() => {
+    const scroller = ref.current;
+    const pill = scroller?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!scroller || !pill) return;
+    const box = scroller.getBoundingClientRect();
+    const at = pill.getBoundingClientRect();
+    scroller.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
+  }, [current]);
+
+  useEffect(() => {
+    const scroller = ref.current;
+    if (!scroller) return;
+    const measure = () => {
+      const start = scroller.scrollLeft <= 4;
+      const end =
+        scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 4;
+      setEdges((prev) =>
+        prev.start === start && prev.end === end ? prev : { start, end },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    scroller.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      scroller.removeEventListener("scroll", measure);
+    };
+  }, []);
+
+  return { ref, ...edges };
+}
+
 type Crumb = { label: string; href?: string };
 
 /**
@@ -55,17 +97,11 @@ export function AccountNav({ showPet = false }: { showPet?: boolean }) {
   const pathname = usePathname();
   const items = ITEMS.filter((item) => showPet || item.key !== "pet");
   const active = items.find((item) => item.match(pathname));
+  const { ref, start, end } = useScrollEdges(active?.href);
 
   const crumbs: Crumb[] = [{ label: t("home"), href: "/" }];
   if (!active || active.key === "overview") {
-    crumbs.push(
-      pathname.startsWith("/dashboard/characters")
-        ? { label: t("title"), href: "/dashboard" }
-        : { label: t("title") },
-    );
-    if (pathname.startsWith("/dashboard/characters")) {
-      crumbs.push({ label: t("characters") });
-    }
+    crumbs.push({ label: t("title") });
   } else {
     crumbs.push({ label: t("title"), href: "/dashboard" });
     const isNested = pathname !== active.href;
@@ -103,8 +139,13 @@ export function AccountNav({ showPet = false }: { showPet?: boolean }) {
       {/* The scroller is the positioned parent, so the indicator measures
           each link against it and scrolls with the pills. */}
       <nav
+        ref={ref}
         aria-label={t("label")}
-        className="relative -mx-1 overflow-x-auto px-1 py-1"
+        className="relative -mx-4 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-1 sm:px-1"
+        style={{
+          // A faded edge says there are more pages on that side.
+          maskImage: `linear-gradient(to right, ${start ? "#000" : "transparent"}, #000 48px, #000 calc(100% - 48px), ${end ? "#000" : "transparent"})`,
+        }}
       >
         <ActiveIndicator className="bg-paper-3" />
         <ul className="flex w-max gap-0.5 rounded-full bg-paper-2 p-1 shadow-[var(--shadow)]">

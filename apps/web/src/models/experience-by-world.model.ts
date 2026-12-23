@@ -28,5 +28,8 @@ export type ExperienceByWorld = {
   updatedAt: string | null;
 };
 
+/** World value of the ranking across every world, in the URL and the API. */
+export const ALL_WORLDS = "all";
+
 /** Cookie that remembers the last ranking world so /world opens on it. */
 export const RANKING_WORLD_COOKIE = "tibiarise-ranking-world";

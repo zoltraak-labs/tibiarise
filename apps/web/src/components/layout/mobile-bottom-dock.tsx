@@ -22,6 +22,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
+import { withoutDisabledTools } from "@/domains/boss-room/flag";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { getLoginHref } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
@@ -154,7 +155,7 @@ export function MobileBottomDock() {
               {tTools("tagline")}
             </Drawer.Description>
             <div className="flex flex-col gap-2 overflow-y-auto px-4 pb-6">
-              {TOOLS.map((tool) => (
+              {withoutDisabledTools(TOOLS).map((tool) => (
                 <SheetLink
                   key={tool.key}
                   href={tool.href}

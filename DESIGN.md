@@ -3,7 +3,7 @@
 ## Visual Identity
 
 - **Palette**: Neutral paper surfaces (paper, paper-2, paper-3, paper-4), ink hierarchy (ink, ink-2, ink-3, ink-4), indigo brand, gold for highlights, danger red for errors and losses
-- **Typography**: Allo everywhere (variable font, package `allo-font`). No mono and no serif. Logo and headings are Allo 600 with `ROND` 50; text, numbers, labels and tags are Allo 400/500. Numbers use tabular figures (`tabular-nums`)
+- **Typography**: Allo everywhere (variable font: the site serves a Latin subset from `apps/web/src/app/fonts`, the companion the `allo-font` package). No mono and no serif. Logo and headings are Allo 600 with `ROND` 50; text, numbers, labels and tags are Allo 400/500. Numbers use tabular figures (`tabular-nums`)
 - **Shape**: Medium radius on controls, hairlines for borders, cards without shadows in dark mode
 - **Iconography**: Low icon density, monograms preferred. The brand mark is three squares, two in ink on the ground and one stepped up in indigo (#4B4CD6 on light, #8C8DFF on dark), with the lowercase wordmark `tibiarise` as outlines. The symbol never gets a background square except as an app icon or avatar tile. Source of truth: `packages/ui/src/components/Logo.tsx` (variants `light`/auto, `dark`, `ink`, `mono`, `white`, `icon`, `editorial`); favicon `apps/web/public/mark.svg`
 
@@ -30,7 +30,7 @@ Defined in `apps/web/src/app/globals.css` (light on `:root`, dark on `.dark`):
 - `--sage*` and `--terra*` are legacy aliases. They point to the brand and danger tokens.
 - Vocation colors: `--voc-knight`, `--voc-paladin`, `--voc-sorcerer`, `--voc-druid`, `--voc-monk`, each with `-text` and `-tint`.
 - Radius: `--radius-sm` 6px, `--radius-md` 10px, `--radius-lg` 14px, `--radius-xl` 20px, `--radius-pill`.
-- Fonts: `--font-sans`, `--font-mono` and `--font-display` all resolve to Allo, imported with `import "allo-font"` in `apps/web/src/app/[locale]/layout.tsx`. The `font-mono` and `font-display` classes are kept as names for "data" and "heading" text; `font-mono` adds tabular figures. Satori (OG images) uses static TTF cuts in `apps/web/assets/og-fonts`.
+- Fonts: `--font-sans`, `--font-mono` and `--font-display` all resolve to Allo, from `apps/web/src/app/fonts/allo.css` (Latin subset, 300 to 700, how to rebuild it in the file), imported in `apps/web/src/app/[locale]/layout.tsx`. The `font-mono` and `font-display` classes are kept as names for "data" and "heading" text; `font-mono` adds tabular figures. Satori (OG images) uses static TTF cuts in `apps/web/assets/og-fonts`.
 
 The companion app (`apps/companion/src/styles.css`) copies the dark tokens, since it has no Tailwind build.
 

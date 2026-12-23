@@ -1,0 +1,29 @@
+/*
+ * Allo 1.2.5, cut down to what the site uses: Latin with the Polish, Spanish
+ * and Portuguese accents, weights 300 to 700, roundness fixed at 50. The full
+ * variable file is 954 KB; this one is 181 KB. SIL Open Font License 1.1 (OFL.txt).
+ *
+ * To rebuild after an Allo update (fonttools + brotli), from the package's
+ * AlloVariable.woff2:
+ *   fonttools varLib.instancer AlloVariable.woff2 ROND=50 wght=300:700 -o allo.ttf
+ *   pyftsubset allo.ttf --flavor=woff2 --layout-features+=tnum,case,zero \
+ *     --output-file=allo-latin.woff2 --unicodes="U+0000-00FF,U+0100-017F,U+0192,\
+ *     U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122,U+2190-2199,\
+ *     U+2202-22FF,U+25A0-25FF,U+2713,U+FEFF,U+FFFD"
+ * The oblique is Allo-Oblique.woff2 through the same pyftsubset call.
+ */
+@font-face {
+  font-family: "Allo";
+  src: url("./allo-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Allo";
+  src: url("./allo-latin-oblique.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}

@@ -7,6 +7,7 @@ import {
   calendarDay,
   formatCompact,
   formatDate,
+  formatGoldKk,
   formatNumber,
 } from "@/lib/format";
 import { useGetCharacterData } from "@/queries/character-data.queries";
@@ -61,29 +62,24 @@ function Kpi({ label, value, count, unit, sub, chip, chipAccent }: KpiProps) {
   );
 }
 
-/** Splits "1,09 bi" into its number and unit; plain numbers have no unit. */
+/** Splits "88,5 kk" into its number and unit; plain numbers have no unit. */
 function splitCompact(text: string): { value: string; unit?: string } {
-  const match = text.match(/^(.+) (mi|bi|M|B)$/);
+  const match = text.match(/^(.+) (kk)$/);
   return match ? { value: match[1], unit: match[2] } : { value: text };
 }
 
 /**
  * Formats the in-between values of a count-up in the final value's unit, so
- * "1,09 bi" climbs through "0,5" and never flips to "mi" midway.
+ * "88,5 kk" climbs through "0,5" and never flips to full numbers midway.
  */
 function compactCounter(final: number, locale: AppLocale) {
-  const abs = Math.abs(final);
-  const scale =
-    abs >= 1_000_000_000 ? 1_000_000_000 : abs >= 1_000_000 ? 1_000_000 : 1;
-  const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const inKk = Math.abs(final) >= 1_000_000;
   return {
     to: final,
     format: (value: number) =>
-      value === final
-        ? splitCompact(formatCompact(final, locale)).value
-        : scale === 1
-          ? formatNumber(value, locale)
-          : decimal.format(value / scale),
+      inKk
+        ? splitCompact(formatGoldKk(value, locale)).value
+        : formatNumber(value, locale),
   };
 }
 

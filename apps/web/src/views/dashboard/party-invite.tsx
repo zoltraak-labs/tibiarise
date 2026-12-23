@@ -30,13 +30,16 @@ interface PartyInviteViewProps {
     id: string;
     name: string;
     description: string | null;
-    members: { id: string }[];
+    memberCount: number;
   };
+  /** The viewer's character already in this party, if any. */
+  joinedAs: string | null;
 }
 
 export const PartyInviteView = ({
   inviteCode,
   party,
+  joinedAs,
 }: PartyInviteViewProps) => {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const session = useSession();
@@ -89,77 +92,96 @@ export const PartyInviteView = ({
             className="font-display text-[clamp(28px,5vw,34px)] font-semibold leading-[1.15] tracking-[-0.015em] text-ink"
             style={DISPLAY_FONT}
           >
-            {t("invite.joinTitle", { partyName: party.name })}
+            {joinedAs
+              ? party.name
+              : t("invite.joinTitle", { partyName: party.name })}
           </h1>
           {party.description && (
             <p className="text-[15px] text-ink-2">{party.description}</p>
           )}
           <Chip tone="muted" icon={<Users2Icon size={14} aria-hidden="true" />}>
-            {t("memberCount", { count: party.members.length })}
+            {t("memberCount", { count: party.memberCount })}
           </Chip>
         </div>
 
-        <div className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label
-              id="party-invite-character"
-              className="text-[13px] font-normal text-ink-2"
+        {joinedAs ? (
+          <div className="mt-6 flex flex-col gap-4 text-center">
+            <p className="text-[15px] text-ink-2">
+              {t("invite.alreadyIn", { character: joinedAs })}
+            </p>
+            <Link
+              href={`/dashboard/party/${party.id}`}
+              className="inline-flex h-11 w-full items-center justify-center rounded-full bg-brand px-5 text-[15px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
-              {t("invite.selectCharacter")}
-            </Label>
-            {!isLoadingCharacters && characters?.length === 0 ? (
-              <div className="flex flex-col items-start gap-3 rounded-[20px] bg-paper-3 p-4">
-                <p className="text-[14px] text-ink-2">
-                  {t("invite.noCharacters")}
-                </p>
-                <Link
-                  href="/dashboard/characters"
-                  className="inline-flex h-11 items-center rounded-full bg-paper-2 px-4 text-[14px] text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  {t("form.create.verifyCharacter")}
-                </Link>
-              </div>
-            ) : (
-              <Select value={characterId} onValueChange={setCharacterId}>
-                <SelectTrigger aria-labelledby="party-invite-character">
-                  <SelectValue
-                    placeholder={t("invite.selectCharacterPlaceholder")}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {isLoadingCharacters ? (
-                    <div className="flex items-center justify-center p-4">
-                      <Loader2Icon
-                        className="size-4 animate-spin text-ink-2"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  ) : (
-                    characters?.map((char) => (
-                      <SelectItem key={char.id} value={char.id}>
-                        {char.name} ({formatNumber(char.level, locale)}{" "}
-                        {char.vocation})
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            )}
+              {t("invite.open")}
+            </Link>
           </div>
+        ) : (
+          <div className="mt-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label
+                id="party-invite-character"
+                className="text-[13px] font-normal text-ink-2"
+              >
+                {t("invite.selectCharacter")}
+              </Label>
+              {!isLoadingCharacters && characters?.length === 0 ? (
+                <div className="flex flex-col items-start gap-3 rounded-[20px] bg-paper-3 p-4">
+                  <p className="text-[14px] text-ink-2">
+                    {t("invite.noCharacters")}
+                  </p>
+                  <Link
+                    href="/dashboard?verify=1"
+                    className="inline-flex h-11 items-center rounded-full bg-paper-2 px-4 text-[14px] text-ink shadow-[var(--shadow)] transition-colors hover:bg-paper-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    {t("form.create.verifyCharacter")}
+                  </Link>
+                </div>
+              ) : (
+                <Select value={characterId} onValueChange={setCharacterId}>
+                  <SelectTrigger aria-labelledby="party-invite-character">
+                    <SelectValue
+                      placeholder={t("invite.selectCharacterPlaceholder")}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {isLoadingCharacters ? (
+                      <div className="flex items-center justify-center p-4">
+                        <Loader2Icon
+                          className="size-4 animate-spin text-ink-2"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    ) : (
+                      characters?.map((char) => (
+                        <SelectItem key={char.id} value={char.id}>
+                          {char.name} ({formatNumber(char.level, locale)}{" "}
+                          {char.vocation})
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
 
-          <button
-            type="button"
-            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-5 text-[15px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
-            onClick={handleJoin}
-            disabled={loading || !characterId}
-          >
-            {loading ? (
-              <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              t("invite.joinButton")
-            )}
-          </button>
-        </div>
+            <button
+              type="button"
+              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-5 text-[15px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={handleJoin}
+              disabled={loading || !characterId}
+            >
+              {loading ? (
+                <Loader2Icon
+                  className="size-4 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                t("invite.joinButton")
+              )}
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

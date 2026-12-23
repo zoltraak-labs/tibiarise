@@ -360,11 +360,14 @@ function LastPartyHunt() {
   );
 }
 
-/** Right-hand column: streak, next goal, personal record and party hunt. */
-export function CharacterSide() {
+/**
+ * Right-hand column: streak, next goal, personal record and party hunt.
+ * Fourteen empty streak dots say nothing about an inactive character.
+ */
+export function CharacterSide({ inactive = false }: { inactive?: boolean }) {
   return (
     <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-      <StreakDots />
+      {!inactive && <StreakDots />}
       <NextGoal />
       <PersonalRecord />
       <LastPartyHunt />

@@ -1,4 +1,3 @@
-import "allo-font";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -7,6 +6,7 @@ import { RiselingsFlag } from "@/components/pet/riselings-flag";
 import { ThemeProvider } from "@/components/utils/providers/theme-provider";
 import { isRiselingsEnabled } from "@/domains/pet/flag";
 import { routing } from "@/i18n/routing";
+import "../fonts/allo.css";
 import "../globals.css";
 
 export const viewport: Viewport = {

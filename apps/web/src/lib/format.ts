@@ -7,13 +7,6 @@ export const INTL_LOCALE: Record<AppLocale, string> = {
   pl: "pl-PL",
 };
 
-const COMPACT_UNITS: Record<AppLocale, { mega: string; giga: string }> = {
-  en: { mega: "M", giga: "B" },
-  pt: { mega: "mi", giga: "bi" },
-  es: { mega: "M", giga: "B" },
-  pl: { mega: "mln", giga: "mld" },
-};
-
 const toIntlLocale = (locale: AppLocale) => INTL_LOCALE[locale];
 
 /** Full number with the locale's grouping separator (pt-BR: 1.091.449.230). */
@@ -25,31 +18,26 @@ export function formatNumber(
 }
 
 /**
- * Abbreviated XP-style number: 1,09 bi (pt) or 1.09 B (en/es).
- * Values under one million stay in full.
+ * Millions in kk, the unit Tibia players use for XP and gold in every
+ * language: 2,5 kk, 1.091 kk. Above a thousand kk the decimals are noise.
  */
+function formatKk(value: number, locale: AppLocale): string {
+  const kk = value / 1_000_000;
+  return `${new Intl.NumberFormat(toIntlLocale(locale), {
+    maximumFractionDigits: Math.abs(kk) >= 1000 ? 0 : 2,
+  }).format(kk)} kk`;
+}
+
+/** Abbreviated XP: 88,5 kk. Values under one million stay in full. */
 export function formatCompact(value: number, locale: AppLocale) {
-  const units = COMPACT_UNITS[locale];
-  const abs = Math.abs(value);
-
-  if (abs >= 1_000_000_000) {
-    return `${formatDecimal(value / 1_000_000_000, locale)} ${units.giga}`;
-  }
-  if (abs >= 1_000_000) {
-    return `${formatDecimal(value / 1_000_000, locale)} ${units.mega}`;
-  }
-  return formatNumber(value, locale);
+  return Math.abs(value) >= 1_000_000
+    ? formatKk(value, locale)
+    : formatNumber(value, locale);
 }
 
-/** Gold amount in kk (thousands of kk = millions of gold), same in every locale. */
+/** Gold amount, always in kk (0,12 kk). */
 export function formatGoldKk(value: number, locale: AppLocale): string {
-  return `${formatDecimal(value / 1_000_000, locale)} kk`;
-}
-
-function formatDecimal(value: number, locale: AppLocale): string {
-  return new Intl.NumberFormat(toIntlLocale(locale), {
-    maximumFractionDigits: 2,
-  }).format(value);
+  return formatKk(value, locale);
 }
 
 /**

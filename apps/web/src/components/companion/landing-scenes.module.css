@@ -1,0 +1,485 @@
+/* Scenes of the companion landing. The base rules draw the finished picture;
+   the keyframes only play when motion is welcome. */
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #0d0e10;
+  color: #f2f2ef;
+  user-select: none;
+}
+
+/* The game's tiles, faded toward the edges. */
+.floor {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 80% at 50% 45%, transparent, #0d0e10 95%),
+    repeating-linear-gradient(0deg, #ffffff0d 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, #ffffff0d 0 1px, transparent 1px 40px),
+    #1a1f1c;
+}
+
+.player {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 12px;
+  background: #2a2d33;
+}
+
+.health {
+  position: absolute;
+  top: -9px;
+  left: 4px;
+  right: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: #5fbf7a;
+}
+
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #1c1e22;
+  transform: translateX(-50%);
+}
+
+.slot,
+.mirror {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #2a2d33;
+  color: #9a9da5;
+}
+
+.slot:nth-child(3),
+.mirror {
+  color: #ffb27a;
+}
+
+.hotkey {
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  font-size: 9px;
+  color: #f2f2ef;
+}
+
+.cooldown {
+  position: absolute;
+  inset: 0;
+  background: #0d0e10b8;
+  transform: scaleY(0.55);
+  transform-origin: bottom;
+}
+
+.pick {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 40px;
+  height: 40px;
+  /* Third of seven 34px slots, 39px apart. */
+  margin-left: -59px;
+  border: 2px solid #8c8dff;
+  border-radius: 10px;
+}
+
+.mirror {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 44px;
+  border-radius: 12px;
+  outline: 2px solid #8c8dff;
+}
+
+.cursor {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  margin: 14px 0 0 88px;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #2a2d33;
+  box-shadow: 0 3px 0 #000;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timerKey {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  margin-left: -20px;
+}
+
+.timer {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 156px;
+  margin: 38px 0 0 -78px;
+  padding: 9px 12px 11px;
+  border-radius: 12px;
+  background: #1c1e22;
+  font-size: 13px;
+}
+
+.timerHead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.count {
+  height: 20px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.digits {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-60px);
+}
+
+.digits > span {
+  height: 20px;
+  line-height: 20px;
+}
+
+.track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #2a2d33;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: #8c8dff;
+  transform: scaleX(0.7);
+  transform-origin: left;
+}
+
+.crop {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 128px;
+  height: 92px;
+  margin: -46px 0 0 -64px;
+  border: 2px dashed #8c8dff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 600px #0d0e108c;
+}
+
+.keys {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  gap: 6px;
+}
+
+.chat {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #24262c;
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #8c8dff;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.line {
+  width: 56px;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: #4a4d55;
+}
+
+.shot {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 64px;
+  border-radius: 8px;
+  background: #1a1f1c;
+}
+
+@media (max-width: 420px) {
+  .keys {
+    bottom: auto;
+    top: 16px;
+    left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cooldown {
+    animation: cooldown 7s linear infinite;
+  }
+  .pick {
+    animation: pick 7s ease-out infinite;
+  }
+  .mirror {
+    animation: mirror 7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .cursor {
+    animation: cursor 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .timerKey {
+    animation: press 11s ease-out infinite;
+  }
+  .timer {
+    animation: timer 11s ease-out infinite;
+  }
+  .digits {
+    animation: digits 11s infinite;
+  }
+  .fill {
+    animation: fill 11s linear infinite;
+  }
+  .crop {
+    animation: crop 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .snapKey {
+    animation: snapkey 6s ease-out infinite;
+  }
+  .shot {
+    animation: shot 6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+}
+
+@keyframes cooldown {
+  0% {
+    transform: scaleY(1);
+  }
+  95%,
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+/* The cursor starts away, clicks the third slot, then the spot. */
+@keyframes cursor {
+  0% {
+    transform: translate(30px, 60px);
+  }
+  14%,
+  20% {
+    transform: translate(-126px, var(--slot-y, 84px));
+  }
+  17% {
+    transform: translate(-126px, var(--slot-y, 84px)) scale(0.85);
+  }
+  34%,
+  40%,
+  92% {
+    transform: none;
+  }
+  37% {
+    transform: scale(0.85);
+  }
+  100% {
+    transform: translate(30px, 60px);
+  }
+}
+
+@keyframes pick {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  18%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mirror {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  42%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes press {
+  0%,
+  4%,
+  9%,
+  100% {
+    box-shadow: 0 3px 0 #000;
+    transform: none;
+  }
+  6% {
+    background: #8c8dff;
+    box-shadow: 0 0 0 #000;
+    color: #0d0e10;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes timer {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  8%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* One second per number, from the key press on. */
+@keyframes digits {
+  0%,
+  6% {
+    transform: none;
+    animation-timing-function: steps(10, end);
+  }
+  97%,
+  100% {
+    transform: translateY(-200px);
+  }
+}
+
+@keyframes fill {
+  0%,
+  6% {
+    transform: scaleX(1);
+  }
+  97%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes crop {
+  0%,
+  6% {
+    opacity: 0;
+    clip-path: inset(0 100% 100% 0);
+  }
+  7% {
+    opacity: 1;
+    clip-path: inset(0 100% 100% 0);
+  }
+  26%,
+  28% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  29%,
+  92% {
+    opacity: 1;
+    clip-path: none;
+  }
+  100% {
+    opacity: 0;
+    clip-path: none;
+  }
+}
+
+@keyframes snapkey {
+  0%,
+  36%,
+  46%,
+  100% {
+    box-shadow: 0 3px 0 #000;
+    transform: none;
+  }
+  40% {
+    background: #8c8dff;
+    box-shadow: 0 0 0 #000;
+    color: #0d0e10;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes shot {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  57%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}

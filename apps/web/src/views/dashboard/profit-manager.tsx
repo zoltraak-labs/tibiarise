@@ -169,7 +169,7 @@ export const ProfitManagerView = () => {
             {t("noCharacters.description")}
           </p>
           <Link
-            href="/dashboard/characters"
+            href="/dashboard?verify=1"
             className="inline-flex h-11 items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-[#0d0e10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             + {t("noCharacters.cta")}

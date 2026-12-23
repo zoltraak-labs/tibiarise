@@ -27,7 +27,7 @@ import {
 
 type Translate = ReturnType<typeof useTranslations>;
 
-/** A badge amount with its unit, from the limit tables ("100 server saves", "10 bi"). */
+/** A badge amount with its unit, from the limit tables ("100 server saves", "10.000 kk"). */
 function badgeAmount(
   t: Translate,
   id: BadgeId,

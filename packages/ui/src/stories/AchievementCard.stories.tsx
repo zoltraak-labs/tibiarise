@@ -41,7 +41,7 @@ const meta: Meta<typeof AchievementCard> = {
     badgeLabel: "Predador, Mestre, top 2,1%",
     rule: "Seu maior XP em um único server save, comparado com a sua faixa.",
     value: "146",
-    unit: "mi",
+    unit: "kk",
     detail: "melhor server save · 28 set · top 2,1%",
     progress: {
       value: 0.62,
