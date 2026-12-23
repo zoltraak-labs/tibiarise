@@ -106,21 +106,10 @@ async function _getHomeStats() {
       // Served by the Character(level DESC) index.
       topLevelChar,
       totalCharacters,
-      recentHunts,
-      totalProfit,
     ] = await Promise.all([
       topGainersQuery(),
       prisma.character.findFirst({ orderBy: { level: "desc" } }),
       prisma.character.count(),
-      prisma.profitEntry.findMany({
-        take: 20,
-        orderBy: { createdAt: "desc" },
-        where: { character: { user: { showProfitOnHome: true } } },
-        include: {
-          character: { select: { name: true, vocation: true, level: true } },
-        },
-      }),
-      prisma.profitEntry.aggregate({ _sum: { netProfit: true } }),
     ]);
 
     const gainersByGroup = new Map<string, TopGainer[]>();
@@ -155,14 +144,6 @@ async function _getHomeStats() {
           }
         : null,
       totalCharacters,
-      recentHunts: recentHunts.map((hunt) => ({
-        id: hunt.id,
-        characterName: hunt.character.name,
-        huntName: hunt.huntName?.trim() || null,
-        profit: Number(hunt.netProfit),
-        timeAgo: hunt.createdAt, // We will handle formatting in the frontend or here
-      })),
-      totalProfit: Number(totalProfit._sum.netProfit || 0),
       error: false,
     };
   } catch (error) {
@@ -176,7 +157,7 @@ const getCachedHomeStats = unstable_cache(
   async () => {
     return _getHomeStats();
   },
-  ["home-stats-daily-v2"],
+  ["home-stats-daily-v3"],
   {
     // Changes at most once per server save, so it expires on time and is
     // not tied to photo uploads or verifications.
@@ -193,8 +174,6 @@ export async function getHomeStats() {
       topGainersByPvpType: [] as PvpTypeGainers[],
       topLevel: null,
       totalCharacters: 0,
-      recentHunts: [],
-      totalProfit: 0,
       error: true,
     };
   }

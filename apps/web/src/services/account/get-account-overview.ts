@@ -8,6 +8,7 @@ import { getPetState, type PetState } from "@/domains/pet/pet-state";
 import { prisma } from "@/lib/db";
 import { getCharacterProfile } from "@/services/character/get-character-profile";
 import { buildOverlayPayload } from "@/services/overlay/overlay-data";
+import { getCharacterUnifiedProfit } from "@/services/profit/get-unified-profit";
 import {
   type BadgeId,
   type BadgeTier,
@@ -33,6 +34,8 @@ export interface OverviewCharacter {
   /** Next level and the days left at the 30-day average (null if unknown). */
   goal: { level: number; days: number | null } | null;
   showcase: { id: BadgeId; tier: BadgeTier }[];
+  /** An earlier owner's photos, parties or profit are still on it. */
+  hasPreviousOwnerData: boolean;
 }
 
 export interface OverviewParty {
@@ -45,7 +48,8 @@ export interface OverviewParty {
 
 export interface AccountOverview {
   characters: OverviewCharacter[];
-  profit: { entries: number; totalNet: number };
+  /** Solo, party and sold drops of every character of the account. */
+  profit: { hunts: number; totalNet: number };
   parties: OverviewParty[];
   onboarding: OnboardingState;
   /** Riselings are on (RISELINGS_ENABLED). */
@@ -57,7 +61,7 @@ export interface AccountOverview {
 const EMPTY_OVERVIEW: Omit<AccountOverview, "riselings"> = {
   pet: null,
   characters: [],
-  profit: { entries: 0, totalNet: 0 },
+  profit: { hunts: 0, totalNet: 0 },
   parties: [],
   // No User row yet: a brand-new account, so the guide starts from zero.
   onboarding: {
@@ -77,14 +81,17 @@ const EMPTY_OVERVIEW: Omit<AccountOverview, "riselings"> = {
  * Everything the "Minha conta" overview shows, for the signed-in user.
  * Character numbers come from the same cached profile the public page uses.
  */
-export async function getAccountOverview(): Promise<AccountOverview> {
+export async function getAccountOverview(
+  options: { withProfit?: boolean } = {},
+): Promise<AccountOverview> {
   const riselings = isRiselingsEnabled();
-  const overview = await loadOverview(riselings);
+  const overview = await loadOverview(riselings, options.withProfit ?? true);
   return { ...overview, riselings };
 }
 
 async function loadOverview(
   riselings: boolean,
+  withProfit: boolean,
 ): Promise<Omit<AccountOverview, "riselings">> {
   const session = await auth();
   if (!session?.user?.email) return EMPTY_OVERVIEW;
@@ -100,16 +107,14 @@ async function loadOverview(
   });
   if (!user) return EMPTY_OVERVIEW;
 
-  const [characters, profit, parties, pairedDevices, overlayConfigs] =
+  const [characters, soloEntries, parties, pairedDevices, overlayConfigs] =
     await Promise.all([
       prisma.character.findMany({
         where: { userId: user.id },
         orderBy: { updatedAt: "desc" },
       }),
-      prisma.profitEntry.aggregate({
+      prisma.profitEntry.count({
         where: { character: { userId: user.id } },
-        _count: true,
-        _sum: { netProfit: true },
       }),
       prisma.party.findMany({
         where: { isActive: true, members: { some: { userId: user.id } } },
@@ -147,6 +152,7 @@ async function loadOverview(
         lastDayXp: null,
         goal: null,
         showcase: [],
+        hasPreviousOwnerData: character.previousOwnerId !== null,
       };
 
       const profile = await getCharacterProfile(character.name).catch(
@@ -181,14 +187,30 @@ async function loadOverview(
     }),
   );
 
+  // The Profit Manager's own numbers, one character at a time, so both pages
+  // agree on what counts as profit.
+  const profits = withProfit
+    ? await Promise.all(
+        characters.map((character) =>
+          getCharacterUnifiedProfit({
+            characterId: character.id,
+            isViewerOwner: true,
+          }),
+        ),
+      )
+    : [];
+
   const pet = riselings ? await getPetState(prisma, email) : null;
 
   return {
     pet,
     characters: overviewCharacters,
     profit: {
-      entries: profit._count,
-      totalNet: Number(profit._sum.netProfit ?? 0),
+      hunts: profits.reduce((sum, p) => sum + (p?.summary.totalHunts ?? 0), 0),
+      totalNet: profits.reduce(
+        (sum, p) => sum + (p?.summary.totalNetProfit ?? 0),
+        0,
+      ),
     },
     parties: parties.map((party) => ({
       id: party.id,
@@ -205,7 +227,7 @@ async function loadOverview(
         pairedDevices,
         overlayConfigs,
         activeParties: parties.length,
-        profitEntries: profit._count,
+        profitEntries: soloEntries,
       }),
     },
   };

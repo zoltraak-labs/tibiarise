@@ -88,43 +88,37 @@ export function CookieConsent() {
             }
             role="region"
             aria-label={t("title")}
-            className="fixed inset-x-4 bottom-24 z-50 md:left-auto md:right-6 md:bottom-6 md:max-w-md lg:bottom-6"
+            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-[860px] lg:bottom-6"
           >
-            <div className="flex flex-col gap-4 rounded-[24px] bg-paper-2 p-6 shadow-[var(--shadow-lg)]">
-              <div className="space-y-1.5">
-                <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">
-                  {t("title")}
-                </h2>
-                <p className="text-[13px] leading-relaxed text-ink-2">
-                  {t("description")}{" "}
-                  <Link
-                    href="/privacy"
-                    className="font-medium text-ink underline underline-offset-2 hover:text-brand-text"
-                  >
-                    {t("privacyPolicy")}
-                  </Link>
-                  .
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="ghost"
+            <div className="flex flex-col gap-x-4 gap-y-2 rounded-[24px] bg-paper-2 p-2.5 pl-4 shadow-[var(--shadow-lg)] sm:flex-row sm:items-center sm:rounded-full sm:pl-6">
+              <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink-2">
+                {t("description")}{" "}
+                <Link
+                  href="/privacy"
+                  className="font-medium text-ink underline underline-offset-2 hover:text-brand-text"
+                >
+                  {t("privacyPolicy")}
+                </Link>
+                {" · "}
+                <button
+                  type="button"
                   onClick={() => setPreferencesOpen(true)}
-                  className="h-11 flex-1 px-4 text-[13px] text-ink"
+                  className="cursor-pointer font-medium text-ink underline underline-offset-2 hover:text-brand-text"
                 >
                   {t("customize")}
-                </Button>
+                </button>
+              </p>
+              <div className="flex shrink-0 gap-2">
                 <Button
                   variant="secondary"
                   onClick={() => saveConsent(false)}
-                  className="h-11 flex-1 px-4 text-[13px]"
+                  className="h-11 flex-1 whitespace-nowrap sm:flex-none px-4 text-[13px]"
                 >
                   {t("essentialOnly")}
                 </Button>
                 <Button
                   onClick={() => saveConsent(true)}
-                  className="h-11 flex-1 px-4 text-[13px] font-semibold"
+                  className="h-11 flex-1 whitespace-nowrap sm:flex-none px-5 text-[13px] font-semibold"
                 >
                   {t("acceptAll")}
                 </Button>

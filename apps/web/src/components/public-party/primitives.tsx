@@ -70,7 +70,7 @@ export function KpiGrid({
   );
 }
 
-/** KPI with the unit split off the formatted value ("1,09 bi" → "1,09" + "bi"). */
+/** KPI with the unit split off the formatted value ("88,5 kk" → "88,5" + "kk"). */
 export function Kpi({
   label,
   value,

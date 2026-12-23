@@ -2,17 +2,20 @@
 
 import { AchievementBadge, ProfileFrame, VocationAvatar } from "@tibiarise/ui";
 import { AnimatePresence } from "framer-motion";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { markPetVisitAction } from "@/app/actions/pet";
 import { GOLD_HUNTER_GLYPH } from "@/components/dashboard/account-glyphs";
-import { RAISED_BUTTON } from "@/components/dashboard/onboarding/buttons";
 import {
-  OnboardingChecklist,
-  VERIFY_HREF,
-} from "@/components/dashboard/onboarding/onboarding-checklist";
+  CharacterMenu,
+  PreviousOwnerNotice,
+} from "@/components/dashboard/character-actions";
+import { RAISED_BUTTON } from "@/components/dashboard/onboarding/buttons";
+import { OnboardingChecklist } from "@/components/dashboard/onboarding/onboarding-checklist";
 import { OnboardingWelcome } from "@/components/dashboard/onboarding/onboarding-welcome";
 import { useOnboarding } from "@/components/dashboard/onboarding/use-onboarding";
+import { VerifyCharacter } from "@/components/dashboard/verify-character";
 import { EggOffer } from "@/components/pet/egg-offer";
 import {
   EvolutionModal,
@@ -24,7 +27,7 @@ import { PetWelcome } from "@/components/pet/pet-welcome";
 import { PetMotionProvider } from "@/components/pet/riseling";
 import { usePetCopy } from "@/components/pet/use-pet-copy";
 import { CountUp } from "@/components/shared/count-up";
-import { Link, useRouter } from "@/i18n/routing";
+import { Link } from "@/i18n/routing";
 import {
   type AppLocale,
   formatCompact,
@@ -139,13 +142,19 @@ function CharacterCard({ character }: { character: OverviewCharacter }) {
             </div>
           </>
         )}
-        <Link
-          href={`/character/${encodeURIComponent(character.name)}`}
-          className="ml-auto inline-flex h-11 items-center rounded-full bg-ink px-4 text-[13px] font-semibold text-paper sm:h-[38px]"
-        >
-          {t("openProfile")}
-        </Link>
+        <div className="ml-auto flex items-center gap-2">
+          <Link
+            href={`/character/${encodeURIComponent(character.name)}`}
+            className="inline-flex h-11 items-center rounded-full bg-ink px-4 text-[13px] font-semibold text-paper"
+          >
+            {t("openProfile")}
+          </Link>
+          <CharacterMenu character={character} />
+        </div>
       </div>
+      {character.hasPreviousOwnerData && (
+        <PreviousOwnerNotice characterId={character.id} />
+      )}
     </article>
   );
 }
@@ -154,7 +163,6 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
   const t = useTranslations("Dashboard.Home");
   const tOnboarding = useTranslations("Dashboard.Onboarding");
   const locale = useLocale() as AppLocale;
-  const router = useRouter();
   const { characters, profit, parties } = overview;
   const onboarding = useOnboarding(overview.onboarding);
   const showChecklist = onboarding.view.showChecklist;
@@ -162,6 +170,28 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
   const copy = usePetCopy();
   const [seen, setSeen] = useState({ meal: false, back: false, evo: false });
   const mainCharacter = characters[0]?.name ?? null;
+  const [verifying, setVerifying] = useState(false);
+  const [verifyName, setVerifyName] = useState("");
+
+  // The guide links here with ?verify=1, a profile with ?name=. The dialog
+  // opens and the address is cleaned, so going back doesn't open it again.
+  const params = useSearchParams();
+  useEffect(() => {
+    const name = params.get("name")?.trim().slice(0, 40) ?? "";
+    if (params.get("verify") !== "1" && !name) return;
+    setVerifyName(name);
+    setVerifying(true);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [params]);
+
+  // The pet gets one card: what happened to it, or how it is now.
+  const petBanner = !pet?.hatched
+    ? null
+    : pet.showWelcomeBack && !seen.back
+      ? "back"
+      : pet.showMeal && !seen.meal
+        ? "meal"
+        : null;
 
   // A visit is what the welcome-back banner counts from.
   useEffect(() => {
@@ -210,12 +240,13 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
               </button>
             )}
             {characters.length > 0 && (
-              <Link
-                href="/dashboard/characters"
-                className="inline-flex h-11 items-center rounded-full bg-brand px-5 text-sm font-semibold text-[#0d0e10]"
+              <button
+                type="button"
+                onClick={() => setVerifying(true)}
+                className="inline-flex h-11 cursor-pointer items-center rounded-full bg-brand px-5 text-sm font-semibold text-[#0d0e10]"
               >
                 + {t("addCharacter")}
-              </Link>
+              </button>
             )}
           </div>
         </header>
@@ -235,7 +266,7 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
             }
             onVerify={async () => {
               await onboarding.start();
-              router.push(VERIFY_HREF);
+              setVerifying(true);
             }}
           />
         ) : (
@@ -252,7 +283,7 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
             }
             onVerify={async () => {
               await onboarding.start();
-              router.push(VERIFY_HREF);
+              setVerifying(true);
             }}
           />
         )}
@@ -265,13 +296,13 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
               onClose={() => setSeen((value) => ({ ...value, evo: true }))}
             />
           )}
-          {pet?.hatched && pet.showMeal && !seen.meal && (
+          {petBanner === "meal" && pet && (
             <MealBanner
               pet={pet}
               onSeen={() => setSeen((value) => ({ ...value, meal: true }))}
             />
           )}
-          {pet?.hatched && pet.showWelcomeBack && !seen.back && (
+          {petBanner === "back" && pet && (
             <WelcomeBackBanner
               pet={pet}
               onSeen={() => setSeen((value) => ({ ...value, back: true }))}
@@ -280,7 +311,7 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
           {riselings && !pet && !onboarding.view.showWelcome && (
             <EggOffer verified={Boolean(onboarding.view.steps[0]?.done)} />
           )}
-          {pet && !pet.hidden && <PetLine pet={pet} />}
+          {pet && !pet.hidden && !petBanner && <PetLine pet={pet} />}
           <AnimatePresence initial={false}>
             {showChecklist && (
               <OnboardingChecklist
@@ -322,12 +353,13 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
                   <li>2. {t("empty.step2")}</li>
                   <li>3. {t("empty.step3")}</li>
                 </ol>
-                <Link
-                  href="/dashboard/characters"
-                  className="inline-flex h-11 items-center rounded-full bg-brand px-6 text-sm font-semibold text-[#0d0e10]"
+                <button
+                  type="button"
+                  onClick={() => setVerifying(true)}
+                  className="inline-flex h-11 cursor-pointer items-center rounded-full bg-brand px-6 text-sm font-semibold text-[#0d0e10]"
                 >
                   + {t("empty.cta")}
-                </Link>
+                </button>
               </div>
             ) : (
               characters.map((character) => (
@@ -335,6 +367,17 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
               ))
             )}
           </section>
+
+          <VerifyCharacter
+            open={verifying}
+            onOpenChange={setVerifying}
+            initialName={verifyName}
+            egg={
+              riselings && pet && !pet.hatched
+                ? { species: pet.species, name: pet.name }
+                : null
+            }
+          />
 
           <div className="flex flex-wrap gap-4">
             <section
@@ -356,7 +399,7 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
                   {t("profit.open")}
                 </Link>
               </div>
-              {profit.entries === 0 ? (
+              {profit.hunts === 0 && profit.totalNet === 0 ? (
                 <>
                   <p className="text-sm text-ink-2">{t("profit.empty")}</p>
                   <div className="flex items-center gap-3.5 rounded-[20px] bg-paper-3 p-3">
@@ -391,7 +434,10 @@ export const DashboardView = ({ overview }: DashboardViewProps) => {
                     />
                   </div>
                   <div className="text-[13px] text-ink-2">
-                    {t("profit.entries", { count: profit.entries })}
+                    {t("profit.entries", {
+                      count: profit.hunts,
+                      characters: characters.length,
+                    })}
                   </div>
                 </div>
               )}

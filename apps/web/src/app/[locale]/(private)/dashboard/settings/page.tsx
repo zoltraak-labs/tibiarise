@@ -21,7 +21,7 @@ const TIER_ORDER = [
 export default async function SettingsPage() {
   const [user, overview] = await Promise.all([
     getUserSettings(),
-    getAccountOverview(),
+    getAccountOverview({ withProfit: false }),
   ]);
 
   if (!user) {

@@ -124,6 +124,7 @@ export type ShareSurface =
   | "og_card"
   | "character_profile"
   | "recap"
+  | "compare"
   | "retrospectibia";
 
 export type FollowSource =

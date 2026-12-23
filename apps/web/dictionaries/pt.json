@@ -3,7 +3,7 @@
     "nav": {
       "explore": "Explorar",
       "rankings": "Rankings",
-      "arsenal": "Arsenal",
+      "arsenal": "Ferramentas",
       "account": "Minha conta",
       "streamers": "Streamers",
       "retrospectibia": "Retrospectibia"
@@ -156,7 +156,7 @@
         "description": "Rastreie o progresso das hunts em equipe da sua party e compartilhe com quem quiser."
       },
       "bossCompanion": {
-        "title": "Boss Companion",
+        "title": "Boss Timers",
         "description": "Salas sincronizadas em tempo real com alertas por voz para coordenar mecânicas de bosses com seu time."
       }
     },
@@ -181,12 +181,6 @@
       "level": "Lv {level}",
       "streak": "{count, plural, one {# dia seguido} other {# dias seguidos}}"
     },
-    "hunts": {
-      "title": "Hunts da comunidade",
-      "subtitle": "Registradas no Profit Manager por quem escolheu compartilhar",
-      "total": "{amount} registrados",
-      "untitled": "Hunt sem nome"
-    },
     "shortcuts": {
       "lootSplit": {
         "name": "Loot Split",
@@ -205,7 +199,7 @@
         "desc": "Quando você chega no level X"
       },
       "boss": {
-        "name": "Boss Companion",
+        "name": "Boss Timers",
         "desc": "Timers com voz para a party"
       }
     },
@@ -387,14 +381,14 @@
       "ringToNext": "{percent}% → {next}",
       "showcase": "Vitrine",
       "actions": {
-        "follow": "Acompanhar",
         "compare": "Comparar",
         "share": "Compartilhar",
         "copyLink": "Copiar link",
         "downloadImage": "Baixar imagem",
         "copied": "Link copiado",
         "copyFailed": "Não deu para copiar o link",
-        "riseCard": "Abrir RiseCard"
+        "riseCard": "Abrir RiseCard",
+        "claim": "É seu? Verifique"
       },
       "tiers": {
         "novato": "Novato",
@@ -547,6 +541,11 @@
       "noName": "Nome não lido na screenshot",
       "source": "Enviado pelo tibiarise Companion",
       "more": "Ver mais"
+    },
+    "inactive": {
+      "title": "{days, plural, one {Sem XP há # dia} other {Sem XP há # dias}}",
+      "lastPeriod": "Último período ativo: {from} a {to}, +{xp} de XP em {days, plural, one {# dia} other {# dias}} com hunt.",
+      "noPeriod": "Ainda não registramos XP deste personagem."
     }
   },
   "ExperienceByWorldPage": {
@@ -631,7 +630,9 @@
       "title": "Ranking de Experiência do Tibia por Mundo | tibiarise",
       "description": "Ranking diário de experiência e os personagens que mais ganharam XP em cada mundo do Tibia.",
       "rankingTitle": "Ranking de XP de {world} — {period} | tibiarise",
-      "rankingDescription": "Veja o ranking de XP do mundo {world} em {period}, com maiores ganhos, metodologia, horário de corte e atualização dos dados."
+      "rankingDescription": "Veja o ranking de XP do mundo {world} em {period}, com maiores ganhos, metodologia, horário de corte e atualização dos dados.",
+      "allTitle": "Ranking de XP de todos os mundos do Tibia — {period} | tibiarise",
+      "allDescription": "Os 100 personagens de Tibia que mais ganharam XP entre todos os mundos em {period}."
     },
     "methodologyButton": "Como calculamos",
     "vocationFilter": {
@@ -651,7 +652,14 @@
     "tableTitle": "{world} · {period}",
     "tableMeta": "{count} personagens · atualizado {date}",
     "showMore": "Mostrar mais {n}",
-    "loading": "Carregando ranking"
+    "loading": "Carregando ranking",
+    "allWorlds": "Todos os mundos",
+    "mine": {
+      "label": "Seus personagens neste ranking",
+      "item": "{name} · {rank}º",
+      "badge": "você"
+    },
+    "answerAll": "{name} lidera todos os mundos em {period} com {xp} de XP positivo registrado nos snapshots acompanhados."
   },
   "SupportPage": {
     "title": "Apoie o <brand>tibiarise</brand>",
@@ -797,13 +805,16 @@
     },
     "metricsTitle": "Números · últimos 30 dias",
     "periodNote": "Comparação feita com os snapshots do mesmo período para os dois personagens · {from} – {to}",
-    "formRequired": "Digite o nome dos dois personagens."
+    "formRequired": "Digite o nome dos dois personagens.",
+    "copyLink": "Copiar link",
+    "linkCopied": "Link copiado",
+    "copyFailed": "Não deu para copiar o link"
   },
   "ExperienceSimulatorPage": {
     "pace": {
       "manual": "Manual",
       "daily": "Todo dia",
-      "history": "Meu histórico",
+      "history": "Histórico",
       "label": "Ritmo"
     },
     "account": {
@@ -930,6 +941,13 @@
       "level": "Level",
       "totalExperience": "Experiência total",
       "toNextLevel": "Para o próximo level"
+    },
+    "lookup": {
+      "label": "Nome do personagem",
+      "placeholder": "Preencher com um personagem",
+      "submit": "Preencher",
+      "loading": "Buscando…",
+      "notFound": "Não rastreamos nenhum personagem com esse nome."
     }
   },
   "LootSplitPage": {
@@ -947,7 +965,8 @@
         "error": "Os dados do Party Hunt são inválidos. Certifique-se de copiar o log correto do Tibia.",
         "description": "Cole o log do Party Hunt Analyzer de sua hunt diretamente abaixo.",
         "step1": "1. Copie o log do analisador de party do seu Tibia",
-        "step2": "2. Cole o log aqui ou clique no botão de colar"
+        "step2": "2. Cole o log aqui ou clique no botão de colar",
+        "useExample": "Usar exemplo"
       },
       "advanced": {
         "title": "Ajustes",
@@ -1120,7 +1139,7 @@
         "placeholder": "Ex: 300"
       },
       "log": {
-        "placeholder": "Cole os dados da sessão do seu Hunt Analyzer aqui.\n\nExemplo:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emissary\n95x darklight construct..."
+        "placeholder": "Cole os dados da sessão do seu Hunt Analyzer aqui.\n\nExemplo:\nSession data: From 2023-09-13, 10:35:02 to 2023-09-13, 11:40:55\nKilled Monsters:\n251x darklight striker\n120x darklight emitter\n95x darklight construct..."
       }
     },
     "budgetOptions": {
@@ -1231,7 +1250,7 @@
       "levelRequired": "O nível do personagem é obrigatório para aplicar o limite de dano."
     },
     "seo": {
-      "intro": "O charm optimizer do tibiarise calcula a melhor distribuição de charms para sua hunt com base no level do personagem, no número de slots ativos disponíveis e nas criaturas enfrentadas — para que cada slot cause o máximo de dano possível.",
+      "intro": "O Charm Finder do tibiarise calcula a melhor distribuição de charms para sua hunt com base no level do personagem, no número de slots ativos disponíveis e nas criaturas enfrentadas — para que cada slot cause o máximo de dano possível.",
       "details": [
         {
           "title": "Método e entradas",
@@ -1257,7 +1276,7 @@
       "faqTitle": "Perguntas frequentes",
       "faq": [
         {
-          "question": "Qual o melhor charm optimizer para Tibia?",
+          "question": "Qual o melhor Charm Finder para Tibia?",
           "answer": "O charm finder do tibiarise ranqueia os charms elementais por criatura usando a fórmula de dano pós-Winter Update 2024, refletindo as mecânicas atuais do jogo."
         },
         {
@@ -1270,15 +1289,15 @@
         }
       ]
     },
-    "heading": "Charm Optimizer",
+    "heading": "Charm Finder",
     "meta": {
-      "title": "Charm Optimizer Tibia: Calculadora de Charms | tibiarise",
+      "title": "Charm Finder: Calculadora de Charms do Tibia | tibiarise",
       "description": "Otimizador de charms grátis para Tibia. Escolha as criaturas da sua hunt e veja os melhores charms pela densidade e pelas fraquezas elementais."
     }
   },
   "ToolsPage": {
     "tagline": "Ferramentas gratuitas para antes, durante e depois da hunt.",
-    "heading": "Arsenal",
+    "heading": "Ferramentas",
     "title": "Ferramentas",
     "description": "Um conjunto focado de ferramentas para analisar sua gameplay — de eficiência de hunt e profit até planejamento de Bestiary.",
     "tools": {
@@ -1299,12 +1318,11 @@
         "description": "O charm certo para cada criatura da sua rota."
       },
       "bossCompanion": {
-        "title": "Boss Companion",
+        "title": "Boss Timers",
         "description": "Timers sincronizados com alerta de voz."
       }
     },
     "openTool": "Abrir ferramenta",
-    "newBadge": "Novo",
     "charmFinder": {
       "title": "Charm Finder",
       "description": "Encontre as melhores opções do Bestiary para pontuar e liberar seus charms."
@@ -1315,12 +1333,12 @@
     }
   },
   "BossCompanionPage": {
-    "title": "Boss Companion",
+    "title": "Boss Timers",
     "subtitle": "Salas em tempo real com alertas de voz para coordenar mecânicas de boss com seu grupo.",
-    "metaTitle": "Companion de bosses do Tibia com alertas de voz | tibiarise",
+    "metaTitle": "Boss Timers: timers de bosses do Tibia com alertas de voz | tibiarise",
     "metaDescription": "Crie timers sincronizados de mecânicas de bosses do Tibia e alertas de voz no navegador para o seu grupo.",
-    "answerTitle": "O que é o Boss Companion?",
-    "answer": "O Boss Companion sincroniza timers configuráveis de mecânicas de boss para o grupo e anuncia mecânicas futuras com alertas de voz do navegador.",
+    "answerTitle": "O que é o Boss Timers?",
+    "answer": "O Boss Timers sincroniza timers configuráveis de mecânicas de boss para o grupo e anuncia mecânicas futuras com alertas de voz do navegador.",
     "content": {
       "how": {
         "title": "Como funciona",
@@ -1352,7 +1370,7 @@
       "intervalSecondsNumbered": "Intervalo da mecânica {number}, em segundos",
       "mechanicNameNumbered": "Nome da mecânica {number}",
       "removeMechanicNamed": "Remover mecânica {name}",
-      "arsenal": "Arsenal",
+      "arsenal": "Ferramentas",
       "subtitle": "Timers sincronizados com alerta de voz para a party inteira.",
       "joinTitle": "Entrar numa sala",
       "joinDescription": "Seu líder já criou? Digite o código que ele mandou.",
@@ -1372,7 +1390,7 @@
       "intervalSeconds": "Intervalo em segundos",
       "spokenText": "Aviso falado",
       "removeMechanic": "Remover mecânica",
-      "hint": "Os tempos são seus: confira as mecânicas atuais do boss antes de entrar.",
+      "hint": "Os tempos são seus: confira as mecânicas atuais do boss antes de entrar. Este navegador guarda os tempos de cada boss para a próxima vez.",
       "createButton": "Criar sala e copiar link",
       "creating": "Criando sala...",
       "created": "Sala criada! Link copiado, é só mandar pra party.",
@@ -1382,11 +1400,13 @@
       "minOneMechanic": "O boss precisa de pelo menos uma mecânica.",
       "defaultMechanicName": "Mecânica {number}",
       "defaultVoiceAlert": "Mecânica {number} em cinco segundos!",
-      "invalidMechanics": "Confira as mecânicas: cada uma precisa de nome e aviso (até 100 caracteres), intervalo em segundos inteiros de 1 a {max} e um aviso antes menor que o intervalo."
+      "invalidMechanics": "Confira as mecânicas: cada uma precisa de nome e aviso (até 100 caracteres), intervalo em segundos inteiros de 1 a {max} e um aviso antes menor que o intervalo.",
+      "presetsLabel": "Presets por boss",
+      "presetSaved": "seus tempos"
     },
     "roomMeta": {
-      "title": "Sala temporária do Boss Companion | tibiarise",
-      "description": "Sala temporária privada por link do Boss Companion com alertas sincronizados de mecânicas."
+      "title": "Sala temporária do Boss Timers | tibiarise",
+      "description": "Sala temporária privada por link do Boss Timers com alertas sincronizados de mecânicas."
     }
   },
   "Sidebar": {
@@ -1404,7 +1424,7 @@
   },
   "MobileNav": {
     "home": "Início",
-    "world": "Mundo",
+    "world": "Rankings",
     "tools": "Ferramentas",
     "menu": "Menu",
     "toolsDrawer": {
@@ -1460,8 +1480,8 @@
         "empty": "Nenhuma hunt registrada ainda. Registre a primeira para liberar a conquista Caçador de Ouro.",
         "goldHunter": "Caçador de Ouro · 1 kk de profit",
         "register": "Registrar hunt",
-        "total": "Profit real acumulado",
-        "entries": "{count, plural, one {# hunt registrada} other {# hunts registradas}}"
+        "total": "Profit de todos os personagens",
+        "entries": "{count, plural, one {# hunt} other {# hunts}} · {characters, plural, one {# personagem} other {# personagens}} · solo, party e drops vendidos"
       },
       "parties": {
         "title": "Suas parties",
@@ -1479,11 +1499,6 @@
       },
       "card": {
         "unknownVocation": "Desconhecida",
-        "level": "Level",
-        "streak": "Sequência",
-        "streakDays": "{days}d",
-        "viewProfile": "Ver perfil",
-        "add": "Adicionar personagem",
         "previousOwner": {
           "title": "Dados do dono anterior",
           "body": "Este personagem já teve outro dono no rise. Fotos, parties, registros de profit e o histórico de XP dele continuam aqui.",
@@ -1504,7 +1519,8 @@
           "confirm": "Remover",
           "cancel": "Cancelar",
           "done": "{name} removido.",
-          "failed": "Não deu para remover o personagem. Tente de novo."
+          "failed": "Não deu para remover o personagem. Tente de novo.",
+          "menu": "Opções de {name}"
         }
       }
     },
@@ -1718,7 +1734,7 @@
       "profitCards": {
         "totalProfit": {
           "title": "Profit total",
-          "note": "em {totalHunts} hunts"
+          "note": "{totalHunts, plural, =0 {de drops vendidos} one {em # hunt} other {em # hunts}}"
         },
         "bestProfit": {
           "title": "Maior profit",
@@ -1837,7 +1853,7 @@
       },
       "profitVisibility": {
         "label": "Mostrar profit público",
-        "description": "Permite que os profits de suas hunts apareçam no feed da homepage e no perfil público dos seus personagens."
+        "description": "Permite que os profits de suas hunts apareçam no perfil público dos seus personagens."
       },
       "gdpr": {
         "title": "Dados pessoais & privacidade",
@@ -2121,7 +2137,9 @@
         "success": "Bem-vindo ao time.",
         "error": "Erro ao tentar ingressar no grupo. Tente novamente.",
         "partyFull": "Esta party está cheia.",
-        "expired": "Este link de convite expirou ou foi substituído. Peça um novo ao líder da party."
+        "expired": "Este link de convite expirou ou foi substituído. Peça um novo ao líder da party.",
+        "alreadyIn": "Você já está nesta party com {character}.",
+        "open": "Abrir party"
       },
       "inviteError": "Falha ao gerar link de convite.",
       "inviteCopied": "Link de convite copiado.",
@@ -2184,7 +2202,8 @@
           "confirm": "Excluir",
           "cancel": "Cancelar",
           "done": "Party excluída.",
-          "failed": "Não deu para excluir a party. Tente de novo."
+          "failed": "Não deu para excluir a party. Tente de novo.",
+          "menu": "Opções de {name}"
         }
       }
     },
@@ -2192,7 +2211,6 @@
       "label": "Áreas da conta",
       "home": "Início",
       "title": "Minha conta",
-      "characters": "Personagens",
       "breadcrumb": "Trilha de navegação",
       "overview": "Visão geral",
       "profit": "Profit",
@@ -2496,11 +2514,11 @@
       "partners": "Parceiros",
       "retrospectibia": "Retrospectibia",
       "arsenal": "Todas as ferramentas",
-      "charmFinder": "Charm finder",
+      "charmFinder": "Charm Finder",
       "lootSplit": "Divisor de loot",
       "compare": "Comparar personagens",
       "simulator": "Simulador de experiência",
-      "bossCompanion": "Boss companion",
+      "bossCompanion": "Boss Timers",
       "support": "Suporte",
       "discord": "Discord",
       "contact": "Contato",
@@ -2641,9 +2659,9 @@
   "CookieConsent": {
     "banner": {
       "title": "Sua privacidade é importante",
-      "description": "Utilizamos cookies e tecnologias semelhantes para otimizar sua experiência de navegação, analisar o tráfego do site e oferecer recursos integrados de forma segura conforme a LGPD e GDPR.",
-      "acceptAll": "Aceitar todos",
-      "essentialOnly": "Apenas essenciais",
+      "description": "Usamos cookies de análise para saber quais páginas ajudam.",
+      "acceptAll": "Aceitar",
+      "essentialOnly": "Só essenciais",
       "customize": "Personalizar",
       "privacyPolicy": "Política de Privacidade"
     },
@@ -2686,7 +2704,7 @@
       },
       {
         "title": "5. O que é público",
-        "content": "Perfis de personagens rastreados são públicos (nome, mundo, vocação, nível, histórico de XP e, se houver, eventos do Companion na linha do tempo). Mortes ficam ocultas no perfil até você decidir mostrá-las. Profit de hunts só aparece no feed da página inicial e no perfil público se você ligar essa opção em Configurações. Uma party só é pública se o dono publicá-la. Links de overlay são secretos: quem tiver o link vê os dados daquela transmissão."
+        "content": "Perfis de personagens rastreados são públicos (nome, mundo, vocação, nível, histórico de XP e, se houver, eventos do Companion na linha do tempo). Mortes ficam ocultas no perfil até você decidir mostrá-las. Profit de hunts só aparece no perfil público se você ligar essa opção em Configurações. Uma party só é pública se o dono publicá-la. Links de overlay são secretos: quem tiver o link vê os dados daquela transmissão."
       },
       {
         "title": "6. Retenção e exclusão",
@@ -2855,11 +2873,7 @@
   "Partnerships": {
     "card": {
       "regionLabel": "Parceria",
-      "sponsoredLabel": "Parceiro",
-      "availableLabel": "Parceiro",
-      "houseHeadline": "Cresça com a comunidade tibiarise",
-      "houseDescription": "Serviços relevantes para Tibia podem alcançar jogadores aqui, sem anúncios invasivos ou redes de rastreamento.",
-      "houseCta": "Seja nosso parceiro"
+      "sponsoredLabel": "Parceiro"
     },
     "page": {
       "metaTitle": "Seja parceiro do tibiarise",
@@ -3043,7 +3057,7 @@
       "hint": "A imagem é refeita a cada atualização do highscore, por volta de uma vez por hora."
     },
     "profile": {
-      "title": "Compartilhe suas conquistas",
+      "title": "RiseCard",
       "intro": "A carta holográfica com o level, o recorde e o streak deste personagem. Também tem o recap da semana e a assinatura que se atualiza sozinha.",
       "open": "Abrir RiseCard",
       "recap": "Baixar recap",
@@ -3308,49 +3322,32 @@
     "trust": {
       "eyebrow": "Segurança",
       "title": "Feito para não arriscar sua conta.",
-      "lead": "Ele nunca abre, lê ou altera o processo do Tibia. Só olha a pasta de screenshots, o texto que você copia e que começa com “Session data”, e o título e o tamanho da janela do Tibia, como a barra de tarefas.",
       "readsTitle": "O que ele lê",
       "reads": [
         "A pasta de screenshots",
         "O texto que você copia e que começa com “Session data”",
-        "O título e o tamanho da janela do Tibia, como a barra de tarefas"
+        "O título e o tamanho da janela do Tibia, para achar o cliente e o nome do personagem"
       ],
       "neverTitle": "O que ele nunca faz",
       "never": [
-        "Abrir, ler ou alterar o processo do Tibia",
-        "Abrir, fazer hook ou injetar no Tibia",
+        "Abrir, ler, alterar ou injetar código no processo do Tibia",
         "Mandar uma tecla ou um clique para o Tibia",
-        "Ler, analisar, salvar ou enviar o que um mirror mostra"
+        "Ler, salvar ou enviar o que um mirror mostra"
       ],
       "privacyTitle": "Privacidade",
       "privacy": [
-        "Os screenshots ficam no seu PC. O app lê nomes de achievements e criaturas com OCR na sua máquina. Só o tipo do evento, a hora, o personagem e esse nome são enviados.",
-        "O clipboard só é consultado com “Salvar hunts copiadas” ligado. Qualquer coisa que não seja uma cópia do Party Hunt Analyser é descartada na hora. Não é guardada, registrada nem enviada.",
-        "Seu login fica no Gerenciador de Credenciais do Windows. O app guarda um token do aparelho, não a sua senha. Revogue quando quiser em Minha conta › Companion.",
-        "Você escolhe o que é público. Mortes ficam escondidas no perfil até você ligar, e você escolhe quais eventos aparecem como alertas na live."
+        "Os screenshots ficam no seu PC. Só o tipo do evento, a hora, o personagem e o nome lido por OCR são enviados.",
+        "O clipboard só é consultado com “Salvar hunts copiadas” ligado, e o que não for uma hunt copiada é descartado na hora.",
+        "O app guarda um token do aparelho, não a sua senha. Revogue quando quiser em Minha conta › Companion.",
+        "Você escolhe o que é público. Mortes começam escondidas."
       ],
       "mirrorsTitle": "Mirrors só mostram, nunca leem",
-      "mirrorsLead": "O Windows desenha o recorte dentro da janela do mirror (a API de miniatura do DWM, a mesma das prévias do Alt+Tab). A imagem nunca chega ao app: não há frame para ler, analisar, salvar ou enviar.",
-      "mirrors": [
-        "Nenhum pixel no nosso código. Nada lê, filtra, reconhece ou guarda o que um mirror mostra. O código do mirror não pode usar OCR, imagens, o clipboard, a rede nem qualquer chamada que copie pixels de uma janela.",
-        "Sem entrada. O app nunca manda uma tecla ou um clique para o Tibia. Um mirror desbloqueado recebe os próprios cliques (para ser arrastado); um bloqueado é ignorado pelo mouse, e o Windows entrega o clique à janela de baixo. O app nunca repassa entrada.",
-        "Nada na tela dispara nada. Nenhum som, alerta, timer ou pedido depende do que um mirror mostra. Um timer só começa quando você aperta o botão ou o atalho.",
-        "Sem acesso ao processo. Nunca abre, faz hook nem injeta no Tibia. Só lista títulos e tamanhos de janela, para achar o cliente e ler o nome do personagem no Party Live.",
-        "Cópia pura. Sem filtros, destaques ou mudança de contraste. Redimensionar só amplia o recorte que você escolheu, e a borda e a contagem ficam ao redor, nunca em cima."
-      ]
+      "mirrorsLead": "O Windows desenha o recorte, com o mesmo recurso das prévias do Alt+Tab (a API de miniatura do DWM). A imagem nunca chega ao app, e nenhum som, alerta ou timer depende dela."
     },
     "faq": {
       "title": "Perguntas frequentes",
       "safetyTitle": "Segurança e regras do Tibia",
       "safety": [
-        {
-          "q": "É seguro usar o Companion junto com o Tibia?",
-          "a": "Ele nunca abre, lê ou altera o processo do Tibia. Só olha a pasta de screenshots, o texto que você copia e que começa com “Session data”, e o título e o tamanho da janela do Tibia, como a barra de tarefas. Não injeta código nem manda uma tecla ou um clique para o Tibia."
-        },
-        {
-          "q": "Os mirrors leem a tela do jogo?",
-          "a": "Não. O Windows desenha o recorte dentro da janela do mirror (a API de miniatura do DWM, a mesma das prévias do Alt+Tab). A imagem nunca chega ao app: não há frame para ler, analisar, salvar ou enviar. Nada lê, filtra, reconhece ou guarda o que um mirror mostra. Nenhum som, alerta, timer ou pedido depende do que um mirror mostra."
-        },
         {
           "q": "Isso vai contra as regras do Tibia?",
           "a": "As regras do Tibia proíbem usar programas não oficiais para jogar ou manipular o cliente. O Companion não joga, não automatiza nada e não mexe no cliente: os mirrors só mostram o que já está na sua tela, e os timers só começam quando você aperta a tecla. O tibiarise não é afiliado à CipSoft e não fala em nome dela: na dúvida, as regras oficiais valem sempre."
@@ -3361,7 +3358,7 @@
         },
         {
           "q": "O app vê minha senha, minha conta ou meu chat?",
-          "a": "Seu login fica no Gerenciador de Credenciais do Windows. O app guarda um token do aparelho, não a sua senha. Os screenshots ficam no seu PC. O app lê nomes de achievements e criaturas com OCR na sua máquina. Só o tipo do evento, a hora, o personagem e esse nome são enviados. O clipboard só é consultado com “Salvar hunts copiadas” ligado. Qualquer coisa que não seja uma cópia do Party Hunt Analyser é descartada na hora. Não é guardada, registrada nem enviada."
+          "a": "Não. O app guarda um token do aparelho, não a sua senha, e nunca lê sua conta ou seu chat. O clipboard só é consultado com “Salvar hunts copiadas” ligado, e só hunts copiadas são guardadas."
         }
       ],
       "generalTitle": "Uso",
@@ -3915,7 +3912,7 @@
       "hint": "Aqui você monta a retrospectiva. A busca do topo abre o perfil.",
       "example": {
         "kicker": "Exemplo",
-        "figure": "842 mi",
+        "figure": "842 kk",
         "line": "Cada cartão conta um pedaço do ano. No fim, uma imagem pronta para compartilhar."
       }
     },
@@ -4143,8 +4140,6 @@
       "label": "Perfil social",
       "followers": "{count, plural, one {{count} seguidor} other {{count} seguidores}}",
       "following": "{count} seguindo",
-      "share": "Compartilhar",
-      "copied": "Link copiado.",
       "mutuals": "Seguido por {names}",
       "mutualsMore": "Seguido por {names} e mais {count} que você segue",
       "othersTitle": "Outros personagens do dono",

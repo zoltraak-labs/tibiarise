@@ -17,7 +17,7 @@ export interface KpiCardProps {
    * "—" when there is no data; the unit and detail are then hidden.
    */
   value: React.ReactNode;
-  /** Smaller unit next to the value ("bi", "mi", "/ 30"). */
+  /** Smaller unit next to the value ("kk", "/ 30"). */
   unit?: React.ReactNode;
   /** Full value or context under the number, in mono ("1.091.449.230"). */
   detail?: React.ReactNode;

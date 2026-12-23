@@ -13,7 +13,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { Character } from "@/components/dashboard/character-grid";
 import { AlertCard } from "@/components/overlay/alert-layer";
 import type { LiveAlert } from "@/components/overlay/alert-queue";
 import { GameScene } from "@/components/overlay/game-scene";
@@ -53,6 +52,7 @@ import type { RiseCardData } from "@/domains/rise-card";
 import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import type { AccountCharacter } from "@/models/account-character.model";
 import type { OverlayPayload } from "@/services/overlay/overlay-data";
 
 type EventType = (typeof CHARACTER_EVENT_TYPES)[number];
@@ -281,7 +281,7 @@ function CornerPicker({
 export function StreamersStudioView({
   characters,
 }: {
-  characters: Character[];
+  characters: AccountCharacter[];
 }) {
   const t = useTranslations("Dashboard.Overlay");
   const tOverlay = useTranslations("Overlay");
@@ -939,8 +939,11 @@ export function StreamersStudioView({
   );
 
   const previewPanel = (
-    <section aria-labelledby="overlay-preview" className={cn(CARD, "p-5")}>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-3">
+    <section
+      aria-labelledby="overlay-preview"
+      className={cn(CARD, "p-2 lg:p-5")}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 lg:pb-3">
         <h2 id="overlay-preview" className="text-[15px] font-semibold text-ink">
           {t("previewTitle")}
         </h2>
@@ -1223,12 +1226,20 @@ export function StreamersStudioView({
       {tab === "kit" ? (
         character && <StreamKit name={character.name} />
       ) : (
-        <div className="flex flex-wrap items-start gap-4">
-          {tab === "overlay" ? configPanel : alertsPanel}
-          <div className="flex min-w-0 flex-[1.6_1_520px] flex-col gap-4 lg:sticky lg:top-20">
+        // One column on small screens, with the preview stuck to the top so
+        // every change is seen as it is made. Two columns from lg.
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+          <div className="sticky top-[72px] z-20 lg:col-start-2 lg:row-start-1 lg:top-20">
             {previewPanel}
-            {tab === "overlay" && obsPanel}
           </div>
+          <div className="flex min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            {tab === "overlay" ? configPanel : alertsPanel}
+          </div>
+          {tab === "overlay" && (
+            <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+              {obsPanel}
+            </div>
+          )}
         </div>
       )}
 

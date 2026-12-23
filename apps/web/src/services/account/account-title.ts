@@ -5,7 +5,6 @@ type AccountSection =
   | "profit"
   | "parties"
   | "settings"
-  | "characters"
   | "overlay"
   | "companion"
   | "pet";

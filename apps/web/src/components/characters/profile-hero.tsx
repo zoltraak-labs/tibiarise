@@ -46,10 +46,6 @@ const HERO_BACKGROUND =
 
 const GRID_LINE = "color-mix(in srgb, var(--ink) 6%, transparent)";
 
-/**
- * "Compartilhar": copies the page link (it carries the level-up OG image)
- * and offers the same image as a download.
- */
 /** Steps the hero name down for long names so it fits on one line. */
 function nameSizeClass(name: string) {
   if (name.length > 22) return "text-[26px] sm:text-[40px]";
@@ -57,6 +53,10 @@ function nameSizeClass(name: string) {
   return "text-[44px] sm:text-[68px]";
 }
 
+/**
+ * "Compartilhar": copies the page link (it carries the level-up OG image)
+ * and offers the same image as a download.
+ */
 function ShareMenu({ name }: { name: string }) {
   const t = useTranslations("CharacterPage.header.actions");
   const locale = useLocale();
@@ -395,14 +395,7 @@ function HeroBody() {
             </div>
           </RingProgress>
 
-          <div className="flex flex-col gap-2">
-            <Link
-              href="/dashboard/characters"
-              className="inline-flex h-11 items-center justify-center rounded-full px-[22px] text-[14px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-110"
-              style={{ background: "var(--voc)" }}
-            >
-              {t("actions.follow")}
-            </Link>
+          <div className="flex flex-col gap-1">
             <div className="flex gap-2">
               <Link
                 href={`/tools/compare-characters?a=${encodeURIComponent(character.name)}`}
@@ -412,6 +405,14 @@ function HeroBody() {
               </Link>
               <ShareMenu name={character.name} />
             </div>
+            {!character.isVerified && (
+              <Link
+                href={`/dashboard?name=${encodeURIComponent(character.name)}`}
+                className="inline-flex min-h-11 items-center justify-center text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+              >
+                {t("actions.claim")}
+              </Link>
+            )}
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { withoutDisabledTools } from "@/domains/boss-room/flag";
 import { Link } from "@/i18n/routing";
 
 const TOOLS = [
@@ -34,7 +35,7 @@ const TOOLS = [
   },
 ] as const;
 
-/** Five Arsenal shortcuts under the feed. */
+/** Arsenal shortcuts under the feed. */
 export async function ArsenalShortcuts() {
   const t = await getTranslations("Homepage.shortcuts");
 
@@ -43,7 +44,7 @@ export async function ArsenalShortcuts() {
       data-reveal=""
       className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4"
     >
-      {TOOLS.map((tool) => (
+      {withoutDisabledTools(TOOLS).map((tool) => (
         <li key={tool.key}>
           <Link
             href={tool.href}

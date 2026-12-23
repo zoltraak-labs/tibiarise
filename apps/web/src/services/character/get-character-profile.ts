@@ -6,6 +6,7 @@ import {
   tibiaDataEndpoint,
 } from "@tibiarise/shared";
 import { unstable_cache } from "next/cache";
+import { isInactive } from "@/domains/characters/inactivity";
 import {
   prepareMappedHuntSessions,
   type StoredPlayerMappings,
@@ -21,6 +22,7 @@ import type {
   AchievementData,
   CharacterProfileData,
   ExperienceTableValue,
+  LastActivePeriod,
   LastPartyHunt,
   PersistedAchievement,
 } from "@/models/character-data.model";
@@ -179,6 +181,32 @@ async function fetchAchievements(
   };
 }
 
+/** The last days this character gained XP, for profiles with an empty month. */
+async function fetchLastActive(
+  characterId: string,
+): Promise<LastActivePeriod | null> {
+  const last = await prisma.dailyExperience.findFirst({
+    where: { characterId, xpGained: { gt: 0 }, dateKey: { not: null } },
+    orderBy: { dateKey: "desc" },
+    select: { dateKey: true },
+  });
+  if (!last?.dateKey) return null;
+  const rows = await prisma.dailyExperience.findMany({
+    where: { characterId, dateKey: { lte: last.dateKey } },
+    orderBy: { dateKey: "desc" },
+    take: PAGE_SIZE,
+    select: { dateKey: true, xpGained: true },
+  });
+  const active = rows.filter((row) => row.dateKey && row.xpGained > 0);
+  const first = active[active.length - 1]?.dateKey ?? last.dateKey;
+  return {
+    from: playedDay(first),
+    to: playedDay(last.dateKey),
+    xp: active.reduce((sum, row) => sum + Number(row.xpGained), 0),
+    activeDays: active.length,
+  };
+}
+
 function mapExperienceTable(rows: DailyExperience[]): ExperienceTableValue[] {
   return progressionDays(rows);
 }
@@ -260,6 +288,10 @@ async function fetchCharacterProfile(
   // half day from dragging averages, best days and "yesterday" figures down.
   const experienceTable = days.filter((day) => !day.provisional);
   const currentCycle = days.find((day) => day.provisional) ?? null;
+  const lastActive =
+    page === 1 && isInactive({ experienceTable, currentCycle })
+      ? await fetchLastActive(character.id).catch(() => null)
+      : null;
   let tibiaData: TibiaDataCharacterEndpoint | null = null;
   if (tibiaResponse?.ok) tibiaData = await tibiaResponse.json();
   const live = tibiaData?.character.character;
@@ -300,6 +332,7 @@ async function fetchCharacterProfile(
     experienceTable,
     currentCycle,
     bestDayEver,
+    lastActive,
     lastPartyHunt,
     achievements,
     pagination: { page, pageSize: PAGE_SIZE, total, hasMore },

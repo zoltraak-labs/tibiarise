@@ -68,16 +68,24 @@ export default function ExperienceSimulatorView() {
     session?.user?.email ?? "",
   );
   const [accountIndex, setAccountIndex] = useState(0);
+  const [lookupInput, setLookupInput] = useState("");
+  /** Name typed by the visitor; it wins over the account's character. */
+  const [lookupName, setLookupName] = useState("");
   const accountCharacter = myCharacters?.length
     ? myCharacters[accountIndex % myCharacters.length]
     : undefined;
 
+  const sourceName = lookupName || accountCharacter?.name || "";
+
   // Same query key as the character page, so the cache is shared.
-  const { data: history } = useQuery<CharacterData>({
-    queryKey: ["character", accountCharacter?.name.toLowerCase(), 1],
-    queryFn: () =>
-      getCharacterData(String(accountCharacter?.name).toLowerCase(), 1),
-    enabled: !!accountCharacter,
+  const {
+    data: history,
+    isFetching: searching,
+    isError: lookupFailed,
+  } = useQuery<CharacterData>({
+    queryKey: ["character", sourceName.toLowerCase(), 1],
+    queryFn: () => getCharacterData(sourceName.toLowerCase(), 1),
+    enabled: !!sourceName,
     retry: 1,
     staleTime: 1000 * 60 * 5,
   });
@@ -99,7 +107,18 @@ export default function ExperienceSimulatorView() {
   }, [history]);
 
   const latest = history?.experienceTable?.[0];
-  const accountLevel = history?.character.level ?? accountCharacter?.level;
+  const accountLevel =
+    history?.character.level ??
+    (lookupName ? undefined : accountCharacter?.level);
+  const source = history
+    ? {
+        name: history.character.name,
+        vocation: history.character.vocation,
+        photoUrl: history.character.images?.avatarUrl ?? null,
+      }
+    : lookupName
+      ? undefined
+      : accountCharacter;
 
   const [currentInput, setCurrentInput] = useState("300");
   const [goalInput, setGoalInput] = useState("400");
@@ -248,25 +267,60 @@ export default function ExperienceSimulatorView() {
             {t("form.panelTitle")}
           </h2>
 
-          {accountCharacter && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = lookupInput.trim();
+              if (name.length < 2) return;
+              trackToolUsedOnce("xp_simulator");
+              setLookupName(name);
+            }}
+            className="flex h-[50px] items-center rounded-full bg-paper-3 pl-4 pr-[3px] focus-within:ring-2 focus-within:ring-brand"
+          >
+            <input
+              aria-label={t("lookup.label")}
+              aria-invalid={(lookupName && lookupFailed) || undefined}
+              placeholder={t("lookup.placeholder")}
+              value={lookupInput}
+              onChange={(event) => setLookupInput(event.target.value)}
+              autoComplete="off"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 sm:text-[14px]"
+            />
+            <button
+              type="submit"
+              disabled={Boolean(lookupName) && searching}
+              className="press h-11 shrink-0 rounded-full bg-paper-2 px-4 text-[13px] font-medium text-ink disabled:opacity-60"
+            >
+              {lookupName && searching
+                ? t("lookup.loading")
+                : t("lookup.submit")}
+            </button>
+          </form>
+          {lookupName && lookupFailed && (
+            <p role="alert" className="text-[13px] text-danger">
+              {t("lookup.notFound")}
+            </p>
+          )}
+
+          {source && (
             <div className="flex items-center gap-3 rounded-[18px] bg-paper-3 px-3 py-2.5">
               <ProfileFrame tier="none" size={40}>
                 <VocationAvatar
-                  vocation={accountCharacter.vocation}
-                  name={accountCharacter.name}
-                  photoUrl={accountCharacter.photoUrl}
+                  vocation={source.vocation}
+                  name={source.name}
+                  photoUrl={source.photoUrl}
                   size="fill"
                 />
               </ProfileFrame>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold text-ink">
-                  {accountCharacter.name}
+                  {source.name}
                 </span>
                 <span className="block text-[12px] text-ink-3">
                   {pace ? t("account.fromHistory") : t("account.noHistory")}
                 </span>
               </span>
-              {(myCharacters?.length ?? 0) > 1 && (
+              {!lookupName && (myCharacters?.length ?? 0) > 1 && (
                 <button
                   type="button"
                   onClick={() => setAccountIndex((i) => i + 1)}

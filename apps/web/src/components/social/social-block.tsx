@@ -4,9 +4,7 @@ import type { FeedEvent, SocialNetwork } from "@tibiarise/shared";
 import { Skeleton } from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Link } from "@/i18n/routing";
-import { track } from "@/lib/analytics";
 import { type AppLocale, formatCompact, formatNumber } from "@/lib/format";
 import { useSocialProfile } from "@/queries/social.queries";
 import { CharacterAvatar } from "./character-avatar";
@@ -100,29 +98,6 @@ export function SocialBlock({ name }: { name: string }) {
     if (response?.ok) setFollowing((await response.json()).following);
   };
 
-  const share = async () => {
-    const url = `${window.location.origin}${window.location.pathname}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ url, title: name });
-        track("share_action", {
-          surface: "character_profile",
-          action: "share",
-          outcome: "shared",
-        });
-      } else {
-        await navigator.clipboard.writeText(url);
-        toast.success(t("profile.copied"));
-        track("share_action", {
-          surface: "character_profile",
-          action: "copy_link",
-        });
-      }
-    } catch {
-      // Closing the share sheet is not an error.
-    }
-  };
-
   return (
     <section aria-label={t("profile.label")} className="flex flex-col gap-4">
       <div className={CARD}>
@@ -140,13 +115,6 @@ export function SocialBlock({ name }: { name: string }) {
             {t("profile.following", { count: data.following })}
           </Link>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={share}
-              className="inline-flex h-11 cursor-pointer items-center rounded-full bg-paper-4 px-5 text-[14px] text-ink"
-            >
-              {t("profile.share")}
-            </button>
             <FollowButton
               key={`${actor.active?.id}-${following}`}
               name={name}

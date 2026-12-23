@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompareCharacters } from "@/models/compare-characters.model";
 import { getCharacterData } from "./character-data.queries";
 
@@ -24,6 +24,7 @@ export const useCompareCharacters = ({
   firstCharacter,
   secondCharacter,
 }: UseCompareCharactersProps) => {
+  const queryClient = useQueryClient();
   return useQuery<CompareCharacters>({
     queryKey: [
       "compareCharacters",
@@ -37,6 +38,20 @@ export const useCompareCharacters = ({
       ),
     staleTime: 60 * 1000, // 1 minute
     enabled: !!firstCharacter && !!secondCharacter,
+    // Swapping sides asks for the same two characters: reuse what is loaded.
+    initialData: () => {
+      const swapped = queryClient.getQueryData<CompareCharacters>([
+        "compareCharacters",
+        secondCharacter?.toLowerCase(),
+        firstCharacter?.toLowerCase(),
+      ]);
+      return swapped
+        ? {
+            firstCharacter: swapped.secondCharacter,
+            secondCharacter: swapped.firstCharacter,
+          }
+        : undefined;
+    },
     retry: 1,
   });
 };

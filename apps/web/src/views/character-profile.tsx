@@ -9,6 +9,7 @@ import { CharacterProfitSection } from "@/components/characters/character-profit
 import { CharacterSide } from "@/components/characters/character-side";
 import { ExperienceTable } from "@/components/characters/character-table-experience";
 import { CompanionTimeline } from "@/components/characters/companion-timeline";
+import { InactiveCard } from "@/components/characters/inactive-card";
 import { ProfileHero } from "@/components/characters/profile-hero";
 import { ProgressTimeline } from "@/components/characters/progress-timeline";
 import { RiseCardSection } from "@/components/characters/rise-card-section";
@@ -16,6 +17,7 @@ import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { FaiscaNote } from "@/components/pet/faisca-note";
 import { ProfilePet } from "@/components/pet/profile-pet";
 import { SocialBlock } from "@/components/social/social-block";
+import { isInactive } from "@/domains/characters/inactivity";
 import type { PublicPet } from "@/domains/pet/pet-state";
 import { Link } from "@/i18n/routing";
 import type { CharacterData } from "@/models/character-data.model";
@@ -31,6 +33,7 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
   const t = useTranslations();
   const { data } = useGetCharacterData();
   const isTracked = (data?.experienceTable.length ?? 0) > 0;
+  const inactive = data ? isInactive(data) : false;
   // On this page the vocation colour replaces indigo as the accent.
   const accent = {
     "--voc": "var(--brand)",
@@ -49,7 +52,7 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
           </p>
           <FaiscaNote kind="tracking" />
           <Button asChild size="sm">
-            <Link href="/dashboard/characters">
+            <Link href="/dashboard?verify=1">
               {t("CharacterPage.untracked.trackButton")}
             </Link>
           </Button>
@@ -62,23 +65,24 @@ function CharacterPageBody({ pet }: { pet: PublicPet | null }) {
     <div className={PAGE_CLASS} style={accent}>
       <ProfileHero />
       <SocialBlock name={data?.character.name ?? ""} />
-      {pet && <ProfilePet pet={pet} />}
-      <CharacterKpis />
-      <AchievementsSection />
-      <RiseCardSection />
+      {inactive ? <InactiveCard /> : <CharacterKpis />}
 
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-          <ProgressTimeline />
+          {!inactive && <ProgressTimeline />}
           <ExperienceTable />
           <PartnershipCard placement="character-progress" />
-          {/* Fetched after mount and hidden when empty: keep them last so
-              they never push down content that is already on screen. */}
-          <CharacterProfitSection />
-          <CompanionTimeline />
         </div>
-        <CharacterSide />
+        <CharacterSide inactive={inactive} />
       </div>
+
+      <AchievementsSection />
+      <RiseCardSection />
+      {pet && <ProfilePet pet={pet} />}
+      {/* Fetched after mount and hidden when empty: keep them last so they
+          never push down content that is already on screen. */}
+      <CharacterProfitSection />
+      <CompanionTimeline />
     </div>
   );
 }

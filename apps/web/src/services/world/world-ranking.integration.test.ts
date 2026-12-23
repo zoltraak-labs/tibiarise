@@ -15,7 +15,9 @@ test("world ranking reads the stored table and falls back to the live query", {
 }, async () => {
   process.env.DATABASE_URL = testUrl;
   const { prisma, replaceWorldRanking } = await import("@tibiarise/database");
-  const { loadWorldRanking } = await import("./load-world-ranking");
+  const { loadAllWorldsRanking, loadWorldRanking } = await import(
+    "./load-world-ranking"
+  );
   const { addDays, closedSnapshotDateKey, serverSaveAt } = await import(
     "@tibiarise/shared"
   );
@@ -89,6 +91,37 @@ test("world ranking reads the stored table and falls back to the live query", {
       Object.keys(live.topGainers[0]),
     );
 
+    // "All worlds" merges the stored tables of the newest cycle only.
+    const row = (name: string, gained: bigint) => ({
+      characterId: `${name}-${character.id}`,
+      characterName: `${name} ${world}`,
+      vocation: "Druid",
+      world: `${world}-${name}`,
+      experienceGained: gained,
+      level: 150,
+    });
+    const huge = BigInt(10) ** BigInt(15);
+    for (const [name, gained, key] of [
+      ["low", huge, toKey],
+      ["high", huge * BigInt(2), toKey],
+      ["old", huge * BigInt(3), addDays(toKey, -1)],
+    ] as const) {
+      await replaceWorldRanking(prisma, {
+        world: `${world}-${name}`,
+        period: "daily",
+        toKey: key,
+        sourceUpdatedAt: null,
+        rows: [row(name, gained)],
+      });
+    }
+    const all = await loadAllWorldsRanking("daily");
+    assert.deepEqual(
+      all.topGainers
+        .filter((gainer) => gainer.world?.startsWith(world))
+        .map((gainer) => gainer.world),
+      [`${world}-high`, `${world}-low`, world],
+    );
+
     // A computed-but-empty ranking is not a reason to fall back.
     await replaceWorldRanking(prisma, {
       world,
@@ -100,8 +133,12 @@ test("world ranking reads the stored table and falls back to the live query", {
     const empty = await loadWorldRanking(world, "weekly");
     assert.equal(empty.topGainers.length, 0);
   } finally {
-    await prisma.worldRanking.deleteMany({ where: { world } });
-    await prisma.worldRankingRun.deleteMany({ where: { world } });
+    await prisma.worldRanking.deleteMany({
+      where: { world: { startsWith: world } },
+    });
+    await prisma.worldRankingRun.deleteMany({
+      where: { world: { startsWith: world } },
+    });
     await prisma.dailyExperience.deleteMany({ where: { world } });
     await prisma.character.deleteMany({ where: { world } });
     await prisma.$disconnect();

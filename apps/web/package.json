@@ -41,7 +41,6 @@
     "@tibiarise/shared": "*",
     "@tibiarise/ui": "*",
     "@vercel/blob": "^2.8.2",
-    "allo-font": "^1.2.5",
     "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",

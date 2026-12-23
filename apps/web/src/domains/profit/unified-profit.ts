@@ -91,6 +91,10 @@ export interface UnifiedProfitSummary {
   }>;
 }
 
+/** A sold drop is gold, not a hunt: it adds to totals, never to hunt counts. */
+export const isHunt = (entry: Pick<UnifiedProfitEntry, "type">) =>
+  entry.type !== "drop";
+
 const normalizeName = (name: string) => name.trim().toLowerCase();
 
 export function toDayKey(date: Date | string): string {
@@ -571,7 +575,7 @@ export function calculateUnifiedSummary(
       monthMap.set(month, (monthMap.get(month) ?? 0) + 1);
     }
 
-    if (!bestHunt || entry.netProfit > bestHunt.netProfit) {
+    if (isHunt(entry) && (!bestHunt || entry.netProfit > bestHunt.netProfit)) {
       bestHunt = entry;
     }
 

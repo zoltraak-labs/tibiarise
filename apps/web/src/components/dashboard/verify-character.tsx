@@ -6,7 +6,6 @@ import {
   CheckCircleIcon as CheckCircle,
   ClipboardIcon,
   SpinnerGapIcon as Loader2,
-  PlusIcon as Plus,
   UserCheckIcon as UserCheck,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,8 +23,6 @@ import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
-import { CharacterGrid } from "@/components/dashboard/character-grid";
 import { PendingVerifications } from "@/components/dashboard/pending-verifications";
 import { HatchResult, VerifyEggPanel } from "@/components/pet/verify-egg";
 import { HowToVerify } from "@/components/verify-characters/how-to-verify";
@@ -35,7 +32,6 @@ import { track } from "@/lib/analytics";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useGetCharacterDataByName } from "@/queries/character-data.queries";
-import { useGetUserCharacters } from "@/queries/user-data.query";
 import {
   PENDING_VERIFICATIONS_KEY,
   useCheckVerificationCode,
@@ -64,13 +60,23 @@ interface CharacterVerificationState {
   currentStep: number;
 }
 
-export const CharactersView: React.FC<{
-  openVerify?: boolean;
-  /** Prefills the existing verification name field. */
+/**
+ * Everything about proving a character is yours, on the overview: the codes
+ * still waiting for a check, the confirmation and the step-by-step dialog.
+ */
+export const VerifyCharacter: React.FC<{
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Fills the name field when the dialog is opened from a profile. */
   initialName?: string;
   /** The account's unhatched egg, when Riselings are on. */
   egg?: { species: PetSpecies; name: string | null } | null;
-}> = ({ openVerify = false, initialName = "", egg = null }) => {
+}> = ({
+  open: showVerificationForm,
+  onOpenChange: setShowVerificationForm,
+  initialName = "",
+  egg: currentEgg = null,
+}) => {
   const t = useTranslations("Dashboard.VerifyCharacterPage");
   const locale = useLocale() as AppLocale;
   const session = useSession();
@@ -87,25 +93,27 @@ export const CharactersView: React.FC<{
     });
 
   const [characterExistsModal, setCharacterExistsModal] = useState(false);
-  const [showVerificationForm, setShowVerificationForm] = useState(openVerify);
   const [copied, setCopied] = useState(false);
   const [hatch, setHatch] = useState<{ character: string } | null>(null);
   const router = useRouter();
 
-  // Drop ?verify=1 and ?name= once the dialog is open, so going back to this
-  // page doesn't open it again.
-  useEffect(() => {
-    if (openVerify) {
-      window.history.replaceState(null, "", window.location.pathname);
-    }
-  }, [openVerify]);
+  // The refresh after a verification brings the pet already hatched; the
+  // dialog keeps the egg it started with until it is closed.
+  const [startedEgg, setStartedEgg] = useState(currentEgg);
+  const egg = hatch ? startedEgg : currentEgg;
 
-  const {
-    data: verifiedCharacters,
-    isLoading: loadingCharacters,
-    isError: charactersError,
-    refetch: refetchCharacters,
-  } = useGetUserCharacters(session.data?.user?.email || "");
+  // A link with a name can arrive while the page is already open.
+  useEffect(() => {
+    if (!initialName) return;
+    setVerificationState((prev) => ({
+      ...prev,
+      characterName: initialName,
+      receivedCode: null,
+      isVerified: false,
+      error: null,
+      currentStep: 0,
+    }));
+  }, [initialName]);
 
   const email = session.data?.user?.email || "";
   const { data: pendingVerifications } = useGetPendingVerifications(!!email);
@@ -266,6 +274,7 @@ export const CharactersView: React.FC<{
       onSuccess: (data) => {
         if (egg && data?.hatched) {
           // Keep the dialog open: the egg hatches in front of the player.
+          setStartedEgg(egg);
           setHatch({
             character: (verificationState.characterName ?? "").trim(),
           });
@@ -281,8 +290,9 @@ export const CharactersView: React.FC<{
           isCodeRequesting: false,
         });
         if (!(egg && data?.hatched)) setShowVerificationForm(false); // Hide the form after successful verification
-        // The server just linked the verified character to this user; refetch
-        // immediately instead of waiting for a window focus refetch.
+        // The server just linked the verified character to this user: read the
+        // overview again, and the lists that other pages keep.
+        router.refresh();
         queryClient.invalidateQueries({
           queryKey: ["user", session.data?.user?.email || "", "characters"],
         });
@@ -326,32 +336,7 @@ export const CharactersView: React.FC<{
     step === 0 ? "firstStep" : step === 1 ? "secondStep" : "thirdStep";
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-8">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 px-1 pt-2">
-        <div className="min-w-0">
-          <h1
-            className="font-display text-[clamp(34px,6vw,46px)] font-semibold leading-[1.1] tracking-[-0.025em] text-ink"
-            style={DISPLAY_FONT}
-          >
-            {t("list.title")}
-          </h1>
-          <p className="mt-1 text-ink-2">
-            {t("list.verifiedCount", {
-              count: verifiedCharacters?.length ?? 0,
-            })}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowVerificationForm(true)}
-          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-[#0d0e10] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          <Plus className="size-3.5" aria-hidden="true" />
-          {t("list.add")}
-        </button>
-      </header>
-
+    <>
       {/* Persistent post-verify confirmation with next steps */}
       {verificationState.isVerified && verificationState.characterName && (
         <div
@@ -381,32 +366,6 @@ export const CharactersView: React.FC<{
             </Link>
           </div>
         </div>
-      )}
-
-      {/* Grid */}
-      {!loadingCharacters && charactersError ? (
-        <div
-          role="alert"
-          className="flex flex-col justify-between gap-3 rounded-[24px] bg-paper-2 px-5 py-4 shadow-[var(--shadow)] sm:flex-row sm:items-center"
-        >
-          <p className="flex items-center gap-2.5 text-[14px] text-danger">
-            <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
-            {t("errors.loadFailed")}
-          </p>
-          <button
-            type="button"
-            className={SECONDARY_BUTTON}
-            onClick={() => refetchCharacters()}
-          >
-            {t("buttons.retry")}
-          </button>
-        </div>
-      ) : (
-        <CharacterGrid
-          characters={verifiedCharacters ?? []}
-          loading={loadingCharacters}
-          onAdd={() => setShowVerificationForm(true)}
-        />
       )}
 
       <PendingVerifications items={pendingVerifications ?? []} email={email} />
@@ -441,7 +400,7 @@ export const CharactersView: React.FC<{
                 character={hatch.character}
                 onContinue={() => {
                   setShowVerificationForm(false);
-                  router.push("/dashboard");
+                  setHatch(null);
                 }}
               />
             )}
@@ -702,6 +661,6 @@ export const CharactersView: React.FC<{
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </>
   );
 };

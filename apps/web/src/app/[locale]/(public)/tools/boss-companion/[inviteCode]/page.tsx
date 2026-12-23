@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { projectBossRoom } from "@/domains/boss-room";
+import { BOSS_TIMERS_ENABLED } from "@/domains/boss-room/flag";
+import { redirect } from "@/i18n/routing";
 import { prisma } from "@/lib/db";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import { getSeoContractBossRoom } from "@/lib/seo-contract-fixtures";
@@ -34,7 +36,8 @@ export async function generateMetadata({
 }
 
 export default async function BossRoomPage({ params }: PageProps) {
-  const { inviteCode } = await params;
+  const { inviteCode, locale } = await params;
+  if (!BOSS_TIMERS_ENABLED) redirect({ href: "/tools", locale });
 
   // Pre-load the boss room to avoid loading spinners on client
   const fixtureRoom = getSeoContractBossRoom(inviteCode);
