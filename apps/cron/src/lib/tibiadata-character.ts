@@ -7,7 +7,7 @@ import {
 } from "./request-policy";
 
 const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
 
 export function positiveInteger(name: string, fallback: number): number {
   const configured = Number.parseInt(process.env[name] ?? "", 10);

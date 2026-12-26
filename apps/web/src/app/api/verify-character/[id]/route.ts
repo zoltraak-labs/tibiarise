@@ -19,7 +19,7 @@ export const maxDuration = 30;
 const ROUTE_PATH = "/api/verify-character/[id]";
 
 const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
 
 // The /character response as TibiaData sends it: account_information sits
 // next to the character, inside the top-level `character` object.

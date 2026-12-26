@@ -29,7 +29,7 @@ import { characterImageUrl } from "@/services/character-images/storage";
 import { characterTag } from "./character-cache";
 
 const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
 const PAGE_SIZE = 30;
 
 type ImageRow = { id: string; kind: "avatar" | "banner"; url: string | null };
