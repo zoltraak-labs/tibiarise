@@ -7,6 +7,7 @@ import {
   isFinalObservation,
   isProvisionalSnapshot,
   lastServerSaveDay,
+  liveLevelDateKey,
   nextServerSave,
   playedDay,
   serverSaveAt,
@@ -145,4 +146,13 @@ test("a cycle counts as closed once its final refresh can exist", () => {
     closedSnapshotDateKey(new Date("2026-10-28T10:00:00Z")),
     "2026-10-28",
   );
+});
+
+test("live levels switch cycles at save, without the highscore delay", () => {
+  for (const day of ["2026-03-29", "2026-10-25", "2026-12-31"]) {
+    const save = serverSaveAt(day);
+    assert.equal(liveLevelDateKey(new Date(+save - 1)), day);
+    assert.equal(liveLevelDateKey(save), addDays(day, 1));
+    assert.equal(snapshotDateKey(save), day);
+  }
 });

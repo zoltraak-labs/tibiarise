@@ -110,9 +110,15 @@ export function lastServerSaveDay(at: Date): string {
   return local.hour < SERVER_SAVE_HOUR ? addDays(today, -1) : today;
 }
 
+/** Live levels describe the open cycle even in the first hour after save.
+ * Unlike highscore refreshes they never belong to the previous cycle. */
+export function liveLevelDateKey(observedAt: Date): string {
+  return addDays(lastServerSaveDay(observedAt), 1);
+}
+
 /** The first server save strictly after `now`. */
 export function nextServerSave(now: Date = new Date()): Date {
-  return serverSaveAt(addDays(lastServerSaveDay(now), 1));
+  return serverSaveAt(liveLevelDateKey(now));
 }
 
 /**
