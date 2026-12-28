@@ -243,6 +243,11 @@ model ProfitEntry {
     /// Identifies a solo Hunt Analyser session the companion saved, so the
     /// same copy saves once. Null for entries made on the site.
     sessionKey     String?
+    /// Level around the day of the hunt, from the highscores or TibiaData.
+    /// Null when it was not known, and on entries created before it was stored.
+    characterLevel    Int?
+    /// Vocation when the entry was saved. Null on entries created before it was stored.
+    characterVocation String?
     character      Character @relation(fields: [characterId], references: [id])
 
     @@unique([characterId, sessionKey])
