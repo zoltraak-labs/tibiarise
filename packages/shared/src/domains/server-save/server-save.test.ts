@@ -137,17 +137,6 @@ test("the first refresh after server save closes the cycle", () => {
   assert.equal(snapshotDateKey(new Date("2026-07-15T09:40:00Z")), "2026-07-16");
 });
 
-test("a cycle counts as closed once its final refresh can exist", () => {
-  assert.equal(
-    closedSnapshotDateKey(new Date("2026-10-28T09:30:00Z")),
-    "2026-10-27",
-  );
-  assert.equal(
-    closedSnapshotDateKey(new Date("2026-10-28T10:00:00Z")),
-    "2026-10-28",
-  );
-});
-
 test("comparison weeks roll on Monday after closure, including New Year", () => {
   const full = {
     weekStart: "2026-12-27",
@@ -172,4 +161,15 @@ test("a complete played week spans seven calendar days across either DST switch"
       addDays(sunday, -1),
     );
   }
+});
+
+test("a cycle counts as closed once its final refresh can exist", () => {
+  assert.equal(
+    closedSnapshotDateKey(new Date("2026-10-28T09:30:00Z")),
+    "2026-10-27",
+  );
+  assert.equal(
+    closedSnapshotDateKey(new Date("2026-10-28T10:00:00Z")),
+    "2026-10-28",
+  );
 });
