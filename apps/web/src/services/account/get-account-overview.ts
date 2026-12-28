@@ -77,17 +77,14 @@ const EMPTY_OVERVIEW: Omit<AccountOverview, "riselings"> = {
  * Everything the "Minha conta" overview shows, for the signed-in user.
  * Character numbers come from the same cached profile the public page uses.
  */
-export async function getAccountOverview(
-  onVisit?: (userId: string) => void,
-): Promise<AccountOverview> {
+export async function getAccountOverview(): Promise<AccountOverview> {
   const riselings = isRiselingsEnabled();
-  const overview = await loadOverview(riselings, onVisit);
+  const overview = await loadOverview(riselings);
   return { ...overview, riselings };
 }
 
 async function loadOverview(
   riselings: boolean,
-  onVisit?: (userId: string) => void,
 ): Promise<Omit<AccountOverview, "riselings">> {
   const session = await auth();
   if (!session?.user?.email) return EMPTY_OVERVIEW;
@@ -102,7 +99,6 @@ async function loadOverview(
     },
   });
   if (!user) return EMPTY_OVERVIEW;
-  onVisit?.(user.id);
 
   const [characters, profit, parties, pairedDevices, overlayConfigs] =
     await Promise.all([

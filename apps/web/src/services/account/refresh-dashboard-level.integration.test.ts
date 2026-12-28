@@ -26,6 +26,13 @@ test("dashboard visits share the interval across tabs, failures and level drops"
   let calls = 0;
   t.mock.method(globalThis, "fetch", async () => {
     calls++;
+    if (calls === 4) {
+      // Ownership lapses while the old owner's HTTP request is in flight.
+      await prisma.character.update({
+        where: { name: world },
+        data: { verified: false, userId: null, verifiedAt: null },
+      });
+    }
     if (calls === 2) return new Response(null, { status: 503 });
     return Response.json({
       character: { character: { name: world, world, level: 100 - calls } },
@@ -82,10 +89,18 @@ test("dashboard visits share the interval across tabs, failures and level drops"
     await visit();
     assert.equal(calls, 3);
     assert.deepEqual(await history(), [{ level: 97, dateKey }]);
+    t.mock.timers.tick(5 * 60_000);
+    await visit();
+    assert.equal(calls, 4);
+    assert.deepEqual(await history(), [{ level: 97, dateKey }]);
+    await prisma.character.update({
+      where: { id: char.id },
+      data: { verified: true, userId: user.id, verifiedAt: new Date() },
+    });
     await snapshot(char.id);
     t.mock.timers.tick(5 * 60_000);
     await visit();
-    assert.equal(calls, 3);
+    assert.equal(calls, 4);
   } finally {
     if (previous === undefined) delete process.env.TRACK_VISIT_INTERVAL_MINUTES;
     else process.env.TRACK_VISIT_INTERVAL_MINUTES = previous;
