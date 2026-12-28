@@ -22,9 +22,6 @@ model Character {
     user            User?             @relation(fields: [userId], references: [id])
     dailyExperience DailyExperience[]
     dailyLevels     DailyCharacterLevel[]
-    /// Attempts include failures and never stand in for an observation.
-    levelVisitAttemptAt DateTime?
-    levelCronAttemptAt  DateTime?
     PartyMember     PartyMember[]
     profitHistory   ProfitEntry[]
     formerNames     String[]          @default([])
@@ -52,6 +49,9 @@ model Character {
     verificationAccountCreated String?
     /// Last time the ownership cron re-checked this character on TibiaData.
     ownershipCheckedAt         DateTime?
+    /// Attempts include failures and never stand in for an observation.
+    levelVisitAttemptAt        DateTime?
+    levelCronAttemptAt         DateTime?
     /// Owner whose verification lapsed because a sale was detected.
     lapsedOwnerId              String?
     /// Who owned the character before the current owner claimed it. Their

@@ -82,14 +82,23 @@ export async function checkCharacterOwnership(): Promise<{
       // Prefer requests already due for ownership. Rotate the rest by
       // oldest attempt, counting failed attempts against today's limit.
       const targets = await prisma.$queryRaw<typeof batch>`
-        SELECT c.id,c.name,c.world,c."verifiedAt",c."userId",c."lastTradedFlag",c."verificationAccountCreated"
+        SELECT c.id, c.name, c.world, c."verifiedAt", c."userId",
+               c."lastTradedFlag", c."verificationAccountCreated"
         FROM "Character" c
         WHERE ${outsideHighscore(key)}
           AND (c."levelCronAttemptAt" IS NULL OR c."levelCronAttemptAt" < ${save})
-          AND NOT EXISTS (SELECT FROM "DailyCharacterLevel" WHERE "characterId"=c.id AND "dateKey"=${key})
+          AND NOT EXISTS (
+            SELECT FROM "DailyCharacterLevel"
+            WHERE "characterId" = c.id AND "dateKey" = ${key}
+          )
         ORDER BY (c.id = ANY(${batch.map((c) => c.id)}::text[])) DESC,
-          c."levelCronAttemptAt" NULLS FIRST, c.id
-        LIMIT GREATEST(0, ${limit} - (SELECT count(*) FROM "Character" WHERE "levelCronAttemptAt" >= ${save}))`;
+                 c."levelCronAttemptAt" NULLS FIRST,
+                 c.id
+        LIMIT GREATEST(0, ${limit} - (
+          SELECT count(*)
+          FROM "Character"
+          WHERE "levelCronAttemptAt" >= ${save}
+        ))`;
       for (const c of targets) {
         queue.set(c.id, c);
         tracking.add(c.id);
@@ -103,14 +112,18 @@ export async function checkCharacterOwnership(): Promise<{
       let track =
         tracking.has(character.id) && liveLevelDateKey(attempt) === key;
       if (track) {
-        track =
-          (await prisma.$executeRaw`
-          UPDATE "Character" c SET "levelCronAttemptAt"=${attempt}
-          WHERE c.id=${character.id} AND c."userId"=${ownerId}
+        const updated = await prisma.$executeRaw`
+          UPDATE "Character" c
+          SET "levelCronAttemptAt" = ${attempt}
+          WHERE c.id = ${character.id}
+            AND c."userId" = ${ownerId}
             AND (c."levelCronAttemptAt" IS NULL OR c."levelCronAttemptAt" < ${save})
             AND ${outsideHighscore(key)}
-            AND NOT EXISTS (SELECT FROM "DailyCharacterLevel" WHERE "characterId"=c.id AND "dateKey"=${key})`) ===
-          1;
+            AND NOT EXISTS (
+              SELECT FROM "DailyCharacterLevel"
+              WHERE "characterId" = c.id AND "dateKey" = ${key}
+            )`;
+        track = updated === 1;
       }
       if (
         !track &&

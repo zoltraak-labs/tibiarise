@@ -128,15 +128,23 @@ export async function mergeCharacterRows(input: {
 
     // Preserve throttling and move only the latest level per cycle.
     await tx.$executeRaw`
-      UPDATE "Character" s SET
-        "levelVisitAttemptAt"=GREATEST(s."levelVisitAttemptAt",a."levelVisitAttemptAt"),
-        "levelCronAttemptAt"=GREATEST(s."levelCronAttemptAt",a."levelCronAttemptAt")
-      FROM "Character" a WHERE s.id=${survivor.id} AND a.id=${absorbed.id}`;
+      UPDATE "Character" s
+      SET "levelVisitAttemptAt" = GREATEST(s."levelVisitAttemptAt", a."levelVisitAttemptAt"),
+          "levelCronAttemptAt" = GREATEST(s."levelCronAttemptAt", a."levelCronAttemptAt")
+      FROM "Character" a
+      WHERE s.id = ${survivor.id}
+        AND a.id = ${absorbed.id}`;
+    // On a tie, keep the survivor's observation.
     await tx.$executeRaw`
-      DELETE FROM "DailyCharacterLevel" l USING "DailyCharacterLevel" s, "DailyCharacterLevel" a
-      WHERE s."characterId"=${survivor.id} AND a."characterId"=${absorbed.id}
-        AND s."dateKey"=a."dateKey"
-        AND l.id=CASE WHEN a."observedAt">s."observedAt" THEN s.id ELSE a.id END`;
+      DELETE FROM "DailyCharacterLevel" losing
+      USING "DailyCharacterLevel" s, "DailyCharacterLevel" a
+      WHERE s."characterId" = ${survivor.id}
+        AND a."characterId" = ${absorbed.id}
+        AND s."dateKey" = a."dateKey"
+        AND losing.id = CASE
+          WHEN a."observedAt" > s."observedAt" THEN s.id
+          ELSE a.id
+        END`;
     await tx.dailyCharacterLevel.updateMany({
       where: { characterId: absorbed.id },
       data: { characterId: survivor.id },

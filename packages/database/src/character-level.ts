@@ -11,9 +11,17 @@ export type LevelTarget = {
 
 // A missing character only means something once this world has data.
 export function outsideHighscore(key: string) {
-  return Prisma.sql`c.verified AND c."userId" IS NOT NULL
-    AND EXISTS (SELECT FROM "DailyExperience" WHERE world=c.world AND "dateKey"=${key})
-    AND NOT EXISTS (SELECT FROM "DailyExperience" WHERE "characterId"=c.id AND "dateKey"=${key})`;
+  return Prisma.sql`
+    c.verified
+    AND c."userId" IS NOT NULL
+    AND EXISTS (
+      SELECT FROM "DailyExperience"
+      WHERE world = c.world AND "dateKey" = ${key}
+    )
+    AND NOT EXISTS (
+      SELECT FROM "DailyExperience"
+      WHERE "characterId" = c.id AND "dateKey" = ${key}
+    )`;
 }
 
 export async function recordLevel(
@@ -39,14 +47,19 @@ export async function recordLevel(
     source === "cron"
       ? Prisma.sql`DO NOTHING`
       : Prisma.sql`
-    DO UPDATE SET level=excluded.level, "observedAt"=excluded."observedAt"
-    WHERE "DailyCharacterLevel"."observedAt" < excluded."observedAt"`;
+          DO UPDATE SET
+            level = excluded.level,
+            "observedAt" = excluded."observedAt"
+          WHERE "DailyCharacterLevel"."observedAt" < excluded."observedAt"`;
   await prisma.$executeRaw`
-    INSERT INTO "DailyCharacterLevel" (id,"characterId","dateKey",level,"observedAt")
+    INSERT INTO "DailyCharacterLevel" (id, "characterId", "dateKey", level, "observedAt")
     SELECT ${randomUUID()}, c.id, ${key}, ${current.level}, ${observedAt}
-    FROM "Character" c WHERE c.id=${target.id} AND c.name=${target.name}
-      AND c.world=${target.world} AND c."userId"=${target.userId}
+    FROM "Character" c
+    WHERE c.id = ${target.id}
+      AND c.name = ${target.name}
+      AND c.world = ${target.world}
+      AND c."userId" = ${target.userId}
       AND c."verifiedAt" IS NOT DISTINCT FROM ${target.verifiedAt}::timestamp
       AND ${outsideHighscore(key)}
-    ON CONFLICT ("characterId","dateKey") ${conflict}`;
+    ON CONFLICT ("characterId", "dateKey") ${conflict}`;
 }

@@ -18,14 +18,23 @@ export async function refreshDashboardLevel(userId: string) {
     // PostgreSQL rechecks the cutoff after waiting for a concurrent UPDATE.
     // Commit before HTTP so even timeouts consume the interval.
     const [target] = await prisma.$queryRaw<LevelTarget[]>`
-      UPDATE "Character" t SET "levelVisitAttemptAt"=${now}
-      WHERE t.id=(
-        SELECT c.id FROM "Character" c
-        WHERE c."userId"=${userId} AND ${outsideHighscore(key)}
-        ORDER BY c."updatedAt" DESC, c.id LIMIT 1
-      ) AND t.verified AND t."userId"=${userId}
-        AND (t."levelVisitAttemptAt" IS NULL OR t."levelVisitAttemptAt" <= ${new Date(+now - interval)})
-      RETURNING t.id,t.name,t.world,t."userId",t."verifiedAt"`;
+      UPDATE "Character" t
+      SET "levelVisitAttemptAt" = ${now}
+      WHERE t.id = (
+        SELECT c.id
+        FROM "Character" c
+        WHERE c."userId" = ${userId}
+          AND ${outsideHighscore(key)}
+        ORDER BY c."updatedAt" DESC, c.id
+        LIMIT 1
+      )
+        AND t.verified
+        AND t."userId" = ${userId}
+        AND (
+          t."levelVisitAttemptAt" IS NULL
+          OR t."levelVisitAttemptAt" <= ${new Date(+now - interval)}
+        )
+      RETURNING t.id, t.name, t.world, t."userId", t."verifiedAt"`;
     if (!target) return;
     const response = await fetch(
       tibiaDataEndpoint.character(target.name, process.env.TIBIA_DATA_API_URL),
