@@ -104,7 +104,7 @@ async function loadOverview(
     await Promise.all([
       prisma.character.findMany({
         where: { userId: user.id },
-        orderBy: { updatedAt: "desc" },
+        orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       }),
       prisma.profitEntry.aggregate({
         where: { character: { userId: user.id } },
