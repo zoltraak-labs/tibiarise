@@ -45,9 +45,8 @@ const scheduler = new RequestScheduler(
  */
 export async function fetchCharacter(
   name: string,
-  retries = MAX_RETRIES,
 ): Promise<UpstreamCharacter | null | "failed"> {
-  for (let attempt = 0; attempt <= retries; attempt++) {
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
       const response = await scheduler.run(() =>
         fetch(tibiaDataEndpoint.character(name, TIBIA_DATA_API_URL), {
@@ -68,7 +67,7 @@ export async function fetchCharacter(
       const upstream = body.character;
       return upstream?.character?.name ? (upstream as UpstreamCharacter) : null;
     } catch (error) {
-      if (attempt === retries || !isRetryableRequestError(error)) {
+      if (attempt === MAX_RETRIES || !isRetryableRequestError(error)) {
         console.error(
           `Character lookup for ${name} failed:`,
           error instanceof Error ? error.message : error,

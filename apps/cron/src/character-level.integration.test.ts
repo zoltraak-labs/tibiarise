@@ -23,14 +23,23 @@ test("ownership shares one lookup, respects coverage, daily cap and gaps", {
   const now = new Date("2026-12-28T12:00:00Z");
   t.mock.timers.enable({ apis: ["Date"], now });
   const calls: string[] = [];
-  let fail = false;
+  let failingName: string | undefined;
+  let soldName: string | undefined;
   t.mock.method(globalThis, "fetch", async (url: string) => {
     const name = decodeURIComponent(url.split("/").at(-1) ?? "");
     calls.push(name);
     t.mock.timers.tick(1000);
-    return fail
-      ? new Response(null, { status: 404 })
-      : Response.json({ character: { character: { name, world, level: 42 } } });
+    const traded = name === soldName;
+    const firstAttempt = calls.filter((call) => call === name).length === 1;
+    if (name === failingName || (traded && firstAttempt)) {
+      return new Response(null, {
+        status: 500,
+        headers: { "Retry-After": "0" },
+      });
+    }
+    return Response.json({
+      character: { character: { name, world, level: 42, traded } },
+    });
   });
   try {
     const make = (id: string, w = world) =>
@@ -61,12 +70,15 @@ test("ownership shares one lookup, respects coverage, daily cap and gaps", {
         },
       });
     await snapshot(ranked.id);
-    const run = async (limit: number) => {
+    const run = async (limit?: number) => {
       calls.length = 0;
-      process.env.TRACK_DAILY_LIMIT = String(limit);
+      if (limit === undefined) delete process.env.TRACK_DAILY_LIMIT;
+      else process.env.TRACK_DAILY_LIMIT = String(limit);
       const result = await checkCharacterOwnership();
       assert.ok(result.success, result.message);
-      assert.equal(calls.length, 4);
+      assert.equal(result.failed, failingName ? 1 : 0);
+      assert.equal(result.lapsed, soldName ? 1 : 0);
+      assert.equal(calls.length, failingName ? 7 : soldName ? 5 : 4);
       assert.equal(new Set(calls).size, 4);
     };
     const history = () =>
@@ -74,6 +86,8 @@ test("ownership shares one lookup, respects coverage, daily cap and gaps", {
         where: { character: { userId: owner.id } },
         select: { characterId: true, dateKey: true, level: true },
       });
+    await run();
+    assert.deepEqual(await history(), []);
     await run(0);
     assert.deepEqual(await history(), []);
     await run(1);
@@ -86,16 +100,39 @@ test("ownership shares one lookup, respects coverage, daily cap and gaps", {
     assert.deepEqual(await history(), first);
     t.mock.timers.tick(86400000);
     await snapshot(ranked.id);
-    fail = true;
-    await run(10);
-    fail = false;
-    await run(10);
+    // Only one character is eligible. Four attempts consume one daily slot.
+    await snapshot(two.id);
+    failingName = one.name;
+    await run(1);
+    assert.equal(calls.filter((name) => name === one.name).length, 4);
+    assert.deepEqual(await history(), first);
+    failingName = undefined;
+    await run(1);
     assert.deepEqual(await history(), first);
     assert.equal(
       await prisma.dailyExperience.count({
         where: { character: { userId: owner.id } },
       }),
-      3,
+      4,
+    );
+
+    // A transient error must not prevent ownership from detecting a sale.
+    t.mock.timers.tick(86400000);
+    await snapshot(ranked.id);
+    await snapshot(two.id);
+    soldName = one.name;
+    await run(1);
+    const sold = await prisma.character.findUniqueOrThrow({
+      where: { id: one.id },
+    });
+    assert.equal(sold.userId, null);
+    assert.equal(sold.verified, false);
+    assert.equal(sold.lapsedOwnerId, owner.id);
+    assert.equal(
+      await prisma.dailyCharacterLevel.count({
+        where: { characterId: one.id },
+      }),
+      1,
     );
   } finally {
     if (original === undefined) delete process.env.TRACK_DAILY_LIMIT;
@@ -103,7 +140,9 @@ test("ownership shares one lookup, respects coverage, daily cap and gaps", {
     await prisma.dailyExperience.deleteMany({
       where: { character: { userId: owner.id } },
     });
-    await prisma.character.deleteMany({ where: { userId: owner.id } });
+    await prisma.character.deleteMany({
+      where: { world: { in: [world, `${world}-empty`] } },
+    });
     await prisma.user.delete({ where: { id: owner.id } });
   }
 });

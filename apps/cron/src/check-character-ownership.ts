@@ -119,10 +119,7 @@ export async function checkCharacterOwnership(): Promise<{
       )
         continue;
 
-      const upstream = await fetchCharacter(
-        character.name,
-        track ? 0 : undefined,
-      );
+      const upstream = await fetchCharacter(character.name);
       const observedAt = new Date();
       if (upstream === "failed") {
         failed++;
