@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { computeWeeklyRange } from "./weekly-range";
 
 const url = process.env.TEST_DATABASE_URL;
 if (url && !new URL(url).pathname.toLowerCase().includes("test"))
@@ -11,6 +10,7 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
   skip: !url,
 }, async () => {
   process.env.DATABASE_URL = url;
+  const { computeWeeklyRange } = await import("./weekly-range");
   const { prisma } = await import("@tibiarise/database");
   const world = randomUUID();
   const now = new Date("2026-12-28T10:30:00Z");
@@ -18,6 +18,9 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
     asOfKey = "2026-12-28";
   const ids = Array.from({ length: 101 }, () => randomUUID());
   const target = ids[0];
+  const user = await prisma.user.create({
+    data: { email: `${world}@example.test` },
+  });
   const read = () =>
     prisma.weeklyCharacterRange.findUniqueOrThrow({
       where: { characterId_weekStart: { characterId: target, weekStart } },
@@ -25,7 +28,9 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
     });
   try {
     await prisma.character.createMany({
-      data: ids.map((id) => ({
+      data: ids.map((id, i) => ({
+        verified: i === 0 || i === 1 || i === 100,
+        userId: i === 0 || i === 2 || i === 100 ? user.id : null,
         id,
         name: id,
         world,
@@ -63,11 +68,27 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
     });
     assert.deepEqual(await computeWeeklyRange([world], now), {
       published: true,
-      count: 100,
+      count: 1,
     });
     const row = await read();
     assert.equal(row.weeklyXp, 50n);
     assert.equal(row.level, 100);
+    assert.deepEqual(
+      row.neighbours.map((n) => n.weeklyXp),
+      [49n, 48n],
+    );
+    assert.equal(
+      await prisma.weeklyCharacterRange.count({ where: { weekStart } }),
+      1,
+    );
+    await prisma.character.update({
+      where: { id: ids[2] },
+      data: { verified: true },
+    });
+    assert.equal(
+      await prisma.weeklyCharacterRange.count({ where: { weekStart } }),
+      1,
+    );
     assert.equal(row.cohortSize, 100);
     assert.equal(row.position, 1);
     assert.equal(row.percentile, 0.01);
@@ -96,7 +117,7 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
       false,
     );
     assert.deepEqual(await read(), row);
-    assert.equal((await computeWeeklyRange([world], later)).count, 99);
+    assert.equal((await computeWeeklyRange([world], later)).count, 2);
     const updated = await read();
     assert.equal(updated.insufficient, true);
     assert.equal(updated.position, null);
@@ -108,6 +129,7 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
   } finally {
     await prisma.dailyExperience.deleteMany({ where: { world } });
     await prisma.character.deleteMany({ where: { world } });
+    await prisma.user.delete({ where: { id: user.id } });
     await prisma.$disconnect();
   }
 });
@@ -154,13 +176,35 @@ test("rename preserves weekly rows, redirects incoming slots and removes duplica
     });
     await prisma.weeklyRangeNeighbour.createMany({
       data: [
-        { weekStart, characterId: a, slot: 1, neighbourId: b, position: 11 },
-        { weekStart, characterId: c, slot: -1, neighbourId: b, position: 9 },
-        { weekStart, characterId: c, slot: -2, neighbourId: a, position: 8 },
+        {
+          weekStart,
+          characterId: a,
+          slot: 1,
+          weeklyXp: 20n,
+          neighbourId: b,
+          position: 11,
+        },
+        {
+          weekStart,
+          characterId: c,
+          slot: -1,
+          weeklyXp: 20n,
+          neighbourId: b,
+          position: 9,
+        },
+        {
+          weekStart,
+          characterId: c,
+          slot: -2,
+          weeklyXp: 10n,
+          neighbourId: a,
+          position: 8,
+        },
         {
           weekStart: "2026-12-20",
           characterId: b,
           slot: 1,
+          weeklyXp: 30n,
           neighbourId: c,
           position: 11,
         },
@@ -184,6 +228,7 @@ test("rename preserves weekly rows, redirects incoming slots and removes duplica
     );
     assert.equal(history[0].neighbours.length, 0);
     assert.equal(history[1].neighbours[0].neighbourId, c);
+    assert.equal(history[1].neighbours[0].weeklyXp, 30n);
     const nearby = await prisma.weeklyRangeNeighbour.findMany({
       where: { characterId: c },
     });

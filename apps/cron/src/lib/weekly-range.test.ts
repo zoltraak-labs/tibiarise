@@ -5,10 +5,11 @@ import { weeklyRanks } from "./weekly-range";
 const marks = (n: number) =>
   Array.from({ length: n }, (_, i) => ({
     characterId: String(i).padStart(3, "0"),
-    group: "regular|knight",
-    wideGroup: "regular",
+    vocation: "knight",
+    eligible: true,
+    family: "regular",
     level: 100,
-    value: BigInt(49 - i),
+    weeklyXp: BigInt(49 - i),
   }));
 
 test("99 is insufficient, 100 includes zero and losses with positions only below halfway", () => {
@@ -22,23 +23,23 @@ test("99 is insufficient, 100 includes zero and losses with positions only below
   assert.equal(rows[50].percentile, null);
   assert.equal(rows[99].position, 100);
   assert.deepEqual(
-    rows[0].neighbours.map((n) => n.index),
+    rows[0].neighbours.map((n) => Number(n.neighbourId)),
     [1, 2],
   );
   assert.deepEqual(
-    rows[99].neighbours.map((n) => n.index),
+    rows[99].neighbours.map((n) => Number(n.neighbourId)),
     [97, 98],
   );
   assert.deepEqual(
-    rows[50].neighbours.map((n) => n.index),
+    rows[50].neighbours.map((n) => Number(n.neighbourId)),
     [48, 49, 51, 52],
   );
 });
 
 test("equal XP shares position without losing distinct neighbours or bigint precision", () => {
   const data = marks(100);
-  data[0].value = 9007199254740993n;
-  data[1].value = data[2].value = 9007199254740992n;
+  data[0].weeklyXp = 9007199254740993n;
+  data[1].weeklyXp = data[2].weeklyXp = 9007199254740992n;
   const rows = weeklyRanks(data);
   assert.deepEqual(
     rows.slice(0, 4).map((r) => r.position),
@@ -58,8 +59,26 @@ test("widen by level then vocation, never across PvP families", () => {
   const data = marks(100);
   data[99].level = 120;
   assert.equal(weeklyRanks(data)[0].bandPct, 20);
-  data[99].group = "regular|monk";
+  data[99].vocation = "monk";
   assert.equal(weeklyRanks(data)[0].anyVocation, true);
-  data[99].wideGroup = "hardcore";
+  data[99].family = "hardcore";
   assert.equal(weeklyRanks(data)[0].insufficient, true);
+});
+
+test("only eligible targets get rows and the entire cohort supplies neighbour XP", () => {
+  const data = marks(100);
+  for (const [i, m] of data.entries()) m.eligible = i === 50;
+  data[0].weeklyXp = 10n ** 18n;
+  data[99].weeklyXp = -(10n ** 18n);
+  const rows = weeklyRanks(data);
+  assert.equal(rows.length, 1);
+  const [row] = rows;
+  assert.equal(row.position, 51);
+  assert.equal(row.cohortSize, 100);
+  assert.deepEqual(
+    row.neighbours.map((n) => n.weeklyXp),
+    [1n, 0n, -2n, -3n],
+  );
+  data[50].eligible = false;
+  assert.deepEqual(weeklyRanks(data), []);
 });

@@ -750,6 +750,7 @@ model WeeklyRangeNeighbour {
     /// -2 and -1 ahead, 1 and 2 behind, in the target's own cohort.
     slot        Int
     neighbourId String
+    weeklyXp    BigInt
     position    Int
     range       WeeklyCharacterRange @relation(fields: [characterId, weekStart], references: [characterId, weekStart], onDelete: Cascade, onUpdate: Cascade)
     neighbour   Character @relation(fields: [neighbourId], references: [id], onDelete: Cascade)

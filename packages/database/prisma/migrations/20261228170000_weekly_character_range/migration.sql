@@ -20,6 +20,7 @@ CREATE TABLE "WeeklyRangeNeighbour" (
   "weekStart" TEXT NOT NULL,
   slot INTEGER NOT NULL CHECK (slot IN (-2,-1,1,2)),
   "neighbourId" TEXT NOT NULL REFERENCES "Character"(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  "weeklyXp" BIGINT NOT NULL,
   position INTEGER NOT NULL,
   PRIMARY KEY ("characterId","weekStart",slot),
   FOREIGN KEY ("characterId","weekStart") REFERENCES "WeeklyCharacterRange" ("characterId","weekStart") ON DELETE CASCADE ON UPDATE CASCADE
