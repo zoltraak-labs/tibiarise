@@ -85,6 +85,22 @@ test("merge-duplicates joins the rows of one character and survives re-runs", {
         },
       });
 
+      await prisma.dailyCharacterLevel.createMany({
+        data: [
+          {
+            characterId: owned.id,
+            dateKey: day(1),
+            level: 9,
+            observedAt: new Date(day(1)),
+          },
+          {
+            characterId: cron.id,
+            dateKey: day(1),
+            level: 8,
+            observedAt: new Date(+new Date(day(1)) + 1000),
+          },
+        ],
+      });
       const snapshot = (
         characterId: string,
         dateKey: string,
@@ -251,6 +267,14 @@ test("merge-duplicates joins the rows of one character and survives re-runs", {
       assert.equal(characters.length, 1);
       const [survivor] = characters;
       assert.equal(survivor.id, owned.id);
+      assert.equal(
+        (
+          await prisma.dailyCharacterLevel.findFirstOrThrow({
+            where: { characterId: owned.id },
+          })
+        ).level,
+        8,
+      );
       assert.equal(survivor.userId, user.id);
       assert.equal(survivor.level, 120);
       assert.equal(survivor.experience, BigInt(2_000));

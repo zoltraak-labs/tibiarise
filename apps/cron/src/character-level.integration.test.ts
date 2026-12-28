@@ -107,3 +107,50 @@ test("ownership shares one lookup, respects coverage, daily cap and gaps", {
     await prisma.user.delete({ where: { id: owner.id } });
   }
 });
+
+test("rename carries levels and keeps the survivor on ties", {
+  skip: !url,
+}, async () => {
+  process.env.DATABASE_URL = url;
+  const { prisma } = await import("@tibiarise/database");
+  const { mergeCharacterRows } = await import("./merge-renamed-characters");
+  const world = randomUUID();
+  const make = () =>
+    prisma.character.create({
+      data: { name: randomUUID(), world, level: 10, experience: 100n },
+    });
+  try {
+    const a = await make();
+    const b = await make();
+    const observedAt = new Date("2026-01-01T10:00:00Z");
+    await prisma.dailyCharacterLevel.createMany({
+      data: [
+        { characterId: a.id, dateKey: "2026-01-02", level: 10, observedAt },
+        { characterId: b.id, dateKey: "2026-01-02", level: 11, observedAt },
+        {
+          characterId: b.id,
+          dateKey: "2026-01-03",
+          level: 12,
+          observedAt: new Date(+observedAt + 86400000),
+        },
+      ],
+    });
+    await mergeCharacterRows({
+      survivorId: a.id,
+      absorbedId: b.id,
+      name: b.name,
+      world,
+      formerNames: [a.name],
+    });
+    const rows = await prisma.dailyCharacterLevel.findMany({
+      where: { characterId: a.id },
+      orderBy: { dateKey: "asc" },
+    });
+    assert.deepEqual(
+      rows.map((r) => r.level),
+      [10, 12],
+    );
+  } finally {
+    await prisma.character.deleteMany({ where: { world } });
+  }
+});
