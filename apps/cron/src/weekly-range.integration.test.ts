@@ -62,6 +62,8 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
         level: 90,
         bandPct: 10,
         anyVocation: false,
+        characterBar: 12,
+        distribution: Array(24).fill(0),
         cohortSize: 1,
         insufficient: true,
       })),
@@ -76,6 +78,12 @@ test("weekly publication uses both endpoints, retains eight weeks, and preserves
     assert.deepEqual(
       row.neighbours.map((n) => n.weeklyXp),
       [49n, 48n],
+    );
+    assert.equal(row.characterBar, 23);
+    assert.equal(row.distribution.length, 24);
+    assert.equal(
+      row.distribution.reduce((sum, n) => sum + n, 0),
+      100,
     );
     assert.equal(
       await prisma.weeklyCharacterRange.count({ where: { weekStart } }),
@@ -161,6 +169,8 @@ test("rename preserves weekly rows, redirects incoming slots and removes duplica
       computedAt: new Date(),
       level: 100,
       bandPct: 10,
+      characterBar: 12,
+      distribution: Array(24).fill(0),
       cohortSize: 110,
       anyVocation: false,
       position: 10,

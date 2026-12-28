@@ -11,6 +11,8 @@ CREATE TABLE "WeeklyCharacterRange" (
   insufficient BOOLEAN NOT NULL,
   position INTEGER,
   percentile DOUBLE PRECISION,
+  distribution INTEGER[] NOT NULL CHECK (cardinality(distribution) = 24),
+  "characterBar" INTEGER NOT NULL CHECK ("characterBar" BETWEEN 0 AND 23),
   PRIMARY KEY ("characterId","weekStart")
 );
 CREATE INDEX "WeeklyCharacterRange_weekStart_idx" ON "WeeklyCharacterRange" ("weekStart");

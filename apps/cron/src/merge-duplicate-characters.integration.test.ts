@@ -222,6 +222,8 @@ test("merge-duplicates joins the rows of one character and survives re-runs", {
           asOfKey: day(2),
           computedAt: new Date(),
           weeklyXp: -10n,
+          characterBar: 12,
+          distribution: Array(24).fill(0),
           level: 120,
           bandPct: 20,
           anyVocation: false,

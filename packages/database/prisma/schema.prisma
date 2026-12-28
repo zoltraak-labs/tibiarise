@@ -738,6 +738,9 @@ model WeeklyCharacterRange {
     /// Fraction in (0, 0.5], hidden for the lower half and small groups.
     percentile  Float?
     character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    /// Low to high XP, characterBar is zero-based.
+    distribution Int[]
+    characterBar Int
     neighbours  WeeklyRangeNeighbour[]
 
     @@id([characterId, weekStart])

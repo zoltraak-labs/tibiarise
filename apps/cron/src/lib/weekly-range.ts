@@ -9,6 +9,28 @@ export type WeeklyMark = {
   eligible: boolean;
 };
 
+const BARS = 24;
+
+function histogram(cohort: WeeklyMark[], target: WeeklyMark) {
+  // Equal-width bins from P5 to P95, folding outliers into the end bars.
+  // If the middle 90% is flat, keep that value in the centre.
+  const tail = Math.floor(cohort.length * 0.05);
+  const high = cohort[tail].weeklyXp;
+  const low = cohort[cohort.length - 1 - tail].weeklyXp;
+  const bar = (xp: bigint) => {
+    if (xp < low) return 0;
+    if (xp > high) return BARS - 1;
+    if (high === low) return BARS / 2;
+    return Math.min(
+      BARS - 1,
+      Number(((xp - low) * BigInt(BARS)) / (high - low)),
+    );
+  };
+  const distribution = Array<number>(BARS).fill(0);
+  for (const mark of cohort) distribution[bar(mark.weeklyXp)]++;
+  return { distribution, characterBar: bar(target.weeklyXp) };
+}
+
 // Input sorted by XP descending then character id. Filtering keeps that
 // order, while ties share the position of the first equal value.
 function compareTarget(
@@ -58,6 +80,7 @@ function compareTarget(
       position && position * 2 <= cohort.length
         ? position / cohort.length
         : null,
+    ...histogram(cohort, target),
     neighbours,
   };
 }

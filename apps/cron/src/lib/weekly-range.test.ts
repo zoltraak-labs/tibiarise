@@ -65,7 +65,7 @@ test("widen by level then vocation, never across PvP families", () => {
   assert.equal(weeklyRanks(data)[0].insufficient, true);
 });
 
-test("only eligible targets get rows and the entire cohort supplies neighbour XP", () => {
+test("only eligible targets get rows and the entire cohort supplies neighbour XP and bars", () => {
   const data = marks(100);
   for (const [i, m] of data.entries()) m.eligible = i === 50;
   data[0].weeklyXp = 10n ** 18n;
@@ -79,6 +79,27 @@ test("only eligible targets get rows and the entire cohort supplies neighbour XP
     row.neighbours.map((n) => n.weeklyXp),
     [1n, 0n, -2n, -3n],
   );
+  assert.equal(row.distribution.length, 24);
+  assert.equal(
+    row.distribution.reduce((sum, n) => sum + n, 0),
+    100,
+  );
+  assert.ok(row.distribution.every((n) => n > 0));
+  assert.equal(row.characterBar, 11);
   data[50].eligible = false;
   assert.deepEqual(weeklyRanks(data), []);
+});
+
+test("flat XP stays centred and outliers land in the end bars", () => {
+  const data = marks(100);
+  for (const m of data) m.weeklyXp = 0n;
+  data[0].weeklyXp = 500n;
+  data[99].weeklyXp = -1n;
+  const rows = weeklyRanks(data);
+  assert.equal(rows[0].characterBar, 23);
+  assert.equal(rows[99].characterBar, 0);
+  assert.equal(rows[50].characterBar, 12);
+  assert.equal(rows[50].distribution[12], 98);
+  assert.equal(rows[50].distribution[0], 1);
+  assert.equal(rows[50].distribution[23], 1);
 });
