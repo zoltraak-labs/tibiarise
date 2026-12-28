@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   addDays,
   closedSnapshotDateKey,
+  comparisonWeek,
   daysBetween,
   isFinalObservation,
   isProvisionalSnapshot,
@@ -145,4 +146,30 @@ test("a cycle counts as closed once its final refresh can exist", () => {
     closedSnapshotDateKey(new Date("2026-10-28T10:00:00Z")),
     "2026-10-28",
   );
+});
+
+test("comparison weeks roll on Monday after closure, including New Year", () => {
+  const full = {
+    weekStart: "2026-12-27",
+    asOfKey: "2027-01-03",
+    retainFrom: "2026-11-08",
+  };
+  assert.deepEqual(comparisonWeek(new Date("2027-01-03T10:00:00Z")), full);
+  assert.deepEqual(comparisonWeek(new Date("2027-01-04T09:59:59Z")), full);
+  assert.deepEqual(comparisonWeek(new Date("2027-01-04T10:00:00Z")), {
+    weekStart: "2027-01-03",
+    asOfKey: "2027-01-04",
+    retainFrom: "2026-11-08",
+  });
+});
+
+test("a complete played week spans seven calendar days across either DST switch", () => {
+  for (const sunday of ["2026-03-29", "2026-10-25"]) {
+    const at = new Date(+serverSaveAt(sunday) + 3600000);
+    assert.equal(comparisonWeek(at).weekStart, addDays(sunday, -7));
+    assert.equal(
+      comparisonWeek(new Date(+at - 1)).asOfKey,
+      addDays(sunday, -1),
+    );
+  }
 });
