@@ -10,6 +10,7 @@ import {
   snapshotsToDrop,
 } from "./lib/character-merge";
 import { notifyCanonicalCharacters } from "./lib/indexnow";
+import { mergeWeeklyRange } from "./lib/merge-weekly-range";
 import { fetchCharacter, positiveInteger } from "./lib/tibiadata-character";
 
 /**
@@ -226,6 +227,10 @@ export async function mergeCharacterRows(input: {
       where: { characterId: absorbed.id },
       data: { characterId: survivor.id },
     });
+
+    for (const statement of mergeWeeklyRange(survivor.id, [absorbed.id])) {
+      await tx.$executeRaw(statement);
+    }
 
     // The absorbed row holds the current name, so it goes before the
     // survivor takes it. The newer row carries the cron's latest values.

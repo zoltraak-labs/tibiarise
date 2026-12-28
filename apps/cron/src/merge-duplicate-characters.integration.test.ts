@@ -215,6 +215,23 @@ test("merge-duplicates joins the rows of one character and survives re-runs", {
         },
       });
 
+      await prisma.weeklyCharacterRange.create({
+        data: {
+          characterId: cron.id,
+          weekStart: day(1),
+          asOfKey: day(2),
+          computedAt: new Date(),
+          weeklyXp: -10n,
+          characterBar: 12,
+          distribution: Array(24).fill(0),
+          level: 120,
+          bandPct: 20,
+          anyVocation: false,
+          cohortSize: 10,
+          insufficient: true,
+        },
+      });
+
       // Dry run reports and writes nothing.
       const dry = await mergeDuplicateCharacters({
         pool,
@@ -254,6 +271,10 @@ test("merge-duplicates joins the rows of one character and survives re-runs", {
       assert.equal(survivor.userId, user.id);
       assert.equal(survivor.level, 120);
       assert.equal(survivor.experience, BigInt(2_000));
+      const week = await prisma.weeklyCharacterRange.findFirstOrThrow({
+        where: { characterId: owned.id },
+      });
+      assert.equal(week.weeklyXp, -10n);
       assert.equal(survivor.activeDays, 40);
       assert.deepEqual([...survivor.formerNames].sort(), [
         "old name",
