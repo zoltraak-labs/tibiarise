@@ -17,6 +17,19 @@ test("parseLiveCharacter reads name, level and world", () => {
   );
 });
 
+test("parseLiveCharacter reads the vocation when there is one", () => {
+  const character = {
+    name: "Bubble",
+    level: 273,
+    world: "Refugia",
+    vocation: "Elite Knight",
+  };
+  assert.deepEqual(parseLiveCharacter({ character: { character } }), {
+    status: "found",
+    ...character,
+  });
+});
+
 test("parseLiveCharacter treats a body without a character as missing", () => {
   assert.deepEqual(parseLiveCharacter({}), { status: "missing" });
   assert.deepEqual(

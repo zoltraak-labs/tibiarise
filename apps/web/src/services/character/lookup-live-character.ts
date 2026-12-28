@@ -20,7 +20,12 @@ export function parseLiveCharacter(body: unknown): LiveCharacterLookup {
   const character = (
     body as {
       character?: {
-        character?: { name?: string; level?: number; world?: string };
+        character?: {
+          name?: string;
+          level?: number;
+          world?: string;
+          vocation?: string;
+        };
       };
     }
   )?.character?.character;
@@ -32,6 +37,7 @@ export function parseLiveCharacter(body: unknown): LiveCharacterLookup {
     name: character.name,
     level,
     world: character.world,
+    ...(character.vocation ? { vocation: character.vocation } : {}),
   };
 }
 

@@ -46,10 +46,11 @@ function setup(
   return { deps, lookups };
 }
 
-test("the level comes from the snapshot nearest to the hunt", async () => {
+test("the level comes from the snapshot that closed the hunt's day", async () => {
   const { deps, lookups } = setup([
-    { dateKey: "2026-06-08", level: 500 },
+    { dateKey: "2026-06-10", level: 500 },
     { dateKey: "2026-06-11", level: 503 },
+    { dateKey: "2026-06-12", level: 504 },
     { dateKey: "2026-07-16", level: 520 },
   ]);
   assert.deepEqual(
@@ -61,8 +62,8 @@ test("the level comes from the snapshot nearest to the hunt", async () => {
 
 test("a tie keeps the snapshot from before the hunt", async () => {
   const { deps } = setup([
-    { dateKey: "2026-06-09", level: 501 },
-    { dateKey: "2026-06-11", level: 503 },
+    { dateKey: "2026-06-10", level: 501 },
+    { dateKey: "2026-06-12", level: 503 },
   ]);
   const found = await findHuntCharacter(character, hunt("2026-06-10"), deps);
   assert.equal(found.characterLevel, 501);
@@ -74,6 +75,48 @@ test("a recent hunt outside the highscores asks TibiaData", async () => {
     await findHuntCharacter(character, hunt("2026-07-15"), deps),
     { characterLevel: 187, characterVocation: "Elite Knight" },
   );
+  assert.deepEqual(lookups, ["Local Knight"]);
+});
+
+test("snapshots up to two hunted days away count, farther ones don't", async () => {
+  const levelWith = async (dateKey: string) =>
+    (
+      await findHuntCharacter(
+        character,
+        hunt("2026-06-10"),
+        setup([{ dateKey, level: 500 }]).deps,
+      )
+    ).characterLevel;
+  assert.equal(await levelWith("2026-06-08"), null);
+  assert.equal(await levelWith("2026-06-09"), 500);
+  assert.equal(await levelWith("2026-06-13"), 500);
+  assert.equal(await levelWith("2026-06-14"), null);
+});
+
+test("the live vocation replaces the stored one", async () => {
+  const { deps } = setup([], {
+    status: "found",
+    name: "Local Knight",
+    level: 20,
+    world: "Antica",
+    vocation: "Elite Knight",
+  });
+  assert.deepEqual(
+    await findHuntCharacter(
+      { ...character, vocation: "Knight" },
+      hunt("2026-07-15"),
+      deps,
+    ),
+    { characterLevel: 20, characterVocation: "Elite Knight" },
+  );
+});
+
+test("a late evening in Brazil still counts as the same day", async () => {
+  const { deps, lookups } = setup([]);
+  // 22:00 on July 16 in Brasília, already July 17 in UTC.
+  const evening = { ...deps, now: new Date("2026-07-17T01:00:00.000Z") };
+  const found = await findHuntCharacter(character, hunt("2026-07-14"), evening);
+  assert.equal(found.characterLevel, 187);
   assert.deepEqual(lookups, ["Local Knight"]);
 });
 
