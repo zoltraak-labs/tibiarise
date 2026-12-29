@@ -2103,9 +2103,9 @@
         "session": "Session",
         "date": "Date",
         "copyTransfer": "Copy transfer",
-        "adjust": "Adjust",
-        "collapse": "Collapse",
-        "adjustedTransfers": "Adjusted transfers",
+        "adjust": "View details",
+        "collapse": "Hide details",
+        "adjustedTransfers": "Transfers",
         "pays": "pays"
       },
       "visibility": {

@@ -45,7 +45,12 @@ export const OMIT_FROM_PRIVATE = [
   "StreamersLanding",
   "CharmFinderPage",
   "Charms",
-  "LootSplitPage",
+  // Not the whole LootSplitPage: the party split reads its
+  // form.result.breakdown table.
+  "LootSplitPage.meta",
+  "LootSplitPage.seo",
+  "LootSplitPage.form.session",
+  "LootSplitPage.form.advanced",
   "ExperienceSimulatorPage",
   "CompareCharactersPage",
   "BossCompanionPage",

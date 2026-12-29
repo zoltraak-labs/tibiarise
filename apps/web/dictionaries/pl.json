@@ -2103,9 +2103,9 @@
         "session": "Sesja",
         "date": "Data",
         "copyTransfer": "Kopiuj przelew",
-        "adjust": "Dostosuj",
-        "collapse": "Zwiń",
-        "adjustedTransfers": "Skorygowane przelewy",
+        "adjust": "Zobacz szczegóły",
+        "collapse": "Ukryj szczegóły",
+        "adjustedTransfers": "Przelewy",
         "pays": "płaci"
       },
       "visibility": {

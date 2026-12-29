@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { AbstractIntlMessages } from "next-intl";
 import catalog from "../../dictionaries/en.json";
-import { CHARACTER_CLIENT_MESSAGES, pickMessages } from "./client-messages";
+import {
+  CHARACTER_CLIENT_MESSAGES,
+  OMIT_FROM_PRIVATE,
+  omitMessages,
+  pickMessages,
+} from "./client-messages";
 
 const en = catalog as unknown as AbstractIntlMessages;
 
@@ -29,4 +34,12 @@ test("every character-page path exists in the catalog", () => {
   }
   // The point of the slice: far smaller than the full catalog.
   assert.ok(JSON.stringify(picked).length < JSON.stringify(en).length / 2);
+});
+
+test("account pages keep the split table the party page reads", () => {
+  const sent = omitMessages(en, OMIT_FROM_PRIVATE) as unknown as typeof catalog;
+  assert.deepEqual(
+    sent.LootSplitPage.form.result.breakdown,
+    catalog.LootSplitPage.form.result.breakdown,
+  );
 });

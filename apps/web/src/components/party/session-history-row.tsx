@@ -6,9 +6,17 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { calculateSessionSplitState } from "@/domains/party-tracking/player-mapping";
 import { type AppLocale, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
 import { PlayerBreakdownTable } from "../loot-split/player-breakdown-table";
 import { formatShortDate } from "./party-format";
+
+/** Columns shared with the history header: hunt, from, →, to, amount, button. */
+export const HISTORY_GRID =
+  "grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_24px_minmax(0,1fr)_110px_136px] gap-x-3";
+
+const DETAILS_BUTTON =
+  "inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full bg-paper-4 px-4 text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-brand";
 
 interface SessionHistoryRowProps {
   session: {
@@ -56,83 +64,62 @@ export function SessionHistoryRow({
   };
 
   if (!isExpanded) {
-    // Collapsed View: keeps today's compact From -> To -> Amount summary rows
-    if (transfersData.transfers.length === 0) {
-      return (
-        <div
-          className="grid items-center px-5 py-2 transition-colors hover:bg-paper-3"
-          style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
-        >
-          <div className="text-[14px] font-medium text-ink">
-            {session.huntName}
-          </div>
-          <div className="text-[13px] text-ink-2">{date}</div>
-          <div className="col-span-4 flex items-center gap-2 text-[13px] text-ink-2">
-            {t("balance.noTransfersNeeded")}
-            <button
-              type="button"
-              aria-expanded="false"
-              onClick={() => setIsExpanded(true)}
-              className="ml-auto inline-flex min-h-11 cursor-pointer items-center rounded-full bg-paper-3 px-4 font-sans text-[13px] text-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
-            >
-              {t("balance.adjust")}
-            </button>
-          </div>
-        </div>
-      );
-    }
-
+    const { transfers } = transfersData;
     return (
-      <>
-        {transfersData.transfers.map((tf, ti) => (
-          <div
-            key={ti}
-            className="grid items-center px-5 py-2 transition-colors hover:bg-paper-3"
-            style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
-          >
-            <div className="text-[14px] font-medium text-ink">
-              {ti === 0 ? session.huntName : ""}
-            </div>
-            <div className="text-[13px] text-ink-2">{ti === 0 ? date : ""}</div>
-            <div className="text-[14px] text-ink-2">{tf.from}</div>
-            <div className="flex items-center justify-center">
-              <svg
-                width="11"
-                height="11"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                viewBox="0 0 24 24"
-                className="text-ink-3"
-                aria-hidden="true"
+      // One block per hunt, striped, so its transfers read as a group.
+      <div
+        className={cn(
+          HISTORY_GRID,
+          "items-start rounded-[18px] px-4 py-3 odd:bg-paper-3",
+        )}
+      >
+        <div className="flex min-h-11 flex-col justify-center">
+          <span className="text-[14px] font-semibold text-ink">
+            {session.huntName}
+          </span>
+          <span className="text-[12px] text-ink-2">{date}</span>
+        </div>
+        <ul className="col-span-4 grid grid-cols-subgrid gap-x-3">
+          {transfers.length === 0 ? (
+            <li className="col-span-4 flex min-h-11 items-center text-[13px] text-ink-2">
+              {t("balance.noTransfersNeeded")}
+            </li>
+          ) : (
+            transfers.map((tf) => (
+              <li
+                key={`${tf.from}-${tf.to}`}
+                className="col-span-4 grid min-h-11 grid-cols-subgrid items-center text-[14px]"
               >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="13 6 19 12 13 18" />
-              </svg>
-            </div>
-            <div className="text-[14px] text-ink-2">{tf.to}</div>
-            <div className="flex items-center justify-end gap-2 text-right text-[14px] font-medium text-ink tabular-nums">
-              {formatNumber(tf.amount, locale)}
-              {ti === 0 && (
-                <button
-                  type="button"
-                  aria-expanded="false"
-                  onClick={() => setIsExpanded(true)}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-paper-3 px-4 font-sans text-[13px] font-normal text-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
-                >
-                  {t("balance.adjust")}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </>
+                <span className="text-ink">{tf.from}</span>
+                <span aria-hidden="true" className="text-center text-ink-3">
+                  →
+                </span>
+                <span className="text-ink">{tf.to}</span>
+                <span className="text-right font-semibold text-ink tabular-nums">
+                  {formatNumber(tf.amount, locale)}
+                </span>
+              </li>
+            ))
+          )}
+        </ul>
+        <button
+          type="button"
+          aria-expanded="false"
+          onClick={() => setIsExpanded(true)}
+          className={cn(DETAILS_BUTTON, "justify-self-end")}
+        >
+          {t("balance.adjust")}
+        </button>
+      </div>
     );
   }
 
   // Expanded View
   return (
-    <div ref={expandedRef} className="flex flex-col gap-4 p-5">
+    <div
+      ref={expandedRef}
+      className="flex flex-col gap-4 rounded-[18px] p-4 ring-1 ring-brand/40"
+    >
       {/* Session info / Header line */}
       <div className="flex items-center justify-between">
         <div>
@@ -145,24 +132,9 @@ export function SessionHistoryRow({
           type="button"
           onClick={() => setIsExpanded(false)}
           aria-expanded="true"
-          className="flex min-h-11 cursor-pointer items-center gap-1 rounded-full text-[12px] text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+          className={DETAILS_BUTTON}
         >
           {t("balance.collapse")}
-          <svg
-            width="12"
-            height="12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4.5 15.75l7.5-7.5 7.5 7.5"
-            />
-          </svg>
         </button>
       </div>
 
