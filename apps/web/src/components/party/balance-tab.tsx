@@ -10,6 +10,7 @@ import {
   type StoredPlayerMappings,
 } from "@/domains/party-tracking/player-mapping";
 import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   type PartyMember,
   usePartyBalance,
@@ -19,7 +20,7 @@ import {
   calculateTransfers,
   type Transfer,
 } from "@/services/loot-split/calculate-transfer";
-import { SessionHistoryRow } from "./session-history-row";
+import { HISTORY_GRID, SessionHistoryRow } from "./session-history-row";
 
 interface BalanceTabProps {
   partyId: string;
@@ -358,13 +359,14 @@ export function BalanceTab({
 
           {showHistory && (
             <div className="bg-paper-2 rounded-[28px] shadow-[var(--shadow)] overflow-x-auto">
-              <div className="min-w-[640px]">
+              <div className="flex min-w-[720px] flex-col gap-1 p-3">
                 <div
-                  className="grid items-center px-5 pt-4 pb-2 text-[12px] font-medium text-ink-2"
-                  style={{ gridTemplateColumns: "1fr 1fr 1fr 32px 1fr 100px" }}
+                  className={cn(
+                    HISTORY_GRID,
+                    "px-4 pt-2 pb-1 text-[12px] font-medium text-ink-2",
+                  )}
                 >
                   <div>{t("balance.session")}</div>
-                  <div>{t("balance.date")}</div>
                   <div>{t("balance.from")}</div>
                   <div />
                   <div>{t("balance.to")}</div>

@@ -2103,9 +2103,9 @@
         "session": "Sesión",
         "date": "Fecha",
         "copyTransfer": "Copiar transferencia",
-        "adjust": "Ajustar",
-        "collapse": "Contraer",
-        "adjustedTransfers": "Transferencias ajustadas",
+        "adjust": "Ver detalles",
+        "collapse": "Ocultar detalles",
+        "adjustedTransfers": "Transferencias",
         "pays": "paga a"
       },
       "visibility": {
