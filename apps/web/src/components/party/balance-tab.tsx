@@ -26,6 +26,8 @@ interface BalanceTabProps {
   period?: string;
   members?: PartyMember[];
   partyPlayerMappings?: StoredPlayerMappings | null;
+  /** Hunt session to show already open in the history. */
+  focusHuntId?: string;
 }
 
 export function BalanceTab({
@@ -33,6 +35,7 @@ export function BalanceTab({
   period,
   members = [],
   partyPlayerMappings,
+  focusHuntId,
 }: BalanceTabProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale() as AppLocale;
@@ -45,7 +48,7 @@ export function BalanceTab({
     partyId,
     period,
   );
-  const [showHistory, setShowHistory] = useState(false);
+  const [showHistory, setShowHistory] = useState(Boolean(focusHuntId));
 
   const isLoading = isBalanceLoading || isSessionsLoading;
 
@@ -377,6 +380,7 @@ export function BalanceTab({
                     return (
                       <SessionHistoryRow
                         key={sh.id || si}
+                        defaultExpanded={sh.id === focusHuntId}
                         session={{
                           huntName: sh.huntName,
                           huntDate: sh.huntDate,

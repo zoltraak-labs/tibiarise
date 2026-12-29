@@ -20,7 +20,7 @@ import {
   SelectValue,
   Skeleton,
 } from "@tibiarise/ui";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -387,7 +387,13 @@ export const PartyDashboardView = () => {
   const locale = useLocale() as AppLocale;
   const params = useParams();
   const partyId = params.id as string;
-  const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  // Deep link from a hunt's "Split" button: ?tab=balance&hunt=<session id>.
+  const searchParams = useSearchParams();
+  const focusHuntId = searchParams.get("hunt") ?? undefined;
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    const tab = searchParams.get("tab");
+    return tab === "balance" || tab === "drops" ? tab : "dashboard";
+  });
   const [period, setPeriod] = useState<string | undefined>(undefined);
 
   const { data: party, isLoading } = usePartyDetails(partyId);
@@ -706,6 +712,7 @@ export const PartyDashboardView = () => {
         )}
         {activeTab === "balance" && (
           <BalanceTab
+            focusHuntId={focusHuntId}
             partyId={partyId}
             period={period}
             members={party.members}

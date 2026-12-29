@@ -66,6 +66,8 @@ export async function getCharacterUnifiedProfit({
       id: true,
       name: true,
       slug: true,
+      isPublic: true,
+      isActive: true,
       members: {
         select: {
           characterId: true,
@@ -112,6 +114,10 @@ export async function getCharacterUnifiedProfit({
     },
   });
 
+  // A slug outlives the public page: it stays when the party turns private.
+  const publicSlug = (party: (typeof parties)[number]) =>
+    party.isPublic && party.isActive ? party.slug : null;
+
   // Collect all sessions with their party reference
   const sessionsWithParty = parties.flatMap((party) =>
     party.huntSessions.map((session) => ({
@@ -119,7 +125,7 @@ export async function getCharacterUnifiedProfit({
       party: {
         id: party.id,
         name: party.name,
-        slug: party.slug,
+        slug: publicSlug(party),
         members: party.members,
       },
     })),
@@ -132,7 +138,7 @@ export async function getCharacterUnifiedProfit({
       party: {
         id: party.id,
         name: party.name,
-        slug: party.slug,
+        slug: publicSlug(party),
         members: party.members,
       },
     })),
