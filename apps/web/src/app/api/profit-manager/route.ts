@@ -3,6 +3,8 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { trackServer } from "@/lib/analytics-server";
 import { prisma } from "@/lib/db";
+import { lookupLiveCharacter } from "@/services/character/lookup-live-character";
+import { findHuntCharacter } from "@/services/profit/hunt-character";
 import {
   createProfitSchema,
   needsTibiaCoinPrice,
@@ -33,7 +35,13 @@ export async function POST(request: NextRequest) {
 
     const character = await prisma.character.findUnique({
       where: { id: characterId },
-      select: { world: true, user: { select: { id: true, email: true } } },
+      select: {
+        id: true,
+        name: true,
+        vocation: true,
+        world: true,
+        user: { select: { id: true, email: true } },
+      },
     });
 
     if (!character || character.user?.email !== session.user.email) {
@@ -67,6 +75,11 @@ export async function POST(request: NextRequest) {
       tibiaCoinPrice,
     });
 
+    const huntCharacter = await findHuntCharacter(character, huntDate, {
+      db: prisma,
+      lookup: lookupLiveCharacter,
+    });
+
     const profitEntry = await prisma.profitEntry.create({
       data: {
         huntName,
@@ -74,6 +87,7 @@ export async function POST(request: NextRequest) {
         huntDuration,
         xpGained: xpGained === undefined ? null : BigInt(xpGained),
         ...amounts,
+        ...huntCharacter,
         character: {
           connect: { id: characterId },
         },

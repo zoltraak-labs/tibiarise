@@ -41,6 +41,7 @@ function setup({
 } = {}) {
   const created: { data: Record<string, unknown> }[] = [];
   const priceLookups: string[] = [];
+  const huntLookups: string[] = [];
   const post = createProfitEntriesPost({
     db: {
       character: {
@@ -48,7 +49,12 @@ function setup({
           where.id === "char-1" &&
           where.userId === "user-1" &&
           where.verified === true
-            ? { id: "char-1", world: "Antica" }
+            ? {
+                id: "char-1",
+                name: "Local Knight",
+                vocation: "Elite Knight",
+                world: "Antica",
+              }
             : null,
       },
       // lower("name") = lower($1): "Local Knight" whatever the casing.
@@ -69,8 +75,12 @@ function setup({
       priceLookups.push(world);
       return price;
     },
+    huntCharacter: async (character, huntDate) => {
+      huntLookups.push(`${character.name} ${huntDate.toISOString()}`);
+      return { characterLevel: 520, characterVocation: character.vocation };
+    },
   });
-  return { post, created, priceLookups };
+  return { post, created, priceLookups, huntLookups };
 }
 
 const body = (extra: Record<string, unknown> = {}) => ({
@@ -84,6 +94,10 @@ test("saving profit requires a paired device", async () => {
     db: {} as never,
     authenticate: async () => null,
     tibiaCoinPrice: async () => null,
+    huntCharacter: async () => ({
+      characterLevel: null,
+      characterVocation: null,
+    }),
   });
   assert.equal((await post(request(body()))).status, 401);
 });
@@ -112,7 +126,7 @@ test("only a verified character of the device's user can get the entry", async (
 });
 
 test("a copied solo session becomes a profit entry like the site's form", async () => {
-  const { post, created, priceLookups } = setup();
+  const { post, created, priceLookups, huntLookups } = setup();
   const response = await post(request(body({ characterName: "local knight" })));
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { status: "accepted", id: "pe1" });
@@ -128,6 +142,9 @@ test("a copied solo session becomes a profit entry like the site's form", async 
   assert.equal(data.preyWildcards, 0);
   assert.equal(data.boostTibiaCoins, 0);
   assert.equal(data.sessionKey, soloSessionKey(solo));
+  assert.equal(data.characterLevel, 520);
+  assert.equal(data.characterVocation, "Elite Knight");
+  assert.deepEqual(huntLookups, ["Local Knight 2026-07-16T12:00:00.000Z"]);
   // Without wildcards or boosts no price is needed.
   assert.deepEqual(priceLookups, []);
 });
