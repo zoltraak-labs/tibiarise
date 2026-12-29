@@ -26,10 +26,15 @@ export function HuntRow({
   const isSolo = entry.type === "solo";
   const isWaste = entry.netProfit < 0;
 
-  const partyHref = entry.meta.partySlug
-    ? `/party/${entry.meta.partySlug}`
+  // The public party page only exists for public parties (the server sends no
+  // slug otherwise). The owner goes to the member page, on this hunt's split.
+  const partyQuery = isDrop ? "tab=drops" : `tab=balance&hunt=${entry.id}`;
+  const partyHref = isPublicProfile
+    ? entry.meta.partySlug
+      ? `/party/${entry.meta.partySlug}`
+      : null
     : entry.meta.partyId
-      ? `/dashboard/party/${entry.meta.partyId}`
+      ? `/dashboard/party/${entry.meta.partyId}?${partyQuery}`
       : "/dashboard/party";
 
   return (
@@ -143,7 +148,7 @@ export function HuntRow({
         </div>
 
         {/* Action Link */}
-        {isParty || isDrop ? (
+        {(isParty || isDrop) && partyHref ? (
           <Link
             href={partyHref}
             className="inline-flex h-8 items-center justify-center rounded-full bg-paper-3 px-3 text-[12px] font-medium text-ink-2 transition-colors hover:bg-paper-4 hover:text-ink"

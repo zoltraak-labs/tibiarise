@@ -1,7 +1,9 @@
 "use client";
 
+import { CopyIcon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { calculateSessionSplitState } from "@/domains/party-tracking/player-mapping";
 import { type AppLocale, formatNumber } from "@/lib/format";
 import type { PlayerData } from "@/services/loot-split/parse-players-data";
@@ -14,14 +16,25 @@ interface SessionHistoryRowProps {
     huntDate: string;
     players: PlayerData[];
   };
+  /** Opens this hunt's split and scrolls to it. */
+  defaultExpanded?: boolean;
 }
 
-export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
+export function SessionHistoryRow({
+  session,
+  defaultExpanded = false,
+}: SessionHistoryRowProps) {
   const t = useTranslations("Dashboard.PartyTrackerPage");
   const locale = useLocale() as AppLocale;
   const date = formatShortDate(session.huntDate, locale);
 
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const expandedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (defaultExpanded) {
+      expandedRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [defaultExpanded]);
   const [removedNames, setRemovedNames] = useState<string[]>([]);
   const [expenses, setExpenses] = useState<Record<string, number>>({});
 
@@ -119,7 +132,7 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
 
   // Expanded View
   return (
-    <div className="flex flex-col gap-4 p-5">
+    <div ref={expandedRef} className="flex flex-col gap-4 p-5">
       {/* Session info / Header line */}
       <div className="flex items-center justify-between">
         <div>
@@ -198,6 +211,20 @@ export function SessionHistoryRow({ session }: SessionHistoryRowProps) {
                 <div className="text-[14px] font-medium text-brand-text">
                   {tf.to}
                 </div>
+                <button
+                  type="button"
+                  aria-label={t("balance.copyTransfer")}
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      `transfer ${tf.amount} to ${tf.to}`,
+                    );
+                    toast.info(t("balance.copied"));
+                  }}
+                  className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 font-mono text-[12px] text-ink-2 hover:bg-paper-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+                >
+                  <CopyIcon size={14} aria-hidden="true" />
+                  transfer {tf.amount} to {tf.to}
+                </button>
               </div>
             ))}
           </div>
