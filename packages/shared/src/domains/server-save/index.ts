@@ -176,3 +176,16 @@ export function snapshotKeyOf(row: {
 }): string {
   return row.dateKey ?? legacySnapshotDateKey(row.date);
 }
+
+/** Sunday through Saturday by played day. The opening Sunday save is the
+ * baseline, and the following Sunday save closes Saturday. Until Monday's
+ * first closed cycle, the complete previous week remains on display. */
+export function comparisonWeek(now: Date) {
+  const asOfKey = closedSnapshotDateKey(now);
+  const lastPlayed = playedDay(asOfKey);
+  const weekday = new Date(parseDay(lastPlayed)).getUTCDay();
+  const weekStart = addDays(lastPlayed, -weekday);
+  // On Sunday the displayed week itself counts toward the eight closed weeks.
+  const retainFrom = addDays(weekStart, weekday === 6 ? -49 : -56);
+  return { weekStart, asOfKey, retainFrom };
+}

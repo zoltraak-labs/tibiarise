@@ -28,6 +28,13 @@ import {
 import { resolveSeedWorlds } from "./lib/seed-worlds";
 import { clearBrokenStreaks } from "./lib/streaks";
 import { revalidateWebCharacters } from "./lib/web-revalidate";
+import {
+  closingKey,
+  completeClosingSeed,
+  computeWeeklyRange,
+} from "./weekly-range";
+
+const rangeEnabled = () => process.env.RANGE_ENABLED === "true";
 
 const TIBIA_DATA_API_URL =
   process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
@@ -132,6 +139,8 @@ export type SeedPageFailure = {
 };
 
 interface ProcessingStats {
+  closingKeys: (string | undefined)[];
+  rangeWriteFailed: boolean;
   worldsProcessed: number;
   worldsPartial: number;
   worldsTotal: number;
@@ -647,6 +656,13 @@ async function processWorld(
       }
     }
 
+    if (rangeEnabled()) {
+      stats.closingKeys.push(
+        closingKey(allHighscores.map((h) => h.observedAt)),
+      );
+      if (resolved.size !== uniqueHighscores.length)
+        stats.rangeWriteFailed = true;
+    }
     const characterIds = [...new Set([...resolved.values()].map((c) => c.id))];
     // Looked up by id, so a world transfer still finds yesterday's row.
     const snapshots = await loadSnapshots(characterIds, 3);
@@ -803,6 +819,7 @@ async function processWorld(
         }
         const failed = results.filter((r) => r.status === "rejected").length;
         if (failed > 0) {
+          stats.rangeWriteFailed = true;
           const firstError = results.find((r) => r.status === "rejected");
           console.warn(
             `[${world}] ${failed} snapshot updates failed`,
@@ -835,6 +852,7 @@ async function processWorld(
         const failed = results.filter((r) => r.status === "rejected").length;
 
         if (failed > 0) {
+          stats.rangeWriteFailed = true;
           const firstError = results.find((r) => r.status === "rejected");
           console.warn(
             `[${world}] Batch update: ${succeeded} succeeded, ${failed} failed`,
@@ -910,6 +928,8 @@ export async function seedPlayersExperience(): Promise<{
   const startTime = Date.now();
 
   const stats: ProcessingStats = {
+    closingKeys: [],
+    rangeWriteFailed: false,
     worldsProcessed: 0,
     worldsPartial: 0,
     worldsTotal: 0,
@@ -990,6 +1010,21 @@ export async function seedPlayersExperience(): Promise<{
     stats.brokenStreaksCleared = await clearBrokenStreaks(new Date());
   } catch (error) {
     console.error("Failed to clear broken streaks", error);
+  }
+
+  const now = new Date();
+  if (
+    rangeEnabled() &&
+    completeClosingSeed(resolvedWorlds.source, worlds, stats, now)
+  ) {
+    try {
+      const result = await computeWeeklyRange(worlds, now);
+      console.log("Weekly comparison", result);
+    } catch (error) {
+      // The weekly transaction rolls back independently. Keep the existing
+      // rankings, achievements and pet jobs running after a successful seed.
+      console.error("Weekly comparison failed", error);
+    }
   }
 
   const executionTime = (Date.now() - startTime) / 1000;

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import type { Pool, PoolClient } from "pg";
 import { Pool as PgPool } from "pg";
+import { mergeWeeklyRange } from "./lib/merge-weekly-range";
 import type { JobResult } from "./lib/runner";
 
 /**
@@ -335,6 +336,10 @@ async function mergeGroup(
       rank: `t."isLeader" DESC`,
       survivorFirst: true,
     });
+
+    for (const statement of mergeWeeklyRange(survivorId, absorbedIds)) {
+      await client.query(statement.text, statement.values);
+    }
 
     for (const table of MOVED_TABLES) {
       await client.query(

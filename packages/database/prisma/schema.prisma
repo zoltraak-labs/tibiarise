@@ -33,6 +33,8 @@ model Character {
     bestStreak      Int               @default(0)
     /// Server saves the character has been tracked for, for the Mestre/Lendário minimum.
     trackedDays     Int               @default(0)
+    weeklyRanges    WeeklyCharacterRange[]
+    rangeAppearances WeeklyRangeNeighbour[]
     /// Cached profile frame (BadgeTier), recomputed after each server save.
     frameTier       String?
     /// Last dateKey already counted into the achievement counters.
@@ -733,4 +735,45 @@ model Follow {
     @@unique([followerCharacterId, followedCharacterId])
     @@index([followedCharacterId, createdAt(sort: Desc)])
     @@index([followerCharacterId, createdAt(sort: Desc)])
+}
+
+/// Sunday of play is also the baseline snapshot key. The last included
+/// snapshot closes the last played day, one calendar day later.
+model WeeklyCharacterRange {
+    characterId String
+    weekStart   String
+    asOfKey     String
+    computedAt  DateTime
+    weeklyXp    BigInt
+    level       Int
+    bandPct     Int
+    anyVocation Boolean
+    cohortSize  Int
+    insufficient Boolean
+    position    Int?
+    /// Fraction in (0, 0.5], hidden for the lower half and small groups.
+    percentile  Float?
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    /// Low to high XP, characterBar is zero-based.
+    distribution Int[]
+    characterBar Int
+    neighbours  WeeklyRangeNeighbour[]
+
+    @@id([characterId, weekStart])
+    @@index([weekStart])
+}
+
+model WeeklyRangeNeighbour {
+    characterId String
+    weekStart   String
+    /// -2 and -1 ahead, 1 and 2 behind, in the target's own cohort.
+    slot        Int
+    neighbourId String
+    weeklyXp    BigInt
+    position    Int
+    range       WeeklyCharacterRange @relation(fields: [characterId, weekStart], references: [characterId, weekStart], onDelete: Cascade, onUpdate: Cascade)
+    neighbour   Character @relation(fields: [neighbourId], references: [id], onDelete: Cascade)
+
+    @@id([characterId, weekStart, slot])
+    @@index([neighbourId])
 }
