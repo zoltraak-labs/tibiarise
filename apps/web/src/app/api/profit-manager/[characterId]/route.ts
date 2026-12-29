@@ -2,7 +2,9 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { lookupLiveCharacter } from "@/services/character/lookup-live-character";
 import { getCharacterUnifiedProfit } from "@/services/profit/get-unified-profit";
+import { findHuntCharacter } from "@/services/profit/hunt-character";
 import {
   boostCost,
   needsTibiaCoinPrice,
@@ -86,7 +88,13 @@ export async function PATCH(
       where: { id },
       include: {
         character: {
-          select: { world: true, user: { select: { email: true } } },
+          select: {
+            id: true,
+            name: true,
+            vocation: true,
+            world: true,
+            user: { select: { email: true } },
+          },
         },
       },
     });
@@ -140,6 +148,19 @@ export async function PATCH(
         ? BigInt(updateData.profit)
         : existingEntry.profit;
 
+    // A hunt moved to another day had another level.
+    const movedTo =
+      updateData.huntDate !== undefined &&
+      updateData.huntDate.getTime() !== existingEntry.huntDate.getTime()
+        ? updateData.huntDate
+        : null;
+    const huntCharacter = movedTo
+      ? await findHuntCharacter(existingEntry.character, movedTo, {
+          db: prisma,
+          lookup: lookupLiveCharacter,
+        })
+      : {};
+
     const profitEntry = await prisma.profitEntry.update({
       where: { id },
       data: {
@@ -160,6 +181,7 @@ export async function PATCH(
                   : BigInt(updateData.xpGained),
             }
           : {}),
+        ...huntCharacter,
         profit,
         preyWildcards,
         boostTibiaCoins,

@@ -11,12 +11,19 @@ import {
   Skeleton,
   VocationAvatar,
 } from "@tibiarise/ui";
+import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/routing";
-import { type AppLocale, formatDate, formatNumber } from "@/lib/format";
+import {
+  type AppLocale,
+  formatCompact,
+  formatDate,
+  formatNumber,
+} from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
+  ALL_WORLDS,
   ByWorldFilter,
   type PlayerExperienceByWorld,
   RANKING_WORLD_COOKIE,
@@ -26,6 +33,7 @@ import {
   useGetExperienceByWorld,
   useRankingParams,
 } from "@/queries/experience-by-world.queries";
+import { useGetUserCharacters } from "@/queries/user-data.query";
 import { useGetWorlds } from "@/queries/worlds.queries";
 
 const VOCATIONS = ["knight", "paladin", "sorcerer", "druid", "monk"] as const;
@@ -68,8 +76,10 @@ function WorldCombobox({ world, period }: { world: string; period: string }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const worlds = (data?.worlds ?? []).filter((name) =>
-    name.toLowerCase().includes(query.trim().toLowerCase()),
+  const label = (value: string) =>
+    value === ALL_WORLDS ? t("allWorlds") : value;
+  const worlds = [ALL_WORLDS, ...(data?.worlds ?? [])].filter((name) =>
+    label(name).toLowerCase().includes(query.trim().toLowerCase()),
   );
 
   const pick = (name: string) => {
@@ -88,7 +98,7 @@ function WorldCombobox({ world, period }: { world: string; period: string }) {
           className="inline-flex h-[42px] items-center gap-2.5 rounded-full bg-paper-3 pl-[18px] pr-3.5 text-sm text-ink"
         >
           <span className="text-ink-2">{t("form.world.short")}</span>
-          <span className="font-semibold">{world}</span>
+          <span className="font-semibold">{label(world)}</span>
           <CaretDown size={12} aria-hidden="true" />
         </button>
       </PopoverTrigger>
@@ -127,7 +137,7 @@ function WorldCombobox({ world, period }: { world: string; period: string }) {
                 onClick={() => pick(name)}
                 className="flex min-h-11 w-full items-center justify-between rounded-full px-3.5 text-left text-sm text-ink hover:bg-paper-3"
               >
-                {name}
+                {label(name)}
                 {name === world && <Check size={14} aria-hidden="true" />}
               </button>
             </li>
@@ -211,12 +221,26 @@ function Filters({
   );
 }
 
+/** Marks the signed-in user's own character. */
+function MineBadge() {
+  const t = useTranslations("ExperienceByWorldPage.mine");
+  return (
+    <span className="shrink-0 rounded-full bg-brand px-2 py-px text-[11px] font-semibold text-[#0d0e10]">
+      {t("badge")}
+    </span>
+  );
+}
+
 function Podium({
   rows,
   locale,
+  mine,
+  showWorld,
 }: {
   rows: PlayerExperienceByWorld[];
   locale: AppLocale;
+  mine: ReadonlySet<string>;
+  showWorld: boolean;
 }) {
   const t = useTranslations("ExperienceByWorldPage");
   // Visual order: 2nd, 1st, 3rd, with the leader larger and glowing gold.
@@ -261,6 +285,7 @@ function Podium({
               </span>
               <span className="sr-only">{t(`podium.${PLACES[index]}`)}</span>
             </span>
+            {mine.has(player.characterId) && <MineBadge />}
             <ProfileFrame tier="none" size={first ? 96 : 76}>
               <VocationAvatar
                 vocation={player.vocation}
@@ -280,6 +305,7 @@ function Podium({
                 ? t(`vocationFilter.options.${vocationKey(player.vocation)}`)
                 : player.vocation}{" "}
               · {t("table.lvPrefix", { n: player.level })}
+              {showWorld && ` · ${player.world}`}
             </span>
             <span
               className="font-display text-[26px] font-semibold tracking-[-0.015em] text-brand-text md:text-2xl lg:text-[30px]"
@@ -330,6 +356,8 @@ export const ExperienceByWorldTable = () => {
   // last result (dimmed) until the new one arrives.
   const params = useRankingParams();
   const { data, isLoading, isPlaceholderData } = useGetExperienceByWorld();
+  const { data: session } = useSession();
+  const { data: characters } = useGetUserCharacters(session?.user?.email ?? "");
   const [vocation, setVocation] = useState("all");
   const [visible, setVisible] = useState(FIRST_PAGE);
   const [shownFor, setShownFor] = useState(`${params.world}|${params.period}`);
@@ -347,6 +375,13 @@ export const ExperienceByWorldTable = () => {
   const rows = (data?.topGainers ?? []).filter(
     (row) => vocation === "all" || vocationKey(row.vocation) === vocation,
   );
+  const mine = new Set(
+    (Array.isArray(characters) ? characters : []).map(({ id }) => id),
+  );
+  const myRows = rows.flatMap((row, index) =>
+    mine.has(row.characterId) ? [{ row, rank: index + 1 }] : [],
+  );
+  const showWorld = shownWorld === ALL_WORLDS;
   const podium = rows.slice(0, 3);
   const rest = rows.slice(3, visible);
   const remaining = Math.max(rows.length - visible, 0);
@@ -395,7 +430,30 @@ export const ExperienceByWorldTable = () => {
             </div>
           ) : (
             <>
-              <Podium rows={podium} locale={locale} />
+              {myRows.length > 0 && (
+                <ul
+                  aria-label={t("mine.label")}
+                  className="max-sm:mb-3 flex flex-wrap gap-2"
+                >
+                  {myRows.map(({ row, rank }) => (
+                    <li key={row.characterId}>
+                      <Link
+                        href={`/character/${encodeURIComponent(row.characterName)}`}
+                        className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-tint px-4 text-sm font-medium text-brand-text"
+                      >
+                        {t("mine.item", { name: row.characterName, rank })}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <Podium
+                rows={podium}
+                locale={locale}
+                mine={mine}
+                showWorld={showWorld}
+              />
 
               <section
                 aria-labelledby="ranking-table"
@@ -408,7 +466,7 @@ export const ExperienceByWorldTable = () => {
                     className="text-base font-semibold text-ink"
                   >
                     {t("tableTitle", {
-                      world: shownWorld,
+                      world: showWorld ? t("allWorlds") : shownWorld,
                       period: t(
                         `form.filter.options.${periodKey}`,
                       ).toLowerCase(),
@@ -435,30 +493,36 @@ export const ExperienceByWorldTable = () => {
 
                 {rest.length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] border-separate border-spacing-y-1 text-sm tabular-nums">
+                    <table className="w-full border-separate border-spacing-y-1 text-sm tabular-nums">
                       <thead>
                         <tr className="text-left text-xs font-medium text-ink-2">
                           <th
                             scope="col"
-                            className="w-12 px-3.5 py-1.5 font-medium"
+                            className="w-8 py-1.5 pl-2.5 pr-1 font-medium md:w-12 md:px-3.5"
                           >
                             #
                           </th>
-                          <th scope="col" className="px-3.5 py-1.5 font-medium">
+                          <th
+                            scope="col"
+                            className="px-2 py-1.5 font-medium md:px-3.5"
+                          >
                             {t("table.headers.name")}
                           </th>
-                          <th scope="col" className="px-3.5 py-1.5 font-medium">
+                          <th
+                            scope="col"
+                            className="hidden px-3.5 py-1.5 font-medium md:table-cell"
+                          >
                             {t("table.headers.vocation")}
                           </th>
                           <th
                             scope="col"
-                            className="px-3.5 py-1.5 text-right font-medium"
+                            className="hidden px-3.5 py-1.5 text-right font-medium md:table-cell"
                           >
                             {t("table.headers.level")}
                           </th>
                           <th
                             scope="col"
-                            className="px-3.5 py-1.5 text-right font-medium"
+                            className="px-2.5 py-1.5 text-right font-medium md:px-3.5"
                           >
                             {t("table.headers.xpGain")}
                           </th>
@@ -470,21 +534,35 @@ export const ExperienceByWorldTable = () => {
                           const tone = key
                             ? VOCATION_TONE[key]
                             : "bg-paper-3 text-ink";
-                          const stripe = i % 2 === 0 ? "bg-paper-3" : "";
+                          const isMine = mine.has(row.characterId);
+                          const stripe = isMine
+                            ? "bg-brand-tint"
+                            : i % 2 === 0
+                              ? "bg-paper-3"
+                              : "";
+                          const vocationName = key
+                            ? t(`vocationFilter.options.${key}`)
+                            : row.vocation;
                           return (
                             <tr key={row.characterId}>
                               <td
                                 className={cn(
-                                  "rounded-l-[14px] px-3.5 py-2.5 text-ink-2",
+                                  "rounded-l-[14px] py-2.5 pl-2.5 pr-1 text-ink-2 md:px-3.5",
                                   stripe,
                                 )}
                               >
                                 {i + 4}
                               </td>
-                              <td className={cn("px-3.5 py-2.5", stripe)}>
+                              {/* max-w-0 lets a long name truncate instead of widening the table. */}
+                              <td
+                                className={cn(
+                                  "w-full max-w-0 px-2 py-2.5 md:w-auto md:max-w-none md:px-3.5",
+                                  stripe,
+                                )}
+                              >
                                 <Link
                                   href={`/character/${encodeURIComponent(row.characterName)}`}
-                                  className="relative inline-flex items-center gap-2.5 font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] hover:underline"
+                                  className="relative inline-flex max-w-full items-center gap-2.5 font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] hover:underline"
                                 >
                                   <VocationAvatar
                                     vocation={row.vocation}
@@ -492,24 +570,47 @@ export const ExperienceByWorldTable = () => {
                                     photoUrl={row.photoUrl}
                                     size={30}
                                   />
-                                  {row.characterName}
+                                  <span className="min-w-0">
+                                    <span className="flex items-center gap-1.5">
+                                      <span className="truncate">
+                                        {row.characterName}
+                                      </span>
+                                      {isMine && <MineBadge />}
+                                    </span>
+                                    <span
+                                      className={cn(
+                                        "block truncate text-xs font-normal text-ink-2",
+                                        !showWorld && "md:hidden",
+                                      )}
+                                    >
+                                      <span className="md:hidden">
+                                        {vocationName} ·{" "}
+                                        {t("table.lvPrefix", { n: row.level })}
+                                        {showWorld && " · "}
+                                      </span>
+                                      {showWorld && row.world}
+                                    </span>
+                                  </span>
                                 </Link>
                               </td>
-                              <td className={cn("px-3.5 py-2.5", stripe)}>
+                              <td
+                                className={cn(
+                                  "hidden px-3.5 py-2.5 md:table-cell",
+                                  stripe,
+                                )}
+                              >
                                 <span
                                   className={cn(
                                     "rounded-full px-2.5 py-[3px] text-xs",
                                     tone,
                                   )}
                                 >
-                                  {key
-                                    ? t(`vocationFilter.options.${key}`)
-                                    : row.vocation}
+                                  {vocationName}
                                 </span>
                               </td>
                               <td
                                 className={cn(
-                                  "px-3.5 py-2.5 text-right",
+                                  "hidden px-3.5 py-2.5 text-right md:table-cell",
                                   stripe,
                                 )}
                               >
@@ -517,11 +618,16 @@ export const ExperienceByWorldTable = () => {
                               </td>
                               <td
                                 className={cn(
-                                  "rounded-r-[14px] px-3.5 py-2.5 text-right font-semibold text-brand-text",
+                                  "whitespace-nowrap rounded-r-[14px] px-2.5 py-2.5 text-right font-semibold text-brand-text md:px-3.5",
                                   stripe,
                                 )}
                               >
-                                +{formatNumber(row.experienceGained, locale)}
+                                <span className="md:hidden">
+                                  +{formatCompact(row.experienceGained, locale)}
+                                </span>
+                                <span className="hidden md:inline">
+                                  +{formatNumber(row.experienceGained, locale)}
+                                </span>
                               </td>
                             </tr>
                           );

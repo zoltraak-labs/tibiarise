@@ -37,3 +37,14 @@ test("it asks for that one flag and sends no event", async () => {
     { key: "f", sendFeatureFlagEvents: false },
   ]);
 });
+
+test("person properties reach PostHog, for release conditions", async () => {
+  const seen: unknown[] = [];
+  await isServerFlagOn("f", "u", client(true, seen), { user_id: "42" });
+  assert.deepEqual(seen[0], {
+    distinctId: "u",
+    flagKeys: ["f"],
+    disableGeoip: true,
+    personProperties: { user_id: "42" },
+  });
+});

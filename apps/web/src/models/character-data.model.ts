@@ -16,6 +16,14 @@ export type ExperienceTableValue = {
   level: number;
 };
 
+/** Up to 30 snapshots ending on the last day with XP. Days are YYYY-MM-DD. */
+export type LastActivePeriod = {
+  from: string;
+  to: string;
+  xp: number;
+  activeDays: number;
+};
+
 /** Latest hunt of a public party the character is in. */
 export type LastPartyHunt = {
   huntName: string;
@@ -72,6 +80,8 @@ export type CharacterData = {
   currentCycle?: ExperienceTableValue | null;
   /** `date` is the hunted day, YYYY-MM-DD. */
   bestDayEver: { xp: number; date: string } | null;
+  /** Page one of an inactive character only: its last month with XP. */
+  lastActive?: LastActivePeriod | null;
   /** Optional: only on page one, and only for public parties. */
   lastPartyHunt?: LastPartyHunt | null;
   /** Persisted achievements; calculated by the cron after each server save. */

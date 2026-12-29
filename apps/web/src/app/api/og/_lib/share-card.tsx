@@ -53,21 +53,13 @@ export function shareLevel(value: number) {
   return String(Math.round(value));
 }
 
-/** 88,5 mi (pt) or 88.5 M (en/es); values under a million stay in full. */
+/** 88,5 kk (pt) or 88.5 kk (en); values under a million stay in full. */
 export function shareCompact(value: number, locale: ShareLocale) {
-  const units =
-    locale === "pt"
-      ? { mega: "mi", giga: "bi" }
-      : locale === "pl"
-        ? { mega: "mln", giga: "mld" }
-        : { mega: "M", giga: "B" };
-  const abs = Math.abs(value);
-  const one = (n: number) =>
-    new Intl.NumberFormat(INTL[locale], { maximumFractionDigits: 1 }).format(n);
-  if (abs >= 1_000_000_000)
-    return `${one(value / 1_000_000_000)} ${units.giga}`;
-  if (abs >= 1_000_000) return `${one(value / 1_000_000)} ${units.mega}`;
-  return shareNumber(value, locale);
+  if (Math.abs(value) < 1_000_000) return shareNumber(value, locale);
+  const kk = value / 1_000_000;
+  return `${new Intl.NumberFormat(INTL[locale], {
+    maximumFractionDigits: Math.abs(kk) >= 1000 ? 0 : 1,
+  }).format(kk)} kk`;
 }
 
 /** 26 out 2026 (pt), 26 oct 2026 (es), Oct 26, 2026 (en). Year optional. */

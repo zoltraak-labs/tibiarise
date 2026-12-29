@@ -9,6 +9,11 @@ import {
   authenticateDevice,
 } from "@/lib/companion-auth";
 import { prisma } from "@/lib/db";
+import { lookupLiveCharacter } from "@/services/character/lookup-live-character";
+import {
+  findHuntCharacter,
+  type HuntCharacter,
+} from "@/services/profit/hunt-character";
 import {
   huntDateSchema,
   needsTibiaCoinPrice,
@@ -30,6 +35,10 @@ type ProfitEntriesDependencies = {
   db: Pick<typeof prisma, "character" | "profitEntry" | "$queryRaw">;
   authenticate: (request: Request) => Promise<AuthenticatedDevice | null>;
   tibiaCoinPrice: (world: string) => Promise<bigint | null>;
+  huntCharacter: (
+    character: { id: string; name: string; vocation: string | null },
+    huntDate: Date,
+  ) => Promise<HuntCharacter>;
   /** Product analytics: a new entry was saved for this account. */
   onSaved?: (userId: string) => void;
 };
@@ -43,6 +52,7 @@ export function createProfitEntriesPost({
   db,
   authenticate,
   tibiaCoinPrice,
+  huntCharacter,
   onSaved,
 }: ProfitEntriesDependencies) {
   return async function POST(request: Request) {
@@ -67,7 +77,7 @@ export function createProfitEntriesPost({
     const character = characterId
       ? await db.character.findFirst({
           where: { id: characterId, userId: device.userId, verified: true },
-          select: { id: true, world: true },
+          select: { id: true, name: true, vocation: true, world: true },
         })
       : null;
     if (!character) {
@@ -101,15 +111,19 @@ export function createProfitEntriesPost({
       throw error;
     }
 
+    const huntDate = huntDateSchema.parse(session.date);
+    const levelAndVocation = await huntCharacter(character, huntDate);
+
     try {
       const entry = await db.profitEntry.create({
         data: {
           characterId: character.id,
           huntName: parsed.data.huntName || `Hunt ${session.date}`,
-          huntDate: huntDateSchema.parse(session.date),
+          huntDate,
           huntDuration: session.duration,
           xpGained: session.xpGained === null ? null : BigInt(session.xpGained),
           ...amounts,
+          ...levelAndVocation,
           sessionKey,
         },
         select: { id: true },
@@ -132,6 +146,11 @@ export const POST = createProfitEntriesPost({
   db: prisma,
   authenticate: (request) => authenticateDevice(request, prisma),
   tibiaCoinPrice: getTibiaCoinPrice,
+  huntCharacter: (character, huntDate) =>
+    findHuntCharacter(character, huntDate, {
+      db: prisma,
+      lookup: lookupLiveCharacter,
+    }),
   onSaved: (userId) =>
     trackServer(userId, "hunt_logged", {
       surface: "companion",

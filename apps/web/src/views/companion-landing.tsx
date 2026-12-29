@@ -12,6 +12,11 @@ import { LogoIcon } from "@tibiarise/ui";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
+import {
+  MirrorsScene,
+  SnapScene,
+  TimersScene,
+} from "@/components/companion/landing-scenes";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -229,69 +234,15 @@ function Hero({ downloadUrl, video }: Pick<Props, "downloadUrl" | "video">) {
 
 // --- over the game ---------------------------------------------------------
 
-function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="inline-flex h-8 min-w-8 items-center justify-center rounded-[8px] border border-border-strong bg-paper-2 px-2.5 font-mono text-[13px] text-ink shadow-[0_2px_0_var(--border-strong)]">
-      {children}
-    </kbd>
-  );
-}
-
 function InGame() {
   const t = useTranslations("CompanionLanding.inGame");
   const facts = t.raw("facts") as { title: string; text: string }[];
 
-  const rows: {
-    key: string;
-    title: string;
-    text: string;
-    detail: ReactNode;
-  }[] = [
-    {
-      key: "mirrors",
-      title: t("mirrors.title"),
-      text: t("mirrors.text"),
-      detail: (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink">
-          <span className="flex items-center gap-2">
-            <span className="font-mono text-ink-3">1</span>
-            {t("mirrors.step1")}
-          </span>
-          <ArrowRight size={14} className="text-ink-3" aria-hidden="true" />
-          <span className="flex items-center gap-2">
-            <span className="font-mono text-ink-3">2</span>
-            {t("mirrors.step2")}
-          </span>
-        </p>
-      ),
-    },
-    {
-      key: "timers",
-      title: t("timers.title"),
-      text: t("timers.text"),
-      detail: (
-        <p className="flex flex-wrap items-center gap-3" aria-hidden="true">
-          <span className="rounded-[8px] border border-border-strong bg-paper-2 px-3 py-1.5 font-mono text-[13px] text-ink">
-            Utito Tempo 10s
-          </span>
-          <ArrowRight size={14} className="text-ink-3" />
-          <Kbd>5</Kbd>
-        </p>
-      ),
-    },
-    {
-      key: "snap",
-      title: t("snap.title"),
-      text: t("snap.text"),
-      detail: (
-        <p className="flex flex-wrap items-center gap-1.5" aria-hidden="true">
-          <Kbd>Ctrl</Kbd>
-          <Kbd>Shift</Kbd>
-          <Kbd>S</Kbd>
-        </p>
-      ),
-    },
-  ];
+  const rows = [
+    { key: "mirrors", scene: <MirrorsScene /> },
+    { key: "timers", scene: <TimersScene /> },
+    { key: "snap", scene: <SnapScene /> },
+  ] as const;
 
   return (
     <section
@@ -311,20 +262,37 @@ function InGame() {
           <Reveal
             key={row.key}
             delay={index * 0.05}
-            className="grid gap-5 border-t border-border py-9 md:grid-cols-[1fr_1.1fr] md:gap-16"
+            className="grid items-center gap-8 border-t border-border py-10 md:grid-cols-[1fr_1.1fr] md:gap-16"
           >
-            <h3
-              className="font-display text-[clamp(26px,3vw,36px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink"
-              style={DISPLAY}
-            >
-              {row.title}
-            </h3>
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4">
+              <h3
+                className="font-display text-[clamp(26px,3vw,36px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink"
+                style={DISPLAY}
+              >
+                {t(`${row.key}.title`)}
+              </h3>
               <p className="text-[17px] leading-relaxed text-ink-3">
-                {row.text}
+                {t(`${row.key}.text`)}
               </p>
-              {row.detail}
+              {row.key === "mirrors" && (
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink">
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-ink-3">1</span>
+                    {t("mirrors.step1")}
+                  </span>
+                  <ArrowRight
+                    size={14}
+                    className="text-ink-3"
+                    aria-hidden="true"
+                  />
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-ink-3">2</span>
+                    {t("mirrors.step2")}
+                  </span>
+                </p>
+              )}
             </div>
+            {row.scene}
           </Reveal>
         ))}
       </div>
@@ -435,12 +403,10 @@ function TrustList({
   title,
   items,
   tone,
-  intro,
 }: {
   title: string;
   items: string[];
   tone: "yes" | "no";
-  intro?: string;
 }) {
   const Icon = tone === "yes" ? Check : X;
   return (
@@ -448,9 +414,6 @@ function TrustList({
       <h3 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-3">
         {title}
       </h3>
-      {intro ? (
-        <p className="text-[16px] leading-relaxed text-ink-3">{intro}</p>
-      ) : null}
       <ul className="flex flex-col border-b border-border">
         {items.map((item) => (
           <li
@@ -486,7 +449,6 @@ function Trust() {
         index="04"
         eyebrow={t("eyebrow")}
         title={t("title")}
-        subtitle={t("lead")}
       />
       <Reveal className="grid gap-12 md:grid-cols-2 md:gap-16">
         <TrustList
@@ -500,20 +462,20 @@ function Trust() {
           items={t.raw("never") as string[]}
         />
       </Reveal>
-      <Reveal>
+      <Reveal className="grid gap-12 md:grid-cols-2 md:gap-16">
         <TrustList
           tone="yes"
           title={t("privacyTitle")}
           items={t.raw("privacy") as string[]}
         />
-      </Reveal>
-      <Reveal>
-        <TrustList
-          tone="yes"
-          title={t("mirrorsTitle")}
-          intro={t("mirrorsLead")}
-          items={t.raw("mirrors") as string[]}
-        />
+        <div className="flex flex-col gap-5">
+          <h3 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-3">
+            {t("mirrorsTitle")}
+          </h3>
+          <p className="border-y border-border py-4 text-[16px] leading-relaxed text-ink">
+            {t("mirrorsLead")}
+          </p>
+        </div>
       </Reveal>
     </section>
   );

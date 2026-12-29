@@ -4,6 +4,7 @@ import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { BOSS_TIMERS_ENABLED } from "@/domains/boss-room/flag";
 
 const SITE_URL = "https://tibiarise.app";
 const webDirectory = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -329,7 +330,7 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
       "/support",
       "/terms",
       "/tools",
-      "/tools/boss-companion",
+      ...(BOSS_TIMERS_ENABLED ? ["/tools/boss-companion"] : []),
       "/tools/charm-finder",
       "/tools/compare-characters",
       "/tools/experience-simulator",
@@ -364,13 +365,15 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
   });
 
   it("returns a semantic not-found response for a missing dynamic fixture", async () => {
-    const response = await fetch(
-      `${origin}/en/tools/boss-companion/seo-contract-missing`,
-    );
-    const html = await response.text();
+    if (BOSS_TIMERS_ENABLED) {
+      const response = await fetch(
+        `${origin}/en/tools/boss-companion/seo-contract-missing`,
+      );
+      const html = await response.text();
 
-    assert.equal(response.status, 404);
-    assert.match(metaContent(html, "name", "robots") ?? "", /noindex/);
+      assert.equal(response.status, 404);
+      assert.match(metaContent(html, "name", "robots") ?? "", /noindex/);
+    }
 
     const characterResponse = await fetch(
       `${origin}/en/character/seo-contract-missing`,
@@ -396,7 +399,28 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     );
   });
 
-  it("marks ephemeral rooms noindex while rendering fixture facts", async () => {
+  it("sends every Boss Timers address to the tools list while it is off", {
+    skip: BOSS_TIMERS_ENABLED,
+  }, async () => {
+    for (const locale of ["en", "pt", "es", "pl"]) {
+      for (const path of ["", "/seo-contract-room"]) {
+        const response = await fetch(
+          `${origin}/${locale}/tools/boss-companion${path}`,
+          { redirect: "manual" },
+        );
+        assert.equal(response.status, 307, `${locale}${path}`);
+        assert.equal(response.headers.get("location"), `/${locale}/tools`);
+      }
+    }
+    const html = await (await fetch(`${origin}/en/tools`)).text();
+    assert.doesNotMatch(html, /href="[^"]*boss-companion/);
+    const api = await fetch(`${origin}/api/rooms`, { method: "POST" });
+    assert.equal(api.status, 404);
+  });
+
+  it("marks ephemeral rooms noindex while rendering fixture facts", {
+    skip: !BOSS_TIMERS_ENABLED,
+  }, async () => {
     const response = await fetch(
       `${origin}/en/tools/boss-companion/seo-contract-room`,
     );
@@ -420,7 +444,9 @@ describe("production Next.js SEO/AEO HTTP contract", () => {
     assert.match(html, /Morshabaal Contract Fixture/);
   });
 
-  it("explains Boss Companion accurately in all supported languages", async () => {
+  it("explains Boss Timers accurately in all supported languages", {
+    skip: !BOSS_TIMERS_ENABLED,
+  }, async () => {
     const titles: string[] = [];
     for (const locale of ["en", "pt", "es"]) {
       const response = await fetch(`${origin}/${locale}/tools/boss-companion`);

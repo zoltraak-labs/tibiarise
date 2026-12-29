@@ -29,6 +29,38 @@ import {
   sessionHours,
 } from "@/services/loot-split/session-stats";
 
+/** Invented party: one player looted most of it and owes the others. */
+const EXAMPLE_LOG = `Session data: From 2026-12-20, 20:10:00 to 2026-12-20, 22:42:00
+Session: 02:32h
+Loot Type: Leader
+Loot: 18,450,000
+Supplies: 6,230,000
+Balance: 12,220,000
+Knight Example (Leader)
+\tLoot: 11,900,000
+\tSupplies: 1,840,000
+\tBalance: 10,060,000
+\tDamage: 41,200,000
+\tHealing: 18,700,000
+Druid Example
+\tLoot: 2,150,000
+\tSupplies: 1,620,000
+\tBalance: 530,000
+\tDamage: 38,900,000
+\tHealing: 29,400,000
+Sorcerer Example
+\tLoot: 3,100,000
+\tSupplies: 1,490,000
+\tBalance: 1,610,000
+\tDamage: 57,300,000
+\tHealing: 4,100,000
+Paladin Example
+\tLoot: 1,300,000
+\tSupplies: 1,280,000
+\tBalance: 20,000
+\tDamage: 49,800,000
+\tHealing: 7,900,000`;
+
 export default function LootSplitView() {
   const t = useTranslations("LootSplitPage");
   const tools = useTranslations("ToolsPage");
@@ -105,7 +137,7 @@ export default function LootSplitView() {
     return `transfer ${t.amount} to ${t.to}`;
   }
 
-  function applyText(text: string) {
+  function applyText(text: string, { example = false } = {}) {
     setRawText(text);
     setPasteError(false);
     const parsed = parseSessionData(text);
@@ -114,7 +146,8 @@ export default function LootSplitView() {
       return;
     }
     setSessionData(parsed);
-    trackToolUsedOnce("loot_split");
+    // Looking at the example is not a use of the tool.
+    if (!example) trackToolUsedOnce("loot_split");
     setExpenses({});
     setRemovedPlayerNames([]);
     setPlayerMappings({});
@@ -251,13 +284,21 @@ export default function LootSplitView() {
             <h2 id="ls-log" className="text-[15px] font-semibold text-ink">
               {t("form.session.title")}
             </h2>
-            {sessionData && (
+            {sessionData ? (
               <span
                 role="status"
                 className="rounded-full bg-brand-tint px-2.5 py-[3px] text-[12px] text-brand-text"
               >
                 {t("form.session.read", { n: players.length })}
               </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => applyText(EXAMPLE_LOG, { example: true })}
+                className="press min-h-11 rounded-full bg-paper-3 px-3 text-[12px] text-ink hover:opacity-80 sm:min-h-8"
+              >
+                {t("form.session.useExample")}
+              </button>
             )}
           </div>
 

@@ -20,7 +20,7 @@ test("static sitemap contains localized public routes and excludes private surfa
     assert.match(xml, new RegExp(`hreflang="${locale}"`));
   }
   assert.match(xml, /hreflang="x-default"/);
-  assert.doesNotMatch(xml, /dashboard|boss-companion\/.+|\/party\//);
+  assert.doesNotMatch(xml, /dashboard|boss-companion|\/party\//);
 });
 
 test("character sitemap normalizes canonical names and preserves real lastmod", () => {

@@ -10,6 +10,7 @@ import {
   snapshotsToDrop,
 } from "./lib/character-merge";
 import { notifyCanonicalCharacters } from "./lib/indexnow";
+import { mergeWeeklyRange } from "./lib/merge-weekly-range";
 import { fetchCharacter, positiveInteger } from "./lib/tibiadata-character";
 
 /**
@@ -126,6 +127,30 @@ export async function mergeCharacterRows(input: {
       }),
     ]);
 
+    // Preserve throttling and move only the latest level per cycle.
+    await tx.$executeRaw`
+      UPDATE "Character" s
+      SET "levelVisitAttemptAt" = GREATEST(s."levelVisitAttemptAt", a."levelVisitAttemptAt"),
+          "levelCronAttemptAt" = GREATEST(s."levelCronAttemptAt", a."levelCronAttemptAt")
+      FROM "Character" a
+      WHERE s.id = ${survivor.id}
+        AND a.id = ${absorbed.id}`;
+    // On a tie, keep the survivor's observation.
+    await tx.$executeRaw`
+      DELETE FROM "DailyCharacterLevel" losing
+      USING "DailyCharacterLevel" s, "DailyCharacterLevel" a
+      WHERE s."characterId" = ${survivor.id}
+        AND a."characterId" = ${absorbed.id}
+        AND s."dateKey" = a."dateKey"
+        AND losing.id = CASE
+          WHEN a."observedAt" > s."observedAt" THEN s.id
+          ELSE a.id
+        END`;
+    await tx.dailyCharacterLevel.updateMany({
+      where: { characterId: absorbed.id },
+      data: { characterId: survivor.id },
+    });
+
     // Snapshots: one row per cycle, the newer observation wins.
     const snapshotSelect = {
       id: true,
@@ -226,6 +251,10 @@ export async function mergeCharacterRows(input: {
       where: { characterId: absorbed.id },
       data: { characterId: survivor.id },
     });
+
+    for (const statement of mergeWeeklyRange(survivor.id, [absorbed.id])) {
+      await tx.$executeRaw(statement);
+    }
 
     // The absorbed row holds the current name, so it goes before the
     // survivor takes it. The newer row carries the cron's latest values.

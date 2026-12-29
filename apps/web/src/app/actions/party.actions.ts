@@ -40,7 +40,7 @@ import {
 } from "./party-action-result";
 
 const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
 
 // Every action below returns a PartyActionResult: see party-action-result.ts
 // for why denials are values rather than exceptions.

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import type { Pool, PoolClient } from "pg";
 import { Pool as PgPool } from "pg";
+import { mergeWeeklyRange } from "./lib/merge-weekly-range";
 import type { JobResult } from "./lib/runner";
 
 /**
@@ -107,6 +108,7 @@ const CANDIDATE_COLUMNS = `
 /** Tables that point at a Character, what moves and how conflicts resolve. */
 const MOVED_TABLES = [
   "DailyExperience",
+  "DailyCharacterLevel",
   "CharacterImage",
   "CharacterAchievement",
   "ProfitEntry",
@@ -258,6 +260,16 @@ async function mergeGroup(
       key: `COALESCE(t."dateKey", substring(t.date from 1 for 10))`,
       rank: `COALESCE(t."observedAt", t.date::timestamptz) DESC`,
     });
+    await resolveConflicts(
+      client,
+      "DailyCharacterLevel",
+      groupIds,
+      survivorId,
+      {
+        key: `t."dateKey"`,
+        rank: `t."observedAt" DESC`,
+      },
+    );
     // The survivor's picture is the one the owner chose; else the newest.
     const droppedImages = await resolveConflicts(
       client,
@@ -325,6 +337,10 @@ async function mergeGroup(
       survivorFirst: true,
     });
 
+    for (const statement of mergeWeeklyRange(survivorId, absorbedIds)) {
+      await client.query(statement.text, statement.values);
+    }
+
     for (const table of MOVED_TABLES) {
       await client.query(
         `UPDATE "${table}" SET "characterId" = $2 WHERE "characterId" = ANY($1)`,
@@ -336,6 +352,8 @@ async function mergeGroup(
     // absorbed rows know about ownership and names.
     await client.query(
       `UPDATE "Character" s SET
+         "levelVisitAttemptAt" = x."levelVisitAttemptAt",
+         "levelCronAttemptAt" = x."levelCronAttemptAt",
          level = x.level,
          experience = x.experience,
          "activeDays" = x."activeDays",
@@ -347,6 +365,8 @@ async function mergeGroup(
        FROM (
          SELECT
            (array_agg(level ORDER BY experience DESC))[1] AS level,
+           max("levelVisitAttemptAt") AS "levelVisitAttemptAt",
+           max("levelCronAttemptAt") AS "levelCronAttemptAt",
            max(experience) AS experience,
            max("activeDays") AS "activeDays",
            max("bestStreak") AS "bestStreak",

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import {
@@ -10,6 +10,13 @@ import {
   createBossRoomSchema,
   MECHANIC_MAX_INTERVAL_SECONDS,
 } from "@/domains/boss-room";
+import {
+  BOSS_PRESETS_KEY,
+  type BossPreset,
+  bossChips,
+  parseBossPresets,
+  withBossPreset,
+} from "@/domains/boss-room/presets";
 import { useRouter } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { ROOM_JOIN_VIA_KEY } from "@/lib/room-join-via";
@@ -38,17 +45,39 @@ export default function BossCompanionView() {
 
   const [loading, setLoading] = useState(false);
   const [bossName, setBossName] = useState("");
-  const [mechanics, setMechanics] = useState<DraftMechanic[]>(() =>
+  const defaultMechanics = (): DraftMechanic[] =>
     [1, 2, 3].map((number) => ({
       name: tl("defaultMechanicName", { number }),
       intervalSeconds: [30, 45, 90][number - 1],
       voiceAlert: tl("defaultVoiceAlert", { number }),
-    })),
-  );
+    }));
+  const [mechanics, setMechanics] = useState<DraftMechanic[]>(defaultMechanics);
+  const [presets, setPresets] = useState<BossPreset[]>([]);
+  // A chip only overwrites timings the player has not typed over.
+  const [edited, setEdited] = useState(false);
+
+  useEffect(() => {
+    try {
+      setPresets(parseBossPresets(localStorage.getItem(BOSS_PRESETS_KEY)));
+    } catch {
+      // Storage blocked: the suggestions still fill the name.
+    }
+  }, []);
+
+  const pickBoss = (name: string, preset: BossPreset | null) => {
+    setBossName(name);
+    if (preset) {
+      setMechanics(preset.mechanics);
+      setEdited(false);
+    } else if (!edited) {
+      setMechanics(defaultMechanics());
+    }
+  };
   const [joinCode, setJoinCode] = useState("");
 
   const handleAddMechanic = () => {
     if (mechanics.length >= BOSS_ROOM_MAX_MECHANICS) return;
+    setEdited(true);
     const number = mechanics.length + 1;
     setMechanics([
       ...mechanics,
@@ -65,6 +94,7 @@ export default function BossCompanionView() {
       toast.error(tl("minOneMechanic"));
       return;
     }
+    setEdited(true);
     setMechanics(mechanics.filter((_, i) => i !== index));
   };
 
@@ -72,6 +102,7 @@ export default function BossCompanionView() {
     index: number,
     patch: Partial<DraftMechanic>,
   ) => {
+    setEdited(true);
     setMechanics(
       mechanics.map((m, i) => (i === index ? { ...m, ...patch } : m)),
     );
@@ -102,6 +133,20 @@ export default function BossCompanionView() {
       const data = await response.json();
       // Keep the host token locally so this browser is recognised as the host.
       localStorage.setItem(`rise-host-${data.inviteCode}`, data.hostToken);
+
+      try {
+        localStorage.setItem(
+          BOSS_PRESETS_KEY,
+          JSON.stringify(
+            withBossPreset(presets, {
+              bossName: bossName.trim(),
+              mechanics: parsed.data.mechanics,
+            }),
+          ),
+        );
+      } catch {
+        // Presets are a convenience: a full or blocked storage is fine.
+      }
 
       track("boss_room_created", {
         mechanics_count: parsed.data.mechanics.length,
@@ -231,6 +276,35 @@ export default function BossCompanionView() {
               className="h-12 rounded-2xl bg-paper-3 px-4 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-brand"
             />
           </label>
+
+          <div
+            role="group"
+            aria-label={tl("presetsLabel")}
+            className="flex flex-wrap gap-1.5"
+          >
+            {bossChips(presets).map(({ name, preset }) => {
+              const active =
+                name.toLowerCase() === bossName.trim().toLowerCase();
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => pickBoss(name, preset)}
+                  className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[13px] sm:min-h-9 ${
+                    active ? "bg-ink text-paper" : "bg-paper-3 text-ink"
+                  }`}
+                >
+                  {name}
+                  {preset && (
+                    <span className={active ? "opacity-70" : "text-ink-2"}>
+                      {tl("presetSaved")}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
           <div className="mt-1 flex items-center justify-between">
             <span className="text-[13px] text-ink-2">

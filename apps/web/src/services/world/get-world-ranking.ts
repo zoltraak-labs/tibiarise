@@ -7,10 +7,11 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSeoContractWorldRanking } from "@/lib/seo-contract-fixtures";
 import {
+  ALL_WORLDS,
   ByWorldFilter,
   type ExperienceByWorld,
 } from "@/models/experience-by-world.model";
-import { loadWorldRanking } from "./load-world-ranking";
+import { loadAllWorldsRanking, loadWorldRanking } from "./load-world-ranking";
 
 export const RANKING_PERIODS = [
   ByWorldFilter.DAY,
@@ -37,7 +38,9 @@ export function rankingWindow(period: RankingPeriod, toKey: string) {
 // time instead of with every photo upload or verification.
 const cachedRanking = unstable_cache(
   (world: string, period: RankingPeriod) =>
-    loadWorldRanking(world, period as unknown as SharedRankingPeriod),
+    world === ALL_WORLDS
+      ? loadAllWorldsRanking(period as unknown as SharedRankingPeriod)
+      : loadWorldRanking(world, period as unknown as SharedRankingPeriod),
   ["world-ranking-v2"],
   {
     revalidate: 600,

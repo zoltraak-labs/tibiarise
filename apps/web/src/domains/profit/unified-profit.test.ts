@@ -300,3 +300,32 @@ test("a party hunt counts only for the characters in its analyser", () => {
     ],
   );
 });
+
+test("a sold drop adds gold but is never a hunt nor the best hunt", () => {
+  const hunt = soloEntryToUnified({
+    id: "hunt",
+    characterId: "char-1",
+    huntName: "Soul War",
+    huntDate: new Date("2026-10-22T14:00:00Z"),
+    profit: BigInt(1000000),
+    preyCardsUsed: 0,
+    boostsValue: 0,
+    preyWildcards: 0,
+    boostTibiaCoins: 0,
+    tibiaCoinValue: BigInt(0),
+    netProfit: BigInt(1000000),
+    huntDuration: 60,
+    xpGained: BigInt(0),
+  });
+  const drop: UnifiedProfitEntry = {
+    ...hunt,
+    id: "drop",
+    type: "drop",
+    huntName: "Sanguine Hatchet",
+    netProfit: 900000000,
+  };
+  const summary = calculateUnifiedSummary([hunt, drop]);
+  assert.equal(summary.totalHunts, 1);
+  assert.equal(summary.totalNetProfit, 901000000);
+  assert.equal(summary.bestHunt?.id, "hunt");
+});

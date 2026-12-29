@@ -13,7 +13,6 @@ const stablePaths = [
   "/support",
   "/terms",
   "/tools",
-  "/tools/boss-companion",
   "/tools/charm-finder",
   "/tools/compare-characters",
   "/tools/experience-simulator",

@@ -4,11 +4,12 @@ import { SegmentedControl } from "@tibiarise/ui";
 import { useLocale } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { formatDuration } from "@/components/party/party-format";
-import type {
-  ProfitMetric,
-  ProfitModality,
-  UnifiedProfitDay,
-  UnifiedProfitEntry,
+import {
+  isHunt,
+  type ProfitMetric,
+  type ProfitModality,
+  type UnifiedProfitDay,
+  type UnifiedProfitEntry,
 } from "@/domains/profit/unified-profit";
 import { type AppLocale, formatGoldKk } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,7 @@ export function ProfitTimelineChart({
           soloProfit: day.soloNetProfit,
           partyCount: day.partyCount,
           soloCount: day.soloCount,
-          totalCount: day.entries.length,
+          totalCount: day.partyCount + day.soloCount,
         }));
     }
 
@@ -93,7 +94,7 @@ export function ProfitTimelineChart({
           soloProfit: !isParty ? entry.netProfit : 0,
           partyCount: isParty ? 1 : 0,
           soloCount: !isParty ? 1 : 0,
-          totalCount: 1,
+          totalCount: isHunt(entry) ? 1 : 0,
         };
       });
   }, [days, entries, granularity]);
@@ -247,8 +248,10 @@ export function ProfitTimelineChart({
             >
               <div className="flex items-center justify-between gap-2 text-[12px] text-ink-2">
                 <span className="font-semibold text-ink">
-                  {activePoint.label} · {activePoint.totalCount}{" "}
-                  {activePoint.totalCount === 1 ? "hunt" : "hunts"}
+                  {activePoint.label} ·{" "}
+                  {activePoint.totalCount === 0
+                    ? "Drop"
+                    : `${activePoint.totalCount} ${activePoint.totalCount === 1 ? "hunt" : "hunts"}`}
                 </span>
                 <span className="font-mono text-[11px]">
                   {formatDuration(activePoint.duration)}

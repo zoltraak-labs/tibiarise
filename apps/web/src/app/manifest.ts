@@ -53,13 +53,6 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/icon-192x192.png", sizes: "192x192" }],
       },
       {
-        name: "Boss Companion",
-        short_name: "Bosses",
-        description: "Rastreador de bosses e cooldowns em grupo",
-        url: "/tools/boss-companion",
-        icons: [{ src: "/icons/icon-192x192.png", sizes: "192x192" }],
-      },
-      {
         name: "Simulador de EXP",
         short_name: "EXP Simulator",
         description:

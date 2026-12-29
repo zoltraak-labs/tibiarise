@@ -26,10 +26,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { toast } from "sonner";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { TOOL_PAGE_CLASS, ToolHeader } from "@/components/tools/tool-header";
 import { HydrationBoundaryCustom } from "@/components/utils/hydration-boundary";
-import { trackToolUsedOnce } from "@/lib/analytics";
+import { track, trackToolUsedOnce } from "@/lib/analytics";
 import {
   type AppLocale,
   formatCompact,
@@ -331,6 +332,12 @@ function AchievementDuel({ a, b }: { a: CharacterData; b: CharacterData }) {
   );
 }
 
+/** Next syncs useSearchParams with the native history API. */
+function writeNames(first: string, second: string) {
+  const query = new URLSearchParams({ a: first, b: second });
+  window.history.pushState(null, "", `${window.location.pathname}?${query}`);
+}
+
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function CompareCharactersView() {
@@ -339,11 +346,9 @@ export default function CompareCharactersView() {
   const searchParams = useSearchParams();
   const param = (...keys: string[]) =>
     keys.map((key) => searchParams.get(key)?.trim()).find(Boolean) ?? "";
-  const initialA = param("first", "a");
-  const initialB = param("second", "b");
-  const [firstCharacter, setFirstCharacter] = useState(initialA);
-  const [secondCharacter, setSecondCharacter] = useState(initialB);
-  const [swapped, setSwapped] = useState(false);
+  // The URL holds the pair on screen, so the address bar is the link to share.
+  const firstCharacter = param("first", "a");
+  const secondCharacter = param("second", "b");
 
   const {
     data: characters,
@@ -358,7 +363,7 @@ export default function CompareCharactersView() {
     setValue,
     formState: { errors },
   } = useForm<FormValues>({
-    defaultValues: { firstCharacter: initialA, secondCharacter: initialB },
+    defaultValues: { firstCharacter, secondCharacter },
   });
 
   const t = useTranslations("CompareCharactersPage");
@@ -367,22 +372,34 @@ export default function CompareCharactersView() {
 
   const onSubmit = (data: FormValues) => {
     trackToolUsedOnce("compare_characters");
-    setSwapped(false);
-    setFirstCharacter(data.firstCharacter.trim());
-    setSecondCharacter(data.secondCharacter.trim());
+    writeNames(data.firstCharacter.trim(), data.secondCharacter.trim());
+  };
+
+  // Back and forward change the pair without going through the form.
+  useEffect(() => {
+    if (firstCharacter) setValue("firstCharacter", firstCharacter);
+    if (secondCharacter) setValue("secondCharacter", secondCharacter);
+  }, [firstCharacter, secondCharacter, setValue]);
+
+  const copyLink = async () => {
+    track("share_action", { surface: "compare", action: "copy_link" });
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(t("linkCopied"));
+    } catch {
+      toast.error(t("copyFailed"));
+    }
   };
 
   const swap = () => {
     const { firstCharacter: one, secondCharacter: two } = getValues();
     setValue("firstCharacter", two);
     setValue("secondCharacter", one);
-    if (characters) setSwapped((value) => !value);
+    if (characters) writeNames(secondCharacter, firstCharacter);
   };
 
-  const first = characters?.firstCharacter;
-  const second = characters?.secondCharacter;
-  const char1 = swapped ? second : first;
-  const char2 = swapped ? first : second;
+  const char1 = characters?.firstCharacter;
+  const char2 = characters?.secondCharacter;
 
   // Dual timeline chart data, aligned by calendar day (not array position).
   const chartData = (() => {
@@ -499,6 +516,13 @@ export default function CompareCharactersView() {
           </div>
         ) : char1 && char2 && stats1 && stats2 ? (
           <div className="flex flex-col gap-4 animate-in fade-in duration-500 motion-reduce:animate-none">
+            <button
+              type="button"
+              onClick={() => void copyLink()}
+              className="press inline-flex h-11 items-center self-center rounded-full bg-paper-2 px-5 text-[14px] text-ink shadow-[var(--shadow)]"
+            >
+              {t("copyLink")}
+            </button>
             <section
               aria-labelledby="numbers-title"
               data-reveal=""

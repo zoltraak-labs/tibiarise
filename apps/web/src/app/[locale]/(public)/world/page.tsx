@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buildLocalizedMetadata } from "@/lib/seo";
-import { RANKING_WORLD_COOKIE } from "@/models/experience-by-world.model";
+import {
+  ALL_WORLDS,
+  RANKING_WORLD_COOKIE,
+} from "@/models/experience-by-world.model";
 import {
   getDefaultRankingWorld,
   getWorldRanking,
@@ -71,6 +74,17 @@ export async function generateMetadata({
   const path = indexable
     ? `/world?world=${encodeURIComponent(state.ranking?.world ?? state.world)}&filter=${state.period}`
     : "/world";
+
+  if (indexable && state.world === ALL_WORLDS) {
+    const period = t(`periods.${state.period}`);
+    return buildLocalizedMetadata({
+      locale,
+      path,
+      title: t("meta.allTitle", { period }),
+      description: t("meta.allDescription", { period }),
+      index: true,
+    });
+  }
 
   return buildLocalizedMetadata({
     locale,

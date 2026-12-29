@@ -544,7 +544,7 @@ const ENTRANCES: Partial<
 };
 
 function FigureTitle({ card, body }: { card: StoryCard; body: CardCopy }) {
-  // "128,14 bi" is one figure: keep the unit on the same line.
+  // "128.140 kk" is one figure: keep the unit on the same line.
   const figure = body.count
     ? body.figure.replaceAll(" ", "\u00a0")
     : body.figure;

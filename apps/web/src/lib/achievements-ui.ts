@@ -14,7 +14,7 @@ export const FEATURED_MAX = 3;
 /** The "achievements changed" notice stays up for 30 days after the release. */
 export const ACHIEVEMENTS_NOTICE_UNTIL = "2026-11-28";
 
-/** "1,09 bi" → ["1,09", "bi"]; plain numbers have no unit. */
+/** "88,5 kk" → ["88,5", "kk"]; plain numbers have no unit. */
 function splitUnit(text: string): { value: string; unit?: string } {
   const index = text.lastIndexOf(" ");
   if (index === -1) return { value: text };

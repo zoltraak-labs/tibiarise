@@ -7,8 +7,8 @@ const meta: Meta<typeof KpiCard> = {
   tags: ["autodocs"],
   args: {
     label: "XP em 30 dias",
-    value: "1,09",
-    unit: "bi",
+    value: "1.091",
+    unit: "kk",
     detail: "1.091.449.230",
     chip: "+12 lvls",
     chipTone: "accent",
@@ -29,8 +29,8 @@ export const Row: Story = {
     <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
       <KpiCard
         label="XP em 30 dias"
-        value="1,09"
-        unit="bi"
+        value="1.091"
+        unit="kk"
         detail="1.091.449.230"
         chip="+12 lvls"
         chipTone="accent"
@@ -38,14 +38,14 @@ export const Row: Story = {
       <KpiCard
         label="Média por dia"
         value="36,4"
-        unit="mi"
+        unit="kk"
         detail="36.381.641"
         chip="30d"
       />
       <KpiCard
         label="Melhor dia"
         value="110,2"
-        unit="mi"
+        unit="kk"
         detail="28 set 2026"
         chip="topo"
       />

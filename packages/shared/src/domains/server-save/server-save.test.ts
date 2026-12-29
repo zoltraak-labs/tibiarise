@@ -3,10 +3,12 @@ import test from "node:test";
 import {
   addDays,
   closedSnapshotDateKey,
+  comparisonWeek,
   daysBetween,
   isFinalObservation,
   isProvisionalSnapshot,
   lastServerSaveDay,
+  liveLevelDateKey,
   nextServerSave,
   playedDay,
   serverSaveAt,
@@ -136,6 +138,32 @@ test("the first refresh after server save closes the cycle", () => {
   assert.equal(snapshotDateKey(new Date("2026-07-15T09:40:00Z")), "2026-07-16");
 });
 
+test("comparison weeks roll on Monday after closure, including New Year", () => {
+  const full = {
+    weekStart: "2026-12-27",
+    asOfKey: "2027-01-03",
+    retainFrom: "2026-11-08",
+  };
+  assert.deepEqual(comparisonWeek(new Date("2027-01-03T10:00:00Z")), full);
+  assert.deepEqual(comparisonWeek(new Date("2027-01-04T09:59:59Z")), full);
+  assert.deepEqual(comparisonWeek(new Date("2027-01-04T10:00:00Z")), {
+    weekStart: "2027-01-03",
+    asOfKey: "2027-01-04",
+    retainFrom: "2026-11-08",
+  });
+});
+
+test("a complete played week spans seven calendar days across either DST switch", () => {
+  for (const sunday of ["2026-03-29", "2026-10-25"]) {
+    const at = new Date(+serverSaveAt(sunday) + 3600000);
+    assert.equal(comparisonWeek(at).weekStart, addDays(sunday, -7));
+    assert.equal(
+      comparisonWeek(new Date(+at - 1)).asOfKey,
+      addDays(sunday, -1),
+    );
+  }
+});
+
 test("a cycle counts as closed once its final refresh can exist", () => {
   assert.equal(
     closedSnapshotDateKey(new Date("2026-10-28T09:30:00Z")),
@@ -145,4 +173,13 @@ test("a cycle counts as closed once its final refresh can exist", () => {
     closedSnapshotDateKey(new Date("2026-10-28T10:00:00Z")),
     "2026-10-28",
   );
+});
+
+test("live levels switch cycles at save, without the highscore delay", () => {
+  for (const day of ["2026-03-29", "2026-10-25", "2026-12-31"]) {
+    const save = serverSaveAt(day);
+    assert.equal(liveLevelDateKey(new Date(+save - 1)), day);
+    assert.equal(liveLevelDateKey(save), addDays(day, 1));
+    assert.equal(snapshotDateKey(save), day);
+  }
 });

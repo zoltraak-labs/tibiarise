@@ -21,6 +21,7 @@ model Character {
     vocation        String?
     user            User?             @relation(fields: [userId], references: [id])
     dailyExperience DailyExperience[]
+    dailyLevels     DailyCharacterLevel[]
     PartyMember     PartyMember[]
     profitHistory   ProfitEntry[]
     formerNames     String[]          @default([])
@@ -32,6 +33,9 @@ model Character {
     bestStreak      Int               @default(0)
     /// Server saves the character has been tracked for, for the Mestre/Lendário minimum.
     trackedDays     Int               @default(0)
+    weeklyRanges    WeeklyCharacterRange[]
+    dashboardSetting CharacterDashboardSetting?
+    rangeAppearances WeeklyRangeNeighbour[]
     /// Cached profile frame (BadgeTier), recomputed after each server save.
     frameTier       String?
     /// Last dateKey already counted into the achievement counters.
@@ -48,6 +52,9 @@ model Character {
     verificationAccountCreated String?
     /// Last time the ownership cron re-checked this character on TibiaData.
     ownershipCheckedAt         DateTime?
+    /// Attempts include failures and never stand in for an observation.
+    levelVisitAttemptAt        DateTime?
+    levelCronAttemptAt         DateTime?
     /// Owner whose verification lapsed because a sale was detected.
     lapsedOwnerId              String?
     /// Who owned the character before the current owner claimed it. Their
@@ -243,6 +250,11 @@ model ProfitEntry {
     /// Identifies a solo Hunt Analyser session the companion saved, so the
     /// same copy saves once. Null for entries made on the site.
     sessionKey     String?
+    /// Level around the day of the hunt, from the highscores or TibiaData.
+    /// Null when it was not known, and on entries created before it was stored.
+    characterLevel    Int?
+    /// Vocation when the entry was saved. Null on entries created before it was stored.
+    characterVocation String?
     character      Character @relation(fields: [characterId], references: [id])
 
     @@unique([characterId, sessionKey])
@@ -263,6 +275,18 @@ model VerifyCharacter {
 
     @@index([userId])
     @@index([expiresAt])
+}
+
+model DailyCharacterLevel {
+    id          String    @id @default(uuid())
+    characterId String
+    /// Berlin date of the save closing the cycle active at observedAt.
+    dateKey     String
+    level       Int
+    observedAt  DateTime
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@unique([characterId, dateKey])
 }
 
 /// One row per character per server-save cycle (see
@@ -591,7 +615,7 @@ model CharacterAchievement {
     @@index([badgeId, bestValue])
 }
 
-/// PvP family of each world, refreshed by the cron from TibiaData /v4/worlds.
+/// PvP family of each world, refreshed by the cron from TibiaData /v5/worlds.
 model World {
     name      String   @id
     pvpType   String
@@ -717,4 +741,57 @@ model Follow {
     @@unique([followerCharacterId, followedCharacterId])
     @@index([followedCharacterId, createdAt(sort: Desc)])
     @@index([followerCharacterId, createdAt(sort: Desc)])
+}
+
+/// Sunday of play is also the baseline snapshot key. The last included
+/// snapshot closes the last played day, one calendar day later.
+model WeeklyCharacterRange {
+    characterId String
+    weekStart   String
+    asOfKey     String
+    computedAt  DateTime
+    weeklyXp    BigInt
+    level       Int
+    bandPct     Int
+    anyVocation Boolean
+    cohortSize  Int
+    insufficient Boolean
+    position    Int?
+    /// Fraction in (0, 0.5], hidden for the lower half and small groups.
+    percentile  Float?
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    /// Low to high XP, characterBar is zero-based.
+    distribution Int[]
+    characterBar Int
+    neighbours  WeeklyRangeNeighbour[]
+
+    @@id([characterId, weekStart])
+    @@index([weekStart])
+}
+
+model WeeklyRangeNeighbour {
+    characterId String
+    weekStart   String
+    /// -2 and -1 ahead, 1 and 2 behind, in the target's own cohort.
+    slot        Int
+    neighbourId String
+    weeklyXp    BigInt
+    position    Int
+    range       WeeklyCharacterRange @relation(fields: [characterId, weekStart], references: [characterId, weekStart], onDelete: Cascade, onUpdate: Cascade)
+    neighbour   Character @relation(fields: [neighbourId], references: [id], onDelete: Cascade)
+
+    @@id([characterId, weekStart, slot])
+    @@index([neighbourId])
+}
+
+/// What the owner sets on the personal dashboard. Read only while `userId`
+/// still owns the character.
+model CharacterDashboardSetting {
+    characterId String    @id
+    userId      String
+    goalLevel   Int?
+    /// Total XP typed by the owner; starting point of the estimate.
+    exactXp     BigInt?
+    exactXpAt   DateTime?
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 }

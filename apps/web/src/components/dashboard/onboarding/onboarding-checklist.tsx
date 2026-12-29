@@ -16,9 +16,9 @@ import { PRIMARY_BUTTON, RAISED_BUTTON, TEXT_BUTTON } from "./buttons";
 
 type Href = ComponentProps<typeof Link>["href"];
 
-/** `?verify=1` opens the verification dialog on the characters page. */
-export const VERIFY_HREF = {
-  pathname: "/dashboard/characters",
+/** `?verify=1` opens the verification dialog on the overview. */
+const VERIFY_HREF = {
+  pathname: "/dashboard",
   query: { verify: "1" },
 } satisfies Href;
 

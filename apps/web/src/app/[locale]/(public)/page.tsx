@@ -2,9 +2,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { getHomeStats } from "@/app/actions/home";
 import { ArsenalShortcuts } from "@/components/home/arsenal-shortcuts";
-import { CommunityHunts } from "@/components/home/community-hunts";
 import { CompanionBanner } from "@/components/home/companion-banner";
 import { HomeEggs } from "@/components/home/home-eggs";
+import { homeHighlight } from "@/components/home/home-highlight";
 import { HomeSearch } from "@/components/home/home-search";
 import { MyCharactersCard } from "@/components/home/my-characters-card";
 import { RetrospectibiaBanner } from "@/components/home/retrospectibia-banner";
@@ -30,6 +30,7 @@ export default async function Home({
   const stats = await getHomeStats();
   const leader = stats.topGainers[0];
   const riselings = isRiselingsEnabled();
+  const highlight = homeHighlight(new Date(), riselings);
   // Frame tiers of everyone listed as a top gainer (profiles are cached).
   const gainerNames = [
     ...new Set(
@@ -43,9 +44,7 @@ export default async function Home({
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 pb-[72px] pt-2 sm:px-8">
-      <CompanionBanner />
-
-      <section className="relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[36px] bg-paper-2 px-4 pb-[60px] pt-20 text-center shadow-[var(--shadow)] sm:px-8">
+      <section className="relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[36px] bg-paper-2 px-4 pb-10 pt-10 sm:pb-[60px] sm:pt-20 text-center shadow-[var(--shadow)] sm:px-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -89,7 +88,9 @@ export default async function Home({
         </div>
       </section>
 
-      <RetrospectibiaBanner />
+      {highlight === "retrospectibia" && <RetrospectibiaBanner />}
+      {highlight === "eggs" && <HomeEggs />}
+      {highlight === "companion" && <CompanionBanner />}
 
       <h2 className="sr-only">{t("today.title")}</h2>
       <TodayKpis
@@ -115,8 +116,6 @@ export default async function Home({
         }
       />
 
-      {riselings && <HomeEggs />}
-
       <div className="flex flex-wrap items-stretch gap-4">
         <TopGainersCard
           gainers={stats.topGainers}
@@ -125,11 +124,6 @@ export default async function Home({
         />
         <MyCharactersCard />
       </div>
-
-      <CommunityHunts
-        hunts={stats.recentHunts}
-        totalProfit={stats.totalProfit}
-      />
 
       <ArsenalShortcuts />
 

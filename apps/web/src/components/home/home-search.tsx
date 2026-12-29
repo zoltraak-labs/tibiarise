@@ -79,12 +79,12 @@ export function HomeSearch() {
     <div className="flex w-full flex-col items-center gap-3">
       <form
         onSubmit={onSubmit}
-        className="mt-2.5 flex h-16 w-full max-w-[600px] items-center gap-3 rounded-full bg-paper-2 pl-6 pr-2 shadow-[var(--shadow-lg)]"
+        className="mt-2.5 flex h-16 w-full max-w-[600px] items-center gap-2 rounded-full bg-paper-2 pl-4 sm:gap-3 sm:pl-6 pr-2 shadow-[var(--shadow-lg)]"
       >
         <MagnifyingGlass
           size={20}
           aria-hidden="true"
-          className="shrink-0 text-ink-2"
+          className="hidden shrink-0 text-ink-2 sm:block"
         />
         <input
           type="search"
@@ -93,11 +93,11 @@ export function HomeSearch() {
           aria-label={t("form.name.label")}
           aria-invalid={error ? true : undefined}
           placeholder={t("form.name.placeholder")}
-          className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
+          className="min-w-0 flex-1 bg-transparent text-base sm:text-[17px] text-ink outline-none placeholder:text-ink-3"
         />
         <button
           type="submit"
-          className="flex h-12 shrink-0 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-[#0d0e10]"
+          className="flex h-12 shrink-0 items-center rounded-full bg-brand px-4 text-[14px] sm:px-6 sm:text-[15px] font-semibold text-[#0d0e10]"
         >
           {t("form.submit.label")}
         </button>

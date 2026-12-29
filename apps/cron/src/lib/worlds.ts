@@ -6,7 +6,7 @@ import {
 } from "@tibiarise/shared";
 
 const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
 
 interface WorldsResponse {
   worlds: {
@@ -14,7 +14,7 @@ interface WorldsResponse {
   };
 }
 
-/** Stores the PvP type and family of every world from TibiaData /v4/worlds. */
+/** Stores the PvP type and family of every world from TibiaData /v5/worlds. */
 export async function syncWorlds(): Promise<number> {
   const response = await fetch(tibiaDataEndpoint.worlds(TIBIA_DATA_API_URL), {
     signal: AbortSignal.timeout(30_000),

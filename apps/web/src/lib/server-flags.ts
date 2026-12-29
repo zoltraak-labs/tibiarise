@@ -15,7 +15,11 @@ const TIMEOUT_MS = 1_500;
 export type FlagClient = {
   evaluateFlags: (
     distinctId: string,
-    options: { flagKeys: string[]; disableGeoip: boolean },
+    options: {
+      flagKeys: string[];
+      disableGeoip: boolean;
+      personProperties?: Record<string, string>;
+    },
   ) => Promise<{
     isEnabled: (
       key: string,
@@ -43,17 +47,21 @@ function sharedClient(): FlagClient | null {
 /**
  * Whether a flag is on for someone. `distinctId` is the analytics id, never
  * the email. It sends no event, so it does not depend on analytics consent.
+ * `personProperties` are what release conditions can target; PostHog uses them
+ * for this evaluation only.
  */
 export async function isServerFlagOn(
   flag: string,
   distinctId: string,
   client: FlagClient | null = sharedClient(),
+  personProperties?: Record<string, string>,
 ): Promise<boolean> {
   if (!client) return false;
   try {
     const flags = await client.evaluateFlags(distinctId, {
       flagKeys: [flag],
       disableGeoip: true,
+      ...(personProperties && { personProperties }),
     });
     return flags.isEnabled(flag, { sendFeatureFlagEvents: false }) === true;
   } catch {

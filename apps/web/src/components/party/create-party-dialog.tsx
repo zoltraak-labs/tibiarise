@@ -145,10 +145,7 @@ export function CreatePartyDialog() {
                 <p className="text-[14px] text-ink-2">
                   {t("form.create.noCharacters")}
                 </p>
-                <Link
-                  href="/dashboard/characters"
-                  className={SECONDARY_ON_SOFT}
-                >
+                <Link href="/dashboard?verify=1" className={SECONDARY_ON_SOFT}>
                   {t("form.create.verifyCharacter")}
                 </Link>
               </div>

@@ -110,9 +110,15 @@ export function lastServerSaveDay(at: Date): string {
   return local.hour < SERVER_SAVE_HOUR ? addDays(today, -1) : today;
 }
 
+/** Live levels describe the open cycle even in the first hour after save.
+ * Unlike highscore refreshes they never belong to the previous cycle. */
+export function liveLevelDateKey(observedAt: Date): string {
+  return addDays(lastServerSaveDay(observedAt), 1);
+}
+
 /** The first server save strictly after `now`. */
 export function nextServerSave(now: Date = new Date()): Date {
-  return serverSaveAt(addDays(lastServerSaveDay(now), 1));
+  return serverSaveAt(liveLevelDateKey(now));
 }
 
 /**
@@ -169,4 +175,17 @@ export function snapshotKeyOf(row: {
   date: string;
 }): string {
   return row.dateKey ?? legacySnapshotDateKey(row.date);
+}
+
+/** Sunday through Saturday by played day. The opening Sunday save is the
+ * baseline, and the following Sunday save closes Saturday. Until Monday's
+ * first closed cycle, the complete previous week remains on display. */
+export function comparisonWeek(now: Date) {
+  const asOfKey = closedSnapshotDateKey(now);
+  const lastPlayed = playedDay(asOfKey);
+  const weekday = new Date(parseDay(lastPlayed)).getUTCDay();
+  const weekStart = addDays(lastPlayed, -weekday);
+  // On Sunday the displayed week itself counts toward the eight closed weeks.
+  const retainFrom = addDays(weekStart, weekday === 6 ? -49 : -56);
+  return { weekStart, asOfKey, retainFrom };
 }

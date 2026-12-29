@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { auth } from "@/auth";
 import { resolvePartyInvite } from "@/domains/party-tracking/party-invite";
 import { prisma } from "@/lib/db";
 import { accountTitle } from "@/services/account/account-title";
@@ -45,12 +46,35 @@ export default async function InvitePage({
       id: true,
       name: true,
       description: true,
-      members: { select: { id: true } },
+      members: {
+        select: {
+          id: true,
+          user: { select: { email: true } },
+          character: { select: { name: true } },
+        },
+      },
       isActive: true,
     },
   });
 
   if (!party) notFound();
 
-  return <PartyInviteView inviteCode={code} party={party} />;
+  const email = (await auth())?.user?.email;
+  const mine = email
+    ? party.members.find((member) => member.user?.email === email)
+    : undefined;
+
+  // Only the count and the viewer's own character leave the server.
+  return (
+    <PartyInviteView
+      inviteCode={code}
+      party={{
+        id: party.id,
+        name: party.name,
+        description: party.description,
+        memberCount: party.members.length,
+      }}
+      joinedAs={mine?.character.name ?? null}
+    />
+  );
 }

@@ -182,7 +182,7 @@ export default function CharacterNotFound() {
 
       {requested && live?.status !== "missing" && (
         <Link
-          href={`/dashboard/characters?name=${encodeURIComponent(liveName)}`}
+          href={`/dashboard?name=${encodeURIComponent(liveName)}`}
           className="mt-2 inline-flex min-h-11 items-center text-sm text-ink-2 underline-offset-2 hover:underline"
         >
           {t("track", { name: liveName })}

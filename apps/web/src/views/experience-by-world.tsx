@@ -7,7 +7,10 @@ import { Suspense } from "react";
 import { ExperienceByWorldTable } from "@/components/experience-by-world/experience-by-world-table";
 import { PartnershipCard } from "@/components/partnerships/partnership-card";
 import { Link } from "@/i18n/routing";
-import type { ExperienceByWorld as Ranking } from "@/models/experience-by-world.model";
+import {
+  ALL_WORLDS,
+  type ExperienceByWorld as Ranking,
+} from "@/models/experience-by-world.model";
 import {
   useGetExperienceByWorld,
   WorldRankingProvider,
@@ -61,7 +64,7 @@ function MethodologyButton({ locale }: { locale: string }) {
             </Dialog.Close>
           </div>
           <Dialog.Description className="text-sm leading-relaxed text-ink-2">
-            {t("answer", {
+            {t(ranking.world === ALL_WORLDS ? "answerAll" : "answer", {
               name: leader.characterName,
               world: ranking.world,
               period: t(`periods.${ranking.period.type}`),

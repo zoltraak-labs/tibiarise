@@ -1,6 +1,14 @@
 "use client";
 
-import { Skeleton, VocationAvatar } from "@tibiarise/ui";
+import { DotsThreeIcon } from "@phosphor-icons/react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Skeleton,
+  VocationAvatar,
+} from "@tibiarise/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -96,16 +104,36 @@ export function PartyCard({ party }: PartyCardProps) {
               : t("memberCount", { count: party.members.length })}
           </p>
         </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-full px-2.5 py-1 text-[12px]",
-            party.isPublic
-              ? "bg-brand-tint text-brand-text"
-              : "bg-paper-3 text-ink-3",
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-1 text-[12px]",
+              party.isPublic
+                ? "bg-brand-tint text-brand-text"
+                : "bg-paper-3 text-ink-3",
+            )}
+          >
+            {party.isPublic ? t("publicBadge") : p("private")}
+          </span>
+          {isOwner && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={p("delete.menu", { name: party.name })}
+                className="-my-1.5 -mr-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                <DotsThreeIcon size={20} weight="bold" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => setShowDelete(true)}
+                >
+                  {p("delete.button")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-        >
-          {party.isPublic ? t("publicBadge") : p("private")}
-        </span>
+        </div>
       </div>
 
       <ul
@@ -179,25 +207,16 @@ export function PartyCard({ party }: PartyCardProps) {
         )}
       </div>
       {isOwner && (
-        <>
-          <button
-            type="button"
-            onClick={() => setShowDelete(true)}
-            className="cursor-pointer self-start text-[13px] text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
-          >
-            {p("delete.button")}
-          </button>
-          <ConfirmDeleteDialog
-            open={showDelete}
-            onOpenChange={setShowDelete}
-            title={p("delete.confirmTitle", { name: party.name })}
-            body={p("delete.confirmBody")}
-            confirmLabel={p("delete.confirm")}
-            cancelLabel={p("delete.cancel")}
-            pending={deleting}
-            onConfirm={remove}
-          />
-        </>
+        <ConfirmDeleteDialog
+          open={showDelete}
+          onOpenChange={setShowDelete}
+          title={p("delete.confirmTitle", { name: party.name })}
+          body={p("delete.confirmBody")}
+          confirmLabel={p("delete.confirm")}
+          cancelLabel={p("delete.cancel")}
+          pending={deleting}
+          onConfirm={remove}
+        />
       )}
       {isOwner && showInvite && (
         <InviteDialog

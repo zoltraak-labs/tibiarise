@@ -56,11 +56,12 @@ desenvolvimento nem acesso à rede durante as requisições do contrato.
 ### Contrato de renderização pública
 
 O build deve pré-renderizar, em inglês, português e espanhol, a homepage, páginas
-institucionais, listagem de ferramentas, ferramentas estáveis e Boss Companion.
+institucionais, listagem de ferramentas e ferramentas estáveis. O Boss Timers está
+desligado (`apps/web/src/domains/boss-room/flag.ts`) e redireciona para a listagem.
 A homepage usa ISR com revalidação a cada 10 minutos; as
 demais páginas estáveis são SSG sem expiração automática.
 
-Character Profile, ranking por mundo, Public Party, salas do Boss Companion e
+Character Profile, ranking por mundo, Public Party, salas do Boss Timers e
 validação interna de observabilidade permanecem renderizadas por request. Seus
 dados têm políticas próprias: character usa cache de 5 minutos, ranking usa 10
 minutos e party usa 5 minutos; salas e observabilidade são sempre dinâmicas.

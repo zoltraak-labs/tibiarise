@@ -6,7 +6,7 @@ export type { LiveCharacterLookup };
 
 const TIMEOUT_MS = 3_000;
 const TIBIA_DATA_API_URL =
-  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v4";
+  process.env.TIBIA_DATA_API_URL || "https://api.tibiadata.com/v5";
 
 const BOT_UA =
   /bot|crawler|spider|crawling|googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|facebookexternalhit|ia_archiver|semrush|ahrefs|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|googleother/i;
@@ -20,7 +20,12 @@ export function parseLiveCharacter(body: unknown): LiveCharacterLookup {
   const character = (
     body as {
       character?: {
-        character?: { name?: string; level?: number; world?: string };
+        character?: {
+          name?: string;
+          level?: number;
+          world?: string;
+          vocation?: string;
+        };
       };
     }
   )?.character?.character;
@@ -32,6 +37,7 @@ export function parseLiveCharacter(body: unknown): LiveCharacterLookup {
     name: character.name,
     level,
     world: character.world,
+    ...(character.vocation ? { vocation: character.vocation } : {}),
   };
 }
 

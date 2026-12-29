@@ -32,7 +32,7 @@ export function MyCharactersCard() {
           {t("title")}
         </h2>
         <Link
-          href="/dashboard/characters"
+          href="/dashboard?verify=1"
           className="inline-flex min-h-11 items-center text-[13px] text-ink-2 underline-offset-2 hover:underline"
         >
           {t("manage")}
@@ -85,7 +85,7 @@ export function MyCharactersCard() {
       })}
 
       <Link
-        href="/dashboard/characters"
+        href="/dashboard?verify=1"
         className="mt-auto flex h-11 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-4 text-sm text-ink-2"
       >
         {t("add")}

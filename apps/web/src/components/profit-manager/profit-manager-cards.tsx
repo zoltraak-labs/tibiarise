@@ -5,9 +5,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { DISPLAY_FONT } from "@/components/dashboard/account-glyphs";
 import { formatDuration, splitUnit } from "@/components/party/party-format";
 import { CountUp } from "@/components/shared/count-up";
+import { isHunt } from "@/domains/profit/unified-profit";
 import { type AppLocale, formatGoldKk, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { profitHistoryStore } from "@/stores/profit-history.store";
+import {
+  type ProfitItem,
+  profitHistoryStore,
+} from "@/stores/profit-history.store";
+
+/** Entries saved before the unified history have no type: they are hunts. */
+const isHuntEntry = (entry: ProfitItem) => !("type" in entry) || isHunt(entry);
 
 interface Kpi {
   label: string;
@@ -70,17 +77,23 @@ export const ProfitManagerCards = ({ empty }: { empty: boolean }) => {
   const { history } = useAtomValue(profitHistoryStore);
   const entries = empty ? [] : history;
 
-  const totalHunts = entries.length;
+  // Sold drops are part of the total, but they are not hunts.
+  const hunts = entries.filter(isHuntEntry);
+  const totalHunts = hunts.length;
   const totalProfit = entries.reduce(
     (acc, entry) => acc + (Number(entry.netProfit) || 0),
     0,
   );
-  const best = entries.reduce<(typeof entries)[number] | null>(
+  const best = hunts.reduce<(typeof entries)[number] | null>(
     (top, entry) =>
       !top || Number(entry.netProfit) > Number(top.netProfit) ? entry : top,
     null,
   );
-  const avgPerHunt = totalHunts > 0 ? Math.round(totalProfit / totalHunts) : 0;
+  const huntProfit = hunts.reduce(
+    (acc, entry) => acc + (Number(entry.netProfit) || 0),
+    0,
+  );
+  const avgPerHunt = totalHunts > 0 ? Math.round(huntProfit / totalHunts) : 0;
   const totalMinutes = entries.reduce(
     (acc, entry) => acc + (Number(entry.huntDuration) || 0),
     0,
@@ -96,7 +109,7 @@ export const ProfitManagerCards = ({ empty }: { empty: boolean }) => {
   });
 
   const kpis: Kpi[] =
-    totalHunts === 0
+    entries.length === 0
       ? [
           { label: t("totalProfit.title"), value: "—", note: t("noteEmpty") },
           {
@@ -124,14 +137,14 @@ export const ProfitManagerCards = ({ empty }: { empty: boolean }) => {
           },
           {
             label: t("bestProfit.title"),
-            ...gold(Number(best?.netProfit ?? 0)),
+            ...(best ? gold(Number(best.netProfit)) : { value: "—" }),
             note: best?.huntName
               ? t("bestProfit.note", { hunt: best.huntName })
               : t("bestProfit.noteEmpty"),
           },
           {
             label: t("avgPerHunt.title"),
-            ...gold(avgPerHunt),
+            ...(totalHunts > 0 ? gold(avgPerHunt) : { value: "—" }),
             note: t("avgPerHunt.note"),
           },
           {
