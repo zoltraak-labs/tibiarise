@@ -21,6 +21,7 @@ model Character {
     vocation        String?
     user            User?             @relation(fields: [userId], references: [id])
     dailyExperience DailyExperience[]
+    dailyLevels     DailyCharacterLevel[]
     PartyMember     PartyMember[]
     profitHistory   ProfitEntry[]
     formerNames     String[]          @default([])
@@ -48,6 +49,9 @@ model Character {
     verificationAccountCreated String?
     /// Last time the ownership cron re-checked this character on TibiaData.
     ownershipCheckedAt         DateTime?
+    /// Attempts include failures and never stand in for an observation.
+    levelVisitAttemptAt        DateTime?
+    levelCronAttemptAt         DateTime?
     /// Owner whose verification lapsed because a sale was detected.
     lapsedOwnerId              String?
     /// Who owned the character before the current owner claimed it. Their
@@ -263,6 +267,18 @@ model VerifyCharacter {
 
     @@index([userId])
     @@index([expiresAt])
+}
+
+model DailyCharacterLevel {
+    id          String    @id @default(uuid())
+    characterId String
+    /// Berlin date of the save closing the cycle active at observedAt.
+    dateKey     String
+    level       Int
+    observedAt  DateTime
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@unique([characterId, dateKey])
 }
 
 /// One row per character per server-save cycle (see

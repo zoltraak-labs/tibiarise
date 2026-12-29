@@ -1,5 +1,10 @@
-import { prisma } from "@tibiarise/database";
+import { outsideHighscore, prisma, recordLevel } from "@tibiarise/database";
 import "dotenv/config";
+import {
+  lastServerSaveDay,
+  liveLevelDateKey,
+  serverSaveAt,
+} from "@tibiarise/shared";
 import {
   decideOwnership,
   normalizeAccountCreated,
@@ -49,24 +54,86 @@ export async function checkCharacterOwnership(): Promise<{
   let failed = 0;
 
   try {
-    const characters = await prisma.character.findMany({
+    const batch = await prisma.character.findMany({
       where: { verified: true, userId: { not: null } },
-      orderBy: [{ ownershipCheckedAt: { sort: "asc", nulls: "first" } }],
+      orderBy: [
+        { ownershipCheckedAt: { sort: "asc", nulls: "first" } },
+        { id: "asc" },
+      ],
       take: BATCH_SIZE,
       select: {
         id: true,
         name: true,
+        world: true,
+        verifiedAt: true,
         userId: true,
         lastTradedFlag: true,
         verificationAccountCreated: true,
       },
     });
 
-    for (const character of characters) {
+    const now = new Date();
+    const key = liveLevelDateKey(now);
+    const save = serverSaveAt(lastServerSaveDay(now));
+    const limit = Number(process.env.TRACK_DAILY_LIMIT ?? 0);
+    const queue = new Map(batch.map((c) => [c.id, c]));
+    const tracking = new Set<string>();
+    if (Number.isSafeInteger(limit) && limit > 0) {
+      // Prefer requests already due for ownership. Rotate the rest by
+      // oldest attempt, counting failed attempts against today's limit.
+      const targets = await prisma.$queryRaw<typeof batch>`
+        SELECT c.id, c.name, c.world, c."verifiedAt", c."userId",
+               c."lastTradedFlag", c."verificationAccountCreated"
+        FROM "Character" c
+        WHERE ${outsideHighscore(key)}
+          AND (c."levelCronAttemptAt" IS NULL OR c."levelCronAttemptAt" < ${save})
+          AND NOT EXISTS (
+            SELECT FROM "DailyCharacterLevel"
+            WHERE "characterId" = c.id AND "dateKey" = ${key}
+          )
+        ORDER BY (c.id = ANY(${batch.map((c) => c.id)}::text[])) DESC,
+                 c."levelCronAttemptAt" NULLS FIRST,
+                 c.id
+        LIMIT GREATEST(0, ${limit} - (
+          SELECT count(*)
+          FROM "Character"
+          WHERE "levelCronAttemptAt" >= ${save}
+        ))`;
+      for (const c of targets) {
+        queue.set(c.id, c);
+        tracking.add(c.id);
+      }
+    }
+
+    for (const character of queue.values()) {
       const ownerId = character.userId;
       if (!ownerId) continue;
+      const attempt = new Date();
+      let track =
+        tracking.has(character.id) && liveLevelDateKey(attempt) === key;
+      if (track) {
+        const updated = await prisma.$executeRaw`
+          UPDATE "Character" c
+          SET "levelCronAttemptAt" = ${attempt}
+          WHERE c.id = ${character.id}
+            AND c."userId" = ${ownerId}
+            AND (c."levelCronAttemptAt" IS NULL OR c."levelCronAttemptAt" < ${save})
+            AND ${outsideHighscore(key)}
+            AND NOT EXISTS (
+              SELECT FROM "DailyCharacterLevel"
+              WHERE "characterId" = c.id AND "dateKey" = ${key}
+            )`;
+        track = updated === 1;
+      }
+      if (
+        !track &&
+        tracking.has(character.id) &&
+        !batch.some((c) => c.id === character.id)
+      )
+        continue;
 
       const upstream = await fetchCharacter(character.name);
+      const observedAt = new Date();
       if (upstream === "failed") {
         failed++;
         continue;
@@ -117,6 +184,16 @@ export async function checkCharacterOwnership(): Promise<{
           ownershipCheckedAt: new Date(),
         },
       });
+      if (track && liveLevelDateKey(observedAt) === key) {
+        await recordLevel(
+          prisma,
+          { ...character, userId: ownerId },
+          upstream.character,
+          key,
+          observedAt,
+          "cron",
+        );
+      }
     }
 
     const executionTime = (Date.now() - startTime) / 1000;

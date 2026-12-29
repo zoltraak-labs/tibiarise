@@ -37,6 +37,7 @@ if (process.env.NODE_ENV !== "production") {
 
 // Re-export tipos gerados pelo Prisma para uso em outros packages
 export * from "@prisma/client";
+export * from "./character-level";
 export * from "./companion-live";
 export * from "./world-ranking";
 export type { PrismaClient };
