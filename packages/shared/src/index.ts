@@ -6,6 +6,7 @@ export * from "./charms";
 export * from "./domains/achievements";
 export * from "./domains/character-progression";
 export * from "./domains/indexnow";
+export * from "./domains/next-step";
 export * from "./domains/pet";
 export * from "./domains/ranking";
 export * from "./domains/server-save";
