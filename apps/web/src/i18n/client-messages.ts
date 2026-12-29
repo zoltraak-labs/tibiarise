@@ -36,6 +36,7 @@ export const OMIT_FROM_PUBLIC = [
   "Dashboard.SettingsPage",
   "Dashboard.Companion",
   "Dashboard.Home",
+  "Dashboard.Personal",
 ] as const;
 
 /** Client-side namespaces no account page reads (public pages only). */

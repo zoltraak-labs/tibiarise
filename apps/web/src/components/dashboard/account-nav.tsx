@@ -10,7 +10,8 @@ const ITEMS = [
   {
     href: "/dashboard",
     key: "overview",
-    match: (path: string) => path === "/dashboard",
+    match: (path: string) =>
+      path === "/dashboard" || path === "/dashboard/comparison",
   },
   {
     href: "/dashboard/pet",

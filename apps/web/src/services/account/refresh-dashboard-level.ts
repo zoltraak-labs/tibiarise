@@ -6,9 +6,12 @@ import {
 } from "@tibiarise/database";
 import { liveLevelDateKey, tibiaDataEndpoint } from "@tibiarise/shared";
 
-// The overview has no selector yet. Use the first eligible card in display
-// order, even if it is cooling down, so concurrent tabs target the same id.
-export async function refreshDashboardLevel(userId: string) {
+// Without a picked character, use the first eligible card in display order,
+// even if it is cooling down, so concurrent tabs target the same id.
+export async function refreshDashboardLevel(
+  userId: string,
+  characterId?: string | null,
+) {
   try {
     const minutes = Number(process.env.TRACK_VISIT_INTERVAL_MINUTES);
     const interval =
@@ -25,6 +28,7 @@ export async function refreshDashboardLevel(userId: string) {
         FROM "Character" c
         WHERE c."userId" = ${userId}
           AND ${outsideHighscore(key)}
+          AND (${characterId ?? null}::text IS NULL OR c.id = ${characterId ?? null})
         ORDER BY c."updatedAt" DESC, c.id
         LIMIT 1
       )

@@ -232,3 +232,40 @@ async function loadOverview(
     },
   };
 }
+
+/** Where the onboarding guide stands, without building the whole overview. */
+export async function getOnboardingState(
+  userId: string,
+): Promise<OnboardingState> {
+  const [
+    user,
+    verifiedCharacters,
+    pairedDevices,
+    overlayConfigs,
+    parties,
+    hunts,
+  ] = await Promise.all([
+    prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { onboardingStartedAt: true, onboardingDismissedAt: true },
+    }),
+    prisma.character.count({ where: { userId, verified: true } }),
+    prisma.companionDevice.count({ where: { userId, status: "PAIRED" } }),
+    prisma.overlayConfig.count({ where: { userId } }),
+    prisma.party.count({
+      where: { isActive: true, members: { some: { userId } } },
+    }),
+    prisma.profitEntry.count({ where: { character: { userId } } }),
+  ]);
+  return {
+    started: user.onboardingStartedAt !== null,
+    dismissed: user.onboardingDismissedAt !== null,
+    progress: toOnboardingProgress({
+      verifiedCharacters,
+      pairedDevices,
+      overlayConfigs,
+      activeParties: parties,
+      profitEntries: hunts,
+    }),
+  };
+}

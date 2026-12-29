@@ -34,6 +34,7 @@ model Character {
     /// Server saves the character has been tracked for, for the Mestre/Lendário minimum.
     trackedDays     Int               @default(0)
     weeklyRanges    WeeklyCharacterRange[]
+    dashboardSetting CharacterDashboardSetting?
     rangeAppearances WeeklyRangeNeighbour[]
     /// Cached profile frame (BadgeTier), recomputed after each server save.
     frameTier       String?
@@ -781,4 +782,16 @@ model WeeklyRangeNeighbour {
 
     @@id([characterId, weekStart, slot])
     @@index([neighbourId])
+}
+
+/// What the owner sets on the personal dashboard. Read only while `userId`
+/// still owns the character.
+model CharacterDashboardSetting {
+    characterId String    @id
+    userId      String
+    goalLevel   Int?
+    /// Total XP typed by the owner; starting point of the estimate.
+    exactXp     BigInt?
+    exactXpAt   DateTime?
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 }

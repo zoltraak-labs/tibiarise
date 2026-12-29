@@ -15,6 +15,7 @@ import {
 } from "./history";
 
 export type { NextStepDay, NextStepHunt } from "./history";
+export { huntingHabits, weekChallenge } from "./history";
 
 export interface NextAchievement {
   badgeId: BadgeId;
